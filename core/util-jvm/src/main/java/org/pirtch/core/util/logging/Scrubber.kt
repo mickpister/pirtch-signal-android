@@ -188,7 +188,7 @@ object Scrubber {
       if (
         (matcher.groupCount() == 2 || matcher.groupCount() == 3) &&
         TOP_100_TLDS.contains(matcher.group(2)!!.lowercase()) &&
-        !(matcher.group(1).endsWith("pirtch.") && matcher.group(2) == "org" && !match.contains("cdn")) &&
+        !(matcher.group(1).endsWith("signal.") && matcher.group(2) == "org" && !match.contains("cdn")) &&
         !(matcher.group(1).endsWith("debuglogs.") && matcher.group(2) == "org")
       ) {
         output
