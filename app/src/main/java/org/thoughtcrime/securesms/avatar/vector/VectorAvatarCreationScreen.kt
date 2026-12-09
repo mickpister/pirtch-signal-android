@@ -30,9 +30,9 @@ import org.pirtch.appsettings.appSettingsScreen
 import org.pirtch.core.ui.compose.AllDevicePreviews
 import org.pirtch.core.ui.compose.Buttons
 import org.pirtch.core.ui.compose.Dividers
-import org.pirtch.core.ui.compose.Scaffolds
 import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.PirtchPreviewWrapper
+import org.pirtch.core.ui.compose.Scaffolds
 import org.pirtch.core.ui.compose.Texts
 import org.pirtch.core.ui.compose.horizontalGutters
 import org.thoughtcrime.securesms.R

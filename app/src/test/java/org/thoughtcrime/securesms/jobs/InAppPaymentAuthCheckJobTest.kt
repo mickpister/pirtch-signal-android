@@ -21,8 +21,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.core.database.deleteAll
 import org.pirtch.core.util.money.FiatMoney
 import org.pirtch.donations.InAppPaymentType
@@ -30,8 +28,10 @@ import org.pirtch.donations.StripeApi
 import org.pirtch.donations.json.StripeIntentStatus
 import org.pirtch.donations.json.StripePaymentIntent
 import org.pirtch.donations.json.StripeSetupIntent
-import org.signal.libsignal.net.RequestResult
 import org.pirtch.remoteconfig.RemoteConfig
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.signal.libsignal.net.RequestResult
 import org.thoughtcrime.securesms.components.settings.app.subscription.DonationSerializationHelper.toFiatValue
 import org.thoughtcrime.securesms.components.settings.app.subscription.RecurringInAppPaymentRepository
 import org.thoughtcrime.securesms.database.InAppPaymentSubscriberTable

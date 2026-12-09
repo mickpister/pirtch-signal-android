@@ -24,12 +24,12 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.pirtch.core.models.ServiceId
-import org.signal.libsignal.net.RequestResult
-import org.signal.libsignal.net.ServiceIdNotFoundException
-import org.signal.libsignal.protocol.SignalProtocolAddress
 import org.pirtch.network.api.KeysApiV2
 import org.pirtch.network.api.MessageApiV2
 import org.pirtch.network.crypto.SealedSenderAccess
+import org.signal.libsignal.net.RequestResult
+import org.signal.libsignal.net.ServiceIdNotFoundException
+import org.signal.libsignal.protocol.SignalProtocolAddress
 import org.whispersystems.pirtchservice.api.PirtchServiceAccountDataStore
 import org.whispersystems.pirtchservice.api.PirtchSessionLock
 import org.whispersystems.pirtchservice.api.crypto.EnvelopeContent

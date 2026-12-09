@@ -19,8 +19,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.pirtch.core.ui.compose.DayNightPreviews
-import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
 import org.pirtch.imageeditor.core.model.EditorModel
 import org.pirtch.mediasend.R
 import org.pirtch.mediasend.screens.edit.ImageController

@@ -16,8 +16,8 @@ import org.pirtch.locale.LanguageInstallStatus
 import org.pirtch.storage.keyvalue.PlainTextKeyValueStore
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.EmojiSearchIndexDownloadJob
-import org.thoughtcrime.securesms.keyvalue.SettingsValues
 import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.keyvalue.SettingsValues
 import org.thoughtcrime.securesms.util.DynamicTheme
 
 /**

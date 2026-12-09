@@ -19,11 +19,11 @@ import assertk.assertions.isTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.core.ui.compose.split.ListDetailEvents
 import org.pirtch.core.ui.compose.split.detailEntry
 import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)

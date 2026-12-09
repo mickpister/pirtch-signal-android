@@ -17,8 +17,8 @@ import org.junit.Before
 import org.junit.Test
 import org.pirtch.core.util.ThreadUtil
 import org.pirtch.core.util.groups.GroupChangeBusyException
-import org.signal.libsignal.zkgroup.groups.GroupIdentifier
 import org.pirtch.remoteconfig.RemoteConfig
+import org.signal.libsignal.zkgroup.groups.GroupIdentifier
 import org.thoughtcrime.securesms.database.PirtchDatabase
 import java.io.Closeable
 import java.util.concurrent.CountDownLatch

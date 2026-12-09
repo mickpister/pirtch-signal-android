@@ -19,8 +19,8 @@ import org.pirtch.network.config.PirtchSvr2Url
 import org.pirtch.network.config.TrustStore
 import org.pirtch.network.exceptions.RequestCanceledException
 import org.thoughtcrime.securesms.BuildConfig
-import org.thoughtcrime.securesms.keyvalue.SettingsValues
 import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.keyvalue.SettingsValues
 import org.thoughtcrime.securesms.keyvalue.proxy
 import org.thoughtcrime.securesms.net.CustomDns
 import org.thoughtcrime.securesms.net.DeprecatedClientPreventionInterceptor

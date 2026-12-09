@@ -21,12 +21,12 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.core.models.media.Media
 import org.pirtch.core.util.ContentTypeUtil
 import org.pirtch.core.util.SeekableFileDescriptor
 import org.pirtch.core.util.contentproviders.BlobProvider
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import org.thoughtcrime.securesms.video.videoconverter.utils.VideoConstants
 import java.io.FileDescriptor
 import java.io.FileInputStream

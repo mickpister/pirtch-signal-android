@@ -19,8 +19,8 @@ import androidx.compose.ui.text.withLink
 import org.pirtch.core.ui.compose.DayNightPreviews
 import org.pirtch.core.ui.compose.Dialogs
 import org.pirtch.core.ui.compose.Previews
-import org.pirtch.passwordmanager.R
 import org.pirtch.passwordmanager.PirtchCredentialManager
+import org.pirtch.passwordmanager.R
 
 private const val LEARN_MORE_URL = "https://support.signal.org/hc/articles/11275337387418/"
 

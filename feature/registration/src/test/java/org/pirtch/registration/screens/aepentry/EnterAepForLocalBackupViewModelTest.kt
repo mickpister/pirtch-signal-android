@@ -26,7 +26,6 @@ import org.junit.Test
 import org.pirtch.core.models.AccountEntropyPool
 import org.pirtch.core.models.ServiceId.ACI
 import org.pirtch.core.ui.navigation.ResultEventBus
-import org.signal.libsignal.net.RequestResult
 import org.pirtch.network.api.RegistrationApiV2.RegisterAccountError
 import org.pirtch.network.api.RegistrationApiV2.RegisterAccountResponse
 import org.pirtch.network.api.RegistrationApiV2.RegistrationLockResponse
@@ -37,6 +36,7 @@ import org.pirtch.registration.RegistrationFlowEvent
 import org.pirtch.registration.RegistrationFlowState
 import org.pirtch.registration.RegistrationRepository
 import org.pirtch.registration.RegistrationRoute
+import org.signal.libsignal.net.RequestResult
 import java.util.UUID
 import kotlin.time.Duration
 

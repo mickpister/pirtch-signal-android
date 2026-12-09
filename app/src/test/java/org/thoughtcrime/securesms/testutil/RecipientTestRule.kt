@@ -17,14 +17,14 @@ import org.junit.runner.Description
 import org.junit.runners.model.Statement
 import org.pirtch.core.models.ServiceId.ACI
 import org.pirtch.core.models.recipients.RecipientId
-import org.signal.libsignal.zkgroup.groups.GroupMasterKey
-import org.signal.libsignal.zkgroup.profiles.ProfileKey
 import org.pirtch.remoteconfig.RemoteConfig
 import org.pirtch.storage.keyvalue.NotificationProfileValues
 import org.pirtch.storage.keyvalue.ReleaseChannelValues
 import org.pirtch.storageservice.storage.protos.groups.Member
 import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup
 import org.pirtch.storageservice.storage.protos.groups.local.DecryptedMember
+import org.signal.libsignal.zkgroup.groups.GroupMasterKey
+import org.signal.libsignal.zkgroup.profiles.ProfileKey
 import org.thoughtcrime.securesms.database.GroupReceiptTable
 import org.thoughtcrime.securesms.database.MessageType
 import org.thoughtcrime.securesms.database.PirtchDatabase

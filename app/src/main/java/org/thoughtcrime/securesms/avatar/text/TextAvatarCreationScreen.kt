@@ -54,9 +54,9 @@ import androidx.compose.ui.unit.dp
 import org.pirtch.appsettings.appSettingsScreen
 import org.pirtch.core.ui.compose.AllDevicePreviews
 import org.pirtch.core.ui.compose.Buttons
-import org.pirtch.core.ui.compose.Scaffolds
 import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.PirtchPreviewWrapper
+import org.pirtch.core.ui.compose.Scaffolds
 import org.pirtch.core.ui.compose.TitledTabRow
 import org.pirtch.core.ui.compose.horizontalGutters
 import org.pirtch.core.ui.compose.requestFocusWhenReady

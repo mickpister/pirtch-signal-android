@@ -31,8 +31,8 @@ import org.pirtch.core.ui.BottomSheetUtil
 import org.pirtch.core.ui.compose.BottomSheets
 import org.pirtch.core.ui.compose.ComposeBottomSheetDialogFragment
 import org.pirtch.core.ui.compose.DayNightPreviews
-import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.horizontalGutters
 import org.thoughtcrime.securesms.R
 

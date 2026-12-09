@@ -9,9 +9,9 @@ import android.app.Application
 import android.net.Uri
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.models.recipients.RecipientId
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.contacts.index.ContactIndexRecord
 import org.thoughtcrime.securesms.contacts.index.ContactIndexType
 import org.thoughtcrime.securesms.contactshare.screens.details.SharedContactDetailsAction

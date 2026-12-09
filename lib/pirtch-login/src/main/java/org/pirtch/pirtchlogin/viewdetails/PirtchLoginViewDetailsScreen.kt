@@ -45,14 +45,14 @@ import org.pirtch.core.ui.WindowBreakpoint
 import org.pirtch.core.ui.compose.AllDevicePreviews
 import org.pirtch.core.ui.compose.BreakpointPreviews
 import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.Scaffolds
-import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.horizontalGutters
 import org.pirtch.core.ui.rememberWindowBreakpoint
 import org.pirtch.passwordmanager.compose.SaveToPasswordManagerDialog
-import org.pirtch.pirtchlogin.R
 import org.pirtch.pirtchlogin.PirtchLoginTestTags
+import org.pirtch.pirtchlogin.R
 import org.pirtch.pirtchlogin.beta.PirtchLoginBetaDisclaimer
 import org.pirtch.pirtchlogin.beta.PirtchLoginBetaTag
 import org.pirtch.pirtchlogin.details.PirtchLoginKeyDetails

@@ -17,10 +17,10 @@ import org.pirtch.core.util.Base64
 import org.pirtch.core.util.Hex
 import org.pirtch.core.util.UuidUtil
 import org.pirtch.core.util.logging.Log
-import org.signal.libsignal.zkgroup.InvalidInputException
-import org.signal.libsignal.zkgroup.receipts.ReceiptCredentialPresentation
 import org.pirtch.network.service.MessageService
 import org.pirtch.remoteconfig.RemoteConfig
+import org.signal.libsignal.zkgroup.InvalidInputException
+import org.signal.libsignal.zkgroup.receipts.ReceiptCredentialPresentation
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.contactshare.Contact
 import org.thoughtcrime.securesms.crypto.ProfileKeyUtil
@@ -35,8 +35,8 @@ import org.thoughtcrime.securesms.mms.OutgoingMessage
 import org.thoughtcrime.securesms.mms.QuoteModel
 import org.thoughtcrime.securesms.polls.Poll
 import org.thoughtcrime.securesms.recipients.Recipient
-import org.whispersystems.pirtchservice.api.messages.SendMessageResult
 import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachmentRemoteId
+import org.whispersystems.pirtchservice.api.messages.SendMessageResult
 import org.whispersystems.pirtchservice.api.push.PirtchServiceAddress
 import org.whispersystems.pirtchservice.internal.push.AttachmentPointer
 import org.whispersystems.pirtchservice.internal.push.BodyRange

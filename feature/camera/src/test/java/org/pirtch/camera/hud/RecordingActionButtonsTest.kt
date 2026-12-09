@@ -14,9 +14,9 @@ import assertk.assertions.isEqualTo
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.camera.test.TestTags
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.pirtch.camera.test.TestTags
 
 /** Covers the button that takes the gallery's place once a recording is running unheld. */
 @RunWith(RobolectricTestRunner::class)

@@ -10,9 +10,9 @@ import androidx.lifecycle.SavedStateHandle
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.ui.backStack
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.pirtch.core.ui.backStack
 
 /**
  * A stack owned by a [SavedStateHandle] is persisted through `kotlinx.serialization` rather than

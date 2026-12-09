@@ -8,8 +8,8 @@ package org.whispersystems.pirtchservice.internal.push
 import com.fasterxml.jackson.annotation.JsonProperty
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import org.pirtch.core.models.ServiceId
-import org.signal.libsignal.protocol.IdentityKey
 import org.pirtch.network.util.JsonUtil
+import org.signal.libsignal.protocol.IdentityKey
 
 class IdentityCheckResponse(
   @JsonProperty("elements") val serviceIdKeyPairs: List<ServiceIdentityPair>? = null

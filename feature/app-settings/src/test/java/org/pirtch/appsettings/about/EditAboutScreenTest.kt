@@ -27,9 +27,9 @@ import assertk.assertions.contains
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.emoji.EmojiDependenciesRule
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.pirtch.emoji.EmojiDependenciesRule
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)

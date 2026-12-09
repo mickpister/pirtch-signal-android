@@ -34,8 +34,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.pirtch.core.ui.compose.AllDevicePreviews
 import org.pirtch.core.ui.compose.Dialogs
-import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
 import org.pirtch.registration.R
 import org.pirtch.registration.screens.OnePaneRegistrationScaffold
 import org.pirtch.registration.screens.RegistrationScaffold

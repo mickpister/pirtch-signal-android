@@ -26,12 +26,12 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.models.recipients.RecipientId
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.contactshare.Contact
-import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.keyvalue.AccountValues
 import org.thoughtcrime.securesms.profiles.ProfileName
 import org.thoughtcrime.securesms.recipients.Recipient

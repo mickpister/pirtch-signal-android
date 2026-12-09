@@ -8,8 +8,6 @@ import okio.ByteString
 import org.pirtch.core.models.ServiceId.ACI
 import org.pirtch.core.models.recipients.RecipientId
 import org.pirtch.core.util.Util
-import org.signal.libsignal.protocol.IdentityKeyPair
-import org.signal.libsignal.protocol.SignalProtocolAddress
 import org.pirtch.storage.keyvalue.CertificateType
 import org.pirtch.storage.keyvalue.Skipped
 import org.pirtch.storage.protos.RestoreDecisionState
@@ -19,6 +17,8 @@ import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup
 import org.pirtch.storageservice.storage.protos.groups.local.DecryptedMember
 import org.pirtch.storageservice.storage.protos.groups.local.DecryptedTimer
 import org.pirtch.storageservice.storage.protos.groups.local.EnabledState
+import org.signal.libsignal.protocol.IdentityKeyPair
+import org.signal.libsignal.protocol.SignalProtocolAddress
 import org.thoughtcrime.securesms.crypto.MasterSecretUtil
 import org.thoughtcrime.securesms.crypto.PreKeyUtil
 import org.thoughtcrime.securesms.crypto.ProfileKeyUtil

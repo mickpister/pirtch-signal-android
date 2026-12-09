@@ -23,8 +23,8 @@ import org.pirtch.storage.keyvalue.KeyValuePersistentStorage
 import org.pirtch.storage.keyvalue.KeyValueStore
 import org.pirtch.storage.keyvalue.RemoteConfigValues
 import org.pirtch.video.exo.ExoPlayerPool
-import org.thoughtcrime.securesms.mms.RegisterGlideComponents
 import org.thoughtcrime.securesms.mms.PirtchGlideModule
+import org.thoughtcrime.securesms.mms.RegisterGlideComponents
 
 class MediaKeyboardDemoApplication : Application() {
 

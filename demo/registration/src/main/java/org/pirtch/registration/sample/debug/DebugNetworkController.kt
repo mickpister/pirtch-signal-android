@@ -10,13 +10,6 @@ import org.pirtch.core.models.AccountEntropyPool
 import org.pirtch.core.models.MasterKey
 import org.pirtch.core.models.ServiceId.ACI
 import org.pirtch.core.util.logging.Log
-import org.signal.libsignal.net.RequestResult
-import org.signal.libsignal.usernames.Username
-import org.signal.libsignal.zkgroup.receipts.ReceiptCredential
-import org.signal.libsignal.zkgroup.receipts.ReceiptCredentialPresentation
-import org.signal.libsignal.zkgroup.receipts.ReceiptCredentialRequest
-import org.signal.libsignal.zkgroup.receipts.ReceiptCredentialRequestContext
-import org.signal.libsignal.zkgroup.receipts.ReceiptCredentialResponse
 import org.pirtch.network.api.RegistrationApiV2.AccountAttributes
 import org.pirtch.network.api.RegistrationApiV2.CheckSvrCredentialsError
 import org.pirtch.network.api.RegistrationApiV2.CheckSvrCredentialsResponse
@@ -58,6 +51,13 @@ import org.pirtch.registration.NetworkController.SetAccountAttributesError
 import org.pirtch.registration.NetworkController.SetProfileError
 import org.pirtch.registration.NetworkController.SetRegistrationLockError
 import org.pirtch.registration.ReceiptCredentialResult
+import org.signal.libsignal.net.RequestResult
+import org.signal.libsignal.usernames.Username
+import org.signal.libsignal.zkgroup.receipts.ReceiptCredential
+import org.signal.libsignal.zkgroup.receipts.ReceiptCredentialPresentation
+import org.signal.libsignal.zkgroup.receipts.ReceiptCredentialRequest
+import org.signal.libsignal.zkgroup.receipts.ReceiptCredentialRequestContext
+import org.signal.libsignal.zkgroup.receipts.ReceiptCredentialResponse
 import java.util.Locale
 
 /**

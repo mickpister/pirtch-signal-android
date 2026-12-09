@@ -53,11 +53,11 @@ import org.pirtch.core.ui.compose.AllDevicePreviews
 import org.pirtch.core.ui.compose.Dialogs
 import org.pirtch.core.ui.compose.DropdownMenus
 import org.pirtch.core.ui.compose.IconButtons.IconButton
+import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.QrCode
 import org.pirtch.core.ui.compose.QrCodeData
 import org.pirtch.core.ui.compose.Scaffolds
-import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.theme.ForceLightColors
 import org.pirtch.registration.R
 import org.pirtch.registration.RegistrationDependencies

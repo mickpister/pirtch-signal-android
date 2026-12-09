@@ -9,8 +9,8 @@ import android.content.Context
 import androidx.annotation.RequiresApi
 import org.thoughtcrime.securesms.database.LocalMetricsDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.util.ProcessExitReasonTracker
 import org.thoughtcrime.securesms.util.PirtchLocalMetrics
+import org.thoughtcrime.securesms.util.ProcessExitReasonTracker
 
 /**
  * Recent process exits as reported by the system, plus the longer history of force stops kept in local metrics.

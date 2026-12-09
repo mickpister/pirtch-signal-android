@@ -8,13 +8,13 @@ package org.pirtch.network.service
 import org.pirtch.core.util.UsernameUtil
 import org.pirtch.core.util.censor
 import org.pirtch.core.util.logging.Log
+import org.pirtch.network.api.AccountApiV2
 import org.signal.libsignal.net.BadRequestError
 import org.signal.libsignal.net.RequestResult
 import org.signal.libsignal.net.RetryLaterException
 import org.signal.libsignal.usernames.BaseUsernameException
 import org.signal.libsignal.usernames.Username
 import org.signal.libsignal.usernames.UsernameHash
-import org.pirtch.network.api.AccountApiV2
 import org.whispersystems.pirtchservice.api.push.UsernameLinkComponents
 import org.whispersystems.pirtchservice.api.util.Usernames
 import kotlin.time.Duration

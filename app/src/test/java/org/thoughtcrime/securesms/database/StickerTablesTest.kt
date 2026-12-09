@@ -19,8 +19,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.core.database.deleteAll
 import org.pirtch.core.database.select
 import org.pirtch.core.models.database.FavoriteStickerSyncRecord
@@ -28,6 +26,8 @@ import org.pirtch.core.models.database.StickerRecord
 import org.pirtch.core.util.Hex
 import org.pirtch.core.util.readToSingleObject
 import org.pirtch.core.util.requireNonNullString
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import org.thoughtcrime.securesms.database.model.IncomingSticker
 import org.thoughtcrime.securesms.database.model.StickerPackId
 import org.thoughtcrime.securesms.storage.StorageSyncHelper

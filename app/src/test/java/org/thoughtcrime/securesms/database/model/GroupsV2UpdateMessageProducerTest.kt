@@ -15,8 +15,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.core.models.ServiceId
 import org.pirtch.core.models.ServiceId.ACI
 import org.pirtch.core.models.ServiceId.PNI
@@ -33,6 +31,8 @@ import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup
 import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroupChange
 import org.pirtch.storageservice.storage.protos.groups.local.DecryptedMember
 import org.pirtch.storageservice.storage.protos.groups.local.DecryptedPendingMember
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import org.thoughtcrime.securesms.database.model.GroupsV2UpdateMessageConverter.translateDecryptedChangeNewGroup
 import org.thoughtcrime.securesms.database.model.GroupsV2UpdateMessageConverter.translateDecryptedChangeUpdate
 import org.thoughtcrime.securesms.database.model.databaseprotos.DecryptedGroupV2Context

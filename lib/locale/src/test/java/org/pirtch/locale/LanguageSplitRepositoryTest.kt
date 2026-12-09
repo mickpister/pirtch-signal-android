@@ -39,13 +39,13 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.util.PlayServicesUtil
+import org.pirtch.core.util.PlayStoreUtil
+import org.pirtch.core.util.bytes
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import org.pirtch.core.util.PlayServicesUtil
-import org.pirtch.core.util.PlayStoreUtil
-import org.pirtch.core.util.bytes
 import java.util.Locale
 
 @OptIn(ExperimentalCoroutinesApi::class)

@@ -30,7 +30,6 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
-import org.signal.libsignal.net.RequestResult
 import org.pirtch.network.api.RegistrationApiV2.RegisterAsLinkedDeviceError
 import org.pirtch.registration.LinkAndSyncWaitResult
 import org.pirtch.registration.LinkedDeviceResult
@@ -40,6 +39,7 @@ import org.pirtch.registration.RegistrationFlowState
 import org.pirtch.registration.RegistrationRepository
 import org.pirtch.registration.RegistrationRoute
 import org.pirtch.registration.screens.quickrestore.QrState
+import org.signal.libsignal.net.RequestResult
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class LinkAccountViewModelTest {

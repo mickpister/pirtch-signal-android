@@ -5,8 +5,8 @@
 
 package org.whispersystems.pirtchservice.api.groupsv2
 
-import org.signal.libsignal.zkgroup.groupsend.GroupSendEndorsementsResponse
 import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup
+import org.signal.libsignal.zkgroup.groupsend.GroupSendEndorsementsResponse
 
 /**
  * Decrypted response from server operations that includes our global group state and

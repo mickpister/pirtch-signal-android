@@ -20,8 +20,6 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.archive.proto.ChatItem
 import org.pirtch.archive.proto.Quote
 import org.pirtch.archive.proto.RemoteDeletedMessage
@@ -29,6 +27,8 @@ import org.pirtch.archive.proto.StandardMessage
 import org.pirtch.archive.proto.Text
 import org.pirtch.core.models.backup.MediaRootBackupKey
 import org.pirtch.core.models.recipients.RecipientId
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import org.thoughtcrime.securesms.backup.v2.BackupMode
 import org.thoughtcrime.securesms.backup.v2.ImportState
 import org.thoughtcrime.securesms.database.MessageTable

@@ -19,10 +19,10 @@ import androidx.compose.ui.text.AnnotatedString
 import org.pirtch.core.models.recipients.RecipientId
 import org.pirtch.core.ui.compose.DayNightPreviews
 import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.Rows
 import org.pirtch.core.ui.compose.Scaffolds
-import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.Texts
 import org.pirtch.core.util.Hex.fromStringCondensed
 import org.signal.libsignal.zkgroup.groups.GroupMasterKey

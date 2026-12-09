@@ -36,10 +36,10 @@ import androidx.compose.ui.unit.dp
 import org.pirtch.core.ui.compose.ClearableTextField
 import org.pirtch.core.ui.compose.DayNightPreviews
 import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.Rows
 import org.pirtch.core.ui.compose.Scaffolds
-import org.pirtch.core.ui.compose.PirtchIcons
 
 /** Lists every remote config flag, with a filter, and lets an internal user override any of them. */
 @Composable

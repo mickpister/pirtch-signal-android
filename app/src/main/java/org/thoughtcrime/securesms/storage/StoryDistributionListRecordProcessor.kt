@@ -3,8 +3,8 @@ package org.thoughtcrime.securesms.storage
 import org.pirtch.core.util.StringUtil
 import org.pirtch.core.util.UuidUtil
 import org.pirtch.core.util.logging.Log
-import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.database.RecipientTable
 import org.whispersystems.pirtchservice.api.push.DistributionId
 import org.whispersystems.pirtchservice.api.storage.PirtchStoryDistributionListRecord
 import org.whispersystems.pirtchservice.api.storage.StorageId

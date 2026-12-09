@@ -11,8 +11,8 @@ import org.pirtch.core.models.ServiceId.ACI
 import org.pirtch.core.models.ServiceId.PNI
 import org.pirtch.core.models.recipients.RecipientId
 import org.pirtch.core.util.Base64
-import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.whispersystems.pirtchservice.api.storage.PirtchContactRecord
 import org.whispersystems.pirtchservice.api.storage.StorageId

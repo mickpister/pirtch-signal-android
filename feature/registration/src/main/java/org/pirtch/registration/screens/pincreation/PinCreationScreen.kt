@@ -69,9 +69,9 @@ import org.pirtch.core.ui.compose.Dialogs
 import org.pirtch.core.ui.compose.DropdownMenus
 import org.pirtch.core.ui.compose.IconButtons.IconButton
 import org.pirtch.core.ui.compose.PinVisualTransformation
+import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.Scaffolds
-import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.registration.R
 import org.pirtch.registration.screens.RegistrationScaffold
 import org.pirtch.registration.screens.TwoPaneRegistrationScaffold

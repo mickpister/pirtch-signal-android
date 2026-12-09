@@ -38,8 +38,8 @@ import org.pirtch.core.models.AccountEntropyPool
 import org.pirtch.core.models.ServiceId
 import org.pirtch.core.ui.compose.DayNightPreviews
 import org.pirtch.core.ui.compose.Previews
-import org.pirtch.pirtchlogin.R
 import org.pirtch.pirtchlogin.PirtchLoginTestTags
+import org.pirtch.pirtchlogin.R
 import org.pirtch.pirtchlogin.fonts.MonoTypeface
 import java.util.UUID
 

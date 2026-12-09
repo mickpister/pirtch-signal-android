@@ -65,9 +65,9 @@ import kotlinx.coroutines.launch
 import org.pirtch.core.ui.compose.Buttons
 import org.pirtch.core.ui.compose.CircularProgressWrapper
 import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.Scaffolds
-import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.Snackbars
 import org.pirtch.core.ui.compose.horizontalGutters
 import org.pirtch.emoji.EmojiImage

@@ -69,9 +69,9 @@ import org.pirtch.core.ui.compose.DayNightPreviews
 import org.pirtch.core.ui.compose.Dialogs
 import org.pirtch.core.ui.compose.Dividers
 import org.pirtch.core.ui.compose.DropdownMenus
+import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.Scaffolds
-import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.util.logging.Log
 import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.R

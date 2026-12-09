@@ -8,12 +8,12 @@ import okio.ByteString
 import okio.ByteString.Companion.toByteString
 import org.pirtch.core.util.Hex
 import org.pirtch.core.util.logging.Log
-import org.signal.libsignal.attest.AttestationDataException
-import org.signal.libsignal.sgxsession.SgxCommunicationFailureException
-import org.signal.libsignal.svr2.Svr2Client
 import org.pirtch.network.config.PirtchServiceConfiguration
 import org.pirtch.network.config.PirtchSvr2Url
 import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException
+import org.signal.libsignal.attest.AttestationDataException
+import org.signal.libsignal.sgxsession.SgxCommunicationFailureException
+import org.signal.libsignal.svr2.Svr2Client
 import org.whispersystems.pirtchservice.api.buildOkHttpClient
 import org.whispersystems.pirtchservice.api.chooseUrl
 import org.whispersystems.pirtchservice.internal.push.AuthCredentials

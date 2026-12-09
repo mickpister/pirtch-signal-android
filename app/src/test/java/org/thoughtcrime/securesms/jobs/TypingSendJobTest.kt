@@ -28,14 +28,14 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.core.models.recipients.RecipientId
-import org.signal.libsignal.zkgroup.groups.GroupIdentifier
 import org.pirtch.network.service.GroupSendDestination
 import org.pirtch.network.service.GroupSendRecipient
 import org.pirtch.network.service.MessageService
 import org.pirtch.network.service.SendRequest
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.signal.libsignal.zkgroup.groups.GroupIdentifier
 import org.thoughtcrime.securesms.crypto.SealedSenderAccessUtil
 import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies

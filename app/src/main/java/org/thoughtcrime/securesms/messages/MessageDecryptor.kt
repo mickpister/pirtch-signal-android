@@ -21,6 +21,7 @@ import org.pirtch.core.util.logging.Log
 import org.pirtch.core.util.logging.logW
 import org.pirtch.core.util.orNull
 import org.pirtch.core.util.roundedString
+import org.pirtch.remoteconfig.RemoteConfig
 import org.signal.libsignal.metadata.InvalidMetadataMessageException
 import org.signal.libsignal.metadata.InvalidMetadataVersionException
 import org.signal.libsignal.metadata.ProtocolDuplicateMessageException
@@ -41,7 +42,6 @@ import org.signal.libsignal.protocol.message.DecryptionErrorMessage
 import org.signal.libsignal.protocol.message.SenderKeyDistributionMessage
 import org.signal.libsignal.zkgroup.InvalidInputException
 import org.signal.libsignal.zkgroup.groups.GroupMasterKey
-import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.crypto.ReentrantSessionLock
 import org.thoughtcrime.securesms.crypto.SealedSenderAccessUtil

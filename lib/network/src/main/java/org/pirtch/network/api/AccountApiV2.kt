@@ -13,6 +13,11 @@ import org.pirtch.core.util.serialization.ByteArrayToUrlSafeBase64Serializer
 import org.pirtch.core.util.serialization.ECPublicKeyToBase64Serializer
 import org.pirtch.core.util.serialization.KEMPublicKeyToBase64Serializer
 import org.pirtch.core.util.serialization.PirtchJson
+import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException
+import org.pirtch.network.websocket.WebSocketRequestMessage
+import org.pirtch.network.websocket.delete
+import org.pirtch.network.websocket.get
+import org.pirtch.network.websocket.put
 import org.signal.libsignal.net.AuthAccountsService
 import org.signal.libsignal.net.AuthDevicesService
 import org.signal.libsignal.net.AuthUsernamesService
@@ -38,11 +43,6 @@ import org.signal.libsignal.protocol.kem.KEMPublicKey
 import org.signal.libsignal.usernames.BaseUsernameException
 import org.signal.libsignal.usernames.Username
 import org.signal.libsignal.usernames.UsernameHash
-import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException
-import org.pirtch.network.websocket.WebSocketRequestMessage
-import org.pirtch.network.websocket.delete
-import org.pirtch.network.websocket.get
-import org.pirtch.network.websocket.put
 import org.whispersystems.pirtchservice.api.push.UsernameLinkComponents
 import org.whispersystems.pirtchservice.api.websocket.PirtchWebSocket
 import java.io.IOException

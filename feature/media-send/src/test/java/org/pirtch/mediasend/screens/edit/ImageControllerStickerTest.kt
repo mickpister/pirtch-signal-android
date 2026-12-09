@@ -18,11 +18,11 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.imageeditor.core.model.EditorModel
+import org.pirtch.imageeditor.core.stickers.AnalogClockStickerRenderer
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.pirtch.imageeditor.core.model.EditorModel
-import org.pirtch.imageeditor.core.stickers.AnalogClockStickerRenderer
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)

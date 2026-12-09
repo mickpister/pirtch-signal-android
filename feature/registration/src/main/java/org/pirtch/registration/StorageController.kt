@@ -15,9 +15,6 @@ import org.pirtch.core.models.AccountEntropyPool
 import org.pirtch.core.models.ServiceId.ACI
 import org.pirtch.core.models.ServiceId.PNI
 import org.pirtch.core.util.censor
-import org.signal.libsignal.protocol.IdentityKeyPair
-import org.signal.libsignal.protocol.state.KyberPreKeyRecord
-import org.signal.libsignal.protocol.state.SignedPreKeyRecord
 import org.pirtch.registration.proto.RegistrationData
 import org.pirtch.registration.screens.localbackuprestore.LocalBackupInfo
 import org.pirtch.registration.screens.messagesync.LinkAndSyncProgress
@@ -28,6 +25,9 @@ import org.pirtch.registration.util.IdentityKeyPairParceler
 import org.pirtch.registration.util.KyberPreKeyRecordParceler
 import org.pirtch.registration.util.PNIParceler
 import org.pirtch.registration.util.SignedPreKeyRecordParceler
+import org.signal.libsignal.protocol.IdentityKeyPair
+import org.signal.libsignal.protocol.state.KyberPreKeyRecord
+import org.signal.libsignal.protocol.state.SignedPreKeyRecord
 import org.whispersystems.pirtchservice.api.push.UsernameLinkComponents
 
 /**

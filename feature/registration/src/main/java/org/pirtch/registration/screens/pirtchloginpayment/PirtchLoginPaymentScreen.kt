@@ -60,20 +60,20 @@ import org.pirtch.core.ui.compose.AllDevicePreviews
 import org.pirtch.core.ui.compose.Buttons
 import org.pirtch.core.ui.compose.DayNightPreviews
 import org.pirtch.core.ui.compose.Dialogs
-import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.TextFields
 import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.pirtchlogin.beta.PirtchLoginBetaDisclaimer
+import org.pirtch.pirtchlogin.beta.PirtchLoginBetaTag
 import org.pirtch.registration.R
 import org.pirtch.registration.screens.OnePaneRegistrationScaffold
 import org.pirtch.registration.screens.RegistrationScaffold
 import org.pirtch.registration.screens.TwoPaneRegistrationScaffold
 import org.pirtch.registration.screens.attachDebugLogHelper
-import org.pirtch.registration.screens.shared.BackTopAppBar
 import org.pirtch.registration.screens.pirtchloginpayment.PirtchLoginPaymentState.Option
+import org.pirtch.registration.screens.shared.BackTopAppBar
 import org.pirtch.registration.test.TestTags
-import org.pirtch.pirtchlogin.beta.PirtchLoginBetaDisclaimer
-import org.pirtch.pirtchlogin.beta.PirtchLoginBetaTag
 
 private val CARD_SHAPE = RoundedCornerShape(18.dp)
 private val CARD_BORDER_WIDTH = 3.5.dp

@@ -35,9 +35,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import org.pirtch.core.ui.compose.AllDevicePreviews
 import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.Rows
-import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.registration.R
 import org.pirtch.registration.screens.OnePaneRegistrationScaffold
 import org.pirtch.registration.screens.RegistrationScaffold

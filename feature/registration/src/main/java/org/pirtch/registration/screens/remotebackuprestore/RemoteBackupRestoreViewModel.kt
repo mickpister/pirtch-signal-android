@@ -19,7 +19,6 @@ import org.pirtch.core.models.AccountEntropyPool
 import org.pirtch.core.ui.compose.EventDrivenViewModel
 import org.pirtch.core.util.logging.Log
 import org.pirtch.core.util.throttleLatest
-import org.signal.libsignal.net.RequestResult
 import org.pirtch.registration.NetworkController
 import org.pirtch.registration.RegistrationFlowEvent
 import org.pirtch.registration.RegistrationFlowState
@@ -29,6 +28,7 @@ import org.pirtch.registration.RestoreDecision
 import org.pirtch.registration.screens.shared.RestoreProgress
 import org.pirtch.registration.screens.util.navigateBack
 import org.pirtch.registration.screens.util.navigateTo
+import org.signal.libsignal.net.RequestResult
 import kotlin.coroutines.CoroutineContext
 import kotlin.time.Duration.Companion.seconds
 

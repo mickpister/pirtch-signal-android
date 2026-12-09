@@ -28,14 +28,14 @@ import assertk.assertions.contains
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
-import org.robolectric.annotation.Config
 import org.pirtch.appsettings.R
 import org.pirtch.appsettings.account.AccountSettingsState.Dialog
 import org.pirtch.appsettings.account.AccountSettingsState.LoadState
 import org.pirtch.core.ui.compose.Dialogs
 import org.pirtch.pirtchlogin.PirtchLoginTestTags
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)

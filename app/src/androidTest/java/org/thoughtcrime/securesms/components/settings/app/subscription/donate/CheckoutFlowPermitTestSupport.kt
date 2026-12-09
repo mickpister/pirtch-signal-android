@@ -24,8 +24,8 @@ import io.mockk.every
 import io.mockk.mockkObject
 import io.reactivex.rxjava3.schedulers.TestScheduler
 import org.pirtch.donations.InAppPaymentType
-import org.signal.libsignal.net.RequestResult
 import org.pirtch.network.rest.RestStatusCodeError
+import org.signal.libsignal.net.RequestResult
 import org.thoughtcrime.securesms.PirtchInstrumentationApplicationContext
 import org.thoughtcrime.securesms.components.settings.app.subscription.GooglePayComponent
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository

@@ -46,8 +46,8 @@ import org.pirtch.appsettings.twofactorverify.TwoFactorVerifyState.Dialog
 import org.pirtch.appsettings.twofactorverify.TwoFactorVerifyState.Step
 import org.pirtch.core.ui.compose.DayNightPreviews
 import org.pirtch.core.ui.compose.Dialogs
-import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
 import org.pirtch.uicomponents.codeentryfield.CodeEntryField
 import org.pirtch.uicomponents.codeentryfield.CodeEntryFieldState
 

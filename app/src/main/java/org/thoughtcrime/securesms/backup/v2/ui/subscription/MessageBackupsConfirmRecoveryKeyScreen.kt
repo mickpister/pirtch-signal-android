@@ -42,9 +42,9 @@ import org.pirtch.core.models.ServiceId
 import org.pirtch.core.ui.compose.Buttons
 import org.pirtch.core.ui.compose.DayNightPreviews
 import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.Scaffolds
-import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.pirtch.passwordmanager.PirtchCredentialManager
 import org.pirtch.pirtchlogin.card.PirtchLoginCard

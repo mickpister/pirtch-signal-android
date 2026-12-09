@@ -15,6 +15,10 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import okio.ByteString
 import okio.ByteString.Companion.toByteString
 import org.pirtch.core.util.logging.Log
+import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException
+import org.pirtch.network.websocket.WebSocketRequestMessage
+import org.pirtch.network.websocket.WebSocketResponseMessage
+import org.pirtch.network.websocket.WebsocketResponse
 import org.signal.libsignal.internal.CompletableFuture
 import org.signal.libsignal.net.AppExpiredException
 import org.signal.libsignal.net.AuthenticatedChatConnection
@@ -26,10 +30,6 @@ import org.signal.libsignal.net.ConnectionInvalidatedException
 import org.signal.libsignal.net.DeviceDeregisteredException
 import org.signal.libsignal.net.Network
 import org.signal.libsignal.net.UnauthenticatedChatConnection
-import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException
-import org.pirtch.network.websocket.WebSocketRequestMessage
-import org.pirtch.network.websocket.WebSocketResponseMessage
-import org.pirtch.network.websocket.WebsocketResponse
 import org.whispersystems.pirtchservice.api.util.CredentialsProvider
 import org.whispersystems.pirtchservice.api.websocket.HealthMonitor
 import org.whispersystems.pirtchservice.api.websocket.WebSocketConnectionState

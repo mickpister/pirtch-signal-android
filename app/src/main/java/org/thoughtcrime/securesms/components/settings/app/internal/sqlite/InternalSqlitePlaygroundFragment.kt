@@ -49,8 +49,8 @@ import org.pirtch.appsettings.routes.navigateBack
 import org.pirtch.core.ui.compose.Buttons
 import org.pirtch.core.ui.compose.ComposeFragment
 import org.pirtch.core.ui.compose.DayNightPreviews
-import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.util.Hex
 import org.pirtch.core.util.Util
 import org.thoughtcrime.securesms.components.settings.app.appSettingsRouter

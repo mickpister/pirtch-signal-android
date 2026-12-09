@@ -2,9 +2,9 @@ package org.thoughtcrime.securesms.jobs
 
 import org.pirtch.core.util.logging.Log
 import org.pirtch.core.util.orNull
-import org.signal.libsignal.zkgroup.groups.GroupIdentifier
 import org.pirtch.network.service.GroupSendDestination
 import org.pirtch.network.service.SendRequest
+import org.signal.libsignal.zkgroup.groups.GroupIdentifier
 import org.thoughtcrime.securesms.crypto.SealedSenderAccessUtil
 import org.thoughtcrime.securesms.database.GroupTable
 import org.thoughtcrime.securesms.database.PirtchDatabase

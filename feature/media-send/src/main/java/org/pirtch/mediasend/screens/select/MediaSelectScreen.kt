@@ -90,9 +90,9 @@ import org.pirtch.core.ui.compose.AllDevicePreviews
 import org.pirtch.core.ui.compose.Buttons
 import org.pirtch.core.ui.compose.DayNightPreviews
 import org.pirtch.core.ui.compose.DropdownMenus
+import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.Scaffolds
-import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.ensureWidthIsAtLeastHeight
 import org.pirtch.core.ui.compose.list.DragSelectEvent
 import org.pirtch.core.ui.compose.list.DragToSelectState

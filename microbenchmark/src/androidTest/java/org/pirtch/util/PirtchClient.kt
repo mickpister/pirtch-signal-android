@@ -4,6 +4,8 @@ import okio.ByteString.Companion.toByteString
 import org.pirtch.core.models.ServiceId
 import org.pirtch.core.util.Base64
 import org.pirtch.core.util.toByteArray
+import org.pirtch.network.crypto.SealedSenderAccess
+import org.pirtch.network.crypto.UnidentifiedAccess
 import org.signal.libsignal.metadata.certificate.CertificateValidator
 import org.signal.libsignal.metadata.certificate.SenderCertificate
 import org.signal.libsignal.metadata.certificate.ServerCertificate
@@ -19,8 +21,6 @@ import org.signal.libsignal.protocol.state.KyberPreKeyRecord
 import org.signal.libsignal.protocol.state.PreKeyBundle
 import org.signal.libsignal.protocol.state.PreKeyRecord
 import org.signal.libsignal.protocol.state.SignedPreKeyRecord
-import org.pirtch.network.crypto.SealedSenderAccess
-import org.pirtch.network.crypto.UnidentifiedAccess
 import org.whispersystems.pirtchservice.api.PirtchServiceAccountDataStore
 import org.whispersystems.pirtchservice.api.PirtchSessionLock
 import org.whispersystems.pirtchservice.api.crypto.ContentHint

@@ -15,11 +15,11 @@ import io.mockk.mockk
 import io.mockk.slot
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
-import org.signal.libsignal.net.RequestResult
 import org.pirtch.network.api.RemoteConfigApi.GetRemoteConfigError
 import org.pirtch.network.api.RemoteConfigApi.RemoteConfigResult
 import org.pirtch.network.websocket.WebSocketRequestMessage
 import org.pirtch.network.websocket.WebsocketResponse
+import org.signal.libsignal.net.RequestResult
 import org.whispersystems.pirtchservice.api.websocket.PirtchWebSocket
 import java.io.IOException
 

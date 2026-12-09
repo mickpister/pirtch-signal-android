@@ -8,10 +8,10 @@ package org.thoughtcrime.securesms.testing.endpoints
 import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.subjects.BehaviorSubject
-import org.signal.libsignal.net.ChatConnection
 import org.pirtch.network.websocket.WebSocketRequestMessage
 import org.pirtch.network.websocket.WebSocketResponseMessage
 import org.pirtch.network.websocket.WebsocketResponse
+import org.signal.libsignal.net.ChatConnection
 import org.whispersystems.pirtchservice.api.websocket.WebSocketConnectionState
 import org.whispersystems.pirtchservice.internal.websocket.WebSocketConnection
 import java.io.IOException

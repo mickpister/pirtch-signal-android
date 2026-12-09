@@ -23,8 +23,8 @@ import org.pirtch.core.ui.compose.DayNightPreviews
 import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.pirtch.core.ui.fonts.PirtchSymbols
-import org.pirtch.pirtchlogin.R
 import org.pirtch.pirtchlogin.PirtchLoginTestTags
+import org.pirtch.pirtchlogin.R
 
 /**
  * Pill that marks Pirtch Login as an unfinished feature. Sits beside the title of every screen that is part of the

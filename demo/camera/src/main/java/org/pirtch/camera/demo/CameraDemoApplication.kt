@@ -7,8 +7,8 @@ import com.bumptech.glide.Registry
 import org.pirtch.camera.CameraDependencies
 import org.pirtch.core.util.logging.AndroidLogger
 import org.pirtch.core.util.logging.Log
-import org.thoughtcrime.securesms.mms.RegisterGlideComponents
 import org.thoughtcrime.securesms.mms.PirtchGlideModule
+import org.thoughtcrime.securesms.mms.RegisterGlideComponents
 
 /**
  * Application class for the camera demo.

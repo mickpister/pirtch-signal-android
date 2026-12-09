@@ -21,11 +21,11 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.imageeditor.core.model.EditorElement
+import org.pirtch.imageeditor.core.model.EditorModel
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.pirtch.imageeditor.core.model.EditorElement
-import org.pirtch.imageeditor.core.model.EditorModel
 
 /**
  * Zoom is a mode rather than a transform sitting on top of one: it opens on the first pinch away from the fit scale and

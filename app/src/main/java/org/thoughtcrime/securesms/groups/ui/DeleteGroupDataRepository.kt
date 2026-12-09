@@ -8,8 +8,8 @@ package org.thoughtcrime.securesms.groups.ui
 import androidx.annotation.WorkerThread
 import org.pirtch.core.models.recipients.RecipientId
 import org.pirtch.remoteconfig.RemoteConfig
-import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.groups.GroupId
 

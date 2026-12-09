@@ -17,12 +17,12 @@ import io.mockk.mockk
 import io.reactivex.rxjava3.core.Single
 import org.junit.Test
 import org.pirtch.core.models.ServiceId
-import org.signal.libsignal.net.RequestResult
-import org.signal.libsignal.zkgroup.profiles.ClientZkProfileOperations
-import org.signal.libsignal.zkgroup.profiles.ProfileKey
 import org.pirtch.network.NetworkResult
 import org.pirtch.network.util.JsonUtil
 import org.pirtch.network.websocket.WebsocketResponse
+import org.signal.libsignal.net.RequestResult
+import org.signal.libsignal.zkgroup.profiles.ClientZkProfileOperations
+import org.signal.libsignal.zkgroup.profiles.ProfileKey
 import org.whispersystems.pirtchservice.api.profiles.AvatarUploadParams
 import org.whispersystems.pirtchservice.api.util.StreamDetails
 import org.whispersystems.pirtchservice.api.websocket.PirtchWebSocket

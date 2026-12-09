@@ -11,8 +11,6 @@ import okhttp3.OkHttpClient
 import org.pirtch.core.util.logging.Log
 import org.pirtch.core.util.orNull
 import org.pirtch.core.util.resettableLazy
-import org.signal.libsignal.net.Network
-import org.signal.libsignal.zkgroup.receipts.ClientZkReceiptOperations
 import org.pirtch.network.api.AccountApiV2
 import org.pirtch.network.api.ArchiveApiV2
 import org.pirtch.network.api.AttachmentApi
@@ -42,6 +40,8 @@ import org.pirtch.network.service.TwoFactorMethodService
 import org.pirtch.network.service.UsernameService
 import org.pirtch.network.util.Tls12SocketFactory
 import org.pirtch.network.util.TlsProxySocketFactory
+import org.signal.libsignal.net.Network
+import org.signal.libsignal.zkgroup.receipts.ClientZkReceiptOperations
 import org.thoughtcrime.securesms.crypto.storage.PirtchServiceDataStoreImpl
 import org.thoughtcrime.securesms.groups.GroupsV2Authorization
 import org.thoughtcrime.securesms.groups.GroupsV2AuthorizationMemoryValueCache

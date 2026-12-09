@@ -6,8 +6,8 @@ import org.pirtch.core.models.recipients.RecipientId
 import org.pirtch.core.util.JsonUtils
 import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.database.MessageTable.SyncMessageId
-import org.thoughtcrime.securesms.database.RecipientTable.RegisteredState
 import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.database.RecipientTable.RegisteredState
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.CoroutineJob
 import org.thoughtcrime.securesms.jobmanager.Job

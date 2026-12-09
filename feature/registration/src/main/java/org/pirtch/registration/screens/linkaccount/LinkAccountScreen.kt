@@ -74,10 +74,10 @@ import org.pirtch.core.ui.compose.Dialogs
 import org.pirtch.core.ui.compose.IconButtons
 import org.pirtch.core.ui.compose.LocalAnimateVisibilityScope
 import org.pirtch.core.ui.compose.LocalSharedTransitionScope
+import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.QrCode
 import org.pirtch.core.ui.compose.QrCodeData
-import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.SmallTabletLandscapeDayPreview
 import org.pirtch.core.ui.fonts.PirtchSymbols
 import org.pirtch.core.ui.fonts.PirtchSymbols.PirtchSymbol

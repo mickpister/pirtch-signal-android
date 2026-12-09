@@ -39,10 +39,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.QrCode
 import org.pirtch.core.ui.compose.QrCodeData
-import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.appsettings.R as AppSettingsR
 import org.pirtch.core.ui.R as CoreUiR
 

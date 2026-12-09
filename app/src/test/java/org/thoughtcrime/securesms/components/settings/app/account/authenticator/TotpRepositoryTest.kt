@@ -18,6 +18,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
 import org.pirtch.core.models.MasterKey
+import org.pirtch.network.api.AccountApiV2
 import org.signal.libsignal.net.MfaMetadata
 import org.signal.libsignal.net.MfaNotVerifiedException
 import org.signal.libsignal.net.PendingTotpKey
@@ -25,7 +26,6 @@ import org.signal.libsignal.net.RequestResult
 import org.signal.libsignal.net.TooManyMfaKeysException
 import org.signal.libsignal.net.TooManyTotpKeysException
 import org.signal.libsignal.net.TotpParameters
-import org.pirtch.network.api.AccountApiV2
 import org.thoughtcrime.securesms.components.settings.app.account.authenticator.TotpRepository.BeginSetupResult
 import org.thoughtcrime.securesms.components.settings.app.account.authenticator.TotpRepository.ConfirmResult
 import java.io.IOException

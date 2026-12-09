@@ -7,6 +7,8 @@ package org.pirtch.benchmark.setup
 
 import org.pirtch.benchmark.setup.Generator.toEnvelope
 import org.pirtch.core.models.ServiceId
+import org.pirtch.network.crypto.SealedSenderAccess
+import org.pirtch.network.crypto.UnidentifiedAccess
 import org.signal.libsignal.protocol.IdentityKey
 import org.signal.libsignal.protocol.IdentityKeyPair
 import org.signal.libsignal.protocol.SessionBuilder
@@ -23,8 +25,6 @@ import org.signal.libsignal.protocol.state.SignedPreKeyRecord
 import org.signal.libsignal.protocol.util.KeyHelper
 import org.signal.libsignal.zkgroup.groups.GroupMasterKey
 import org.signal.libsignal.zkgroup.profiles.ProfileKey
-import org.pirtch.network.crypto.SealedSenderAccess
-import org.pirtch.network.crypto.UnidentifiedAccess
 import org.thoughtcrime.securesms.crypto.ProfileKeyUtil
 import org.thoughtcrime.securesms.crypto.ReentrantSessionLock
 import org.thoughtcrime.securesms.crypto.SealedSenderAccessUtil

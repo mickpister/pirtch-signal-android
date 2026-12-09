@@ -21,7 +21,6 @@ import kotlinx.coroutines.launch
 import org.pirtch.core.ui.compose.EventDrivenViewModel
 import org.pirtch.core.ui.compose.QrCodeData
 import org.pirtch.core.util.logging.Log
-import org.signal.libsignal.net.RequestResult
 import org.pirtch.registration.LinkAndSyncWaitResult
 import org.pirtch.registration.NetworkController
 import org.pirtch.registration.RegistrationFlowEvent
@@ -30,6 +29,7 @@ import org.pirtch.registration.RegistrationRepository
 import org.pirtch.registration.RegistrationRoute
 import org.pirtch.registration.screens.quickrestore.QrState
 import org.pirtch.registration.screens.util.navigateTo
+import org.signal.libsignal.net.RequestResult
 
 /**
  * Handles creating and maintaining a provisioning websocket in pursuit of adding this device as a

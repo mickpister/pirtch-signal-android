@@ -26,9 +26,9 @@ import org.pirtch.core.models.recipients.RecipientId
 import org.pirtch.core.ui.compose.Buttons
 import org.pirtch.core.ui.compose.CircularProgressWrapper
 import org.pirtch.core.ui.compose.DayNightPreviews
-import org.pirtch.core.ui.compose.Scaffolds
 import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.PirtchPreviewWrapper
+import org.pirtch.core.ui.compose.Scaffolds
 
 @VisibleForTesting
 object SelectRecipientsTestTags {

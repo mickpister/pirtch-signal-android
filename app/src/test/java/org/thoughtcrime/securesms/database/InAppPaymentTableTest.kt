@@ -18,11 +18,11 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.core.database.deleteAll
 import org.pirtch.core.util.money.FiatMoney
 import org.pirtch.donations.InAppPaymentType
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import org.thoughtcrime.securesms.components.settings.app.subscription.DonationSerializationHelper.toFiatValue
 import org.thoughtcrime.securesms.components.settings.app.subscription.isPaymentFailure
 import org.thoughtcrime.securesms.database.model.databaseprotos.BadgeList

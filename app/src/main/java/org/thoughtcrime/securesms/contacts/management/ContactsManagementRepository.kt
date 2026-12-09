@@ -15,9 +15,9 @@ import org.pirtch.core.util.groups.GroupChangeException
 import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.contacts.sync.FuzzyPhoneNumberHelper
 import org.thoughtcrime.securesms.crypto.ReentrantSessionLock
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.RecipientIdentifiers
 import org.thoughtcrime.securesms.database.RecipientTable
-import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.GroupRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.groups.GroupId

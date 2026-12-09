@@ -81,9 +81,9 @@ import org.pirtch.core.ui.compose.Buttons
 import org.pirtch.core.ui.compose.Dialogs
 import org.pirtch.core.ui.compose.DropdownMenus
 import org.pirtch.core.ui.compose.IconButtons.IconButton
+import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.Scaffolds
-import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.TextFields
 import org.pirtch.core.util.Util
 import org.pirtch.core.util.logging.Log

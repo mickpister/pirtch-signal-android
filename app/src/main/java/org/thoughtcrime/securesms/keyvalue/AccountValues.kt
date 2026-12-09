@@ -14,10 +14,6 @@ import org.pirtch.core.util.UuidUtil
 import org.pirtch.core.util.logging.Log
 import org.pirtch.core.util.nullIfBlank
 import org.pirtch.core.util.toByteArray
-import org.signal.libsignal.protocol.IdentityKey
-import org.signal.libsignal.protocol.IdentityKeyPair
-import org.signal.libsignal.protocol.ecc.ECPrivateKey
-import org.signal.libsignal.protocol.util.Medium
 import org.pirtch.storage.keyvalue.KeyValueStore
 import org.pirtch.storage.keyvalue.LegacySharedPrefs
 import org.pirtch.storage.keyvalue.PirtchStoreValues
@@ -26,6 +22,10 @@ import org.pirtch.storage.keyvalue.integerValue
 import org.pirtch.storage.keyvalue.longValue
 import org.pirtch.storage.keyvalue.nullableBlobValue
 import org.pirtch.storage.keyvalue.stringValue
+import org.signal.libsignal.protocol.IdentityKey
+import org.signal.libsignal.protocol.IdentityKeyPair
+import org.signal.libsignal.protocol.ecc.ECPrivateKey
+import org.signal.libsignal.protocol.util.Medium
 import org.thoughtcrime.securesms.backup.v2.BackupRepository
 import org.thoughtcrime.securesms.crypto.MasterCipher
 import org.thoughtcrime.securesms.crypto.ProfileKeyUtil
@@ -37,8 +37,8 @@ import org.thoughtcrime.securesms.jobs.PreKeysSyncJob
 import org.thoughtcrime.securesms.notifications.UnregisteredNotifier
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.service.KeyCachingService
-import org.whispersystems.pirtchservice.api.push.ServiceIds
 import org.whispersystems.pirtchservice.api.push.PirtchServiceAddress
+import org.whispersystems.pirtchservice.api.push.ServiceIds
 import org.whispersystems.pirtchservice.api.push.UsernameLinkComponents
 import java.security.SecureRandom
 import java.util.concurrent.locks.ReentrantLock

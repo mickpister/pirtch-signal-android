@@ -12,8 +12,8 @@ import okio.BufferedSink
 import okio.blackholeSink
 import okio.buffer
 import org.pirtch.core.util.logging.Log
-import org.signal.libsignal.protocol.incrementalmac.ChunkSizeChoice
 import org.pirtch.network.exceptions.RequestCanceledException
+import org.signal.libsignal.protocol.incrementalmac.ChunkSizeChoice
 import org.whispersystems.pirtchservice.api.crypto.DigestingOutputStream
 import org.whispersystems.pirtchservice.api.crypto.SkippingOutputStream
 import org.whispersystems.pirtchservice.api.messages.AttachmentTransferProgress

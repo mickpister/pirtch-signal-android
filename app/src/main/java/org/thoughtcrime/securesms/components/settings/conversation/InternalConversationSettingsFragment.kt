@@ -27,9 +27,9 @@ import org.pirtch.core.util.isAbsent
 import org.pirtch.core.util.logging.Log
 import org.pirtch.core.util.orNull
 import org.pirtch.core.util.roundedString
+import org.pirtch.network.NetworkResult
 import org.signal.libsignal.zkgroup.groups.GroupSecretParams
 import org.signal.libsignal.zkgroup.profiles.ProfileKey
-import org.pirtch.network.NetworkResult
 import org.thoughtcrime.securesms.MainActivity
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.attachments.UriAttachment

@@ -12,13 +12,13 @@ import org.pirtch.core.util.readToList
 import org.pirtch.core.util.requireLong
 import org.pirtch.core.util.requireNonNullString
 import org.thoughtcrime.securesms.database.MessageTable
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.database.RecipientTable.Companion.ACI_COLUMN
 import org.thoughtcrime.securesms.database.RecipientTable.Companion.E164
 import org.thoughtcrime.securesms.database.RecipientTable.Companion.ID
 import org.thoughtcrime.securesms.database.RecipientTable.Companion.PNI_COLUMN
 import org.thoughtcrime.securesms.database.RecipientTable.Companion.TABLE_NAME
-import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.util.PirtchE164Util
 

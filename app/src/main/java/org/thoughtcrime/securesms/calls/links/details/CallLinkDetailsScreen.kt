@@ -33,10 +33,10 @@ import org.pirtch.core.models.recipients.RecipientId
 import org.pirtch.core.ui.compose.DayNightPreviews
 import org.pirtch.core.ui.compose.Dialogs
 import org.pirtch.core.ui.compose.Dividers
+import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.Rows
 import org.pirtch.core.ui.compose.Scaffolds
-import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.Snackbars
 import org.pirtch.core.ui.rememberIsSplitPane
 import org.pirtch.core.util.Util

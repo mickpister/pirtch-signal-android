@@ -21,11 +21,11 @@ import assertk.assertions.contains
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.appsettings.R
+import org.pirtch.appsettings.deleteaccount.DeleteAccountState.Dialog
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import org.pirtch.appsettings.R
-import org.pirtch.appsettings.deleteaccount.DeleteAccountState.Dialog
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)

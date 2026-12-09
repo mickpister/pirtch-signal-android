@@ -8,9 +8,9 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.util.PirtchClient
 import org.signal.libsignal.protocol.logging.SignalProtocolLogger
 import org.signal.libsignal.protocol.logging.SignalProtocolLoggerProvider
-import org.pirtch.util.PirtchClient
 import org.whispersystems.pirtchservice.api.push.DistributionId
 import java.util.Optional
 

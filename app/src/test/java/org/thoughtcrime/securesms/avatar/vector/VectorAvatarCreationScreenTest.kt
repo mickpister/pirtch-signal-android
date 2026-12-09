@@ -20,9 +20,9 @@ import assertk.assertions.containsExactly
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.thoughtcrime.securesms.avatar.Avatar
 import org.thoughtcrime.securesms.avatar.Avatars
 import org.thoughtcrime.securesms.avatar.compose.AvatarColorGridTestTags

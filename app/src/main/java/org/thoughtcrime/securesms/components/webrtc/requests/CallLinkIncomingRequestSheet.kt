@@ -38,9 +38,9 @@ import org.pirtch.core.ui.compose.BottomSheets
 import org.pirtch.core.ui.compose.ComposeBottomSheetDialogFragment
 import org.pirtch.core.ui.compose.Dividers
 import org.pirtch.core.ui.compose.NightPreview
+import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.Rows
-import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.viewModel
 import org.pirtch.core.util.getParcelableCompat
 import org.thoughtcrime.securesms.R

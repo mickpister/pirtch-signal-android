@@ -53,9 +53,9 @@ import kotlinx.coroutines.flow.map
 import org.pirtch.core.ui.compose.Dialogs
 import org.pirtch.core.ui.compose.Dividers
 import org.pirtch.core.ui.compose.NightPreview
+import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.Rows
-import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.avatar.fallback.FallbackAvatar

@@ -26,6 +26,10 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.pirtch.core.models.ServiceId
 import org.pirtch.core.util.Base64
+import org.pirtch.network.api.KeysApiV2
+import org.pirtch.network.api.MessageApiV2
+import org.pirtch.network.crypto.SealedSenderAccess
+import org.pirtch.network.crypto.UnidentifiedAccess
 import org.signal.libsignal.net.ChallengeOption
 import org.signal.libsignal.net.MismatchedDeviceException
 import org.signal.libsignal.net.RequestResult
@@ -49,10 +53,6 @@ import org.signal.libsignal.protocol.state.PreKeyRecord
 import org.signal.libsignal.protocol.state.SignedPreKeyRecord
 import org.signal.libsignal.protocol.state.impl.InMemorySignalProtocolStore
 import org.signal.libsignal.zkgroup.groupsend.GroupSendFullToken
-import org.pirtch.network.api.KeysApiV2
-import org.pirtch.network.api.MessageApiV2
-import org.pirtch.network.crypto.SealedSenderAccess
-import org.pirtch.network.crypto.UnidentifiedAccess
 import org.whispersystems.pirtchservice.api.PirtchServiceAccountDataStore
 import org.whispersystems.pirtchservice.api.PirtchSessionLock
 import org.whispersystems.pirtchservice.api.crypto.EnvelopeContent

@@ -16,8 +16,6 @@ import io.mockk.mockk
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.core.ui.CoreUiDependenciesRule
 import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.pirtch.imageeditor.core.model.EditorModel
@@ -25,6 +23,8 @@ import org.pirtch.mediasend.EditorState
 import org.pirtch.mediasend.MediaSendDependenciesRule
 import org.pirtch.mediasend.screens.edit.ImageController
 import org.pirtch.mediasend.screens.edit.MediaEditState
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * The aspect ratio toggle is an icon-only button whose icon is the only thing that says whether the crop is locked, so the

@@ -27,12 +27,12 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
-import org.signal.libsignal.net.RequestResult
-import org.signal.libsignal.usernames.Username
 import org.pirtch.network.service.UsernameService.ConfirmUsernameError
 import org.pirtch.network.service.UsernameService.ReserveUsernameError
 import org.pirtch.registration.RegistrationFlowEvent
 import org.pirtch.registration.RegistrationRepository
+import org.signal.libsignal.net.RequestResult
+import org.signal.libsignal.usernames.Username
 import java.io.IOException
 
 @OptIn(ExperimentalCoroutinesApi::class)

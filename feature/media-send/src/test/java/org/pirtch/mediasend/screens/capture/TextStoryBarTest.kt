@@ -16,10 +16,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.core.ui.CoreUiDependenciesRule
 import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * The add link affordance is an icon-only button, so TalkBack has nothing but its content description to go on.

@@ -17,6 +17,7 @@ import org.pirtch.core.util.groups.GroupChangeBusyException
 import org.pirtch.core.util.isNotEmpty
 import org.pirtch.core.util.orNull
 import org.pirtch.emoji.EmojiUtil
+import org.pirtch.remoteconfig.RemoteConfig
 import org.signal.libsignal.net.KeyTransparency
 import org.signal.libsignal.protocol.IdentityKey
 import org.signal.libsignal.protocol.IdentityKeyPair
@@ -25,7 +26,6 @@ import org.signal.libsignal.protocol.ServiceId.Pni
 import org.signal.libsignal.protocol.SignalProtocolAddress
 import org.signal.libsignal.protocol.state.KyberPreKeyRecord
 import org.signal.libsignal.protocol.state.SignedPreKeyRecord
-import org.pirtch.remoteconfig.RemoteConfig
 import org.signal.ringrtc.CallException
 import org.signal.ringrtc.CallId
 import org.signal.ringrtc.CallLinkRootKey
@@ -45,9 +45,9 @@ import org.thoughtcrime.securesms.database.MessageTable
 import org.thoughtcrime.securesms.database.MessageTable.MarkedMessageInfo
 import org.thoughtcrime.securesms.database.NoSuchMessageException
 import org.thoughtcrime.securesms.database.PaymentMetaDataUtil
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.database.SentStorySyncManifest
-import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.DistributionListId
 import org.thoughtcrime.securesms.database.model.KeyTransparencyStore
 import org.thoughtcrime.securesms.database.model.Mention
@@ -106,9 +106,9 @@ import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.isProfileKeyUp
 import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.isUnidentified
 import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.serviceIdsToUnidentifiedStatus
 import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.toMobileCoinMoney
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.toPirtchServiceAttachmentPointer
 import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.toPointer
 import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.toPointersWithinLimit
-import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.toPirtchServiceAttachmentPointer
 import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.type
 import org.thoughtcrime.securesms.mms.MmsException
 import org.thoughtcrime.securesms.mms.OutgoingMessage

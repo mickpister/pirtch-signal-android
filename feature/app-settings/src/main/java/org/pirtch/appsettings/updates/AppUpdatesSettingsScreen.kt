@@ -16,10 +16,10 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import org.pirtch.appsettings.AppSettingsLazyColumn
 import org.pirtch.appsettings.R
 import org.pirtch.core.ui.compose.DayNightPreviews
-import org.pirtch.core.ui.compose.Rows
-import org.pirtch.core.ui.compose.Scaffolds
 import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.PirtchPreviewWrapper
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.Scaffolds
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale

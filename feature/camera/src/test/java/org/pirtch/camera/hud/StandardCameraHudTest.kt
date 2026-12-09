@@ -26,11 +26,11 @@ import assertk.assertions.isEmpty
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.camera.CameraScreenState
+import org.pirtch.camera.test.TestTags
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import org.pirtch.camera.CameraScreenState
-import org.pirtch.camera.test.TestTags
 
 /**
  * Covers what the HUD puts up for a given camera: which of the gallery, the lock and the pause holds the corner beside

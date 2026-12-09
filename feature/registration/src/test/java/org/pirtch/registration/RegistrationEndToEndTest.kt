@@ -50,9 +50,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows
-import org.robolectric.annotation.Config
 import org.pirtch.archive.LocalBackupRestoreProgress
 import org.pirtch.core.models.AccountEntropyPool
 import org.pirtch.core.models.MasterKey
@@ -64,8 +61,6 @@ import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.pirtch.core.util.Base64
 import org.pirtch.core.util.billing.OneTimePurchaseApi
 import org.pirtch.core.util.logging.Log
-import org.signal.libsignal.net.RequestResult
-import org.signal.libsignal.protocol.IdentityKeyPair
 import org.pirtch.network.api.RegistrationApiV2.CheckSvrCredentialsResponse
 import org.pirtch.network.api.RegistrationApiV2.CreateLoginReceiptCredentialResult
 import org.pirtch.network.api.RegistrationApiV2.MfaFailureResponse
@@ -88,12 +83,17 @@ import org.pirtch.registration.fakes.FakeOneTimePurchaseApi
 import org.pirtch.registration.fakes.FakeStorageController
 import org.pirtch.registration.fakes.SystemOutLogger
 import org.pirtch.registration.proto.SvrCredential
-import org.pirtch.registration.screens.remotebackuprestore.RemoteBackupRestoreProgress
 import org.pirtch.registration.screens.pirtchloginpayment.PaymentAvailability
+import org.pirtch.registration.screens.remotebackuprestore.RemoteBackupRestoreProgress
 import org.pirtch.registration.screens.util.MockMultiplePermissionsState
 import org.pirtch.registration.screens.util.MockPermissionsState
 import org.pirtch.registration.test.TestTags
 import org.pirtch.uicomponents.codeentryfield.CodeEntryFieldTestTags
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows
+import org.robolectric.annotation.Config
+import org.signal.libsignal.net.RequestResult
+import org.signal.libsignal.protocol.IdentityKeyPair
 import java.time.Duration
 import java.util.UUID
 import kotlin.time.Duration.Companion.days

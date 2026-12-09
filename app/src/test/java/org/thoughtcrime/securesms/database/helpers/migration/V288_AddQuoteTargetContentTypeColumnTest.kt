@@ -13,11 +13,11 @@ import assertk.assertions.isNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.core.database.SqlUtil
 import org.pirtch.core.database.insertInto
 import org.pirtch.core.database.select
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import org.thoughtcrime.securesms.database.AttachmentTable
 import org.thoughtcrime.securesms.testutil.PirtchDatabaseMigrationRule
 

@@ -1,8 +1,8 @@
 package org.thoughtcrime.securesms.groups.v2.processing
 
-import org.signal.libsignal.zkgroup.groupsend.GroupSendEndorsementsResponse
 import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup
 import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroupChange
+import org.signal.libsignal.zkgroup.groupsend.GroupSendEndorsementsResponse
 import org.whispersystems.pirtchservice.api.groupsv2.DecryptedGroupChangeLog
 
 /**

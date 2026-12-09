@@ -25,11 +25,11 @@ import assertk.assertions.isEmpty
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.appsettings.R
 import org.pirtch.appsettings.routes.AppSettingsRoute
 import org.pirtch.emoji.EmojiDependenciesRule
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)

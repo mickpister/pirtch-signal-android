@@ -41,13 +41,13 @@ import org.pirtch.core.ui.compose.Dialogs
 import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.pirtch.passwordmanager.compose.SaveToPasswordManagerDialog
+import org.pirtch.pirtchlogin.card.PirtchLoginCard
 import org.pirtch.registration.R
 import org.pirtch.registration.screens.OnePaneRegistrationScaffold
 import org.pirtch.registration.screens.RegistrationScaffold
 import org.pirtch.registration.screens.TwoPaneRegistrationScaffold
 import org.pirtch.registration.screens.attachDebugLogHelper
 import org.pirtch.registration.test.TestTags
-import org.pirtch.pirtchlogin.card.PirtchLoginCard
 import java.util.UUID
 
 /**

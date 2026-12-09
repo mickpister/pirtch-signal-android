@@ -10,9 +10,9 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.video.exo.ExoPlayerPool
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.pirtch.video.exo.ExoPlayerPool
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)

@@ -30,12 +30,12 @@ import org.junit.Before
 import org.junit.Test
 import org.pirtch.core.models.AccountEntropyPool
 import org.pirtch.core.models.MasterKey
-import org.signal.libsignal.net.RequestResult
 import org.pirtch.registration.NetworkController
 import org.pirtch.registration.RegistrationFlowEvent
 import org.pirtch.registration.RegistrationFlowState
 import org.pirtch.registration.RegistrationRepository
 import org.pirtch.registration.RestoreDecision
+import org.signal.libsignal.net.RequestResult
 import java.io.IOException
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.toJavaDuration

@@ -14,13 +14,13 @@ import okio.ByteString.Companion.toByteString
 import org.junit.Test
 import org.pirtch.core.util.UuidUtil
 import org.pirtch.core.util.toByteArray
+import org.pirtch.registration.proto.RegistrationProvisionMessage
 import org.signal.libsignal.protocol.IdentityKey
 import org.signal.libsignal.protocol.IdentityKeyPair
 import org.signal.libsignal.protocol.InvalidKeyException
 import org.signal.libsignal.protocol.ecc.ECPrivateKey
 import org.signal.libsignal.provisioning.ProvisioningPublicKey
 import org.signal.libsignal.zkgroup.profiles.ProfileKey
-import org.pirtch.registration.proto.RegistrationProvisionMessage
 import org.whispersystems.pirtchservice.internal.push.ProvisionMessage
 import org.whispersystems.pirtchservice.internal.push.ProvisioningVersion
 import java.util.UUID

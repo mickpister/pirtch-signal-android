@@ -14,6 +14,8 @@ import okio.ByteString.Companion.toByteString
 import org.pirtch.core.models.MasterKey
 import org.pirtch.core.models.ServiceId
 import org.pirtch.core.util.logging.Log
+import org.pirtch.network.NetworkResult
+import org.pirtch.storage.keyvalue.CertificateType
 import org.signal.libsignal.protocol.IdentityKeyPair
 import org.signal.libsignal.protocol.SignalProtocolAddress
 import org.signal.libsignal.protocol.state.KyberPreKeyRecord
@@ -21,8 +23,6 @@ import org.signal.libsignal.protocol.state.SignalProtocolStore
 import org.signal.libsignal.protocol.state.SignedPreKeyRecord
 import org.signal.libsignal.protocol.util.KeyHelper
 import org.signal.libsignal.protocol.util.Medium
-import org.pirtch.network.NetworkResult
-import org.pirtch.storage.keyvalue.CertificateType
 import org.thoughtcrime.securesms.crypto.PreKeyUtil
 import org.thoughtcrime.securesms.database.IdentityTable
 import org.thoughtcrime.securesms.database.PirtchDatabase
@@ -43,8 +43,8 @@ import org.whispersystems.pirtchservice.api.PirtchServiceMessageSender
 import org.whispersystems.pirtchservice.api.SvrNoDataException
 import org.whispersystems.pirtchservice.api.account.ChangePhoneNumberRequest
 import org.whispersystems.pirtchservice.api.account.PreKeyUpload
-import org.whispersystems.pirtchservice.api.push.ServiceIdType
 import org.whispersystems.pirtchservice.api.push.PirtchServiceAddress
+import org.whispersystems.pirtchservice.api.push.ServiceIdType
 import org.whispersystems.pirtchservice.api.push.SignedPreKeyEntity
 import org.whispersystems.pirtchservice.internal.push.KyberPreKeyEntity
 import org.whispersystems.pirtchservice.internal.push.MismatchedDevices

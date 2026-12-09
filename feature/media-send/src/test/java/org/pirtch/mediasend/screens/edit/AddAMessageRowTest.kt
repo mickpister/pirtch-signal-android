@@ -21,11 +21,11 @@ import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.core.ui.CoreUiDependenciesRule
 import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.pirtch.mediasend.test.TestTags
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * Covers the send affordance's two gestures: a tap advances the flow, while a long press offers the schedule menu when

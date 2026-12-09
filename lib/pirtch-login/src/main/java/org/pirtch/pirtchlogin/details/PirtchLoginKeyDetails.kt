@@ -30,14 +30,14 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.pirtch.core.ui.compose.DayNightPreviews
-import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.Texts
 import org.pirtch.core.ui.compose.horizontalGutters
 import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.pirtchlogin.PirtchLoginTestTags
 import org.pirtch.pirtchlogin.R
 import org.pirtch.pirtchlogin.RecoveryKeyGroups
-import org.pirtch.pirtchlogin.PirtchLoginTestTags
 import org.pirtch.pirtchlogin.fonts.MonoTypeface
 
 private const val GROUPS_PER_ROW = 4

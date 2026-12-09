@@ -56,11 +56,11 @@ import org.thoughtcrime.securesms.crypto.ReentrantSessionLock
 import org.thoughtcrime.securesms.database.GroupTable
 import org.thoughtcrime.securesms.database.IdentityTable.VerifiedStatus
 import org.thoughtcrime.securesms.database.MessageTable
-import org.thoughtcrime.securesms.database.RecipientTable
-import org.thoughtcrime.securesms.database.RxDatabaseObserver
 import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.attachments
 import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.recipients
+import org.thoughtcrime.securesms.database.RecipientTable
+import org.thoughtcrime.securesms.database.RxDatabaseObserver
 import org.thoughtcrime.securesms.database.model.GroupRecord
 import org.thoughtcrime.securesms.database.model.IdentityRecord
 import org.thoughtcrime.securesms.database.model.Mention
@@ -110,9 +110,9 @@ import org.thoughtcrime.securesms.util.isViewOnceMessage
 import org.thoughtcrime.securesms.util.requireTextSlide
 import org.thoughtcrime.securesms.util.shouldDisplayLinkPreview
 import org.whispersystems.pirtchservice.api.crypto.ContentHint
-import org.whispersystems.pirtchservice.api.messages.SendMessageResult
 import org.whispersystems.pirtchservice.api.messages.PirtchServiceDataMessage
 import org.whispersystems.pirtchservice.api.messages.PirtchServiceDataMessage.Companion.newBuilder
+import org.whispersystems.pirtchservice.api.messages.SendMessageResult
 import java.io.IOException
 import java.time.ZoneId
 import kotlin.jvm.optionals.getOrNull

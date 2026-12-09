@@ -25,8 +25,8 @@ import androidx.compose.ui.unit.dp
 import org.pirtch.camera.R
 import org.pirtch.camera.test.TestTags
 import org.pirtch.core.ui.compose.NightPreview
-import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
 
 /**
  * Matches [GalleryThumbnailButton], whose place these take while a recording runs. The capture button reads it too: the

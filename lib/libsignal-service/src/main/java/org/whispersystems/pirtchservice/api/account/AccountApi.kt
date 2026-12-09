@@ -8,6 +8,12 @@ package org.whispersystems.pirtchservice.api.account
 import kotlinx.coroutines.runBlocking
 import org.pirtch.core.models.MasterKey
 import org.pirtch.core.util.Base64.encodeUrlSafeWithoutPadding
+import org.pirtch.network.NetworkResult
+import org.pirtch.network.rest.RestStatusCodeError
+import org.pirtch.network.websocket.WebSocketRequestMessage
+import org.pirtch.network.websocket.delete
+import org.pirtch.network.websocket.get
+import org.pirtch.network.websocket.put
 import org.signal.libsignal.net.AuthAccountsService
 import org.signal.libsignal.net.AuthDevicesService
 import org.signal.libsignal.net.AuthUsernamesService
@@ -18,12 +24,6 @@ import org.signal.libsignal.net.UsernameNotSetException
 import org.signal.libsignal.usernames.BaseUsernameException
 import org.signal.libsignal.usernames.Username
 import org.signal.libsignal.usernames.UsernameHash
-import org.pirtch.network.NetworkResult
-import org.pirtch.network.rest.RestStatusCodeError
-import org.pirtch.network.websocket.WebSocketRequestMessage
-import org.pirtch.network.websocket.delete
-import org.pirtch.network.websocket.get
-import org.pirtch.network.websocket.put
 import org.whispersystems.pirtchservice.api.fromWebSocketRequest
 import org.whispersystems.pirtchservice.api.push.UsernameLinkComponents
 import org.whispersystems.pirtchservice.api.websocket.PirtchWebSocket

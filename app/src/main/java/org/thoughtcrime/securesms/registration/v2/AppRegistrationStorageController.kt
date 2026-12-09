@@ -38,10 +38,6 @@ import org.pirtch.core.util.eventbus.EventBus
 import org.pirtch.core.util.getLength
 import org.pirtch.core.util.logging.Log
 import org.pirtch.core.util.nullIfBlank
-import org.signal.libsignal.protocol.IdentityKeyPair
-import org.signal.libsignal.protocol.state.KyberPreKeyRecord
-import org.signal.libsignal.protocol.state.SignedPreKeyRecord
-import org.signal.libsignal.zkgroup.profiles.ProfileKey
 import org.pirtch.registration.PreExistingRegistrationData
 import org.pirtch.registration.RestoreDecision
 import org.pirtch.registration.StorageController
@@ -57,6 +53,10 @@ import org.pirtch.storage.keyvalue.PhoneNumberPrivacyValues
 import org.pirtch.storage.keyvalue.Skipped
 import org.pirtch.storage.keyvalue.isDecisionPending
 import org.pirtch.storage.protos.RestoreDecisionState
+import org.signal.libsignal.protocol.IdentityKeyPair
+import org.signal.libsignal.protocol.state.KyberPreKeyRecord
+import org.signal.libsignal.protocol.state.SignedPreKeyRecord
+import org.signal.libsignal.zkgroup.profiles.ProfileKey
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.backup.BackupEvent
 import org.thoughtcrime.securesms.backup.FullBackupImporter
@@ -70,8 +70,8 @@ import org.thoughtcrime.securesms.crypto.AppAttachmentSecretStore
 import org.thoughtcrime.securesms.crypto.PreKeyUtil
 import org.thoughtcrime.securesms.crypto.ProfileKeyUtil
 import org.thoughtcrime.securesms.crypto.SenderKeyUtil
-import org.thoughtcrime.securesms.crypto.storage.PreKeyMetadataStore
 import org.thoughtcrime.securesms.crypto.storage.PirtchServiceAccountDataStoreImpl
+import org.thoughtcrime.securesms.crypto.storage.PreKeyMetadataStore
 import org.thoughtcrime.securesms.database.IdentityTable
 import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies

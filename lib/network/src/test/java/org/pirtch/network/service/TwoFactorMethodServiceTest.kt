@@ -17,12 +17,12 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
 import org.pirtch.core.models.MasterKey
+import org.pirtch.network.api.AccountApiV2
 import org.signal.libsignal.net.ConfirmedMfaKey
 import org.signal.libsignal.net.MfaKeyKind
 import org.signal.libsignal.net.MfaKeyNotFoundException
 import org.signal.libsignal.net.MfaMetadata
 import org.signal.libsignal.net.RequestResult
-import org.pirtch.network.api.AccountApiV2
 import java.io.IOException
 import java.time.Instant
 

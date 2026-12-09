@@ -7,8 +7,8 @@ package org.whispersystems.pirtchservice.internal.push
 
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import org.signal.libsignal.protocol.IdentityKey
 import org.pirtch.network.util.JsonUtil
+import org.signal.libsignal.protocol.IdentityKey
 
 class PreKeyResponse(
   @JsonSerialize(using = JsonUtil.IdentityKeySerializer::class)

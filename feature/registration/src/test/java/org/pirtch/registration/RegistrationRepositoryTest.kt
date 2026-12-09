@@ -25,8 +25,6 @@ import org.pirtch.core.models.ServiceId.ACI
 import org.pirtch.core.models.ServiceId.PNI
 import org.pirtch.core.util.billing.OneTimePurchaseApi
 import org.pirtch.core.util.logging.Log
-import org.signal.libsignal.net.RequestResult
-import org.signal.libsignal.protocol.IdentityKeyPair
 import org.pirtch.network.api.RegistrationApiV2.RegisterAsLinkedDeviceError
 import org.pirtch.network.api.RegistrationApiV2.SvrCredentials
 import org.pirtch.registration.NetworkController.GetBackupInfoError
@@ -38,6 +36,8 @@ import org.pirtch.registration.fakes.FakeNetworkController
 import org.pirtch.registration.fakes.FakeStorageController
 import org.pirtch.registration.fakes.SystemOutLogger
 import org.pirtch.registration.proto.AccountData
+import org.signal.libsignal.net.RequestResult
+import org.signal.libsignal.protocol.IdentityKeyPair
 import java.io.IOException
 import java.util.UUID
 import kotlin.time.Duration.Companion.seconds

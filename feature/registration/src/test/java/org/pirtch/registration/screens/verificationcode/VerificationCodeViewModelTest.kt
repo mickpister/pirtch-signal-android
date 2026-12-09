@@ -33,8 +33,6 @@ import org.junit.Test
 import org.pirtch.core.models.AccountEntropyPool
 import org.pirtch.core.models.ServiceId.ACI
 import org.pirtch.core.models.ServiceId.PNI
-import org.signal.libsignal.net.RequestResult
-import org.signal.libsignal.protocol.IdentityKeyPair
 import org.pirtch.network.api.RegistrationApiV2.RegisterAccountError
 import org.pirtch.network.api.RegistrationApiV2.RegisterAccountResponse
 import org.pirtch.network.api.RegistrationApiV2.RequestVerificationCodeError
@@ -52,6 +50,8 @@ import org.pirtch.registration.RegistrationRepository
 import org.pirtch.registration.RegistrationRoute
 import org.pirtch.registration.VerificationCodeRequest
 import org.pirtch.uicomponents.codeentryfield.CodeEntryFieldEvents
+import org.signal.libsignal.net.RequestResult
+import org.signal.libsignal.protocol.IdentityKeyPair
 import java.util.UUID
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds

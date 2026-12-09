@@ -28,10 +28,6 @@ import org.pirtch.core.models.ServiceId.PNI
 import org.pirtch.core.models.backup.MessageBackupKey
 import org.pirtch.core.util.AppUtil
 import org.pirtch.core.util.logging.Log
-import org.signal.libsignal.protocol.IdentityKeyPair
-import org.signal.libsignal.protocol.state.KyberPreKeyRecord
-import org.signal.libsignal.protocol.state.SignedPreKeyRecord
-import org.signal.libsignal.zkgroup.profiles.ProfileKey
 import org.pirtch.network.NetworkResult
 import org.pirtch.network.api.RegistrationApiV2.SvrCredentials
 import org.pirtch.registration.NetworkController
@@ -49,6 +45,10 @@ import org.pirtch.registration.sample.storage.RegistrationPreferences
 import org.pirtch.registration.screens.localbackuprestore.LocalBackupInfo
 import org.pirtch.registration.screens.messagesync.LinkAndSyncProgress
 import org.pirtch.registration.screens.remotebackuprestore.RemoteBackupRestoreProgress
+import org.signal.libsignal.protocol.IdentityKeyPair
+import org.signal.libsignal.protocol.state.KyberPreKeyRecord
+import org.signal.libsignal.protocol.state.SignedPreKeyRecord
+import org.signal.libsignal.zkgroup.profiles.ProfileKey
 import org.whispersystems.pirtchservice.api.PirtchServiceMessageReceiver
 import org.whispersystems.pirtchservice.api.messages.AttachmentTransferProgress
 import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachment

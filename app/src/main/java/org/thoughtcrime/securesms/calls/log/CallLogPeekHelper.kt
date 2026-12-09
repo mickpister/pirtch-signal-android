@@ -11,8 +11,8 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import org.pirtch.core.models.recipients.RecipientId
 import org.pirtch.core.util.ThrottledDebouncer
-import org.pirtch.core.util.concurrent.SerialExecutor
 import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.concurrent.SerialExecutor
 import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.service.webrtc.ActiveCallData

@@ -23,8 +23,6 @@ import okhttp3.Request
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Test
-import org.signal.libsignal.net.BadRequestError
-import org.signal.libsignal.net.RequestResult
 import org.pirtch.network.config.PirtchCdnUrl
 import org.pirtch.network.config.PirtchCdsiUrl
 import org.pirtch.network.config.PirtchServiceConfiguration
@@ -34,6 +32,8 @@ import org.pirtch.network.config.PirtchSvr2Url
 import org.pirtch.network.config.TrustStore
 import org.pirtch.network.rest.RequestSpec.Host
 import org.pirtch.network.rest.RequestSpec.Method
+import org.signal.libsignal.net.BadRequestError
+import org.signal.libsignal.net.RequestResult
 import java.io.ByteArrayInputStream
 import java.io.IOException
 import java.util.Optional

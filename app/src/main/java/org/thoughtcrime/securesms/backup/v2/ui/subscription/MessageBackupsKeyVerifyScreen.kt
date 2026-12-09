@@ -33,9 +33,9 @@ import kotlinx.coroutines.launch
 import org.pirtch.core.ui.compose.BottomSheets
 import org.pirtch.core.ui.compose.Buttons
 import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.Scaffolds
-import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.keyvalue.PirtchStore

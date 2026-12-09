@@ -36,8 +36,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.core.models.database.AttachmentId
 import org.pirtch.core.ui.compose.DragToDismissState
 import org.pirtch.emoji.EmojiDependencies
@@ -49,6 +47,8 @@ import org.pirtch.uicomponents.styledtext.StyleRange
 import org.pirtch.uicomponents.styledtext.StyledString
 import org.pirtch.video.VideoPlayer
 import org.pirtch.video.exo.ExoPlayerPool
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import java.io.ByteArrayInputStream
 import java.io.InputStream
 

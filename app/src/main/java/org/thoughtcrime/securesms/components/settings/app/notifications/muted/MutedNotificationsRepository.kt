@@ -12,8 +12,8 @@ import kotlinx.coroutines.withContext
 import org.pirtch.appsettings.mutednotifications.MutedNotificationsState
 import org.pirtch.core.models.recipients.RecipientId
 import org.pirtch.core.util.concurrent.PirtchDispatchers
-import org.thoughtcrime.securesms.database.RecipientTable.NotificationSetting
 import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.database.RecipientTable.NotificationSetting
 import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.storage.StorageSyncHelper

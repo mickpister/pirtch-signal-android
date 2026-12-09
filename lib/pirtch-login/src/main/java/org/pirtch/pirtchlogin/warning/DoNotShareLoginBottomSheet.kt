@@ -36,8 +36,8 @@ import org.pirtch.core.ui.compose.DayNightPreviews
 import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.Texts
 import org.pirtch.core.ui.compose.dismissWithAnimation
-import org.pirtch.pirtchlogin.R
 import org.pirtch.pirtchlogin.PirtchLoginTestTags
+import org.pirtch.pirtchlogin.R
 
 /**
  * Sheet shown before the user copies or saves their Pirtch Login, warning them that anyone who gets hold of it can take

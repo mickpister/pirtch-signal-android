@@ -22,12 +22,12 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 import org.pirtch.imageeditor.core.model.EditorElement
 import org.pirtch.imageeditor.core.model.EditorModel
 import org.pirtch.imageeditor.core.stickers.AnalogClockStickerRenderer
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import kotlin.time.Duration.Companion.seconds
 
 private const val THUMBNAIL_SIZE_PX = 48

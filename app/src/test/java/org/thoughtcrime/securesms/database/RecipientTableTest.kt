@@ -19,14 +19,14 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.core.database.SqlUtil
 import org.pirtch.core.database.update
 import org.pirtch.core.models.ServiceId.ACI
 import org.pirtch.core.models.ServiceId.PNI
 import org.pirtch.core.models.recipients.RecipientId
 import org.pirtch.core.util.CursorUtil
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import org.signal.libsignal.zkgroup.groups.GroupMasterKey
 import org.thoughtcrime.securesms.groups.GroupId
 import org.thoughtcrime.securesms.profiles.ProfileName

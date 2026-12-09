@@ -20,9 +20,9 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.emoji.EmojiSource
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.pirtch.emoji.EmojiSource
 import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
 import org.whispersystems.pirtchservice.internal.push.AttachmentPointer

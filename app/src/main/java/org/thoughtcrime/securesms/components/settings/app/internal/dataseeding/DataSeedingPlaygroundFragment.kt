@@ -51,9 +51,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.pirtch.appsettings.routes.navigateBack
 import org.pirtch.core.ui.compose.ComposeFragment
 import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.Rows
-import org.pirtch.core.ui.compose.PirtchIcons
 import org.thoughtcrime.securesms.components.settings.app.appSettingsRouter
 import org.thoughtcrime.securesms.database.model.ThreadWithRecipient
 

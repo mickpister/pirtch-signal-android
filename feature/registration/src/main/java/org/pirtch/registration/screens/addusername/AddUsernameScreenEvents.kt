@@ -6,9 +6,9 @@
 package org.pirtch.registration.screens.addusername
 
 import org.pirtch.core.util.censor
+import org.pirtch.network.service.UsernameService.ReserveUsernameError
 import org.signal.libsignal.net.RequestResult
 import org.signal.libsignal.usernames.Username
-import org.pirtch.network.service.UsernameService.ReserveUsernameError
 
 sealed class AddUsernameScreenEvents {
   /** The user edited the username field. */

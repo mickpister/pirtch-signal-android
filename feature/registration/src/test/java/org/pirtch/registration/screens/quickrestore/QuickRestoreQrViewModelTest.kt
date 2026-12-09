@@ -30,7 +30,6 @@ import org.junit.Before
 import org.junit.Test
 import org.pirtch.core.models.AccountEntropyPool
 import org.pirtch.core.models.ServiceId.ACI
-import org.signal.libsignal.net.RequestResult
 import org.pirtch.network.api.RegistrationApiV2.RegisterAccountError
 import org.pirtch.network.api.RegistrationApiV2.RegisterAccountResponse
 import org.pirtch.network.api.RegistrationApiV2.RegistrationLockResponse
@@ -42,6 +41,7 @@ import org.pirtch.registration.RegistrationFlowEvent
 import org.pirtch.registration.RegistrationRepository
 import org.pirtch.registration.RegistrationRoute
 import org.pirtch.registration.fakes.FakeNetworkController
+import org.signal.libsignal.net.RequestResult
 import java.util.UUID
 
 @OptIn(ExperimentalCoroutinesApi::class)

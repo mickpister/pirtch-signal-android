@@ -18,12 +18,12 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import org.pirtch.core.ui.compose.EventDrivenViewModel
 import org.pirtch.core.util.logging.Log
-import org.pirtch.registration.RegistrationFlowEvent
-import org.pirtch.registration.RegistrationFlowState
-import org.pirtch.registration.screens.util.navigateBack
 import org.pirtch.pirtchlogin.viewdetails.PirtchLoginViewDetailsScreen
 import org.pirtch.pirtchlogin.viewdetails.PirtchLoginViewDetailsScreenEvents
 import org.pirtch.pirtchlogin.viewdetails.PirtchLoginViewDetailsState
+import org.pirtch.registration.RegistrationFlowEvent
+import org.pirtch.registration.RegistrationFlowState
+import org.pirtch.registration.screens.util.navigateBack
 
 /**
  * View model backing [PirtchLoginViewDetailsScreen] within the registration flow.

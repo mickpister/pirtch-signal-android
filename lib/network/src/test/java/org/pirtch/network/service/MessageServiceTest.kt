@@ -19,9 +19,9 @@ import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.pirtch.core.models.ServiceId
-import org.signal.libsignal.zkgroup.groups.GroupIdentifier
 import org.pirtch.network.crypto.SealedSenderAccess
 import org.pirtch.network.service.MessageService.RecipientSendResult
+import org.signal.libsignal.zkgroup.groups.GroupIdentifier
 import org.whispersystems.pirtchservice.api.crypto.ContentHint
 import org.whispersystems.pirtchservice.api.crypto.EnvelopeContent
 import org.whispersystems.pirtchservice.internal.push.Content

@@ -11,8 +11,8 @@ import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.service.webrtc.links.CallLinkCredentials
-import org.thoughtcrime.securesms.service.webrtc.links.ReadCallLinkResult
 import org.thoughtcrime.securesms.service.webrtc.links.PirtchCallLinkManager
+import org.thoughtcrime.securesms.service.webrtc.links.ReadCallLinkResult
 import org.whispersystems.pirtchservice.internal.push.SyncMessage.CallLinkUpdate
 import java.util.concurrent.TimeUnit
 

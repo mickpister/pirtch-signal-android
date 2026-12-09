@@ -8,9 +8,9 @@ import org.junit.Assert.assertNull
 import org.junit.BeforeClass
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.util.logging.Scrubber
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.pirtch.core.util.logging.Scrubber
 
 @RunWith(RobolectricTestRunner::class)
 @Config(manifest = Config.NONE, application = Application::class)

@@ -29,9 +29,9 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.pirtch.core.models.recipients.RecipientId
-import org.signal.libsignal.zkgroup.groups.GroupMasterKey
 import org.pirtch.remoteconfig.SelectionLimits
 import org.pirtch.uicomponents.recentmediarail.RecentMediaRailEvents
+import org.signal.libsignal.zkgroup.groups.GroupMasterKey
 import org.thoughtcrime.securesms.components.settings.conversation.ConversationSettingsAction
 import org.thoughtcrime.securesms.components.settings.conversation.ConversationSettingsRepository
 import org.thoughtcrime.securesms.components.settings.conversation.ConversationSettingsRepository.GroupDetails

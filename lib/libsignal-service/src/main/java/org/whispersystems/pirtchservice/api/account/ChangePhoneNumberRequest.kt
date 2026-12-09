@@ -8,8 +8,8 @@ package org.whispersystems.pirtchservice.api.account
 import com.fasterxml.jackson.annotation.JsonProperty
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
-import org.signal.libsignal.protocol.IdentityKey
 import org.pirtch.network.util.JsonUtil
+import org.signal.libsignal.protocol.IdentityKey
 import org.whispersystems.pirtchservice.api.push.SignedPreKeyEntity
 import org.whispersystems.pirtchservice.internal.push.KyberPreKeyEntity
 import org.whispersystems.pirtchservice.internal.push.OutgoingPushMessage

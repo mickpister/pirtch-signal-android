@@ -62,11 +62,11 @@ import org.pirtch.core.ui.compose.Dialogs
 import org.pirtch.core.ui.compose.Dividers
 import org.pirtch.core.ui.compose.DropdownMenus
 import org.pirtch.core.ui.compose.PinVisualTransformation
+import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.Rows
 import org.pirtch.core.ui.compose.Rows.TextAndLabel
 import org.pirtch.core.ui.compose.Scaffolds
-import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.Snackbars
 import org.pirtch.core.ui.compose.Texts
 import org.pirtch.core.ui.compose.theme.PirtchTheme

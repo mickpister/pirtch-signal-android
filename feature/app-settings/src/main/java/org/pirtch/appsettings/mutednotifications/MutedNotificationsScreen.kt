@@ -18,10 +18,10 @@ import androidx.compose.ui.tooling.preview.PreviewWrapper
 import org.pirtch.appsettings.R
 import org.pirtch.appsettings.appSettingsScreen
 import org.pirtch.core.ui.compose.DayNightPreviews
-import org.pirtch.core.ui.compose.Rows
-import org.pirtch.core.ui.compose.Scaffolds
 import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.PirtchPreviewWrapper
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.Scaffolds
 import org.pirtch.core.ui.R as CoreUiR
 
 @VisibleForTesting

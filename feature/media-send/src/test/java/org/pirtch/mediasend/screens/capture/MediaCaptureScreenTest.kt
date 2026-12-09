@@ -37,8 +37,6 @@ import assertk.assertions.isEqualTo
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.core.models.media.Media
 import org.pirtch.core.ui.CoreUiDependenciesRule
 import org.pirtch.core.ui.compose.theme.PirtchTheme
@@ -46,6 +44,8 @@ import org.pirtch.mediasend.MediaSendDependenciesRule
 import org.pirtch.mediasend.MediaSendFlowActivityContract
 import org.pirtch.mediasend.MediaSendRoute
 import org.pirtch.mediasend.test.TestTags
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * Covers the chrome the flow adds over a capture screen: which bar is offered, to which flows, and what it raises.

@@ -39,6 +39,8 @@ import androidx.compose.ui.unit.dp
 import org.pirtch.core.ui.compose.AllDevicePreviews
 import org.pirtch.core.ui.compose.Buttons
 import org.pirtch.core.ui.compose.Previews
+import org.pirtch.pirtchlogin.details.PirtchLoginKeyDetails
+import org.pirtch.pirtchlogin.warning.DoNotShareLoginBottomSheet
 import org.pirtch.registration.R
 import org.pirtch.registration.screens.OnePaneRegistrationScaffold
 import org.pirtch.registration.screens.RegistrationScaffold
@@ -46,8 +48,6 @@ import org.pirtch.registration.screens.TwoPaneRegistrationScaffold
 import org.pirtch.registration.screens.attachDebugLogHelper
 import org.pirtch.registration.screens.shared.BackTopAppBar
 import org.pirtch.registration.test.TestTags
-import org.pirtch.pirtchlogin.details.PirtchLoginKeyDetails
-import org.pirtch.pirtchlogin.warning.DoNotShareLoginBottomSheet
 
 /**
  * Spells out both halves of the Pirtch Login the user just bought so they can record it somewhere themselves, then

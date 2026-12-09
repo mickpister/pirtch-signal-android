@@ -8,14 +8,14 @@ package org.thoughtcrime.securesms.components.settings.app.account.authenticator
 import org.pirtch.core.models.MasterKey
 import org.pirtch.core.util.Base32
 import org.pirtch.core.util.logging.Log
+import org.pirtch.network.api.AccountApiV2
+import org.pirtch.remoteconfig.RemoteConfig
 import org.signal.libsignal.net.MfaMetadata
 import org.signal.libsignal.net.MfaNotVerifiedException
 import org.signal.libsignal.net.RequestResult
 import org.signal.libsignal.net.TooManyMfaKeysException
 import org.signal.libsignal.net.TooManyTotpKeysException
 import org.signal.libsignal.net.TotpParameters
-import org.pirtch.network.api.AccountApiV2
-import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.net.PirtchNetwork

@@ -10,8 +10,8 @@ import org.pirtch.network.service.StorageServiceService
 import org.thoughtcrime.securesms.components.settings.app.chats.folders.ChatFolderId
 import org.thoughtcrime.securesms.database.ChatFolderTables.ChatFolderTable
 import org.thoughtcrime.securesms.database.NotificationProfileTables
-import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.database.model.StickerPackId
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
@@ -24,9 +24,9 @@ import org.thoughtcrime.securesms.storage.StorageSyncHelper
 import org.thoughtcrime.securesms.storage.StorageSyncModels
 import org.thoughtcrime.securesms.storage.StorageSyncValidations
 import org.thoughtcrime.securesms.transport.RetryLaterException
-import org.whispersystems.pirtchservice.api.storage.RecordIkm
 import org.whispersystems.pirtchservice.api.storage.PirtchStorageManifest
 import org.whispersystems.pirtchservice.api.storage.PirtchStorageRecord
+import org.whispersystems.pirtchservice.api.storage.RecordIkm
 import org.whispersystems.pirtchservice.api.storage.StorageId
 import java.io.IOException
 import java.util.Collections

@@ -19,11 +19,11 @@ import assertk.assertions.containsExactly
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.appsettings.managestorage.ManageStorageSettingsState.Dialog
 import org.pirtch.appsettings.managestorage.ManageStorageSettingsState.OnDeviceStorageOptimizationState
 import org.pirtch.core.models.storage.KeepMessagesDuration
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)

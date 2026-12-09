@@ -46,9 +46,9 @@ import org.pirtch.core.ui.compose.Buttons
 import org.pirtch.core.ui.compose.ComposeDialogFragment
 import org.pirtch.core.ui.compose.DayNightPreviews
 import org.pirtch.core.ui.compose.Dividers
+import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.Scaffolds
-import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.horizontalGutters
 import org.pirtch.core.ui.enableEdgeToEdge
 import org.pirtch.core.ui.viewModel

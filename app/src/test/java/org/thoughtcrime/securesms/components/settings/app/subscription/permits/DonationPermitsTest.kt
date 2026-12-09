@@ -19,10 +19,10 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.core.util.Base64
 import org.pirtch.donations.permits.DonationPermitError
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import org.signal.libsignal.net.RequestResult
 import org.signal.libsignal.zkgroup.ServerSecretParams
 import org.signal.libsignal.zkgroup.donation.DonationPermit

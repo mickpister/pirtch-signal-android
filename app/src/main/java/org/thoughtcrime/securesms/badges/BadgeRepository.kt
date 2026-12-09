@@ -8,8 +8,8 @@ import org.pirtch.core.util.concurrent.PirtchDispatchers
 import org.pirtch.core.util.concurrent.PirtchExecutors
 import org.pirtch.core.util.logging.Log
 import org.pirtch.network.NetworkResult
-import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.MultiDeviceProfileContentUpdateJob
 import org.thoughtcrime.securesms.jobs.RefreshOwnProfileJob

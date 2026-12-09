@@ -20,8 +20,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.pirtch.core.util.toLocalDateTime
 import org.thoughtcrime.securesms.keyvalue.PirtchStore
-import org.thoughtcrime.securesms.testutil.MockRandom
 import org.thoughtcrime.securesms.testutil.MockPirtchStoreRule
+import org.thoughtcrime.securesms.testutil.MockRandom
 import java.time.Duration
 import java.time.LocalDateTime
 import java.time.ZoneId

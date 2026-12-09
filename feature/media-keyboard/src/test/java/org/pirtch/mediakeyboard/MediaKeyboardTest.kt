@@ -29,8 +29,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.core.ui.CoreUiDependenciesRule
 import org.pirtch.core.ui.compose.keyboard.KeyboardSheetController
 import org.pirtch.core.ui.compose.keyboard.KeyboardSheetKey
@@ -49,6 +47,8 @@ import org.pirtch.mediakeyboard.data.MediaKeyboardRepository
 import org.pirtch.mediakeyboard.data.StickerKeyboardRepository
 import org.pirtch.remoteconfig.FakeRemoteConfigDependencies
 import org.pirtch.remoteconfig.RemoteConfig
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)

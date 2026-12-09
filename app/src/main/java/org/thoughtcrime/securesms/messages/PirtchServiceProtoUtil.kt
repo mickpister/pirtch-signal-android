@@ -6,10 +6,10 @@ import okio.ByteString.Companion.toByteString
 import org.pirtch.core.models.ServiceId
 import org.pirtch.core.util.isNotEmpty
 import org.pirtch.core.util.orNull
-import org.signal.libsignal.protocol.message.DecryptionErrorMessage
-import org.signal.libsignal.zkgroup.groups.GroupMasterKey
 import org.pirtch.remoteconfig.RemoteConfig
 import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroupChange
+import org.signal.libsignal.protocol.message.DecryptionErrorMessage
+import org.signal.libsignal.zkgroup.groups.GroupMasterKey
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.attachments.Cdn
 import org.thoughtcrime.securesms.attachments.PointerAttachment

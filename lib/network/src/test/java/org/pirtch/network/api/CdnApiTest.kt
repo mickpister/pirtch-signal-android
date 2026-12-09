@@ -22,8 +22,6 @@ import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import okio.Buffer
 import org.junit.Test
-import org.signal.libsignal.net.RequestResult
-import org.signal.libsignal.net.ServerSideErrorException
 import org.pirtch.network.config.PirtchCdnUrl
 import org.pirtch.network.config.PirtchCdsiUrl
 import org.pirtch.network.config.PirtchServiceConfiguration
@@ -33,6 +31,8 @@ import org.pirtch.network.config.PirtchSvr2Url
 import org.pirtch.network.config.TrustStore
 import org.pirtch.network.rest.PirtchRestClient
 import org.pirtch.storageservice.storage.protos.groups.AvatarUploadAttributes
+import org.signal.libsignal.net.RequestResult
+import org.signal.libsignal.net.ServerSideErrorException
 import org.whispersystems.pirtchservice.internal.push.AttachmentUploadForm
 import org.whispersystems.pirtchservice.internal.push.ProfileAvatarData
 import org.whispersystems.pirtchservice.internal.push.ProfileAvatarUploadAttributes

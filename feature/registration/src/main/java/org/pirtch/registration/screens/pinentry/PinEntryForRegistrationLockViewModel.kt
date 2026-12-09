@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.onEach
 import org.pirtch.core.models.MasterKey
 import org.pirtch.core.ui.compose.EventDrivenViewModel
 import org.pirtch.core.util.logging.Log
-import org.signal.libsignal.net.RequestResult
 import org.pirtch.network.api.RegistrationApiV2.RegisterAccountError
 import org.pirtch.network.api.RegistrationApiV2.SvrCredentials
 import org.pirtch.registration.NetworkController
@@ -26,6 +25,7 @@ import org.pirtch.registration.RegistrationRepository
 import org.pirtch.registration.RegistrationRoute
 import org.pirtch.registration.screens.util.navigateBack
 import org.pirtch.registration.screens.util.navigateTo
+import org.signal.libsignal.net.RequestResult
 import kotlin.time.Duration.Companion.days
 
 /**

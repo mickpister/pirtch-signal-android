@@ -15,11 +15,11 @@ import org.pirtch.core.util.logging.Log
 import org.pirtch.core.util.logging.logI
 import org.pirtch.core.util.logging.logW
 import org.pirtch.core.util.toByteArray
+import org.pirtch.network.NetworkResult
+import org.pirtch.network.api.CdnApi
 import org.signal.libsignal.net.RequestResult
 import org.signal.libsignal.protocol.InvalidKeyException
 import org.signal.libsignal.provisioning.ProvisioningPublicKey
-import org.pirtch.network.NetworkResult
-import org.pirtch.network.api.CdnApi
 import org.thoughtcrime.securesms.attachments.AttachmentUploadUtil
 import org.thoughtcrime.securesms.backup.BackupFileIOError
 import org.thoughtcrime.securesms.backup.v2.ArchiveValidator

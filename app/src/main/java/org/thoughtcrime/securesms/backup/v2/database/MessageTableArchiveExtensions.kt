@@ -24,8 +24,8 @@ import org.thoughtcrime.securesms.database.MessageTable.Companion.EXPIRES_IN
 import org.thoughtcrime.securesms.database.MessageTable.Companion.PARENT_STORY_ID
 import org.thoughtcrime.securesms.database.MessageTable.Companion.SCHEDULED_DATE
 import org.thoughtcrime.securesms.database.MessageTable.Companion.STORY_TYPE
-import org.thoughtcrime.securesms.database.SearchTable
 import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.database.SearchTable
 import org.thoughtcrime.securesms.database.ThreadTable
 import kotlin.time.Duration.Companion.days
 

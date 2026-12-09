@@ -35,9 +35,9 @@ import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.compose.ui.unit.dp
 import org.pirtch.core.models.badges.Badge
 import org.pirtch.core.ui.compose.DayNightPreviews
-import org.pirtch.core.ui.compose.Scaffolds
 import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.PirtchPreviewWrapper
+import org.pirtch.core.ui.compose.Scaffolds
 import org.pirtch.core.ui.compose.TabbedPager
 import org.pirtch.core.ui.compose.Texts
 import org.pirtch.core.ui.compose.horizontalGutters

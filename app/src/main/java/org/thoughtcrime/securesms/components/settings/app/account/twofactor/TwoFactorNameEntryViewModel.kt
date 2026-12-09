@@ -25,8 +25,8 @@ import org.pirtch.core.models.MasterKey
 import org.pirtch.core.ui.compose.EventDrivenViewModel
 import org.pirtch.core.util.StringUtil
 import org.pirtch.core.util.logging.Log
-import org.signal.libsignal.net.RequestResult
 import org.pirtch.network.service.TwoFactorMethodService
+import org.signal.libsignal.net.RequestResult
 import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.net.PirtchNetwork
 import java.time.Instant

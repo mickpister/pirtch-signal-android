@@ -11,10 +11,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.core.util.CoreUtilDependencies
 import org.pirtch.network.util.JsonUtil
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.whispersystems.pirtchservice.internal.push.SubscriptionsConfiguration
 import java.util.Currency

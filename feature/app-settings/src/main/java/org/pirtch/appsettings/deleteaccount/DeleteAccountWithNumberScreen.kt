@@ -53,9 +53,9 @@ import org.pirtch.appsettings.appSettingsScreen
 import org.pirtch.appsettings.deleteaccount.DeleteAccountState.Dialog
 import org.pirtch.core.ui.compose.DayNightPreviews
 import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.Scaffolds
-import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.Snackbars
 import org.pirtch.core.ui.compose.TextFields
 import org.pirtch.core.ui.R as CoreUiR

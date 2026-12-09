@@ -8,6 +8,7 @@ package org.pirtch.network.api
 import org.jetbrains.annotations.VisibleForTesting
 import org.pirtch.core.models.ServiceId
 import org.pirtch.core.util.logging.Log
+import org.pirtch.network.crypto.SealedSenderAccess
 import org.signal.libsignal.net.AuthMessagesService
 import org.signal.libsignal.net.MismatchedDeviceException
 import org.signal.libsignal.net.MultiRecipientMessageResponse
@@ -23,7 +24,6 @@ import org.signal.libsignal.net.UnauthMessagesService
 import org.signal.libsignal.net.UnsealedSendFailure
 import org.signal.libsignal.net.UserBasedAuthorization
 import org.signal.libsignal.net.UserBasedSendAuthorization
-import org.pirtch.network.crypto.SealedSenderAccess
 import org.whispersystems.pirtchservice.api.websocket.PirtchWebSocket
 
 /**

@@ -19,10 +19,10 @@ import org.pirtch.appsettings.routes.navigateBack
 import org.pirtch.appsettings.routes.navigateTo
 import org.pirtch.core.ui.compose.ComposeFragment
 import org.pirtch.core.ui.compose.NightPreview
+import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.Rows
 import org.pirtch.core.ui.compose.Scaffolds
-import org.pirtch.core.ui.compose.PirtchIcons
 import org.thoughtcrime.securesms.components.settings.app.appSettingsRouter
 import org.thoughtcrime.securesms.util.navigation.safeNavigate
 

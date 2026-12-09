@@ -53,9 +53,9 @@ import org.pirtch.core.ui.compose.DayNightPreviews
 import org.pirtch.core.ui.compose.Dividers
 import org.pirtch.core.ui.compose.IconButtons.IconButton
 import org.pirtch.core.ui.compose.LargeFontPreviews
+import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.Scaffolds
-import org.pirtch.core.ui.compose.PirtchIcons
 import org.thoughtcrime.securesms.R
 import org.pirtch.core.ui.R as CoreUiR
 

@@ -9,9 +9,9 @@ import android.app.Application
 import org.pirtch.benchmark.setup.BenchmarkMessageApiV2
 import org.pirtch.benchmark.setup.NoOpJob
 import org.pirtch.core.util.UptimeSleepTimer
-import org.signal.libsignal.net.Network
 import org.pirtch.network.api.MessageApiV2
 import org.pirtch.network.config.PirtchServiceConfiguration
+import org.signal.libsignal.net.Network
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.dependencies.ApplicationDependencyProvider
 import org.thoughtcrime.securesms.jobmanager.JobManager

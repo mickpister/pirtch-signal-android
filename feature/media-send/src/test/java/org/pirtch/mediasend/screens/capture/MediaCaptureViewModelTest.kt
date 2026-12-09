@@ -36,8 +36,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.core.models.media.Media
 import org.pirtch.core.util.SeekableFileDescriptor
 import org.pirtch.mediasend.MediaRecipientId
@@ -48,6 +46,8 @@ import org.pirtch.mediasend.MediaSendFlowState
 import org.pirtch.mediasend.MediaSendRoute
 import org.pirtch.mediasend.R
 import org.pirtch.mediasend.SnackbarEvent
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 

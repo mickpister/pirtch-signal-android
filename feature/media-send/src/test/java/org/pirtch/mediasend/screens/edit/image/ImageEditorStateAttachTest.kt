@@ -11,10 +11,10 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isGreaterThan
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.imageeditor.core.model.EditorModel
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.pirtch.imageeditor.core.model.EditorModel
 
 /**
  * An editor state is cached per URI and so outlives the pager page drawing it. Removing media shifts the survivors

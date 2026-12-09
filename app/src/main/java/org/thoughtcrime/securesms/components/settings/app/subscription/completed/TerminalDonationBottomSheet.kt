@@ -38,8 +38,8 @@ import org.pirtch.core.ui.compose.BottomSheets
 import org.pirtch.core.ui.compose.Buttons
 import org.pirtch.core.ui.compose.ComposeBottomSheetDialogFragment
 import org.pirtch.core.ui.compose.DayNightPreviews
-import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.viewModel
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.app.AppSettingsActivity

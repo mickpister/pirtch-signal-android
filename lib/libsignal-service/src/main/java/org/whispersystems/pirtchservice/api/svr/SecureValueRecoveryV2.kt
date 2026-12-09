@@ -9,7 +9,6 @@ import org.pirtch.core.util.Hex
 import org.pirtch.core.util.PinHashUtil
 import org.pirtch.core.util.crypto.InvalidCiphertextException
 import org.pirtch.core.util.logging.Log
-import org.signal.libsignal.svr2.PinHash
 import org.pirtch.network.NetworkResult
 import org.pirtch.network.config.PirtchServiceConfiguration
 import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException
@@ -21,6 +20,7 @@ import org.pirtch.svr2.proto.DeleteRequest
 import org.pirtch.svr2.proto.ExposeRequest
 import org.pirtch.svr2.proto.Request
 import org.pirtch.svr2.proto.RestoreRequest
+import org.signal.libsignal.svr2.PinHash
 import org.whispersystems.pirtchservice.api.fromWebSocketRequest
 import org.whispersystems.pirtchservice.api.svr.SecureValueRecovery.BackupResponse
 import org.whispersystems.pirtchservice.api.svr.SecureValueRecovery.DeleteResponse

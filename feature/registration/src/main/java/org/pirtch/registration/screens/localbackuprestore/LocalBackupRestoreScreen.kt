@@ -52,8 +52,8 @@ import org.pirtch.core.ui.compose.AllDevicePreviews
 import org.pirtch.core.ui.compose.BottomSheets
 import org.pirtch.core.ui.compose.Buttons
 import org.pirtch.core.ui.compose.KeepScreenOnEffect
-import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.util.bytes
 import org.pirtch.core.util.mebiBytes
 import org.pirtch.registration.R

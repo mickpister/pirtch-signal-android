@@ -28,8 +28,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.core.database.update
 import org.pirtch.core.database.withinTransaction
 import org.pirtch.core.models.ServiceId.ACI
@@ -38,12 +36,14 @@ import org.pirtch.core.util.AppForegroundObserver
 import org.pirtch.core.util.Hex
 import org.pirtch.core.util.Util
 import org.pirtch.core.util.logging.Log
-import org.signal.libsignal.zkgroup.profiles.ProfileKey
 import org.pirtch.remoteconfig.RemoteConfig
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.signal.libsignal.zkgroup.profiles.ProfileKey
 import org.thoughtcrime.securesms.backup.v2.MessageBackupTier
 import org.thoughtcrime.securesms.database.IssueReporter
-import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.database.model.IssuePriority
 import org.thoughtcrime.securesms.database.model.StickerPackId
 import org.thoughtcrime.securesms.dependencies.AppDependencies

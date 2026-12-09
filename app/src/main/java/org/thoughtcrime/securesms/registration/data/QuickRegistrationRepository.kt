@@ -15,10 +15,10 @@ import okio.ByteString.Companion.toByteString
 import org.pirtch.core.util.Base64.decode
 import org.pirtch.core.util.isNotNullOrBlank
 import org.pirtch.core.util.logging.Log
-import org.signal.libsignal.protocol.InvalidKeyException
-import org.signal.libsignal.provisioning.ProvisioningPublicKey
 import org.pirtch.network.NetworkResult
 import org.pirtch.registration.proto.RegistrationProvisionMessage
+import org.signal.libsignal.protocol.InvalidKeyException
+import org.signal.libsignal.provisioning.ProvisioningPublicKey
 import org.thoughtcrime.securesms.backup.v2.MessageBackupTier
 import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies

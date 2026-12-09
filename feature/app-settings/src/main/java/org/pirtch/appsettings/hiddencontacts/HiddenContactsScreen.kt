@@ -37,10 +37,10 @@ import org.pirtch.appsettings.appSettingsScreen
 import org.pirtch.core.models.recipients.RecipientId
 import org.pirtch.core.ui.compose.DayNightPreviews
 import org.pirtch.core.ui.compose.Dialogs
-import org.pirtch.core.ui.compose.Rows
-import org.pirtch.core.ui.compose.Scaffolds
 import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.PirtchPreviewWrapper
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.Scaffolds
 import org.pirtch.core.ui.compose.Snackbars
 import org.pirtch.core.ui.R as CoreUiR
 

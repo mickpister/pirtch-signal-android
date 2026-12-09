@@ -25,10 +25,10 @@ import org.pirtch.core.models.badges.Badge
 import org.pirtch.core.ui.compose.Buttons
 import org.pirtch.core.ui.compose.ComposeFragment
 import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.Rows
 import org.pirtch.core.ui.compose.Scaffolds
-import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.pirtch.donations.StripeDeclineCode
 import org.thoughtcrime.securesms.components.settings.app.appSettingsRouter

@@ -6,6 +6,8 @@ import arrow.core.raise.merge
 import org.pirtch.core.models.ServiceId
 import org.pirtch.core.util.logging.Log
 import org.pirtch.core.util.roundedString
+import org.pirtch.network.api.KeysApiV2
+import org.pirtch.remoteconfig.RemoteConfig
 import org.signal.libsignal.net.RequestResult
 import org.signal.libsignal.protocol.InvalidKeyException
 import org.signal.libsignal.protocol.InvalidKeyIdException
@@ -15,8 +17,6 @@ import org.signal.libsignal.protocol.state.KyberPreKeyRecord
 import org.signal.libsignal.protocol.state.PreKeyRecord
 import org.signal.libsignal.protocol.state.SignalProtocolStore
 import org.signal.libsignal.protocol.state.SignedPreKeyRecord
-import org.pirtch.network.api.KeysApiV2
-import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.crypto.PreKeyUtil
 import org.thoughtcrime.securesms.crypto.storage.PreKeyMetadataStore
 import org.thoughtcrime.securesms.dependencies.AppDependencies

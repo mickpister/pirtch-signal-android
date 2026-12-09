@@ -26,10 +26,10 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.pirtch.devicetransfer.NewDeviceRestoreStatus
 import org.pirtch.registration.RegistrationFlowEvent
 import org.pirtch.registration.RegistrationRoute
+import org.robolectric.RobolectricTestRunner
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)

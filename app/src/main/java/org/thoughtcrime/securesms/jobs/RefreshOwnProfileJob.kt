@@ -7,19 +7,19 @@ import org.pirtch.core.util.ExpiringProfileCredentialUtil
 import org.pirtch.core.util.Util
 import org.pirtch.core.util.crypto.InvalidCiphertextException
 import org.pirtch.core.util.logging.Log
+import org.pirtch.network.exceptions.PushNetworkException
+import org.pirtch.storage.keyvalue.isTerminal
 import org.signal.libsignal.net.RequestResult
 import org.signal.libsignal.usernames.BaseUsernameException
 import org.signal.libsignal.usernames.Username
 import org.signal.libsignal.zkgroup.profiles.ExpiringProfileKeyCredential
 import org.signal.libsignal.zkgroup.profiles.ProfileKey
-import org.pirtch.network.exceptions.PushNetworkException
-import org.pirtch.storage.keyvalue.isTerminal
 import org.thoughtcrime.securesms.badges.BadgeRepository
 import org.thoughtcrime.securesms.badges.Badges
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository
 import org.thoughtcrime.securesms.crypto.ProfileKeyUtil
-import org.thoughtcrime.securesms.database.RecipientTable.PhoneNumberSharingState
 import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.database.RecipientTable.PhoneNumberSharingState
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
@@ -31,8 +31,8 @@ import org.thoughtcrime.securesms.profiles.manage.UsernameRepository
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.ProfileUtil
 import org.whispersystems.pirtchservice.api.crypto.ProfileCipher
-import org.whispersystems.pirtchservice.api.profiles.ProfileAndCredential
 import org.whispersystems.pirtchservice.api.profiles.PirtchServiceProfile
+import org.whispersystems.pirtchservice.api.profiles.ProfileAndCredential
 import java.io.IOException
 
 /**

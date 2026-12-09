@@ -33,8 +33,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.core.database.SqlUtil
 import org.pirtch.core.database.exists
 import org.pirtch.core.database.select
@@ -50,6 +48,8 @@ import org.pirtch.core.util.requireNonNullString
 import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup
 import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroupChange
 import org.pirtch.storageservice.storage.protos.groups.local.DecryptedMember
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.contacts.management.ContactsManagementRepository.DeleteEligibility
 import org.thoughtcrime.securesms.contacts.management.ContactsManagementRepository.DeleteResult
@@ -64,11 +64,11 @@ import org.thoughtcrime.securesms.database.MentionUtil
 import org.thoughtcrime.securesms.database.MessageTable
 import org.thoughtcrime.securesms.database.MessageType
 import org.thoughtcrime.securesms.database.MessageTypes
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.RecipientIdentifiers
 import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.database.SenderKeyTable
 import org.thoughtcrime.securesms.database.SessionTable
-import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.ThreadTable
 import org.thoughtcrime.securesms.database.model.GroupCallUpdateDetailsUtil
 import org.thoughtcrime.securesms.database.model.Mention

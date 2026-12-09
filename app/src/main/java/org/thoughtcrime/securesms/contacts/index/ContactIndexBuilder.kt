@@ -18,8 +18,8 @@ import org.pirtch.core.util.logging.Log
 import org.pirtch.core.util.requireInt
 import org.pirtch.core.util.requireLongOrNull
 import org.pirtch.core.util.requireString
-import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.util.PirtchE164Util
 
 /**

@@ -15,11 +15,11 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import org.pirtch.core.util.Base64
 import org.pirtch.core.util.logging.Log
-import org.signal.libsignal.net.RequestResult
 import org.pirtch.registration.NetworkController
 import org.pirtch.registration.PersistedFlowState
 import org.pirtch.registration.StorageController
 import org.pirtch.registration.sample.storage.RegistrationPreferences
+import org.signal.libsignal.net.RequestResult
 
 class MainScreenViewModel(
   private val storageController: StorageController,

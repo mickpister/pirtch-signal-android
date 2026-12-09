@@ -14,7 +14,6 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import org.pirtch.core.ui.compose.EventDrivenViewModel
 import org.pirtch.core.util.logging.Log
-import org.signal.libsignal.net.RequestResult
 import org.pirtch.network.api.RegistrationApiV2.SvrCredentials
 import org.pirtch.registration.NetworkController
 import org.pirtch.registration.RegistrationFlowEvent
@@ -23,6 +22,7 @@ import org.pirtch.registration.RegistrationRepository
 import org.pirtch.registration.RegistrationRoute
 import org.pirtch.registration.RestoreDecision
 import org.pirtch.registration.screens.util.navigateTo
+import org.signal.libsignal.net.RequestResult
 
 /**
  * ViewModel for the SVR restore PIN entry screen.

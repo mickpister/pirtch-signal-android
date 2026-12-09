@@ -9,13 +9,6 @@ import kotlinx.coroutines.runBlocking
 import org.pirtch.core.models.ServiceId
 import org.pirtch.core.util.Hex
 import org.pirtch.core.util.logging.Log
-import org.signal.libsignal.net.RequestResult
-import org.signal.libsignal.net.UnauthProfilesService
-import org.signal.libsignal.zkgroup.VerificationFailedException
-import org.signal.libsignal.zkgroup.profiles.ClientZkProfileOperations
-import org.signal.libsignal.zkgroup.profiles.ExpiringProfileKeyCredential
-import org.signal.libsignal.zkgroup.profiles.ProfileKey
-import org.signal.libsignal.zkgroup.profiles.ProfileKeyCredentialRequestContext
 import org.pirtch.network.NetworkResult
 import org.pirtch.network.crypto.SealedSenderAccess
 import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException
@@ -25,6 +18,13 @@ import org.pirtch.network.websocket.WebSocketRequestMessage
 import org.pirtch.network.websocket.WebsocketResponse
 import org.pirtch.network.websocket.get
 import org.pirtch.network.websocket.put
+import org.signal.libsignal.net.RequestResult
+import org.signal.libsignal.net.UnauthProfilesService
+import org.signal.libsignal.zkgroup.VerificationFailedException
+import org.signal.libsignal.zkgroup.profiles.ClientZkProfileOperations
+import org.signal.libsignal.zkgroup.profiles.ExpiringProfileKeyCredential
+import org.signal.libsignal.zkgroup.profiles.ProfileKey
+import org.signal.libsignal.zkgroup.profiles.ProfileKeyCredentialRequestContext
 import org.whispersystems.pirtchservice.api.crypto.ProfileCipher
 import org.whispersystems.pirtchservice.api.crypto.ProfileCipherOutputStream
 import org.whispersystems.pirtchservice.api.fromWebSocketRequest

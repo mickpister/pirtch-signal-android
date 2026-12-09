@@ -47,8 +47,8 @@ import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.testing.Flag
-import org.thoughtcrime.securesms.testing.RemoteConfigForTest
 import org.thoughtcrime.securesms.testing.PirtchActivityRule
+import org.thoughtcrime.securesms.testing.RemoteConfigForTest
 import org.thoughtcrime.securesms.testing.TestRemoteConfigFlag
 import org.whispersystems.pirtchservice.api.storage.IAPSubscriptionId
 import org.whispersystems.pirtchservice.api.subscriptions.ActiveSubscription

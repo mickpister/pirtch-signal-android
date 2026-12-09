@@ -4,9 +4,9 @@ import kotlinx.coroutines.runBlocking
 import org.pirtch.core.models.ServiceId
 import org.pirtch.core.util.Base64
 import org.pirtch.core.util.logging.Log
+import org.pirtch.network.NetworkResult
 import org.signal.libsignal.protocol.IdentityKey
 import org.signal.libsignal.protocol.IdentityKeyPair
-import org.pirtch.network.NetworkResult
 import org.thoughtcrime.securesms.components.settings.app.changenumber.ChangeNumberRepository
 import org.thoughtcrime.securesms.database.model.databaseprotos.PendingChangeNumberMetadata
 import org.thoughtcrime.securesms.dependencies.AppDependencies

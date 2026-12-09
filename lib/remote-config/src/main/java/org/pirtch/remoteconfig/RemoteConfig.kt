@@ -11,7 +11,6 @@ import org.pirtch.core.util.kibiBytes
 import org.pirtch.core.util.logging.Log
 import org.pirtch.core.util.mebiBytes
 import org.pirtch.core.util.serialization.PirtchJson
-import org.signal.libsignal.net.RequestResult
 import org.pirtch.network.api.RemoteConfigApi.GetRemoteConfigError
 import org.pirtch.network.api.RemoteConfigApi.RemoteConfigResult
 import org.pirtch.remoteconfig.RemoteConfig.INTERNAL_USER_KEY
@@ -23,6 +22,7 @@ import org.pirtch.remoteconfig.RemoteConfig.remoteBoolean
 import org.pirtch.remoteconfig.RemoteConfig.remoteValue
 import org.pirtch.remoteconfig.RemoteConfig.retryReceiptMaxCount
 import org.pirtch.remoteconfig.RemoteConfig.retryReceiptMaxCountResetAge
+import org.signal.libsignal.net.RequestResult
 import java.util.TreeMap
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock

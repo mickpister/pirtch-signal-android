@@ -36,8 +36,8 @@ import androidx.fragment.app.activityViewModels
 import org.pirtch.core.ui.compose.BottomSheets
 import org.pirtch.core.ui.compose.ComposeBottomSheetDialogFragment
 import org.pirtch.core.ui.compose.DayNightPreviews
-import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.util.getParcelableArrayListCompat
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.app.AppSettingsActivity

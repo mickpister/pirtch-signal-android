@@ -13,8 +13,6 @@ import assertk.assertions.isNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.core.database.insertInto
 import org.pirtch.core.database.select
 import org.pirtch.core.util.readToList
@@ -22,6 +20,8 @@ import org.pirtch.core.util.readToSingleObject
 import org.pirtch.core.util.requireInt
 import org.pirtch.core.util.requireNonNullString
 import org.pirtch.core.util.requireString
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import org.thoughtcrime.securesms.testutil.PirtchDatabaseMigrationRule
 
 @Suppress("ClassName")

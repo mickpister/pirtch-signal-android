@@ -19,9 +19,9 @@ import assertk.assertions.isEqualTo
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.uicomponents.codeentryfield.CodeEntryFieldState.Companion.CODE_LENGTH
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.pirtch.uicomponents.codeentryfield.CodeEntryFieldState.Companion.CODE_LENGTH
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)

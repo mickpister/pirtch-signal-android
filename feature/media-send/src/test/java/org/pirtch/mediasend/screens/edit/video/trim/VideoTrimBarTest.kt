@@ -25,9 +25,9 @@ import assertk.assertions.isNotEmpty
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.ui.CoreUiDependenciesRule
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.pirtch.core.ui.CoreUiDependenciesRule
 
 /**
  * Covers how the bar turns touches into events: which part a drag grabs, that every drag is closed out however it ends,

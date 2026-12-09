@@ -7,10 +7,10 @@ package org.thoughtcrime.securesms.components.settings.app.account.twofactor.ver
 
 import org.pirtch.appsettings.twofactorverify.PasskeyAssertionParameters
 import org.pirtch.core.util.logging.Log
+import org.pirtch.network.api.AccountApiV2
 import org.signal.libsignal.net.MfaNotVerifiedException
 import org.signal.libsignal.net.MfaVerificationCredential
 import org.signal.libsignal.net.RequestResult
-import org.pirtch.network.api.AccountApiV2
 import org.thoughtcrime.securesms.BuildConfig
 import org.thoughtcrime.securesms.megaphone.TwoFactorReminderSchedule
 import org.thoughtcrime.securesms.net.PirtchNetwork

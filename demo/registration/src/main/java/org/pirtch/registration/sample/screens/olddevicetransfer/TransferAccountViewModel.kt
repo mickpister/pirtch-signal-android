@@ -21,10 +21,10 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.pirtch.core.util.Base64
 import org.pirtch.core.util.logging.Log
-import org.signal.libsignal.provisioning.ProvisioningPublicKey
 import org.pirtch.registration.proto.RegistrationProvisionMessage
 import org.pirtch.registration.sample.RegistrationApplication
 import org.pirtch.registration.sample.storage.RegistrationPreferences
+import org.signal.libsignal.provisioning.ProvisioningPublicKey
 import org.whispersystems.pirtchservice.api.buildOkHttpClient
 import org.whispersystems.pirtchservice.api.chooseUrl
 import org.whispersystems.pirtchservice.internal.crypto.PrimaryProvisioningCipher

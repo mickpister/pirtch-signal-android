@@ -27,8 +27,8 @@ import org.thoughtcrime.securesms.backup.v2.importer.ContactArchiveImporter
 import org.thoughtcrime.securesms.backup.v2.importer.DistributionListArchiveImporter
 import org.thoughtcrime.securesms.backup.v2.importer.GroupArchiveImporter
 import org.thoughtcrime.securesms.backup.v2.util.toLocal
-import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 

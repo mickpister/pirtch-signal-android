@@ -9,8 +9,8 @@ import com.fasterxml.jackson.annotation.JsonProperty
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
 import org.pirtch.core.models.ServiceId
 import org.pirtch.core.util.Base64
-import org.signal.libsignal.protocol.IdentityKey
 import org.pirtch.network.util.JsonUtil
+import org.signal.libsignal.protocol.IdentityKey
 import java.security.MessageDigest
 
 class IdentityCheckRequest(

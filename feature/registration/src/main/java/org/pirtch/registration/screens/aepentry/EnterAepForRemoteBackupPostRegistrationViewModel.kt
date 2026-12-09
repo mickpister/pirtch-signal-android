@@ -12,12 +12,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import org.pirtch.core.models.AccountEntropyPool
 import org.pirtch.core.ui.compose.EventDrivenViewModel
 import org.pirtch.core.util.logging.Log
-import org.signal.libsignal.net.RequestResult
 import org.pirtch.registration.NetworkController
 import org.pirtch.registration.RegistrationFlowEvent
 import org.pirtch.registration.RegistrationRepository
 import org.pirtch.registration.RegistrationRoute
 import org.pirtch.registration.screens.util.navigateTo
+import org.signal.libsignal.net.RequestResult
 
 class EnterAepForRemoteBackupPostRegistrationViewModel(
   private val repository: RegistrationRepository,

@@ -14,8 +14,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.core.database.select
 import org.pirtch.core.database.update
 import org.pirtch.core.models.ServiceId
@@ -23,6 +21,8 @@ import org.pirtch.core.models.ServiceId.ACI
 import org.pirtch.core.models.ServiceId.PNI
 import org.pirtch.core.util.readToSingleObject
 import org.pirtch.core.util.requireLongOrNull
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import org.signal.libsignal.protocol.ReusedBaseKeyException
 import org.signal.libsignal.protocol.ecc.ECKeyPair
 import org.signal.libsignal.protocol.ecc.ECPublicKey

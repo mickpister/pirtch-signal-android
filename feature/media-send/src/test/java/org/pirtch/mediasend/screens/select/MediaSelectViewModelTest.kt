@@ -32,12 +32,12 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.core.models.media.MediaFolder
 import org.pirtch.mediasend.MediaSendDependenciesRule
 import org.pirtch.mediasend.MediaSendFlowState
 import org.pirtch.mediasend.MediaSendRepository
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * Covers when the select screen reads the media store: once when it opens, again each time it comes back after

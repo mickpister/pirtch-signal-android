@@ -13,8 +13,8 @@ import io.mockk.mockk
 import io.mockk.spyk
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
-import org.signal.libsignal.net.RequestResult
 import org.pirtch.network.crypto.SealedSenderAccess
+import org.signal.libsignal.net.RequestResult
 
 class KeysApiV2Test {
 

@@ -29,9 +29,9 @@ import org.pirtch.appsettings.R
 import org.pirtch.core.models.badges.Badge
 import org.pirtch.core.ui.compose.Buttons
 import org.pirtch.core.ui.compose.DayNightPreviews
-import org.pirtch.core.ui.compose.Scaffolds
 import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.PirtchPreviewWrapper
+import org.pirtch.core.ui.compose.Scaffolds
 import org.pirtch.core.ui.compose.Snackbars
 import org.pirtch.core.ui.compose.Texts
 import org.pirtch.core.ui.compose.theme.PirtchTheme

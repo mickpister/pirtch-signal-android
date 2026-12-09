@@ -19,9 +19,9 @@ import assertk.assertions.isEmpty
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.camera.CameraDisplay
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.pirtch.camera.CameraDisplay
 
 /**
  * Covers what the zoom bar puts on screen for a given lens and window, which of its levels reads as the one showing, and

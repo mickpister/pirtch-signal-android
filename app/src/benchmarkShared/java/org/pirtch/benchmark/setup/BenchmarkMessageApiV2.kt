@@ -6,6 +6,8 @@
 package org.pirtch.benchmark.setup
 
 import org.pirtch.core.models.ServiceId
+import org.pirtch.network.api.MessageApiV2
+import org.pirtch.network.crypto.SealedSenderAccess
 import org.signal.libsignal.net.MultiRecipientMessageResponse
 import org.signal.libsignal.net.MultiRecipientSendAuthorization
 import org.signal.libsignal.net.MultiRecipientSendFailure
@@ -15,8 +17,6 @@ import org.signal.libsignal.net.SingleOutboundSealedSenderMessage
 import org.signal.libsignal.net.SingleOutboundUnsealedMessage
 import org.signal.libsignal.net.SyncSendFailure
 import org.signal.libsignal.net.UnsealedSendFailure
-import org.pirtch.network.api.MessageApiV2
-import org.pirtch.network.crypto.SealedSenderAccess
 import org.whispersystems.pirtchservice.api.websocket.PirtchWebSocket
 
 /**

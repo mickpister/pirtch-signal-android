@@ -38,9 +38,9 @@ import org.pirtch.appsettings.twofactornameentry.TwoFactorNameEntryAction
 import org.pirtch.appsettings.twofactornameentry.TwoFactorNameEntryEvent
 import org.pirtch.appsettings.twofactornameentry.TwoFactorNameEntryState
 import org.pirtch.core.models.MasterKey
+import org.pirtch.network.service.TwoFactorMethodService
 import org.signal.libsignal.net.MfaKeyNotFoundException
 import org.signal.libsignal.net.RequestResult
-import org.pirtch.network.service.TwoFactorMethodService
 import org.thoughtcrime.securesms.testing.CoroutineDispatcherRule
 import java.io.IOException
 import java.time.Instant

@@ -17,9 +17,9 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.pirtch.core.util.logging.Log
-import org.signal.libsignal.zkgroup.VerificationFailedException
 import org.pirtch.network.service.ArchiveError
 import org.pirtch.remoteconfig.RemoteConfig
+import org.signal.libsignal.zkgroup.VerificationFailedException
 import org.thoughtcrime.securesms.backup.v2.BackupRepository
 import org.thoughtcrime.securesms.backup.v2.MessageBackupTier
 import org.thoughtcrime.securesms.testutil.MockPirtchStoreRule

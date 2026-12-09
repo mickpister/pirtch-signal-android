@@ -15,6 +15,8 @@ import io.mockk.spyk
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.pirtch.core.models.ServiceId
+import org.pirtch.network.crypto.SealedSenderAccess
+import org.pirtch.network.crypto.UnidentifiedAccess
 import org.signal.libsignal.net.MismatchedDeviceException
 import org.signal.libsignal.net.RequestResult
 import org.signal.libsignal.net.RequestUnauthorizedException
@@ -22,8 +24,6 @@ import org.signal.libsignal.net.SealedSendFailure
 import org.signal.libsignal.net.UserBasedAuthorization
 import org.signal.libsignal.net.UserBasedSendAuthorization
 import org.signal.libsignal.zkgroup.groupsend.GroupSendFullToken
-import org.pirtch.network.crypto.SealedSenderAccess
-import org.pirtch.network.crypto.UnidentifiedAccess
 import java.util.UUID
 
 class MessageApiV2Test {

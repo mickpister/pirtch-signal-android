@@ -60,9 +60,9 @@ import org.pirtch.core.ui.compose.AllDevicePreviews
 import org.pirtch.core.ui.compose.Dividers
 import org.pirtch.core.ui.compose.IconButtons.IconButton
 import org.pirtch.core.ui.compose.LargeFontPreviews
+import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.Scaffolds
-import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.TextFields
 import org.pirtch.registration.R
 import org.pirtch.registration.screens.OnePaneRegistrationScaffold

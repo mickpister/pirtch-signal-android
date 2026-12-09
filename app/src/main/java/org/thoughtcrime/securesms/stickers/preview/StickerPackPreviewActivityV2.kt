@@ -70,10 +70,10 @@ import org.pirtch.core.ui.compose.DayNightPreviews
 import org.pirtch.core.ui.compose.Dialogs
 import org.pirtch.core.ui.compose.DropdownMenus
 import org.pirtch.core.ui.compose.IconButtons.IconButton
+import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.Rows
 import org.pirtch.core.ui.compose.Scaffolds
-import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.Snackbars
 import org.pirtch.core.ui.compose.dismissWithAnimation
 import org.pirtch.core.ui.compose.theme.PirtchTheme

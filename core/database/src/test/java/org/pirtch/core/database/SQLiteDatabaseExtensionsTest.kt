@@ -15,13 +15,13 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.core.util.readToSingleObject
 import org.pirtch.core.util.requireBlob
 import org.pirtch.core.util.requireFloat
 import org.pirtch.core.util.requireLong
 import org.pirtch.core.util.requireString
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(manifest = Config.NONE, application = Application::class)

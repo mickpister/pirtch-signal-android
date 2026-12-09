@@ -24,11 +24,11 @@ import kotlinx.coroutines.launch
 import org.pirtch.core.ui.compose.EventDrivenViewModel
 import org.pirtch.core.util.UsernameUtil
 import org.pirtch.core.util.logging.Log
-import org.signal.libsignal.net.RequestResult
 import org.pirtch.network.service.UsernameService.ConfirmUsernameError
 import org.pirtch.network.service.UsernameService.ReserveUsernameError
 import org.pirtch.registration.RegistrationFlowEvent
 import org.pirtch.registration.RegistrationRepository
+import org.signal.libsignal.net.RequestResult
 import org.whispersystems.pirtchservice.api.util.discriminator
 import kotlin.time.Duration.Companion.milliseconds
 

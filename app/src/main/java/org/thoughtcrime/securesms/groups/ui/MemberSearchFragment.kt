@@ -43,8 +43,8 @@ import org.pirtch.core.ui.compose.ComposeFragment
 import org.pirtch.core.ui.compose.Dialogs
 import org.pirtch.core.ui.compose.Dividers
 import org.pirtch.core.ui.compose.LocalFragmentManager
-import org.pirtch.core.ui.compose.Rows
 import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Rows
 import org.pirtch.core.util.logging.Log
 import org.pirtch.core.util.requireParcelableCompat
 import org.pirtch.remoteconfig.SelectionLimits

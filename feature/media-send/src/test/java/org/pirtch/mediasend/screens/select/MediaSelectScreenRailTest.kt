@@ -24,14 +24,14 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.core.models.media.Media
 import org.pirtch.core.models.media.MediaFolder
 import org.pirtch.core.ui.CoreUiDependenciesRule
 import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.pirtch.mediasend.MediaSendDependenciesRule
 import org.pirtch.mediasend.test.TestTags
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * Covers the selected media rail following the newest selection. The rail is narrower than the selection it holds well

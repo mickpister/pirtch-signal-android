@@ -5,9 +5,9 @@ import org.pirtch.core.util.Base64
 import org.pirtch.core.util.Hex
 import org.pirtch.core.util.requireString
 import org.pirtch.core.util.toLocalDateTime
-import org.signal.libsignal.zkgroup.profiles.ExpiringProfileKeyCredential
 import org.pirtch.spinner.ColumnTransformer
 import org.pirtch.spinner.DefaultColumnTransformer
+import org.signal.libsignal.zkgroup.profiles.ExpiringProfileKeyCredential
 import org.thoughtcrime.securesms.database.model.databaseprotos.ExpiringProfileKeyCredentialColumnData
 import java.security.MessageDigest
 

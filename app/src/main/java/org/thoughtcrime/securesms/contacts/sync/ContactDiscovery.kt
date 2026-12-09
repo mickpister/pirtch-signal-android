@@ -17,8 +17,8 @@ import org.pirtch.core.util.UuidUtil
 import org.pirtch.core.util.logging.Log
 import org.pirtch.core.util.orNull
 import org.thoughtcrime.securesms.BuildConfig
-import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.SyncSystemContactLinksJob
 import org.thoughtcrime.securesms.keyvalue.PirtchStore

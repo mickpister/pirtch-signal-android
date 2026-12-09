@@ -15,8 +15,8 @@ import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.service.webrtc.links.CallLinkRoomId
-import org.thoughtcrime.securesms.service.webrtc.links.ReadCallLinkResult
 import org.thoughtcrime.securesms.service.webrtc.links.PirtchCallLinkManager
+import org.thoughtcrime.securesms.service.webrtc.links.ReadCallLinkResult
 
 class CallLinkDetailsRepository(
   private val callLinkManager: PirtchCallLinkManager = AppDependencies.pirtchCallManager.callLinkManager

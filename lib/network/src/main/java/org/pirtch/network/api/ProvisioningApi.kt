@@ -7,13 +7,13 @@ package org.pirtch.network.api
 
 import org.pirtch.core.util.Base64
 import org.pirtch.core.util.urlEncode
-import org.signal.libsignal.protocol.InvalidKeyException
-import org.signal.libsignal.provisioning.ProvisioningPublicKey
 import org.pirtch.network.NetworkResult
 import org.pirtch.network.websocket.WebSocketRequestMessage
 import org.pirtch.network.websocket.get
 import org.pirtch.network.websocket.put
 import org.pirtch.registration.proto.RegistrationProvisionMessage
+import org.signal.libsignal.protocol.InvalidKeyException
+import org.signal.libsignal.provisioning.ProvisioningPublicKey
 import org.whispersystems.pirtchservice.api.fromWebSocketRequest
 import org.whispersystems.pirtchservice.api.provisioning.ProvisioningMessage
 import org.whispersystems.pirtchservice.api.provisioning.RestoreMethod

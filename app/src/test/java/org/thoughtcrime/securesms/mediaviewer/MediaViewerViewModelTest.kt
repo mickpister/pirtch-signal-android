@@ -50,8 +50,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.core.models.database.AttachmentId
 import org.pirtch.core.models.recipients.RecipientId
 import org.pirtch.mediaviewer.MediaViewerAction
@@ -62,6 +60,8 @@ import org.pirtch.paging.PagingController
 import org.pirtch.paging.StateFlowPagedData
 import org.pirtch.uicomponents.styledtext.StyleRange
 import org.pirtch.uicomponents.styledtext.StyledString
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.spoiler.SpoilerAnnotation
 import org.thoughtcrime.securesms.database.DatabaseObserver

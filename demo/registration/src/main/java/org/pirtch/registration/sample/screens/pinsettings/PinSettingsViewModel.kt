@@ -13,10 +13,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import org.pirtch.core.util.logging.Log
-import org.signal.libsignal.net.RequestResult
 import org.pirtch.network.api.RegistrationApiV2.AccountAttributes
 import org.pirtch.registration.NetworkController
 import org.pirtch.registration.sample.storage.RegistrationPreferences
+import org.signal.libsignal.net.RequestResult
 
 /**
  * ViewModel for the PIN settings screen.

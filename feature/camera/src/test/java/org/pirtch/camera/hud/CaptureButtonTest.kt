@@ -24,9 +24,9 @@ import assertk.assertions.isTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.camera.test.TestTags
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.pirtch.camera.test.TestTags
 
 /**
  * Covers what the capture button makes of a gesture: which of a tap, a hold and a drag to the lock it reports, and that

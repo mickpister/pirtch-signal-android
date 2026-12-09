@@ -5,9 +5,9 @@
 
 package org.pirtch.network.rest
 
-import org.signal.libsignal.net.RequestResult
 import org.pirtch.network.NetworkResult
 import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException
+import org.signal.libsignal.net.RequestResult
 import java.io.IOException
 
 /**

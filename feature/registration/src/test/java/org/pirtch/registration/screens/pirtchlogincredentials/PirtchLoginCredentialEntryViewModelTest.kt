@@ -34,7 +34,6 @@ import org.junit.Before
 import org.junit.Test
 import org.pirtch.core.models.AccountEntropyPool
 import org.pirtch.core.models.ServiceId.ACI
-import org.signal.libsignal.net.RequestResult
 import org.pirtch.network.api.RegistrationApiV2.MfaFailureResponse
 import org.pirtch.network.api.RegistrationApiV2.RegisterAccountError
 import org.pirtch.network.api.RegistrationApiV2.RegisterAccountResponse
@@ -54,6 +53,7 @@ import org.pirtch.registration.screens.restoreselection.RegisteredState
 import org.pirtch.registration.screens.shared.AccountIdError
 import org.pirtch.registration.screens.twofactorselection.TwoFactorMethod
 import org.pirtch.registration.screens.twofactorselection.WebAuthnParameters
+import org.signal.libsignal.net.RequestResult
 import java.io.IOException
 import java.util.UUID
 import kotlin.time.Duration

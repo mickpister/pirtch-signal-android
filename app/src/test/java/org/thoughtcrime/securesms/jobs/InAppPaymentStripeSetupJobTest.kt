@@ -21,14 +21,14 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.core.util.logging.Log
 import org.pirtch.donations.InAppPaymentType
 import org.pirtch.donations.PaymentSource
 import org.pirtch.donations.PaymentSourceType
-import org.signal.libsignal.net.RequestResult
 import org.pirtch.network.rest.RestStatusCodeError
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.signal.libsignal.net.RequestResult
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsTestRule
 import org.thoughtcrime.securesms.components.settings.app.subscription.StripeRepository
 import org.thoughtcrime.securesms.database.InAppPaymentTable

@@ -16,8 +16,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.archive.local.proto.Metadata
 import org.pirtch.archive.proto.AccountData
 import org.pirtch.archive.proto.BackupInfo
@@ -26,6 +24,8 @@ import org.pirtch.archive.stream.EncryptedBackupWriter
 import org.pirtch.core.models.backup.BackupId
 import org.pirtch.core.models.backup.MessageBackupKey
 import org.pirtch.core.util.Util
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import java.io.ByteArrayOutputStream
 import javax.crypto.Cipher
 import javax.crypto.spec.IvParameterSpec

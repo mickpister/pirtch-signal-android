@@ -16,11 +16,11 @@ import org.pirtch.storage.keyvalue.NotificationProfileValues
 import org.pirtch.storage.keyvalue.OnboardingValues
 import org.pirtch.storage.keyvalue.PhoneNumberPrivacyValues
 import org.pirtch.storage.keyvalue.PinValues
+import org.pirtch.storage.keyvalue.PirtchPreferenceDataStore
 import org.pirtch.storage.keyvalue.ProxyValues
 import org.pirtch.storage.keyvalue.RegistrationValues
 import org.pirtch.storage.keyvalue.ReleaseChannelValues
 import org.pirtch.storage.keyvalue.RemoteConfigValues
-import org.pirtch.storage.keyvalue.PirtchPreferenceDataStore
 import org.pirtch.storage.keyvalue.StorageServiceValues
 import org.pirtch.storage.keyvalue.SvrValues
 import org.pirtch.storage.keyvalue.TooltipValues

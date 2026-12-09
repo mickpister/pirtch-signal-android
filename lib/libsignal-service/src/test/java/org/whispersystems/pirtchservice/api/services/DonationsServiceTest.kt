@@ -7,10 +7,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.signal.libsignal.net.RequestResult
 import org.pirtch.network.NetworkResult
 import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException
 import org.pirtch.network.rest.RestStatusCodeError
+import org.signal.libsignal.net.RequestResult
 import org.whispersystems.pirtchservice.api.donations.DonationPermitProvider
 import org.whispersystems.pirtchservice.api.donations.DonationsApi
 import org.whispersystems.pirtchservice.api.subscriptions.ActiveSubscription

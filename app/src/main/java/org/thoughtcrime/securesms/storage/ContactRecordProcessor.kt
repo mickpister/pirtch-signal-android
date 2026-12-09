@@ -11,8 +11,8 @@ import org.pirtch.core.util.logging.Log
 import org.pirtch.core.util.nullIfBlank
 import org.pirtch.core.util.nullIfEmpty
 import org.thoughtcrime.securesms.crypto.ProfileKeyUtil
-import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.database.model.RecipientRecord
 import org.thoughtcrime.securesms.jobs.RetrieveProfileJob
 import org.thoughtcrime.securesms.keyvalue.PirtchStore

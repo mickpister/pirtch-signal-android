@@ -14,8 +14,6 @@ import assertk.assertions.isTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.core.database.SqlUtil
 import org.pirtch.core.database.insertInto
 import org.pirtch.core.database.select
@@ -24,6 +22,8 @@ import org.pirtch.core.util.requireBoolean
 import org.pirtch.core.util.requireInt
 import org.pirtch.core.util.requireLong
 import org.pirtch.core.util.requireNonNullString
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import org.thoughtcrime.securesms.testutil.PirtchDatabaseMigrationRule
 
 @Suppress("ClassName")

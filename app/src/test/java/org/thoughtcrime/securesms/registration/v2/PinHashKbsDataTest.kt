@@ -9,8 +9,8 @@ import org.junit.Test
 import org.pirtch.core.models.MasterKey
 import org.pirtch.core.util.PinHashUtil
 import org.pirtch.core.util.StreamUtil
-import org.signal.libsignal.svr2.PinHash
 import org.pirtch.network.util.JsonUtil
+import org.signal.libsignal.svr2.PinHash
 import org.thoughtcrime.securesms.registration.v2.testdata.KbsTestVector
 import org.thoughtcrime.securesms.testutil.SecureRandomTestUtil
 

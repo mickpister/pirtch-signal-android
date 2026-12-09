@@ -10,11 +10,11 @@ import org.pirtch.core.models.database.AttachmentId
 import org.pirtch.core.util.Util
 import org.pirtch.core.util.logging.Log
 import org.pirtch.glide.decryptableuri.DecryptableUri
-import org.signal.libsignal.net.RequestResult
 import org.pirtch.network.api.AttachmentUploadResult
 import org.pirtch.network.api.CdnApi
 import org.pirtch.network.service.ArchiveError
 import org.pirtch.remoteconfig.RemoteConfig
+import org.signal.libsignal.net.RequestResult
 import org.thoughtcrime.securesms.attachments.AttachmentUploadUtil
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment
 import org.thoughtcrime.securesms.backup.v2.ArchiveDatabaseExecutor

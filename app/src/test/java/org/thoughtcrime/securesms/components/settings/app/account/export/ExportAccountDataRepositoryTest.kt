@@ -25,12 +25,12 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.appsettings.exportaccountdata.ExportAccountDataFormat
 import org.pirtch.core.util.serialization.PirtchJson
-import org.signal.libsignal.net.RequestResult
 import org.pirtch.network.api.AccountApiV2
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.signal.libsignal.net.RequestResult
 import org.thoughtcrime.securesms.components.settings.app.account.export.ExportAccountDataRepository.GenerateReportResult
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.testing.CoroutineDispatcherRule

@@ -44,8 +44,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
 import org.pirtch.core.ui.compose.Buttons
 import org.pirtch.core.ui.compose.ComposeDialogFragment
-import org.pirtch.core.ui.compose.Scaffolds
 import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Scaffolds
 import org.pirtch.core.ui.enableEdgeToEdge
 import org.pirtch.core.ui.rememberIsSplitPane
 import org.pirtch.core.util.BreakIteratorCompat

@@ -15,6 +15,10 @@ import org.pirtch.core.models.backup.MessageBackupKey
 import org.pirtch.core.util.Base64
 import org.pirtch.core.util.logging.Log
 import org.pirtch.core.util.urlEncode
+import org.pirtch.network.NetworkResult
+import org.pirtch.network.websocket.WebSocketRequestMessage
+import org.pirtch.network.websocket.get
+import org.pirtch.network.websocket.put
 import org.signal.libsignal.net.AuthDevicesService
 import org.signal.libsignal.net.DeviceIdNotFoundException
 import org.signal.libsignal.net.RequestResult
@@ -22,10 +26,6 @@ import org.signal.libsignal.protocol.IdentityKeyPair
 import org.signal.libsignal.protocol.InvalidKeyException
 import org.signal.libsignal.provisioning.ProvisioningPublicKey
 import org.signal.libsignal.zkgroup.profiles.ProfileKey
-import org.pirtch.network.NetworkResult
-import org.pirtch.network.websocket.WebSocketRequestMessage
-import org.pirtch.network.websocket.get
-import org.pirtch.network.websocket.put
 import org.whispersystems.pirtchservice.api.fromWebSocketRequest
 import org.whispersystems.pirtchservice.api.link.LinkedDeviceVerificationCodeResponse
 import org.whispersystems.pirtchservice.api.link.SetLinkedDeviceTransferArchiveRequest

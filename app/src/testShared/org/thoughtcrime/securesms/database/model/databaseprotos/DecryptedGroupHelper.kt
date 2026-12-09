@@ -3,12 +3,12 @@ package org.thoughtcrime.securesms.database.model.databaseprotos
 import okio.ByteString.Companion.toByteString
 import org.pirtch.core.models.ServiceId
 import org.pirtch.core.models.ServiceId.ACI
-import org.signal.libsignal.zkgroup.groups.GroupMasterKey
 import org.pirtch.storageservice.storage.protos.groups.Member
 import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroupChange
 import org.pirtch.storageservice.storage.protos.groups.local.DecryptedMember
 import org.pirtch.storageservice.storage.protos.groups.local.DecryptedPendingMember
 import org.pirtch.storageservice.storage.protos.groups.local.DecryptedRequestingMember
+import org.signal.libsignal.zkgroup.groups.GroupMasterKey
 import org.whispersystems.pirtchservice.internal.push.GroupContextV2
 import java.util.UUID
 

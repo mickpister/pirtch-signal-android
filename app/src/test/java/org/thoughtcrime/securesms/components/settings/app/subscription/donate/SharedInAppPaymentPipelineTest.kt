@@ -12,13 +12,13 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.donations.CreditCardPaymentSource
 import org.pirtch.donations.InAppPaymentType
 import org.pirtch.donations.PayPalPaymentSource
 import org.pirtch.donations.SEPADebitPaymentSource
 import org.pirtch.donations.StripeApi
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository.toErrorSource
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsTestRule

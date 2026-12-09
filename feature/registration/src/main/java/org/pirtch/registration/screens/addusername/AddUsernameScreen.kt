@@ -68,13 +68,13 @@ import org.pirtch.core.ui.compose.Dividers
 import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.TextFields
 import org.pirtch.core.util.UsernameUtil
-import org.signal.libsignal.usernames.Username
 import org.pirtch.registration.R
 import org.pirtch.registration.screens.OnePaneRegistrationScaffold
 import org.pirtch.registration.screens.RegistrationScaffold
 import org.pirtch.registration.screens.TwoPaneRegistrationScaffold
 import org.pirtch.registration.screens.attachDebugLogHelper
 import org.pirtch.registration.test.TestTags
+import org.signal.libsignal.usernames.Username
 
 /** Size of the avatar artwork, whose sphere fills its box edge to edge. */
 private val AVATAR_SIZE = 72.dp

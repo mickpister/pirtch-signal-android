@@ -32,13 +32,13 @@ import org.pirtch.core.util.billing.OneTimePurchase
 import org.pirtch.core.util.billing.OneTimePurchaseResult
 import org.pirtch.core.util.billing.PurchaseLauncher
 import org.pirtch.network.api.RegistrationApiV2.CreateLoginReceiptCredentialError
+import org.pirtch.registration.PirtchLoginPriceResult
+import org.pirtch.registration.PirtchLoginPurchaseResult
+import org.pirtch.registration.PirtchLoginPurchaseStep
 import org.pirtch.registration.RegisteredAccountData
 import org.pirtch.registration.RegistrationFlowEvent
 import org.pirtch.registration.RegistrationRepository
 import org.pirtch.registration.RegistrationRoute
-import org.pirtch.registration.PirtchLoginPriceResult
-import org.pirtch.registration.PirtchLoginPurchaseResult
-import org.pirtch.registration.PirtchLoginPurchaseStep
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PirtchLoginPaymentViewModelTest {

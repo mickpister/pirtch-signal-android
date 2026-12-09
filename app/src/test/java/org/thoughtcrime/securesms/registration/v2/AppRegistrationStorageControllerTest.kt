@@ -36,9 +36,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
-import org.robolectric.annotation.Config
 import org.pirtch.archive.LocalBackupRestoreProgress
 import org.pirtch.core.models.AccountEntropyPool
 import org.pirtch.core.models.MasterKey
@@ -47,7 +44,6 @@ import org.pirtch.core.models.ServiceId.PNI
 import org.pirtch.core.util.Result
 import org.pirtch.core.util.contentproviders.BlobProvider
 import org.pirtch.core.util.crypto.AttachmentSecretProvider
-import org.signal.libsignal.protocol.IdentityKeyPair
 import org.pirtch.registration.RestoreDecision
 import org.pirtch.registration.proto.AccountData
 import org.pirtch.registration.proto.LinkedDeviceData
@@ -56,13 +52,17 @@ import org.pirtch.storage.keyvalue.Completed
 import org.pirtch.storage.keyvalue.NewAccount
 import org.pirtch.storage.keyvalue.Skipped
 import org.pirtch.storage.protos.RestoreDecisionState
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.signal.libsignal.protocol.IdentityKeyPair
 import org.thoughtcrime.securesms.backup.FullBackupImporter
 import org.thoughtcrime.securesms.backup.v2.local.ArchiveFileSystem
 import org.thoughtcrime.securesms.backup.v2.local.LocalArchiver
 import org.thoughtcrime.securesms.crypto.PreKeyUtil
 import org.thoughtcrime.securesms.crypto.ProfileKeyUtil
-import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.runJobBlocking

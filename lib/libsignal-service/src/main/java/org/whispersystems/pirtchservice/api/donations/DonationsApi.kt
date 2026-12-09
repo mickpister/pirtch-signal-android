@@ -9,10 +9,6 @@ import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonProperty
 import org.pirtch.core.util.Base64
 import org.pirtch.core.util.urlEncode
-import org.signal.libsignal.net.RequestResult
-import org.signal.libsignal.zkgroup.receipts.ReceiptCredentialPresentation
-import org.signal.libsignal.zkgroup.receipts.ReceiptCredentialRequest
-import org.signal.libsignal.zkgroup.receipts.ReceiptCredentialResponse
 import org.pirtch.network.NetworkResult
 import org.pirtch.network.exceptions.MalformedResponseException
 import org.pirtch.network.rest.RestStatusCodeError
@@ -21,6 +17,10 @@ import org.pirtch.network.websocket.delete
 import org.pirtch.network.websocket.get
 import org.pirtch.network.websocket.post
 import org.pirtch.network.websocket.put
+import org.signal.libsignal.net.RequestResult
+import org.signal.libsignal.zkgroup.receipts.ReceiptCredentialPresentation
+import org.signal.libsignal.zkgroup.receipts.ReceiptCredentialRequest
+import org.signal.libsignal.zkgroup.receipts.ReceiptCredentialResponse
 import org.whispersystems.pirtchservice.api.fromWebSocketRequest
 import org.whispersystems.pirtchservice.api.subscriptions.ActiveSubscription
 import org.whispersystems.pirtchservice.api.subscriptions.PayPalConfirmPaymentIntentResponse

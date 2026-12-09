@@ -5,8 +5,6 @@
 
 package org.pirtch.registration.sample.debug
 
-import org.signal.libsignal.net.BadRequestError
-import org.signal.libsignal.net.RequestResult
 import org.pirtch.network.api.RegistrationApiV2.ChargeFailure
 import org.pirtch.network.api.RegistrationApiV2.ChargeFailureResponse
 import org.pirtch.network.api.RegistrationApiV2.RegistrationLockResponse
@@ -14,6 +12,8 @@ import org.pirtch.network.api.RegistrationApiV2.SessionMetadata
 import org.pirtch.network.api.RegistrationApiV2.SvrCredentials
 import org.pirtch.network.api.RegistrationApiV2.ThirdPartyServiceErrorResponse
 import org.pirtch.registration.NetworkController
+import org.signal.libsignal.net.BadRequestError
+import org.signal.libsignal.net.RequestResult
 import java.io.IOException
 import kotlin.reflect.KClass
 import kotlin.reflect.KParameter

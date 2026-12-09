@@ -6,11 +6,11 @@
 package org.thoughtcrime.securesms.registration.data
 
 import okio.ByteString.Companion.toByteString
+import org.pirtch.storage.protos.LinkedDeviceInfo
+import org.pirtch.storage.protos.LocalRegistrationMetadata
 import org.signal.libsignal.protocol.IdentityKeyPair
 import org.signal.libsignal.protocol.state.KyberPreKeyRecord
 import org.signal.libsignal.protocol.state.SignedPreKeyRecord
-import org.pirtch.storage.protos.LinkedDeviceInfo
-import org.pirtch.storage.protos.LocalRegistrationMetadata
 import org.whispersystems.pirtchservice.api.account.PreKeyCollection
 
 /**

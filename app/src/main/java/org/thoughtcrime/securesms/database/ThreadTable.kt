@@ -41,9 +41,9 @@ import org.pirtch.core.util.requireLong
 import org.pirtch.core.util.requireLongOrNull
 import org.pirtch.core.util.requireString
 import org.pirtch.core.util.toInt
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedPendingMember
 import org.signal.libsignal.zkgroup.InvalidInputException
 import org.signal.libsignal.zkgroup.groups.GroupMasterKey
-import org.pirtch.storageservice.storage.protos.groups.local.DecryptedPendingMember
 import org.thoughtcrime.securesms.components.settings.app.chats.folders.ChatFolderRecord
 import org.thoughtcrime.securesms.conversationlist.model.ConversationFilter
 import org.thoughtcrime.securesms.database.MessageTable.MarkedMessageInfo

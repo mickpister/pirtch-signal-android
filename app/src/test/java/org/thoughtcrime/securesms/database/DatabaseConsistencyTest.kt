@@ -11,14 +11,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.core.database.ForeignKeyConstraint
 import org.pirtch.core.database.Index
 import org.pirtch.core.database.getForeignKeys
 import org.pirtch.core.database.getIndexes
 import org.pirtch.core.util.readToList
 import org.pirtch.core.util.requireNonNullString
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import org.thoughtcrime.securesms.database.helpers.PirtchDatabaseMigrations
 import org.thoughtcrime.securesms.testing.JdbcSqliteDatabase
 import org.thoughtcrime.securesms.testing.TestPirtchSQLiteDatabase

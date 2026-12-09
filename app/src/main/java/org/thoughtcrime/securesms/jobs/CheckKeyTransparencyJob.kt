@@ -1,12 +1,12 @@
 package org.thoughtcrime.securesms.jobs
 
 import org.pirtch.core.util.logging.Log
-import org.signal.libsignal.net.KeyTransparency.CheckMode
-import org.signal.libsignal.net.RequestResult
-import org.signal.libsignal.usernames.Username
 import org.pirtch.network.crypto.UnidentifiedAccess
 import org.pirtch.remoteconfig.RemoteConfig
 import org.pirtch.storage.keyvalue.PhoneNumberPrivacyValues.PhoneNumberDiscoverabilityMode
+import org.signal.libsignal.net.KeyTransparency.CheckMode
+import org.signal.libsignal.net.RequestResult
+import org.signal.libsignal.usernames.Username
 import org.thoughtcrime.securesms.crypto.ProfileKeyUtil
 import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.KeyTransparencyStore

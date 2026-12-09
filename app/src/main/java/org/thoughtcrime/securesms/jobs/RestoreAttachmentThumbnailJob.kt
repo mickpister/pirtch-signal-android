@@ -7,11 +7,11 @@ package org.thoughtcrime.securesms.jobs
 import kotlinx.coroutines.runBlocking
 import org.pirtch.core.models.database.AttachmentId
 import org.pirtch.core.util.logging.Log
-import org.signal.libsignal.protocol.InvalidMessageException
 import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException
 import org.pirtch.network.service.ArchiveService
 import org.pirtch.network.service.successOrThrow
 import org.pirtch.remoteconfig.RemoteConfig
+import org.signal.libsignal.protocol.InvalidMessageException
 import org.thoughtcrime.securesms.attachments.InvalidAttachmentException
 import org.thoughtcrime.securesms.backup.v2.ArchiveDatabaseExecutor
 import org.thoughtcrime.securesms.backup.v2.BackupRepository

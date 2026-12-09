@@ -19,7 +19,6 @@ import org.pirtch.core.models.AccountEntropyPool
 import org.pirtch.core.models.ServiceId.ACI
 import org.pirtch.core.ui.compose.EventDrivenViewModel
 import org.pirtch.core.util.logging.Log
-import org.signal.libsignal.net.RequestResult
 import org.pirtch.network.api.RegistrationApiV2.RegisterAccountError
 import org.pirtch.registration.NetworkController
 import org.pirtch.registration.RegistrationFlowEvent
@@ -34,6 +33,7 @@ import org.pirtch.registration.screens.twofactorselection.WebAuthnParameters
 import org.pirtch.registration.screens.twofactorselection.toAuthenticationRoute
 import org.pirtch.registration.screens.util.navigateBack
 import org.pirtch.registration.screens.util.navigateTo
+import org.signal.libsignal.net.RequestResult
 
 /**
  * View model for [PirtchLoginCredentialEntryScreen], where a user who already owns a Pirtch Login types in both halves

@@ -2,7 +2,6 @@ package org.thoughtcrime.securesms.keyvalue
 
 import org.pirtch.archive.proto.BackupDebugInfo
 import org.pirtch.remoteconfig.RemoteConfig
-import org.signal.ringrtc.CallManager.DataMode
 import org.pirtch.storage.keyvalue.KeyValueStore
 import org.pirtch.storage.keyvalue.PirtchStoreValueDelegate
 import org.pirtch.storage.keyvalue.PirtchStoreValues
@@ -11,6 +10,7 @@ import org.pirtch.storage.keyvalue.integerValue
 import org.pirtch.storage.keyvalue.map
 import org.pirtch.storage.keyvalue.protoValue
 import org.pirtch.storage.keyvalue.withPrecondition
+import org.signal.ringrtc.CallManager.DataMode
 import org.thoughtcrime.securesms.BuildConfig
 import org.thoughtcrime.securesms.database.model.IssuePriority
 import org.thoughtcrime.securesms.keyvalue.protos.IssueNotifyTimes

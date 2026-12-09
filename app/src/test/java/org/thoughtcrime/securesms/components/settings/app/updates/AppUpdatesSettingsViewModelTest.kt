@@ -28,12 +28,12 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
 import org.pirtch.appsettings.updates.AppUpdatesSettingsEvent
 import org.pirtch.appsettings.updates.AppUpdatesSettingsState
 import org.pirtch.storage.keyvalue.ApkUpdateValues
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.ApkUpdateJob
 import org.thoughtcrime.securesms.keyvalue.PirtchStore

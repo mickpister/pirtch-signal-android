@@ -29,7 +29,6 @@ import org.pirtch.core.models.database.AttachmentId
 import org.pirtch.core.ui.compose.EventDrivenViewModel
 import org.pirtch.core.util.concurrent.PirtchDispatchers
 import org.pirtch.core.util.logging.Log
-import org.signal.libsignal.protocol.incrementalmac.InvalidMacException
 import org.pirtch.mediaviewer.MediaViewerAction
 import org.pirtch.mediaviewer.MediaViewerEvent
 import org.pirtch.mediaviewer.MediaViewerItem
@@ -40,6 +39,7 @@ import org.pirtch.paging.PagedData
 import org.pirtch.paging.PagingConfig
 import org.pirtch.paging.ProxyPagingController
 import org.pirtch.paging.StateFlowPagedData
+import org.signal.libsignal.protocol.incrementalmac.InvalidMacException
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.conversation.toStyledString
 import org.thoughtcrime.securesms.database.DatabaseObserver

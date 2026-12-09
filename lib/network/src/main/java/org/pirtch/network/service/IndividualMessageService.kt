@@ -14,6 +14,11 @@ import org.jetbrains.annotations.VisibleForTesting
 import org.pirtch.core.models.ServiceId
 import org.pirtch.core.util.Base64.decodeBase64OrThrow
 import org.pirtch.core.util.logging.Log
+import org.pirtch.network.api.KeysApiV2
+import org.pirtch.network.api.MessageApiV2
+import org.pirtch.network.crypto.SealedSenderAccess
+import org.pirtch.network.service.MessageService.SendError
+import org.pirtch.network.service.MessageService.SendSuccess
 import org.signal.libsignal.net.MismatchedDeviceException
 import org.signal.libsignal.net.RateLimitChallengeException
 import org.signal.libsignal.net.RequestResult
@@ -37,11 +42,6 @@ import org.signal.libsignal.protocol.message.PlaintextContent
 import org.signal.libsignal.protocol.message.PreKeySignalMessage
 import org.signal.libsignal.protocol.message.SignalMessage
 import org.signal.libsignal.protocol.state.PreKeyBundle
-import org.pirtch.network.api.KeysApiV2
-import org.pirtch.network.api.MessageApiV2
-import org.pirtch.network.crypto.SealedSenderAccess
-import org.pirtch.network.service.MessageService.SendError
-import org.pirtch.network.service.MessageService.SendSuccess
 import org.whispersystems.pirtchservice.api.PirtchServiceAccountDataStore
 import org.whispersystems.pirtchservice.api.PirtchSessionLock
 import org.whispersystems.pirtchservice.api.crypto.EnvelopeContent

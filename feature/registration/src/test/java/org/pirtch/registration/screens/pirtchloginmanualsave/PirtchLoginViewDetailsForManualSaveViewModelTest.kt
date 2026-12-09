@@ -24,10 +24,10 @@ import org.junit.Before
 import org.junit.Test
 import org.pirtch.core.models.AccountEntropyPool
 import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.pirtchlogin.RecoveryKeyGroups
 import org.pirtch.registration.RegistrationFlowEvent
 import org.pirtch.registration.RegistrationFlowState
 import org.pirtch.registration.RegistrationRoute
-import org.pirtch.pirtchlogin.RecoveryKeyGroups
 import java.util.UUID
 
 @OptIn(ExperimentalCoroutinesApi::class)

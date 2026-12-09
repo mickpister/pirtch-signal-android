@@ -14,13 +14,13 @@ import org.pirtch.core.models.MasterKey
 import org.pirtch.core.models.ServiceId.ACI
 import org.pirtch.core.models.ServiceId.PNI
 import org.pirtch.core.util.Base64
-import org.signal.libsignal.protocol.IdentityKeyPair
-import org.signal.libsignal.zkgroup.profiles.ProfileKey
 import org.pirtch.network.api.RegistrationApiV2.SvrCredentials
 import org.pirtch.registration.NetworkController
 import org.pirtch.registration.NewRegistrationData
 import org.pirtch.registration.PreExistingRegistrationData
 import org.pirtch.registration.RestoreDecision
+import org.signal.libsignal.protocol.IdentityKeyPair
+import org.signal.libsignal.zkgroup.profiles.ProfileKey
 
 /**
  * SharedPreferences-based storage for registration data that doesn't need

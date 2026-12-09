@@ -13,14 +13,14 @@ import org.pirtch.core.util.UuidUtil
 import org.pirtch.core.util.concurrent.PirtchDispatchers
 import org.pirtch.core.util.logging.Log
 import org.pirtch.core.util.toByteArray
+import org.pirtch.network.NetworkResult
+import org.pirtch.network.service.UsernameService.ConfirmUsernameError
+import org.pirtch.network.service.UsernameService.ReserveUsernameError
 import org.signal.libsignal.net.RequestResult
 import org.signal.libsignal.usernames.BaseUsernameException
 import org.signal.libsignal.usernames.Username
 import org.signal.libsignal.usernames.UsernameLinkInvalidEntropyDataLength
 import org.signal.libsignal.usernames.UsernameLinkInvalidLinkData
-import org.pirtch.network.NetworkResult
-import org.pirtch.network.service.UsernameService.ConfirmUsernameError
-import org.pirtch.network.service.UsernameService.ReserveUsernameError
 import org.thoughtcrime.securesms.components.settings.app.usernamelinks.main.UsernameLinkResetResult
 import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies

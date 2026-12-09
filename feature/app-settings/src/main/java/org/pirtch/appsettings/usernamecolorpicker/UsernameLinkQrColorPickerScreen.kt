@@ -42,10 +42,10 @@ import org.pirtch.appsettings.usernamelinks.QrCodeState
 import org.pirtch.appsettings.usernamelinks.UsernameQrCodeColorScheme
 import org.pirtch.core.ui.compose.Buttons
 import org.pirtch.core.ui.compose.DayNightPreviews
-import org.pirtch.core.ui.compose.QrCodeData
-import org.pirtch.core.ui.compose.Scaffolds
 import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.PirtchPreviewWrapper
+import org.pirtch.core.ui.compose.QrCodeData
+import org.pirtch.core.ui.compose.Scaffolds
 import org.pirtch.core.ui.R as CoreUiR
 
 @VisibleForTesting

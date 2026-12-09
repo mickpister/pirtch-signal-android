@@ -8,8 +8,8 @@ package org.thoughtcrime.securesms.database
 import android.database.Cursor
 import org.pirtch.core.util.Base64
 import org.pirtch.core.util.requireBlob
-import org.signal.libsignal.protocol.state.KyberPreKeyRecord
 import org.pirtch.spinner.ColumnTransformer
+import org.signal.libsignal.protocol.state.KyberPreKeyRecord
 
 object KyberKeyTransformer : ColumnTransformer {
   override fun matches(tableName: String?, columnName: String): Boolean {

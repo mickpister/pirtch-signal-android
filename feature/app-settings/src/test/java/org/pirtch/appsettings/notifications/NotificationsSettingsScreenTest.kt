@@ -22,9 +22,9 @@ import assertk.assertions.containsExactly
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.appsettings.R
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.pirtch.appsettings.R
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)

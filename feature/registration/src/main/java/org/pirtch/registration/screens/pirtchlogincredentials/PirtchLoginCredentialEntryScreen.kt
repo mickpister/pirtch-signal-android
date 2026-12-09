@@ -64,12 +64,14 @@ import kotlinx.coroutines.launch
 import org.pirtch.core.ui.compose.AllDevicePreviews
 import org.pirtch.core.ui.compose.Buttons
 import org.pirtch.core.ui.compose.Dialogs
-import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.TextFields
 import org.pirtch.passwordmanager.PirtchCredentialManager
 import org.pirtch.passwordmanager.compose.attachPasswordAutoFillHelper
 import org.pirtch.passwordmanager.compose.passwordAutoFillHelper
+import org.pirtch.pirtchlogin.RecoveryKeyGroups
+import org.pirtch.pirtchlogin.beta.PirtchLoginBetaTag
 import org.pirtch.registration.R
 import org.pirtch.registration.fonts.MonoTypeface
 import org.pirtch.registration.screens.OnePaneRegistrationScaffold
@@ -83,8 +85,6 @@ import org.pirtch.registration.screens.shared.AccountIdVisualTransformation
 import org.pirtch.registration.screens.shared.BackTopAppBar
 import org.pirtch.registration.screens.shared.accountIdTextStyle
 import org.pirtch.registration.test.TestTags
-import org.pirtch.pirtchlogin.RecoveryKeyGroups
-import org.pirtch.pirtchlogin.beta.PirtchLoginBetaTag
 
 private val REVEAL_BUTTON_SIZE = 48.dp
 private val RECOVERY_KEY_LINE_HEIGHT = 36.sp

@@ -11,8 +11,6 @@ import org.pirtch.core.models.ServiceId
 import org.pirtch.core.models.recipients.RecipientId
 import org.pirtch.core.util.Base64
 import org.pirtch.core.util.toInt
-import org.signal.libsignal.zkgroup.groups.GroupMasterKey
-import org.signal.libsignal.zkgroup.groups.GroupSecretParams
 import org.pirtch.storageservice.storage.protos.groups.AccessControl
 import org.pirtch.storageservice.storage.protos.groups.Member
 import org.pirtch.storageservice.storage.protos.groups.local.DecryptedBannedMember
@@ -22,12 +20,14 @@ import org.pirtch.storageservice.storage.protos.groups.local.DecryptedPendingMem
 import org.pirtch.storageservice.storage.protos.groups.local.DecryptedRequestingMember
 import org.pirtch.storageservice.storage.protos.groups.local.DecryptedTimer
 import org.pirtch.storageservice.storage.protos.groups.local.EnabledState
+import org.signal.libsignal.zkgroup.groups.GroupMasterKey
+import org.signal.libsignal.zkgroup.groups.GroupSecretParams
 import org.thoughtcrime.securesms.backup.v2.ArchiveGroup
 import org.thoughtcrime.securesms.backup.v2.util.toLocal
 import org.thoughtcrime.securesms.conversation.colors.AvatarColorHash
 import org.thoughtcrime.securesms.database.GroupTable
-import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.database.model.databaseprotos.RecipientExtras
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.groups.GroupId

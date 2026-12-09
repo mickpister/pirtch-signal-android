@@ -13,11 +13,11 @@ import org.junit.rules.ExternalResource
 import org.pirtch.core.models.ServiceId.ACI
 import org.pirtch.core.models.recipients.RecipientId
 import org.pirtch.core.util.Util
+import org.pirtch.storage.keyvalue.NewAccount
+import org.pirtch.storage.protos.RestoreDecisionState
 import org.signal.libsignal.protocol.IdentityKey
 import org.signal.libsignal.protocol.IdentityKeyPair
 import org.signal.libsignal.protocol.SignalProtocolAddress
-import org.pirtch.storage.keyvalue.NewAccount
-import org.pirtch.storage.protos.RestoreDecisionState
 import org.thoughtcrime.securesms.PirtchInstrumentationApplicationContext
 import org.thoughtcrime.securesms.crypto.MasterSecretUtil
 import org.thoughtcrime.securesms.crypto.ProfileKeyUtil

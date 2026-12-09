@@ -27,7 +27,6 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import org.pirtch.core.ui.compose.EventDrivenViewModel
 import org.pirtch.core.util.logging.Log
-import org.signal.libsignal.net.RequestResult
 import org.pirtch.network.api.RegistrationApiV2.RegisterAccountError
 import org.pirtch.network.api.RegistrationApiV2.RequestVerificationCodeError
 import org.pirtch.network.api.RegistrationApiV2.SessionMetadata
@@ -44,6 +43,7 @@ import org.pirtch.uicomponents.codeentryfield.CodeEntryFieldAction
 import org.pirtch.uicomponents.codeentryfield.CodeEntryFieldEvents
 import org.pirtch.uicomponents.codeentryfield.CodeEntryFieldPresenter
 import org.pirtch.uicomponents.codeentryfield.CodeEntryFieldState
+import org.signal.libsignal.net.RequestResult
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes

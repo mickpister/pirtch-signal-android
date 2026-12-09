@@ -45,9 +45,9 @@ import org.pirtch.core.ui.compose.Buttons
 import org.pirtch.core.ui.compose.ClearableTextField
 import org.pirtch.core.ui.compose.DayNightPreviews
 import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.Scaffolds
-import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.pirtch.core.ui.viewModel
 import org.pirtch.core.util.getParcelableCompat

@@ -34,13 +34,13 @@ import org.junit.Test
 import org.pirtch.archive.LocalBackupRestoreProgress
 import org.pirtch.core.models.AccountEntropyPool
 import org.pirtch.core.ui.navigation.ResultEventBus
-import org.signal.libsignal.protocol.IdentityKeyPair
-import org.signal.libsignal.zkgroup.profiles.ProfileKey
 import org.pirtch.registration.RegistrationFlowEvent
 import org.pirtch.registration.RegistrationFlowState
 import org.pirtch.registration.RegistrationRepository
 import org.pirtch.registration.RegistrationRoute
 import org.pirtch.registration.RestoreDecision
+import org.signal.libsignal.protocol.IdentityKeyPair
+import org.signal.libsignal.zkgroup.profiles.ProfileKey
 import java.time.LocalDateTime
 
 @OptIn(ExperimentalCoroutinesApi::class)

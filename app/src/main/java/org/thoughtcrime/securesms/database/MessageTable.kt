@@ -71,8 +71,8 @@ import org.pirtch.core.util.requireString
 import org.pirtch.core.util.toInt
 import org.pirtch.core.util.toOptional
 import org.pirtch.core.util.toSingleLine
-import org.signal.libsignal.protocol.IdentityKey
 import org.pirtch.remoteconfig.RemoteConfig
+import org.signal.libsignal.protocol.IdentityKey
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment.DisplayOrderComparator

@@ -17,8 +17,6 @@ import org.junit.BeforeClass
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.core.database.select
 import org.pirtch.core.database.update
 import org.pirtch.core.models.backup.MediaName
@@ -29,6 +27,8 @@ import org.pirtch.core.util.logging.Log
 import org.pirtch.core.util.readToSingleInt
 import org.pirtch.core.util.readToSingleObject
 import org.pirtch.core.util.requireString
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import org.thoughtcrime.securesms.attachments.ArchivedAttachment
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.database.AttachmentTable

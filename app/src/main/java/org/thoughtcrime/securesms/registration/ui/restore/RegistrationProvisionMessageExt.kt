@@ -5,10 +5,10 @@
 
 package org.thoughtcrime.securesms.registration.ui.restore
 
+import org.pirtch.registration.proto.RegistrationProvisionMessage
 import org.signal.libsignal.protocol.IdentityKey
 import org.signal.libsignal.protocol.IdentityKeyPair
 import org.signal.libsignal.protocol.ecc.ECPrivateKey
-import org.pirtch.registration.proto.RegistrationProvisionMessage
 import java.security.InvalidKeyException
 
 /**

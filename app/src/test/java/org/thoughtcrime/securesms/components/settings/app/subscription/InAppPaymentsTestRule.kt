@@ -17,10 +17,10 @@ import org.junit.rules.ExternalResource
 import org.pirtch.core.util.money.FiatMoney
 import org.pirtch.donations.InAppPaymentType
 import org.pirtch.donations.PaymentSourceType
-import org.signal.libsignal.zkgroup.receipts.ReceiptCredentialResponse
 import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException
 import org.pirtch.network.util.JsonUtil
 import org.pirtch.remoteconfig.RemoteConfig
+import org.signal.libsignal.zkgroup.receipts.ReceiptCredentialResponse
 import org.thoughtcrime.securesms.components.settings.app.subscription.DonationSerializationHelper.toFiatValue
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository.toPaymentMethodType
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository.toPaymentSourceType

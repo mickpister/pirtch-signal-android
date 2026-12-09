@@ -12,11 +12,11 @@ import assertk.assertThat
 import assertk.assertions.isEqualTo
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.appsettings.routes.AppSettingsRoute
 import org.pirtch.core.util.getParcelableExtraCompat
 import org.pirtch.donations.InAppPaymentType
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)

@@ -17,13 +17,13 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import org.pirtch.core.ui.compose.EventDrivenViewModel
 import org.pirtch.core.util.logging.Log
-import org.signal.libsignal.net.RequestResult
 import org.pirtch.network.pin.PinValidityChecker
 import org.pirtch.registration.NetworkController
 import org.pirtch.registration.RegistrationFlowEvent
 import org.pirtch.registration.RegistrationFlowState
 import org.pirtch.registration.RegistrationRepository
 import org.pirtch.registration.RestoreDecision
+import org.signal.libsignal.net.RequestResult
 import kotlin.time.toKotlinDuration
 
 /**

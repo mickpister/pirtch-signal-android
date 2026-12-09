@@ -10,9 +10,9 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.annotation.JsonSerialize
 import org.pirtch.core.models.ServiceId
 import org.pirtch.core.util.logging.Log
+import org.pirtch.network.util.JsonUtil
 import org.signal.libsignal.zkgroup.InvalidInputException
 import org.signal.libsignal.zkgroup.profiles.ExpiringProfileKeyCredentialResponse
-import org.pirtch.network.util.JsonUtil
 import java.math.BigDecimal
 
 class PirtchServiceProfile(

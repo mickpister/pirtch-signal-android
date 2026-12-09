@@ -16,7 +16,6 @@ import kotlinx.coroutines.launch
 import org.pirtch.core.models.AccountEntropyPool
 import org.pirtch.core.ui.compose.EventDrivenViewModel
 import org.pirtch.core.util.logging.Log
-import org.signal.libsignal.net.RequestResult
 import org.pirtch.network.api.RegistrationApiV2.RestoreMethod
 import org.pirtch.registration.PendingRestoreOption
 import org.pirtch.registration.RegistrationFlowEvent
@@ -25,6 +24,7 @@ import org.pirtch.registration.RegistrationRepository
 import org.pirtch.registration.RegistrationRoute
 import org.pirtch.registration.RestoreDecision
 import org.pirtch.registration.screens.util.navigateTo
+import org.signal.libsignal.net.RequestResult
 
 /**
  * A view model to be used with [ArchiveRestoreSelectionScreen] after a quick restore.

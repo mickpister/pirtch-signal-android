@@ -22,13 +22,13 @@ import okhttp3.internal.http2.ErrorCode
 import okhttp3.internal.http2.StreamResetException
 import okio.Buffer
 import org.junit.Test
-import org.signal.libsignal.net.RequestResult
-import org.signal.libsignal.net.UploadTooLargeException
 import org.pirtch.network.api.AttachmentApi
 import org.pirtch.network.api.CdnApi
 import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException
 import org.pirtch.network.exceptions.PushNetworkException
 import org.pirtch.storageservice.storage.protos.groups.AvatarUploadAttributes
+import org.signal.libsignal.net.RequestResult
+import org.signal.libsignal.net.UploadTooLargeException
 import org.whispersystems.pirtchservice.api.crypto.AttachmentCipherStreamUtil
 import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachment
 import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachmentStream

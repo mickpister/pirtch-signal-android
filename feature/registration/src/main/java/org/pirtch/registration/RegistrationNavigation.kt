@@ -64,6 +64,8 @@ import org.pirtch.network.api.RegistrationApiV2.SvrCredentials
 import org.pirtch.passwordmanager.PasskeyAssertionResult
 import org.pirtch.passwordmanager.PirtchCredentialManager
 import org.pirtch.passwordmanager.PirtchPasskeyManager
+import org.pirtch.pirtchlogin.pdf.PirtchLoginPdfRenderer
+import org.pirtch.pirtchlogin.viewdetails.PirtchLoginViewDetailsScreen
 import org.pirtch.registration.screens.accountlocked.AccountLockedScreen
 import org.pirtch.registration.screens.accountlocked.AccountLockedScreenEvents
 import org.pirtch.registration.screens.accountlocked.AccountLockedState
@@ -119,14 +121,6 @@ import org.pirtch.registration.screens.pinentry.PinEntryForRegistrationLockViewM
 import org.pirtch.registration.screens.pinentry.PinEntryForSmsBypassViewModel
 import org.pirtch.registration.screens.pinentry.PinEntryForSvrRestoreViewModel
 import org.pirtch.registration.screens.pinentry.PinEntryScreen
-import org.pirtch.registration.screens.quickrestore.QuickRestoreQrScreen
-import org.pirtch.registration.screens.quickrestore.QuickRestoreQrViewModel
-import org.pirtch.registration.screens.remotebackuprestore.RemoteBackupRestoreViewModel
-import org.pirtch.registration.screens.remotebackuprestore.RemoteRestoreScreen
-import org.pirtch.registration.screens.restoreselection.ArchiveRestoreOption
-import org.pirtch.registration.screens.restoreselection.ArchiveRestoreSelectionScreen
-import org.pirtch.registration.screens.restoreselection.ArchiveRestoreSelectionViewModel
-import org.pirtch.registration.screens.restoreselection.RegisteredState
 import org.pirtch.registration.screens.pirtchlogincredentials.PirtchLoginCredentialEntryScreen
 import org.pirtch.registration.screens.pirtchlogincredentials.PirtchLoginCredentialEntryScreenActions
 import org.pirtch.registration.screens.pirtchlogincredentials.PirtchLoginCredentialEntryScreenEvents
@@ -145,6 +139,14 @@ import org.pirtch.registration.screens.pirtchloginpayment.PirtchLoginPaymentScre
 import org.pirtch.registration.screens.pirtchloginpayment.PirtchLoginPaymentScreenActions
 import org.pirtch.registration.screens.pirtchloginpayment.PirtchLoginPaymentScreenEvents
 import org.pirtch.registration.screens.pirtchloginpayment.PirtchLoginPaymentViewModel
+import org.pirtch.registration.screens.quickrestore.QuickRestoreQrScreen
+import org.pirtch.registration.screens.quickrestore.QuickRestoreQrViewModel
+import org.pirtch.registration.screens.remotebackuprestore.RemoteBackupRestoreViewModel
+import org.pirtch.registration.screens.remotebackuprestore.RemoteRestoreScreen
+import org.pirtch.registration.screens.restoreselection.ArchiveRestoreOption
+import org.pirtch.registration.screens.restoreselection.ArchiveRestoreSelectionScreen
+import org.pirtch.registration.screens.restoreselection.ArchiveRestoreSelectionViewModel
+import org.pirtch.registration.screens.restoreselection.RegisteredState
 import org.pirtch.registration.screens.totpentry.TotpEntryScreen
 import org.pirtch.registration.screens.totpentry.TotpEntryViewModel
 import org.pirtch.registration.screens.twofactorselection.TwoFactorMethod
@@ -163,8 +165,6 @@ import org.pirtch.registration.screens.welcome.WelcomeScreenViewModel
 import org.pirtch.registration.util.AccountEntropyPoolParceler
 import org.pirtch.registration.util.SessionMetadataParceler
 import org.pirtch.registration.util.SvrCredentialsParceler
-import org.pirtch.pirtchlogin.pdf.PirtchLoginPdfRenderer
-import org.pirtch.pirtchlogin.viewdetails.PirtchLoginViewDetailsScreen
 
 /**
  * Navigation routes for the registration flow.

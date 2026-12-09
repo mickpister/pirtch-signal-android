@@ -30,10 +30,10 @@ import androidx.compose.ui.unit.dp
 import org.pirtch.appsettings.AppSettingsLazyColumn
 import org.pirtch.appsettings.R
 import org.pirtch.core.ui.compose.AllDevicePreviews
-import org.pirtch.core.ui.compose.Rows
-import org.pirtch.core.ui.compose.Scaffolds
 import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.PirtchPreviewWrapper
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.Scaffolds
 import org.pirtch.core.ui.compose.horizontalGutters
 import org.pirtch.core.ui.R as CoreUiR
 

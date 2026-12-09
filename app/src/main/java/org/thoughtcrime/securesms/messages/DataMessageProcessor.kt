@@ -17,9 +17,9 @@ import org.pirtch.core.util.logging.Log
 import org.pirtch.core.util.orNull
 import org.pirtch.core.util.toOptional
 import org.pirtch.emoji.EmojiUtil
-import org.signal.libsignal.zkgroup.receipts.ReceiptCredentialPresentation
 import org.pirtch.network.util.Preconditions
 import org.pirtch.remoteconfig.RemoteConfig
+import org.signal.libsignal.zkgroup.receipts.ReceiptCredentialPresentation
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.attachments.LocalStickerAttachment
 import org.thoughtcrime.securesms.attachments.PointerAttachment

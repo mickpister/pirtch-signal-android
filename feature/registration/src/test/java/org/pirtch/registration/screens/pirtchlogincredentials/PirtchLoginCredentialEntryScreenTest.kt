@@ -30,16 +30,16 @@ import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.core.ui.CoreUiDependenciesRule
 import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.pirtch.passwordmanager.PirtchCredentialManager
 import org.pirtch.passwordmanager.UsernamePasswordCredential
+import org.pirtch.pirtchlogin.PirtchLoginTestTags
 import org.pirtch.registration.screens.aepentry.AepInput
 import org.pirtch.registration.screens.shared.AccountIdError
 import org.pirtch.registration.test.TestTags
-import org.pirtch.pirtchlogin.PirtchLoginTestTags
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)

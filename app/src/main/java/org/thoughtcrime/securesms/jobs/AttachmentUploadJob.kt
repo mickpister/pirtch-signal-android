@@ -15,13 +15,13 @@ import org.pirtch.core.util.eventbus.EventBus
 import org.pirtch.core.util.inRoundedDays
 import org.pirtch.core.util.logging.Log
 import org.pirtch.core.util.readLength
-import org.signal.libsignal.net.RequestResult
-import org.signal.libsignal.net.RetryLaterException
-import org.signal.libsignal.net.UploadTooLargeException
 import org.pirtch.network.api.AttachmentUploadResult
 import org.pirtch.network.api.CdnApi
 import org.pirtch.protos.resumableuploads.ResumableUpload
 import org.pirtch.remoteconfig.RemoteConfig
+import org.signal.libsignal.net.RequestResult
+import org.signal.libsignal.net.RetryLaterException
+import org.signal.libsignal.net.UploadTooLargeException
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.attachments.AttachmentUploadUtil

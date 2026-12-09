@@ -24,12 +24,10 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.pirtch.core.util.billing.BillingPurchaseState
 import org.pirtch.core.util.billing.OneTimeProductResult
 import org.pirtch.core.util.billing.OneTimePurchaseResult
 import org.pirtch.core.util.logging.Log
-import org.signal.libsignal.net.RequestResult
 import org.pirtch.network.api.RegistrationApiV2.CreateLoginReceiptCredentialError
 import org.pirtch.network.api.RegistrationApiV2.CreateLoginReceiptCredentialResult
 import org.pirtch.network.api.RegistrationApiV2.GetLoginConfigurationError
@@ -38,6 +36,8 @@ import org.pirtch.registration.fakes.FakeNetworkController
 import org.pirtch.registration.fakes.FakeOneTimePurchaseApi
 import org.pirtch.registration.fakes.FakeStorageController
 import org.pirtch.registration.fakes.SystemOutLogger
+import org.robolectric.RobolectricTestRunner
+import org.signal.libsignal.net.RequestResult
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.seconds
 

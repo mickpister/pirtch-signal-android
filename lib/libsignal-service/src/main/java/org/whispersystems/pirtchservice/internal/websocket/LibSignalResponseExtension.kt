@@ -5,8 +5,8 @@
 
 package org.whispersystems.pirtchservice.internal.websocket
 
-import org.signal.libsignal.net.ChatConnection.Response
 import org.pirtch.network.websocket.WebsocketResponse
+import org.signal.libsignal.net.ChatConnection.Response
 
 fun Response.toWebsocketResponse(isUnidentified: Boolean): WebsocketResponse {
   return WebsocketResponse(

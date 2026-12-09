@@ -18,7 +18,6 @@ import org.pirtch.core.models.AccountEntropyPool
 import org.pirtch.core.ui.compose.EventDrivenViewModel
 import org.pirtch.core.ui.compose.QrCodeData
 import org.pirtch.core.util.logging.Log
-import org.signal.libsignal.net.RequestResult
 import org.pirtch.network.api.RegistrationApiV2.RegisterAccountError
 import org.pirtch.registration.NetworkController
 import org.pirtch.registration.RegistrationFlowEvent
@@ -26,6 +25,7 @@ import org.pirtch.registration.RegistrationRepository
 import org.pirtch.registration.RegistrationRoute
 import org.pirtch.registration.screens.util.navigateBack
 import org.pirtch.registration.screens.util.navigateTo
+import org.signal.libsignal.net.RequestResult
 
 class QuickRestoreQrViewModel(
   private val repository: RegistrationRepository,

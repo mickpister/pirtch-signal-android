@@ -17,10 +17,10 @@ import com.bumptech.glide.load.engine.GlideException
 import org.junit.Assert.assertThrows
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.glide.common.io.InputStreamFactory
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.pirtch.glide.common.io.InputStreamFactory
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File

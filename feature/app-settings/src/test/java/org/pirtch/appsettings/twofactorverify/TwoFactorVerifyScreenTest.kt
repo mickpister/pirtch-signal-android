@@ -17,8 +17,6 @@ import assertk.assertions.contains
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.appsettings.twofactorverify.TwoFactorVerifyState.CodeError
 import org.pirtch.appsettings.twofactorverify.TwoFactorVerifyState.Dialog
 import org.pirtch.appsettings.twofactorverify.TwoFactorVerifyState.Step
@@ -26,6 +24,8 @@ import org.pirtch.core.ui.compose.Dialogs
 import org.pirtch.uicomponents.codeentryfield.CodeEntryFieldEvents
 import org.pirtch.uicomponents.codeentryfield.CodeEntryFieldState
 import org.pirtch.uicomponents.codeentryfield.CodeEntryFieldTestTags
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)

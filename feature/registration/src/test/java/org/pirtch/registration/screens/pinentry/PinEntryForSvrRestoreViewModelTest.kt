@@ -20,7 +20,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
 import org.pirtch.core.models.MasterKey
-import org.signal.libsignal.net.RequestResult
 import org.pirtch.network.api.RegistrationApiV2.SessionMetadata
 import org.pirtch.network.api.RegistrationApiV2.SvrCredentials
 import org.pirtch.registration.NetworkController
@@ -29,6 +28,7 @@ import org.pirtch.registration.RegistrationFlowState
 import org.pirtch.registration.RegistrationRepository
 import org.pirtch.registration.RegistrationRoute
 import org.pirtch.registration.RestoreDecision
+import org.signal.libsignal.net.RequestResult
 
 class PinEntryForSvrRestoreViewModelTest {
 

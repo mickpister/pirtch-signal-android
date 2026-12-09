@@ -6,10 +6,10 @@
 package org.whispersystems.pirtchservice.internal.crypto
 
 import org.pirtch.core.util.logging.Log
+import org.pirtch.registration.proto.RegistrationProvisionMessage
 import org.signal.libsignal.protocol.InvalidMessageException
 import org.signal.libsignal.provisioning.ProvisioningPublicKey
 import org.signal.libsignal.provisioning.RecvProvisionCiphertextState
-import org.pirtch.registration.proto.RegistrationProvisionMessage
 import org.whispersystems.pirtchservice.internal.push.ProvisionMessage
 
 /**

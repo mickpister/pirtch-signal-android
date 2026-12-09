@@ -8,9 +8,6 @@ import org.pirtch.core.util.billing.BillingApi
 import org.pirtch.core.util.concurrent.DeadlockDetector
 import org.pirtch.core.util.contentproviders.BlobProvider
 import org.pirtch.donations.permits.DonationPermitsRepository
-import org.signal.libsignal.net.Network
-import org.signal.libsignal.zkgroup.profiles.ClientZkProfileOperations
-import org.signal.libsignal.zkgroup.receipts.ClientZkReceiptOperations
 import org.pirtch.locale.LanguageSplitRepository
 import org.pirtch.network.api.AccountApiV2
 import org.pirtch.network.api.AttachmentApi
@@ -38,6 +35,9 @@ import org.pirtch.network.service.StorageServiceService
 import org.pirtch.network.service.TwoFactorMethodService
 import org.pirtch.network.service.UsernameService
 import org.pirtch.video.exo.ExoPlayerPool
+import org.signal.libsignal.net.Network
+import org.signal.libsignal.zkgroup.profiles.ClientZkProfileOperations
+import org.signal.libsignal.zkgroup.receipts.ClientZkReceiptOperations
 import org.thoughtcrime.securesms.components.TypingStatusRepository
 import org.thoughtcrime.securesms.components.TypingStatusSender
 import org.thoughtcrime.securesms.crypto.storage.PirtchServiceDataStoreImpl

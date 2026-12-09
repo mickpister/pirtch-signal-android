@@ -37,8 +37,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.core.models.media.Media
 import org.pirtch.core.models.media.SentMediaQuality
 import org.pirtch.mediasend.EditorState
@@ -56,6 +54,8 @@ import org.pirtch.mediasend.screens.edit.video.VideoTrimData
 import org.pirtch.mediasend.screens.edit.video.trim.TrimDragTarget
 import org.pirtch.mediasend.screens.edit.video.trim.VideoTrimBarAction
 import org.pirtch.mediasend.screens.edit.video.trim.VideoTrimBarEvents
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import org.thoughtcrime.securesms.video.TranscodingConfig
 
 /**

@@ -23,8 +23,8 @@ import org.pirtch.core.util.SleepTimer
 import org.pirtch.core.util.UptimeSleepTimer
 import org.pirtch.core.util.concurrent.PirtchExecutors
 import org.pirtch.core.util.logging.Log
-import org.pirtch.network.config.ProxyConfig
 import org.pirtch.network.config.PirtchServiceConfiguration
+import org.pirtch.network.config.ProxyConfig
 import org.pirtch.storage.keyvalue.isDecisionPending
 import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup
 import org.thoughtcrime.securesms.BuildConfig

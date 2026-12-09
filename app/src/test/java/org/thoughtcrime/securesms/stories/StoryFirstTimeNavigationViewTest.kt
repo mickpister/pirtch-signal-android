@@ -19,10 +19,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.blurhash.BlurHash
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import org.pirtch.blurhash.BlurHash
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.util.visible
 

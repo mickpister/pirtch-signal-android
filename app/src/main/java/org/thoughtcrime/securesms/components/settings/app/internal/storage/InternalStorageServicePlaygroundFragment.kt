@@ -44,10 +44,10 @@ import org.pirtch.core.ui.compose.Buttons
 import org.pirtch.core.ui.compose.ComposeFragment
 import org.pirtch.core.ui.compose.DayNightPreviews
 import org.pirtch.core.ui.compose.Dividers
+import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.Rows
 import org.pirtch.core.ui.compose.Rows.TextAndLabel
-import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.util.Hex
 import org.pirtch.core.util.Util
 import org.thoughtcrime.securesms.components.settings.app.appSettingsRouter
@@ -58,9 +58,9 @@ import org.thoughtcrime.securesms.jobs.StorageForcePushJob
 import org.thoughtcrime.securesms.jobs.StorageSyncJob
 import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.keyvalue.manifest
-import org.whispersystems.pirtchservice.api.storage.RecordIkm
 import org.whispersystems.pirtchservice.api.storage.PirtchStorageManifest
 import org.whispersystems.pirtchservice.api.storage.PirtchStorageRecord
+import org.whispersystems.pirtchservice.api.storage.RecordIkm
 import org.whispersystems.pirtchservice.api.storage.StorageId
 import org.whispersystems.pirtchservice.internal.storage.protos.ContactRecord
 import org.whispersystems.pirtchservice.internal.storage.protos.StorageRecord

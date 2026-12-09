@@ -26,8 +26,6 @@ import okio.ByteString
 import okio.ForwardingSink
 import okio.buffer
 import org.pirtch.core.util.logging.Log
-import org.signal.libsignal.net.BadRequestError
-import org.signal.libsignal.net.RequestResult
 import org.pirtch.network.config.PirtchProxy
 import org.pirtch.network.config.PirtchServiceConfiguration
 import org.pirtch.network.config.PirtchUrl
@@ -35,6 +33,8 @@ import org.pirtch.network.rest.RequestSpec.Host
 import org.pirtch.network.util.JsonUtil
 import org.pirtch.network.util.Tls12SocketFactory
 import org.pirtch.network.util.TlsProxySocketFactory
+import org.signal.libsignal.net.BadRequestError
+import org.signal.libsignal.net.RequestResult
 import org.whispersystems.pirtchservice.api.messages.AttachmentTransferProgress
 import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachment.ProgressListener
 import org.whispersystems.pirtchservice.api.push.PirtchServiceAddress

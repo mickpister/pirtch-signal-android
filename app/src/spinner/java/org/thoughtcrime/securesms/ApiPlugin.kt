@@ -14,7 +14,6 @@ import org.pirtch.core.util.Hex
 import org.pirtch.core.util.Util
 import org.pirtch.core.util.logging.Log
 import org.pirtch.core.util.orNull
-import org.signal.libsignal.zkgroup.groups.GroupMasterKey
 import org.pirtch.network.util.JsonUtil
 import org.pirtch.spinner.Plugin
 import org.pirtch.spinner.PluginResult
@@ -23,6 +22,7 @@ import org.pirtch.storageservice.storage.protos.groups.Member
 import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup
 import org.pirtch.storageservice.storage.protos.groups.local.DecryptedMember
 import org.pirtch.storageservice.storage.protos.groups.local.DecryptedPendingMember
+import org.signal.libsignal.zkgroup.groups.GroupMasterKey
 import org.thoughtcrime.securesms.attachments.UriAttachment
 import org.thoughtcrime.securesms.crypto.ProfileKeyUtil
 import org.thoughtcrime.securesms.database.AttachmentTable

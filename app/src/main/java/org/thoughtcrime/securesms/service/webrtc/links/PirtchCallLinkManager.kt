@@ -7,6 +7,7 @@ package org.thoughtcrime.securesms.service.webrtc.links
 
 import io.reactivex.rxjava3.core.Single
 import org.pirtch.core.util.logging.Log
+import org.pirtch.network.NetworkResult
 import org.signal.libsignal.zkgroup.GenericServerPublicParams
 import org.signal.libsignal.zkgroup.calllinks.CallLinkAuthCredentialPresentation
 import org.signal.libsignal.zkgroup.calllinks.CallLinkSecretParams
@@ -14,7 +15,6 @@ import org.signal.libsignal.zkgroup.calllinks.CreateCallLinkCredential
 import org.signal.libsignal.zkgroup.calllinks.CreateCallLinkCredentialPresentation
 import org.signal.libsignal.zkgroup.calllinks.CreateCallLinkCredentialRequestContext
 import org.signal.libsignal.zkgroup.calllinks.CreateCallLinkCredentialResponse
-import org.pirtch.network.NetworkResult
 import org.signal.ringrtc.CallLinkRootKey
 import org.signal.ringrtc.CallLinkState
 import org.signal.ringrtc.CallLinkState.Restrictions

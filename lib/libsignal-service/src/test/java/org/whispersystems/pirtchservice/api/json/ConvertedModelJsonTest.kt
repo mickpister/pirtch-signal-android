@@ -14,11 +14,11 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import org.junit.Test
 import org.pirtch.core.models.ServiceId
 import org.pirtch.core.util.Base64
+import org.pirtch.network.util.JsonUtil
 import org.signal.libsignal.protocol.IdentityKey
 import org.signal.libsignal.protocol.ecc.ECKeyPair
 import org.signal.libsignal.protocol.kem.KEMKeyPair
 import org.signal.libsignal.protocol.kem.KEMKeyType
-import org.pirtch.network.util.JsonUtil
 import org.whispersystems.pirtchservice.api.account.ChangePhoneNumberRequest
 import org.whispersystems.pirtchservice.api.donations.ReceiptCredentialResponseJson
 import org.whispersystems.pirtchservice.api.profiles.PirtchServiceProfile

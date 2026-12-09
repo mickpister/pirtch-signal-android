@@ -11,8 +11,8 @@ import org.pirtch.donations.PaymentSourceType
 import org.pirtch.donations.StripeApi
 import org.pirtch.donations.StripeIntentAccessor
 import org.pirtch.donations.json.StripeIntentStatus
-import org.signal.libsignal.net.RequestResult
 import org.pirtch.network.rest.RestStatusCodeError
+import org.signal.libsignal.net.RequestResult
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository.requireSubscriberType
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository.toPaymentMethodType
 import org.thoughtcrime.securesms.components.settings.app.subscription.errors.DonationError

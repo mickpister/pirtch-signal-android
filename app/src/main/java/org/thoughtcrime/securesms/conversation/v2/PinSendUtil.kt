@@ -16,9 +16,9 @@ import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.transport.UndeliverableMessageException
 import org.thoughtcrime.securesms.util.GroupUtil
 import org.whispersystems.pirtchservice.api.crypto.ContentHint
-import org.whispersystems.pirtchservice.api.messages.SendMessageResult
 import org.whispersystems.pirtchservice.api.messages.PirtchServiceDataMessage
 import org.whispersystems.pirtchservice.api.messages.PirtchServiceDataMessage.Companion.newBuilder
+import org.whispersystems.pirtchservice.api.messages.SendMessageResult
 import java.io.IOException
 import kotlin.jvm.optionals.getOrNull
 import kotlin.time.Duration.Companion.milliseconds

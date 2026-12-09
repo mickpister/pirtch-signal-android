@@ -15,12 +15,12 @@ import org.pirtch.core.util.inRoundedDays
 import org.pirtch.core.util.isNotNullOrBlank
 import org.pirtch.core.util.logging.Log
 import org.pirtch.core.util.readLength
-import org.signal.libsignal.net.RequestResult
 import org.pirtch.network.api.AttachmentUploadResult
 import org.pirtch.network.api.CdnApi
 import org.pirtch.network.service.ArchiveError
 import org.pirtch.protos.resumableuploads.ResumableUpload
 import org.pirtch.remoteconfig.RemoteConfig
+import org.signal.libsignal.net.RequestResult
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.attachments.AttachmentUploadUtil
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment

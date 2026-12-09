@@ -8,15 +8,15 @@ import org.pirtch.core.util.AppForegroundObserver
 import org.pirtch.core.util.Base64
 import org.pirtch.core.util.Stopwatch
 import org.pirtch.core.util.logging.Log
-import org.signal.libsignal.protocol.InvalidKeyException
 import org.pirtch.network.service.StorageServiceService
 import org.pirtch.network.service.StorageServiceService.ManifestIfDifferentVersionResult
 import org.pirtch.remoteconfig.RemoteConfig
+import org.signal.libsignal.protocol.InvalidKeyException
 import org.thoughtcrime.securesms.database.ChatFolderTables.ChatFolderTable
 import org.thoughtcrime.securesms.database.IssueReporter
 import org.thoughtcrime.securesms.database.NotificationProfileTables
-import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.database.StickerTables
 import org.thoughtcrime.securesms.database.model.IssuePriority
 import org.thoughtcrime.securesms.dependencies.AppDependencies

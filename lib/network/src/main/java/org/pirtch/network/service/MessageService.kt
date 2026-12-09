@@ -7,9 +7,9 @@ package org.pirtch.network.service
 
 import arrow.core.Either
 import org.pirtch.core.models.ServiceId
+import org.pirtch.network.crypto.SealedSenderAccess
 import org.signal.libsignal.net.ChallengeOption
 import org.signal.libsignal.protocol.UntrustedIdentityException
-import org.pirtch.network.crypto.SealedSenderAccess
 import org.whispersystems.pirtchservice.api.crypto.ContentHint
 import org.whispersystems.pirtchservice.api.crypto.EnvelopeContent
 import java.io.IOException

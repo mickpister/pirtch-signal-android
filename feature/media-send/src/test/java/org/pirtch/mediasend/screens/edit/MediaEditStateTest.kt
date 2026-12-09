@@ -15,11 +15,11 @@ import assertk.assertions.isTrue
 import io.mockk.mockk
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.core.models.media.Media
 import org.pirtch.mediasend.EditorState
 import org.pirtch.mediasend.screens.edit.video.VideoTrimData
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * Covers what the editor reads off its state rather than off a control: whether backing out discards a capture, and

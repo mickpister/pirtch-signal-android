@@ -5,8 +5,8 @@
 
 package org.whispersystems.pirtchservice.api.donations
 
-import org.signal.libsignal.net.RequestResult
 import org.pirtch.network.rest.RestStatusCodeError
+import org.signal.libsignal.net.RequestResult
 
 /**
  * Supplies the required `Donation-Permit` header value for the donation endpoints that need it, injected into

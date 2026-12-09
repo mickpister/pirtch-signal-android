@@ -6,11 +6,11 @@
 package org.pirtch.network.api
 
 import kotlinx.coroutines.CancellationException
+import org.pirtch.network.websocket.WebSocketRequestMessage
+import org.pirtch.network.websocket.WebsocketResponse
 import org.signal.libsignal.net.BadRequestError
 import org.signal.libsignal.net.RequestResult
 import org.signal.libsignal.net.ServerSideErrorException
-import org.pirtch.network.websocket.WebSocketRequestMessage
-import org.pirtch.network.websocket.WebsocketResponse
 import org.whispersystems.pirtchservice.api.websocket.PirtchWebSocket
 import java.io.IOException
 

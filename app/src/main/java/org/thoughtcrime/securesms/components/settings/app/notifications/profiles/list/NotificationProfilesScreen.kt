@@ -39,10 +39,10 @@ import androidx.compose.ui.unit.dp
 import org.pirtch.appsettings.AppSettingsLazyColumn
 import org.pirtch.appsettings.appSettingsScreen
 import org.pirtch.core.ui.compose.DayNightPreviews
-import org.pirtch.core.ui.compose.Rows
-import org.pirtch.core.ui.compose.Scaffolds
 import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.PirtchPreviewWrapper
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.Scaffolds
 import org.pirtch.core.ui.compose.Texts
 import org.pirtch.core.ui.compose.horizontalGutters
 import org.pirtch.emoji.EmojiStrings

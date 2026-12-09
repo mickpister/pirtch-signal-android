@@ -10,8 +10,8 @@ import io.mockk.coEvery
 import io.mockk.every
 import org.json.JSONObject
 import org.junit.rules.ExternalResource
-import org.signal.libsignal.net.RequestResult
 import org.pirtch.network.NetworkResult
+import org.signal.libsignal.net.RequestResult
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.testing.endpoints.DonationResponses
 import org.thoughtcrime.securesms.testing.endpoints.DonationTestServer

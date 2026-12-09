@@ -38,8 +38,8 @@ import org.pirtch.core.util.logging.Log
 import org.pirtch.core.util.readToList
 import org.pirtch.core.util.requireLong
 import org.pirtch.core.util.requireString
-import org.signal.ringrtc.CallManager
 import org.pirtch.storageservice.protos.calls.quality.SubmitCallQualitySurveyRequest
+import org.signal.ringrtc.CallManager
 import org.thoughtcrime.securesms.BuildConfig
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.calls.quality.CallQualityBottomSheetFragment

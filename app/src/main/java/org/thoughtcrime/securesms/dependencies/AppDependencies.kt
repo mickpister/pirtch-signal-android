@@ -16,9 +16,6 @@ import org.pirtch.core.util.resettableLazy
 import org.pirtch.donations.permits.DonationPermitsRepository
 import org.pirtch.emoji.EmojiDependencies
 import org.pirtch.glide.PirtchGlideDependencies
-import org.signal.libsignal.net.Network
-import org.signal.libsignal.zkgroup.profiles.ClientZkProfileOperations
-import org.signal.libsignal.zkgroup.receipts.ClientZkReceiptOperations
 import org.pirtch.locale.LanguageSplitRepository
 import org.pirtch.mediakeyboard.MediaKeyboardDependencies
 import org.pirtch.mediasend.MediaSendDependencies
@@ -51,6 +48,9 @@ import org.pirtch.network.service.StorageServiceService
 import org.pirtch.network.service.TwoFactorMethodService
 import org.pirtch.network.service.UsernameService
 import org.pirtch.video.exo.ExoPlayerPool
+import org.signal.libsignal.net.Network
+import org.signal.libsignal.zkgroup.profiles.ClientZkProfileOperations
+import org.signal.libsignal.zkgroup.receipts.ClientZkReceiptOperations
 import org.thoughtcrime.securesms.BuildConfig
 import org.thoughtcrime.securesms.components.TypingStatusRepository
 import org.thoughtcrime.securesms.components.TypingStatusSender

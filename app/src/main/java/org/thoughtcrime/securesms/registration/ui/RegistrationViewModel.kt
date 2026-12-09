@@ -31,11 +31,6 @@ import org.pirtch.core.util.Base64
 import org.pirtch.core.util.Util
 import org.pirtch.core.util.isNotNullOrBlank
 import org.pirtch.core.util.logging.Log
-import org.signal.libsignal.net.RequestResult
-import org.signal.libsignal.protocol.IdentityKey
-import org.signal.libsignal.protocol.IdentityKeyPair
-import org.signal.libsignal.protocol.ecc.ECPrivateKey
-import org.signal.libsignal.zkgroup.profiles.ProfileKey
 import org.pirtch.network.NetworkResult
 import org.pirtch.registration.proto.RegistrationProvisionMessage
 import org.pirtch.remoteconfig.RemoteConfig
@@ -48,6 +43,11 @@ import org.pirtch.storage.keyvalue.isTerminal
 import org.pirtch.storage.keyvalue.isWantingManualRemoteRestore
 import org.pirtch.storage.protos.LinkedDeviceInfo
 import org.pirtch.storage.protos.RestoreDecisionState
+import org.signal.libsignal.net.RequestResult
+import org.signal.libsignal.protocol.IdentityKey
+import org.signal.libsignal.protocol.IdentityKeyPair
+import org.signal.libsignal.protocol.ecc.ECPrivateKey
+import org.signal.libsignal.zkgroup.profiles.ProfileKey
 import org.thoughtcrime.securesms.backup.v2.BackupRepository
 import org.thoughtcrime.securesms.backup.v2.RestoreTimestampResult
 import org.thoughtcrime.securesms.dependencies.AppDependencies
@@ -88,8 +88,8 @@ import org.thoughtcrime.securesms.registration.util.RegistrationUtil
 import org.thoughtcrime.securesms.registration.viewmodel.SvrAuthCredentialSet
 import org.thoughtcrime.securesms.util.dualsim.MccMncProducer
 import org.whispersystems.pirtchservice.api.SvrNoDataException
-import org.whispersystems.pirtchservice.api.messages.multidevice.RequestMessage
 import org.whispersystems.pirtchservice.api.messages.multidevice.PirtchServiceSyncMessage
+import org.whispersystems.pirtchservice.api.messages.multidevice.RequestMessage
 import org.whispersystems.pirtchservice.api.svr.Svr3Credentials
 import org.whispersystems.pirtchservice.api.websocket.WebSocketUnavailableException
 import org.whispersystems.pirtchservice.internal.push.AuthCredentials

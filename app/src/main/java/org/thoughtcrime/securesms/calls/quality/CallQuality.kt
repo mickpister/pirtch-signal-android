@@ -7,10 +7,10 @@ package org.thoughtcrime.securesms.calls.quality
 
 import okio.ByteString.Companion.toByteString
 import org.pirtch.remoteconfig.RemoteConfig
-import org.signal.ringrtc.CallSummary
-import org.signal.ringrtc.GroupCall
 import org.pirtch.storage.protos.CallQualitySurveyRequest
 import org.pirtch.storageservice.protos.calls.quality.SubmitCallQualitySurveyRequest
+import org.signal.ringrtc.CallSummary
+import org.signal.ringrtc.GroupCall
 import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.util.LocaleRemoteConfig
 import kotlin.time.Duration.Companion.days

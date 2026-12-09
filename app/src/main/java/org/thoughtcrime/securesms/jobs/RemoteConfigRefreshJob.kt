@@ -2,9 +2,9 @@ package org.thoughtcrime.securesms.jobs
 
 import org.pirtch.core.util.isNotNullOrBlank
 import org.pirtch.core.util.logging.Log
-import org.signal.libsignal.net.RequestResult
 import org.pirtch.network.api.RemoteConfigApi.RemoteConfigResult
 import org.pirtch.remoteconfig.RemoteConfig
+import org.signal.libsignal.net.RequestResult
 import org.thoughtcrime.securesms.jobmanager.CoroutineJob
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint

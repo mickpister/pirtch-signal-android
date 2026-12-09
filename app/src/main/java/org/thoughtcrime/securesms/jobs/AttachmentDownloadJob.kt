@@ -12,11 +12,11 @@ import org.pirtch.core.util.Hex
 import org.pirtch.core.util.Util
 import org.pirtch.core.util.eventbus.EventBus
 import org.pirtch.core.util.logging.Log
-import org.signal.libsignal.protocol.InvalidMacException
-import org.signal.libsignal.protocol.InvalidMessageException
 import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException
 import org.pirtch.network.exceptions.PushNetworkException
 import org.pirtch.remoteconfig.RemoteConfig
+import org.signal.libsignal.protocol.InvalidMacException
+import org.signal.libsignal.protocol.InvalidMessageException
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.attachments.Cdn
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment

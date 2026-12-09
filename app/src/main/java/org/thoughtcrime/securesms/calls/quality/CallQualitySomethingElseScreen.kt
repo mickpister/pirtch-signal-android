@@ -26,8 +26,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.pirtch.core.ui.compose.Buttons
-import org.pirtch.core.ui.compose.Scaffolds
 import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Scaffolds
 import org.pirtch.core.ui.compose.TextFields
 import org.pirtch.core.ui.compose.horizontalGutters
 import org.thoughtcrime.securesms.R

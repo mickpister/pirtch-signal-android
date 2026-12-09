@@ -40,10 +40,10 @@ import org.pirtch.appsettings.ProgressTonalButton
 import org.pirtch.appsettings.R
 import org.pirtch.appsettings.appSettingsScreen
 import org.pirtch.core.ui.compose.DayNightPreviews
-import org.pirtch.core.ui.compose.Rows
-import org.pirtch.core.ui.compose.Scaffolds
 import org.pirtch.core.ui.compose.PirtchIcons
 import org.pirtch.core.ui.compose.PirtchPreviewWrapper
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.Scaffolds
 import org.pirtch.core.ui.compose.Snackbars
 import org.pirtch.core.ui.compose.requestFocusWhenReady
 import org.pirtch.emoji.EmojiButton

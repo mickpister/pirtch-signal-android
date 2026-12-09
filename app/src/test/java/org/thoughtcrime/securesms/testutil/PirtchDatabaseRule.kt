@@ -14,10 +14,10 @@ import org.junit.rules.ExternalResource
 import org.pirtch.core.util.PartAuthorityUris
 import org.thoughtcrime.securesms.BuildConfig
 import org.thoughtcrime.securesms.database.DatabaseTable
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.RemappedRecordsTestHelper
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 import org.thoughtcrime.securesms.database.SearchTable
-import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.recipients.RecipientIds
 import org.thoughtcrime.securesms.testing.JdbcSqliteDatabase
 import org.thoughtcrime.securesms.testing.TestPirtchDatabase

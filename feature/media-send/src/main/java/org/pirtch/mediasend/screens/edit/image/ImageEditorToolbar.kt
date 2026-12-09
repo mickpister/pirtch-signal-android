@@ -23,8 +23,8 @@ import org.pirtch.core.ui.compose.IconButtons
 import org.pirtch.core.ui.compose.IconButtons.iconToggleButtonColors
 import org.pirtch.core.ui.compose.PhonePortraitDayPreview
 import org.pirtch.core.ui.compose.PhonePortraitNightPreview
-import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
 import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.pirtch.core.util.next
 import org.pirtch.imageeditor.core.model.EditorModel

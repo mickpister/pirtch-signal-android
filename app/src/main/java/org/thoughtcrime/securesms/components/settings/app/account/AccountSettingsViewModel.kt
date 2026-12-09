@@ -27,9 +27,9 @@ import org.pirtch.appsettings.routes.navigateBack
 import org.pirtch.appsettings.routes.navigateTo
 import org.pirtch.core.ui.compose.EventDrivenViewModel
 import org.pirtch.core.util.logging.Log
+import org.pirtch.network.service.TwoFactorMethodService
 import org.signal.libsignal.net.MfaKeyKind
 import org.signal.libsignal.net.RequestResult
-import org.pirtch.network.service.TwoFactorMethodService
 import org.thoughtcrime.securesms.lock.v2.PinKeyboardType
 import org.thoughtcrime.securesms.lock.v2.SvrConstants
 import org.thoughtcrime.securesms.net.PirtchNetwork

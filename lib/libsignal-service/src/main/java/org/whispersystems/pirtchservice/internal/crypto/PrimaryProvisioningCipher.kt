@@ -5,10 +5,10 @@
 
 package org.whispersystems.pirtchservice.internal.crypto
 
+import org.pirtch.registration.proto.RegistrationProvisionMessage
 import org.signal.libsignal.protocol.InvalidKeyException
 import org.signal.libsignal.provisioning.Provisioning
 import org.signal.libsignal.provisioning.ProvisioningPublicKey
-import org.pirtch.registration.proto.RegistrationProvisionMessage
 import org.whispersystems.pirtchservice.internal.push.ProvisionMessage
 
 /**

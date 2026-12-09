@@ -27,9 +27,9 @@ import assertk.assertions.isEmpty
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.ui.compose.Dialogs
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.pirtch.core.ui.compose.Dialogs
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 

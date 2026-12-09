@@ -22,9 +22,9 @@ import org.pirtch.storage.keyvalue.PhoneNumberPrivacyValues.PhoneNumberSharingMo
 import org.pirtch.storage.protos.StorageSyncLoopState
 import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.net.PirtchNetwork
-import org.whispersystems.pirtchservice.api.storage.RecordIkm
 import org.whispersystems.pirtchservice.api.storage.PirtchStorageManifest
 import org.whispersystems.pirtchservice.api.storage.PirtchStorageRecord
+import org.whispersystems.pirtchservice.api.storage.RecordIkm
 import org.whispersystems.pirtchservice.api.storage.StorageServiceApi
 import org.whispersystems.pirtchservice.internal.storage.protos.ReadOperation
 import org.whispersystems.pirtchservice.internal.storage.protos.StorageItem

@@ -1,9 +1,9 @@
 package org.thoughtcrime.securesms.verify
 
 import org.pirtch.core.util.logging.Log
+import org.pirtch.network.crypto.UnidentifiedAccess
 import org.signal.libsignal.net.KeyTransparency.CheckMode
 import org.signal.libsignal.net.RequestResult
-import org.pirtch.network.crypto.UnidentifiedAccess
 import org.thoughtcrime.securesms.crypto.ProfileKeyUtil
 import org.thoughtcrime.securesms.database.model.KeyTransparencyStore
 import org.thoughtcrime.securesms.dependencies.AppDependencies

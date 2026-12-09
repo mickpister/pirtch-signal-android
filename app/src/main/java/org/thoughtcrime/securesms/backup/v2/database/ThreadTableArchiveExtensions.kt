@@ -7,8 +7,8 @@ package org.thoughtcrime.securesms.backup.v2.database
 
 import org.thoughtcrime.securesms.backup.v2.ExportState
 import org.thoughtcrime.securesms.backup.v2.exporters.ChatArchiveExporter
-import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.database.ThreadTable
 
 fun ThreadTable.getThreadsForBackup(db: PirtchDatabase, exportState: ExportState, includeImageWallpapers: Boolean): ChatArchiveExporter {

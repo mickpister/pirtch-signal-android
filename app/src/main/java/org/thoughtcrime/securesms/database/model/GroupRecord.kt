@@ -2,9 +2,9 @@ package org.thoughtcrime.securesms.database.model
 
 import androidx.annotation.WorkerThread
 import org.pirtch.core.models.recipients.RecipientId
-import org.signal.libsignal.zkgroup.groups.GroupMasterKey
 import org.pirtch.storageservice.storage.protos.groups.AccessControl
 import org.pirtch.storageservice.storage.protos.groups.local.EnabledState
+import org.signal.libsignal.zkgroup.groups.GroupMasterKey
 import org.thoughtcrime.securesms.database.GroupTable
 import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.groups.GroupAccessControl

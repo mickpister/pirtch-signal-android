@@ -9,11 +9,11 @@ import org.pirtch.core.util.groups.GroupNotAMemberException
 import org.pirtch.core.util.logging.Log
 import org.pirtch.core.util.orNull
 import org.pirtch.core.util.toOptional
+import org.pirtch.remoteconfig.RemoteConfig
 import org.signal.libsignal.protocol.SignalProtocolAddress
 import org.signal.libsignal.protocol.ecc.ECPublicKey
 import org.signal.libsignal.protocol.message.DecryptionErrorMessage
 import org.signal.libsignal.zkgroup.groups.GroupSecretParams
-import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.database.MessageType
 import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.GroupRecord

@@ -28,13 +28,13 @@ import kotlinx.coroutines.flow.onStart
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import org.pirtch.core.ui.CoreUiDependenciesRule
 import org.pirtch.core.ui.compose.Dialogs
 import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.pirtch.mediaoverview.MediaOverviewState.Dialog
 import org.pirtch.mediaoverview.MediaOverviewState.Tab
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)
