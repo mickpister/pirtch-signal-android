@@ -11,7 +11,7 @@ import android.view.View
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.navigation.fragment.findNavController
-import org.signal.core.ui.logging.LoggingFragment
+import org.pirtch.core.ui.logging.LoggingFragment
 import org.thoughtcrime.securesms.BuildConfig
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.ViewBinderDelegate
@@ -33,8 +33,8 @@ abstract class CaptchaFragment : LoggingFragment(R.layout.fragment_registration_
     binding.registrationCaptchaWebView.webViewClient = object : WebViewClient() {
       @Deprecated("Deprecated in Java")
       override fun shouldOverrideUrlLoading(view: WebView, url: String): Boolean {
-        if (url.startsWith(RegistrationConstants.SIGNAL_CAPTCHA_SCHEME)) {
-          val token = url.substring(RegistrationConstants.SIGNAL_CAPTCHA_SCHEME.length)
+        if (url.startsWith(RegistrationConstants.PIRTCH_CAPTCHA_SCHEME)) {
+          val token = url.substring(RegistrationConstants.PIRTCH_CAPTCHA_SCHEME.length)
           handleCaptchaToken(token)
           findNavController().navigateUp()
           return true
@@ -42,7 +42,7 @@ abstract class CaptchaFragment : LoggingFragment(R.layout.fragment_registration_
         return false
       }
     }
-    binding.registrationCaptchaWebView.loadUrl(BuildConfig.SIGNAL_CAPTCHA_URL)
+    binding.registrationCaptchaWebView.loadUrl(BuildConfig.PIRTCH_CAPTCHA_URL)
   }
 
   abstract fun handleCaptchaToken(token: String)

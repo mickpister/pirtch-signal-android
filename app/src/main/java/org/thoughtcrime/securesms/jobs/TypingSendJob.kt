@@ -1,25 +1,25 @@
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.util.logging.Log
-import org.signal.core.util.orNull
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.orNull
 import org.signal.libsignal.zkgroup.groups.GroupIdentifier
-import org.signal.network.service.GroupSendDestination
-import org.signal.network.service.SendRequest
+import org.pirtch.network.service.GroupSendDestination
+import org.pirtch.network.service.SendRequest
 import org.thoughtcrime.securesms.crypto.SealedSenderAccessUtil
 import org.thoughtcrime.securesms.database.GroupTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.jobmanager.CoroutineJob
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.JsonJobData
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.jobmanager.impl.SealedSenderConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.messages.AppMessageSendDependencies
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.recipients.RecipientUtil
 import org.thoughtcrime.securesms.util.OutgoingContent
-import org.whispersystems.signalservice.internal.push.TypingMessage
+import org.whispersystems.pirtchservice.internal.push.TypingMessage
 import java.util.concurrent.TimeUnit
 
 /** Sends a best-effort, online-only typing indicator to the recipient of [threadId]. Results are not tracked. */
@@ -75,13 +75,13 @@ class TypingSendJob private constructor(
       return Result.failure()
     }
 
-    if (!SignalStore.settings.isTypingIndicatorsEnabled) {
+    if (!PirtchStore.settings.isTypingIndicatorsEnabled) {
       return Result.success()
     }
 
     Log.d(TAG, "Sending typing " + (if (typing) "started" else "stopped") + " for thread " + threadId)
 
-    val recipient = SignalDatabase.threads.getRecipientForThreadId(threadId)
+    val recipient = PirtchDatabase.threads.getRecipientForThreadId(threadId)
 
     if (recipient == null) {
       Log.w(TAG, "Tried to send a typing indicator to a non-existent thread.")
@@ -103,13 +103,13 @@ class TypingSendJob private constructor(
       return Result.success()
     }
 
-    if (recipient.isPushV2Group && !SignalDatabase.groups.isActive(recipient.requireGroupId())) {
+    if (recipient.isPushV2Group && !PirtchDatabase.groups.isActive(recipient.requireGroupId())) {
       Log.w(TAG, "Not sending typing indicators to terminated or inactive groups.")
       return Result.success()
     }
 
     if (!recipient.isRegistered) {
-      Log.w(TAG, "Not sending typing indicators to non-Signal recipients.")
+      Log.w(TAG, "Not sending typing indicators to non-Pirtch recipients.")
       return Result.success()
     }
 
@@ -120,7 +120,7 @@ class TypingSendJob private constructor(
     val request = SendRequest(OutgoingContent.typing(action, timestamp, groupId), timestamp = timestamp, urgent = false, isOnline = true)
 
     val error = if (groupId != null) {
-      val members = SignalDatabase.groups.getGroupMembers(groupId, memberSet = GroupTable.MemberSet.FULL_MEMBERS_EXCLUDING_SELF)
+      val members = PirtchDatabase.groups.getGroupMembers(groupId, memberSet = GroupTable.MemberSet.FULL_MEMBERS_EXCLUDING_SELF)
       val targets = RecipientUtil.getEligibleForSending(members)
 
       if (targets.isEmpty()) {
@@ -128,13 +128,13 @@ class TypingSendJob private constructor(
         return Result.success()
       }
 
-      SignalNetwork.messageService.sendGroupMessage(
+      PirtchNetwork.messageService.sendGroupMessage(
         destination = GroupSendDestination.Group(GroupIdentifier(groupId.decodedId)),
         recipients = AppMessageSendDependencies.toGroupSendRecipients(targets),
         request = request
       ).leftOrNull()
     } else {
-      SignalNetwork.messageService.sendMessage(
+      PirtchNetwork.messageService.sendMessage(
         serviceId = recipient.requireServiceId(),
         sealedSenderAccess = SealedSenderAccessUtil.getSealedSenderAccessFor(recipient),
         request = request

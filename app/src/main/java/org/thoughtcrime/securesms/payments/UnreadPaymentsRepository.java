@@ -5,8 +5,8 @@ import android.content.Context;
 import androidx.annotation.NonNull;
 import androidx.annotation.WorkerThread;
 
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 
 import java.util.UUID;
@@ -14,7 +14,7 @@ import java.util.concurrent.Executor;
 
 public class UnreadPaymentsRepository {
 
-  private static final Executor EXECUTOR = SignalExecutors.BOUNDED;
+  private static final Executor EXECUTOR = PirtchExecutors.BOUNDED;
 
   public void markAllPaymentsSeen() {
     EXECUTOR.execute(this::markAllPaymentsSeenInternal);
@@ -27,13 +27,13 @@ public class UnreadPaymentsRepository {
   @WorkerThread
   private void markAllPaymentsSeenInternal() {
     Context context = AppDependencies.getApplication();
-    SignalDatabase.payments().markAllSeen();
+    PirtchDatabase.payments().markAllSeen();
   }
 
   @WorkerThread
   private void markPaymentSeenInternal(@NonNull UUID paymentId) {
     Context context = AppDependencies.getApplication();
-    SignalDatabase.payments().markPaymentSeen(paymentId);
+    PirtchDatabase.payments().markPaymentSeen(paymentId);
   }
 
 }

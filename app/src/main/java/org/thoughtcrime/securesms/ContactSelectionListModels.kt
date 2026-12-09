@@ -32,10 +32,10 @@ object ContactSelectionListModels {
     )
   }
 
-  fun registerInviteToSignal(mappingAdapter: MappingAdapter, onClick: () -> Unit) {
+  fun registerInviteToPirtch(mappingAdapter: MappingAdapter, onClick: () -> Unit) {
     mappingAdapter.registerFactory(
-      InviteToSignalModel::class.java,
-      LayoutFactory({ InviteToSignalViewHolder(it, onClick) }, R.layout.contact_selection_invite_action_item)
+      InviteToPirtchModel::class.java,
+      LayoutFactory({ InviteToPirtchViewHolder(it, onClick) }, R.layout.contact_selection_invite_action_item)
     )
   }
 
@@ -103,9 +103,9 @@ object ContactSelectionListModels {
           R.layout.contact_selection_new_group_item
         ).createViewHolder(FrameLayout(context))
       }
-      viewHolder<InviteToSignalModel> { context ->
+      viewHolder<InviteToPirtchModel> { context ->
         LayoutFactory(
-          { view -> InviteToSignalViewHolder(view, callback::onInviteToSignalClicked) },
+          { view -> InviteToPirtchViewHolder(view, callback::onInviteToPirtchClicked) },
           R.layout.contact_selection_invite_action_item
         ).createViewHolder(FrameLayout(context))
       }
@@ -156,7 +156,7 @@ object ContactSelectionListModels {
 
   interface Callback {
     fun onNewGroupClicked()
-    fun onInviteToSignalClicked()
+    fun onInviteToPirtchClicked()
     fun onFindContactsClicked()
     fun onDismissFindContactsBannerClicked()
     fun onRefreshContactsClicked()
@@ -166,7 +166,7 @@ object ContactSelectionListModels {
 
   enum class ArbitraryRow(val code: String) {
     NEW_GROUP("new-group"),
-    INVITE_TO_SIGNAL("invite-to-signal"),
+    INVITE_TO_PIRTCH("invite-to-pirtch"),
     MORE_HEADING("more-heading"),
     REFRESH_CONTACTS("refresh-contacts"),
     FIND_CONTACTS("find-contacts"),
@@ -184,9 +184,9 @@ object ContactSelectionListModels {
     override fun areContentsTheSame(newItem: NewGroupModel): Boolean = true
   }
 
-  class InviteToSignalModel : MappingModel<InviteToSignalModel> {
-    override fun areItemsTheSame(newItem: InviteToSignalModel): Boolean = true
-    override fun areContentsTheSame(newItem: InviteToSignalModel): Boolean = true
+  class InviteToPirtchModel : MappingModel<InviteToPirtchModel> {
+    override fun areItemsTheSame(newItem: InviteToPirtchModel): Boolean = true
+    override fun areContentsTheSame(newItem: InviteToPirtchModel): Boolean = true
   }
 
   class RefreshContactsModel : MappingModel<RefreshContactsModel> {
@@ -220,12 +220,12 @@ object ContactSelectionListModels {
     override fun areContentsTheSame(newItem: MoreHeaderModel): Boolean = true
   }
 
-  private class InviteToSignalViewHolder(itemView: View, onClickListener: () -> Unit) : MappingViewHolder<InviteToSignalModel>(itemView) {
+  private class InviteToPirtchViewHolder(itemView: View, onClickListener: () -> Unit) : MappingViewHolder<InviteToPirtchModel>(itemView) {
     init {
       itemView.setOnClickListener { onClickListener() }
     }
 
-    override fun bind(model: InviteToSignalModel) = Unit
+    override fun bind(model: InviteToPirtchModel) = Unit
   }
 
   private class NewGroupViewHolder(itemView: View, onClickListener: () -> Unit) : MappingViewHolder<NewGroupModel>(itemView) {

@@ -7,13 +7,13 @@ import androidx.annotation.VisibleForTesting;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
-import org.signal.core.util.Util;
-import org.signal.core.util.eventbus.EventBus;
-import org.signal.core.util.eventbus.ThreadMode;
-import org.signal.core.util.logging.Log;
-import org.signal.storage.keyvalue.PlainTextKeyValueStore;
+import org.pirtch.core.util.Util;
+import org.pirtch.core.util.eventbus.EventBus;
+import org.pirtch.core.util.eventbus.ThreadMode;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.storage.keyvalue.PlainTextKeyValueStore;
 import org.thoughtcrime.securesms.jobmanager.JobManager;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.stickers.BlessedPacks;
 import org.thoughtcrime.securesms.util.VersionTracker;
 
@@ -137,7 +137,7 @@ public class ApplicationMigrations {
     static final int ATTACHMENT_CLEANUP_3          = 92;
     static final int EMOJI_SEARCH_INDEX_CHECK      = 93;
     static final int IDENTITY_FIX                  = 94;
-    static final int COPY_USERNAME_TO_SIGNAL_STORE = 95;
+    static final int COPY_USERNAME_TO_PIRTCH_STORE = 95;
     static final int RECHECK_PAYMENTS              = 96;
     static final int THREAD_COUNT_DB_MIGRATION     = 97;
     static final int SYNC_KEYS_MIGRATION           = 98;
@@ -219,7 +219,7 @@ public class ApplicationMigrations {
     static final int DISABLE_UNREAD_REMINDER       = 174;
     static final int MENTIONS_STORAGE_SERVICE      = 175;
     static final int TWO_FACTOR_METHODS            = 176;
-    static final int SIGNAL_LOGIN_REMINDER         = 177;
+    static final int PIRTCH_LOGIN_REMINDER         = 177;
     static final int MEDIA_OVERVIEW_INDEXES        = 178;
     static final int REPLY_PRIVATELY_CAPABILITY    = 179;
     static final int REMOVE_DELETE_CAPABILITY      = 180;
@@ -245,7 +245,7 @@ public class ApplicationMigrations {
       return;
     } else {
       Log.d(TAG, "About to update. Clearing deprecation flag.", true);
-      SignalStore.misc().setClientDeprecated(false);
+      PirtchStore.misc().setClientDeprecated(false);
     }
 
     final int lastSeenVersion = PlainTextKeyValueStore.getAppMigrationVersion();
@@ -713,8 +713,8 @@ public class ApplicationMigrations {
       jobs.put(Version.IDENTITY_FIX, new IdentityTableCleanupMigrationJob());
     }
 
-    if (lastSeenVersion < Version.COPY_USERNAME_TO_SIGNAL_STORE) {
-      jobs.put(Version.COPY_USERNAME_TO_SIGNAL_STORE, new CopyUsernameToSignalStoreMigrationJob());
+    if (lastSeenVersion < Version.COPY_USERNAME_TO_PIRTCH_STORE) {
+      jobs.put(Version.COPY_USERNAME_TO_PIRTCH_STORE, new CopyUsernameToPirtchStoreMigrationJob());
     }
 
     if (lastSeenVersion < Version.RECHECK_PAYMENTS) {
@@ -1029,8 +1029,8 @@ public class ApplicationMigrations {
       jobs.put(Version.TWO_FACTOR_METHODS, new TwoFactorMethodsMigrationJob());
     }
 
-    if (lastSeenVersion < Version.SIGNAL_LOGIN_REMINDER) {
-      jobs.put(Version.SIGNAL_LOGIN_REMINDER, new SignalLoginReminderMigrationJob());
+    if (lastSeenVersion < Version.PIRTCH_LOGIN_REMINDER) {
+      jobs.put(Version.PIRTCH_LOGIN_REMINDER, new PirtchLoginReminderMigrationJob());
     }
 
     if (lastSeenVersion < Version.MEDIA_OVERVIEW_INDEXES) {

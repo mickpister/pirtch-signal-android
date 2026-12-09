@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.badges.self.expired
 
-import org.signal.core.models.badges.Badge
+import org.pirtch.core.models.badges.Badge
 
 /**
  * What [ExpiredBadgeSheetContent] shows: a badge that has run out, and how to win it back.

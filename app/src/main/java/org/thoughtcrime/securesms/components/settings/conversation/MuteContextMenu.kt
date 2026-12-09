@@ -4,16 +4,16 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.LifecycleOwner
-import org.signal.core.util.dp
+import org.pirtch.core.util.dp
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.menu.ActionItem
-import org.thoughtcrime.securesms.components.menu.SignalContextMenu
+import org.thoughtcrime.securesms.components.menu.PirtchContextMenu
 import java.util.concurrent.TimeUnit
 
 object MuteContextMenu {
 
   @JvmStatic
-  fun show(anchor: View, container: ViewGroup, fragmentManager: FragmentManager, lifecycleOwner: LifecycleOwner, action: (Long) -> Unit): SignalContextMenu {
+  fun show(anchor: View, container: ViewGroup, fragmentManager: FragmentManager, lifecycleOwner: LifecycleOwner, action: (Long) -> Unit): PirtchContextMenu {
     fragmentManager.setFragmentResultListener(MuteUntilTimePickerBottomSheet.REQUEST_KEY, lifecycleOwner) { _, bundle ->
       action(bundle.getLong(MuteUntilTimePickerBottomSheet.RESULT_TIMESTAMP))
     }
@@ -40,10 +40,10 @@ object MuteContextMenu {
       }
     )
 
-    return SignalContextMenu.Builder(anchor, container)
+    return PirtchContextMenu.Builder(anchor, container)
       .offsetX(12.dp)
       .offsetY(12.dp)
-      .preferredVerticalPosition(SignalContextMenu.VerticalPosition.ABOVE)
+      .preferredVerticalPosition(PirtchContextMenu.VerticalPosition.ABOVE)
       .show(actionItems)
   }
 }

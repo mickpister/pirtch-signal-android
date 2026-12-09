@@ -8,7 +8,7 @@ import androidx.lifecycle.ViewModel;
 import org.thoughtcrime.securesms.payments.Mnemonic;
 import org.thoughtcrime.securesms.util.SingleLiveEvent;
 import org.thoughtcrime.securesms.util.livedata.Store;
-import org.whispersystems.signalservice.api.payments.PaymentsConstants;
+import org.whispersystems.pirtchservice.api.payments.PaymentsConstants;
 
 import java.util.Locale;
 

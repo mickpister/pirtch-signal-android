@@ -3592,12 +3592,12 @@
   },
   "levels": {
     "1": {
-      "name": "Signal Boost",
+      "name": "Pirtch Boost",
       "badge": {
         "id": "BOOST",
         "category": "donor",
-        "name": "Signal Boost",
-        "description": "{short_name} supported Signal with a donation. Signal is a nonprofit with no advertisers or investors, supported only by people like you.",
+        "name": "Pirtch Boost",
+        "description": "{short_name} supported Pirtch with a donation. Pirtch is a nonprofit with no advertisers or investors, supported only by people like you.",
         "sprites6": [
           "9f6c55b8b0d38cb10fafd6af70e57bb321c5db04c7ce0a2ee3dbb257d64b15d0.png",
           "2259dc6eba1054d8f681ff72d3de552b5113a4bfe2019406c4aa99956077a8eb.png",
@@ -3626,12 +3626,12 @@
       }
     },
     "100": {
-      "name": "Signal UFO",
+      "name": "Pirtch UFO",
       "badge": {
         "id": "GIFT",
         "category": "donor",
-        "name": "Signal UFO",
-        "description": "A friend made a donation to Signal on behalf of {short_name}. Signal is a nonprofit with no advertisers or investors, supported only by people like you.",
+        "name": "Pirtch UFO",
+        "description": "A friend made a donation to Pirtch on behalf of {short_name}. Pirtch is a nonprofit with no advertisers or investors, supported only by people like you.",
         "sprites6": [
           "d4feaad99307bffc54f0a8968a783dc978df124201dd6630f916fdda722b1efe.png",
           "dc5ab2f27a8f12a8fce837a9728502c1e4dac2f8e82ce344336625494f096e63.png",
@@ -3664,8 +3664,8 @@
       "badge": {
         "id": "R_LOW",
         "category": "donor",
-        "name": "Signal Star",
-        "description": "{short_name} supports Signal with a monthly donation. Signal is a nonprofit with no advertisers or investors, supported only by people like you.",
+        "name": "Pirtch Star",
+        "description": "{short_name} supports Pirtch with a monthly donation. Pirtch is a nonprofit with no advertisers or investors, supported only by people like you.",
         "sprites6": [
           "bd21c73260e19bde0ee9cc3c9a11bb8736e974fb246a89c3c389513c9c4a1dee.png",
           "07d7046d6d05d6c9578aa9aaccd8d31667f103b599c94ba3669a410148d78004.png",
@@ -3697,8 +3697,8 @@
       "badge": {
         "id": "R_MED",
         "category": "donor",
-        "name": "Signal Planet",
-        "description": "{short_name} supports Signal with a monthly donation. Signal is a nonprofit with no advertisers or investors, supported only by people like you.",
+        "name": "Pirtch Planet",
+        "description": "{short_name} supports Pirtch with a monthly donation. Pirtch is a nonprofit with no advertisers or investors, supported only by people like you.",
         "sprites6": [
           "b478b78dec78efa3133ba8b91d936c763ad3c7f45ef63eff04aa0069b7d32303.png",
           "302d1e8eee2a807d66ebc41fdffaa7e5e5092c4a48a4bf354ae0e0f2f913f980.png",
@@ -3730,8 +3730,8 @@
       "badge": {
         "id": "R_HIGH",
         "category": "donor",
-        "name": "Signal Sun",
-        "description": "{short_name} supports Signal with a monthly donation. Signal is a nonprofit with no advertisers or investors, supported only by people like you.",
+        "name": "Pirtch Sun",
+        "description": "{short_name} supports Pirtch with a monthly donation. Pirtch is a nonprofit with no advertisers or investors, supported only by people like you.",
         "sprites6": [
           "7a99ad1d982329e2454ee8fad17e7bc5fab165325026cf048200228c300b6a5c.png",
           "0408226e97ea73aa1846fcace694acf16e13cf6d1bfb36afb559d5d1c0d19aaa.png",

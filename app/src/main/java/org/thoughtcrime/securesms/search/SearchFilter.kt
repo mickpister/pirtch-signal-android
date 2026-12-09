@@ -1,6 +1,6 @@
 package org.thoughtcrime.securesms.search
 
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 
 data class SearchFilter(
   val startDate: Long? = null,

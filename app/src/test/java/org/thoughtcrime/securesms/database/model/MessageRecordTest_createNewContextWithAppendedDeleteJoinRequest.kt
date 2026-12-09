@@ -6,10 +6,10 @@ import okio.ByteString
 import okio.ByteString.Companion.toByteString
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import org.signal.core.models.ServiceId.ACI
+import org.pirtch.core.models.ServiceId.ACI
 import org.thoughtcrime.securesms.database.model.databaseprotos.DecryptedGroupV2Context
 import org.thoughtcrime.securesms.groups.v2.ChangeBuilder
-import org.whispersystems.signalservice.internal.push.GroupContextV2
+import org.whispersystems.pirtchservice.internal.push.GroupContextV2
 import java.util.UUID
 import kotlin.random.Random
 

@@ -6,10 +6,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.polls.PollOption
 import org.thoughtcrime.securesms.polls.PollRecord
 import org.thoughtcrime.securesms.recipients.Recipient
@@ -31,8 +31,8 @@ class PollVotesViewModel(pollId: Long) : ViewModel() {
   }
 
   private fun loadPollInfo(pollId: Long) {
-    viewModelScope.launch(SignalDispatchers.Default) {
-      val poll = SignalDatabase.polls.getPollFromId(pollId)!!
+    viewModelScope.launch(PirtchDispatchers.Default) {
+      val poll = PirtchDatabase.polls.getPollFromId(pollId)!!
       val mostVotes = poll.pollOptions.maxByOrNull { option -> option.voters.size }?.voters?.size
       _state.update {
         it.copy(

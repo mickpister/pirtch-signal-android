@@ -6,17 +6,17 @@
 package org.thoughtcrime.securesms.dependencies
 
 import okhttp3.Response
-import org.signal.core.util.crypto.AttachmentSecretStore
-import org.signal.emoji.EmojiDependencies
+import org.pirtch.core.util.crypto.AttachmentSecretStore
+import org.pirtch.emoji.EmojiDependencies
 import org.thoughtcrime.securesms.crypto.AppAttachmentSecretStore
 import org.thoughtcrime.securesms.jobmanager.impl.AutoDownloadEmojiConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.s3.S3
 
 object EmojiDependenciesProvider : EmojiDependencies.Provider {
-  override fun providePreferSystemEmoji(): Boolean = SignalStore.settings.isPreferSystemEmoji
+  override fun providePreferSystemEmoji(): Boolean = PirtchStore.settings.isPreferSystemEmoji
 
-  override fun provideForceBuiltInEmoji(): Boolean = SignalStore.internal.forceBuiltInEmoji
+  override fun provideForceBuiltInEmoji(): Boolean = PirtchStore.internal.forceBuiltInEmoji
 
   override fun provideAttachmentSecretStore(): AttachmentSecretStore = AppAttachmentSecretStore
 
@@ -26,9 +26,9 @@ object EmojiDependenciesProvider : EmojiDependencies.Provider {
     return AutoDownloadEmojiConstraint.canAutoDownloadJumboEmoji(AppDependencies.application)
   }
 
-  override fun provideDownloadedJumboSheets(version: Int): Set<String> = SignalStore.emoji.getJumboEmojiSheets(version)
+  override fun provideDownloadedJumboSheets(version: Int): Set<String> = PirtchStore.emoji.getJumboEmojiSheets(version)
 
-  override fun onJumboSheetDownloaded(version: Int, sheet: String) = SignalStore.emoji.addJumboEmojiSheet(version, sheet)
+  override fun onJumboSheetDownloaded(version: Int, sheet: String) = PirtchStore.emoji.addJumboEmojiSheet(version, sheet)
 
   private object S3RemoteSource : EmojiDependencies.RemoteSource {
     override val staticPath: String = S3.STATIC_PATH

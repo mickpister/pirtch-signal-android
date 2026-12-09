@@ -6,18 +6,18 @@
 package org.thoughtcrime.securesms.jobs
 
 import androidx.annotation.VisibleForTesting
-import org.signal.core.database.withinTransaction
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.util.logging.Log
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.backup.v2.ArchiveRestoreProgress
 import org.thoughtcrime.securesms.database.AttachmentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.net.NotPushRegisteredException
 import org.thoughtcrime.securesms.service.BackupMediaRestoreService
 import kotlin.time.Duration.Companion.days
@@ -53,7 +53,7 @@ class BackupRestoreMediaJob private constructor(parameters: Parameters) : BaseJo
   }
 
   override fun onRun() {
-    if (!SignalStore.account.isRegistered) {
+    if (!PirtchStore.account.isRegistered) {
       Log.e(TAG, "Not registered, cannot restore!")
       throw NotPushRegisteredException()
     }
@@ -76,12 +76,12 @@ class BackupRestoreMediaJob private constructor(parameters: Parameters) : BaseJo
   internal fun enqueueRestoreJobs(restoreTime: Long, batchSize: Int = 500) {
     val jobManager = AppDependencies.jobManager
 
-    val orphanedCount = SignalDatabase.attachments.markRestorableAttachmentsWithoutMessageAsFailed()
+    val orphanedCount = PirtchDatabase.attachments.markRestorableAttachmentsWithoutMessageAsFailed()
     if (orphanedCount > 0) {
       Log.w(TAG, "$orphanedCount orphaned restorable attachments marked failed")
     }
 
-    val stalledCount = SignalDatabase.attachments.resetRestorableAttachmentsInProgressToNeedsRestore()
+    val stalledCount = PirtchDatabase.attachments.resetRestorableAttachmentsInProgressToNeedsRestore()
     if (stalledCount > 0) {
       Log.w(TAG, "$stalledCount attachments were stuck mid-restore; reset to needs-restore so they can be re-enqueued")
     }
@@ -95,11 +95,11 @@ class BackupRestoreMediaJob private constructor(parameters: Parameters) : BaseJo
       val restoreThumbnailOnlyAttachmentsIds: MutableList<AttachmentId> = mutableListOf()
       val notRestorable: MutableList<AttachmentId> = mutableListOf()
 
-      val last30DaysAttachments = SignalDatabase.attachments.getLast30DaysOfRestorableAttachments(batchSize)
+      val last30DaysAttachments = PirtchDatabase.attachments.getLast30DaysOfRestorableAttachments(batchSize)
       val remainingSize = batchSize - last30DaysAttachments.size
 
       val remaining = if (remainingSize > 0) {
-        SignalDatabase.attachments.getOlderRestorableAttachments(batchSize = remainingSize)
+        PirtchDatabase.attachments.getOlderRestorableAttachments(batchSize = remainingSize)
       } else {
         listOf()
       }
@@ -107,7 +107,7 @@ class BackupRestoreMediaJob private constructor(parameters: Parameters) : BaseJo
       val attachmentBatch = last30DaysAttachments + remaining
       batchWasEmpty = attachmentBatch.isEmpty()
       val messageIds = attachmentBatch.map { it.mmsId }.toSet()
-      val messageMap = SignalDatabase.messages.getMessages(messageIds).associate { it.id to (it as MmsMessageRecord) }
+      val messageMap = PirtchDatabase.messages.getMessages(messageIds).associate { it.id to (it as MmsMessageRecord) }
 
       for (attachment in attachmentBatch) {
         val isWallpaper = attachment.mmsId == AttachmentTable.WALLPAPER_MESSAGE_ID
@@ -119,7 +119,7 @@ class BackupRestoreMediaJob private constructor(parameters: Parameters) : BaseJo
           continue
         }
 
-        if (isWallpaper || attachment.stickerId != -1 || shouldRestoreFullSize(message!!, restoreTime, SignalStore.backup.optimizeStorage)) {
+        if (isWallpaper || attachment.stickerId != -1 || shouldRestoreFullSize(message!!, restoreTime, PirtchStore.backup.optimizeStorage)) {
           restoreFullAttachmentJobs += RestoreAttachmentJob.forInitialRestore(
             messageId = attachment.mmsId,
             attachmentId = attachment.attachmentId,
@@ -139,13 +139,13 @@ class BackupRestoreMediaJob private constructor(parameters: Parameters) : BaseJo
         }
       }
 
-      SignalDatabase.writableDatabase.withinTransaction {
+      PirtchDatabase.writableDatabase.withinTransaction {
         // Mark not restorable thumbnails and attachments as failed
-        SignalDatabase.attachments.setThumbnailRestoreState(notRestorable, AttachmentTable.ThumbnailRestoreState.PERMANENT_FAILURE)
-        SignalDatabase.attachments.setRestoreTransferState(notRestorable, AttachmentTable.TRANSFER_PROGRESS_FAILED)
+        PirtchDatabase.attachments.setThumbnailRestoreState(notRestorable, AttachmentTable.ThumbnailRestoreState.PERMANENT_FAILURE)
+        PirtchDatabase.attachments.setRestoreTransferState(notRestorable, AttachmentTable.TRANSFER_PROGRESS_FAILED)
 
         // Set thumbnail only attachments as offloaded
-        SignalDatabase.attachments.setRestoreTransferState(restoreThumbnailOnlyAttachmentsIds, AttachmentTable.TRANSFER_RESTORE_OFFLOADED)
+        PirtchDatabase.attachments.setRestoreTransferState(restoreThumbnailOnlyAttachmentsIds, AttachmentTable.TRANSFER_RESTORE_OFFLOADED)
       }
 
       ArchiveRestoreProgress.onProcessStart()

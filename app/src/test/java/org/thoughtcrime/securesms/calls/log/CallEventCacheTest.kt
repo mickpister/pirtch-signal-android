@@ -13,9 +13,9 @@ import io.mockk.mockkStatic
 import io.mockk.spyk
 import org.junit.Before
 import org.junit.Test
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Base64
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Base64
 import org.thoughtcrime.securesms.database.CallTable.Direction
 import org.thoughtcrime.securesms.database.CallTable.Event
 import org.thoughtcrime.securesms.database.CallTable.Type
@@ -23,7 +23,7 @@ import org.thoughtcrime.securesms.database.model.databaseprotos.GroupCallUpdateD
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.service.webrtc.CallLinkPeekInfo
-import org.thoughtcrime.securesms.service.webrtc.SignalCallManager
+import org.thoughtcrime.securesms.service.webrtc.PirtchCallManager
 import java.util.UUID
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
@@ -47,11 +47,11 @@ class CallEventCacheTest {
       )
     }
 
-    val signalCallManagerMock: SignalCallManager = mockk()
-    every { signalCallManagerMock.peekInfoSnapshot } returns emptyMap()
+    val pirtchCallManagerMock: PirtchCallManager = mockk()
+    every { pirtchCallManagerMock.peekInfoSnapshot } returns emptyMap()
 
     mockkStatic(AppDependencies::class)
-    every { AppDependencies.signalCallManager } returns signalCallManagerMock
+    every { AppDependencies.pirtchCallManager } returns pirtchCallManagerMock
   }
 
   @Test
@@ -264,7 +264,7 @@ class CallEventCacheTest {
 
   @Test
   fun `Given multiple calls on the same call link, when I clusterCallEvents, then only the newest row keeps peek info`() {
-    every { AppDependencies.signalCallManager.peekInfoSnapshot } returns mapOf(
+    every { AppDependencies.pirtchCallManager.peekInfoSnapshot } returns mapOf(
       RecipientId.from(1) to CallLinkPeekInfo(callId = null, isActive = true, isJoined = false)
     )
 

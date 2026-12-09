@@ -3,17 +3,17 @@ package org.thoughtcrime.securesms.contactshare;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.models.ServiceId.ACI;
-import org.signal.core.util.logging.Log;
-import org.signal.remoteconfig.RemoteConfig;
+import org.pirtch.core.models.ServiceId.ACI;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.remoteconfig.RemoteConfig;
 import org.thoughtcrime.securesms.attachments.Attachment;
 import org.thoughtcrime.securesms.attachments.Cdn;
 import org.thoughtcrime.securesms.attachments.PointerAttachment;
-import org.whispersystems.signalservice.api.InvalidMessageStructureException;
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachmentPointer;
-import org.whispersystems.signalservice.api.messages.shared.SharedContact;
-import org.whispersystems.signalservice.api.util.AttachmentPointerUtil;
-import org.whispersystems.signalservice.internal.push.DataMessage;
+import org.whispersystems.pirtchservice.api.InvalidMessageStructureException;
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachmentPointer;
+import org.whispersystems.pirtchservice.api.messages.shared.SharedContact;
+import org.whispersystems.pirtchservice.api.util.AttachmentPointerUtil;
+import org.whispersystems.pirtchservice.internal.push.DataMessage;
 
 import java.util.ArrayList;
 import java.util.LinkedList;
@@ -87,7 +87,7 @@ public class ContactModelMapper {
       builder.withAci(aci);
     }
 
-    Contact.SignalNickname nickname = contact.getNickname();
+    Contact.PirtchNickname nickname = contact.getNickname();
     if (nickname != null && !nickname.isEmpty()) {
       builder.withNickname(new SharedContact.Nickname.Builder().setGiven(nickname.getGiven())
                                                                .setFamily(nickname.getFamily())
@@ -140,7 +140,7 @@ public class ContactModelMapper {
     Avatar avatar = null;
     if (contact.avatar != null && contact.avatar.avatar != null) {
       try {
-        SignalServiceAttachmentPointer attachmentPointer = AttachmentPointerUtil.createSignalAttachmentPointer(contact.avatar.avatar);
+        PirtchServiceAttachmentPointer attachmentPointer = AttachmentPointerUtil.createPirtchAttachmentPointer(contact.avatar.avatar);
         Optional<Attachment>           attachment        = PointerAttachment.forPointer(Optional.of(attachmentPointer.asPointer()));
 
         if (!attachment.isPresent()) {
@@ -165,9 +165,9 @@ public class ContactModelMapper {
       aci = null;
     }
 
-    Contact.SignalNickname nickname = null;
+    Contact.PirtchNickname nickname = null;
     if (contact.nickname != null) {
-      Contact.SignalNickname parsed = new Contact.SignalNickname(contact.nickname.given, contact.nickname.family);
+      Contact.PirtchNickname parsed = new Contact.PirtchNickname(contact.nickname.given, contact.nickname.family);
       nickname = parsed.isEmpty() ? null : parsed;
     }
 

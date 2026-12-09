@@ -8,13 +8,13 @@ import android.os.ResultReceiver;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.logging.Log;
-import org.signal.remoteconfig.RemoteConfig;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.remoteconfig.RemoteConfig;
 import org.signal.ringrtc.CallException;
 import org.signal.ringrtc.GroupCall;
 import org.thoughtcrime.securesms.components.webrtc.EglBaseWrapper;
 import org.thoughtcrime.securesms.events.WebRtcViewModel;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.ringrtc.RemotePeer;
 import org.thoughtcrime.securesms.service.webrtc.state.WebRtcServiceState;
 
@@ -74,7 +74,7 @@ public class GroupNetworkUnavailableActionProcessor extends WebRtcActionProcesso
     byte      dredDuration  = (byte) RemoteConfig.dredDuration();
     byte[]    groupId       = currentState.getCallInfoState().getCallRecipient().requireGroupId().getDecodedId();
     GroupCall groupCall     = webRtcInteractor.getCallManager().createGroupCall(groupId,
-                                                                                SignalStore.internal().getGroupCallingServer(),
+                                                                                PirtchStore.internal().getGroupCallingServer(),
                                                                                 new byte[0],
                                                                                 AUDIO_LEVELS_INTERVAL,
                                                                                 dredDuration,

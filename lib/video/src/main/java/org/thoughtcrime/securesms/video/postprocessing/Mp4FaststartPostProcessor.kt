@@ -5,9 +5,9 @@
 
 package org.thoughtcrime.securesms.video.postprocessing
 
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readLength
-import org.signal.core.util.stream.LimitedInputStream
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readLength
+import org.pirtch.core.util.stream.LimitedInputStream
 import org.signal.libsignal.media.Mp4Sanitizer
 import org.signal.libsignal.media.SanitizedMetadata
 import java.io.ByteArrayInputStream

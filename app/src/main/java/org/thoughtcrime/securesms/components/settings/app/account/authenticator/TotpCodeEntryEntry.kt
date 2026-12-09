@@ -9,8 +9,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.totpcodeentry.TotpCodeEntryScreen
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.totpcodeentry.TotpCodeEntryScreen
 
 /**
  * The code from the authenticator app being added, wired to its view model.

@@ -1,8 +1,8 @@
 package org.thoughtcrime.securesms.conversation.colors
 
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.database.GroupTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.groups.GroupId
 import org.thoughtcrime.securesms.recipients.Recipient
 
@@ -21,7 +21,7 @@ class GroupAuthorNameColorHelper {
    * Given a [GroupId], returns a map of member -> name color.
    */
   fun getColorMap(groupId: GroupId): Map<RecipientId, NameColor> {
-    val dbMembers: Set<Recipient> = SignalDatabase
+    val dbMembers: Set<Recipient> = PirtchDatabase
       .groups
       .getGroupMembers(groupId, GroupTable.MemberSet.FULL_MEMBERS_INCLUDING_SELF)
       .toSet()

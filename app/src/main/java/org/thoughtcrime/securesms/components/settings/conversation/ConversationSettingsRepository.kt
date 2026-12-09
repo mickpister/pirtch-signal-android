@@ -20,15 +20,15 @@ import kotlinx.coroutines.rx3.asFlow
 import kotlinx.coroutines.rx3.await
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Result
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.groups.GroupChangeException
-import org.signal.core.util.logging.Log
-import org.signal.core.util.orNull
-import org.signal.core.util.readToList
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Result
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.groups.GroupChangeException
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.orNull
+import org.pirtch.core.util.readToList
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.conversation.shared.CallEntry
 import org.thoughtcrime.securesms.components.settings.conversation.shared.GroupMember
@@ -39,7 +39,7 @@ import org.thoughtcrime.securesms.conversation.colors.ColorizerV2
 import org.thoughtcrime.securesms.database.CallTable
 import org.thoughtcrime.securesms.database.MediaTable
 import org.thoughtcrime.securesms.database.RxDatabaseObserver
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.GroupRecord
 import org.thoughtcrime.securesms.database.model.IdentityRecord
 import org.thoughtcrime.securesms.database.model.StoryViewState
@@ -54,7 +54,7 @@ import org.thoughtcrime.securesms.groups.ui.GroupChangeResult
 import org.thoughtcrime.securesms.groups.ui.GroupMemberOrder
 import org.thoughtcrime.securesms.groups.v2.GroupAddMembersResult
 import org.thoughtcrime.securesms.groups.v2.GroupManagementRepository
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.messagerequests.MessageRequestRepository
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.recipients.RecipientUtil
@@ -75,19 +75,19 @@ class ConversationSettingsRepository(
 ) {
 
   fun isDeprecatedOrUnregistered(): Boolean {
-    return SignalStore.misc.isClientDeprecated || SignalStore.account.isUnauthorizedReceived
+    return PirtchStore.misc.isClientDeprecated || PirtchStore.account.isUnauthorizedReceived
   }
 
   fun isInternalRecipientDetailsEnabled(): Boolean {
-    return SignalStore.internal.recipientDetails
+    return PirtchStore.internal.recipientDetails
   }
 
   fun isStarredMessagesEnabled(): Boolean {
-    return SignalStore.labs.starredMessages
+    return PirtchStore.labs.starredMessages
   }
 
   fun isAddToStoryAvailable(): Boolean {
-    return !SignalStore.story.isFeatureDisabled
+    return !PirtchStore.story.isFeatureDisabled
   }
 
   fun isStoriesFeatureEnabled(): Boolean {
@@ -112,7 +112,7 @@ class ConversationSettingsRepository(
    */
   fun observeGroupRecipient(groupId: GroupId): Flow<Recipient> {
     return flow {
-      val recipientId = withContext(SignalDispatchers.Default) { Recipient.externalGroupExact(groupId).id }
+      val recipientId = withContext(PirtchDispatchers.Default) { Recipient.externalGroupExact(groupId).id }
       emitAll(observeRecipient(recipientId))
     }
   }
@@ -123,8 +123,8 @@ class ConversationSettingsRepository(
    */
   fun observeGroupDetails(groupId: GroupId): Flow<GroupDetails> {
     return observeGroupRecipient(groupId).mapNotNull { recipient ->
-      withContext(SignalDispatchers.Default) {
-        SignalDatabase.groups.getGroup(recipient.id).orNull()?.let { buildGroupDetails(groupId, recipient, it) }
+      withContext(PirtchDispatchers.Default) {
+        PirtchDatabase.groups.getGroup(recipient.id).orNull()?.let { buildGroupDetails(groupId, recipient, it) }
       }
     }
   }
@@ -135,7 +135,7 @@ class ConversationSettingsRepository(
 
   fun observeStoryViewState(groupId: GroupId): Flow<StoryViewState> {
     return flow {
-      val recipientId = withContext(SignalDispatchers.Default) { Recipient.externalGroupExact(groupId).id }
+      val recipientId = withContext(PirtchDispatchers.Default) { Recipient.externalGroupExact(groupId).id }
       emitAll(observeStoryViewState(recipientId))
     }
   }
@@ -163,11 +163,11 @@ class ConversationSettingsRepository(
       return emptyList()
     }
 
-    return withContext(SignalDispatchers.Default) {
-      val callMap: Map<Long, CallTable.Call> = SignalDatabase.calls.getCallsByRowIds(callRowIds.toList())
+    return withContext(PirtchDispatchers.Default) {
+      val callMap: Map<Long, CallTable.Call> = PirtchDatabase.calls.getCallsByRowIds(callRowIds.toList())
       val messageIds = callMap.values.mapNotNull { it.messageId }
 
-      SignalDatabase.messages
+      PirtchDatabase.messages
         .getMessages(messageIds)
         .iterator()
         .asSequence()
@@ -183,8 +183,8 @@ class ConversationSettingsRepository(
       return emptyList()
     }
 
-    return withContext(SignalDispatchers.Default) {
-      SignalDatabase.media
+    return withContext(PirtchDispatchers.Default) {
+      PirtchDatabase.media
         .getGalleryMediaForThread(threadId, MediaTable.Sorting.Newest, limit)
         ?.readToList { MediaTable.MediaRecord.from(it) }
         ?: emptyList()
@@ -192,26 +192,26 @@ class ConversationSettingsRepository(
   }
 
   suspend fun getThreadId(recipientId: RecipientId): Long {
-    return withContext(SignalDispatchers.Default) {
-      SignalDatabase.threads.getThreadIdIfExistsFor(recipientId)
+    return withContext(PirtchDispatchers.Default) {
+      PirtchDatabase.threads.getThreadIdIfExistsFor(recipientId)
     }
   }
 
   suspend fun getThreadId(groupId: GroupId): Long {
-    return withContext(SignalDispatchers.Default) {
-      SignalDatabase.threads.getThreadIdIfExistsFor(Recipient.externalGroupExact(groupId).id)
+    return withContext(PirtchDispatchers.Default) {
+      PirtchDatabase.threads.getThreadIdIfExistsFor(Recipient.externalGroupExact(groupId).id)
     }
   }
 
   suspend fun hasGroups(): Boolean {
-    return withContext(SignalDispatchers.Default) {
-      SignalDatabase.groups.getActiveGroupCount() > 0
+    return withContext(PirtchDispatchers.Default) {
+      PirtchDatabase.groups.getActiveGroupCount() > 0
     }
   }
 
   suspend fun getIdentity(recipientId: RecipientId): IdentityRecord? {
-    return withContext(SignalDispatchers.Default) {
-      if (SignalStore.account.aci != null) {
+    return withContext(PirtchDispatchers.Default) {
+      if (PirtchStore.account.aci != null) {
         AppDependencies.protocolStore.aci().identities().getIdentityRecord(recipientId).orNull()
       } else {
         null
@@ -224,8 +224,8 @@ class ConversationSettingsRepository(
   }
 
   suspend fun getGroupMembership(recipientId: RecipientId): List<RecipientId> {
-    return withContext(SignalDispatchers.Default) {
-      SignalDatabase.groups.getPushGroupsContainingMember(recipientId).map { it.recipientId }
+    return withContext(PirtchDispatchers.Default) {
+      PirtchDatabase.groups.getPushGroupsContainingMember(recipientId).map { it.recipientId }
     }
   }
 
@@ -235,7 +235,7 @@ class ConversationSettingsRepository(
       return emptyMap()
     }
 
-    return withContext(SignalDispatchers.Default) {
+    return withContext(PirtchDispatchers.Default) {
       val colorizer = ColorizerV2(members.mapNotNull { it.serviceId.orNull() })
 
       members
@@ -249,7 +249,7 @@ class ConversationSettingsRepository(
   }
 
   fun refreshRecipient(recipientId: RecipientId) {
-    SignalExecutors.UNBOUNDED.execute {
+    PirtchExecutors.UNBOUNDED.execute {
       try {
         ContactDiscovery.refresh(context, Recipient.resolved(recipientId), false)
       } catch (e: IOException) {
@@ -259,20 +259,20 @@ class ConversationSettingsRepository(
   }
 
   suspend fun setMuteUntil(recipientId: RecipientId, until: Long) {
-    withContext(SignalDispatchers.Default) {
-      SignalDatabase.recipients.setMuted(recipientId, until)
+    withContext(PirtchDispatchers.Default) {
+      PirtchDatabase.recipients.setMuted(recipientId, until)
     }
   }
 
   suspend fun setMuteUntil(groupId: GroupId, until: Long) {
-    withContext(SignalDispatchers.Default) {
-      SignalDatabase.recipients.setMuted(Recipient.externalGroupExact(groupId).id, until)
+    withContext(PirtchDispatchers.Default) {
+      PirtchDatabase.recipients.setMuted(Recipient.externalGroupExact(groupId).id, until)
     }
   }
 
   suspend fun getGroupCapacity(groupId: GroupId): GroupCapacityResult? {
-    return withContext(SignalDispatchers.Default) {
-      val groupRecord: GroupRecord = SignalDatabase.groups.getGroup(groupId).orNull() ?: return@withContext null
+    return withContext(PirtchDispatchers.Default) {
+      val groupRecord: GroupRecord = PirtchDatabase.groups.getGroup(groupId).orNull() ?: return@withContext null
 
       if (groupRecord.hasV2GroupProperties) {
         val pendingMembers: List<RecipientId> = groupRecord
@@ -295,7 +295,7 @@ class ConversationSettingsRepository(
   }
 
   suspend fun block(recipientId: RecipientId): GroupChangeResult {
-    return withContext(SignalDispatchers.IO) {
+    return withContext(PirtchDispatchers.IO) {
       try {
         val recipient = Recipient.resolved(recipientId)
         if (recipient.isGroup) {
@@ -315,7 +315,7 @@ class ConversationSettingsRepository(
   }
 
   suspend fun block(groupId: GroupId): GroupChangeResult {
-    return withContext(SignalDispatchers.IO) {
+    return withContext(PirtchDispatchers.IO) {
       try {
         RecipientUtil.block(context, Recipient.externalGroupExact(groupId))
         GroupChangeResult.SUCCESS
@@ -330,13 +330,13 @@ class ConversationSettingsRepository(
   }
 
   suspend fun unblock(recipientId: RecipientId) {
-    withContext(SignalDispatchers.Default) {
+    withContext(PirtchDispatchers.Default) {
       RecipientUtil.unblock(Recipient.resolved(recipientId))
     }
   }
 
   suspend fun unblock(groupId: GroupId) {
-    withContext(SignalDispatchers.Default) {
+    withContext(PirtchDispatchers.Default) {
       RecipientUtil.unblock(Recipient.externalGroupExact(groupId))
     }
   }
@@ -350,20 +350,20 @@ class ConversationSettingsRepository(
   }
 
   suspend fun isArchived(recipientId: RecipientId): Boolean {
-    return withContext(SignalDispatchers.Default) {
-      SignalDatabase.threads.isArchived(recipientId)
+    return withContext(PirtchDispatchers.Default) {
+      PirtchDatabase.threads.isArchived(recipientId)
     }
   }
 
   suspend fun setArchived(threadId: Long, archived: Boolean) {
-    withContext(SignalDispatchers.Default) {
-      SignalDatabase.threads.setArchived(setOf(threadId), archived)
+    withContext(PirtchDispatchers.Default) {
+      PirtchDatabase.threads.setArchived(setOf(threadId), archived)
     }
   }
 
   suspend fun deleteChat(threadId: Long) {
-    withContext(SignalDispatchers.Default) {
-      SignalDatabase.threads.deleteConversation(threadId)
+    withContext(PirtchDispatchers.Default) {
+      PirtchDatabase.threads.deleteConversation(threadId)
     }
   }
 

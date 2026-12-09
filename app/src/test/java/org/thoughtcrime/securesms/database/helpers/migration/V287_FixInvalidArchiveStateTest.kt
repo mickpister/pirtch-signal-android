@@ -16,14 +16,14 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.thoughtcrime.securesms.database.AttachmentTable
-import org.thoughtcrime.securesms.testutil.SignalDatabaseMigrationRule
+import org.thoughtcrime.securesms.testutil.PirtchDatabaseMigrationRule
 
 @Suppress("ClassName")
 @RunWith(RobolectricTestRunner::class)
 @Config(manifest = Config.NONE, application = Application::class)
 class V287_FixInvalidArchiveStateTest {
 
-  @get:Rule val signalDatabaseRule = SignalDatabaseMigrationRule(286)
+  @get:Rule val pirtchDatabaseRule = PirtchDatabaseMigrationRule(286)
 
   @Test
   fun migrate_whenArchiveTransferStateIsFinishedAndRemoteKeyIsNull_clearsArchiveCdnAndSetsStateToNone() {
@@ -33,7 +33,7 @@ class V287_FixInvalidArchiveStateTest {
       remoteKey = null
     )
 
-    val db = signalDatabaseRule.database
+    val db = pirtchDatabaseRule.database
     V287_FixInvalidArchiveState.migrate(ApplicationProvider.getApplicationContext(), db, 286, 287)
 
     val cursor = db.query(
@@ -62,7 +62,7 @@ class V287_FixInvalidArchiveStateTest {
       remoteKey = "some-remote-key"
     )
 
-    val db = signalDatabaseRule.database
+    val db = pirtchDatabaseRule.database
     V287_FixInvalidArchiveState.migrate(ApplicationProvider.getApplicationContext(), db, 286, 287)
 
     val cursor = db.query(
@@ -91,7 +91,7 @@ class V287_FixInvalidArchiveStateTest {
       remoteKey = null
     )
 
-    val db = signalDatabaseRule.database
+    val db = pirtchDatabaseRule.database
     V287_FixInvalidArchiveState.migrate(ApplicationProvider.getApplicationContext(), db, 286, 287)
 
     val cursor = db.query(
@@ -120,7 +120,7 @@ class V287_FixInvalidArchiveStateTest {
       remoteKey = null
     )
 
-    val db = signalDatabaseRule.database
+    val db = pirtchDatabaseRule.database
     V287_FixInvalidArchiveState.migrate(ApplicationProvider.getApplicationContext(), db, 286, 287)
 
     val cursor = db.query(
@@ -172,7 +172,7 @@ class V287_FixInvalidArchiveStateTest {
       remoteKey = null
     )
 
-    val db = signalDatabaseRule.database
+    val db = pirtchDatabaseRule.database
     V287_FixInvalidArchiveState.migrate(ApplicationProvider.getApplicationContext(), db, 286, 287)
 
     // Check finished attachments with null remote_key were updated
@@ -203,7 +203,7 @@ class V287_FixInvalidArchiveStateTest {
       remoteKey = "has-key"
     )
 
-    val db = signalDatabaseRule.database
+    val db = pirtchDatabaseRule.database
     V287_FixInvalidArchiveState.migrate(ApplicationProvider.getApplicationContext(), db, 286, 287)
 
     // Check no changes were made
@@ -213,7 +213,7 @@ class V287_FixInvalidArchiveStateTest {
   }
 
   private fun insertAttachmentWithArchiveState(archiveTransferState: Int, archiveCdn: Int?, remoteKey: String?): Long {
-    val db = signalDatabaseRule.database
+    val db = pirtchDatabaseRule.database
 
     val values = ContentValues().apply {
       put(AttachmentTable.DATA_FILE, "/fake/path/attachment.jpg")
@@ -230,7 +230,7 @@ class V287_FixInvalidArchiveStateTest {
   }
 
   private fun assertArchiveState(attachmentId: Long, expectedCdn: Int?, expectedState: Int) {
-    val db = signalDatabaseRule.database
+    val db = pirtchDatabaseRule.database
     val cursor = db.query(
       AttachmentTable.TABLE_NAME,
       arrayOf(AttachmentTable.ARCHIVE_CDN, AttachmentTable.ARCHIVE_TRANSFER_STATE),

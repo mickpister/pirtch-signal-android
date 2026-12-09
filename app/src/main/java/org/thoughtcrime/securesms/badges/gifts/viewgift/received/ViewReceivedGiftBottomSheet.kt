@@ -10,13 +10,13 @@ import androidx.navigation.fragment.findNavController
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.kotlin.subscribeBy
-import org.signal.core.models.badges.Badge
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.BottomSheetUtil
-import org.signal.core.util.DimensionUnit
-import org.signal.core.util.concurrent.LifecycleDisposable
-import org.signal.core.util.getParcelableCompat
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.badges.Badge
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.BottomSheetUtil
+import org.pirtch.core.util.DimensionUnit
+import org.pirtch.core.util.concurrent.LifecycleDisposable
+import org.pirtch.core.util.getParcelableCompat
+import org.pirtch.core.util.logging.Log
 import org.signal.libsignal.zkgroup.InvalidInputException
 import org.signal.libsignal.zkgroup.receipts.ReceiptCredentialPresentation
 import org.thoughtcrime.securesms.R
@@ -181,7 +181,7 @@ class ViewReceivedGiftBottomSheet : DSLSettingsBottomSheetFragment() {
   private fun DSLConfiguration.presentSubheading(recipient: Recipient) {
     noPadTextPref(
       title = DSLSettingsText.from(
-        charSequence = requireContext().getString(R.string.ViewReceivedGiftBottomSheet__s_made_a_donation_to_signal, recipient.getShortDisplayName(requireContext())),
+        charSequence = requireContext().getString(R.string.ViewReceivedGiftBottomSheet__s_made_a_donation_to_pirtch, recipient.getShortDisplayName(requireContext())),
         DSLSettingsText.CenterModifier
       )
     )

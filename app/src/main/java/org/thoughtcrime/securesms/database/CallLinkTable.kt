@@ -4,25 +4,25 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.Cursor
 import androidx.core.content.contentValuesOf
-import org.signal.core.database.SqlUtil
-import org.signal.core.database.delete
-import org.signal.core.database.insertInto
-import org.signal.core.database.select
-import org.signal.core.database.update
-import org.signal.core.database.withinTransaction
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Base64
-import org.signal.core.util.Serializer
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToList
-import org.signal.core.util.readToSingleInt
-import org.signal.core.util.readToSingleLong
-import org.signal.core.util.readToSingleObject
-import org.signal.core.util.requireBlob
-import org.signal.core.util.requireBoolean
-import org.signal.core.util.requireInt
-import org.signal.core.util.requireLong
-import org.signal.core.util.requireNonNullString
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.database.delete
+import org.pirtch.core.database.insertInto
+import org.pirtch.core.database.select
+import org.pirtch.core.database.update
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.Serializer
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.readToSingleInt
+import org.pirtch.core.util.readToSingleLong
+import org.pirtch.core.util.readToSingleObject
+import org.pirtch.core.util.requireBlob
+import org.pirtch.core.util.requireBoolean
+import org.pirtch.core.util.requireInt
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.requireNonNullString
 import org.signal.ringrtc.CallLinkRootKey
 import org.signal.ringrtc.CallLinkState.Restrictions
 import org.thoughtcrime.securesms.calls.log.CallLogRow
@@ -32,15 +32,15 @@ import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.service.webrtc.links.CallLinkCredentials
 import org.thoughtcrime.securesms.service.webrtc.links.CallLinkRoomId
-import org.thoughtcrime.securesms.service.webrtc.links.SignalCallLinkState
-import org.whispersystems.signalservice.api.storage.StorageId
+import org.thoughtcrime.securesms.service.webrtc.links.PirtchCallLinkState
+import org.whispersystems.pirtchservice.api.storage.StorageId
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 
 /**
  * Table containing ad-hoc call link details
  */
-class CallLinkTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTable(context, databaseHelper), RecipientIdDatabaseReference {
+class CallLinkTable(context: Context, databaseHelper: PirtchDatabase) : DatabaseTable(context, databaseHelper), RecipientIdDatabaseReference {
 
   companion object {
     private val TAG = Log.tag(CallLinkTable::class.java)
@@ -73,7 +73,7 @@ class CallLinkTable(context: Context, databaseHelper: SignalDatabase) : Database
       )
     """
 
-    private fun SignalCallLinkState.serialize(): ContentValues {
+    private fun PirtchCallLinkState.serialize(): ContentValues {
       return contentValuesOf(
         NAME to name,
         RESTRICTIONS to restrictions.mapToInt(),
@@ -97,7 +97,7 @@ class CallLinkTable(context: Context, databaseHelper: SignalDatabase) : Database
     storageId: StorageId? = null
   ): RecipientId {
     val recipientId: RecipientId = writableDatabase.withinTransaction { db ->
-      val recipientId = SignalDatabase.recipients.getOrInsertFromCallLinkRoomId(callLink.roomId, storageId = storageId?.raw)
+      val recipientId = PirtchDatabase.recipients.getOrInsertFromCallLinkRoomId(callLink.roomId, storageId = storageId?.raw)
 
       val contentValues = CallLinkSerializer.serialize(callLink.copy(recipientId = recipientId)).apply {
         put(DELETION_TIMESTAMP, deletionTimestamp)
@@ -141,7 +141,7 @@ class CallLinkTable(context: Context, databaseHelper: SignalDatabase) : Database
 
   fun updateCallLinkState(
     roomId: CallLinkRoomId,
-    state: SignalCallLinkState
+    state: PirtchCallLinkState
   ) {
     writableDatabase
       .update(TABLE_NAME)
@@ -158,7 +158,7 @@ class CallLinkTable(context: Context, databaseHelper: SignalDatabase) : Database
       .let { RecipientId.from(it) }
 
     if (state.revoked) {
-      SignalDatabase.calls.updateAdHocCallEventDeletionTimestamps()
+      PirtchDatabase.calls.updateAdHocCallEventDeletionTimestamps()
     }
 
     Recipient.live(recipientId).refresh()
@@ -199,7 +199,7 @@ class CallLinkTable(context: Context, databaseHelper: SignalDatabase) : Database
           linkKeyBytes = callLinkRootKey.keyBytes,
           adminPassBytes = null
         ),
-        state = SignalCallLinkState(),
+        state = PirtchCallLinkState(),
         deletionTimestamp = 0L
       )
 
@@ -228,14 +228,14 @@ class CallLinkTable(context: Context, databaseHelper: SignalDatabase) : Database
             linkKeyBytes = callLinkRootKey.keyBytes,
             adminPassBytes = adminPassKey
           ),
-          state = SignalCallLinkState(),
+          state = PirtchCallLinkState(),
           deletionTimestamp = 0L
         )
 
         insertCallLink(link, deletionTimestamp, storageId)
       } else {
         if (storageId != null) {
-          SignalDatabase.recipients.updateStorageId(callLink.recipientId, storageId.raw)
+          PirtchDatabase.recipients.updateStorageId(callLink.recipientId, storageId.raw)
         }
 
         if (deletionTimestamp != 0L) {
@@ -284,7 +284,7 @@ class CallLinkTable(context: Context, databaseHelper: SignalDatabase) : Database
         recipientId = RecipientId.UNKNOWN,
         roomId = callLinkRoomId,
         credentials = null,
-        state = SignalCallLinkState(),
+        state = PirtchCallLinkState(),
         deletionTimestamp = 0L
       )
       insertCallLink(link)
@@ -306,7 +306,7 @@ class CallLinkTable(context: Context, databaseHelper: SignalDatabase) : Database
         record = callLink,
         recipient = peer,
         searchQuery = query,
-        callLinkPeekInfo = AppDependencies.signalCallManager.peekInfoSnapshot[peer.id]
+        callLinkPeekInfo = AppDependencies.pirtchCallManager.peekInfoSnapshot[peer.id]
       )
     }
   }
@@ -337,11 +337,11 @@ class CallLinkTable(context: Context, databaseHelper: SignalDatabase) : Database
         .where("$ROOM_ID = ?", roomId.serialize())
         .run()
 
-      SignalDatabase.calls.updateAdHocCallEventDeletionTimestamps()
-      val recipient = SignalDatabase.recipients.getByCallLinkRoomId(roomId)
+      PirtchDatabase.calls.updateAdHocCallEventDeletionTimestamps()
+      val recipient = PirtchDatabase.recipients.getByCallLinkRoomId(roomId)
 
       if (recipient.isPresent) {
-        SignalDatabase.recipients.markNeedsSync(recipient.get())
+        PirtchDatabase.recipients.markNeedsSync(recipient.get())
       }
     }
   }
@@ -406,7 +406,7 @@ class CallLinkTable(context: Context, databaseHelper: SignalDatabase) : Database
         .where("$ADMIN_KEY IS NULL AND EXISTS (SELECT 1 FROM ${CallTable.TABLE_NAME} WHERE ${CallTable.TIMESTAMP} <= ? AND ${CallTable.PEER} = $RECIPIENT_ID)", timestamp)
         .run()
 
-      SignalDatabase.calls.updateAdHocCallEventDeletionTimestamps(skipSync = true)
+      PirtchDatabase.calls.updateAdHocCallEventDeletionTimestamps(skipSync = true)
     }
   }
 
@@ -533,7 +533,7 @@ class CallLinkTable(context: Context, databaseHelper: SignalDatabase) : Database
             adminPassBytes = input.requireBlob(ADMIN_KEY)
           )
         },
-        state = SignalCallLinkState(
+        state = PirtchCallLinkState(
           name = input.requireNonNullString(NAME),
           restrictions = input.requireInt(RESTRICTIONS).mapToRestrictions(),
           revoked = input.requireBoolean(REVOKED),
@@ -562,7 +562,7 @@ class CallLinkTable(context: Context, databaseHelper: SignalDatabase) : Database
     val recipientId: RecipientId,
     val roomId: CallLinkRoomId,
     val credentials: CallLinkCredentials?,
-    val state: SignalCallLinkState,
+    val state: PirtchCallLinkState,
     val deletionTimestamp: Long
   ) {
     val avatarColor: AvatarColor = credentials?.let { AvatarColorHash.forCallLink(it.linkKeyBytes) } ?: AvatarColor.UNKNOWN

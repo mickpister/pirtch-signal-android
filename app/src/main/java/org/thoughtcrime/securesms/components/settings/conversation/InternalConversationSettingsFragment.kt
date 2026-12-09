@@ -16,31 +16,31 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.signal.core.database.withinTransaction
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.ComposeFragment
-import org.signal.core.util.Util
-import org.signal.core.util.bitmaps.BitmapUtil
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.groups.GroupChangeException
-import org.signal.core.util.isAbsent
-import org.signal.core.util.logging.Log
-import org.signal.core.util.orNull
-import org.signal.core.util.roundedString
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.ComposeFragment
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.bitmaps.BitmapUtil
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.groups.GroupChangeException
+import org.pirtch.core.util.isAbsent
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.orNull
+import org.pirtch.core.util.roundedString
 import org.signal.libsignal.zkgroup.groups.GroupSecretParams
 import org.signal.libsignal.zkgroup.profiles.ProfileKey
-import org.signal.network.NetworkResult
+import org.pirtch.network.NetworkResult
 import org.thoughtcrime.securesms.MainActivity
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.attachments.UriAttachment
-import org.thoughtcrime.securesms.components.SignalProgressDialog
+import org.thoughtcrime.securesms.components.PirtchProgressDialog
 import org.thoughtcrime.securesms.database.AttachmentTable
 import org.thoughtcrime.securesms.database.MessageType
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.groups.GroupId
 import org.thoughtcrime.securesms.groups.GroupManager
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.mms.IncomingMessage
 import org.thoughtcrime.securesms.mms.OutgoingMessage
 import org.thoughtcrime.securesms.profiles.AvatarHelper
@@ -123,13 +123,13 @@ class InternalConversationSettingsFragment : ComposeFragment(), InternalConversa
 
   override fun triggerThreadUpdate(threadId: Long?) {
     val startTimeNanos = System.nanoTime()
-    SignalDatabase.threads.update(threadId ?: -1L, true)
+    PirtchDatabase.threads.update(threadId ?: -1L, true)
     val endTimeNanos = System.nanoTime()
     Toast.makeText(context, "Thread update took ${(endTimeNanos - startTimeNanos).nanoseconds.toDouble(DurationUnit.MILLISECONDS).roundedString(2)} ms", Toast.LENGTH_SHORT).show()
   }
 
   override fun disableProfileSharing(recipientId: RecipientId) {
-    SignalDatabase.recipients.setProfileSharing(recipientId, false)
+    PirtchDatabase.recipients.setProfileSharing(recipientId, false)
   }
 
   override fun deleteSessions(recipientId: RecipientId) {
@@ -138,10 +138,10 @@ class InternalConversationSettingsFragment : ComposeFragment(), InternalConversa
     val pni = recipient.pni.orNull()
 
     if (aci != null) {
-      SignalDatabase.sessions.deleteAllFor(serviceId = SignalStore.account.requireAci(), addressName = aci.toString())
+      PirtchDatabase.sessions.deleteAllFor(serviceId = PirtchStore.account.requireAci(), addressName = aci.toString())
     }
     if (pni != null) {
-      SignalDatabase.sessions.deleteAllFor(serviceId = SignalStore.account.requireAci(), addressName = pni.toString())
+      PirtchDatabase.sessions.deleteAllFor(serviceId = PirtchStore.account.requireAci(), addressName = pni.toString())
     }
   }
 
@@ -150,28 +150,28 @@ class InternalConversationSettingsFragment : ComposeFragment(), InternalConversa
   }
 
   override fun deleteAvatar(recipientId: RecipientId) {
-    SignalDatabase.recipients.manuallyUpdateShowAvatar(recipientId, false)
+    PirtchDatabase.recipients.manuallyUpdateShowAvatar(recipientId, false)
     AvatarHelper.delete(requireContext(), recipientId)
   }
 
   override fun clearRecipientData(recipientId: RecipientId) {
     val recipient = Recipient.live(recipientId).get()
-    SignalDatabase.threads.deleteConversation(SignalDatabase.threads.getThreadIdIfExistsFor(recipientId))
+    PirtchDatabase.threads.deleteConversation(PirtchDatabase.threads.getThreadIdIfExistsFor(recipientId))
 
     if (recipient.hasServiceId) {
-      SignalDatabase.recipients.debugClearServiceIds(recipientId)
-      SignalDatabase.recipients.debugClearProfileData(recipientId)
+      PirtchDatabase.recipients.debugClearServiceIds(recipientId)
+      PirtchDatabase.recipients.debugClearProfileData(recipientId)
     }
 
     if (recipient.hasAci) {
-      SignalDatabase.sessions.deleteAllFor(serviceId = SignalStore.account.requireAci(), addressName = recipient.requireAci().toString())
-      SignalDatabase.sessions.deleteAllFor(serviceId = SignalStore.account.requirePni(), addressName = recipient.requireAci().toString())
+      PirtchDatabase.sessions.deleteAllFor(serviceId = PirtchStore.account.requireAci(), addressName = recipient.requireAci().toString())
+      PirtchDatabase.sessions.deleteAllFor(serviceId = PirtchStore.account.requirePni(), addressName = recipient.requireAci().toString())
       AppDependencies.protocolStore.aci().identities().delete(recipient.requireAci().toString())
     }
 
     if (recipient.hasPni) {
-      SignalDatabase.sessions.deleteAllFor(serviceId = SignalStore.account.requireAci(), addressName = recipient.requirePni().toString())
-      SignalDatabase.sessions.deleteAllFor(serviceId = SignalStore.account.requirePni(), addressName = recipient.requirePni().toString())
+      PirtchDatabase.sessions.deleteAllFor(serviceId = PirtchStore.account.requireAci(), addressName = recipient.requirePni().toString())
+      PirtchDatabase.sessions.deleteAllFor(serviceId = PirtchStore.account.requirePni(), addressName = recipient.requirePni().toString())
       AppDependencies.protocolStore.aci().identities().delete(recipient.requirePni().toString())
     }
 
@@ -183,18 +183,18 @@ class InternalConversationSettingsFragment : ComposeFragment(), InternalConversa
       val recipient = Recipient.live(recipientId).get()
       val messageCount = 1000
       val startTime = System.currentTimeMillis() - messageCount
-      SignalDatabase.writableDatabase.withinTransaction {
-        val targetThread = SignalDatabase.threads.getOrCreateThreadIdFor(recipient)
+      PirtchDatabase.writableDatabase.withinTransaction {
+        val targetThread = PirtchDatabase.threads.getOrCreateThreadIdFor(recipient)
         for (i in 1..messageCount) {
           val time = startTime + i
           if (Math.random() > 0.5) {
-            val id = SignalDatabase.messages.insertMessageOutbox(
+            val id = PirtchDatabase.messages.insertMessageOutbox(
               message = OutgoingMessage(threadRecipient = recipient, sentTimeMillis = time, body = "Outgoing: $i"),
               threadId = targetThread
             ).messageId
-            SignalDatabase.messages.markAsSent(id)
+            PirtchDatabase.messages.markAsSent(id)
           } else {
-            SignalDatabase.messages.insertMessageInbox(
+            PirtchDatabase.messages.insertMessageInbox(
               retrieved = IncomingMessage(type = MessageType.NORMAL, from = recipient.id, sentTimeMillis = time, serverTimeMillis = time, receivedTimeMillis = System.currentTimeMillis(), body = "Incoming: $i"),
               candidateThreadId = targetThread
             )
@@ -213,19 +213,19 @@ class InternalConversationSettingsFragment : ComposeFragment(), InternalConversa
       val recipient = Recipient.live(recipientId).get()
       val messageCount = 100
       val startTime = System.currentTimeMillis() - messageCount
-      SignalDatabase.writableDatabase.withinTransaction {
-        val targetThread = SignalDatabase.threads.getOrCreateThreadIdFor(recipient)
+      PirtchDatabase.writableDatabase.withinTransaction {
+        val targetThread = PirtchDatabase.threads.getOrCreateThreadIdFor(recipient)
         for (i in 1..messageCount) {
           val time = startTime + i
           val attachment = makeDummyAttachment()
-          val id = SignalDatabase.messages.insertMessageOutbox(
+          val id = PirtchDatabase.messages.insertMessageOutbox(
             message = OutgoingMessage(threadRecipient = recipient, sentTimeMillis = time, body = "Outgoing: $i", attachments = listOf(attachment)),
             threadId = targetThread
           ).messageId
-          SignalDatabase.messages.markAsSent(id)
-          SignalDatabase.attachments.getAttachmentsForMessage(id).forEach {
-            SignalDatabase.attachments.debugMakeValidForArchive(it.attachmentId)
-            SignalDatabase.attachments.createRemoteKeyIfNecessary(it.attachmentId)
+          PirtchDatabase.messages.markAsSent(id)
+          PirtchDatabase.attachments.getAttachmentsForMessage(id).forEach {
+            PirtchDatabase.attachments.debugMakeValidForArchive(it.attachmentId)
+            PirtchDatabase.attachments.createRemoteKeyIfNecessary(it.attachmentId)
           }
           Log.d(TAG, "Created $i/$messageCount")
         }
@@ -244,21 +244,21 @@ class InternalConversationSettingsFragment : ComposeFragment(), InternalConversa
       return
     }
 
-    SignalDatabase.recipients.debugClearE164AndPni(recipient.id)
+    PirtchDatabase.recipients.debugClearE164AndPni(recipient.id)
 
-    val splitRecipientId: RecipientId = SignalDatabase.recipients.getAndPossiblyMergePnpVerified(null, recipient.pni.orElse(null), recipient.requireE164())
+    val splitRecipientId: RecipientId = PirtchDatabase.recipients.getAndPossiblyMergePnpVerified(null, recipient.pni.orElse(null), recipient.requireE164())
     val splitRecipient: Recipient = Recipient.resolved(splitRecipientId)
-    val splitThreadId: Long = SignalDatabase.threads.getOrCreateThreadIdFor(splitRecipient)
+    val splitThreadId: Long = PirtchDatabase.threads.getOrCreateThreadIdFor(splitRecipient)
 
-    val messageId: Long = SignalDatabase.messages.insertMessageOutbox(
+    val messageId: Long = PirtchDatabase.messages.insertMessageOutbox(
       OutgoingMessage.text(splitRecipient, "Test Message ${System.currentTimeMillis()}", 0),
       splitThreadId,
       false,
       null
     ).messageId
-    SignalDatabase.messages.markAsSent(messageId)
+    PirtchDatabase.messages.markAsSent(messageId)
 
-    SignalDatabase.threads.update(splitThreadId, true)
+    PirtchDatabase.threads.update(splitThreadId, true)
 
     Toast.makeText(context, "Done! We split the E164/PNI from this contact into $splitRecipientId", Toast.LENGTH_SHORT).show()
   }
@@ -273,21 +273,21 @@ class InternalConversationSettingsFragment : ComposeFragment(), InternalConversa
       Toast.makeText(context, "Recipient doesn't have a serviceId! Can't split.", Toast.LENGTH_SHORT).show()
     }
 
-    SignalDatabase.recipients.debugRemoveAci(recipient.id)
+    PirtchDatabase.recipients.debugRemoveAci(recipient.id)
 
-    val aciRecipientId: RecipientId = SignalDatabase.recipients.getAndPossiblyMergePnpVerified(recipient.requireAci(), null, null)
+    val aciRecipientId: RecipientId = PirtchDatabase.recipients.getAndPossiblyMergePnpVerified(recipient.requireAci(), null, null)
 
     recipient.profileKey?.let { profileKey ->
-      SignalDatabase.recipients.setProfileKey(aciRecipientId, ProfileKey(profileKey))
+      PirtchDatabase.recipients.setProfileKey(aciRecipientId, ProfileKey(profileKey))
     }
 
-    SignalDatabase.recipients.debugClearProfileData(recipient.id)
+    PirtchDatabase.recipients.debugClearProfileData(recipient.id)
 
     Toast.makeText(context, "Done! Split the ACI and profile key off into $aciRecipientId", Toast.LENGTH_SHORT).show()
   }
 
   override fun clearSenderKey(recipientId: RecipientId) {
-    val group = SignalDatabase.groups.getGroup(recipientId).orNull()
+    val group = PirtchDatabase.groups.getGroup(recipientId).orNull()
     if (group == null) {
       Log.w(TAG, "Couldn't find group for recipientId: $recipientId")
       return
@@ -298,19 +298,19 @@ class InternalConversationSettingsFragment : ComposeFragment(), InternalConversa
       return
     }
 
-    SignalDatabase.senderKeyShared.deleteAllFor(group.distributionId)
+    PirtchDatabase.senderKeyShared.deleteAllFor(group.distributionId)
   }
 
   override fun clearSenderKeyAndArchiveSessions(recipientId: RecipientId) {
     lifecycleScope.launch {
       val dialog = withContext(Dispatchers.Main) {
-        SignalProgressDialog.show(requireContext(), "Clearing...", cancelable = false, indeterminate = true)
+        PirtchProgressDialog.show(requireContext(), "Clearing...", cancelable = false, indeterminate = true)
       }
 
       withContext(Dispatchers.Default) {
         clearSenderKey(recipientId)
 
-        val group = SignalDatabase.groups.getGroup(recipientId).orNull()
+        val group = PirtchDatabase.groups.getGroup(recipientId).orNull()
         if (group == null) {
           Log.w(TAG, "Couldn't find group for recipientId: $recipientId")
           return@withContext
@@ -338,10 +338,10 @@ class InternalConversationSettingsFragment : ComposeFragment(), InternalConversa
 
   override fun terminateAndDelete(recipientId: RecipientId) {
     lifecycleScope.launch {
-      val dialog = SignalProgressDialog.show(requireContext(), "Terminating...", cancelable = false, indeterminate = true)
+      val dialog = PirtchProgressDialog.show(requireContext(), "Terminating...", cancelable = false, indeterminate = true)
 
       val error = withContext(Dispatchers.IO) {
-        val groupId = SignalDatabase.groups.getGroup(recipientId).orNull()?.id?.takeIf { it.isV2 }?.requireV2()
+        val groupId = PirtchDatabase.groups.getGroup(recipientId).orNull()?.id?.takeIf { it.isV2 }?.requireV2()
         if (groupId == null) {
           "Not a GV2 group"
         } else {
@@ -366,14 +366,14 @@ class InternalConversationSettingsFragment : ComposeFragment(), InternalConversa
   override fun debugFetchGroupFromServer(recipientId: RecipientId) {
     lifecycleScope.launch {
       val message = withContext(Dispatchers.IO) {
-        val group = SignalDatabase.groups.getGroup(recipientId).orNull()
+        val group = PirtchDatabase.groups.getGroup(recipientId).orNull()
         if (group == null || !group.hasV2GroupProperties) {
           "Not a GV2 group"
         } else {
           try {
             val params = GroupSecretParams.deriveFromMasterKey(group.requireV2GroupProperties().groupMasterKey)
-            val authorization = AppDependencies.groupsV2Authorization.getAuthorizationForToday(SignalStore.account.getServiceIds(), params)
-            when (val result = AppDependencies.signalServiceAccountManager.getGroupsV2Api().getGroupAsResult(params, authorization)) {
+            val authorization = AppDependencies.groupsV2Authorization.getAuthorizationForToday(PirtchStore.account.getServiceIds(), params)
+            when (val result = AppDependencies.pirtchServiceAccountManager.getGroupsV2Api().getGroupAsResult(params, authorization)) {
               is NetworkResult.Success -> "Server group: revision=${result.result.group.revision} members=${result.result.group.members.size} pending=${result.result.group.pendingMembers.size} requesting=${result.result.group.requestingMembers.size} terminated=${result.result.group.terminated}"
               else -> "Fetch failed: ${result.getCause()}"
             }
@@ -406,9 +406,9 @@ class InternalConversationSettingsFragment : ComposeFragment(), InternalConversa
     init {
       liveRecipient.observeForever(this)
 
-      SignalExecutors.BOUNDED.execute {
-        val threadId: Long? = SignalDatabase.threads.getThreadIdFor(recipientId)
-        val groupId: GroupId? = SignalDatabase.groups.getGroup(recipientId).map { it.id }.orElse(null)
+      PirtchExecutors.BOUNDED.execute {
+        val threadId: Long? = PirtchDatabase.threads.getThreadIdFor(recipientId)
+        val groupId: GroupId? = PirtchDatabase.groups.getGroup(recipientId).map { it.id }.orElse(null)
         store.update { state -> state.copy(threadId = threadId, groupId = groupId) }
       }
     }

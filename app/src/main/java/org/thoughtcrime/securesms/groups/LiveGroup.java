@@ -11,15 +11,15 @@ import androidx.lifecycle.Transformations;
 
 import java.util.stream.Collectors;
 
-import org.signal.core.models.ServiceId;
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.storageservice.storage.protos.groups.AccessControl;
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroup;
-import org.signal.storageservice.storage.protos.groups.local.DecryptedRequestingMember;
+import org.pirtch.core.models.ServiceId;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.storageservice.storage.protos.groups.AccessControl;
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup;
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedRequestingMember;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.database.GroupTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.model.GroupRecord;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.groups.ui.GroupMemberEntry;
@@ -55,7 +55,7 @@ public final class LiveGroup {
     Context                        context       = AppDependencies.getApplication();
     MutableLiveData<LiveRecipient> liveRecipient = new MutableLiveData<>();
 
-    this.groupDatabase     = SignalDatabase.groups();
+    this.groupDatabase     = PirtchDatabase.groups();
     this.recipient         = Transformations.switchMap(liveRecipient, LiveRecipient::getLiveData);
     this.groupRecord       = LiveDataUtil.filterNotNull(LiveDataUtil.mapAsync(recipient, groupRecipient -> groupDatabase.getGroup(groupRecipient.getId()).orElse(null)));
     this.fullMembers       = mapToFullMembers(this.groupRecord);
@@ -85,7 +85,7 @@ public final class LiveGroup {
       this.groupLink = new MutableLiveData<>(GroupLinkUrlAndStatus.NONE);
     }
 
-    SignalExecutors.BOUNDED.execute(() -> liveRecipient.postValue(Recipient.externalGroupExact(groupId).live()));
+    PirtchExecutors.BOUNDED.execute(() -> liveRecipient.postValue(Recipient.externalGroupExact(groupId).live()));
   }
 
   protected static LiveData<List<GroupMemberEntry.FullMember>> mapToFullMembers(@NonNull LiveData<GroupRecord> groupRecord) {

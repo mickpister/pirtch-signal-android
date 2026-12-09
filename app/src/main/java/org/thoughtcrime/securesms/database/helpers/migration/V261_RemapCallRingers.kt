@@ -1,16 +1,16 @@
 package org.thoughtcrime.securesms.database.helpers.migration
 
 import android.app.Application
-import org.signal.core.database.select
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToSingleLong
+import org.pirtch.core.database.select
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToSingleLong
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 
 /**
  * Previously, we weren't properly remapping call ringers when recipients were remapped. This repairs those scenarios the best we can.
  */
 @Suppress("ClassName")
-object V261_RemapCallRingers : SignalDatabaseMigration {
+object V261_RemapCallRingers : PirtchDatabaseMigration {
 
   private val TAG = Log.tag(V261_RemapCallRingers::class)
   private const val TEMP_INDEX = "tmp_call_ringer"

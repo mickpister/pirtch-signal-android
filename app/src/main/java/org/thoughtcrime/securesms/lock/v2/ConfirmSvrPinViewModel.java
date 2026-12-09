@@ -9,7 +9,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import org.thoughtcrime.securesms.pin.SvrRepository;
 import org.thoughtcrime.securesms.util.DefaultValueLiveData;
-import org.whispersystems.signalservice.api.svr.SecureValueRecovery;
+import org.whispersystems.pirtchservice.api.svr.SecureValueRecovery;
 
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.core.Scheduler;

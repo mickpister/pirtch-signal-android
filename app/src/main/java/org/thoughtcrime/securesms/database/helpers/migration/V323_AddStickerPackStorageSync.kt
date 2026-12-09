@@ -6,8 +6,8 @@
 package org.thoughtcrime.securesms.database.helpers.migration
 
 import android.app.Application
-import org.signal.core.util.readToList
-import org.signal.core.util.requireLong
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.requireLong
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 
 /**
@@ -19,7 +19,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * display order (`pack_order` ASC, NULLs first), and pack_order is dropped.
  */
 @Suppress("ClassName")
-object V323_AddStickerPackStorageSync : SignalDatabaseMigration {
+object V323_AddStickerPackStorageSync : PirtchDatabaseMigration {
 
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("ALTER TABLE sticker_pack ADD COLUMN position INTEGER DEFAULT 0")

@@ -1,8 +1,8 @@
 package org.thoughtcrime.securesms.util
 
-import org.signal.core.models.recipients.RecipientId
-import org.signal.remoteconfig.RemoteConfig
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.remoteconfig.RemoteConfig
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.GroupRecord
 import org.thoughtcrime.securesms.database.model.MessageRecord
 import org.thoughtcrime.securesms.recipients.Recipient
@@ -76,7 +76,7 @@ object MessageConstraintsUtil {
   @JvmStatic
   fun isValidEditMessageSend(targetMessage: MessageRecord, currentTime: Long): Boolean {
     val originalMessage = if (targetMessage.isEditMessage && targetMessage.id != targetMessage.originalMessageId?.id) {
-      SignalDatabase.messages.getMessageRecord(targetMessage.originalMessageId!!.id)
+      PirtchDatabase.messages.getMessageRecord(targetMessage.originalMessageId!!.id)
     } else {
       targetMessage
     }

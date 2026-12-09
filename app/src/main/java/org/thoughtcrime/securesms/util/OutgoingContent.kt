@@ -1,31 +1,31 @@
 package org.thoughtcrime.securesms.util
 
 import okio.ByteString.Companion.toByteString
-import org.signal.core.models.AccountEntropyPool
-import org.signal.core.models.ServiceId
-import org.signal.core.models.backup.MediaRootBackupKey
-import org.signal.core.util.Base64
-import org.signal.core.util.UuidUtil
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.AccountEntropyPool
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.backup.MediaRootBackupKey
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.UuidUtil
+import org.pirtch.core.util.logging.Log
 import org.signal.libsignal.protocol.groups.GroupSessionBuilder
 import org.signal.libsignal.protocol.message.SenderKeyDistributionMessage
 import org.thoughtcrime.securesms.crypto.ReentrantSessionLock
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.groups.GroupId
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.whispersystems.signalservice.api.crypto.ContentHint
-import org.whispersystems.signalservice.api.crypto.EnvelopeContent
-import org.whispersystems.signalservice.api.crypto.SignalGroupSessionBuilder
-import org.whispersystems.signalservice.api.push.DistributionId
-import org.whispersystems.signalservice.internal.push.Content
-import org.whispersystems.signalservice.internal.push.DataMessage
-import org.whispersystems.signalservice.internal.push.NullMessage
-import org.whispersystems.signalservice.internal.push.PniSignatureMessage
-import org.whispersystems.signalservice.internal.push.ReceiptMessage
-import org.whispersystems.signalservice.internal.push.SyncMessage
-import org.whispersystems.signalservice.internal.push.TypingMessage
-import org.whispersystems.signalservice.internal.push.Verified
-import org.whispersystems.signalservice.internal.util.Util
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.whispersystems.pirtchservice.api.crypto.ContentHint
+import org.whispersystems.pirtchservice.api.crypto.EnvelopeContent
+import org.whispersystems.pirtchservice.api.crypto.PirtchGroupSessionBuilder
+import org.whispersystems.pirtchservice.api.push.DistributionId
+import org.whispersystems.pirtchservice.internal.push.Content
+import org.whispersystems.pirtchservice.internal.push.DataMessage
+import org.whispersystems.pirtchservice.internal.push.NullMessage
+import org.whispersystems.pirtchservice.internal.push.PniSignatureMessage
+import org.whispersystems.pirtchservice.internal.push.ReceiptMessage
+import org.whispersystems.pirtchservice.internal.push.SyncMessage
+import org.whispersystems.pirtchservice.internal.push.TypingMessage
+import org.whispersystems.pirtchservice.internal.push.Verified
+import org.whispersystems.pirtchservice.internal.util.Util
 import java.util.Optional
 
 object OutgoingContent {
@@ -55,15 +55,15 @@ object OutgoingContent {
   }
 
   fun pniSignature(): PniSignatureMessage? {
-    val pni = SignalStore.account.pni
-    val pniIdentity = SignalStore.account.pniIdentityKeyOrNull
+    val pni = PirtchStore.account.pni
+    val pniIdentity = PirtchStore.account.pniIdentityKeyOrNull
 
     if (pni == null || pniIdentity == null) {
       Log.w(TAG, "Tried to create a PNI signature message, but we have no PNI! Skipping.")
       return null
     }
 
-    val signature = pniIdentity.signAlternateIdentity(SignalStore.account.aciIdentityKey.publicKey)
+    val signature = pniIdentity.signAlternateIdentity(PirtchStore.account.aciIdentityKey.publicKey)
 
     return PniSignatureMessage(
       pni = UuidUtil.toByteString(pni.rawUuid),
@@ -75,8 +75,8 @@ object OutgoingContent {
    * Returns our sender key distribution message for [distributionId], creating a sender key session if one doesn't exist.
    */
   fun senderKeyDistributionMessage(distributionId: DistributionId): SenderKeyDistributionMessage {
-    val self = SignalStore.account.requireAci().toProtocolAddress(SignalStore.account.deviceId)
-    return SignalGroupSessionBuilder(ReentrantSessionLock.INSTANCE, GroupSessionBuilder(AppDependencies.protocolStore.aci())).create(self, distributionId.asUuid())
+    val self = PirtchStore.account.requireAci().toProtocolAddress(PirtchStore.account.deviceId)
+    return PirtchGroupSessionBuilder(ReentrantSessionLock.INSTANCE, GroupSessionBuilder(AppDependencies.protocolStore.aci())).create(self, distributionId.asUuid())
   }
 
   fun syncKeys(accountEntropyPool: AccountEntropyPool?, mediaRootBackupKey: MediaRootBackupKey?): EnvelopeContent {

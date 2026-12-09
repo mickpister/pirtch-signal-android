@@ -14,20 +14,20 @@ import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.kotlin.subscribeBy
 import io.reactivex.rxjava3.schedulers.Schedulers
-import org.signal.core.util.concurrent.LifecycleDisposable
-import org.signal.core.util.dp
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.concurrent.LifecycleDisposable
+import org.pirtch.core.util.dp
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.menu.ActionItem
-import org.thoughtcrime.securesms.components.menu.SignalContextMenu
+import org.thoughtcrime.securesms.components.menu.PirtchContextMenu
 import org.thoughtcrime.securesms.conversation.ConversationIntents
 import org.thoughtcrime.securesms.conversation.mutiselect.forward.MultiselectForwardFragment
 import org.thoughtcrime.securesms.conversation.mutiselect.forward.MultiselectForwardFragmentArgs
 import org.thoughtcrime.securesms.database.MediaTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.mms.PartAuthority
 import org.thoughtcrime.securesms.sharing.v2.ShareActivity
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Context menu shown when long-pressing a media item in [MediaOverviewPageFragment].
@@ -44,8 +44,8 @@ class MediaOverviewContextMenu(
     recyclerView?.suppressLayout(true)
     anchor.isSelected = true
 
-    SignalContextMenu.Builder(anchor, anchor.parent as ViewGroup)
-      .preferredVerticalPosition(SignalContextMenu.VerticalPosition.BELOW)
+    PirtchContextMenu.Builder(anchor, anchor.parent as ViewGroup)
+      .preferredVerticalPosition(PirtchContextMenu.VerticalPosition.BELOW)
       .offsetY(4.dp)
       .onDismiss {
         anchor.isSelected = false
@@ -175,9 +175,9 @@ class MediaOverviewContextMenu(
       title = fragment.getString(R.string.MediaOverviewActivity_jump_to_message)
     ) {
       lifecycleDisposable += Single.fromCallable<Int> {
-        val dateReceived = SignalDatabase.messages.getMessageRecordOrNull(mediaRecord.messageId)?.dateReceived
+        val dateReceived = PirtchDatabase.messages.getMessageRecordOrNull(mediaRecord.messageId)?.dateReceived
           ?: mediaRecord.date
-        SignalDatabase.messages.getMessagePositionInConversation(mediaRecord.threadId, dateReceived)
+        PirtchDatabase.messages.getMessagePositionInConversation(mediaRecord.threadId, dateReceived)
       }
         .subscribeOn(Schedulers.io())
         .observeOn(AndroidSchedulers.mainThread())

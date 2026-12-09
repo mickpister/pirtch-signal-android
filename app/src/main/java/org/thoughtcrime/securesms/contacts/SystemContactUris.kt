@@ -5,16 +5,16 @@ import android.net.Uri
 import androidx.annotation.WorkerThread
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
-import org.signal.contacts.SystemContactsRepository
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.logging.Log
+import org.pirtch.contacts.SystemContactsRepository
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.recipients.Recipient
 
 object SystemContactUris {
 
   private val TAG = Log.tag(SystemContactUris::class.java)
 
-  suspend fun resolve(context: Context, recipient: Recipient): Uri? = withContext(SignalDispatchers.IO) {
+  suspend fun resolve(context: Context, recipient: Recipient): Uri? = withContext(PirtchDispatchers.IO) {
     val storedUri = recipient.contactUri ?: return@withContext null
 
     val currentUri = try {

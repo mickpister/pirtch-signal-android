@@ -23,14 +23,14 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.reactive.asFlow
 import kotlinx.coroutines.withContext
-import org.signal.core.util.ByteSize
-import org.signal.core.util.bytes
-import org.signal.core.util.logging.Log
-import org.signal.core.util.mebiBytes
-import org.signal.core.util.throttleLatest
-import org.signal.donations.InAppPaymentType
-import org.signal.network.NetworkResult
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.util.ByteSize
+import org.pirtch.core.util.bytes
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.mebiBytes
+import org.pirtch.core.util.throttleLatest
+import org.pirtch.donations.InAppPaymentType
+import org.pirtch.network.NetworkResult
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.backup.ArchiveUploadProgress
 import org.thoughtcrime.securesms.backup.DeletionState
 import org.thoughtcrime.securesms.backup.v2.ArchiveRestoreProgress
@@ -43,12 +43,12 @@ import org.thoughtcrime.securesms.components.settings.app.backups.BackupState
 import org.thoughtcrime.securesms.components.settings.app.backups.BackupStateObserver
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.attachmentUpdates
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.impl.BackupMessagesConstraint
 import org.thoughtcrime.securesms.jobs.BackupMessagesJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.keyvalue.protos.ArchiveUploadProgressState
 import org.thoughtcrime.securesms.util.Environment
 import kotlin.time.Duration.Companion.days
@@ -67,19 +67,19 @@ class RemoteBackupsSettingsViewModel : ViewModel() {
 
   private val _state = MutableStateFlow(
     RemoteBackupsSettingsState(
-      tier = SignalStore.backup.backupTier,
+      tier = PirtchStore.backup.backupTier,
       backupState = BackupStateObserver.getNonIOBackupState(),
-      backupsEnabled = SignalStore.backup.areBackupsEnabled,
+      backupsEnabled = PirtchStore.backup.areBackupsEnabled,
       canBackupMessagesJobRun = BackupMessagesConstraint.isMet(AppDependencies.application),
-      canViewBackupKey = !SignalStore.account.isUnauthorizedReceived,
-      lastBackupTimestamp = SignalStore.backup.lastBackupTime,
-      canBackUpUsingCellular = SignalStore.backup.backupWithCellular,
-      canRestoreUsingCellular = SignalStore.backup.restoreWithCellular,
+      canViewBackupKey = !PirtchStore.account.isUnauthorizedReceived,
+      lastBackupTimestamp = PirtchStore.backup.lastBackupTime,
+      canBackUpUsingCellular = PirtchStore.backup.backupWithCellular,
+      canRestoreUsingCellular = PirtchStore.backup.restoreWithCellular,
       internalUser = RemoteConfig.internalUser,
-      includeDebuglog = SignalStore.internal.includeDebuglogInBackup.takeIf { RemoteConfig.internalUser },
-      backupCreationError = SignalStore.backup.backupCreationError,
-      lastMessageCutoffTime = SignalStore.backup.lastUsedMessageCutoffTime,
-      isLinkedDevice = SignalStore.account.isLinkedDevice
+      includeDebuglog = PirtchStore.internal.includeDebuglogInBackup.takeIf { RemoteConfig.internalUser },
+      backupCreationError = PirtchStore.backup.backupCreationError,
+      lastMessageCutoffTime = PirtchStore.backup.lastUsedMessageCutoffTime,
+      isLinkedDevice = PirtchStore.account.isLinkedDevice
     )
   )
 
@@ -127,7 +127,7 @@ class RemoteBackupsSettingsViewModel : ViewModel() {
     }
 
     viewModelScope.launch(Dispatchers.IO) {
-      SignalStore.backup.deletionStateFlow.collectLatest {
+      PirtchStore.backup.deletionStateFlow.collectLatest {
         refresh()
       }
     }
@@ -196,7 +196,7 @@ class RemoteBackupsSettingsViewModel : ViewModel() {
     }
 
     viewModelScope.launch(Dispatchers.Default) {
-      SignalStore.backup.lastBackupTimeFlow.collect { lastBackupTime ->
+      PirtchStore.backup.lastBackupTimeFlow.collect { lastBackupTime ->
         _state.update { it.copy(lastBackupTimestamp = lastBackupTime) }
       }
     }
@@ -220,13 +220,13 @@ class RemoteBackupsSettingsViewModel : ViewModel() {
             .onEach { latest -> _restoreState.update { BackupRestoreState.Restoring(latest) } }
             .collect()
         } else if (
-          !SignalStore.backup.optimizeStorage &&
-          SignalStore.backup.userManuallySkippedMediaRestore &&
-          SignalDatabase.attachments.getOptimizedMediaAttachmentSize().also { optimizedRemainingBytes = it } > 0
+          !PirtchStore.backup.optimizeStorage &&
+          PirtchStore.backup.userManuallySkippedMediaRestore &&
+          PirtchDatabase.attachments.getOptimizedMediaAttachmentSize().also { optimizedRemainingBytes = it } > 0
         ) {
           _restoreState.update { BackupRestoreState.Ready(optimizedRemainingBytes.bytes.toUnitString()) }
-        } else if (SignalStore.backup.totalRestorableAttachmentSize > 0L) {
-          _restoreState.update { BackupRestoreState.Ready(SignalStore.backup.totalRestorableAttachmentSize.bytes.toUnitString()) }
+        } else if (PirtchStore.backup.totalRestorableAttachmentSize > 0L) {
+          _restoreState.update { BackupRestoreState.Ready(PirtchStore.backup.totalRestorableAttachmentSize.bytes.toUnitString()) }
         } else {
           _restoreState.update { BackupRestoreState.None }
         }
@@ -237,7 +237,7 @@ class RemoteBackupsSettingsViewModel : ViewModel() {
   }
 
   fun setCanBackUpUsingCellular(canBackUpUsingCellular: Boolean) {
-    SignalStore.backup.backupWithCellular = canBackUpUsingCellular
+    PirtchStore.backup.backupWithCellular = canBackUpUsingCellular
     _state.update {
       it.copy(
         canBackupMessagesJobRun = BackupMessagesConstraint.isMet(AppDependencies.application),
@@ -247,7 +247,7 @@ class RemoteBackupsSettingsViewModel : ViewModel() {
   }
 
   fun setCanRestoreUsingCellular() {
-    SignalStore.backup.restoreWithCellular = true
+    PirtchStore.backup.restoreWithCellular = true
     _state.update { it.copy(canRestoreUsingCellular = true) }
   }
 
@@ -266,7 +266,7 @@ class RemoteBackupsSettingsViewModel : ViewModel() {
   fun skipMediaRestore() {
     BackupRepository.skipMediaRestore()
 
-    if (SignalStore.backup.deletionState == DeletionState.AWAITING_MEDIA_DOWNLOAD) {
+    if (PirtchStore.backup.deletionState == DeletionState.AWAITING_MEDIA_DOWNLOAD) {
       BackupRepository.continueTurningOffAndDisablingBackups()
     }
   }
@@ -293,7 +293,7 @@ class RemoteBackupsSettingsViewModel : ViewModel() {
     }
 
     viewModelScope.launch(Dispatchers.IO) {
-      val id = SignalDatabase.inAppPayments.getLatestInAppPaymentByType(InAppPaymentType.RECURRING_BACKUP)?.id
+      val id = PirtchDatabase.inAppPayments.getLatestInAppPaymentByType(InAppPaymentType.RECURRING_BACKUP)?.id
 
       if (id != null) {
         latestPurchaseId.emit(id)
@@ -325,7 +325,7 @@ class RemoteBackupsSettingsViewModel : ViewModel() {
   }
 
   fun setIncludeDebuglog(includeDebuglog: Boolean) {
-    SignalStore.internal.includeDebuglogInBackup = includeDebuglog
+    PirtchStore.internal.includeDebuglogInBackup = includeDebuglog
     _state.update { it.copy(includeDebuglog = includeDebuglog) }
   }
 
@@ -337,9 +337,9 @@ class RemoteBackupsSettingsViewModel : ViewModel() {
         freeTierMediaRetentionDays = mediaRetentionDays,
         backupMediaDetails = if (RemoteConfig.internalUser || Environment.IS_STAGING) {
           RemoteBackupsSettingsState.BackupMediaDetails(
-            awaitingRestore = SignalDatabase.attachments.getRemainingRestorableAttachmentSize().bytes,
-            offloaded = SignalDatabase.attachments.getOptimizedMediaAttachmentSize().bytes,
-            protoFileSize = SignalStore.backup.lastBackupProtoSize.bytes
+            awaitingRestore = PirtchDatabase.attachments.getRemainingRestorableAttachmentSize().bytes,
+            offloaded = PirtchDatabase.attachments.getOptimizedMediaAttachmentSize().bytes,
+            protoFileSize = PirtchStore.backup.lastBackupProtoSize.bytes
           )
         } else null
       )
@@ -384,18 +384,18 @@ class RemoteBackupsSettingsViewModel : ViewModel() {
 
     _state.update {
       it.copy(
-        tier = SignalStore.backup.backupTier,
-        backupsEnabled = SignalStore.backup.areBackupsEnabled,
-        lastBackupTimestamp = SignalStore.backup.lastBackupTime,
+        tier = PirtchStore.backup.backupTier,
+        backupsEnabled = PirtchStore.backup.areBackupsEnabled,
+        lastBackupTimestamp = PirtchStore.backup.lastBackupTime,
         canBackupMessagesJobRun = BackupMessagesConstraint.isMet(AppDependencies.application),
         backupMediaSize = mediaSize,
         freeTierMediaRetentionDays = mediaRetentionDays,
-        canBackUpUsingCellular = SignalStore.backup.backupWithCellular,
-        canRestoreUsingCellular = SignalStore.backup.restoreWithCellular,
+        canBackUpUsingCellular = PirtchStore.backup.backupWithCellular,
+        canRestoreUsingCellular = PirtchStore.backup.restoreWithCellular,
         isOutOfStorageSpace = BackupRepository.shouldDisplayOutOfRemoteStorageSpaceUx(),
         hasRedemptionError = lastPurchase?.data?.error?.data_ == "409",
-        backupCreationError = SignalStore.backup.backupCreationError,
-        lastMessageCutoffTime = SignalStore.backup.lastUsedMessageCutoffTime
+        backupCreationError = PirtchStore.backup.backupCreationError,
+        lastMessageCutoffTime = PirtchStore.backup.lastUsedMessageCutoffTime
       )
     }
   }
@@ -420,12 +420,12 @@ class RemoteBackupsSettingsViewModel : ViewModel() {
       }
     }
 
-    return if (SignalStore.backup.hasBackupBeenUploaded || SignalStore.backup.lastBackupTime > 0L) {
+    return if (PirtchStore.backup.hasBackupBeenUploaded || PirtchStore.backup.lastBackupTime > 0L) {
       when (tier) {
-        MessageBackupTier.PAID -> (SignalStore.backup.lastBackupProtoSize + SignalDatabase.attachments.getPaidEstimatedArchiveMediaSize()) to -1
+        MessageBackupTier.PAID -> (PirtchStore.backup.lastBackupProtoSize + PirtchDatabase.attachments.getPaidEstimatedArchiveMediaSize()) to -1
         MessageBackupTier.FREE -> {
           if (mediaRetentionDays > 0) {
-            (SignalStore.backup.lastBackupProtoSize + SignalDatabase.attachments.getFreeEstimatedArchiveMediaSize(System.currentTimeMillis() - mediaRetentionDays.days.inWholeMilliseconds)) to mediaRetentionDays
+            (PirtchStore.backup.lastBackupProtoSize + PirtchDatabase.attachments.getFreeEstimatedArchiveMediaSize(System.currentTimeMillis() - mediaRetentionDays.days.inWholeMilliseconds)) to mediaRetentionDays
           } else {
             -1L to -1
           }

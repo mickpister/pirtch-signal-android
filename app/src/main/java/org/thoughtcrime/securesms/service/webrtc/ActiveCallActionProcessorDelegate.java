@@ -6,8 +6,8 @@ import android.telecom.DisconnectCause;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.ThreadUtil;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.ThreadUtil;
+import org.pirtch.core.util.logging.Log;
 import org.signal.ringrtc.CallException;
 import org.signal.ringrtc.CallId;
 import org.signal.ringrtc.CallManager.CallEndReason;
@@ -135,8 +135,8 @@ public class ActiveCallActionProcessorDelegate extends WebRtcActionProcessor {
       Log.i(tag, "handleLocalHangup(): call_id: " + remotePeer.getCallId());
     }
 
-    AppDependencies.getSignalServiceAccountManager().cancelInFlightRequests();
-    AppDependencies.getSignalServiceMessageSender().cancelInFlightRequests();
+    AppDependencies.getPirtchServiceAccountManager().cancelInFlightRequests();
+    AppDependencies.getPirtchServiceMessageSender().cancelInFlightRequests();
 
     try {
       webRtcInteractor.getCallManager().hangup();
@@ -220,7 +220,7 @@ public class ActiveCallActionProcessorDelegate extends WebRtcActionProcessor {
 
       OutgoingRinger ringer = new OutgoingRinger(context);
       ringer.start(OutgoingRinger.Type.BUSY);
-      ThreadUtil.runOnMainDelayed(ringer::stop, SignalCallManager.BUSY_TONE_LENGTH);
+      ThreadUtil.runOnMainDelayed(ringer::stop, PirtchCallManager.BUSY_TONE_LENGTH);
     } else if (callEndReason == CallEndReason.REMOTE_GLARE && incomingBeforeAccept) {
       webRtcInteractor.insertMissedCall(remotePeer, remotePeer.getCallStartTimestamp(), currentState.getCallSetupState(remotePeer).isRemoteVideoOffer());
     } else if (callEndReason == CallEndReason.REMOTE_RECALL && incomingBeforeAccept) {

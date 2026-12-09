@@ -39,12 +39,12 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.os.bundleOf
 import androidx.fragment.app.setFragmentResult
 import kotlinx.coroutines.flow.map
-import org.signal.core.ui.activityViewModel
-import org.signal.core.ui.compose.BottomSheets
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.ComposeBottomSheetDialogFragment
-import org.signal.core.ui.compose.NightPreview
-import org.signal.core.ui.compose.Previews
+import org.pirtch.core.ui.activityViewModel
+import org.pirtch.core.ui.compose.BottomSheets
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.ComposeBottomSheetDialogFragment
+import org.pirtch.core.ui.compose.NightPreview
+import org.pirtch.core.ui.compose.Previews
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.AvatarImageView
 import org.thoughtcrime.securesms.components.webrtc.v2.WebRtcCallViewModel
@@ -96,11 +96,11 @@ class PendingParticipantsBottomSheet : ComposeBottomSheetDialogFragment() {
   }
 
   private fun onApprove(recipient: Recipient) {
-    AppDependencies.signalCallManager.setCallLinkJoinRequestAccepted(recipient.id)
+    AppDependencies.pirtchCallManager.setCallLinkJoinRequestAccepted(recipient.id)
   }
 
   private fun onDeny(recipient: Recipient) {
-    AppDependencies.signalCallManager.setCallLinkJoinRequestRejected(recipient.id)
+    AppDependencies.pirtchCallManager.setCallLinkJoinRequestRejected(recipient.id)
   }
 
   private fun onApproveAll() {
@@ -277,7 +277,7 @@ private fun PendingParticipantRow(
     CircularIconButton(
       symbol = ImageVector.vectorResource(id = R.drawable.symbol_check_compact_bold_16),
       contentDescription = stringResource(id = R.string.PendingParticipantsBottomSheet__approve),
-      backgroundColor = colorResource(id = R.color.signal_accent_green),
+      backgroundColor = colorResource(id = R.color.pirtch_accent_green),
       state = when (participant.state) {
         PendingParticipantCollection.State.PENDING -> CircularIconButtonState.NORMAL
         PendingParticipantCollection.State.APPROVED -> CircularIconButtonState.DISABLED

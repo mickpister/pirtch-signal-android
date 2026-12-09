@@ -4,9 +4,9 @@ import android.media.MediaDataSource;
 
 import androidx.annotation.NonNull;
 
-import org.signal.core.util.crypto.AttachmentSecret;
-import org.signal.core.util.crypto.ClassicDecryptingPartInputStream;
-import org.signal.core.util.Util;
+import org.pirtch.core.util.crypto.AttachmentSecret;
+import org.pirtch.core.util.crypto.ClassicDecryptingPartInputStream;
+import org.pirtch.core.util.Util;
 
 import java.io.File;
 import java.io.IOException;

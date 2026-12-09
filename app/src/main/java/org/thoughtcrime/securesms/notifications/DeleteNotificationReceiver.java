@@ -5,8 +5,8 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.notifications.v2.ConversationId;
 
@@ -37,8 +37,8 @@ public class DeleteNotificationReceiver extends BroadcastReceiver {
 
       PendingResult finisher = goAsync();
 
-      SignalExecutors.BOUNDED.execute(() -> {
-        SignalDatabase.messages().markConversationsAsNotified(threads, maxMessageId);
+      PirtchExecutors.BOUNDED.execute(() -> {
+        PirtchDatabase.messages().markConversationsAsNotified(threads, maxMessageId);
         finisher.finish();
       });
     }

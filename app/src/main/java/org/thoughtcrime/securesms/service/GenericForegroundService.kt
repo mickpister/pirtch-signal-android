@@ -12,11 +12,11 @@ import androidx.annotation.DrawableRes
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.IntentCompat
-import org.signal.core.util.ForegroundServiceUtil
-import org.signal.core.util.PendingIntentFlags.mutable
-import org.signal.core.util.UnableToStartException
-import org.signal.core.util.logging.Log
-import org.signal.network.util.Preconditions
+import org.pirtch.core.util.ForegroundServiceUtil
+import org.pirtch.core.util.PendingIntentFlags.mutable
+import org.pirtch.core.util.UnableToStartException
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.util.Preconditions
 import org.thoughtcrime.securesms.MainActivity
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.notifications.NotificationChannels

@@ -5,11 +5,11 @@
 
 package org.thoughtcrime.securesms.migrations
 
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobs.ArchiveAttachmentReconciliationJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 /**
  * There was a bug where media restored from a local backup was incorrectly marked as already being on the archive CDN, which prevented it from ever being
@@ -36,13 +36,13 @@ internal class LocalArchiveReconciliationMigrationJob(
   override fun isUiBlocking(): Boolean = false
 
   override fun performMigration() {
-    if (!SignalStore.backup.backsUpMedia) {
-      val resetCount = SignalDatabase.attachments.resetArchiveTransferStateForLocalBackupMedia()
+    if (!PirtchStore.backup.backsUpMedia) {
+      val resetCount = PirtchDatabase.attachments.resetArchiveTransferStateForLocalBackupMedia()
       Log.i(TAG, "User does not back up media. Reset $resetCount local-restore attachment(s) incorrectly marked as archived so they'll upload if media backups are enabled later.")
       return
     }
 
-    if (!SignalDatabase.attachments.hasArchiveFinishedLocalBackupMedia()) {
+    if (!PirtchDatabase.attachments.hasArchiveFinishedLocalBackupMedia()) {
       Log.i(TAG, "No archive-finished media from a local backup. Not in the bad state, so skipping.")
       return
     }

@@ -9,11 +9,11 @@ import androidx.annotation.NonNull;
 import androidx.annotation.StyleRes;
 import androidx.appcompat.app.AppCompatDelegate;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.keyvalue.SettingsValues.Theme;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
-import org.signal.core.util.ConfigurationUtil;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
+import org.pirtch.core.util.ConfigurationUtil;
 
 public class DynamicTheme {
 
@@ -45,7 +45,7 @@ public class DynamicTheme {
   }
 
   protected @StyleRes int getTheme() {
-    return R.style.Signal_DayNight;
+    return R.style.Pirtch_DayNight;
   }
 
   public static boolean systemThemeAvailable() {
@@ -53,7 +53,7 @@ public class DynamicTheme {
   }
 
   public static void setDefaultDayNightMode(@NonNull Context context) {
-    Theme theme = SignalStore.settings().getTheme();
+    Theme theme = PirtchStore.settings().getTheme();
 
     if (theme == Theme.SYSTEM) {
       Log.d(TAG, "Setting to follow system expecting: " + ConfigurationUtil.getNightModeConfiguration(context.getApplicationContext()));
@@ -73,7 +73,7 @@ public class DynamicTheme {
    * Takes the system theme into account.
    */
   public static boolean isDarkTheme(@NonNull Context context) {
-    Theme theme = SignalStore.settings().getTheme();
+    Theme theme = PirtchStore.settings().getTheme();
 
     if (theme == Theme.SYSTEM && systemThemeAvailable()) {
       return isSystemInDarkTheme(context);

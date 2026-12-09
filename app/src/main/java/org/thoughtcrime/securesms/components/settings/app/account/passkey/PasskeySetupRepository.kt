@@ -5,18 +5,18 @@
 
 package org.thoughtcrime.securesms.components.settings.app.account.passkey
 
-import org.signal.appsettings.passkeysetup.PasskeyCreationParameters
-import org.signal.core.models.MasterKey
-import org.signal.core.util.logging.Log
+import org.pirtch.appsettings.passkeysetup.PasskeyCreationParameters
+import org.pirtch.core.models.MasterKey
+import org.pirtch.core.util.logging.Log
 import org.signal.libsignal.net.MfaMetadata
 import org.signal.libsignal.net.RequestResult
 import org.signal.libsignal.net.TooManyMfaKeysException
 import org.signal.libsignal.net.WebAuthnRegistrationUnsuccessfulException
-import org.signal.network.api.AccountApiV2
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.network.api.AccountApiV2
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.BuildConfig
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import java.time.Instant
 import java.time.ZoneId
 
@@ -27,8 +27,8 @@ import java.time.ZoneId
  */
 class PasskeySetupRepository(
   private val defaultPasskeyName: String,
-  private val api: AccountApiV2 = SignalNetwork.accountApiV2,
-  private val masterKeyProvider: () -> MasterKey = { SignalStore.svr.masterKey },
+  private val api: AccountApiV2 = PirtchNetwork.accountApiV2,
+  private val masterKeyProvider: () -> MasterKey = { PirtchStore.svr.masterKey },
   private val clock: () -> Long = System::currentTimeMillis,
   private val zoneId: () -> ZoneId = ZoneId::systemDefault,
   private val relyingPartyId: String = BuildConfig.WEBAUTHN_RP_ID
@@ -38,7 +38,7 @@ class PasskeySetupRepository(
     private val TAG = Log.tag(PasskeySetupRepository::class)
 
     /** What the passkey provider files the credential under, which is the same for everyone using this app. */
-    private const val RELYING_PARTY_NAME = "Signal"
+    private const val RELYING_PARTY_NAME = "Pirtch"
   }
 
   /** How many two-factor methods of every kind the account is allowed at once, which passkeys share with authenticator apps. */
@@ -48,7 +48,7 @@ class PasskeySetupRepository(
 
   /**
    * Asks the service for what a passkey provider needs to create a credential for this account, which is the first leg
-   * of the ceremony [SignalPasskeyManager][org.signal.passwordmanager.SignalPasskeyManager] describes.
+   * of the ceremony [PirtchPasskeyManager][org.pirtch.passwordmanager.PirtchPasskeyManager] describes.
    */
   suspend fun startPasskeyRegistration(): StartPasskeyRegistrationResult {
     return when (val result = api.startWebAuthnRegistration()) {

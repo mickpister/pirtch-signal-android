@@ -2,15 +2,15 @@ package org.thoughtcrime.securesms.database
 
 import android.content.Context
 import androidx.core.content.contentValuesOf
-import org.signal.core.database.SqlUtil
-import org.signal.core.database.delete
-import org.signal.core.database.deleteAll
-import org.signal.core.models.ServiceId
-import org.signal.core.util.Base64
-import org.signal.core.util.logging.Log
-import org.signal.core.util.requireInt
-import org.signal.core.util.requireLong
-import org.signal.core.util.requireNonNullString
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.database.delete
+import org.pirtch.core.database.deleteAll
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.requireInt
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.requireNonNullString
 import org.signal.libsignal.protocol.InvalidKeyException
 import org.signal.libsignal.protocol.ecc.ECKeyPair
 import org.signal.libsignal.protocol.ecc.ECPrivateKey
@@ -19,7 +19,7 @@ import org.signal.libsignal.protocol.state.SignedPreKeyRecord
 import java.io.IOException
 import java.util.LinkedList
 
-class SignedPreKeyTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTable(context, databaseHelper) {
+class SignedPreKeyTable(context: Context, databaseHelper: PirtchDatabase) : DatabaseTable(context, databaseHelper) {
   companion object {
     private val TAG = Log.tag(SignedPreKeyTable::class.java)
 

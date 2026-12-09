@@ -23,9 +23,9 @@ import androidx.navigation.Navigation;
 import com.google.android.material.textfield.TextInputLayout;
 
 import org.thoughtcrime.securesms.R;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.util.SystemWindowInsetsSetter;
-import org.signal.core.ui.util.ViewUtil;
+import org.pirtch.core.ui.util.ViewUtil;
 import org.thoughtcrime.securesms.util.text.AfterTextChanged;
 
 public class PaymentsRecoveryPhraseConfirmFragment extends Fragment {
@@ -63,8 +63,8 @@ public class PaymentsRecoveryPhraseConfirmFragment extends Fragment {
     validWordCheckMark = AppCompatResources.getDrawable(requireContext(), R.drawable.ic_check_circle_24);
     invalidWordX       = AppCompatResources.getDrawable(requireContext(), R.drawable.ic_circle_x_24);
 
-    DrawableCompat.setTint(validWordCheckMark, ContextCompat.getColor(requireContext(), R.color.signal_accent_green));
-    DrawableCompat.setTint(invalidWordX, ContextCompat.getColor(requireContext(), R.color.signal_alert_primary));
+    DrawableCompat.setTint(validWordCheckMark, ContextCompat.getColor(requireContext(), R.color.pirtch_accent_green));
+    DrawableCompat.setTint(invalidWordX, ContextCompat.getColor(requireContext(), R.color.pirtch_alert_primary));
 
     PaymentsRecoveryPhraseConfirmViewModel viewModel = new ViewModelProvider(requireActivity()).get(PaymentsRecoveryPhraseConfirmViewModel.class);
 
@@ -74,7 +74,7 @@ public class PaymentsRecoveryPhraseConfirmFragment extends Fragment {
     word2.addTextChangedListener(new AfterTextChanged(e -> viewModel.validateWord2(e.toString())));
     seePhraseAgain.setOnClickListener(v -> Navigation.findNavController(requireView()).popBackStack());
     done.setOnClickListener(v -> {
-      SignalStore.payments().confirmMnemonic(true);
+      PirtchStore.payments().confirmMnemonic(true);
       ViewUtil.hideKeyboard(requireContext(), view);
       Toast.makeText(requireContext(), R.string.PaymentRecoveryPhraseConfirmFragment__recovery_phrase_confirmed, Toast.LENGTH_SHORT).show();
 

@@ -20,8 +20,8 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.rx3.asFlow
 import kotlinx.coroutines.withContext
-import org.signal.core.models.recipients.RecipientId
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.models.recipients.RecipientId
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.GroupRecord
 import org.thoughtcrime.securesms.groups.ui.GroupMemberEntry
 import org.thoughtcrime.securesms.recipients.LiveRecipient
@@ -42,7 +42,7 @@ class CallPeerRepository(
   private val groupRecipient = recipient.filter { it.isActiveGroup }
   private val groupRecord: Flow<GroupRecord> = groupRecipient.mapLatest {
     withContext(Dispatchers.Default) {
-      SignalDatabase.groups.getGroup(it.requireGroupId()).get()
+      PirtchDatabase.groups.getGroup(it.requireGroupId()).get()
     }
   }
 

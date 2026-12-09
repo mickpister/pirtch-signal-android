@@ -18,8 +18,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.util.logging.Log
-import org.signal.core.util.requireLong
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.requireLong
 import org.thoughtcrime.securesms.database.MediaTable.Sorting
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
 import org.thoughtcrime.securesms.testutil.SystemOutLogger
@@ -206,7 +206,7 @@ class MediaTableTest_galleryMedia {
     fixtures.insertAttachment(fixtures.insertMessage(threadId, scheduledDate = 1000), contentType = "image/jpeg")
     fixtures.insertAttachment(fixtures.insertMessage(otherThreadId), contentType = "image/jpeg")
 
-    val media = SignalDatabase.media
+    val media = PirtchDatabase.media
     assertThat(media.getGalleryMediaCountForThread(threadId)).isEqualTo(media.getGalleryMediaForThread(threadId, Sorting.Newest).readIds().size)
     assertThat(media.getDocumentMediaCountForThread(threadId)).isEqualTo(media.getDocumentMediaForThread(threadId, Sorting.Newest).readIds().size)
     assertThat(media.getAudioMediaCountForThread(threadId)).isEqualTo(media.getAudioMediaForThread(threadId, Sorting.Newest).readIds().size)
@@ -220,8 +220,8 @@ class MediaTableTest_galleryMedia {
     fixtures.insertAttachment(fixtures.insertMessage(fixtures.createThread()), contentType = "image/jpeg")
 
     val allThreads = MediaTable.ALL_THREADS.toLong()
-    assertThat(SignalDatabase.media.getGalleryMediaCountForThread(allThreads)).isEqualTo(2)
-    assertThat(SignalDatabase.media.getGalleryMediaForThread(allThreads, Sorting.Newest).readIds().size).isEqualTo(2)
+    assertThat(PirtchDatabase.media.getGalleryMediaCountForThread(allThreads)).isEqualTo(2)
+    assertThat(PirtchDatabase.media.getGalleryMediaForThread(allThreads, Sorting.Newest).readIds().size).isEqualTo(2)
   }
 
   @Test
@@ -234,7 +234,7 @@ class MediaTableTest_galleryMedia {
     val second = fixtures.insertMessage(threadId, linkPreviews = "[]")
     fixtures.insertMessage(otherThreadId, linkPreviews = "[]")
 
-    val media = SignalDatabase.media
+    val media = PirtchDatabase.media
     assertThat(media.getLinkMediaForThread(threadId, Sorting.Newest).readMessageIds()).containsExactly(second, first)
     assertThat(media.getLinkMediaForThread(threadId, Sorting.Oldest).readMessageIds()).containsExactly(first, second)
     assertThat(media.getLinkMediaCountForThread(threadId)).isEqualTo(2)
@@ -251,7 +251,7 @@ class MediaTableTest_galleryMedia {
       }
     }
 
-    val media = SignalDatabase.media
+    val media = PirtchDatabase.media
     val newest = media.getAllMediaForThread(threadId, Sorting.Newest).readMessageIds()
     assertThat(newest).isEqualTo(messages.reversed())
     assertThat(media.getAllMediaForThread(threadId, Sorting.Oldest).readMessageIds()).isEqualTo(messages)
@@ -278,7 +278,7 @@ class MediaTableTest_galleryMedia {
     val video = fixtures.insertAttachment(videoMessage, contentType = "video/mp4", dataSize = 20)
     fixtures.insertAttachment(fixtures.insertMessage(second, scheduledDate = 1000), contentType = "image/jpeg", dataSize = 60)
 
-    val media = SignalDatabase.media
+    val media = PirtchDatabase.media
     val allThreads = MediaTable.ALL_THREADS.toLong()
 
     assertThat(media.getGalleryMediaForThread(first, Sorting.Newest).readIds()).containsExactly(offloaded, image)
@@ -312,7 +312,7 @@ class MediaTableTest_galleryMedia {
     fixtures.insertAttachment(messageId, contentType = "application/pdf", transferState = AttachmentTable.TRANSFER_RESTORE_OFFLOADED, dataFile = null, dataSize = 200)
     fixtures.insertAttachment(messageId, contentType = "audio/aac", transferState = AttachmentTable.TRANSFER_RESTORE_OFFLOADED, dataFile = null, dataSize = 100)
 
-    val media = SignalDatabase.media
+    val media = PirtchDatabase.media
     val allThreads = MediaTable.ALL_THREADS.toLong()
 
     assertThat(galleryIds(threadId).toSet()).isEqualTo(setOf(image, streamable, thumbnailOnly, offloadedImage))
@@ -339,7 +339,7 @@ class MediaTableTest_galleryMedia {
     val stored = fixtures.insertMessage(threadId, linkPreviews = "[]")
     fixtures.insertAttachment(stored)
 
-    val media = SignalDatabase.media
+    val media = PirtchDatabase.media
     val allThreads = MediaTable.ALL_THREADS.toLong()
 
     assertThat(media.getLinkMediaForThread(threadId, Sorting.Newest).readMessageIds()).containsExactly(stored, notDownloaded, withoutImage)
@@ -397,8 +397,8 @@ class MediaTableTest_galleryMedia {
     fixtures.insertAttachment(messageId, transferState = AttachmentTable.TRANSFER_PROGRESS_STARTED)
     fixtures.insertAttachment(messageId, transferState = AttachmentTable.TRANSFER_RESTORE_OFFLOADED, dataFile = null)
 
-    assertThat(SignalDatabase.media.getViewableGalleryMediaCountForThread(threadId)).isEqualTo(2)
-    assertThat(SignalDatabase.media.getViewableGalleryMediaCountForThread(fixtures.createThread())).isEqualTo(0)
+    assertThat(PirtchDatabase.media.getViewableGalleryMediaCountForThread(threadId)).isEqualTo(2)
+    assertThat(PirtchDatabase.media.getViewableGalleryMediaCountForThread(fixtures.createThread())).isEqualTo(0)
   }
 
   @Test
@@ -414,7 +414,7 @@ class MediaTableTest_galleryMedia {
 
     for (sorting in Sorting.entries) {
       for ((index, id) in viewableIds(threadId, sorting).withIndex()) {
-        assertThat(SignalDatabase.media.getViewableGalleryMediaPositionAndCount(threadId, sorting, id)?.position, name = "sorting=$sorting id=$id").isEqualTo(index)
+        assertThat(PirtchDatabase.media.getViewableGalleryMediaPositionAndCount(threadId, sorting, id)?.position, name = "sorting=$sorting id=$id").isEqualTo(index)
       }
     }
   }
@@ -442,9 +442,9 @@ class MediaTableTest_galleryMedia {
     fixtures.insertAttachment(messageId)
     val nonViewable = fixtures.insertAttachment(messageId, transferState = AttachmentTable.TRANSFER_RESTORE_OFFLOADED, dataFile = null)
 
-    assertThat(SignalDatabase.media.getViewableGalleryMediaForAttachment(threadId, target)?.attachment?.attachmentId?.id).isEqualTo(target)
-    assertThat(SignalDatabase.media.getViewableGalleryMediaForAttachment(threadId, nonViewable)).isNull()
-    assertThat(SignalDatabase.media.getViewableGalleryMediaPositionAndCount(threadId, Sorting.Newest, nonViewable)).isNull()
+    assertThat(PirtchDatabase.media.getViewableGalleryMediaForAttachment(threadId, target)?.attachment?.attachmentId?.id).isEqualTo(target)
+    assertThat(PirtchDatabase.media.getViewableGalleryMediaForAttachment(threadId, nonViewable)).isNull()
+    assertThat(PirtchDatabase.media.getViewableGalleryMediaPositionAndCount(threadId, Sorting.Newest, nonViewable)).isNull()
   }
 
   @Test
@@ -454,9 +454,9 @@ class MediaTableTest_galleryMedia {
     val allThreads = MediaTable.ALL_THREADS.toLong()
 
     assertThat(viewableIds(allThreads)).containsExactly(inThreadB, inThreadA)
-    assertThat(SignalDatabase.media.getViewableGalleryMediaCountForThread(allThreads)).isEqualTo(2)
-    assertThat(SignalDatabase.media.getViewableGalleryMediaPositionAndCount(allThreads, Sorting.Oldest, inThreadA)?.position).isEqualTo(0)
-    assertThat(SignalDatabase.media.getViewableGalleryMediaPositionAndCount(allThreads, Sorting.Oldest, inThreadB)?.position).isEqualTo(1)
+    assertThat(PirtchDatabase.media.getViewableGalleryMediaCountForThread(allThreads)).isEqualTo(2)
+    assertThat(PirtchDatabase.media.getViewableGalleryMediaPositionAndCount(allThreads, Sorting.Oldest, inThreadA)?.position).isEqualTo(0)
+    assertThat(PirtchDatabase.media.getViewableGalleryMediaPositionAndCount(allThreads, Sorting.Oldest, inThreadB)?.position).isEqualTo(1)
   }
 
   @Test
@@ -475,8 +475,8 @@ class MediaTableTest_galleryMedia {
 
     assertThat(viewableIds(threadId)).containsExactly(thumbnailOnly, stored)
     assertThat(viewableIds(allThreads)).containsExactly(stored)
-    assertThat(SignalDatabase.media.getViewableGalleryMediaCountForThread(allThreads)).isEqualTo(1)
-    assertThat(SignalDatabase.media.getViewableGalleryMediaPositionAndCount(allThreads, Sorting.Newest, thumbnailOnly)).isNull()
+    assertThat(PirtchDatabase.media.getViewableGalleryMediaCountForThread(allThreads)).isEqualTo(1)
+    assertThat(PirtchDatabase.media.getViewableGalleryMediaPositionAndCount(allThreads, Sorting.Newest, thumbnailOnly)).isNull()
   }
 
   @Test
@@ -506,7 +506,7 @@ class MediaTableTest_galleryMedia {
 
     val all = viewableIds(threadId, Sorting.Largest)
     for ((index, id) in all.withIndex()) {
-      assertThat(SignalDatabase.media.getViewableGalleryMediaPositionAndCount(threadId, Sorting.Largest, id)?.position, name = "id=$id").isEqualTo(index)
+      assertThat(PirtchDatabase.media.getViewableGalleryMediaPositionAndCount(threadId, Sorting.Largest, id)?.position, name = "id=$id").isEqualTo(index)
     }
   }
 
@@ -525,13 +525,13 @@ class MediaTableTest_galleryMedia {
     for (sorting in Sorting.entries) {
       val all = viewableIds(threadId, sorting)
       for ((index, id) in all.withIndex()) {
-        val result = SignalDatabase.media.getViewableGalleryMediaPositionAndCount(threadId, sorting, id)!!
+        val result = PirtchDatabase.media.getViewableGalleryMediaPositionAndCount(threadId, sorting, id)!!
         assertThat(result.position, name = "sorting=$sorting id=$id").isEqualTo(index)
         assertThat(result.count, name = "sorting=$sorting id=$id").isEqualTo(all.size)
       }
     }
 
-    assertThat(SignalDatabase.media.getViewableGalleryMediaPositionAndCount(threadId, Sorting.Newest, nonViewable)).isNull()
+    assertThat(PirtchDatabase.media.getViewableGalleryMediaPositionAndCount(threadId, Sorting.Newest, nonViewable)).isNull()
   }
 
   // endregion
@@ -539,11 +539,11 @@ class MediaTableTest_galleryMedia {
   // region helpers
 
   private fun galleryIds(threadId: Long, sorting: Sorting = Sorting.Newest, limit: Int = 0): List<Long> {
-    return SignalDatabase.media.getGalleryMediaForThread(threadId, sorting, limit).readIds()
+    return PirtchDatabase.media.getGalleryMediaForThread(threadId, sorting, limit).readIds()
   }
 
   private fun viewableIds(threadId: Long, sorting: Sorting = Sorting.Newest, limit: Int = 0, offset: Int = 0): List<Long> {
-    return SignalDatabase.media.getViewableGalleryMediaForThread(threadId, sorting, limit, offset).map { it.attachment!!.attachmentId.id }
+    return PirtchDatabase.media.getViewableGalleryMediaForThread(threadId, sorting, limit, offset).map { it.attachment!!.attachmentId.id }
   }
 
   private fun Cursor.readMessageIds(): List<Long> {

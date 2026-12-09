@@ -1,18 +1,18 @@
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.util.logging.Log
-import org.signal.network.service.SentTranscripts
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.service.SentTranscripts
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.jobmanager.CoroutineJob
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.JsonJobData
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.jobmanager.impl.SealedSenderConstraint
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.OutgoingContent
-import org.whispersystems.signalservice.api.messages.SignalServiceStoryMessageRecipient
-import org.whispersystems.signalservice.internal.push.SyncMessage
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceStoryMessageRecipient
+import org.whispersystems.pirtchservice.internal.push.SyncMessage
 import java.util.concurrent.TimeUnit
 
 /**
@@ -55,10 +55,10 @@ class MultiDeviceStorySendSyncJob private constructor(parameters: Parameters, pr
   override fun getFactoryKey(): String = KEY
 
   override suspend fun doRun(): Result {
-    val updateManifest = SignalDatabase.storySends.getLocalManifest(sentTimestamp)
-    val recipientsSet: Set<SignalServiceStoryMessageRecipient> = updateManifest.toRecipientsSet()
+    val updateManifest = PirtchDatabase.storySends.getLocalManifest(sentTimestamp)
+    val recipientsSet: Set<PirtchServiceStoryMessageRecipient> = updateManifest.toRecipientsSet()
 
-    val result = SignalNetwork.messageService.sendSyncMessage(
+    val result = PirtchNetwork.messageService.sendSyncMessage(
       timestamp = sentTimestamp,
       envelopeContent = OutgoingContent.syncSent(buildSentTranscript(recipientsSet)),
       urgent = false,
@@ -68,7 +68,7 @@ class MultiDeviceStorySendSyncJob private constructor(parameters: Parameters, pr
     return result.fold(
       ifRight = {
         Log.i(TAG, "Sent transcript message with ${recipientsSet.size} recipients")
-        SignalDatabase.messages.deleteRemotelyDeletedStory(deletedMessageId)
+        PirtchDatabase.messages.deleteRemotelyDeletedStory(deletedMessageId)
         Result.success()
       },
       ifLeft = { error ->
@@ -77,7 +77,7 @@ class MultiDeviceStorySendSyncJob private constructor(parameters: Parameters, pr
     )
   }
 
-  private fun buildSentTranscript(recipientsSet: Set<SignalServiceStoryMessageRecipient>): SyncMessage.Sent {
+  private fun buildSentTranscript(recipientsSet: Set<PirtchServiceStoryMessageRecipient>): SyncMessage.Sent {
     return SentTranscripts.forStory(
       storyMessage = null,
       timestamp = sentTimestamp,
@@ -85,7 +85,7 @@ class MultiDeviceStorySendSyncJob private constructor(parameters: Parameters, pr
       manifest = recipientsSet.map {
         SyncMessage.Sent.StoryMessageRecipient(
           distributionListIds = it.distributionListIds,
-          destinationServiceIdBinary = it.signalServiceAddress.serviceId.toByteString(),
+          destinationServiceIdBinary = it.pirtchServiceAddress.serviceId.toByteString(),
           isAllowedToReply = it.isAllowedToReply
         )
       },

@@ -5,8 +5,8 @@
 
 package org.thoughtcrime.securesms.backup.v2
 
-import org.signal.core.util.ByteSize
-import org.signal.core.util.bytes
+import org.pirtch.core.util.ByteSize
+import org.pirtch.core.util.bytes
 import org.thoughtcrime.securesms.backup.RestoreState
 import kotlin.math.max
 import kotlin.math.min

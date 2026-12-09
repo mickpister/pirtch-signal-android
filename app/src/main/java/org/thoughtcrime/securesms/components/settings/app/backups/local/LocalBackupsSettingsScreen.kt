@@ -28,22 +28,22 @@ import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
-import org.signal.appsettings.backups.BackupCreationProgressRow
-import org.signal.core.ui.biometrics.rememberBiometricsAuthentication
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.Dividers
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Rows
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.Snackbars
+import org.pirtch.appsettings.backups.BackupCreationProgressRow
+import org.pirtch.core.ui.biometrics.rememberBiometricsAuthentication
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.Dividers
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.Snackbars
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.backup.isIdle
 import org.thoughtcrime.securesms.backup.toBackupCreationProgress
 import org.thoughtcrime.securesms.keyvalue.protos.LocalBackupCreationProgress
 import org.thoughtcrime.securesms.util.BackupUtil
-import org.signal.core.ui.R as CoreUiR
-import org.signal.core.ui.compose.DayNightPreviews as DayNightPreview
+import org.pirtch.core.ui.R as CoreUiR
+import org.pirtch.core.ui.compose.DayNightPreviews as DayNightPreview
 
 @Composable
 internal fun LocalBackupsSettingsScreen(
@@ -233,7 +233,7 @@ internal fun LocalBackupsSettingsScreen(
 
   if (showOptimizeStorageWarningDialog) {
     Dialogs.AdvancedAlertDialog(
-      body = stringResource(id = R.string.OnDeviceBackupsScreen__you_have_optimize_signal_storage_on),
+      body = stringResource(id = R.string.OnDeviceBackupsScreen__you_have_optimize_pirtch_storage_on),
       positive = stringResource(id = R.string.OnDeviceBackupsScreen__view_setting),
       neutral = stringResource(id = R.string.OnDeviceBackupsScreen__continue_without_turning_off),
       negative = stringResource(id = android.R.string.cancel),
@@ -310,7 +310,7 @@ private fun LocalBackupsSettingsEnabledIdlePreview() {
       state = LocalBackupsSettingsState(
         backupsEnabled = true,
         lastBackupLabel = "1 hour ago",
-        folderDisplayName = "/storage/emulated/0/Signal/Backups",
+        folderDisplayName = "/storage/emulated/0/Pirtch/Backups",
         scheduleTimeLabel = "1:00 AM",
         progress = LocalBackupCreationProgress(idle = LocalBackupCreationProgress.Idle())
       ),
@@ -327,7 +327,7 @@ private fun LocalBackupsSettingsEnabledExportingIndeterminatePreview() {
       state = LocalBackupsSettingsState(
         backupsEnabled = true,
         lastBackupLabel = "1 hour ago",
-        folderDisplayName = "/storage/emulated/0/Signal/Backups",
+        folderDisplayName = "/storage/emulated/0/Pirtch/Backups",
         scheduleTimeLabel = "1:00 AM",
         progress = LocalBackupCreationProgress(
           exporting = LocalBackupCreationProgress.Exporting(phase = LocalBackupCreationProgress.ExportPhase.ACCOUNT)
@@ -346,7 +346,7 @@ private fun LocalBackupsSettingsEnabledExportingMessagesPreview() {
       state = LocalBackupsSettingsState(
         backupsEnabled = true,
         lastBackupLabel = "1 hour ago",
-        folderDisplayName = "/storage/emulated/0/Signal/Backups",
+        folderDisplayName = "/storage/emulated/0/Pirtch/Backups",
         scheduleTimeLabel = "1:00 AM",
         progress = LocalBackupCreationProgress(
           exporting = LocalBackupCreationProgress.Exporting(
@@ -369,7 +369,7 @@ private fun LocalBackupsSettingsEnabledTransferringPreview() {
       state = LocalBackupsSettingsState(
         backupsEnabled = true,
         lastBackupLabel = "1 hour ago",
-        folderDisplayName = "/storage/emulated/0/Signal/Backups",
+        folderDisplayName = "/storage/emulated/0/Pirtch/Backups",
         scheduleTimeLabel = "1:00 AM",
         progress = LocalBackupCreationProgress(
           transferring = LocalBackupCreationProgress.Transferring(
@@ -392,7 +392,7 @@ private fun LocalBackupsSettingsEnabledNonLegacyPreview() {
       state = LocalBackupsSettingsState(
         backupsEnabled = true,
         lastBackupLabel = "1 hour ago",
-        folderDisplayName = "Signal Backups",
+        folderDisplayName = "Pirtch Backups",
         scheduleTimeLabel = "1:00 AM",
         progress = LocalBackupCreationProgress(idle = LocalBackupCreationProgress.Idle())
       ),

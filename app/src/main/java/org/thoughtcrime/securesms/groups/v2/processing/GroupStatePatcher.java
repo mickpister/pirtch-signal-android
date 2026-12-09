@@ -3,15 +3,15 @@ package org.thoughtcrime.securesms.groups.v2.processing;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.logging.Log;
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroup;
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroupChange;
-import org.whispersystems.signalservice.api.groupsv2.DecryptedGroupChangeLog;
-import org.whispersystems.signalservice.api.groupsv2.DecryptedGroupExtensions;
-import org.whispersystems.signalservice.api.groupsv2.DecryptedGroupUtil;
-import org.whispersystems.signalservice.api.groupsv2.GroupChangeReconstruct;
-import org.whispersystems.signalservice.api.groupsv2.GroupChangeUtil;
-import org.whispersystems.signalservice.api.groupsv2.NotAbleToApplyGroupV2ChangeException;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup;
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroupChange;
+import org.whispersystems.pirtchservice.api.groupsv2.DecryptedGroupChangeLog;
+import org.whispersystems.pirtchservice.api.groupsv2.DecryptedGroupExtensions;
+import org.whispersystems.pirtchservice.api.groupsv2.DecryptedGroupUtil;
+import org.whispersystems.pirtchservice.api.groupsv2.GroupChangeReconstruct;
+import org.whispersystems.pirtchservice.api.groupsv2.GroupChangeUtil;
+import org.whispersystems.pirtchservice.api.groupsv2.NotAbleToApplyGroupV2ChangeException;
 
 import java.util.ArrayList;
 import java.util.Collections;

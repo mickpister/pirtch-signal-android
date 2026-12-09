@@ -4,7 +4,7 @@ import android.content.Context;
 import android.net.wifi.WifiManager;
 import android.os.PowerManager;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 
 /**
  * Maintains wake lock state.
@@ -44,13 +44,13 @@ public class LockManager {
     PowerManager pm = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
     // These differ only in ACQUIRE_CAUSES_WAKEUP, and must stay separate: these locks are not reference counted, so every acquire() reaches
     // PowerManagerService even when already held, and re-applying ACQUIRE_CAUSES_WAKEUP turns the screen back on after the user powered it off.
-    fullLock = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK, "signal:full");
-    fullWakeUpLock = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP, "signal:full-wakeup");
-    partialLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "signal:partial");
+    fullLock = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK, "pirtch:full");
+    fullWakeUpLock = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP, "pirtch:full-wakeup");
+    partialLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "pirtch:partial");
     proximityLock = new ProximityLock(pm);
 
     WifiManager wm = (WifiManager) context.getSystemService(Context.WIFI_SERVICE);
-    wifiLock = wm.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "signal:wifi");
+    wifiLock = wm.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "pirtch:wifi");
 
     fullLock.setReferenceCounted(false);
     fullWakeUpLock.setReferenceCounted(false);

@@ -8,9 +8,9 @@ import android.os.Build;
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.notifications.SlowNotificationHeuristics;
-import org.signal.core.util.ServiceUtil;
+import org.pirtch.core.util.ServiceUtil;
 
 final class LogSectionNotifications implements LogSection {
 
@@ -23,13 +23,13 @@ final class LogSectionNotifications implements LogSection {
   public @NonNull CharSequence getContent(@NonNull Context context) {
     StringBuilder output = new StringBuilder();
 
-    output.append("Message notifications: ").append(SignalStore.settings().isMessageNotificationsEnabled()).append("\n")
-          .append("Call notifications   : ").append(SignalStore.settings().isCallNotificationsEnabled()).append("\n")
-          .append("New contact alerts   : ").append(SignalStore.settings().isNotifyWhenContactJoinsSignal()).append("\n")
-          .append("In-chat sounds       : ").append(SignalStore.settings().isMessageNotificationsInChatSoundsEnabled()).append("\n")
-          .append("Repeat alerts        : ").append(SignalStore.settings().getMessageNotificationsRepeatAlerts()).append("\n")
-          .append("Notification display : ").append(SignalStore.settings().getMessageNotificationsPrivacy()).append("\n")
-          .append("Force websocket      : ").append(SignalStore.settings().getForceWebsocketMode()).append("\n\n");
+    output.append("Message notifications: ").append(PirtchStore.settings().isMessageNotificationsEnabled()).append("\n")
+          .append("Call notifications   : ").append(PirtchStore.settings().isCallNotificationsEnabled()).append("\n")
+          .append("New contact alerts   : ").append(PirtchStore.settings().isNotifyWhenContactJoinsPirtch()).append("\n")
+          .append("In-chat sounds       : ").append(PirtchStore.settings().isMessageNotificationsInChatSoundsEnabled()).append("\n")
+          .append("Repeat alerts        : ").append(PirtchStore.settings().getMessageNotificationsRepeatAlerts()).append("\n")
+          .append("Notification display : ").append(PirtchStore.settings().getMessageNotificationsPrivacy()).append("\n")
+          .append("Force websocket      : ").append(PirtchStore.settings().getForceWebsocketMode()).append("\n\n");
 
     if (Build.VERSION.SDK_INT >= 26) {
       NotificationManager manager = ServiceUtil.getNotificationManager(context);

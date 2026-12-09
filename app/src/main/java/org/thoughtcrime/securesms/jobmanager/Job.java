@@ -7,8 +7,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
 
-import org.signal.core.util.logging.Log;
-import org.signal.remoteconfig.RemoteConfig;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.remoteconfig.RemoteConfig;
 import org.thoughtcrime.securesms.jobmanager.impl.BackoffUtil;
 
 import java.lang.annotation.Retention;

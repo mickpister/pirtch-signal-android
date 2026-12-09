@@ -5,13 +5,13 @@
 
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.backup.DeletionState
 import org.thoughtcrime.securesms.backup.v2.ArchiveRestoreProgress
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.service.BackupMediaRestoreService
 import kotlin.time.Duration.Companion.seconds
 
@@ -48,7 +48,7 @@ class CheckRestoreMediaLeftJob private constructor(parameters: Parameters) : Job
   override fun serialize(): ByteArray? = null
 
   override fun run(): Result {
-    val remainingAttachmentSize = SignalDatabase.attachments.getRemainingRestorableAttachmentSize()
+    val remainingAttachmentSize = PirtchDatabase.attachments.getRemainingRestorableAttachmentSize()
 
     if (remainingAttachmentSize == 0L) {
       Log.d(TAG, "Media restore complete: there are no remaining restorable attachments.")
@@ -75,7 +75,7 @@ class CheckRestoreMediaLeftJob private constructor(parameters: Parameters) : Job
         return
       }
 
-      val orphanedCount = SignalDatabase.attachments.markRestorableAttachmentsWithoutMessageAsFailed()
+      val orphanedCount = PirtchDatabase.attachments.markRestorableAttachmentsWithoutMessageAsFailed()
       if (orphanedCount > 0) {
         Log.w(TAG, "$orphanedCount orphaned restorable attachments marked failed")
       }
@@ -99,21 +99,21 @@ class CheckRestoreMediaLeftJob private constructor(parameters: Parameters) : Job
     ArchiveRestoreProgress.allMediaRestored()
     BackupMediaRestoreService.stop(context)
 
-    if (SignalStore.backup.deletionState == DeletionState.AWAITING_MEDIA_DOWNLOAD) {
-      SignalStore.backup.deletionState = DeletionState.MEDIA_DOWNLOAD_FINISHED
+    if (PirtchStore.backup.deletionState == DeletionState.AWAITING_MEDIA_DOWNLOAD) {
+      PirtchStore.backup.deletionState = DeletionState.MEDIA_DOWNLOAD_FINISHED
     }
 
-    if (SignalStore.backup.localRestoreReconcilePending) {
-      if (SignalStore.backup.backsUpMedia) {
+    if (PirtchStore.backup.localRestoreReconcilePending) {
+      if (PirtchStore.backup.backsUpMedia) {
         Log.i(TAG, "Local restore complete. Reconciling restored media against the archive CDN before uploading. (Flag cleared by the reconciliation job.)")
         ArchiveAttachmentReconciliationJob.enqueueReconcileFirstForLocalRestore()
       } else {
-        SignalStore.backup.localRestoreReconcilePending = false
+        PirtchStore.backup.localRestoreReconcilePending = false
       }
     }
 
-    if (!SignalStore.backup.backsUpMedia) {
-      SignalDatabase.attachments.markQuotesThatNeedReconstruction()
+    if (!PirtchStore.backup.backsUpMedia) {
+      PirtchDatabase.attachments.markQuotesThatNeedReconstruction()
       AppDependencies.jobManager.add(QuoteThumbnailReconstructionJob())
     }
   }

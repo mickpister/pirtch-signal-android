@@ -14,16 +14,16 @@ import androidx.annotation.VisibleForTesting;
 import androidx.annotation.WorkerThread;
 import androidx.documentfile.provider.DocumentFile;
 
-import org.signal.core.util.Util;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.Util;
+import org.pirtch.core.util.logging.Log;
 import org.signal.libsignal.protocol.util.ByteUtil;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.backup.v2.local.ArchiveFileSystem;
-import org.signal.core.util.NoExternalStorageException;
-import org.signal.core.ui.util.StorageUtil;
+import org.pirtch.core.util.NoExternalStorageException;
+import org.pirtch.core.ui.util.StorageUtil;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
-import org.signal.core.ui.permissions.Permissions;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
+import org.pirtch.core.ui.permissions.Permissions;
 
 import java.io.File;
 import java.security.SecureRandom;
@@ -60,7 +60,7 @@ public class BackupUtil {
 
   public static boolean canUserAccessBackupDirectory(@NonNull Context context) {
     if (isUserSelectionRequired(context)) {
-      Uri backupDirectoryUri = SignalStore.settings().getSignalBackupDirectory();
+      Uri backupDirectoryUri = PirtchStore.settings().getPirtchBackupDirectory();
       if (backupDirectoryUri == null) {
         return false;
       }
@@ -74,7 +74,7 @@ public class BackupUtil {
 
   public static boolean canUserAccessUnifiedBackupDirectory(@NonNull Context context) {
     if (isUserSelectionRequired(context)) {
-      String backupDirectoryPath = SignalStore.backup().getNewLocalBackupsDirectory();
+      String backupDirectoryPath = PirtchStore.backup().getNewLocalBackupsDirectory();
       if (backupDirectoryPath == null) {
         return false;
       }
@@ -149,18 +149,18 @@ public class BackupUtil {
   }
 
   public static void disableBackups(@NonNull Context context) {
-    SignalStore.backup().setV1BackupPassphrase(null);
-    SignalStore.settings().setBackupEnabled(false);
+    PirtchStore.backup().setV1BackupPassphrase(null);
+    PirtchStore.settings().setBackupEnabled(false);
     BackupUtil.deleteAllBackups();
 
     if (BackupUtil.isUserSelectionRequired(context)) {
-      Uri backupLocationUri = SignalStore.settings().getSignalBackupDirectory();
+      Uri backupLocationUri = PirtchStore.settings().getPirtchBackupDirectory();
 
       if (backupLocationUri == null) {
         return;
       }
 
-      SignalStore.settings().setSignalBackupDirectory(null);
+      PirtchStore.settings().setPirtchBackupDirectory(null);
 
       try {
         context.getContentResolver()
@@ -183,7 +183,7 @@ public class BackupUtil {
 
   @RequiresApi(29)
   private static List<BackupInfo> getAllBackupsNewestFirstApi29() {
-    Uri backupDirectoryUri = SignalStore.settings().getSignalBackupDirectory();
+    Uri backupDirectoryUri = PirtchStore.settings().getPirtchBackupDirectory();
     if (backupDirectoryUri == null) {
       Log.i(TAG, "Backup directory is not set. Returning an empty list.");
       return Collections.emptyList();

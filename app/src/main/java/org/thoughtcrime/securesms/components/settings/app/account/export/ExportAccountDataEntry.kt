@@ -11,10 +11,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.app.ShareCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import org.signal.appsettings.exportaccountdata.ExportAccountDataAction
-import org.signal.appsettings.exportaccountdata.ExportAccountDataScreen
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.core.ui.compose.CollectActions
+import org.pirtch.appsettings.exportaccountdata.ExportAccountDataAction
+import org.pirtch.appsettings.exportaccountdata.ExportAccountDataScreen
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.core.ui.compose.CollectActions
 import org.thoughtcrime.securesms.util.CommunicationActions
 
 /**

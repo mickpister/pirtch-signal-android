@@ -5,11 +5,11 @@ import android.content.Context;
 import androidx.annotation.NonNull;
 import androidx.annotation.WorkerThread;
 
-import org.signal.core.util.StreamUtil;
-import org.signal.core.util.crypto.AttachmentSecret;
-import org.signal.core.util.crypto.AttachmentSecretProvider;
-import org.signal.core.util.crypto.ModernDecryptingPartInputStream;
-import org.signal.core.util.crypto.ModernEncryptingPartOutputStream;
+import org.pirtch.core.util.StreamUtil;
+import org.pirtch.core.util.crypto.AttachmentSecret;
+import org.pirtch.core.util.crypto.AttachmentSecretProvider;
+import org.pirtch.core.util.crypto.ModernDecryptingPartInputStream;
+import org.pirtch.core.util.crypto.ModernEncryptingPartOutputStream;
 import org.thoughtcrime.securesms.crypto.AppAttachmentSecretStore;
 
 import java.io.File;

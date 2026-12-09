@@ -36,12 +36,12 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.clickableContainer
-import org.signal.core.util.bytes
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.clickableContainer
+import org.pirtch.core.util.bytes
 import org.thoughtcrime.securesms.R
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 private val CENTER_CONTROL_SIZE = 44.dp
 private val NO_FONT_PADDING = PlatformTextStyle(includeFontPadding = false)
@@ -162,7 +162,7 @@ private fun BoxScope.Content(
         Text(
           text = centerLabel,
           style = MaterialTheme.typography.bodyLarge.copy(platformStyle = NO_FONT_PADDING),
-          color = colorResource(CoreUiR.color.signal_colorOnCustom),
+          color = colorResource(CoreUiR.color.pirtch_colorOnCustom),
           maxLines = 1,
           modifier = Modifier.padding(end = 12.dp)
         )
@@ -211,7 +211,7 @@ private fun Pill(
   Row(
     modifier = modifier
       .clip(RoundedCornerShape(cornerRadius))
-      .background(colorResource(CoreUiR.color.signal_colorTransparentInverse4))
+      .background(colorResource(CoreUiR.color.pirtch_colorTransparentInverse4))
       .then(
         if (onClick != null) {
           Modifier.clickableContainer(
@@ -237,8 +237,8 @@ private fun Pill(
 private fun OnMediaIndicator(state: TransferProgressState, size: Dp) {
   MaterialTheme(
     colorScheme = MaterialTheme.colorScheme.copy(
-      onSurface = colorResource(CoreUiR.color.signal_colorOnCustom),
-      surfaceContainerHighest = colorResource(CoreUiR.color.signal_colorTransparent2)
+      onSurface = colorResource(CoreUiR.color.pirtch_colorOnCustom),
+      surfaceContainerHighest = colorResource(CoreUiR.color.pirtch_colorTransparent2)
     )
   ) {
     TransferProgressIndicator(state = state, size = size)
@@ -251,7 +251,7 @@ private fun PlayButton(onPlayClick: () -> Unit) {
   Icon(
     imageVector = ImageVector.vectorResource(R.drawable.triangle_right),
     contentDescription = description,
-    tint = colorResource(CoreUiR.color.signal_colorOnCustom),
+    tint = colorResource(CoreUiR.color.pirtch_colorOnCustom),
     modifier = Modifier
       .size(CENTER_CONTROL_SIZE)
       .clickableContainer(
@@ -289,7 +289,7 @@ private fun CornerText(
   Text(
     text = text,
     style = effectiveStyle,
-    color = colorResource(CoreUiR.color.signal_colorOnCustom),
+    color = colorResource(CoreUiR.color.pirtch_colorOnCustom),
     maxLines = 1,
     textAlign = if (reserving) TextAlign.End else null,
     modifier = Modifier
@@ -430,7 +430,7 @@ private fun PreviewSurface(content: @Composable () -> Unit) {
   Box(
     modifier = Modifier
       .size(150.dp)
-      .background(colorResource(CoreUiR.color.signal_colorTransparent2))
+      .background(colorResource(CoreUiR.color.pirtch_colorTransparent2))
   ) {
     content()
   }

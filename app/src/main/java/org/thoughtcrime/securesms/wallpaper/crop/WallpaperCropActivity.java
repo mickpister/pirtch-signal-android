@@ -23,22 +23,22 @@ import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.window.layout.WindowMetricsCalculator;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.ui.WindowBreakpoint;
-import org.signal.core.util.logging.Log;
-import org.signal.imageeditor.core.ImageEditorView;
-import org.signal.imageeditor.core.model.EditorElement;
-import org.signal.imageeditor.core.model.EditorModel;
-import org.signal.imageeditor.core.renderers.FaceBlurRenderer;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.ui.WindowBreakpoint;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.imageeditor.core.ImageEditorView;
+import org.pirtch.imageeditor.core.model.EditorElement;
+import org.pirtch.imageeditor.core.model.EditorModel;
+import org.pirtch.imageeditor.core.renderers.FaceBlurRenderer;
 import org.thoughtcrime.securesms.BaseActivity;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.components.ProgressCard;
 import org.thoughtcrime.securesms.conversation.colors.ColorizerView;
-import org.signal.imageeditor.core.renderers.UriGlideRenderer;
+import org.pirtch.imageeditor.core.renderers.UriGlideRenderer;
 import org.thoughtcrime.securesms.util.AsynchronousCallback;
 import org.thoughtcrime.securesms.util.DynamicTheme;
 import org.thoughtcrime.securesms.util.Projection;
-import org.signal.core.ui.util.ViewUtil;
+import org.pirtch.core.ui.util.ViewUtil;
 import org.thoughtcrime.securesms.wallpaper.ChatWallpaper;
 import org.thoughtcrime.securesms.wallpaper.ChatWallpaperPickResult;
 
@@ -46,7 +46,7 @@ import java.util.Collections;
 import java.util.Locale;
 import java.util.Objects;
 
-import static org.signal.core.ui.WindowSizeClassExtensionsKt.getWindowBreakpoint;
+import static org.pirtch.core.ui.WindowSizeClassExtensionsKt.getWindowBreakpoint;
 
 public final class WallpaperCropActivity extends BaseActivity {
 
@@ -112,7 +112,7 @@ public final class WallpaperCropActivity extends BaseActivity {
     Toolbar toolbar = findViewById(R.id.toolbar);
     setSupportActionBar(toolbar);
     ActionBar supportActionBar = Objects.requireNonNull(getSupportActionBar());
-    supportActionBar.setHomeAsUpIndicator(ContextCompat.getDrawable(this, org.signal.core.ui.R.drawable.symbol_arrow_start_24));
+    supportActionBar.setHomeAsUpIndicator(ContextCompat.getDrawable(this, org.pirtch.core.ui.R.drawable.symbol_arrow_start_24));
     supportActionBar.setDisplayHomeAsUpEnabled(true);
 
     blur.setOnCheckedChangeListener((v, checked) -> viewModel.setBlur(checked));
@@ -197,7 +197,7 @@ public final class WallpaperCropActivity extends BaseActivity {
     int   width  = bounds.width();
     float ratio  = width / (float) height;
 
-    EditorModel editorModel = EditorModel.createForWallpaperEditing(ratio, ContextCompat.getColor(this, org.signal.core.ui.R.color.signal_colorBackground));
+    EditorModel editorModel = EditorModel.createForWallpaperEditing(ratio, ContextCompat.getColor(this, org.pirtch.core.ui.R.color.pirtch_colorBackground));
 
     EditorElement image = new EditorElement(new UriGlideRenderer(imageUri, true, width, height, UriGlideRenderer.WEAK_BLUR));
     image.getFlags()
@@ -238,7 +238,7 @@ public final class WallpaperCropActivity extends BaseActivity {
 
   private static final class DynamicWallpaperTheme extends DynamicTheme {
     protected @StyleRes int getTheme() {
-      return R.style.Signal_DayNight_WallpaperCropper;
+      return R.style.Pirtch_DayNight_WallpaperCropper;
     }
   }
 }

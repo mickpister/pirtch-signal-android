@@ -11,7 +11,7 @@ import android.text.SpannableString
 import android.text.StaticLayout
 import android.text.TextPaint
 import androidx.core.graphics.withTranslation
-import org.signal.emoji.EmojiProvider
+import org.pirtch.emoji.EmojiProvider
 
 class TextAvatarDrawable(
   private val context: Context,

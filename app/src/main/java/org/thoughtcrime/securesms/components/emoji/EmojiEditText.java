@@ -15,15 +15,15 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.widget.AppCompatEditText;
 
 import org.thoughtcrime.securesms.R;
-import org.signal.emoji.EmojiProvider.EmojiDrawable;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.pirtch.emoji.EmojiProvider.EmojiDrawable;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.util.EditTextExtensionsKt;
-import org.signal.core.util.ServiceUtil;
-import org.signal.core.util.Util;
+import org.pirtch.core.util.ServiceUtil;
+import org.pirtch.core.util.Util;
 
 import java.util.HashSet;
 import java.util.Set;
-import org.signal.emoji.EmojiFilter;
+import org.pirtch.emoji.EmojiFilter;
 
 
 public class EmojiEditText extends AppCompatEditText {
@@ -54,7 +54,7 @@ public class EmojiEditText extends AppCompatEditText {
   }
 
   private void initialize(boolean jumboEmoji) {
-    if (!isInEditMode() && !SignalStore.settings().isPreferSystemEmoji()) {
+    if (!isInEditMode() && !PirtchStore.settings().isPreferSystemEmoji()) {
       setFilters(appendEmojiFilter(this.getFilters(), jumboEmoji));
       setEmojiCompatEnabled(false);
     }
@@ -66,7 +66,7 @@ public class EmojiEditText extends AppCompatEditText {
     });
 
     if (!isInEditMode()) {
-      EditTextExtensionsKt.setIncognitoKeyboardEnabled(this, SignalStore.settings().isIncognitoKeyboardEnabled());
+      EditTextExtensionsKt.setIncognitoKeyboardEnabled(this, PirtchStore.settings().isIncognitoKeyboardEnabled());
     }
   }
 
@@ -127,7 +127,7 @@ public class EmojiEditText extends AppCompatEditText {
       if (clipData != null) {
         CharSequence label = clipData.getDescription().getLabel();
 
-        if (TextUtils.equals(Util.COPY_LABEL, label) && shouldPersistSignalStylingWhenPasting()) {
+        if (TextUtils.equals(Util.COPY_LABEL, label) && shouldPersistPirtchStylingWhenPasting()) {
           return super.onTextContextMenuItem(id);
         } else {
           return super.onTextContextMenuItem(android.R.id.pasteAsPlainText);
@@ -157,7 +157,7 @@ public class EmojiEditText extends AppCompatEditText {
     }
   }
 
-  protected boolean shouldPersistSignalStylingWhenPasting() {
+  protected boolean shouldPersistPirtchStylingWhenPasting() {
     return false;
   }
 }

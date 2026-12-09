@@ -23,19 +23,19 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import org.signal.camera.CameraCaptureMode
-import org.signal.camera.CameraScreen
-import org.signal.camera.CameraScreenEvents
-import org.signal.camera.CameraScreenState
-import org.signal.camera.rememberWindowRotation
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.Previews
+import org.pirtch.camera.CameraCaptureMode
+import org.pirtch.camera.CameraScreen
+import org.pirtch.camera.CameraScreenEvents
+import org.pirtch.camera.CameraScreenState
+import org.pirtch.camera.rememberWindowRotation
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.Previews
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.linkdevice.LinkDeviceRepository.LinkDeviceResult
 import org.thoughtcrime.securesms.qr.QrCrosshair
-import org.signal.mediasend.R as MediaSendR
+import org.pirtch.mediasend.R as MediaSendR
 
 /**
  * A screen that allows you to scan a QR code to link a device

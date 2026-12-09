@@ -7,25 +7,25 @@ import io.reactivex.rxjava3.core.Maybe
 import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.schedulers.Schedulers
-import org.signal.core.models.media.Media
-import org.signal.core.models.media.SentMediaQuality
-import org.signal.core.models.media.TransformProperties
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.BreakIteratorCompat
-import org.signal.core.util.ThreadUtil
-import org.signal.core.util.logging.Log
-import org.signal.imageeditor.core.model.EditorModel
-import org.signal.mediasend.MediaConstraints
-import org.signal.mediasend.MediaValidator
-import org.signal.mediasend.screens.edit.video.VideoTrimData
+import org.pirtch.core.models.media.Media
+import org.pirtch.core.models.media.SentMediaQuality
+import org.pirtch.core.models.media.TransformProperties
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.BreakIteratorCompat
+import org.pirtch.core.util.ThreadUtil
+import org.pirtch.core.util.logging.Log
+import org.pirtch.imageeditor.core.model.EditorModel
+import org.pirtch.mediasend.MediaConstraints
+import org.pirtch.mediasend.MediaValidator
+import org.pirtch.mediasend.screens.edit.video.VideoTrimData
 import org.thoughtcrime.securesms.contacts.paged.ContactSearchKey
 import org.thoughtcrime.securesms.conversation.MessageSendType
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.Mention
 import org.thoughtcrime.securesms.database.model.StoryType
 import org.thoughtcrime.securesms.database.model.databaseprotos.BodyRangeList
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.keyvalue.StorySend
 import org.thoughtcrime.securesms.mediasend.CompositeMediaTransform
 import org.thoughtcrime.securesms.mediasend.ImageEditorModelRenderMediaTransform
@@ -112,7 +112,7 @@ class MediaSelectionRepository(context: Context) {
 
       val singleRecipient: Recipient? = singleContact?.let { Recipient.resolved(it.recipientId) }
       val storyType: StoryType = if (singleRecipient?.isDistributionList == true) {
-        SignalDatabase.distributionLists.getStoryType(singleRecipient.requireDistributionListId())
+        PirtchDatabase.distributionLists.getStoryType(singleRecipient.requireDistributionListId())
       } else if (singleRecipient?.isGroup == true && singleContact.isStory) {
         StoryType.STORY_WITH_REPLIES
       } else {
@@ -315,7 +315,7 @@ class MediaSelectionRepository(context: Context) {
 
     for (recipientId in recipientIds) {
       val recipient = Recipient.resolved(recipientId)
-      val thread = SignalDatabase.threads.getOrCreateThreadIdFor(recipient)
+      val thread = PirtchDatabase.threads.getOrCreateThreadIdFor(recipient)
 
       val outgoingMessage = OutgoingMessage(
         threadRecipient = recipient,
@@ -329,7 +329,7 @@ class MediaSelectionRepository(context: Context) {
         scheduledDate = scheduledDate
       )
 
-      MessageSender.send(context, outgoingMessage, thread, SendType.SIGNAL, null, null)
+      MessageSender.send(context, outgoingMessage, thread, SendType.PIRTCH, null, null)
     }
   }
 
@@ -354,11 +354,11 @@ class MediaSelectionRepository(context: Context) {
       val isStory = contact.isStory || recipient.isDistributionList
 
       if (isStory && !recipient.isMyStory) {
-        SignalStore.story.setLatestStorySend(StorySend.newSend(recipient))
+        PirtchStore.story.setLatestStorySend(StorySend.newSend(recipient))
       }
 
       val storyType: StoryType = when {
-        recipient.isDistributionList -> SignalDatabase.distributionLists.getStoryType(recipient.requireDistributionListId())
+        recipient.isDistributionList -> PirtchDatabase.distributionLists.getStoryType(recipient.requireDistributionListId())
         isStory -> StoryType.STORY_WITH_REPLIES
         else -> StoryType.NONE
       }

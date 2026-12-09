@@ -29,20 +29,20 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Rows
-import org.signal.core.ui.compose.horizontalGutters
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.emoji.Emojifier
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.horizontalGutters
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.emoji.Emojifier
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.avatar.AvatarImage
 import org.thoughtcrime.securesms.components.settings.app.subscription.BadgeImageMedium
 import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.recipients.rememberRecipientField
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 @VisibleForTesting
 object NotificationProfileComponentsTestTags {
@@ -82,7 +82,7 @@ fun NotificationProfileCircleIconRow(
         modifier = Modifier
           .size(40.dp)
           .background(
-            color = SignalTheme.colors.colorSurface1,
+            color = PirtchTheme.colors.colorSurface1,
             shape = CircleShape
           )
           .padding(8.dp)

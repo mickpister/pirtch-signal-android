@@ -11,22 +11,22 @@ import androidx.media3.datasource.DataSource;
 import androidx.media3.datasource.DataSpec;
 import androidx.media3.datasource.TransferListener;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.signal.libsignal.protocol.InvalidMessageException;
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment;
 import org.thoughtcrime.securesms.backup.v2.DatabaseAttachmentArchiveUtil;
 import org.thoughtcrime.securesms.database.AttachmentTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.mms.PartUriParser;
-import org.signal.core.util.Base64;
-import org.signal.core.models.backup.MediaName;
-import org.signal.core.models.backup.MediaRootBackupKey;
-import org.whispersystems.signalservice.api.crypto.AttachmentCipherInputStream;
-import org.whispersystems.signalservice.api.crypto.AttachmentCipherInputStream.IntegrityCheck;
-import org.whispersystems.signalservice.api.crypto.AttachmentCipherStreamUtil;
-import org.signal.core.util.stream.TailerInputStream;
-import org.whispersystems.signalservice.internal.crypto.PaddingInputStream;
+import org.pirtch.core.util.Base64;
+import org.pirtch.core.models.backup.MediaName;
+import org.pirtch.core.models.backup.MediaRootBackupKey;
+import org.whispersystems.pirtchservice.api.crypto.AttachmentCipherInputStream;
+import org.whispersystems.pirtchservice.api.crypto.AttachmentCipherInputStream.IntegrityCheck;
+import org.whispersystems.pirtchservice.api.crypto.AttachmentCipherStreamUtil;
+import org.pirtch.core.util.stream.TailerInputStream;
+import org.whispersystems.pirtchservice.internal.crypto.PaddingInputStream;
 
 import java.io.EOFException;
 import java.io.File;
@@ -60,7 +60,7 @@ class PartDataSource implements DataSource {
     this.uri            = dataSpec.uri;
     this.activeDataSpec = dataSpec;
 
-    AttachmentTable    attachmentDatabase = SignalDatabase.attachments();
+    AttachmentTable    attachmentDatabase = PirtchDatabase.attachments();
     PartUriParser      partUri            = new PartUriParser(uri);
     DatabaseAttachment attachment         = attachmentDatabase.getAttachment(partUri.getPartId());
 
@@ -79,9 +79,9 @@ class PartDataSource implements DataSource {
         final File archiveFile = attachmentDatabase.getOrCreateTransferFile(attachment.attachmentId);
         try {
           String mediaName = DatabaseAttachmentArchiveUtil.requireMediaNameAsString(attachment);
-          String mediaId   = MediaName.toMediaIdString(mediaName, SignalStore.backup().getMediaRootBackupKey());
+          String mediaId   = MediaName.toMediaIdString(mediaName, PirtchStore.backup().getMediaRootBackupKey());
 
-          MediaRootBackupKey.MediaKeyMaterial mediaKeyMaterial     = SignalStore.backup().getMediaRootBackupKey().deriveMediaSecretsFromMediaId(mediaId);
+          MediaRootBackupKey.MediaKeyMaterial mediaKeyMaterial     = PirtchStore.backup().getMediaRootBackupKey().deriveMediaSecretsFromMediaId(mediaId);
           long                                originalCipherLength = AttachmentCipherStreamUtil.getCiphertextLength(PaddingInputStream.getPaddedSize(attachment.size));
 
           if (attachment.dataHash == null || attachment.dataHash.isEmpty()) {

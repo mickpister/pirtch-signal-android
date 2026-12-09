@@ -16,18 +16,18 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.database.deleteAll
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.UuidUtil
+import org.pirtch.core.database.deleteAll
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.UuidUtil
 import org.thoughtcrime.securesms.components.settings.app.chats.folders.ChatFolderId
 import org.thoughtcrime.securesms.components.settings.app.chats.folders.ChatFolderRecord
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
-import org.whispersystems.signalservice.api.storage.SignalChatFolderRecord
-import org.whispersystems.signalservice.api.storage.StorageId
-import org.whispersystems.signalservice.internal.storage.protos.ChatFolderRecord as RemoteChatFolderRecord
-import org.whispersystems.signalservice.internal.storage.protos.Recipient as RemoteRecipient
+import org.whispersystems.pirtchservice.api.storage.PirtchChatFolderRecord
+import org.whispersystems.pirtchservice.api.storage.StorageId
+import org.whispersystems.pirtchservice.internal.storage.protos.ChatFolderRecord as RemoteChatFolderRecord
+import org.whispersystems.pirtchservice.internal.storage.protos.Recipient as RemoteRecipient
 
 @RunWith(RobolectricTestRunner::class)
 @Config(manifest = Config.NONE, application = Application::class)
@@ -55,9 +55,9 @@ class ChatFolderTablesTest {
     bob = recipients.createRecipient("Bob Two")
     charlie = recipients.createRecipient("Charlie Three")
 
-    aliceThread = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(alice))
-    bobThread = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(bob))
-    charlieThread = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(charlie))
+    aliceThread = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(alice))
+    bobThread = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(bob))
+    charlieThread = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(charlie))
 
     folder1 = ChatFolderRecord(
       id = 2,
@@ -110,54 +110,54 @@ class ChatFolderTablesTest {
       storageServiceId = StorageId.forChatFolder(byteArrayOf(4, 5, 6))
     )
 
-    SignalDatabase.chatFolders.writableDatabase.deleteAll(ChatFolderTables.ChatFolderTable.TABLE_NAME)
-    SignalDatabase.chatFolders.writableDatabase.deleteAll(ChatFolderTables.ChatFolderMembershipTable.TABLE_NAME)
+    PirtchDatabase.chatFolders.writableDatabase.deleteAll(ChatFolderTables.ChatFolderTable.TABLE_NAME)
+    PirtchDatabase.chatFolders.writableDatabase.deleteAll(ChatFolderTables.ChatFolderMembershipTable.TABLE_NAME)
   }
 
   @Test
   fun givenChatFolder_whenIGetFolder_thenIExpectFolderWithChats() {
-    SignalDatabase.chatFolders.createFolder(folder1)
-    val actualFolders = SignalDatabase.chatFolders.getCurrentChatFolders()
+    PirtchDatabase.chatFolders.createFolder(folder1)
+    val actualFolders = PirtchDatabase.chatFolders.getCurrentChatFolders()
 
     assertEquals(listOf(folder1), actualFolders)
   }
 
   @Test
   fun givenChatFolder_whenIUpdateFolder_thenIExpectUpdatedFolderWithChats() {
-    SignalDatabase.chatFolders.createFolder(folder2)
-    val folder = SignalDatabase.chatFolders.getCurrentChatFolders().first()
+    PirtchDatabase.chatFolders.createFolder(folder2)
+    val folder = PirtchDatabase.chatFolders.getCurrentChatFolders().first()
     val updatedFolder = folder.copy(
       name = "updatedFolder2",
       position = 1,
       includedChats = listOf(aliceThread, charlieThread),
       excludedChats = listOf(bobThread)
     )
-    SignalDatabase.chatFolders.updateFolder(updatedFolder)
+    PirtchDatabase.chatFolders.updateFolder(updatedFolder)
 
-    val actualFolder = SignalDatabase.chatFolders.getCurrentChatFolders().first()
+    val actualFolder = PirtchDatabase.chatFolders.getCurrentChatFolders().first()
 
     assertEquals(updatedFolder, actualFolder)
   }
 
   @Test
   fun givenADeletedChatFolder_whenIGetFolders_thenIExpectAListWithoutThatFolder() {
-    SignalDatabase.chatFolders.createFolder(folder1)
-    SignalDatabase.chatFolders.createFolder(folder2)
-    val folders = SignalDatabase.chatFolders.getCurrentChatFolders()
-    SignalDatabase.chatFolders.deleteChatFolder(folders.last())
+    PirtchDatabase.chatFolders.createFolder(folder1)
+    PirtchDatabase.chatFolders.createFolder(folder2)
+    val folders = PirtchDatabase.chatFolders.getCurrentChatFolders()
+    PirtchDatabase.chatFolders.deleteChatFolder(folders.last())
 
-    val actualFolders = SignalDatabase.chatFolders.getCurrentChatFolders()
+    val actualFolders = PirtchDatabase.chatFolders.getCurrentChatFolders()
 
     assertEquals(listOf(folder1), actualFolders)
   }
 
   @Test
   fun givenChatFolders_whenIUpdateTheirStorageSyncIds_thenIExpectAnUpdatedList() {
-    val existingMap = SignalDatabase.chatFolders.getStorageSyncIdsMap()
+    val existingMap = PirtchDatabase.chatFolders.getStorageSyncIdsMap()
     existingMap.forEach { (id, _) ->
-      SignalDatabase.chatFolders.applyStorageIdUpdate(id, StorageId.forChatFolder(StorageSyncHelper.generateKey()))
+      PirtchDatabase.chatFolders.applyStorageIdUpdate(id, StorageId.forChatFolder(StorageSyncHelper.generateKey()))
     }
-    val updatedMap = SignalDatabase.chatFolders.getStorageSyncIdsMap()
+    val updatedMap = PirtchDatabase.chatFolders.getStorageSyncIdsMap()
 
     existingMap.forEach { (id, storageId) ->
       assertNotEquals(storageId, updatedMap[id])
@@ -167,7 +167,7 @@ class ChatFolderTablesTest {
   @Test
   fun givenARemoteFolder_whenIInsertLocally_thenIExpectAListWithThatFolder() {
     val remoteRecord =
-      SignalChatFolderRecord(
+      PirtchChatFolderRecord(
         folder1.storageServiceId!!,
         RemoteChatFolderRecord(
           identifier = UuidUtil.toByteArray(folder1.chatFolderId.uuid).toByteString(),
@@ -189,22 +189,22 @@ class ChatFolderTablesTest {
         )
       )
 
-    SignalDatabase.chatFolders.insertChatFolderFromStorageSync(remoteRecord)
-    val actualFolders = SignalDatabase.chatFolders.getCurrentChatFolders()
+    PirtchDatabase.chatFolders.insertChatFolderFromStorageSync(remoteRecord)
+    val actualFolders = PirtchDatabase.chatFolders.getCurrentChatFolders()
 
     assertEquals(listOf(folder1), actualFolders)
   }
 
   @Test
   fun givenADeletedChatFolder_whenIGetPositions_thenIExpectPositionsToStillBeConsecutive() {
-    SignalDatabase.chatFolders.createFolder(folder1)
-    SignalDatabase.chatFolders.createFolder(folder2)
-    SignalDatabase.chatFolders.createFolder(folder3)
+    PirtchDatabase.chatFolders.createFolder(folder1)
+    PirtchDatabase.chatFolders.createFolder(folder2)
+    PirtchDatabase.chatFolders.createFolder(folder3)
 
-    val folders = SignalDatabase.chatFolders.getCurrentChatFolders()
-    SignalDatabase.chatFolders.deleteChatFolder(folders[1])
+    val folders = PirtchDatabase.chatFolders.getCurrentChatFolders()
+    PirtchDatabase.chatFolders.deleteChatFolder(folders[1])
 
-    val actualFolders = SignalDatabase.chatFolders.getCurrentChatFolders()
+    val actualFolders = PirtchDatabase.chatFolders.getCurrentChatFolders()
     actualFolders.forEachIndexed { index, folder ->
       assertEquals(folder.position, index)
     }
@@ -212,9 +212,9 @@ class ChatFolderTablesTest {
 
   @Test
   fun givenAnEmptyFolder_whenIGetItsEmptyStatus_thenIExpectTrue() {
-    SignalDatabase.chatFolders.createFolder(folder4)
-    val actualFolders = SignalDatabase.chatFolders.getCurrentChatFolders()
-    val unreadCountAndEmptyAndMutedStatus = SignalDatabase.chatFolders.getUnreadCountAndEmptyAndMutedStatusForFolders(actualFolders)
+    PirtchDatabase.chatFolders.createFolder(folder4)
+    val actualFolders = PirtchDatabase.chatFolders.getCurrentChatFolders()
+    val unreadCountAndEmptyAndMutedStatus = PirtchDatabase.chatFolders.getUnreadCountAndEmptyAndMutedStatusForFolders(actualFolders)
     val actualFolderIsEmpty = unreadCountAndEmptyAndMutedStatus[actualFolders.first().id]!!.second
 
     assertTrue(actualFolderIsEmpty)

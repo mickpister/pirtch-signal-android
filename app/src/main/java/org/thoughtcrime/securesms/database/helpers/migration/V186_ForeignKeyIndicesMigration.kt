@@ -1,10 +1,10 @@
 package org.thoughtcrime.securesms.database.helpers.migration
 
 import android.app.Application
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToList
-import org.signal.core.util.requireNonNullString
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.requireNonNullString
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 
 /**
@@ -20,7 +20,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * While I was at it, I looked at other columns that would need indices as well.
  */
 @Suppress("ClassName")
-object V186_ForeignKeyIndicesMigration : SignalDatabaseMigration {
+object V186_ForeignKeyIndicesMigration : PirtchDatabaseMigration {
 
   private val TAG = Log.tag(V186_ForeignKeyIndicesMigration::class.java)
 

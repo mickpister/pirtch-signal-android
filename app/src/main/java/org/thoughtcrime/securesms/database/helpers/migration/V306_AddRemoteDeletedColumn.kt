@@ -1,8 +1,8 @@
 package org.thoughtcrime.securesms.database.helpers.migration
 
 import android.app.Application
-import org.signal.core.database.SqlUtil
-import org.signal.core.util.logging.Log
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 
 /**
@@ -10,7 +10,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * This adds it back for the people who dropped it.
  */
 @Suppress("ClassName")
-object V306_AddRemoteDeletedColumn : SignalDatabaseMigration {
+object V306_AddRemoteDeletedColumn : PirtchDatabaseMigration {
 
   private val TAG = Log.tag(V306_AddRemoteDeletedColumn::class.java)
 

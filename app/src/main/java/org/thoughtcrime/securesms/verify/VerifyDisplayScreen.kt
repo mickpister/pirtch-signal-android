@@ -48,19 +48,19 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.horizontalGutters
-import org.signal.core.ui.compose.theme.SignalTheme
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.horizontalGutters
+import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.verify.SafetyNumberQrView
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.recipients.rememberRecipientField
 import org.thoughtcrime.securesms.util.CommunicationActions
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -296,7 +296,7 @@ private fun AutomaticKeyVerificationBlock(
       targetState = state.automaticVerificationStatus,
       modifier = Modifier
         .fillMaxWidth()
-        .background(color = SignalTheme.colors.colorSurface1, shape = RoundedCornerShape(38.dp))
+        .background(color = PirtchTheme.colors.colorSurface1, shape = RoundedCornerShape(38.dp))
         .padding(horizontal = 16.dp)
     ) { targetStatus ->
       val hasInfoSheet = targetStatus != AutomaticVerificationStatus.NONE && targetStatus != AutomaticVerificationStatus.VERIFYING
@@ -338,7 +338,7 @@ private fun AutomaticKeyVerificationBlock(
 
         if (hasInfoSheet) {
           Icon(
-            imageVector = SignalIcons.ChevronRight.imageVector,
+            imageVector = PirtchIcons.ChevronRight.imageVector,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.outline,
             modifier = Modifier
@@ -409,8 +409,8 @@ private fun StatusIcon(status: AutomaticVerificationStatus) {
   val icon = when (status) {
     AutomaticVerificationStatus.NONE -> ImageVector.vectorResource(R.drawable.symbol_key_24)
     AutomaticVerificationStatus.VERIFYING -> error("None.")
-    AutomaticVerificationStatus.UNAVAILABLE_PERMANENT -> SignalIcons.Info.imageVector
-    AutomaticVerificationStatus.UNAVAILABLE_TEMPORARY -> SignalIcons.Info.imageVector
+    AutomaticVerificationStatus.UNAVAILABLE_PERMANENT -> PirtchIcons.Info.imageVector
+    AutomaticVerificationStatus.UNAVAILABLE_TEMPORARY -> PirtchIcons.Info.imageVector
     AutomaticVerificationStatus.VERIFIED -> ImageVector.vectorResource(R.drawable.symbol_check_filled_circle_24)
   }
 

@@ -16,10 +16,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.database.update
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.util.Base64
-import org.signal.core.util.logging.Log
+import org.pirtch.core.database.update
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.attachments.ArchivedAttachment
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.mms.IncomingMessage
@@ -51,10 +51,10 @@ class AttachmentTableTest_thumbnailSnapshotEntries {
   @Test
   fun givenNoLocalDataFileButAnArchivedThumbnail_whenIFilter_thenIExpectTheEntryKept() {
     val attachmentId = insertArchivedAttachment()
-    SignalDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
+    PirtchDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
 
     val entry = thumbnailEntryFor(attachmentId)
-    val kept = SignalDatabase.attachments.filterThumbnailsWithoutEligibleAttachment(setOf(entry))
+    val kept = PirtchDatabase.attachments.filterThumbnailsWithoutEligibleAttachment(setOf(entry))
 
     assertThat(kept.size).isEqualTo(1)
     assertThat(kept.first().mediaId).isEqualTo(entry.mediaId)
@@ -64,7 +64,7 @@ class AttachmentTableTest_thumbnailSnapshotEntries {
   fun givenNoLocalDataFileAndNoArchivedThumbnail_whenIFilter_thenIExpectTheEntryDropped() {
     val attachmentId = insertArchivedAttachment()
 
-    val kept = SignalDatabase.attachments.filterThumbnailsWithoutEligibleAttachment(setOf(thumbnailEntryFor(attachmentId)))
+    val kept = PirtchDatabase.attachments.filterThumbnailsWithoutEligibleAttachment(setOf(thumbnailEntryFor(attachmentId)))
 
     assertThat(kept).isEmpty()
   }
@@ -72,10 +72,10 @@ class AttachmentTableTest_thumbnailSnapshotEntries {
   @Test
   fun givenAThumbnailRestoredFromTheCdn_whenIFilter_thenIExpectTheEntryKept() {
     val attachmentId = insertArchivedAttachment()
-    SignalDatabase.attachments.setThumbnailRestoreState(listOf(attachmentId), AttachmentTable.ThumbnailRestoreState.FINISHED)
+    PirtchDatabase.attachments.setThumbnailRestoreState(listOf(attachmentId), AttachmentTable.ThumbnailRestoreState.FINISHED)
 
     val entry = thumbnailEntryFor(attachmentId)
-    val kept = SignalDatabase.attachments.filterThumbnailsWithoutEligibleAttachment(setOf(entry))
+    val kept = PirtchDatabase.attachments.filterThumbnailsWithoutEligibleAttachment(setOf(entry))
 
     assertThat(kept.size).isEqualTo(1)
     assertThat(kept.first().mediaId).isEqualTo(entry.mediaId)
@@ -84,9 +84,9 @@ class AttachmentTableTest_thumbnailSnapshotEntries {
   @Test
   fun givenAPermanentlyFailedThumbnail_whenIFilter_thenIExpectTheEntryDropped() {
     val attachmentId = insertArchivedAttachment()
-    SignalDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.PERMANENT_FAILURE)
+    PirtchDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.PERMANENT_FAILURE)
 
-    val kept = SignalDatabase.attachments.filterThumbnailsWithoutEligibleAttachment(setOf(thumbnailEntryFor(attachmentId)))
+    val kept = PirtchDatabase.attachments.filterThumbnailsWithoutEligibleAttachment(setOf(thumbnailEntryFor(attachmentId)))
 
     assertThat(kept).isEmpty()
   }
@@ -98,32 +98,32 @@ class AttachmentTableTest_thumbnailSnapshotEntries {
   @Test
   fun givenNoLocalDataFileButAnArchivedThumbnail_whenIQueryByName_thenIExpectItStillWanted() {
     val attachmentId = insertArchivedAttachment()
-    SignalDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
+    PirtchDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
 
-    assertThat(SignalDatabase.attachments.getMediaNamesWithNoEligibleThumbnail(setOf(mediaNameFor(attachmentId)))).isEmpty()
+    assertThat(PirtchDatabase.attachments.getMediaNamesWithNoEligibleThumbnail(setOf(mediaNameFor(attachmentId)))).isEmpty()
   }
 
   @Test
   fun givenNoLocalDataFileAndNoArchivedThumbnail_whenIQueryByName_thenIExpectItUnwanted() {
     val attachmentId = insertArchivedAttachment()
 
-    assertThat(SignalDatabase.attachments.getMediaNamesWithNoEligibleThumbnail(setOf(mediaNameFor(attachmentId)))).hasSize(1)
+    assertThat(PirtchDatabase.attachments.getMediaNamesWithNoEligibleThumbnail(setOf(mediaNameFor(attachmentId)))).hasSize(1)
   }
 
   @Test
   fun givenAThumbnailRestoredFromTheCdn_whenIQueryByName_thenIExpectItStillWanted() {
     val attachmentId = insertArchivedAttachment()
-    SignalDatabase.attachments.setThumbnailRestoreState(listOf(attachmentId), AttachmentTable.ThumbnailRestoreState.FINISHED)
+    PirtchDatabase.attachments.setThumbnailRestoreState(listOf(attachmentId), AttachmentTable.ThumbnailRestoreState.FINISHED)
 
-    assertThat(SignalDatabase.attachments.getMediaNamesWithNoEligibleThumbnail(setOf(mediaNameFor(attachmentId)))).isEmpty()
+    assertThat(PirtchDatabase.attachments.getMediaNamesWithNoEligibleThumbnail(setOf(mediaNameFor(attachmentId)))).isEmpty()
   }
 
   @Test
   fun givenAPermanentlyFailedThumbnail_whenIQueryByName_thenIExpectItUnwanted() {
     val attachmentId = insertArchivedAttachment()
-    SignalDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.PERMANENT_FAILURE)
+    PirtchDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.PERMANENT_FAILURE)
 
-    assertThat(SignalDatabase.attachments.getMediaNamesWithNoEligibleThumbnail(setOf(mediaNameFor(attachmentId)))).hasSize(1)
+    assertThat(PirtchDatabase.attachments.getMediaNamesWithNoEligibleThumbnail(setOf(mediaNameFor(attachmentId)))).hasSize(1)
   }
 
   @Test
@@ -133,7 +133,7 @@ class AttachmentTableTest_thumbnailSnapshotEntries {
       remoteKey = Base64.encodeWithPadding(Random.nextBytes(32))
     )
 
-    assertThat(SignalDatabase.attachments.getMediaNamesWithNoEligibleThumbnail(setOf(orphan))).hasSize(1)
+    assertThat(PirtchDatabase.attachments.getMediaNamesWithNoEligibleThumbnail(setOf(orphan))).hasSize(1)
   }
 
   /**
@@ -143,35 +143,35 @@ class AttachmentTableTest_thumbnailSnapshotEntries {
   @Test
   fun givenAWallpaper_whenIFilter_thenIExpectTheEntryDropped() {
     val attachmentId = insertArchivedAttachment()
-    SignalDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
+    PirtchDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
     setColumn(attachmentId, AttachmentTable.MESSAGE_ID, AttachmentTable.WALLPAPER_MESSAGE_ID)
 
-    assertThat(SignalDatabase.attachments.filterThumbnailsWithoutEligibleAttachment(setOf(thumbnailEntryFor(attachmentId)))).isEmpty()
+    assertThat(PirtchDatabase.attachments.filterThumbnailsWithoutEligibleAttachment(setOf(thumbnailEntryFor(attachmentId)))).isEmpty()
   }
 
   @Test
   fun givenAWallpaper_whenIQueryByName_thenIExpectItUnwanted() {
     val attachmentId = insertArchivedAttachment()
-    SignalDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
+    PirtchDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
     setColumn(attachmentId, AttachmentTable.MESSAGE_ID, AttachmentTable.WALLPAPER_MESSAGE_ID)
 
-    assertThat(SignalDatabase.attachments.getMediaNamesWithNoEligibleThumbnail(setOf(mediaNameFor(attachmentId)))).hasSize(1)
+    assertThat(PirtchDatabase.attachments.getMediaNamesWithNoEligibleThumbnail(setOf(mediaNameFor(attachmentId)))).hasSize(1)
   }
 
   @Test
   fun givenNonVisualMedia_whenIQueryByName_thenIExpectItUnwanted() {
     val attachmentId = insertArchivedAttachment(contentType = "application/pdf")
-    SignalDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
+    PirtchDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
 
-    assertThat(SignalDatabase.attachments.getMediaNamesWithNoEligibleThumbnail(setOf(mediaNameFor(attachmentId)))).hasSize(1)
+    assertThat(PirtchDatabase.attachments.getMediaNamesWithNoEligibleThumbnail(setOf(mediaNameFor(attachmentId)))).hasSize(1)
   }
 
   @Test
   fun givenAnSvg_whenIQueryByName_thenIExpectItUnwanted() {
     val attachmentId = insertArchivedAttachment(contentType = "image/svg+xml")
-    SignalDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
+    PirtchDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
 
-    assertThat(SignalDatabase.attachments.getMediaNamesWithNoEligibleThumbnail(setOf(mediaNameFor(attachmentId)))).hasSize(1)
+    assertThat(PirtchDatabase.attachments.getMediaNamesWithNoEligibleThumbnail(setOf(mediaNameFor(attachmentId)))).hasSize(1)
   }
 
   /**
@@ -181,17 +181,17 @@ class AttachmentTableTest_thumbnailSnapshotEntries {
   @Test
   fun givenASticker_whenIQueryByName_thenIExpectItStillWanted() {
     val attachmentId = insertArchivedAttachment()
-    SignalDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
+    PirtchDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
 
     // Read before writing the sticker id, since setting it alone leaves a sticker locator the attachment reader can't parse.
     val mediaName = mediaNameFor(attachmentId)
     setColumn(attachmentId, AttachmentTable.STICKER_ID, 7L)
 
-    assertThat(SignalDatabase.attachments.getMediaNamesWithNoEligibleThumbnail(setOf(mediaName))).isEmpty()
+    assertThat(PirtchDatabase.attachments.getMediaNamesWithNoEligibleThumbnail(setOf(mediaName))).isEmpty()
   }
 
   private fun setColumn(attachmentId: AttachmentId, column: String, value: Long) {
-    SignalDatabase.attachments.writableDatabase
+    PirtchDatabase.attachments.writableDatabase
       .update(AttachmentTable.TABLE_NAME)
       .values(column to value)
       .where("${AttachmentTable.ID} = ?", attachmentId.id)
@@ -199,7 +199,7 @@ class AttachmentTableTest_thumbnailSnapshotEntries {
   }
 
   private fun mediaNameFor(attachmentId: AttachmentId): AttachmentTable.MediaNameParts {
-    val attachment = SignalDatabase.attachments.getAttachment(attachmentId)!!
+    val attachment = PirtchDatabase.attachments.getAttachment(attachmentId)!!
 
     return AttachmentTable.MediaNameParts(
       plaintextHash = attachment.dataHash!!,
@@ -208,7 +208,7 @@ class AttachmentTableTest_thumbnailSnapshotEntries {
   }
 
   private fun thumbnailEntryFor(attachmentId: AttachmentId): BackupMediaSnapshotTable.MediaEntry {
-    val attachment = SignalDatabase.attachments.getAttachment(attachmentId)!!
+    val attachment = PirtchDatabase.attachments.getAttachment(attachmentId)!!
 
     return BackupMediaSnapshotTable.MediaEntry(
       mediaId = "media-id-${attachment.attachmentId.id}",
@@ -221,7 +221,7 @@ class AttachmentTableTest_thumbnailSnapshotEntries {
 
   private fun insertArchivedAttachment(contentType: String = "image/jpeg"): AttachmentId {
     val from = recipients.createRecipient("Some Contact")
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(from))
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(from))
 
     val message = IncomingMessage(
       type = MessageType.NORMAL,
@@ -233,8 +233,8 @@ class AttachmentTableTest_thumbnailSnapshotEntries {
       attachments = listOf(createArchivedAttachment(contentType))
     )
 
-    val messageId = SignalDatabase.messages.insertMessageInbox(message, threadId).get().messageId
-    return SignalDatabase.attachments.getAttachmentsForMessage(messageId).first().attachmentId
+    val messageId = PirtchDatabase.messages.insertMessageInbox(message, threadId).get().messageId
+    return PirtchDatabase.attachments.getAttachmentsForMessage(messageId).first().attachmentId
   }
 
   private fun createArchivedAttachment(contentType: String): Attachment {

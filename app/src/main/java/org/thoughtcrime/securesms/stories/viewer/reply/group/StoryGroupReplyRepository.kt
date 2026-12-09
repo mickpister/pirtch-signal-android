@@ -3,16 +3,16 @@ package org.thoughtcrime.securesms.stories.viewer.reply.group
 import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.schedulers.Schedulers
-import org.signal.core.models.recipients.RecipientId
-import org.signal.paging.ObservablePagedData
-import org.signal.paging.PagedData
-import org.signal.paging.PagingConfig
-import org.signal.paging.PagingController
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.paging.ObservablePagedData
+import org.pirtch.paging.PagedData
+import org.pirtch.paging.PagingConfig
+import org.pirtch.paging.PagingController
 import org.thoughtcrime.securesms.conversation.colors.GroupAuthorNameColorHelper
 import org.thoughtcrime.securesms.conversation.colors.NameColor
 import org.thoughtcrime.securesms.database.DatabaseObserver
 import org.thoughtcrime.securesms.database.NoSuchMessageException
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.MessageId
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 
@@ -20,7 +20,7 @@ class StoryGroupReplyRepository {
 
   fun getThreadId(storyId: Long): Single<Long> {
     return Single.fromCallable {
-      SignalDatabase.messages.getThreadIdForMessage(storyId)
+      PirtchDatabase.messages.getThreadIdForMessage(storyId)
     }.subscribeOn(Schedulers.io())
   }
 
@@ -55,7 +55,7 @@ class StoryGroupReplyRepository {
     return Single
       .fromCallable {
         try {
-          val messageRecord = SignalDatabase.messages.getMessageRecord(storyId)
+          val messageRecord = PirtchDatabase.messages.getMessageRecord(storyId)
           val groupId = messageRecord.toRecipient.groupId.or { messageRecord.fromRecipient.groupId }
           if (groupId.isPresent) {
             GroupAuthorNameColorHelper().getColorMap(groupId.get())

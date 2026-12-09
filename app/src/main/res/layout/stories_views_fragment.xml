@@ -35,7 +35,7 @@
         android:layout_marginBottom="16dp"
         android:gravity="center"
         android:text="@string/StoryViewsFragment__enable_view_receipts_to_see_whos_viewed_your_story"
-        android:textAppearance="@style/Signal.Text.BodyLarge"
+        android:textAppearance="@style/Pirtch.Text.BodyLarge"
         android:visibility="gone"
         app:layout_constrainedWidth="true"
         app:layout_constraintBottom_toTopOf="@id/disabled_button"
@@ -47,11 +47,11 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/disabled_button"
-        style="@style/Signal.Widget.Button.Medium.OutlinedButton"
+        style="@style/Pirtch.Widget.Button.Medium.OutlinedButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/StoryViewsFragment__go_to_settings"
-        android:textColor="@color/signal_colorOnSurface"
+        android:textColor="@color/pirtch_colorOnSurface"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

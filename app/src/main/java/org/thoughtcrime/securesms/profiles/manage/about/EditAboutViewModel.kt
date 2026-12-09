@@ -10,14 +10,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import org.signal.appsettings.about.EditAboutEvent
-import org.signal.appsettings.about.EditAboutState
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.navigateBack
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.StringUtil
-import org.signal.core.util.logging.Log
-import org.whispersystems.signalservice.api.crypto.ProfileCipher
+import org.pirtch.appsettings.about.EditAboutEvent
+import org.pirtch.appsettings.about.EditAboutState
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.StringUtil
+import org.pirtch.core.util.logging.Log
+import org.whispersystems.pirtchservice.api.crypto.ProfileCipher
 
 /**
  * Edits the about text and emoji on the user's own profile, leaving once they're saved. Unsaved edits are kept in

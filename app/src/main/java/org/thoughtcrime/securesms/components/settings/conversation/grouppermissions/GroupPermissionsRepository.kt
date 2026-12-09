@@ -13,13 +13,13 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.rx3.asFlow
 import kotlinx.coroutines.withContext
-import org.signal.chatsettings.screens.grouppermissions.GroupPermissions
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.groups.GroupChangeException
-import org.signal.core.util.logging.Log
-import org.signal.core.util.orNull
+import org.pirtch.chatsettings.screens.grouppermissions.GroupPermissions
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.groups.GroupChangeException
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.orNull
 import org.thoughtcrime.securesms.database.GroupTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.GroupRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.groups.GroupAccessControl
@@ -37,7 +37,7 @@ private val TAG = Log.tag(GroupPermissionsRepository::class)
  */
 class GroupPermissionsRepository(
   private val context: Context = AppDependencies.application,
-  private val groupTable: GroupTable = SignalDatabase.groups
+  private val groupTable: GroupTable = PirtchDatabase.groups
 ) {
 
   /**
@@ -47,10 +47,10 @@ class GroupPermissionsRepository(
    */
   fun observePermissions(groupId: GroupId): Flow<GroupPermissions> {
     return flow {
-      val recipientId = withContext(SignalDispatchers.Default) { Recipient.externalGroupExact(groupId).id }
+      val recipientId = withContext(PirtchDispatchers.Default) { Recipient.externalGroupExact(groupId).id }
       emitAll(Recipient.observable(recipientId).asFlow())
     }.mapNotNull { recipient ->
-      withContext(SignalDispatchers.Default) {
+      withContext(PirtchDispatchers.Default) {
         groupTable.getGroup(recipient.id).orNull()?.toGroupPermissions()
       }
     }.distinctUntilChanged()
@@ -77,7 +77,7 @@ class GroupPermissionsRepository(
    * user.
    */
   private suspend fun groupChange(block: () -> Unit): GroupChangeResult {
-    return withContext(SignalDispatchers.IO) {
+    return withContext(PirtchDispatchers.IO) {
       try {
         block()
         GroupChangeResult.SUCCESS

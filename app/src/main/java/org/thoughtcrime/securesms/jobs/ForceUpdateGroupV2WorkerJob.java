@@ -3,10 +3,10 @@ package org.thoughtcrime.securesms.jobs;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.groups.GroupChangeBusyException;
-import org.signal.core.util.groups.GroupNotAMemberException;
-import org.signal.core.util.logging.Log;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.pirtch.core.util.groups.GroupChangeBusyException;
+import org.pirtch.core.util.groups.GroupNotAMemberException;
+import org.pirtch.core.util.logging.Log;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.model.GroupRecord;
 import org.thoughtcrime.securesms.groups.GroupId;
 import org.thoughtcrime.securesms.groups.GroupManager;
@@ -14,8 +14,8 @@ import org.thoughtcrime.securesms.jobmanager.JsonJobData;
 import org.thoughtcrime.securesms.jobmanager.Job;
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint;
 import org.thoughtcrime.securesms.recipients.Recipient;
-import org.whispersystems.signalservice.api.groupsv2.NoCredentialForRedemptionTimeException;
-import org.signal.network.exceptions.PushNetworkException;
+import org.whispersystems.pirtchservice.api.groupsv2.NoCredentialForRedemptionTimeException;
+import org.pirtch.network.exceptions.PushNetworkException;
 
 import java.io.IOException;
 import java.util.Optional;
@@ -62,7 +62,7 @@ final class ForceUpdateGroupV2WorkerJob extends BaseJob {
 
   @Override
   public void onRun() throws IOException, GroupNotAMemberException, GroupChangeBusyException {
-    Optional<GroupRecord> group = SignalDatabase.groups().getGroup(groupId);
+    Optional<GroupRecord> group = PirtchDatabase.groups().getGroup(groupId);
 
     if (!group.isPresent()) {
       Log.w(TAG, "Group not found");
@@ -86,7 +86,7 @@ final class ForceUpdateGroupV2WorkerJob extends BaseJob {
 
     GroupManager.forceSanityUpdateFromServer(context, group.get().requireV2GroupProperties().getGroupMasterKey(), System.currentTimeMillis());
 
-    SignalDatabase.groups().setLastForceUpdateTimestamp(group.get().getId(), System.currentTimeMillis());
+    PirtchDatabase.groups().setLastForceUpdateTimestamp(group.get().getId(), System.currentTimeMillis());
   }
 
   @Override

@@ -6,11 +6,11 @@
 package org.thoughtcrime.securesms.components.settings.app.usernamelinks.colorpicker
 
 import kotlinx.coroutines.withContext
-import org.signal.appsettings.usernamelinks.UsernameQrCodeColorScheme
-import org.signal.core.ui.compose.QrCodeData
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.thoughtcrime.securesms.database.SignalDatabase
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.pirtch.appsettings.usernamelinks.UsernameQrCodeColorScheme
+import org.pirtch.core.ui.compose.QrCodeData
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.profiles.manage.UsernameRepository.toLink
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
@@ -20,17 +20,17 @@ import org.thoughtcrime.securesms.storage.StorageSyncHelper
  */
 object UsernameLinkQrColorPickerRepository {
 
-  fun getUsername(): String = SignalStore.account.username.orEmpty()
+  fun getUsername(): String = PirtchStore.account.username.orEmpty()
 
-  fun getColorScheme(): UsernameQrCodeColorScheme = SignalStore.misc.usernameQrCodeColorScheme
+  fun getColorScheme(): UsernameQrCodeColorScheme = PirtchStore.misc.usernameQrCodeColorScheme
 
   /**
    * The QR code for the user's username link, or null if they don't have a link.
    */
   suspend fun getQrCodeData(): QrCodeData? {
-    val usernameLink = SignalStore.account.usernameLink ?: return null
+    val usernameLink = PirtchStore.account.usernameLink ?: return null
 
-    return withContext(SignalDispatchers.Default) {
+    return withContext(PirtchDispatchers.Default) {
       QrCodeData.forData(usernameLink.toLink())
     }
   }
@@ -39,10 +39,10 @@ object UsernameLinkQrColorPickerRepository {
    * Saves the color and syncs it to the user's other devices.
    */
   suspend fun setColorScheme(colorScheme: UsernameQrCodeColorScheme) {
-    SignalStore.misc.usernameQrCodeColorScheme = colorScheme
+    PirtchStore.misc.usernameQrCodeColorScheme = colorScheme
 
-    withContext(SignalDispatchers.Default) {
-      SignalDatabase.recipients.markNeedsSync(Recipient.self().id)
+    withContext(PirtchDispatchers.Default) {
+      PirtchDatabase.recipients.markNeedsSync(Recipient.self().id)
       StorageSyncHelper.scheduleSyncForDataChange()
     }
   }

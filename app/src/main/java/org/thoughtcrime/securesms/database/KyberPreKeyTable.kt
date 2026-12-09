@@ -1,28 +1,28 @@
 package org.thoughtcrime.securesms.database
 
 import android.content.Context
-import org.signal.core.database.delete
-import org.signal.core.database.deleteAll
-import org.signal.core.database.exists
-import org.signal.core.database.insertInto
-import org.signal.core.database.select
-import org.signal.core.database.update
-import org.signal.core.database.withinTransaction
-import org.signal.core.models.ServiceId
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToList
-import org.signal.core.util.readToSingleInt
-import org.signal.core.util.readToSingleObject
-import org.signal.core.util.requireBoolean
-import org.signal.core.util.requireNonNullBlob
-import org.signal.core.util.toInt
+import org.pirtch.core.database.delete
+import org.pirtch.core.database.deleteAll
+import org.pirtch.core.database.exists
+import org.pirtch.core.database.insertInto
+import org.pirtch.core.database.select
+import org.pirtch.core.database.update
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.readToSingleInt
+import org.pirtch.core.util.readToSingleObject
+import org.pirtch.core.util.requireBoolean
+import org.pirtch.core.util.requireNonNullBlob
+import org.pirtch.core.util.toInt
 import org.signal.libsignal.protocol.ecc.ECPublicKey
 import org.signal.libsignal.protocol.state.KyberPreKeyRecord
 
 /**
- * A table for storing data related to [org.thoughtcrime.securesms.crypto.storage.SignalKyberPreKeyStore].
+ * A table for storing data related to [org.thoughtcrime.securesms.crypto.storage.PirtchKyberPreKeyStore].
  */
-class KyberPreKeyTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTable(context, databaseHelper) {
+class KyberPreKeyTable(context: Context, databaseHelper: PirtchDatabase) : DatabaseTable(context, databaseHelper) {
   companion object {
     private val TAG = Log.tag(KyberPreKeyTable::class.java)
 
@@ -134,7 +134,7 @@ class KyberPreKeyTable(context: Context, databaseHelper: SignalDatabase) : Datab
           .where("$ACCOUNT_ID = ? AND $KEY_ID = ? AND $LAST_RESORT = ?", serviceId.toAccountId(), kyberPreKeyId, 0)
           .run()
       } else {
-        SignalDatabase.lastResortKeyTuples.insert(
+        PirtchDatabase.lastResortKeyTuples.insert(
           kyberPreKeyRowId = lastResortRowId,
           signedKeyId = signedPreKeyId,
           publicKey = baseKey
@@ -152,7 +152,7 @@ class KyberPreKeyTable(context: Context, databaseHelper: SignalDatabase) : Datab
   fun hasUsedLastResortKeySet(serviceId: ServiceId, kyberPreKeyId: Int, signedPreKeyId: Int, baseKey: ECPublicKey): Boolean {
     val lastResortRowId = getLastResortRowId(readableDatabase, serviceId, kyberPreKeyId)
 
-    return lastResortRowId >= 0 && SignalDatabase.lastResortKeyTuples.exists(lastResortRowId, signedPreKeyId, baseKey)
+    return lastResortRowId >= 0 && PirtchDatabase.lastResortKeyTuples.exists(lastResortRowId, signedPreKeyId, baseKey)
   }
 
   private fun getLastResortRowId(db: SQLiteDatabase, serviceId: ServiceId, kyberPreKeyId: Int): Int {

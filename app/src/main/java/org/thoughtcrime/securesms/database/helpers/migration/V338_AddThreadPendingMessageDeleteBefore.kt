@@ -10,7 +10,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
 
 /** Adds the received-time watermark below which a thread's messages are pending deletion. */
 @Suppress("ClassName")
-object V338_AddThreadPendingMessageDeleteBefore : SignalDatabaseMigration {
+object V338_AddThreadPendingMessageDeleteBefore : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("ALTER TABLE thread ADD COLUMN pending_message_delete_before INTEGER DEFAULT 0")
   }

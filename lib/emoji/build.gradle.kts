@@ -1,11 +1,11 @@
 plugins {
-  id("signal-library")
+  id("pirtch-library")
   id("com.squareup.wire")
   alias(libs.plugins.compose.compiler)
 }
 
 android {
-  namespace = "org.signal.emoji"
+  namespace = "org.pirtch.emoji"
 
   buildFeatures {
     compose = true

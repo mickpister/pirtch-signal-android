@@ -6,7 +6,7 @@
 package org.thoughtcrime.securesms.registration.olddevice
 
 import org.thoughtcrime.securesms.registration.data.QuickRegistrationRepository
-import org.whispersystems.signalservice.api.provisioning.RestoreMethod
+import org.whispersystems.pirtchservice.api.provisioning.RestoreMethod
 
 data class QuickTransferOldDeviceState(
   val reRegisterUri: String,

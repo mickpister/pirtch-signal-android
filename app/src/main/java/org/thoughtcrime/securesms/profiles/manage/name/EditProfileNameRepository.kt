@@ -6,9 +6,9 @@
 package org.thoughtcrime.securesms.profiles.manage.name
 
 import kotlinx.coroutines.withContext
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.MultiDeviceProfileContentUpdateJob
 import org.thoughtcrime.securesms.profiles.ProfileName
@@ -24,10 +24,10 @@ object EditProfileNameRepository {
 
   /** Uploads [profileName] and, once the service has it, saves it locally and syncs it to linked devices. */
   suspend fun setProfileName(profileName: ProfileName): SaveResult {
-    return withContext(SignalDispatchers.IO) {
+    return withContext(PirtchDispatchers.IO) {
       try {
         ProfileUtil.uploadProfileWithName(AppDependencies.application, profileName)
-        SignalDatabase.recipients.setProfileName(Recipient.self().id, profileName)
+        PirtchDatabase.recipients.setProfileName(Recipient.self().id, profileName)
         AppDependencies.jobManager.add(MultiDeviceProfileContentUpdateJob())
         SaveResult.SUCCESS
       } catch (e: IOException) {

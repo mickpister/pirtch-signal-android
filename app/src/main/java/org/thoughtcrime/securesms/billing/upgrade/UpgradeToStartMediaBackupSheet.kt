@@ -25,17 +25,17 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.compose.BottomSheets
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.BottomSheets
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.backup.v2.ui.subscription.MessageBackupsType
 import org.thoughtcrime.securesms.backup.v2.ui.subscription.MessageBackupsTypeBlock
 import org.thoughtcrime.securesms.backup.v2.ui.subscription.MessageBackupsTypeIconColors
 import org.thoughtcrime.securesms.backup.v2.ui.subscription.testBackupTypes
 import org.thoughtcrime.securesms.payments.FiatMoneyUtil
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Bottom sheet notifying user that the media they selected is no longer available. This
@@ -79,7 +79,7 @@ private fun UpgradeToStartMediaBackupSheetContent(
     BottomSheets.Handle()
 
     Image(
-      painter = painterResource(R.drawable.image_signal_backups_media),
+      painter = painterResource(R.drawable.image_pirtch_backups_media),
       contentDescription = null,
       modifier = Modifier
         .size(80.dp)
@@ -93,7 +93,7 @@ private fun UpgradeToStartMediaBackupSheetContent(
     )
 
     Text(
-      text = pluralStringResource(R.plurals.UpgradeToStartMediaBackupSheet__your_current_signal_backup_plan_includes, freeBackupType.mediaRetentionDays, freeBackupType.mediaRetentionDays),
+      text = pluralStringResource(R.plurals.UpgradeToStartMediaBackupSheet__your_current_pirtch_backup_plan_includes, freeBackupType.mediaRetentionDays, freeBackupType.mediaRetentionDays),
       textAlign = TextAlign.Center,
       color = MaterialTheme.colorScheme.onSurfaceVariant
     )

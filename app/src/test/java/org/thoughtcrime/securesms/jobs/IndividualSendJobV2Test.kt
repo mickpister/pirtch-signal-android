@@ -36,15 +36,15 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.ServiceId.PNI
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.ServiceId.PNI
+import org.pirtch.core.models.recipients.RecipientId
 import org.signal.libsignal.net.ChallengeOption
 import org.signal.libsignal.protocol.IdentityKeyPair
 import org.signal.libsignal.protocol.UntrustedIdentityException
-import org.signal.network.service.MessageService
-import org.signal.network.service.SendRequest
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.network.service.MessageService
+import org.pirtch.network.service.SendRequest
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.crypto.SealedSenderAccessUtil
 import org.thoughtcrime.securesms.database.AttachmentTable
@@ -54,7 +54,7 @@ import org.thoughtcrime.securesms.database.MessageTypes
 import org.thoughtcrime.securesms.database.PendingPniSignatureMessageTable
 import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.database.RecipientTable.SealedSenderAccessMode
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.ThreadTable
 import org.thoughtcrime.securesms.database.model.MessageId
 import org.thoughtcrime.securesms.database.model.MessageRecord
@@ -63,24 +63,24 @@ import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.JobTracker
 import org.thoughtcrime.securesms.keyvalue.MiscellaneousValues
 import org.thoughtcrime.securesms.keyvalue.RateLimitValues
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.mms.OutgoingMessage
 import org.thoughtcrime.securesms.ratelimit.ProofRequiredExceptionHandler
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.recipients.RecipientUtil
 import org.thoughtcrime.securesms.service.ExpiringMessageManager
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
-import org.thoughtcrime.securesms.testutil.MockSignalStoreRule
+import org.thoughtcrime.securesms.testutil.MockPirtchStoreRule
 import org.thoughtcrime.securesms.util.DataMessageError
 import org.thoughtcrime.securesms.util.toDataMessage
-import org.whispersystems.signalservice.api.crypto.ContentHint
-import org.whispersystems.signalservice.api.crypto.EnvelopeContent
-import org.whispersystems.signalservice.api.messages.SignalServiceMessageLimits
-import org.whispersystems.signalservice.internal.push.AttachmentPointer
-import org.whispersystems.signalservice.internal.push.Content
-import org.whispersystems.signalservice.internal.push.DataMessage
-import org.whispersystems.signalservice.internal.push.EditMessage
-import org.whispersystems.signalservice.internal.push.SyncMessage
+import org.whispersystems.pirtchservice.api.crypto.ContentHint
+import org.whispersystems.pirtchservice.api.crypto.EnvelopeContent
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceMessageLimits
+import org.whispersystems.pirtchservice.internal.push.AttachmentPointer
+import org.whispersystems.pirtchservice.internal.push.Content
+import org.whispersystems.pirtchservice.internal.push.DataMessage
+import org.whispersystems.pirtchservice.internal.push.EditMessage
+import org.whispersystems.pirtchservice.internal.push.SyncMessage
 import java.io.IOException
 import java.util.Optional
 import java.util.UUID
@@ -88,7 +88,7 @@ import kotlin.time.Duration.Companion.seconds
 
 /**
  * Unit tests for [IndividualSendJobV2]. Drives the job's [doRun] via [Job.run] (which delegates to the
- * coroutine entry point) with all of its collaborators mocked: [SignalStore], [SignalDatabase] tables,
+ * coroutine entry point) with all of its collaborators mocked: [PirtchStore], [PirtchDatabase] tables,
  * [AppDependencies] (including [MessageService]), [Recipient] statics, and the various static helpers
  * the job depends on ([SealedSenderAccessUtil], [RecipientUtil], [PushSendJob], etc.).
  *
@@ -100,7 +100,7 @@ import kotlin.time.Duration.Companion.seconds
 class IndividualSendJobV2Test {
 
   @get:Rule
-  val signalStore = MockSignalStoreRule()
+  val pirtchStore = MockPirtchStoreRule()
 
   @get:Rule
   val appDependencies = MockAppDependenciesRule()
@@ -136,17 +136,17 @@ class IndividualSendJobV2Test {
   fun setUp() {
     misc = mockk(relaxUnitFun = true)
     every { misc.isClientDeprecated } returns false
-    every { SignalStore.misc } returns misc
+    every { PirtchStore.misc } returns misc
 
     rateLimit = mockk(relaxUnitFun = true)
     every { rateLimit.needsRecaptcha() } returns false
-    every { SignalStore.rateLimit } returns rateLimit
+    every { PirtchStore.rateLimit } returns rateLimit
 
-    every { signalStore.account.aci } returns selfAci
-    every { signalStore.account.requireAci() } returns selfAci
-    every { signalStore.account.isMultiDevice } returns false
-    every { signalStore.account.aciPreKeys.lastSignedPreKeyRotationTime } returns System.currentTimeMillis()
-    every { signalStore.account.pniPreKeys.lastSignedPreKeyRotationTime } returns System.currentTimeMillis()
+    every { pirtchStore.account.aci } returns selfAci
+    every { pirtchStore.account.requireAci() } returns selfAci
+    every { pirtchStore.account.isMultiDevice } returns false
+    every { pirtchStore.account.aciPreKeys.lastSignedPreKeyRotationTime } returns System.currentTimeMillis()
+    every { pirtchStore.account.pniPreKeys.lastSignedPreKeyRotationTime } returns System.currentTimeMillis()
 
     messages = mockk(relaxed = true)
     messageLog = mockk(relaxed = true)
@@ -155,13 +155,13 @@ class IndividualSendJobV2Test {
     attachments = mockk(relaxed = true)
     pendingPniSignatureMessages = mockk(relaxed = true)
 
-    mockkObject(SignalDatabase.Companion)
-    every { SignalDatabase.messages } returns messages
-    every { SignalDatabase.messageLog } returns messageLog
-    every { SignalDatabase.threads } returns threads
-    every { SignalDatabase.recipients } returns recipientsTable
-    every { SignalDatabase.attachments } returns attachments
-    every { SignalDatabase.pendingPniSignatureMessages } returns pendingPniSignatureMessages
+    mockkObject(PirtchDatabase.Companion)
+    every { PirtchDatabase.messages } returns messages
+    every { PirtchDatabase.messageLog } returns messageLog
+    every { PirtchDatabase.threads } returns threads
+    every { PirtchDatabase.recipients } returns recipientsTable
+    every { PirtchDatabase.attachments } returns attachments
+    every { PirtchDatabase.pendingPniSignatureMessages } returns pendingPniSignatureMessages
 
     every { messageLog.insertIfPossible(any<RecipientId>(), any<Long>(), any(), any(), any<MessageId>(), any<Boolean>()) } returns 1L
 
@@ -191,7 +191,7 @@ class IndividualSendJobV2Test {
     every { threads.getRecipientForThreadId(threadId) } returns recipient
 
     dataMessage = DataMessage(timestamp = sentTime)
-    mockkStatic("org.thoughtcrime.securesms.util.SignalServiceTransformExtensionsKt")
+    mockkStatic("org.thoughtcrime.securesms.util.PirtchServiceTransformExtensionsKt")
     every { outgoingMessage.toDataMessage() } returns dataMessage.right()
 
     mockkObject(Recipient.Companion)
@@ -229,7 +229,7 @@ class IndividualSendJobV2Test {
 
   @Test
   fun `Given client is deprecated, when run, then return failure and skip send`() {
-    every { SignalStore.misc.isClientDeprecated } returns true
+    every { PirtchStore.misc.isClientDeprecated } returns true
 
     val result = createAndRunJob()
 
@@ -240,7 +240,7 @@ class IndividualSendJobV2Test {
   @Test
   fun `Given signed prekey age is too old, when run, then trigger PreKeysSyncJob and continue on success`() {
     val staleTime = System.currentTimeMillis() - 30L * 24L * 60L * 60L * 1000L
-    every { signalStore.account.aciPreKeys.lastSignedPreKeyRotationTime } returns staleTime
+    every { pirtchStore.account.aciPreKeys.lastSignedPreKeyRotationTime } returns staleTime
     stubSuccessfulSend()
 
     every {
@@ -256,7 +256,7 @@ class IndividualSendJobV2Test {
   @Test
   fun `Given signed prekey age is too old and refresh fails, when run, then retry`() {
     val staleTime = System.currentTimeMillis() - 30L * 24L * 60L * 60L * 1000L
-    every { signalStore.account.pniPreKeys.lastSignedPreKeyRotationTime } returns staleTime
+    every { pirtchStore.account.pniPreKeys.lastSignedPreKeyRotationTime } returns staleTime
 
     every {
       AppDependencies.jobManager.runSynchronously(any(), any())
@@ -307,7 +307,7 @@ class IndividualSendJobV2Test {
 
   @Test
   fun `Given body exceeds inline size limit, when run, then return failure`() {
-    val tooLargeBody = "x".repeat(SignalServiceMessageLimits.MAX_INLINE_BODY_SIZE_BYTES + 1)
+    val tooLargeBody = "x".repeat(PirtchServiceMessageLimits.MAX_INLINE_BODY_SIZE_BYTES + 1)
     every { outgoingMessage.body } returns tooLargeBody
 
     val result = createAndRunJob()
@@ -446,7 +446,7 @@ class IndividualSendJobV2Test {
 
   @Test
   fun `Given multi-device, when send succeeds, then also send a sync transcript`() {
-    every { signalStore.account.isMultiDevice } returns true
+    every { pirtchStore.account.isMultiDevice } returns true
     stubSuccessfulSend()
 
     createAndRunJob()
@@ -471,7 +471,7 @@ class IndividualSendJobV2Test {
 
   @Test
   fun `Given multi-device and an expiring message, when send succeeds, then sync transcript carries expirationStartTimestamp`() {
-    every { signalStore.account.isMultiDevice } returns true
+    every { pirtchStore.account.isMultiDevice } returns true
     every { outgoingMessage.expiresIn } returns 60_000L
     dataMessage = DataMessage(timestamp = sentTime, expireTimer = 60)
     every { outgoingMessage.toDataMessage() } returns dataMessage.right()
@@ -493,7 +493,7 @@ class IndividualSendJobV2Test {
 
   @Test
   fun `Given multi-device and a non-expiring message, when send succeeds, then sync transcript omits expirationStartTimestamp`() {
-    every { signalStore.account.isMultiDevice } returns true
+    every { pirtchStore.account.isMultiDevice } returns true
 
     val syncSlot = slot<EnvelopeContent>()
     coEvery {
@@ -585,9 +585,9 @@ class IndividualSendJobV2Test {
   @Test
   fun `Given a send needs PNI signature, when send succeeds, then write a pending PNI signature record`() {
     every { recipient.needsPniSignature } returns true
-    every { signalStore.account.pni } returns PNI.from(UUID.randomUUID())
-    every { signalStore.account.pniIdentityKeyOrNull } returns IdentityKeyPair.generate()
-    every { signalStore.account.aciIdentityKey } returns IdentityKeyPair.generate()
+    every { pirtchStore.account.pni } returns PNI.from(UUID.randomUUID())
+    every { pirtchStore.account.pniIdentityKeyOrNull } returns IdentityKeyPair.generate()
+    every { pirtchStore.account.aciIdentityKey } returns IdentityKeyPair.generate()
     stubSuccessfulSend()
 
     createAndRunJob()
@@ -603,7 +603,7 @@ class IndividualSendJobV2Test {
 
     createAndRunJob()
 
-    // Self-send signals success via the certificate fallback, not the network-reported flag.
+    // Self-send pirtchs success via the certificate fallback, not the network-reported flag.
     verify { messages.markAsSent(messageId, true) }
   }
 
@@ -779,7 +779,7 @@ class IndividualSendJobV2Test {
   }
 
   private fun sendAndCaptureSyncContent(primary: Content, sentSealedSender: Boolean): Content {
-    every { signalStore.account.isMultiDevice } returns true
+    every { pirtchStore.account.isMultiDevice } returns true
 
     val syncSlot = slot<EnvelopeContent>()
     val primaryContent = EnvelopeContent.encrypted(primary, ContentHint.RESENDABLE, Optional.empty())

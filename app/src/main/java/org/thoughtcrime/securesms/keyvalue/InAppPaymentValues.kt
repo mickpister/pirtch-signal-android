@@ -5,23 +5,23 @@ import androidx.annotation.WorkerThread
 import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.subjects.BehaviorSubject
 import io.reactivex.rxjava3.subjects.Subject
-import org.signal.core.models.badges.Badge
-import org.signal.core.util.logging.Log
-import org.signal.donations.PaymentSourceType
-import org.signal.donations.StripeApi
-import org.signal.network.util.JsonUtil
-import org.signal.storage.keyvalue.KeyValueStore
-import org.signal.storage.keyvalue.SignalStoreValues
-import org.signal.storage.keyvalue.booleanValue
-import org.signal.storage.keyvalue.longValue
-import org.signal.storage.keyvalue.protoValue
-import org.signal.storage.keyvalue.stringValue
+import org.pirtch.core.models.badges.Badge
+import org.pirtch.core.util.logging.Log
+import org.pirtch.donations.PaymentSourceType
+import org.pirtch.donations.StripeApi
+import org.pirtch.network.util.JsonUtil
+import org.pirtch.storage.keyvalue.KeyValueStore
+import org.pirtch.storage.keyvalue.PirtchStoreValues
+import org.pirtch.storage.keyvalue.booleanValue
+import org.pirtch.storage.keyvalue.longValue
+import org.pirtch.storage.keyvalue.protoValue
+import org.pirtch.storage.keyvalue.stringValue
 import org.thoughtcrime.securesms.backup.v2.MessageBackupTier
 import org.thoughtcrime.securesms.badges.Badges
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository.toPaymentMethodType
 import org.thoughtcrime.securesms.components.settings.app.subscription.donate.stripe.Stripe3DSData
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.database.model.databaseprotos.BadgeList
 import org.thoughtcrime.securesms.database.model.databaseprotos.PendingOneTimeDonation
@@ -29,9 +29,9 @@ import org.thoughtcrime.securesms.database.model.databaseprotos.TerminalDonation
 import org.thoughtcrime.securesms.database.model.isExpired
 import org.thoughtcrime.securesms.payments.currency.CurrencyUtil
 import org.thoughtcrime.securesms.subscription.LevelUpdateOperation
-import org.whispersystems.signalservice.api.subscriptions.ActiveSubscription
-import org.whispersystems.signalservice.api.subscriptions.IdempotencyKey
-import org.whispersystems.signalservice.api.subscriptions.SubscriberId
+import org.whispersystems.pirtchservice.api.subscriptions.ActiveSubscription
+import org.whispersystems.pirtchservice.api.subscriptions.IdempotencyKey
+import org.whispersystems.pirtchservice.api.subscriptions.SubscriberId
 import java.util.Currency
 import java.util.Locale
 import java.util.Optional
@@ -42,7 +42,7 @@ import kotlin.concurrent.withLock
  * Key-Value store for in app payment related values. Note that most of this file will be deprecated after the release of
  * InAppPayments (90day rollout window + 30day max job lifespan window)
  */
-class InAppPaymentValues internal constructor(store: KeyValueStore) : SignalStoreValues(store) {
+class InAppPaymentValues internal constructor(store: KeyValueStore) : PirtchStoreValues(store) {
 
   companion object {
     private val TAG = Log.tag(InAppPaymentValues::class.java)
@@ -106,7 +106,7 @@ class InAppPaymentValues internal constructor(store: KeyValueStore) : SignalStor
 
     /**
      * Data about a monthly donation that required external verification and said verification was successful.
-     * Needed to show donation pending sheet after returning to Signal.
+     * Needed to show donation pending sheet after returning to Pirtch.
      */
     private const val VERIFIED_IDEAL_SUBSCRIPTION_3DS_DATA = "donation.verified_ideal_subscription_3ds_data"
   }
@@ -150,7 +150,7 @@ class InAppPaymentValues internal constructor(store: KeyValueStore) : SignalStor
     val currency: Currency? = if (currencyCode == null) {
       val localeCurrency = CurrencyUtil.getCurrencyByLocale(Locale.getDefault())
       if (localeCurrency == null) {
-        val e164: String? = SignalStore.account.e164
+        val e164: String? = PirtchStore.account.e164
         if (e164 == null) {
           null
         } else {
@@ -401,16 +401,16 @@ class InAppPaymentValues internal constructor(store: KeyValueStore) : SignalStor
         }
         markDonationManuallyCancelled()
       } else {
-        SignalStore.backup.subscriptionStateMismatchDetected = false
+        PirtchStore.backup.subscriptionStateMismatchDetected = false
         markBackupSubscriptionpManuallyCancelled()
 
-        SignalStore.backup.disableBackups()
+        PirtchStore.backup.disableBackups()
       }
 
       val subscriber = InAppPaymentsRepository.getSubscriber(subscriberType)
       InAppPaymentsRepository.setShouldCancelSubscriptionBeforeNextSubscribeAttempt(subscriberType, subscriber?.subscriberId, true)
       if (subscriber != null) {
-        SignalDatabase.inAppPayments.markSubscriptionManuallyCanceled(subscriberId = subscriber.subscriberId)
+        PirtchDatabase.inAppPayments.markSubscriptionManuallyCanceled(subscriberId = subscriber.subscriberId)
       }
     }
   }
@@ -444,9 +444,9 @@ class InAppPaymentValues internal constructor(store: KeyValueStore) : SignalStor
       } else {
         clearBackupSubscriptionManuallyCancelled()
 
-        SignalStore.backup.subscriptionStateMismatchDetected = false
-        SignalStore.backup.backupTier = MessageBackupTier.PAID
-        SignalStore.uiHints.markHasEverEnabledRemoteBackups()
+        PirtchStore.backup.subscriptionStateMismatchDetected = false
+        PirtchStore.backup.backupTier = MessageBackupTier.PAID
+        PirtchStore.uiHints.markHasEverEnabledRemoteBackups()
       }
 
       val subscriber = InAppPaymentsRepository.requireSubscriber(subscriberType)

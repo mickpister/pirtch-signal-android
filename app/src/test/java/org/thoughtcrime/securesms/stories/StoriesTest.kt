@@ -13,10 +13,10 @@ import io.reactivex.rxjava3.schedulers.TestScheduler
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
-import org.signal.core.models.database.AttachmentId
+import org.pirtch.core.models.database.AttachmentId
 import org.thoughtcrime.securesms.database.AttachmentTable
 import org.thoughtcrime.securesms.database.FakeMessageRecords
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.JobManager
 import org.thoughtcrime.securesms.jobs.AttachmentDownloadJob
@@ -27,7 +27,7 @@ class StoriesTest {
     every { add(any()) } just runs
   }
   private val mockAttachmentTable = mockk<AttachmentTable>()
-  private val mockSignalDatabase = mockk<SignalDatabase>()
+  private val mockPirtchDatabase = mockk<PirtchDatabase>()
 
   @Before
   fun setUp() {
@@ -36,8 +36,8 @@ class StoriesTest {
     RxJavaPlugins.setInitIoSchedulerHandler { testScheduler }
     RxJavaPlugins.setIoSchedulerHandler { testScheduler }
 
-    SignalDatabase.setSignalDatabaseInstanceForTesting(mockSignalDatabase)
-    every { SignalDatabase.attachments } returns mockAttachmentTable
+    PirtchDatabase.setPirtchDatabaseInstanceForTesting(mockPirtchDatabase)
+    every { PirtchDatabase.attachments } returns mockAttachmentTable
     every { AppDependencies.jobManager } returns mockJobManager
     every { mockAttachmentTable.getAttachmentsForMessage(any()) } returns emptyList()
   }

@@ -1,11 +1,11 @@
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.util.concurrent.safeBlockingGet
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.util.concurrent.safeBlockingGet
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment
 import org.thoughtcrime.securesms.audio.AudioWaveForms
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.JsonJobData
@@ -53,7 +53,7 @@ class GenerateAudioWaveFormJob private constructor(private val attachmentId: Att
   override fun getFactoryKey(): String = KEY
 
   override fun onRun() {
-    val attachment: DatabaseAttachment? = SignalDatabase.attachments.getAttachment(attachmentId)
+    val attachment: DatabaseAttachment? = PirtchDatabase.attachments.getAttachment(attachmentId)
 
     if (attachment == null) {
       Log.i(TAG, "Unable to find attachment in database.")

@@ -4,9 +4,9 @@ import androidx.annotation.CheckResult
 import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.schedulers.Schedulers
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.database.GroupTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.DistributionListId
 import org.thoughtcrime.securesms.groups.GroupId
 import org.thoughtcrime.securesms.recipients.Recipient
@@ -32,7 +32,7 @@ class ContactSearchRepository {
   private fun canSelectRecipient(recipientId: RecipientId): Boolean {
     val recipient = Recipient.resolved(recipientId)
     return if (recipient.isPushV2Group) {
-      val record = SignalDatabase.groups.getGroup(recipient.requireGroupId())
+      val record = PirtchDatabase.groups.getGroup(recipient.requireGroupId())
       !(record.isPresent && record.get().isAnnouncementGroup && !record.get().isAdmin(Recipient.self()))
     } else {
       true
@@ -42,8 +42,8 @@ class ContactSearchRepository {
   @CheckResult
   fun markDisplayAsStory(recipientIds: Collection<RecipientId>): Completable {
     return Completable.fromAction {
-      SignalDatabase.groups.setShowAsStoryState(recipientIds, GroupTable.ShowAsStoryState.ALWAYS)
-      SignalDatabase.recipients.markNeedsSync(recipientIds)
+      PirtchDatabase.groups.setShowAsStoryState(recipientIds, GroupTable.ShowAsStoryState.ALWAYS)
+      PirtchDatabase.recipients.markNeedsSync(recipientIds)
       StorageSyncHelper.scheduleSyncForDataChange()
     }.subscribeOn(Schedulers.io())
   }
@@ -51,8 +51,8 @@ class ContactSearchRepository {
   @CheckResult
   fun unmarkDisplayAsStory(groupId: GroupId): Completable {
     return Completable.fromAction {
-      SignalDatabase.groups.setShowAsStoryState(groupId, GroupTable.ShowAsStoryState.NEVER)
-      SignalDatabase.recipients.markNeedsSync(Recipient.externalGroupExact(groupId).id)
+      PirtchDatabase.groups.setShowAsStoryState(groupId, GroupTable.ShowAsStoryState.NEVER)
+      PirtchDatabase.recipients.markNeedsSync(Recipient.externalGroupExact(groupId).id)
       StorageSyncHelper.scheduleSyncForDataChange()
     }.subscribeOn(Schedulers.io())
   }
@@ -60,7 +60,7 @@ class ContactSearchRepository {
   @CheckResult
   fun deletePrivateStory(distributionListId: DistributionListId): Completable {
     return Completable.fromAction {
-      if (SignalDatabase.distributionLists.deleteList(distributionListId)) {
+      if (PirtchDatabase.distributionLists.deleteList(distributionListId)) {
         Stories.onStorySettingsChanged(distributionListId)
       }
     }.subscribeOn(Schedulers.io())

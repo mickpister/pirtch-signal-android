@@ -7,19 +7,19 @@ import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
 import androidx.core.util.Consumer;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.StreamUtil;
-import org.signal.core.util.groups.GroupChangeException;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.StreamUtil;
+import org.pirtch.core.util.groups.GroupChangeException;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.conversation.colors.AvatarColor;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.model.GroupRecord;
 import org.thoughtcrime.securesms.groups.GroupId;
 import org.thoughtcrime.securesms.groups.GroupManager;
 import org.thoughtcrime.securesms.profiles.AvatarHelper;
 import org.thoughtcrime.securesms.profiles.ProfileName;
 import org.thoughtcrime.securesms.recipients.Recipient;
-import org.signal.core.util.concurrent.SimpleTask;
+import org.pirtch.core.util.concurrent.SimpleTask;
 
 import java.io.IOException;
 import java.util.Optional;
@@ -75,7 +75,7 @@ class EditGroupProfileRepository implements EditProfileRepository {
       RecipientId recipientId = getRecipientId();
       Recipient   recipient   = Recipient.resolved(recipientId);
 
-      return SignalDatabase.groups()
+      return PirtchDatabase.groups()
                            .getGroup(recipientId)
                            .map(groupRecord -> {
                               String title = groupRecord.getTitle();
@@ -90,7 +90,7 @@ class EditGroupProfileRepository implements EditProfileRepository {
     SimpleTask.run(() -> {
       RecipientId recipientId = getRecipientId();
 
-      return SignalDatabase.groups()
+      return PirtchDatabase.groups()
                            .getGroup(recipientId)
                            .map(GroupRecord::getDescription)
                            .orElse("");
@@ -127,7 +127,7 @@ class EditGroupProfileRepository implements EditProfileRepository {
 
   @WorkerThread
   private RecipientId getRecipientId() {
-    return SignalDatabase.recipients().getByGroupId(groupId)
+    return PirtchDatabase.recipients().getByGroupId(groupId)
                          .orElseThrow(() -> new AssertionError("Recipient ID for Group ID does not exist."));
   }
 }

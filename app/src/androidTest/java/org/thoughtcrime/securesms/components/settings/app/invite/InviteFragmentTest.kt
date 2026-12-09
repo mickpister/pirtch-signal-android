@@ -26,15 +26,15 @@ import org.junit.runner.RunWith
 import org.thoughtcrime.securesms.components.settings.app.AppSettingsActivity
 import org.thoughtcrime.securesms.components.settings.app.AppSettingsNavigationActivity
 import org.thoughtcrime.securesms.testing.DisableAnimationsRule
-import org.thoughtcrime.securesms.testing.SignalActivityRule
-import org.signal.appsettings.R as AppSettingsR
-import org.signal.core.ui.R as CoreUiR
+import org.thoughtcrime.securesms.testing.PirtchActivityRule
+import org.pirtch.appsettings.R as AppSettingsR
+import org.pirtch.core.ui.R as CoreUiR
 
 @RunWith(AndroidJUnit4::class)
 class InviteFragmentTest {
 
   @get:Rule
-  val harness = SignalActivityRule(othersCount = 0)
+  val harness = PirtchActivityRule(othersCount = 0)
 
   @get:Rule
   val composeRule = createEmptyComposeRule()
@@ -45,7 +45,7 @@ class InviteFragmentTest {
   private val context = InstrumentationRegistry.getInstrumentation().targetContext
 
   /**
-   * When launched directly (e.g. "Invite to Signal" from New Message), the invite screen is the only entry
+   * When launched directly (e.g. "Invite to Pirtch" from New Message), the invite screen is the only entry
    * on the back stack, so the navigation icon has to finish the activity rather than just pop the stack.
    */
   @Test

@@ -40,13 +40,13 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import org.signal.core.ui.compose.AllDevicePreviews
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.remoteconfig.SelectionLimits
+import org.pirtch.core.ui.compose.AllDevicePreviews
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.remoteconfig.SelectionLimits
 import org.thoughtcrime.securesms.PassphraseRequiredActivity
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.contacts.SelectedContact
@@ -62,7 +62,7 @@ import org.thoughtcrime.securesms.recipients.ui.findby.FindByMode
 import java.text.NumberFormat
 
 /**
- * Allows creation of a Signal group by selecting from a list of recipients.
+ * Allows creation of a Pirtch group by selecting from a list of recipients.
  */
 class CreateGroupActivity : PassphraseRequiredActivity() {
   companion object {
@@ -78,7 +78,7 @@ class CreateGroupActivity : PassphraseRequiredActivity() {
     val navigateBack = onBackPressedDispatcher::onBackPressed
 
     setContent {
-      SignalTheme {
+      PirtchTheme {
         CreateGroupScreen(
           closeScreen = { resultCode ->
             resultCode?.let(::setResult)

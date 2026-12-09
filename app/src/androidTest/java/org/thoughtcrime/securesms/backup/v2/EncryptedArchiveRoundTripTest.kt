@@ -14,27 +14,27 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.signal.archive.proto.Frame
-import org.signal.archive.stream.EncryptedBackupReader
-import org.signal.archive.stream.EncryptedBackupWriter
-import org.signal.archive.stream.PlainTextBackupReader
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readFully
+import org.pirtch.archive.proto.Frame
+import org.pirtch.archive.stream.EncryptedBackupReader
+import org.pirtch.archive.stream.EncryptedBackupWriter
+import org.pirtch.archive.stream.PlainTextBackupReader
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readFully
 import org.signal.libsignal.zkgroup.profiles.ProfileKey
-import org.signal.storage.keyvalue.KeyValueDatabase
+import org.pirtch.storage.keyvalue.KeyValueDatabase
 import org.thoughtcrime.securesms.backup.v2.ArchiveImportExportTests.Companion.SELF_ACI
 import org.thoughtcrime.securesms.backup.v2.ArchiveImportExportTests.Companion.SELF_E164
 import org.thoughtcrime.securesms.backup.v2.ArchiveImportExportTests.Companion.SELF_PNI
 import org.thoughtcrime.securesms.backup.v2.ArchiveImportExportTests.Companion.SELF_PROFILE_KEY
 import org.thoughtcrime.securesms.backup.v2.ArchiveImportExportTests.Companion.TESTS_FOLDER
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
 
 /**
- * Exercises the real gzip path that [org.signal.archive.stream.PaddedGzipOutputStream] drives: full flushes at the
+ * Exercises the real gzip path that [org.pirtch.archive.stream.PaddedGzipOutputStream] drives: full flushes at the
  * frame boundaries, the periodic schedule through the chat items, and the zero padding appended past the gzip trailer.
  * [ArchiveImportExportTests] runs entirely in plaintext, so nothing there covers any of it.
  */
@@ -94,7 +94,7 @@ class EncryptedArchiveRoundTripTest {
       val encryptedBytes = encrypted.toByteArray()
 
       val actualFrames: List<Frame> = EncryptedBackupReader
-        .createForLocalOrLinking(SignalStore.backup.messageBackupKey, SELF_ACI, encryptedBytes.size.toLong()) { encryptedBytes.inputStream() }
+        .createForLocalOrLinking(PirtchStore.backup.messageBackupKey, SELF_ACI, encryptedBytes.size.toLong()) { encryptedBytes.inputStream() }
         .use { it.asSequence().toList() }
 
       assertEquals("[$filename] frame count changed across the encrypted round trip", expectedFrames.size, actualFrames.size)
@@ -102,7 +102,7 @@ class EncryptedArchiveRoundTripTest {
 
       val backupFile = File.createTempFile("encrypted-round-trip", ".backup").apply { writeBytes(encryptedBytes) }
       try {
-        val validation = ArchiveValidator.validateLocalOrLinking(backupFile, SignalStore.backup.messageBackupKey, forTransfer = false)
+        val validation = ArchiveValidator.validateLocalOrLinking(backupFile, PirtchStore.backup.messageBackupKey, forTransfer = false)
         assertEquals("[$filename] libsignal rejected the padded backup", ArchiveValidator.ValidationResult.Success, validation)
       } finally {
         backupFile.delete()
@@ -144,7 +144,7 @@ class EncryptedArchiveRoundTripTest {
 
     repeat(2) {
       val out = ByteArrayOutputStream()
-      EncryptedBackupWriter.createForLocalOrLinking(SignalStore.backup.messageBackupKey, SELF_ACI, out, append = { out.write(it) }).use { writer ->
+      EncryptedBackupWriter.createForLocalOrLinking(PirtchStore.backup.messageBackupKey, SELF_ACI, out, append = { out.write(it) }).use { writer ->
         writer.write(header)
         frames.filter { it.chatItem == null }.forEach { writer.write(it) }
 
@@ -164,13 +164,13 @@ class EncryptedArchiveRoundTripTest {
     assertNotEquals("identical content produced identical sizes, so the padding was not randomized", sizes[0], sizes[1])
 
     val readBack = EncryptedBackupReader
-      .createForLocalOrLinking(SignalStore.backup.messageBackupKey, SELF_ACI, lastBackup.size.toLong()) { lastBackup.inputStream() }
+      .createForLocalOrLinking(PirtchStore.backup.messageBackupKey, SELF_ACI, lastBackup.size.toLong()) { lastBackup.inputStream() }
       .use { it.asSequence().toList() }
     assertEquals("inflated backup did not round trip", frames.count { it.chatItem == null } + chatItems.size * COPIES, readBack.size)
 
     val backupFile = File.createTempFile("large-padding", ".backup").apply { writeBytes(lastBackup) }
     try {
-      val validation = ArchiveValidator.validateLocalOrLinking(backupFile, SignalStore.backup.messageBackupKey, forTransfer = false)
+      val validation = ArchiveValidator.validateLocalOrLinking(backupFile, PirtchStore.backup.messageBackupKey, forTransfer = false)
       assertEquals("libsignal rejected a backup with large randomized padding", ArchiveValidator.ValidationResult.Success, validation)
     } finally {
       backupFile.delete()
@@ -197,14 +197,14 @@ class EncryptedArchiveRoundTripTest {
 
   private fun resetAllData() {
     KeyValueDatabase.getInstance(AppDependencies.application).clear()
-    SignalStore.resetCache()
+    PirtchStore.resetCache()
 
-    SignalStore.account.resetAccountEntropyPool()
-    SignalStore.account.setE164(SELF_E164)
-    SignalStore.account.setAci(SELF_ACI)
-    SignalStore.account.setPni(SELF_PNI)
-    SignalStore.account.generateAciIdentityKeyIfNecessary()
-    SignalStore.account.generatePniIdentityKeyIfNecessary()
-    SignalStore.backup.backupTier = MessageBackupTier.PAID
+    PirtchStore.account.resetAccountEntropyPool()
+    PirtchStore.account.setE164(SELF_E164)
+    PirtchStore.account.setAci(SELF_ACI)
+    PirtchStore.account.setPni(SELF_PNI)
+    PirtchStore.account.generateAciIdentityKeyIfNecessary()
+    PirtchStore.account.generatePniIdentityKeyIfNecessary()
+    PirtchStore.backup.backupTier = MessageBackupTier.PAID
   }
 }

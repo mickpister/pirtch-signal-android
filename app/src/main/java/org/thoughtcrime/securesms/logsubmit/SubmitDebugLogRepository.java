@@ -12,14 +12,14 @@ import androidx.annotation.WorkerThread;
 
 import org.json.JSONException;
 import org.json.JSONObject;
-import org.signal.core.util.Stopwatch;
-import org.signal.core.util.StreamUtil;
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.logging.Log;
-import org.signal.core.util.logging.Scrubber;
-import org.signal.core.util.tracing.Tracer;
-import org.signal.debuglogsviewer.DebugLogsViewer;
-import org.signal.remoteconfig.RemoteConfig;
+import org.pirtch.core.util.Stopwatch;
+import org.pirtch.core.util.StreamUtil;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.core.util.logging.Scrubber;
+import org.pirtch.core.util.tracing.Tracer;
+import org.pirtch.debuglogsviewer.DebugLogsViewer;
+import org.pirtch.remoteconfig.RemoteConfig;
 import org.thoughtcrime.securesms.database.LogDatabase;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 
@@ -115,7 +115,7 @@ public class SubmitDebugLogRepository {
 
   public SubmitDebugLogRepository() {
     this.context  = AppDependencies.getApplication();
-    this.executor = SignalExecutors.SERIAL;
+    this.executor = PirtchExecutors.SERIAL;
   }
 
   public void getPrefixLogLines(@NonNull Consumer<List<LogLine>> callback) {
@@ -123,7 +123,7 @@ public class SubmitDebugLogRepository {
   }
 
   public void buildAndSubmitLog(@NonNull Consumer<Optional<String>> callback) {
-    SignalExecutors.UNBOUNDED.execute(() -> {
+    PirtchExecutors.UNBOUNDED.execute(() -> {
       Log.blockUntilAllWritesFinished();
       LogDatabase.getInstance(context).logs().trimToSize();
       callback.accept(submitLogInternal(System.currentTimeMillis(), getPrefixLogLinesInternal(), Tracer.getInstance().serialize()));
@@ -138,11 +138,11 @@ public class SubmitDebugLogRepository {
   }
 
   public void submitLogFromReader(DebugLogsViewer.LogReader logReader, @Nullable byte[] trace, Consumer<Optional<String>> callback) {
-    SignalExecutors.UNBOUNDED.execute(() -> callback.accept(submitLogFromReaderInternal(logReader, trace)));
+    PirtchExecutors.UNBOUNDED.execute(() -> callback.accept(submitLogFromReaderInternal(logReader, trace)));
   }
 
   public void writeLogToDisk(@NonNull Uri uri, long untilTime, Consumer<Boolean> callback) {
-    SignalExecutors.UNBOUNDED.execute(() -> {
+    PirtchExecutors.UNBOUNDED.execute(() -> {
       try (ZipOutputStream outputStream = new ZipOutputStream(context.getContentResolver().openOutputStream(uri))) {
         StringBuilder prefixLines = linesToStringBuilder(getPrefixLogLinesInternal(), null);
 
@@ -162,7 +162,7 @@ public class SubmitDebugLogRepository {
 
         outputStream.closeEntry();
 
-        outputStream.putNextEntry(new ZipEntry("signal.trace"));
+        outputStream.putNextEntry(new ZipEntry("pirtch.trace"));
         outputStream.write(Tracer.getInstance().serialize());
         outputStream.closeEntry();
 
@@ -375,7 +375,7 @@ public class SubmitDebugLogRepository {
 
     List<Future<List<LogLine>>> futures = new ArrayList<>(SECTIONS.size());
     for (LogSection section : SECTIONS) {
-      futures.add(SignalExecutors.BOUNDED.submit(() -> getLinesForSection(context, section, maxTitleLength)));
+      futures.add(PirtchExecutors.BOUNDED.submit(() -> getLinesForSection(context, section, maxTitleLength)));
     }
 
     List<LogLine> allLines = new ArrayList<>();

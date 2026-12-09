@@ -3,10 +3,10 @@ package org.thoughtcrime.securesms.reactions
 import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.core.ObservableEmitter
 import io.reactivex.rxjava3.schedulers.Schedulers
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.emoji.EmojiUtil
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.emoji.EmojiUtil
 import org.thoughtcrime.securesms.database.DatabaseObserver
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.MessageId
 import org.thoughtcrime.securesms.database.model.ReactionRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
@@ -36,7 +36,7 @@ class ReactionsRepository {
   }
 
   private fun fetchReactionDetails(messageId: MessageId): List<ReactionDetails> {
-    val reactions: List<ReactionRecord> = SignalDatabase.reactions.getReactions(messageId)
+    val reactions: List<ReactionRecord> = PirtchDatabase.reactions.getReactions(messageId)
 
     return reactions.map { reaction ->
       ReactionDetails(
@@ -49,8 +49,8 @@ class ReactionsRepository {
   }
 
   fun sendReactionRemoval(messageId: MessageId) {
-    val oldReactionRecord = SignalDatabase.reactions.getReactions(messageId).firstOrNull { it.author == Recipient.self().id } ?: return
-    SignalExecutors.BOUNDED.execute {
+    val oldReactionRecord = PirtchDatabase.reactions.getReactions(messageId).firstOrNull { it.author == Recipient.self().id } ?: return
+    PirtchExecutors.BOUNDED.execute {
       MessageSender.sendReactionRemoval(
         AppDependencies.application.applicationContext,
         MessageId(messageId.id),

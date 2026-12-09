@@ -27,12 +27,12 @@ import androidx.compose.ui.unit.dp
 import androidx.core.os.bundleOf
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.setFragmentResult
-import org.signal.core.ui.compose.AllDevicePreviews
-import org.signal.core.ui.compose.BottomSheets
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.ComposeBottomSheetDialogFragment
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.AllDevicePreviews
+import org.pirtch.core.ui.compose.BottomSheets
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.ComposeBottomSheetDialogFragment
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
 import org.thoughtcrime.securesms.R
 
 /**

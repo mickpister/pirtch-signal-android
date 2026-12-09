@@ -47,14 +47,14 @@ import com.bumptech.glide.RequestManager;
 import com.bumptech.glide.load.resource.bitmap.CenterCrop;
 import com.makeramen.roundedimageview.RoundedDrawable;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.ui.fonts.SignalSymbols.Glyph;
-import org.signal.core.util.ContextUtil;
-import org.signal.core.util.DimensionUnit;
-import org.signal.core.util.StringUtil;
-import org.signal.core.util.Util;
-import org.signal.core.util.logging.Log;
-import org.signal.glide.decryptableuri.DecryptableUri;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.ui.fonts.PirtchSymbols.Glyph;
+import org.pirtch.core.util.ContextUtil;
+import org.pirtch.core.util.DimensionUnit;
+import org.pirtch.core.util.StringUtil;
+import org.pirtch.core.util.Util;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.glide.decryptableuri.DecryptableUri;
 import org.thoughtcrime.securesms.BindableConversationListItem;
 import org.thoughtcrime.securesms.OverlayTransformation;
 import org.thoughtcrime.securesms.R;
@@ -65,7 +65,7 @@ import org.thoughtcrime.securesms.components.AvatarImageView;
 import org.thoughtcrime.securesms.components.DeliveryStatusView;
 import org.thoughtcrime.securesms.components.FromTextView;
 import org.thoughtcrime.securesms.components.TypingIndicatorView;
-import org.signal.emoji.EmojiStrings;
+import org.pirtch.emoji.EmojiStrings;
 import org.thoughtcrime.securesms.components.emoji.EmojiTextView;
 import org.thoughtcrime.securesms.contacts.paged.ContactSearchData;
 import org.thoughtcrime.securesms.conversation.MessageStyler;
@@ -81,11 +81,11 @@ import org.thoughtcrime.securesms.recipients.LiveRecipient;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.search.MessageResult;
 import org.thoughtcrime.securesms.util.DateUtils;
-import org.signal.core.ui.util.ExpirationUtil;
+import org.pirtch.core.ui.util.ExpirationUtil;
 import org.thoughtcrime.securesms.util.MediaUtil;
 import org.thoughtcrime.securesms.util.SearchUtil;
-import org.thoughtcrime.securesms.util.SignalE164Util;
-import org.signal.core.ui.util.SpanUtil;
+import org.thoughtcrime.securesms.util.PirtchE164Util;
+import org.pirtch.core.ui.util.SpanUtil;
 import org.thoughtcrime.securesms.util.livedata.LiveDataUtil;
 
 import java.util.List;
@@ -174,7 +174,7 @@ public final class ConversationListItem extends ConstraintLayout implements Bind
     this.unreadMentions          = findViewById(R.id.conversation_list_item_unread_mentions_indicator);
     this.thumbSize               = (int) DimensionUnit.SP.toPixels(16f);
     this.thumbTarget             = new GlideLiveDataTarget(thumbSize, thumbSize);
-    this.searchStyleFactory      = () -> new CharacterStyle[] { new ForegroundColorSpan(ContextCompat.getColor(getContext(), org.signal.core.ui.R.color.signal_colorOnSurface)), SpanUtil.getBoldSpan() };
+    this.searchStyleFactory      = () -> new CharacterStyle[] { new ForegroundColorSpan(ContextCompat.getColor(getContext(), org.pirtch.core.ui.R.color.pirtch_colorOnSurface)), SpanUtil.getBoldSpan() };
 
     getLayoutTransition().setDuration(150);
     getLayoutTransition().setAnimateParentHierarchy(false);
@@ -246,8 +246,8 @@ public final class ConversationListItem extends ConstraintLayout implements Bind
     SpannableStringBuilder suffix = null;
     if (appendSystemContactIcon && recipient.get().isSystemContact() && !recipient.get().getShowVerified()) {
       suffix = new SpannableStringBuilder();
-      Drawable drawable = ContextUtil.requireDrawable(getContext(), org.signal.core.ui.R.drawable.symbol_person_circle_24);
-      drawable.setTint(ContextCompat.getColor(getContext(), org.signal.core.ui.R.color.signal_colorOnSurface));
+      Drawable drawable = ContextUtil.requireDrawable(getContext(), org.pirtch.core.ui.R.drawable.symbol_person_circle_24);
+      drawable.setTint(ContextCompat.getColor(getContext(), org.pirtch.core.ui.R.color.pirtch_colorOnSurface));
       SpanUtil.appendCenteredImageSpan(suffix, drawable, 16, 16);
     }
 
@@ -268,8 +268,8 @@ public final class ConversationListItem extends ConstraintLayout implements Bind
 
     if (thread.getDate() > 0) {
       dateView.setTypeface(thread.isRead() ? LIGHT_TYPEFACE : BOLD_TYPEFACE);
-      dateView.setTextColor(thread.isRead() ? ContextCompat.getColor(getContext(), R.color.signal_text_secondary)
-                                            : ContextCompat.getColor(getContext(), R.color.signal_text_primary));
+      dateView.setTextColor(thread.isRead() ? ContextCompat.getColor(getContext(), R.color.pirtch_text_secondary)
+                                            : ContextCompat.getColor(getContext(), R.color.pirtch_text_primary));
 
       updateDateView = () -> {
         Pair<String, String> date = DateUtils.getBriefRelativeTimeSpanString(getContext(), locale, thread.getDate());
@@ -602,7 +602,7 @@ public final class ConversationListItem extends ConstraintLayout implements Bind
                                                                          @Px int thumbSize,
                                                                          @NonNull GlideLiveDataTarget thumbTarget)
   {
-    int defaultTint = ContextCompat.getColor(context, R.color.signal_text_secondary);
+    int defaultTint = ContextCompat.getColor(context, R.color.pirtch_text_secondary);
 
     if (!thread.isMessageRequestAccepted()) {
       if (thread.isRecipientHidden()) {
@@ -652,7 +652,7 @@ public final class ConversationListItem extends ConstraintLayout implements Bind
     } else if (MessageTypes.isGroupCall(thread.getType())) {
       return emphasisAdded(context, MessageRecord.getGroupCallUpdateDescription(context, thread.getBody(), false), defaultTint);
     } else if (MessageTypes.isJoinedType(thread.getType())) {
-      return emphasisAdded(recipientToStringAsync(thread.getRecipient().getId(), r -> new SpannableString(context.getString(R.string.ThreadRecord_s_is_on_signal, r.getDisplayName(context)))));
+      return emphasisAdded(recipientToStringAsync(thread.getRecipient().getId(), r -> new SpannableString(context.getString(R.string.ThreadRecord_s_is_on_pirtch, r.getDisplayName(context)))));
     } else if (MessageTypes.isExpirationTimerUpdate(thread.getType())) {
       int seconds = (int) (thread.getExpiresIn() / 1000);
       if (seconds <= 0) {
@@ -684,7 +684,7 @@ public final class ConversationListItem extends ConstraintLayout implements Bind
       return emphasisAdded(context, context.getString(R.string.ThreadRecord_message_history_has_been_merged), defaultTint);
     } else if (MessageTypes.isSessionSwitchoverType(thread.getType())) {
       if (thread.getRecipient().getE164().isPresent()) {
-        return emphasisAdded(context, context.getString(R.string.ThreadRecord_s_belongs_to_s, SignalE164Util.prettyPrint(thread.getRecipient().requireE164()), thread.getRecipient().getDisplayName(context)), defaultTint);
+        return emphasisAdded(context, context.getString(R.string.ThreadRecord_s_belongs_to_s, PirtchE164Util.prettyPrint(thread.getRecipient().requireE164()), thread.getRecipient().getDisplayName(context)), defaultTint);
       } else {
         return emphasisAdded(context, context.getString(R.string.ThreadRecord_safety_number_changed), defaultTint);
       }

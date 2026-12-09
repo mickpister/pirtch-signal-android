@@ -9,14 +9,14 @@ import androidx.annotation.NonNull;
 
 import java.util.stream.Collectors;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.database.CallTable;
 import org.thoughtcrime.securesms.database.MessageTable.ExpirationInfo;
 import org.thoughtcrime.securesms.database.MessageTable.MarkedMessageInfo;
 import org.thoughtcrime.securesms.database.MessageTable.SyncMessageId;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.jobs.CallLogEventSendJob;
 import org.thoughtcrime.securesms.jobs.MultiDeviceReadUpdateJob;
@@ -52,14 +52,14 @@ public class MarkReadReceiver extends BroadcastReceiver {
       int notificationId = intent.getIntExtra(NOTIFICATION_ID_EXTRA, -1);
 
       PendingResult finisher = goAsync();
-      SignalExecutors.BOUNDED.execute(() -> {
+      PirtchExecutors.BOUNDED.execute(() -> {
         NotificationCancellationHelper.cancel(context, notificationId);
 
         List<MarkedMessageInfo> messageIdsCollection = new LinkedList<>();
 
         for (ConversationId thread : threads) {
           Log.i(TAG, "Marking as read: " + thread);
-          List<MarkedMessageInfo> messageIds = SignalDatabase.threads().setRead(thread);
+          List<MarkedMessageInfo> messageIds = PirtchDatabase.threads().setRead(thread);
           messageIdsCollection.addAll(messageIds);
         }
 
@@ -106,13 +106,13 @@ public class MarkReadReceiver extends BroadcastReceiver {
   }
 
   public static void processCallEvents(@NonNull List<ConversationId> threads, long timestamp) {
-    List<RecipientId> peers = SignalDatabase.threads().getRecipientIdsForThreadIds(threads.stream()
+    List<RecipientId> peers = PirtchDatabase.threads().getRecipientIdsForThreadIds(threads.stream()
                                                                                           .filter(it -> it.getGroupStoryId() == null)
                                                                                           .map(ConversationId::getThreadId)
                                                                                           .collect(Collectors.toList()));
 
     for (RecipientId peer : peers) {
-      CallTable.Call lastCallInThread = SignalDatabase.calls().markAllCallEventsWithPeerBeforeTimestampRead(peer, timestamp, System.currentTimeMillis());
+      CallTable.Call lastCallInThread = PirtchDatabase.calls().markAllCallEventsWithPeerBeforeTimestampRead(peer, timestamp, System.currentTimeMillis());
       if (lastCallInThread != null) {
         AppDependencies.getJobManager().add(CallLogEventSendJob.forMarkedAsReadInConversation(lastCallInThread));
       }
@@ -122,7 +122,7 @@ public class MarkReadReceiver extends BroadcastReceiver {
   private static void scheduleDeletion(@NonNull List<ExpirationInfo> expirationInfo) {
     if (expirationInfo.size() > 0) {
       long now = System.currentTimeMillis();
-      SignalDatabase.messages().markExpireStarted(expirationInfo.stream().map(info -> new kotlin.Pair<>(info.getId(), now)).collect(Collectors.toList()));
+      PirtchDatabase.messages().markExpireStarted(expirationInfo.stream().map(info -> new kotlin.Pair<>(info.getId(), now)).collect(Collectors.toList()));
 
       AppDependencies.getExpiringMessageManager()
                      .scheduleDeletion(expirationInfo.stream().map(info -> info.copy(info.getId(), info.getExpiresIn(), now, info.isMms())).collect(Collectors.toList()));

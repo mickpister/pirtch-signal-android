@@ -12,10 +12,10 @@ import androidx.annotation.VisibleForTesting;
 
 import com.google.common.io.CountingOutputStream;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.video.exceptions.VideoSizeException;
 import org.thoughtcrime.securesms.video.exceptions.VideoSourceException;
-import org.thoughtcrime.securesms.video.interfaces.TranscoderCancelationSignal;
+import org.thoughtcrime.securesms.video.interfaces.TranscoderCancelationPirtch;
 import org.thoughtcrime.securesms.video.videoconverter.MediaConverter;
 import org.thoughtcrime.securesms.video.videoconverter.exceptions.EncodingException;
 import org.thoughtcrime.securesms.video.videoconverter.mediadatasource.MediaDataSourceMediaInput;
@@ -143,7 +143,7 @@ public final class StreamingTranscoder {
    */
   public long transcode(@NonNull Progress progress,
                         @NonNull OutputStream stream,
-                        @Nullable TranscoderCancelationSignal cancelationSignal)
+                        @Nullable TranscoderCancelationPirtch cancelationPirtch)
       throws IOException, EncodingException
   {
     float durationSec = duration / 1000f;
@@ -193,7 +193,7 @@ public final class StreamingTranscoder {
     converter.setAudioBitrate(targetQuality.getTargetAudioBitRate());
     converter.setAllowAudioRemux(allowAudioRemux);
     converter.setSkipAudio(muteAudio);
-    converter.setCancelationSignal(cancelationSignal);
+    converter.setCancelationPirtch(cancelationPirtch);
 
     if (options != null) {
       if (options.endTimeUs > 0) {
@@ -206,7 +206,7 @@ public final class StreamingTranscoder {
 
     converter.setListener(percent -> {
       progress.onProgress(percent);
-      return cancelationSignal != null && cancelationSignal.isCanceled();
+      return cancelationPirtch != null && cancelationPirtch.isCanceled();
     });
 
     long mdatSize = converter.convert();

@@ -12,7 +12,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Add columns to group and group membership tables needed for group send endorsements.
  */
 @Suppress("ClassName")
-object V238_AddGroupSendEndorsementsColumns : SignalDatabaseMigration {
+object V238_AddGroupSendEndorsementsColumns : PirtchDatabaseMigration {
 
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("ALTER TABLE groups ADD COLUMN group_send_endorsements_expiration INTEGER DEFAULT 0")

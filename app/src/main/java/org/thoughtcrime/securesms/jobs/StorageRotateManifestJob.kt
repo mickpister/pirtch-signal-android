@@ -1,15 +1,15 @@
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.models.storageservice.StorageKey
-import org.signal.core.util.logging.Log
-import org.signal.network.service.StorageServiceService
+import org.pirtch.core.models.storageservice.StorageKey
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.service.StorageServiceService
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.keyvalue.manifest
-import org.thoughtcrime.securesms.net.SignalNetwork
-import org.whispersystems.signalservice.api.storage.SignalStorageManifest
+import org.thoughtcrime.securesms.net.PirtchNetwork
+import org.whispersystems.pirtchservice.api.storage.PirtchStorageManifest
 import java.util.concurrent.TimeUnit
 
 /**
@@ -37,26 +37,26 @@ class StorageRotateManifestJob private constructor(parameters: Parameters) : Job
   override fun getFactoryKey(): String = KEY
 
   override fun run(): Result {
-    if (SignalStore.account.isLinkedDevice) {
+    if (PirtchStore.account.isLinkedDevice) {
       Log.i(TAG, "Only the primary device can rotate the manifest.")
       return Result.failure()
     }
 
-    if (!SignalStore.account.isRegistered || SignalStore.account.aci == null) {
+    if (!PirtchStore.account.isRegistered || PirtchStore.account.aci == null) {
       Log.w(TAG, "User not registered. Skipping.")
       return Result.failure()
     }
 
-    val restoreKey: StorageKey? = SignalStore.storageService.storageKeyForInitialDataRestore
+    val restoreKey: StorageKey? = PirtchStore.storageService.storageKeyForInitialDataRestore
     if (restoreKey == null) {
       Log.w(TAG, "There was no restore key present! Someone must have written to storage service in the meantime.")
       return Result.failure()
     }
 
-    val storageServiceKey = SignalStore.storageService.storageKey
-    val repository = SignalNetwork.storageService
+    val storageServiceKey = PirtchStore.storageService.storageKey
+    val repository = PirtchNetwork.storageService
 
-    val currentManifest: SignalStorageManifest = when (val result = repository.getStorageManifest(restoreKey)) {
+    val currentManifest: PirtchStorageManifest = when (val result = repository.getStorageManifest(restoreKey)) {
       is StorageServiceService.ManifestResult.Success -> {
         result.manifest
       }
@@ -91,10 +91,10 @@ class StorageRotateManifestJob private constructor(parameters: Parameters) : Job
     return when (val result = repository.writeUnchangedManifest(storageServiceKey, manifestWithNewVersion)) {
       StorageServiceService.WriteStorageRecordsResult.Success -> {
         Log.i(TAG, "Successfully rotated the manifest as version ${manifestWithNewVersion.version}.${manifestWithNewVersion.sourceDeviceId}. Clearing restore key.")
-        SignalStore.svr.masterKeyForInitialDataRestore = null
+        PirtchStore.svr.masterKeyForInitialDataRestore = null
 
         Log.i(TAG, "Saved new manifest. Now at version: ${manifestWithNewVersion.versionString}")
-        SignalStore.storageService.manifest = manifestWithNewVersion
+        PirtchStore.storageService.manifest = manifestWithNewVersion
 
         Result.success()
       }

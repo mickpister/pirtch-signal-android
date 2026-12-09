@@ -16,7 +16,7 @@
         app:layout_constraintTop_toTopOf="parent"
         app:navigationIcon="@drawable/symbol_arrow_start_24"
         app:title="@string/ChatColorSelectionFragment__chat_color"
-        app:titleTextAppearance="@style/Signal.Text.Title" />
+        app:titleTextAppearance="@style/Pirtch.Text.Title" />
 
     <org.thoughtcrime.securesms.conversation.colors.ui.ChatColorPreviewView
         android:id="@+id/preview"
@@ -31,7 +31,7 @@
         android:id="@+id/divider"
         android:layout_width="match_parent"
         android:layout_height="2dp"
-        android:background="@color/signal_inverse_transparent_05"
+        android:background="@color/pirtch_inverse_transparent_05"
         app:layout_constraintTop_toBottomOf="@id/preview" />
 
     <androidx.recyclerview.widget.RecyclerView

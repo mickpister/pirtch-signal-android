@@ -1,18 +1,18 @@
 package org.thoughtcrime.securesms.messages.protocol
 
-import org.signal.core.models.ServiceId
+import org.pirtch.core.models.ServiceId
 import org.signal.libsignal.protocol.NoSessionException
 import org.signal.libsignal.protocol.SignalProtocolAddress
 import org.signal.libsignal.protocol.state.SessionRecord
-import org.thoughtcrime.securesms.database.SignalDatabase
-import org.whispersystems.signalservice.api.SignalServiceAccountDataStore
-import org.whispersystems.signalservice.api.SignalServiceSessionStore
+import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.whispersystems.pirtchservice.api.PirtchServiceAccountDataStore
+import org.whispersystems.pirtchservice.api.PirtchServiceSessionStore
 import kotlin.jvm.Throws
 
 /**
  * An in-memory session store that is intended to be used temporarily while decrypting messages.
  */
-class BufferedSessionStore(private val selfServiceId: ServiceId) : SignalServiceSessionStore {
+class BufferedSessionStore(private val selfServiceId: ServiceId) : PirtchServiceSessionStore {
 
   private val store: MutableMap<SignalProtocolAddress, SessionRecord> = HashMap()
 
@@ -24,7 +24,7 @@ class BufferedSessionStore(private val selfServiceId: ServiceId) : SignalService
 
   override fun loadSession(address: SignalProtocolAddress): SessionRecord {
     val session: SessionRecord = store[address]
-      ?: SignalDatabase.sessions.load(selfServiceId, address)
+      ?: PirtchDatabase.sessions.load(selfServiceId, address)
       ?: SessionRecord()
 
     store[address] = session
@@ -48,7 +48,7 @@ class BufferedSessionStore(private val selfServiceId: ServiceId) : SignalService
     }
 
     if (needsDatabaseLookup.isNotEmpty()) {
-      val databaseRecords: List<SessionRecord?> = SignalDatabase.sessions.load(selfServiceId, needsDatabaseLookup.map { (_, address) -> address })
+      val databaseRecords: List<SessionRecord?> = PirtchDatabase.sessions.load(selfServiceId, needsDatabaseLookup.map { (_, address) -> address })
       needsDatabaseLookup.forEachIndexed { databaseLookupIndex, (addressIndex, _) ->
         found[addressIndex] = databaseRecords[databaseLookupIndex]
       }
@@ -72,7 +72,7 @@ class BufferedSessionStore(private val selfServiceId: ServiceId) : SignalService
     return if (store.containsKey(address)) {
       true
     } else {
-      val fromDatabase: SessionRecord? = SignalDatabase.sessions.load(selfServiceId, address)
+      val fromDatabase: SessionRecord? = PirtchDatabase.sessions.load(selfServiceId, address)
 
       if (fromDatabase != null) {
         store[address] = fromDatabase
@@ -104,7 +104,7 @@ class BufferedSessionStore(private val selfServiceId: ServiceId) : SignalService
     error("Should not happen during the intended usage pattern of this class")
   }
 
-  fun flushToDisk(persistentStore: SignalServiceAccountDataStore) {
+  fun flushToDisk(persistentStore: PirtchServiceAccountDataStore) {
     for ((address, record) in updatedSessions) {
       persistentStore.storeSession(address, record)
     }

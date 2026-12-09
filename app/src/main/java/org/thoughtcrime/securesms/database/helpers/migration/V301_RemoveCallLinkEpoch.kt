@@ -13,7 +13,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Now, we plan to introduce epochs as an internal detail in CallLink root keys.
  * Epochs were never enabled in production so no clients should have them.
  */
-object V301_RemoveCallLinkEpoch : SignalDatabaseMigration {
+object V301_RemoveCallLinkEpoch : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("ALTER TABLE call_link DROP COLUMN epoch")
   }

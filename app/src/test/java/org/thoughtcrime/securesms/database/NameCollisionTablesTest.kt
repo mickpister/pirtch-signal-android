@@ -16,8 +16,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.readToSingleLong
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.readToSingleLong
 import org.thoughtcrime.securesms.profiles.ProfileName
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
@@ -42,8 +42,8 @@ class NameCollisionTablesTest {
 
   @Test
   fun givenAUserWithAThreadIdButNoConflicts_whenIGetCollisionsForThreadRecipient_thenIExpectNoCollisions() {
-    SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(alice))
-    val actual = SignalDatabase.nameCollisions.getCollisionsForThreadRecipientId(alice)
+    PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(alice))
+    val actual = PirtchDatabase.nameCollisions.getCollisionsForThreadRecipientId(alice)
 
     assertThat(actual).hasSize(0)
   }
@@ -54,8 +54,8 @@ class NameCollisionTablesTest {
     setProfileNameAndCheckCollision(bob, ProfileName.fromParts("Bob", "Android"))
     setProfileNameAndCheckCollision(alice, ProfileName.fromParts("Bob", "Android"))
 
-    val actualAlice = SignalDatabase.nameCollisions.getCollisionsForThreadRecipientId(alice)
-    val actualBob = SignalDatabase.nameCollisions.getCollisionsForThreadRecipientId(bob)
+    val actualAlice = PirtchDatabase.nameCollisions.getCollisionsForThreadRecipientId(alice)
+    val actualBob = PirtchDatabase.nameCollisions.getCollisionsForThreadRecipientId(bob)
 
     assertThat(actualAlice).hasSize(2)
     assertThat(actualBob).hasSize(2)
@@ -67,8 +67,8 @@ class NameCollisionTablesTest {
     setProfileNameAndCheckCollision(bob, ProfileName.fromParts("Bob", "Android"))
     setProfileNameAndCheckCollision(alice, ProfileName.fromParts("Alice", "Android"))
 
-    val actualAlice = SignalDatabase.nameCollisions.getCollisionsForThreadRecipientId(alice)
-    val actualBob = SignalDatabase.nameCollisions.getCollisionsForThreadRecipientId(bob)
+    val actualAlice = PirtchDatabase.nameCollisions.getCollisionsForThreadRecipientId(alice)
+    val actualBob = PirtchDatabase.nameCollisions.getCollisionsForThreadRecipientId(bob)
 
     assertThat(actualAlice).hasSize(0)
     assertThat(actualBob).hasSize(0)
@@ -81,9 +81,9 @@ class NameCollisionTablesTest {
     setProfileNameAndCheckCollision(charlie, ProfileName.fromParts("Bob", "Android"))
     setProfileNameAndCheckCollision(alice, ProfileName.fromParts("Alice", "Android"))
 
-    val actualAlice = SignalDatabase.nameCollisions.getCollisionsForThreadRecipientId(alice)
-    val actualBob = SignalDatabase.nameCollisions.getCollisionsForThreadRecipientId(bob)
-    val actualCharlie = SignalDatabase.nameCollisions.getCollisionsForThreadRecipientId(charlie)
+    val actualAlice = PirtchDatabase.nameCollisions.getCollisionsForThreadRecipientId(alice)
+    val actualBob = PirtchDatabase.nameCollisions.getCollisionsForThreadRecipientId(bob)
+    val actualCharlie = PirtchDatabase.nameCollisions.getCollisionsForThreadRecipientId(charlie)
 
     assertThat(actualAlice).hasSize(0)
     assertThat(actualBob).hasSize(2)
@@ -94,12 +94,12 @@ class NameCollisionTablesTest {
   fun givenTwoUsersWithADismissedNameCollision_whenOneChangesToADifferentNameAndBack_thenIExpectANameCollision() {
     setProfileNameAndCheckCollision(alice, ProfileName.fromParts("Bob", "Android"))
     setProfileNameAndCheckCollision(bob, ProfileName.fromParts("Bob", "Android"))
-    SignalDatabase.nameCollisions.markCollisionsForThreadRecipientDismissed(alice)
+    PirtchDatabase.nameCollisions.markCollisionsForThreadRecipientDismissed(alice)
 
     setProfileNameAndCheckCollision(alice, ProfileName.fromParts("Alice", "Android"))
     setProfileNameAndCheckCollision(alice, ProfileName.fromParts("Bob", "Android"))
 
-    val actualAlice = SignalDatabase.nameCollisions.getCollisionsForThreadRecipientId(alice)
+    val actualAlice = PirtchDatabase.nameCollisions.getCollisionsForThreadRecipientId(alice)
 
     assertThat(actualAlice).hasSize(2)
   }
@@ -108,36 +108,36 @@ class NameCollisionTablesTest {
   fun givenADismissedNameCollisionForAlice_whenIGetNameCollisionsForAlice_thenIExpectNoNameCollisions() {
     setProfileNameAndCheckCollision(alice, ProfileName.fromParts("Bob", "Android"))
     setProfileNameAndCheckCollision(bob, ProfileName.fromParts("Bob", "Android"))
-    SignalDatabase.nameCollisions.markCollisionsForThreadRecipientDismissed(alice)
+    PirtchDatabase.nameCollisions.markCollisionsForThreadRecipientDismissed(alice)
 
-    val actualCollisions = SignalDatabase.nameCollisions.getCollisionsForThreadRecipientId(alice)
+    val actualCollisions = PirtchDatabase.nameCollisions.getCollisionsForThreadRecipientId(alice)
 
     assertThat(actualCollisions).hasSize(0)
   }
 
   @Test
   fun givenADismissedNameCollisionForAliceThatIUpdate_whenIGetNameCollisionsForAlice_thenIExpectNoNameCollisions() {
-    SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(alice))
+    PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(alice))
 
     setProfileNameAndCheckCollision(alice, ProfileName.fromParts("Bob", "Android"))
     setProfileNameAndCheckCollision(bob, ProfileName.fromParts("Bob", "Android"))
-    SignalDatabase.nameCollisions.markCollisionsForThreadRecipientDismissed(alice)
+    PirtchDatabase.nameCollisions.markCollisionsForThreadRecipientDismissed(alice)
     setProfileNameAndCheckCollision(bob, ProfileName.fromParts("Bob", "Android"))
 
-    val actualCollisions = SignalDatabase.nameCollisions.getCollisionsForThreadRecipientId(alice)
+    val actualCollisions = PirtchDatabase.nameCollisions.getCollisionsForThreadRecipientId(alice)
 
     assertThat(actualCollisions).hasSize(0)
   }
 
   @Test
   fun givenADismissedNameCollisionForAlice_whenIGetNameCollisionsForBob_thenIExpectANameCollisionWithTwoEntries() {
-    SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(alice))
+    PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(alice))
 
     setProfileNameAndCheckCollision(alice, ProfileName.fromParts("Bob", "Android"))
     setProfileNameAndCheckCollision(bob, ProfileName.fromParts("Bob", "Android"))
-    SignalDatabase.nameCollisions.markCollisionsForThreadRecipientDismissed(alice)
+    PirtchDatabase.nameCollisions.markCollisionsForThreadRecipientDismissed(alice)
 
-    val actualCollisions = SignalDatabase.nameCollisions.getCollisionsForThreadRecipientId(bob)
+    val actualCollisions = PirtchDatabase.nameCollisions.getCollisionsForThreadRecipientId(bob)
 
     assertThat(actualCollisions).hasSize(2)
   }
@@ -149,10 +149,10 @@ class NameCollisionTablesTest {
     setProfileNameAndCheckCollision(alice, ProfileName.fromParts("Bob", "Android"))
     setProfileNameAndCheckCollision(bob, ProfileName.fromParts("Bob", "Android"))
 
-    SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(info.recipientId))
-    SignalDatabase.messages.insertProfileNameChangeMessages(Recipient.resolved(alice), "Bob Android", "Alice Android")
+    PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(info.recipientId))
+    PirtchDatabase.messages.insertProfileNameChangeMessages(Recipient.resolved(alice), "Bob Android", "Alice Android")
 
-    val collisions = SignalDatabase.nameCollisions.getCollisionsForThreadRecipientId(info.recipientId)
+    val collisions = PirtchDatabase.nameCollisions.getCollisionsForThreadRecipientId(info.recipientId)
 
     assertThat(collisions).hasSize(2)
   }
@@ -164,12 +164,12 @@ class NameCollisionTablesTest {
     setProfileNameAndCheckCollision(alice, ProfileName.fromParts("Bob", "Android"))
     setProfileNameAndCheckCollision(bob, ProfileName.fromParts("Bob", "Android"))
 
-    SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(info.recipientId))
-    SignalDatabase.messages.insertProfileNameChangeMessages(Recipient.resolved(alice), "Bob Android", "Alice Android")
-    SignalDatabase.nameCollisions.markCollisionsForThreadRecipientDismissed(info.recipientId)
-    SignalDatabase.messages.insertProfileNameChangeMessages(Recipient.resolved(alice), "Bob Android", "Alice Android")
+    PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(info.recipientId))
+    PirtchDatabase.messages.insertProfileNameChangeMessages(Recipient.resolved(alice), "Bob Android", "Alice Android")
+    PirtchDatabase.nameCollisions.markCollisionsForThreadRecipientDismissed(info.recipientId)
+    PirtchDatabase.messages.insertProfileNameChangeMessages(Recipient.resolved(alice), "Bob Android", "Alice Android")
 
-    val collisions = SignalDatabase.nameCollisions.getCollisionsForThreadRecipientId(info.recipientId)
+    val collisions = PirtchDatabase.nameCollisions.getCollisionsForThreadRecipientId(info.recipientId)
 
     assertThat(collisions).hasSize(0)
   }
@@ -181,10 +181,10 @@ class NameCollisionTablesTest {
     setProfileNameAndCheckCollision(alice, ProfileName.fromParts("Alice", "Android"))
     setProfileNameAndCheckCollision(bob, ProfileName.fromParts("Bob", "Android"))
 
-    SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(info.recipientId))
-    SignalDatabase.messages.insertProfileNameChangeMessages(Recipient.resolved(alice), "Alice Android", "Bob Android")
+    PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(info.recipientId))
+    PirtchDatabase.messages.insertProfileNameChangeMessages(Recipient.resolved(alice), "Alice Android", "Bob Android")
 
-    val collisions = SignalDatabase.nameCollisions.getCollisionsForThreadRecipientId(info.recipientId)
+    val collisions = PirtchDatabase.nameCollisions.getCollisionsForThreadRecipientId(info.recipientId)
 
     assertThat(collisions).hasSize(0)
   }
@@ -194,10 +194,10 @@ class NameCollisionTablesTest {
     setProfileNameAndCheckCollision(alice, ProfileName.fromParts("Bob", "Android"))
     setProfileNameAndCheckCollision(bob, ProfileName.fromParts("Bob", "Android"))
 
-    SignalDatabase.nameCollisions.remapRecipient(alice, bob)
+    PirtchDatabase.nameCollisions.remapRecipient(alice, bob)
 
-    assertThat(SignalDatabase.nameCollisions.getCollisionsForThreadRecipientId(alice)).hasSize(0)
-    assertThat(SignalDatabase.nameCollisions.getCollisionsForThreadRecipientId(bob)).hasSize(0)
+    assertThat(PirtchDatabase.nameCollisions.getCollisionsForThreadRecipientId(alice)).hasSize(0)
+    assertThat(PirtchDatabase.nameCollisions.getCollisionsForThreadRecipientId(bob)).hasSize(0)
   }
 
   @Test
@@ -206,7 +206,7 @@ class NameCollisionTablesTest {
     setProfileNameAndCheckCollision(bob, ProfileName.fromParts("Bob", "Android"))
     assertThat(collisionCount()).isGreaterThan(0)
 
-    SignalDatabase.nameCollisions.onDeletedRecipient(alice)
+    PirtchDatabase.nameCollisions.onDeletedRecipient(alice)
 
     assertThat(collisionCount()).isEqualTo(0)
   }
@@ -214,25 +214,25 @@ class NameCollisionTablesTest {
   @Test
   fun givenAGroupNameCollision_whenTheNamesNoLongerMatch_thenIExpectTheCollisionToBePruned() {
     val info = recipients.createGroup(alice, bob)
-    SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(info.recipientId))
+    PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(info.recipientId))
 
     recipients.setProfileName(alice, ProfileName.fromParts("Bob", "Android"))
     recipients.setProfileName(bob, ProfileName.fromParts("Bob", "Android"))
-    SignalDatabase.messages.insertProfileNameChangeMessages(Recipient.resolved(alice), "Bob Android", "Alice Android")
+    PirtchDatabase.messages.insertProfileNameChangeMessages(Recipient.resolved(alice), "Bob Android", "Alice Android")
     assertThat(collisionCount()).isEqualTo(1)
 
     recipients.setProfileName(alice, ProfileName.fromParts("Alice", "Android"))
-    SignalDatabase.messages.insertProfileNameChangeMessages(Recipient.resolved(alice), "Alice Android", "Bob Android")
+    PirtchDatabase.messages.insertProfileNameChangeMessages(Recipient.resolved(alice), "Alice Android", "Bob Android")
 
     assertThat(collisionCount()).isEqualTo(0)
   }
 
   private fun collisionCount(): Long {
-    return SignalDatabase.writableDatabase.rawQuery("SELECT COUNT(*) FROM name_collision", null).readToSingleLong()
+    return PirtchDatabase.writableDatabase.rawQuery("SELECT COUNT(*) FROM name_collision", null).readToSingleLong()
   }
 
   private fun setProfileNameAndCheckCollision(recipientId: RecipientId, name: ProfileName) {
     recipients.setProfileName(recipientId, name)
-    SignalDatabase.nameCollisions.handleIndividualNameCollision(recipientId)
+    PirtchDatabase.nameCollisions.handleIndividualNameCollision(recipientId)
   }
 }

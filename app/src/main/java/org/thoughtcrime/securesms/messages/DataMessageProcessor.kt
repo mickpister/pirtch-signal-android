@@ -5,21 +5,21 @@ import android.text.TextUtils
 import com.mobilecoin.lib.exceptions.SerializationException
 import okio.ByteString
 import okio.ByteString.Companion.toByteString
-import org.signal.core.models.ServiceId
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.database.StickerRecord
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Base64
-import org.signal.core.util.Hex
-import org.signal.core.util.UuidUtil
-import org.signal.core.util.isNotEmpty
-import org.signal.core.util.logging.Log
-import org.signal.core.util.orNull
-import org.signal.core.util.toOptional
-import org.signal.emoji.EmojiUtil
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.database.StickerRecord
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.Hex
+import org.pirtch.core.util.UuidUtil
+import org.pirtch.core.util.isNotEmpty
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.orNull
+import org.pirtch.core.util.toOptional
+import org.pirtch.emoji.EmojiUtil
 import org.signal.libsignal.zkgroup.receipts.ReceiptCredentialPresentation
-import org.signal.network.util.Preconditions
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.network.util.Preconditions
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.attachments.LocalStickerAttachment
 import org.thoughtcrime.securesms.attachments.PointerAttachment
@@ -35,7 +35,7 @@ import org.thoughtcrime.securesms.database.MessageTable.InsertResult
 import org.thoughtcrime.securesms.database.MessageType
 import org.thoughtcrime.securesms.database.NoSuchMessageException
 import org.thoughtcrime.securesms.database.PaymentTable.PublicKeyConflictException
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.GroupRecord
 import org.thoughtcrime.securesms.database.model.Mention
 import org.thoughtcrime.securesms.database.model.MessageId
@@ -69,24 +69,24 @@ import org.thoughtcrime.securesms.jobs.StorageSyncJob
 import org.thoughtcrime.securesms.jobs.TrimThreadJob
 import org.thoughtcrime.securesms.jobs.UploadAttachmentToArchiveJob
 import org.thoughtcrime.securesms.jobs.protos.GroupCallPeekJobData
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.linkpreview.LinkPreview
 import org.thoughtcrime.securesms.linkpreview.LinkPreviewUtil
 import org.thoughtcrime.securesms.messages.MessageContentProcessor.Companion.debug
 import org.thoughtcrime.securesms.messages.MessageContentProcessor.Companion.log
 import org.thoughtcrime.securesms.messages.MessageContentProcessor.Companion.warn
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.expireTimerDuration
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.groupMasterKey
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.hasGroupContext
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.hasRemoteDelete
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.isExpirationUpdate
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.isInvalid
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.isMediaMessage
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.isPaymentActivated
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.isPaymentActivationRequest
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.isStoryReaction
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.toPointer
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.toPointersWithinLimit
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.expireTimerDuration
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.groupMasterKey
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.hasGroupContext
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.hasRemoteDelete
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.isExpirationUpdate
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.isInvalid
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.isMediaMessage
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.isPaymentActivated
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.isPaymentActivationRequest
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.isStoryReaction
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.toPointer
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.toPointersWithinLimit
 import org.thoughtcrime.securesms.mms.IncomingMessage
 import org.thoughtcrime.securesms.mms.MmsException
 import org.thoughtcrime.securesms.mms.QuoteMissingState
@@ -102,19 +102,19 @@ import org.thoughtcrime.securesms.util.EarlyMessageCacheEntry
 import org.thoughtcrime.securesms.util.LinkUtil
 import org.thoughtcrime.securesms.util.MediaUtil
 import org.thoughtcrime.securesms.util.MessageConstraintsUtil
-import org.thoughtcrime.securesms.util.SignalLocalMetrics
-import org.thoughtcrime.securesms.util.SignalTrace
+import org.thoughtcrime.securesms.util.PirtchLocalMetrics
+import org.thoughtcrime.securesms.util.PirtchTrace
 import org.thoughtcrime.securesms.util.hasGiftBadge
 import org.thoughtcrime.securesms.util.isStory
-import org.whispersystems.signalservice.api.crypto.EnvelopeMetadata
-import org.whispersystems.signalservice.api.payments.Money
-import org.whispersystems.signalservice.internal.push.BodyRange
-import org.whispersystems.signalservice.internal.push.Content
-import org.whispersystems.signalservice.internal.push.DataMessage
-import org.whispersystems.signalservice.internal.push.Envelope
-import org.whispersystems.signalservice.internal.push.GroupContextV2
-import org.whispersystems.signalservice.internal.push.Preview
-import org.whispersystems.signalservice.internal.util.Util
+import org.whispersystems.pirtchservice.api.crypto.EnvelopeMetadata
+import org.whispersystems.pirtchservice.api.payments.Money
+import org.whispersystems.pirtchservice.internal.push.BodyRange
+import org.whispersystems.pirtchservice.internal.push.Content
+import org.whispersystems.pirtchservice.internal.push.DataMessage
+import org.whispersystems.pirtchservice.internal.push.Envelope
+import org.whispersystems.pirtchservice.internal.push.GroupContextV2
+import org.whispersystems.pirtchservice.internal.push.Preview
+import org.whispersystems.pirtchservice.internal.util.Util
 import java.util.Optional
 import java.util.UUID
 import kotlin.time.Duration
@@ -136,7 +136,7 @@ object DataMessageProcessor {
     metadata: EnvelopeMetadata,
     receivedTime: Long,
     earlyMessageCacheEntry: EarlyMessageCacheEntry?,
-    localMetrics: SignalLocalMetrics.MessageReceive?,
+    localMetrics: PirtchLocalMetrics.MessageReceive?,
     batchCache: BatchCache
   ) {
     val message: DataMessage = content.dataMessage!!
@@ -144,7 +144,7 @@ object DataMessageProcessor {
 
     var groupProcessResult: MessageContentProcessor.Gv2PreProcessResult? = null
     if (groupId != null) {
-      SignalTrace.beginSection("DataMessageProcessor#gv2PreProcessing")
+      PirtchTrace.beginSection("DataMessageProcessor#gv2PreProcessing")
       groupProcessResult = MessageContentProcessor.handleGv2PreProcessing(
         context = context,
         timestamp = envelope.clientTimestamp!!,
@@ -158,7 +158,7 @@ object DataMessageProcessor {
         batchCache = batchCache,
         receivedTime = receivedTime
       )
-      SignalTrace.endSection()
+      PirtchTrace.endSection()
 
       if (groupProcessResult == MessageContentProcessor.Gv2PreProcessResult.IGNORE) {
         return
@@ -168,7 +168,7 @@ object DataMessageProcessor {
 
     var insertResult: InsertResult? = null
     var messageId: MessageId? = null
-    SignalTrace.beginSection("DataMessageProcessor#messageInsert")
+    PirtchTrace.beginSection("DataMessageProcessor#messageInsert")
     when {
       message.isInvalid -> handleInvalidMessage(context, senderRecipient.id, groupId, envelope.clientTimestamp!!)
       message.isExpirationUpdate -> insertResult = handleExpirationUpdate(envelope, metadata, senderRecipient, threadRecipient.id, groupId, message.expireTimerDuration, message.expireTimerVersion, receivedTime, false)
@@ -190,9 +190,9 @@ object DataMessageProcessor {
       message.unpinMessage != null -> messageId = handleUnpinMessage(envelope, message, senderRecipient, threadRecipient, earlyMessageCacheEntry, batchCache)
       message.adminDelete != null -> messageId = handleAdminRemoteDelete(context, envelope, message, senderRecipient, threadRecipient, earlyMessageCacheEntry, batchCache)
     }
-    SignalTrace.endSection()
+    PirtchTrace.endSection()
 
-    SignalTrace.beginSection("DataMessageProcessor#postProcess")
+    PirtchTrace.beginSection("DataMessageProcessor#postProcess")
     messageId = messageId ?: insertResult?.messageId?.let { MessageId(it) }
     if (messageId != null) {
       log(envelope.clientTimestamp!!, "Inserted as messageId $messageId")
@@ -201,7 +201,7 @@ object DataMessageProcessor {
     if (groupId != null) {
       val unknownGroup = when (groupProcessResult) {
         MessageContentProcessor.Gv2PreProcessResult.GROUP_UP_TO_DATE -> threadRecipient.isUnknownGroup
-        else -> SignalDatabase.groups.isUnknownGroup(groupId)
+        else -> PirtchDatabase.groups.isUnknownGroup(groupId)
       }
       if (unknownGroup) {
         handleUnknownGroupMessage(envelope.clientTimestamp!!, message.groupV2!!)
@@ -213,7 +213,7 @@ object DataMessageProcessor {
     }
 
     if (groupId == null && senderRecipient.hiddenState == HiddenState.HIDDEN) {
-      SignalDatabase.recipients.markHidden(senderRecipient.id, clearProfileKey = false, showMessageRequest = true)
+      PirtchDatabase.recipients.markHidden(senderRecipient.id, clearProfileKey = false, showMessageRequest = true)
     }
 
     if (metadata.sealedSender && messageId != null) {
@@ -231,7 +231,7 @@ object DataMessageProcessor {
             .enqueue()
         } else if (!threadRecipient.isGroup) {
           Log.i(MessageContentProcessor.TAG, "Message was to a 1:1. Ensuring this user has our profile key.")
-          val profileSendJob = ProfileKeySendJob.create(SignalDatabase.threads.getOrCreateThreadIdFor(threadRecipient), true)
+          val profileSendJob = ProfileKeySendJob.create(PirtchDatabase.threads.getOrCreateThreadIdFor(threadRecipient), true)
           if (profileSendJob != null) {
             AppDependencies
               .jobManager
@@ -244,11 +244,11 @@ object DataMessageProcessor {
     }
 
     if (insertResult != null && insertResult.threadWasNewlyCreated && !threadRecipient.isGroup && !threadRecipient.isSelf && !senderRecipient.isSystemContact) {
-      val timeSinceLastSync = System.currentTimeMillis() - SignalStore.misc.lastCdsForegroundSyncTime
+      val timeSinceLastSync = System.currentTimeMillis() - PirtchStore.misc.lastCdsForegroundSyncTime
       if (timeSinceLastSync > RemoteConfig.cdsForegroundSyncInterval || timeSinceLastSync < 0) {
         log(envelope.clientTimestamp!!, "New 1:1 chat. Scheduling a CDS sync to see if they match someone in our contacts.")
         AppDependencies.jobManager.add(DirectoryRefreshJob(false))
-        SignalStore.misc.lastCdsForegroundSyncTime = System.currentTimeMillis()
+        PirtchStore.misc.lastCdsForegroundSyncTime = System.currentTimeMillis()
       } else {
         warn(envelope.clientTimestamp!!, "New 1:1 chat, but performed a CDS sync $timeSinceLastSync ms ago, which is less than our threshold. Skipping CDS sync.")
       }
@@ -256,7 +256,7 @@ object DataMessageProcessor {
 
     localMetrics?.onPostProcessComplete()
     localMetrics?.complete(groupId != null)
-    SignalTrace.endSection()
+    PirtchTrace.endSection()
   }
 
   private fun handleProfileKey(
@@ -275,9 +275,9 @@ object DataMessageProcessor {
       if (messageProfileKeyBytes.contentEquals(senderRecipient.profileKey)) {
         return
       }
-      if (SignalDatabase.recipients.setProfileKey(senderRecipient.id, messageProfileKey)) {
+      if (PirtchDatabase.recipients.setProfileKey(senderRecipient.id, messageProfileKey)) {
         log(timestamp, "Profile key on message from " + senderRecipient.id + " didn't match our local store. It has been updated.")
-        SignalDatabase.runPostSuccessfulTransaction {
+        PirtchDatabase.runPostSuccessfulTransaction {
           RetrieveProfileJob.enqueue(senderRecipient.id, skipDebounce = true)
         }
       }
@@ -290,7 +290,7 @@ object DataMessageProcessor {
   fun handleUnknownGroupMessage(timestamp: Long, groupContextV2: GroupContextV2) {
     log(timestamp, "Unknown group message.")
     warn(timestamp, "Received a GV2 message for a group we have no knowledge of -- attempting to fix this state.")
-    SignalDatabase.groups.fixMissingMasterKey(groupContextV2.groupMasterKey)
+    PirtchDatabase.groups.fixMissingMasterKey(groupContextV2.groupMasterKey)
   }
 
   private fun handleInvalidMessage(
@@ -303,7 +303,7 @@ object DataMessageProcessor {
 
     val insertResult: InsertResult? = insertPlaceholder(sender, timestamp, groupId)
     if (insertResult != null) {
-      SignalDatabase.messages.markAsInvalidMessage(insertResult.messageId)
+      PirtchDatabase.messages.markAsInvalidMessage(insertResult.messageId)
       AppDependencies.messageNotifier.updateNotification(context, ConversationId.forConversation(insertResult.threadId))
     }
   }
@@ -336,7 +336,7 @@ object DataMessageProcessor {
       return null
     }
 
-    if (SignalDatabase.recipients.getExpiresInSeconds(threadRecipientId) == expiresIn.inWholeSeconds) {
+    if (PirtchDatabase.recipients.getExpiresInSeconds(threadRecipientId) == expiresIn.inWholeSeconds) {
       log(envelope.clientTimestamp!!, "No change in message expiry for group. Ignoring.")
       return null
     }
@@ -358,13 +358,13 @@ object DataMessageProcessor {
         serverGuid = UuidUtil.getStringUUID(envelope.serverGuid, envelope.serverGuidBinary)
       )
 
-      val insertResult: InsertResult? = SignalDatabase.messages.insertMessageInbox(mediaMessage, -1).orNull()
+      val insertResult: InsertResult? = PirtchDatabase.messages.insertMessageInbox(mediaMessage, -1).orNull()
 
       if (expireTimerVersion != null) {
-        SignalDatabase.recipients.setExpireMessages(threadRecipientId, expiresIn.inWholeSeconds.toInt(), expireTimerVersion)
+        PirtchDatabase.recipients.setExpireMessages(threadRecipientId, expiresIn.inWholeSeconds.toInt(), expireTimerVersion)
       } else {
         // TODO [expireVersion] After unsupported builds expire, we can remove this branch
-        SignalDatabase.recipients.setExpireMessagesWithoutIncrementingVersion(threadRecipientId, expiresIn.inWholeSeconds.toInt())
+        PirtchDatabase.recipients.setExpireMessagesWithoutIncrementingVersion(threadRecipientId, expiresIn.inWholeSeconds.toInt())
       }
 
       if (insertResult != null) {
@@ -419,7 +419,7 @@ object DataMessageProcessor {
     val authorServiceId: ServiceId = ACI.parseOrThrow(storyContext.authorAci, storyContext.authorAciBinary)
     val sentTimestamp = storyContext.sentTimestamp!!
 
-    SignalDatabase.messages.beginTransaction()
+    PirtchDatabase.messages.beginTransaction()
     return try {
       val authorRecipientId = RecipientIds.from(authorServiceId)
       val parentStoryId: ParentStoryId
@@ -427,21 +427,21 @@ object DataMessageProcessor {
       var expiresIn: Duration = 0L.seconds
 
       try {
-        val storyId = SignalDatabase.messages.getStoryId(authorRecipientId, sentTimestamp).id
+        val storyId = PirtchDatabase.messages.getStoryId(authorRecipientId, sentTimestamp).id
 
-        val storyThreadRecipient: Recipient = SignalDatabase.threads.getRecipientForThreadId(SignalDatabase.messages.getMessageRecord(storyId).threadId)!!
-        val storyGroupRecord: GroupRecord? = SignalDatabase.groups.getGroup(storyThreadRecipient.id).orNull()
+        val storyThreadRecipient: Recipient = PirtchDatabase.threads.getRecipientForThreadId(PirtchDatabase.messages.getMessageRecord(storyId).threadId)!!
+        val storyGroupRecord: GroupRecord? = PirtchDatabase.groups.getGroup(storyThreadRecipient.id).orNull()
         val storyGroupId: GroupId? = storyGroupRecord?.id?.takeIf { storyGroupRecord.isActive }
         if (storyGroupId != groupId) {
           warn(envelope.clientTimestamp!!, "Story reaction target does not belong to the same conversation as the incoming message. Dropping reaction.")
-          SignalDatabase.messages.setTransactionSuccessful()
+          PirtchDatabase.messages.setTransactionSuccessful()
           return null
         }
 
         if (groupId != null) {
           parentStoryId = GroupReply(storyId)
-        } else if (SignalDatabase.storySends.canReply(senderRecipientId, sentTimestamp)) {
-          val story = SignalDatabase.messages.getMessageRecord(storyId).withAttachments() as MmsMessageRecord
+        } else if (PirtchDatabase.storySends.canReply(senderRecipientId, sentTimestamp)) {
+          val story = PirtchDatabase.messages.getMessageRecord(storyId).withAttachments() as MmsMessageRecord
           var displayText = ""
           var bodyRanges: BodyRangeList? = null
 
@@ -455,12 +455,12 @@ object DataMessageProcessor {
           expiresIn = message.expireTimerDuration
         } else {
           warn(envelope.clientTimestamp!!, "Story has reactions disabled. Dropping reaction.")
-          SignalDatabase.messages.setTransactionSuccessful()
+          PirtchDatabase.messages.setTransactionSuccessful()
           return null
         }
       } catch (e: NoSuchMessageException) {
         warn(envelope.clientTimestamp!!, "Couldn't find story for reaction.", e)
-        SignalDatabase.messages.setTransactionSuccessful()
+        PirtchDatabase.messages.setTransactionSuccessful()
         return null
       }
 
@@ -480,9 +480,9 @@ object DataMessageProcessor {
         serverGuid = UuidUtil.getStringUUID(envelope.serverGuid, envelope.serverGuidBinary)
       )
 
-      val insertResult: InsertResult? = SignalDatabase.messages.insertMessageInbox(mediaMessage, -1).orNull()
+      val insertResult: InsertResult? = PirtchDatabase.messages.insertMessageInbox(mediaMessage, -1).orNull()
 
-      SignalDatabase.messages.setTransactionSuccessful()
+      PirtchDatabase.messages.setTransactionSuccessful()
 
       if (insertResult != null) {
         if (parentStoryId.isGroupReply()) {
@@ -504,7 +504,7 @@ object DataMessageProcessor {
     } catch (e: MmsException) {
       throw StorageFailedException(e, metadata.sourceServiceId.toString(), metadata.sourceDeviceId)
     } finally {
-      SignalDatabase.messages.endTransaction()
+      PirtchDatabase.messages.endTransaction()
     }
   }
 
@@ -537,7 +537,7 @@ object DataMessageProcessor {
     }
 
     val targetAuthor = Recipient.externalPush(targetAuthorServiceId)
-    val targetMessage = SignalDatabase.messages.getMessageFor(targetSentTimestamp, targetAuthor.id)
+    val targetMessage = PirtchDatabase.messages.getMessageFor(targetSentTimestamp, targetAuthor.id)
     if (targetMessage == null) {
       warn(envelope.clientTimestamp!!, "[handleReaction] Could not find matching message! Putting it in the early message cache. timestamp: " + targetSentTimestamp + "  author: " + targetAuthor.id)
       if (earlyMessageCacheEntry != null) {
@@ -552,13 +552,13 @@ object DataMessageProcessor {
       return null
     }
 
-    val targetThreadRecipientId = SignalDatabase.threads.getRecipientIdForThreadId(targetMessage.threadId)
+    val targetThreadRecipientId = PirtchDatabase.threads.getRecipientIdForThreadId(targetMessage.threadId)
     if (targetThreadRecipientId == null) {
       warn(envelope.clientTimestamp!!, "[handleReaction] Could not find a thread for the message! timestamp: " + targetSentTimestamp + "  author: " + targetAuthor.id)
       return null
     }
 
-    val groupRecord = SignalDatabase.groups.getGroup(targetThreadRecipientId).orNull()
+    val groupRecord = PirtchDatabase.groups.getGroup(targetThreadRecipientId).orNull()
     if (groupRecord != null && !groupRecord.members.contains(senderRecipientId)) {
       warn(envelope.clientTimestamp!!, "[handleReaction] Reaction author is not in the group! timestamp: " + targetSentTimestamp + "  author: " + targetAuthor.id)
       return null
@@ -572,11 +572,11 @@ object DataMessageProcessor {
     val targetMessageId = (targetMessage as? MmsMessageRecord)?.latestRevisionId ?: MessageId(targetMessage.id)
 
     if (isRemove) {
-      SignalDatabase.reactions.deleteReaction(targetMessageId, senderRecipientId)
+      PirtchDatabase.reactions.deleteReaction(targetMessageId, senderRecipientId)
       AppDependencies.messageNotifier.updateNotification(context)
     } else {
       val reactionRecord = ReactionRecord(emoji!!, senderRecipientId, message.timestamp!!, System.currentTimeMillis())
-      SignalDatabase.reactions.addReaction(targetMessageId, reactionRecord)
+      PirtchDatabase.reactions.addReaction(targetMessageId, reactionRecord)
       AppDependencies.messageNotifier.updateNotification(context, ConversationId.fromMessageRecord(targetMessage))
     }
 
@@ -589,12 +589,12 @@ object DataMessageProcessor {
     log(envelope.clientTimestamp!!, "Remote delete for message ${delete.targetSentTimestamp}")
 
     val targetSentTimestamp: Long = delete.targetSentTimestamp!!
-    val targetMessage: MessageRecord? = SignalDatabase.messages.getMessageFor(targetSentTimestamp, senderRecipientId)
+    val targetMessage: MessageRecord? = PirtchDatabase.messages.getMessageFor(targetSentTimestamp, senderRecipientId)
 
     return if (targetMessage != null && MessageConstraintsUtil.isValidRemoteDeleteReceive(targetMessage, senderRecipientId, envelope.serverTimestamp!!)) {
-      SignalDatabase.messages.markAsRemoteDelete(targetMessage, senderRecipientId)
+      PirtchDatabase.messages.markAsRemoteDelete(targetMessage, senderRecipientId)
       if (targetMessage.isStory()) {
-        SignalDatabase.messages.deleteRemotelyDeletedStory(targetMessage.id)
+        PirtchDatabase.messages.deleteRemotelyDeletedStory(targetMessage.id)
       }
 
       AppDependencies.messageNotifier.updateNotification(context, ConversationId.fromMessageRecord(targetMessage))
@@ -647,7 +647,7 @@ object DataMessageProcessor {
         type = if (isActivatePaymentsRequest) MessageType.ACTIVATE_PAYMENTS_REQUEST else MessageType.PAYMENTS_ACTIVATED
       )
 
-      return SignalDatabase.messages.insertMessageInbox(mediaMessage, -1).orNull()
+      return PirtchDatabase.messages.insertMessageInbox(mediaMessage, -1).orNull()
     } catch (e: MmsException) {
       throw StorageFailedException(e, metadata.sourceServiceId.toString(), metadata.sourceDeviceId)
     }
@@ -675,7 +675,7 @@ object DataMessageProcessor {
     val queue = "Payment_" + PushProcessMessageJob.getQueueName(senderRecipientId)
 
     try {
-      SignalDatabase.payments.createIncomingPayment(
+      PirtchDatabase.payments.createIncomingPayment(
         uuid,
         senderRecipientId,
         message.timestamp!!,
@@ -698,7 +698,7 @@ object DataMessageProcessor {
         type = MessageType.PAYMENTS_NOTIFICATION
       )
 
-      val insertResult: InsertResult? = SignalDatabase.messages.insertMessageInbox(mediaMessage, -1).orNull()
+      val insertResult: InsertResult? = PirtchDatabase.messages.insertMessageInbox(mediaMessage, -1).orNull()
       if (insertResult != null) {
         AppDependencies.messageNotifier.updateNotification(context, ConversationId.forConversation(insertResult.threadId))
         return insertResult
@@ -710,7 +710,7 @@ object DataMessageProcessor {
     } catch (e: MmsException) {
       throw StorageFailedException(e, metadata.sourceServiceId.toString(), metadata.sourceDeviceId)
     } finally {
-      SignalDatabase.runPostSuccessfulTransaction {
+      PirtchDatabase.runPostSuccessfulTransaction {
         AppDependencies.jobManager
           .startChain(PaymentTransactionCheckJob(uuid, queue))
           .then(PaymentLedgerUpdateJob.updateLedger())
@@ -742,7 +742,7 @@ object DataMessageProcessor {
       return null
     }
 
-    SignalDatabase.messages.beginTransaction()
+    PirtchDatabase.messages.beginTransaction()
     return try {
       val storyAuthorRecipientId = RecipientIds.from(authorServiceId)
       val selfId = Recipient.self().id
@@ -753,22 +753,22 @@ object DataMessageProcessor {
 
       try {
         if (selfId == storyAuthorRecipientId) {
-          storyMessageId = SignalDatabase.storySends.getStoryMessageFor(senderRecipient.id, sentTimestamp)
+          storyMessageId = PirtchDatabase.storySends.getStoryMessageFor(senderRecipient.id, sentTimestamp)
         }
 
         if (storyMessageId == null) {
-          storyMessageId = SignalDatabase.messages.getStoryId(storyAuthorRecipientId, sentTimestamp)
+          storyMessageId = PirtchDatabase.messages.getStoryId(storyAuthorRecipientId, sentTimestamp)
         }
 
-        val story: MmsMessageRecord = SignalDatabase.messages.getMessageRecord(storyMessageId.id).withAttachments() as MmsMessageRecord
-        var threadRecipient: Recipient = SignalDatabase.threads.getRecipientForThreadId(story.threadId)!!
-        val groupRecord: GroupRecord? = SignalDatabase.groups.getGroup(threadRecipient.id).orNull()
+        val story: MmsMessageRecord = PirtchDatabase.messages.getMessageRecord(storyMessageId.id).withAttachments() as MmsMessageRecord
+        var threadRecipient: Recipient = PirtchDatabase.threads.getRecipientForThreadId(story.threadId)!!
+        val groupRecord: GroupRecord? = PirtchDatabase.groups.getGroup(threadRecipient.id).orNull()
         val groupStory: Boolean = groupRecord?.isActive ?: false
 
         val storyGroupId: GroupId? = groupRecord?.id?.takeIf { groupStory }
         if (storyGroupId != groupId) {
           warn(envelope.clientTimestamp!!, "Story reply target does not belong to the same conversation as the incoming message. Dropping reply.")
-          SignalDatabase.messages.setTransactionSuccessful()
+          PirtchDatabase.messages.setTransactionSuccessful()
           return null
         }
 
@@ -778,7 +778,7 @@ object DataMessageProcessor {
 
         if (message.hasGroupContext) {
           parentStoryId = GroupReply(storyMessageId.id)
-        } else if (groupStory || SignalDatabase.storySends.canReply(senderRecipient.id, sentTimestamp)) {
+        } else if (groupStory || PirtchDatabase.storySends.canReply(senderRecipient.id, sentTimestamp)) {
           parentStoryId = DirectReply(storyMessageId.id)
 
           var displayText = ""
@@ -792,14 +792,14 @@ object DataMessageProcessor {
           expiresInMillis = message.expireTimerDuration
         } else {
           warn(envelope.clientTimestamp!!, "Story has replies disabled. Dropping reply.")
-          SignalDatabase.messages.setTransactionSuccessful()
+          PirtchDatabase.messages.setTransactionSuccessful()
           return null
         }
 
         handlePossibleExpirationUpdate(envelope, metadata, senderRecipient, threadRecipient, groupId, message.expireTimerDuration, message.expireTimerVersion, receivedTime)
       } catch (e: NoSuchMessageException) {
         warn(envelope.clientTimestamp!!, "Couldn't find story for reply.", e)
-        SignalDatabase.messages.setTransactionSuccessful()
+        PirtchDatabase.messages.setTransactionSuccessful()
         return null
       }
 
@@ -823,9 +823,9 @@ object DataMessageProcessor {
         messageRanges = bodyRanges
       )
 
-      val insertResult: InsertResult? = SignalDatabase.messages.insertMessageInbox(mediaMessage, -1).orNull()
+      val insertResult: InsertResult? = PirtchDatabase.messages.insertMessageInbox(mediaMessage, -1).orNull()
 
-      SignalDatabase.messages.setTransactionSuccessful()
+      PirtchDatabase.messages.setTransactionSuccessful()
 
       if (insertResult != null) {
         if (parentStoryId.isGroupReply()) {
@@ -847,7 +847,7 @@ object DataMessageProcessor {
     } catch (e: MmsException) {
       throw StorageFailedException(e, metadata.sourceServiceId.toString(), metadata.sourceDeviceId)
     } finally {
-      SignalDatabase.messages.endTransaction()
+      PirtchDatabase.messages.endTransaction()
     }
   }
 
@@ -888,7 +888,7 @@ object DataMessageProcessor {
         giftBadge = dbGiftBadge
       )
 
-      SignalDatabase.messages.insertMessageInbox(mediaMessage, -1).orNull()
+      PirtchDatabase.messages.insertMessageInbox(mediaMessage, -1).orNull()
     } catch (e: MmsException) {
       throw StorageFailedException(e, metadata.sourceServiceId.toString(), metadata.sourceDeviceId)
     }
@@ -912,7 +912,7 @@ object DataMessageProcessor {
     threadRecipient: Recipient,
     groupId: GroupId.V2?,
     receivedTime: Long,
-    localMetrics: SignalLocalMetrics.MessageReceive?,
+    localMetrics: PirtchLocalMetrics.MessageReceive?,
     batchCache: BatchCache
   ): InsertResult? {
     log(envelope.clientTimestamp!!, "Media message.")
@@ -921,7 +921,7 @@ object DataMessageProcessor {
 
     val insertResult: InsertResult?
 
-    SignalDatabase.messages.beginTransaction()
+    PirtchDatabase.messages.beginTransaction()
     try {
       val quoteModel: QuoteModel? = getValidatedQuote(context, envelope.clientTimestamp!!, message, senderRecipient, threadRecipient)
       val contacts: List<Contact> = getContacts(message)
@@ -954,9 +954,9 @@ object DataMessageProcessor {
         messageRanges = messageRanges
       )
 
-      insertResult = SignalDatabase.messages.insertMessageInbox(retrieved = mediaMessage, candidateThreadId = -1, skipThreadUpdate = batchCache.batchThreadUpdates).orNull()
+      insertResult = PirtchDatabase.messages.insertMessageInbox(retrieved = mediaMessage, candidateThreadId = -1, skipThreadUpdate = batchCache.batchThreadUpdates).orNull()
 
-      SignalDatabase.messages.setTransactionSuccessful()
+      PirtchDatabase.messages.setTransactionSuccessful()
 
       if (insertResult != null && insertResult.needsThreadUpdate) {
         batchCache.addIncomingMessageInsertThreadUpdate(insertResult.threadId)
@@ -964,12 +964,12 @@ object DataMessageProcessor {
     } catch (e: MmsException) {
       throw StorageFailedException(e, metadata.sourceServiceId.toString(), metadata.sourceDeviceId)
     } finally {
-      SignalDatabase.messages.endTransaction()
+      PirtchDatabase.messages.endTransaction()
     }
     localMetrics?.onInsertedMediaMessage()
 
     return if (insertResult != null) {
-      SignalDatabase.runPostSuccessfulTransaction {
+      PirtchDatabase.runPostSuccessfulTransaction {
         if (insertResult.insertedAttachments != null) {
           val downloadJobs: List<AttachmentDownloadJob> = insertResult.insertedAttachments.mapNotNull { (attachment, attachmentId) ->
             if (attachment.transferState != AttachmentTable.TRANSFER_PROGRESS_DONE) {
@@ -987,8 +987,8 @@ object DataMessageProcessor {
           AppDependencies.jobManager.addAll(downloadJobs)
         }
 
-        if (insertResult.quoteAttachmentId != null && SignalStore.backup.backsUpMedia) {
-          SignalDatabase.attachments.createRemoteKeyIfNecessary(insertResult.quoteAttachmentId)
+        if (insertResult.quoteAttachmentId != null && PirtchStore.backup.backsUpMedia) {
+          PirtchDatabase.attachments.createRemoteKeyIfNecessary(insertResult.quoteAttachmentId)
           AppDependencies.jobManager.add(UploadAttachmentToArchiveJob(insertResult.quoteAttachmentId))
         }
 
@@ -1016,7 +1016,7 @@ object DataMessageProcessor {
     threadRecipient: Recipient,
     groupId: GroupId.V2?,
     receivedTime: Long,
-    localMetrics: SignalLocalMetrics.MessageReceive?,
+    localMetrics: PirtchLocalMetrics.MessageReceive?,
     batchCache: BatchCache
   ): InsertResult? {
     log(envelope.clientTimestamp!!, "Text message.")
@@ -1040,7 +1040,7 @@ object DataMessageProcessor {
       serverGuid = UuidUtil.getStringUUID(envelope.serverGuid, envelope.serverGuidBinary)
     )
 
-    val insertResult: InsertResult? = SignalDatabase.messages.insertMessageInbox(textMessage, skipThreadUpdate = batchCache.batchThreadUpdates).orNull()
+    val insertResult: InsertResult? = PirtchDatabase.messages.insertMessageInbox(textMessage, skipThreadUpdate = batchCache.batchThreadUpdates).orNull()
     localMetrics?.onInsertedTextMessage()
 
     return if (insertResult != null) {
@@ -1067,12 +1067,12 @@ object DataMessageProcessor {
       return
     }
 
-    if (!SignalDatabase.groups.groupExists(groupId)) {
+    if (!PirtchDatabase.groups.groupExists(groupId)) {
       warn(envelope.clientTimestamp!!, "Received group call update message for unknown groupId: $groupId")
       return
     }
 
-    val groupRecipientId = SignalDatabase.recipients.getOrInsertFromPossiblyMigratedGroupId(groupId)
+    val groupRecipientId = PirtchDatabase.recipients.getOrInsertFromPossiblyMigratedGroupId(groupId)
 
     batchCache.addGroupCallPeek(
       GroupCallPeekJobData(
@@ -1099,7 +1099,7 @@ object DataMessageProcessor {
     handlePossibleExpirationUpdate(envelope, metadata, senderRecipient, threadRecipient, groupId, message.expireTimerDuration, message.expireTimerVersion, receivedTime)
 
     if (groupId != null) {
-      val groupRecord = SignalDatabase.groups.getGroup(groupId).orNull()
+      val groupRecord = PirtchDatabase.groups.getGroup(groupId).orNull()
       if (groupRecord != null && !groupRecord.members.contains(senderRecipient.id)) {
         warn(envelope.clientTimestamp!!, "[handlePollCreate] Poll author is not in the group. author $senderRecipient")
         return null
@@ -1138,7 +1138,7 @@ object DataMessageProcessor {
       body = poll.question!!
     )
 
-    val insertResult: InsertResult? = SignalDatabase.messages.insertMessageInbox(pollMessage).orNull()
+    val insertResult: InsertResult? = PirtchDatabase.messages.insertMessageInbox(pollMessage).orNull()
     return if (insertResult != null) {
       AppDependencies.messageNotifier.updateNotification(context, ConversationId.forConversation(insertResult.threadId))
       insertResult
@@ -1179,7 +1179,7 @@ object DataMessageProcessor {
       return null
     }
 
-    val poll = SignalDatabase.polls.getPoll(messageId.id)
+    val poll = PirtchDatabase.polls.getPoll(messageId.id)
     if (poll == null) {
       warn(envelope.clientTimestamp!!, "[handlePollTerminate] Poll was not found. timestamp: $targetSentTimestamp  author: ${senderRecipient.id}")
       return null
@@ -1198,7 +1198,7 @@ object DataMessageProcessor {
       messageExtras = MessageExtras(pollTerminate = PollTerminate(poll.question, poll.messageId, targetSentTimestamp))
     )
 
-    val insertResult: InsertResult? = SignalDatabase.messages.insertMessageInbox(pollMessage).orNull()
+    val insertResult: InsertResult? = PirtchDatabase.messages.insertMessageInbox(pollMessage).orNull()
 
     return if (insertResult != null) {
       AppDependencies.messageNotifier.updateNotification(context, ConversationId.forConversation(insertResult.threadId))
@@ -1233,37 +1233,37 @@ object DataMessageProcessor {
       return null
     }
 
-    val targetMessage = SignalDatabase.messages.getMessageRecord(messageId.id)
-    val pollId = SignalDatabase.polls.getPollId(messageId.id)
+    val targetMessage = PirtchDatabase.messages.getMessageRecord(messageId.id)
+    val pollId = PirtchDatabase.polls.getPollId(messageId.id)
     if (pollId == null) {
       warn(envelope.clientTimestamp!!, "[handlePollVote] Poll was not found. timestamp: $targetSentTimestamp  author: ${senderRecipient.id}")
       return null
     }
 
-    val existingVoteCount = SignalDatabase.polls.getCurrentPollVoteCount(pollId, senderRecipient.id.toLong())
+    val existingVoteCount = PirtchDatabase.polls.getCurrentPollVoteCount(pollId, senderRecipient.id.toLong())
     val currentVoteCount = pollVote.voteCount?.toLong() ?: 0
     if (currentVoteCount <= existingVoteCount) {
       warn(envelope.clientTimestamp!!, "[handlePollVote] Incoming vote count was not higher. timestamp: $targetSentTimestamp author: ${senderRecipient.id}")
       return null
     }
 
-    val allOptionIds = SignalDatabase.polls.getPollOptionIds(pollId)
+    val allOptionIds = PirtchDatabase.polls.getPollOptionIds(pollId)
     if (pollVote.optionIndexes.any { it < 0 || it >= allOptionIds.size }) {
       warn(envelope.clientTimestamp!!, "[handlePollVote] Invalid option indexes. timestamp: $targetSentTimestamp author: ${senderRecipient.id}")
       return null
     }
 
-    if (!SignalDatabase.polls.canAllowMultipleVotes(pollId) && pollVote.optionIndexes.size > 1) {
+    if (!PirtchDatabase.polls.canAllowMultipleVotes(pollId) && pollVote.optionIndexes.size > 1) {
       warn(envelope.clientTimestamp!!, "[handlePollVote] Can not vote multiple times. timestamp: $targetSentTimestamp author: ${senderRecipient.id}")
       return null
     }
 
-    if (SignalDatabase.polls.hasEnded(pollId)) {
+    if (PirtchDatabase.polls.hasEnded(pollId)) {
       warn(envelope.clientTimestamp!!, "[handlePollVote] Poll has already ended. timestamp: $targetSentTimestamp author: ${senderRecipient.id}")
       return null
     }
 
-    SignalDatabase.polls.insertVotes(
+    PirtchDatabase.polls.insertVotes(
       pollId = pollId,
       pollOptionIds = pollVote.optionIndexes.distinct().map { index -> allOptionIds[index] },
       voterId = senderRecipient.id.toLong(),
@@ -1300,7 +1300,7 @@ object DataMessageProcessor {
 
     val targetAuthor = Recipient.externalPush(targetAuthorServiceId)
 
-    val targetMessage: MmsMessageRecord? = SignalDatabase.messages.getMessageFor(pinMessage.targetSentTimestamp!!, targetAuthor.id) as? MmsMessageRecord
+    val targetMessage: MmsMessageRecord? = PirtchDatabase.messages.getMessageFor(pinMessage.targetSentTimestamp!!, targetAuthor.id) as? MmsMessageRecord
     if (targetMessage == null) {
       warn(envelope.clientTimestamp!!, "[handlePinMessage] Could not find matching message! Putting it in the early message cache. timestamp: ${pinMessage.targetSentTimestamp}")
       if (earlyMessageCacheEntry != null) {
@@ -1320,7 +1320,7 @@ object DataMessageProcessor {
       return null
     }
 
-    val targetThreadRecipientId = SignalDatabase.threads.getRecipientIdForThreadId(targetMessage.threadId)
+    val targetThreadRecipientId = PirtchDatabase.threads.getRecipientIdForThreadId(targetMessage.threadId)
     if (targetThreadRecipientId == null) {
       warn(envelope.clientTimestamp!!, "[handlePinMessage] Could not find a thread for the message! timestamp: ${pinMessage.targetSentTimestamp}")
       return null
@@ -1331,7 +1331,7 @@ object DataMessageProcessor {
       return null
     }
 
-    val groupRecord = SignalDatabase.groups.getGroup(threadRecipient.id).orNull()
+    val groupRecord = PirtchDatabase.groups.getGroup(threadRecipient.id).orNull()
     if (groupRecord != null && !groupRecord.members.contains(senderRecipient.id)) {
       warn(envelope.clientTimestamp!!, "[handlePinMessage] Sender is not in the group! timestamp: ${pinMessage.targetSentTimestamp}")
       return null
@@ -1361,7 +1361,7 @@ object DataMessageProcessor {
       messageExtras = MessageExtras(pinnedMessage = PinnedMessage(pinnedMessageId = targetMessageId, targetAuthorAci = pinMessage.targetAuthorAciBinary!!, targetTimestamp = pinMessage.targetSentTimestamp!!, pinDurationInSeconds = duration))
     )
 
-    val insertResult: InsertResult? = SignalDatabase.messages.insertMessageInbox(pinnedMessage).orNull()
+    val insertResult: InsertResult? = PirtchDatabase.messages.insertMessageInbox(pinnedMessage).orNull()
 
     return if (insertResult != null) {
       log(envelope.clientTimestamp!!, "Inserted a pinned message update at ${insertResult.messageId}")
@@ -1393,7 +1393,7 @@ object DataMessageProcessor {
 
     val targetAuthor = Recipient.externalPush(targetAuthorServiceId)
 
-    val targetMessage: MmsMessageRecord? = SignalDatabase.messages.getMessageFor(unpinMessage.targetSentTimestamp!!, targetAuthor.id) as? MmsMessageRecord
+    val targetMessage: MmsMessageRecord? = PirtchDatabase.messages.getMessageFor(unpinMessage.targetSentTimestamp!!, targetAuthor.id) as? MmsMessageRecord
     if (targetMessage == null) {
       warn(envelope.clientTimestamp!!, "[handleUnpinMessage] Could not find matching message! Putting it in the early message cache. timestamp: ${unpinMessage.targetSentTimestamp}")
       if (earlyMessageCacheEntry != null) {
@@ -1413,7 +1413,7 @@ object DataMessageProcessor {
       return null
     }
 
-    val targetThreadRecipientId = SignalDatabase.threads.getRecipientIdForThreadId(targetMessage.threadId)
+    val targetThreadRecipientId = PirtchDatabase.threads.getRecipientIdForThreadId(targetMessage.threadId)
     if (targetThreadRecipientId == null) {
       warn(envelope.clientTimestamp!!, "[handleUnpinMessage] Could not find a thread for the message! timestamp: ${unpinMessage.targetSentTimestamp}")
       return null
@@ -1424,7 +1424,7 @@ object DataMessageProcessor {
       return null
     }
 
-    val groupRecord = SignalDatabase.groups.getGroup(threadRecipient.id).orNull()
+    val groupRecord = PirtchDatabase.groups.getGroup(threadRecipient.id).orNull()
     if (groupRecord != null && !groupRecord.members.contains(senderRecipient.id)) {
       warn(envelope.clientTimestamp!!, "[handleUnpinMessage] Sender is not in the group! timestamp: ${unpinMessage.targetSentTimestamp}")
       return null
@@ -1440,7 +1440,7 @@ object DataMessageProcessor {
     }
 
     val targetMessageId = targetMessage.latestRevisionId?.id ?: targetMessage.id
-    SignalDatabase.messages.unpinMessage(targetMessageId, targetMessage.threadId)
+    PirtchDatabase.messages.unpinMessage(targetMessageId, targetMessage.threadId)
 
     return MessageId(targetMessageId)
   }
@@ -1458,7 +1458,7 @@ object DataMessageProcessor {
     }
     val targetAuthor = Recipient.externalPush(targetAuthorServiceId)
 
-    val targetMessage: MessageRecord? = SignalDatabase.messages.getMessageFor(targetSentTimestamp, targetAuthor.id)
+    val targetMessage: MessageRecord? = PirtchDatabase.messages.getMessageFor(targetSentTimestamp, targetAuthor.id)
     if (targetMessage == null) {
       warn(envelope.clientTimestamp!!, "[handleAdminRemoteDelete] Could not find matching message! timestamp: $targetSentTimestamp")
       if (earlyMessageCacheEntry != null) {
@@ -1468,7 +1468,7 @@ object DataMessageProcessor {
       return null
     }
 
-    val targetThreadRecipientId = SignalDatabase.threads.getRecipientIdForThreadId(targetMessage.threadId)
+    val targetThreadRecipientId = PirtchDatabase.threads.getRecipientIdForThreadId(targetMessage.threadId)
     if (targetThreadRecipientId == null) {
       warn(envelope.clientTimestamp!!, "[handleAdminRemoteDelete] Could not find a thread for the message! timestamp: $targetSentTimestamp author: ${targetAuthor.id}")
       return null
@@ -1479,14 +1479,14 @@ object DataMessageProcessor {
       return null
     }
 
-    val groupRecord = SignalDatabase.groups.getGroup(targetThreadRecipientId).orNull()
+    val groupRecord = PirtchDatabase.groups.getGroup(targetThreadRecipientId).orNull()
     if (groupRecord == null || !groupRecord.hasV2GroupProperties) {
       warn(envelope.clientTimestamp!!, "[handleAdminRemoteDelete] Invalid group.")
       return null
     }
 
     return if (MessageConstraintsUtil.isValidAdminDeleteReceive(targetMessage, senderRecipient, envelope.serverTimestamp!!, groupRecord)) {
-      SignalDatabase.messages.markAsRemoteDelete(targetMessage, senderRecipient.id)
+      PirtchDatabase.messages.markAsRemoteDelete(targetMessage, senderRecipient.id)
       AppDependencies.messageNotifier.updateNotification(context, ConversationId.fromMessageRecord(targetMessage))
       MessageId(targetMessage.id)
     } else {
@@ -1501,9 +1501,9 @@ object DataMessageProcessor {
   }
 
   fun notifyTypingStoppedFromIncomingMessage(senderRecipient: Recipient, threadRecipientId: RecipientId, device: Int) {
-    val threadId = SignalDatabase.threads.getThreadIdIfExistsFor(threadRecipientId)
+    val threadId = PirtchDatabase.threads.getThreadIdIfExistsFor(threadRecipientId)
 
-    if (threadId > 0 && SignalStore.settings.isTypingIndicatorsEnabled) {
+    if (threadId > 0 && PirtchStore.settings.isTypingIndicatorsEnabled) {
       debug("Typing stopped on thread $threadId due to an incoming message.")
       AppDependencies.typingStatusRepository.onTypingStopped(threadId, senderRecipient, device, true)
     }
@@ -1535,7 +1535,7 @@ object DataMessageProcessor {
       groupId = groupId
     )
 
-    return SignalDatabase.messages.insertMessageInbox(textMessage).orNull()
+    return PirtchDatabase.messages.insertMessageInbox(textMessage).orNull()
   }
 
   fun getValidatedQuote(context: Context, timestamp: Long, message: DataMessage, senderRecipient: Recipient, threadRecipient: Recipient): QuoteModel? {
@@ -1559,7 +1559,7 @@ object DataMessageProcessor {
       return quote.toMissingQuoteModel(authorId = authorId, groupRecipientId = null, missingState = QuoteMissingState.OriginalAndGroup)
     }
 
-    var quotedMessage = SignalDatabase.messages.getMessageFor(quote.id!!, authorId) as? MmsMessageRecord
+    var quotedMessage = PirtchDatabase.messages.getMessageFor(quote.id!!, authorId) as? MmsMessageRecord
 
     val isTargetValid = quotedMessage != null &&
       when {
@@ -1576,8 +1576,8 @@ object DataMessageProcessor {
       log(timestamp, "Found matching message record...")
 
       var thumbnailAttachment: Attachment? = null
-      val targetMessageAttachments = SignalDatabase.attachments.getAttachmentsForMessage(quotedMessage.id)
-      val mentions: List<Mention> = SignalDatabase.mentions.getMentionsForMessage(quotedMessage.id)
+      val targetMessageAttachments = PirtchDatabase.attachments.getAttachmentsForMessage(quotedMessage.id)
+      val mentions: List<Mention> = PirtchDatabase.mentions.getMentionsForMessage(quotedMessage.id)
 
       // The quote's thumbnail is the earliest image/video with data from the target message, but not from the target's own quote attachments to prevent propagating thumbnails.
       thumbnailAttachment = targetMessageAttachments
@@ -1605,7 +1605,7 @@ object DataMessageProcessor {
       }
 
       if (quotedMessage.isPaymentNotification) {
-        quotedMessage = SignalDatabase.payments.updateMessageWithPayment(quotedMessage) as MmsMessageRecord
+        quotedMessage = PirtchDatabase.payments.updateMessageWithPayment(quotedMessage) as MmsMessageRecord
       }
 
       val sharedContact = quotedMessage.sharedContacts.firstOrNull()
@@ -1652,11 +1652,11 @@ object DataMessageProcessor {
    */
   private fun getKnownGroupRecipientId(groupIdBytes: ByteString): RecipientId? {
     val groupId = GroupId.pushOrNull(groupIdBytes.toByteArray()) ?: return null
-    if (!SignalDatabase.groups.groupExists(groupId)) {
+    if (!PirtchDatabase.groups.groupExists(groupId)) {
       return null
     }
 
-    return SignalDatabase.recipients.getByGroupId(groupId).orNull()
+    return PirtchDatabase.recipients.getByGroupId(groupId).orNull()
   }
 
   /**
@@ -1683,7 +1683,7 @@ object DataMessageProcessor {
   }
 
   private fun isInQuotedGroup(quotedMessage: MmsMessageRecord, timestamp: Long, groupRecipientId: RecipientId): Boolean {
-    val groupThreadId = SignalDatabase.threads.getThreadIdIfExistsFor(groupRecipientId)
+    val groupThreadId = PirtchDatabase.threads.getThreadIdIfExistsFor(groupRecipientId)
     if (quotedMessage.threadId != groupThreadId) {
       warn(timestamp, "Quoted message is not in the quote's group! QuotedThread: ${quotedMessage.threadId} GroupThread: $groupThreadId")
       return false
@@ -1693,7 +1693,7 @@ object DataMessageProcessor {
   }
 
   private fun isSenderValid(quotedMessage: MmsMessageRecord, timestamp: Long, senderRecipient: Recipient, threadRecipient: Recipient): Boolean {
-    val destinationThreadId = SignalDatabase.threads.getThreadIdIfExistsFor(threadRecipient.id)
+    val destinationThreadId = PirtchDatabase.threads.getThreadIdIfExistsFor(threadRecipient.id)
     if (quotedMessage.threadId != destinationThreadId) {
       warn(timestamp, "Quoted message is in a different thread! QuotedThread: ${quotedMessage.threadId} DestinationThread: $destinationThreadId")
       return false
@@ -1701,7 +1701,7 @@ object DataMessageProcessor {
 
     if (threadRecipient.isGroup) {
       // e.g. a download that failed mid-playback. Refreshing would drop it out from under the user.
-      val groupRecord = SignalDatabase.groups.getGroup(threadRecipient.id).orNull()
+      val groupRecord = PirtchDatabase.groups.getGroup(threadRecipient.id).orNull()
       if (groupRecord != null && !groupRecord.members.contains(senderRecipient.id)) {
         warn(timestamp, "Sender is not in the group! Thread: ${quotedMessage.threadId} Sender: ${senderRecipient.id}")
         return false
@@ -1728,7 +1728,7 @@ object DataMessageProcessor {
     threadRecipient: Recipient,
     batchCache: BatchCache
   ): MessageId? {
-    val targetMessage = SignalDatabase.messages.getMessageFor(targetSentTimestamp, targetAuthor.id)
+    val targetMessage = PirtchDatabase.messages.getMessageFor(targetSentTimestamp, targetAuthor.id)
     if (targetMessage == null) {
       warn(envelope.clientTimestamp!!, "[handlePollValidation] Could not find matching message! Putting it in the early message cache. timestamp: $targetSentTimestamp  author: ${targetAuthor.id}")
       if (earlyMessageCacheEntry != null) {
@@ -1743,7 +1743,7 @@ object DataMessageProcessor {
       return null
     }
 
-    val targetThreadRecipientId = SignalDatabase.threads.getRecipientIdForThreadId(targetMessage.threadId)
+    val targetThreadRecipientId = PirtchDatabase.threads.getRecipientIdForThreadId(targetMessage.threadId)
     if (targetThreadRecipientId == null) {
       warn(envelope.clientTimestamp!!, "[handlePollValidation] Could not find a thread for the message. timestamp: $targetSentTimestamp  author: ${targetAuthor.id}")
       return null
@@ -1754,7 +1754,7 @@ object DataMessageProcessor {
       return null
     }
 
-    val groupRecord = SignalDatabase.groups.getGroup(targetThreadRecipientId).orNull()
+    val groupRecord = PirtchDatabase.groups.getGroup(targetThreadRecipientId).orNull()
     if (groupRecord != null && !groupRecord.members.contains(senderRecipient.id)) {
       warn(envelope.clientTimestamp!!, "[handlePollValidation] Sender is not in the group. timestamp: $targetSentTimestamp author: ${targetAuthor.id}")
       return null
@@ -1812,7 +1812,7 @@ object DataMessageProcessor {
     val emoji: String? = sticker.emoji?.takeIf { EmojiUtil.isEmoji(it) }
 
     val stickerLocator = StickerLocator(packId, packKey, stickerId, emoji)
-    val stickerRecord: StickerRecord? = SignalDatabase.stickers.getSticker(stickerLocator.packId, stickerLocator.stickerId, false)
+    val stickerRecord: StickerRecord? = PirtchDatabase.stickers.getSticker(stickerLocator.packId, stickerLocator.stickerId, false)
 
     return if (stickerRecord != null) {
       LocalStickerAttachment(stickerRecord, stickerLocator)

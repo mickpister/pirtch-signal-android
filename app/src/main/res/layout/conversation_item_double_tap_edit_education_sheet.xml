@@ -27,7 +27,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/handle"
-        app:tint="@color/signal_icon_tint_primary"
+        app:tint="@color/pirtch_icon_tint_primary"
         app:srcCompat="@drawable/ic_tap_outline_24" />
 
     <TextView
@@ -37,7 +37,7 @@
         android:layout_marginTop="16dp"
         android:layout_marginBottom="24dp"
         android:text="@string/DoubleTapEditEducationSheet__double_tap_edit_title"
-        android:textAppearance="@style/Signal.Text.TitleLarge"
+        android:textAppearance="@style/Pirtch.Text.TitleLarge"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/image" />
@@ -50,17 +50,17 @@
         android:layout_marginHorizontal="30dp"
         android:gravity="center"
         android:text="@string/DoubleTapEditEducationSheet__quickly_tap_twice"
-        android:textAppearance="@style/Signal.Text.BodyLarge"
-        android:textColor="@color/signal_colorSecondary"
+        android:textAppearance="@style/Pirtch.Text.BodyLarge"
+        android:textColor="@color/pirtch_colorSecondary"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/title" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/got_it"
-        style="@style/Signal.Widget.Button.Medium.Primary"
-        android:backgroundTint="@color/signal_colorPrimaryContainer"
-        android:textColor="@color/signal_colorOnPrimaryContainer"
+        style="@style/Pirtch.Widget.Button.Medium.Primary"
+        android:backgroundTint="@color/pirtch_colorPrimaryContainer"
+        android:textColor="@color/pirtch_colorOnPrimaryContainer"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="36dp"

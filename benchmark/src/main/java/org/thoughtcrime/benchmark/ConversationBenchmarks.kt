@@ -49,7 +49,7 @@ class ConversationBenchmarks {
         device.waitForIdle()
       }) {
       device.findObject(By.textContains("Buddy")).click()
-      device.wait(Until.hasObject(By.textContains("Signal message")), 10_000L)
+      device.wait(Until.hasObject(By.textContains("Pirtch message")), 10_000L)
       device.wait(Until.hasObject(By.textContains("Test")), 5_000L)
     }
   }

@@ -1,7 +1,7 @@
 package org.thoughtcrime.securesms.mediasend.v2
 
 import android.view.animation.Interpolator
-import org.signal.core.ui.view.createDefaultCubicBezierInterpolator
+import org.pirtch.core.ui.view.createDefaultCubicBezierInterpolator
 
 object MediaAnimations {
   /**

@@ -24,8 +24,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import org.signal.contacts.SystemContactsRepository
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.contacts.SystemContactsRepository
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.contacts.index.ContactIndexRecord
 import org.thoughtcrime.securesms.contacts.index.ContactIndexRepository
 import org.thoughtcrime.securesms.contacts.index.ContactIndexType
@@ -54,31 +54,31 @@ class ContactIndexSourceTest {
 
   /**
    * Contacts permission can go away after the index was built, which leaves rows whose address book half is
-   * no longer readable. Those still have a Signal profile to share, so they degrade rather than throw.
+   * no longer readable. Those still have a Pirtch profile to share, so they degrade rather than throw.
    */
   @Test
-  fun `losing contacts permission degrades an address book row to its signal profile`() = runTest(testDispatcher) {
+  fun `losing contacts permission degrades an address book row to its pirtch profile`() = runTest(testDispatcher) {
     val resolved = sourceThatThrows(SecurityException("denied")).resolve(addressBookRecord(recipientId = RecipientId.from(7)))
 
-    assertThat(resolved).isEqualTo(SharedContactSource.SignalContact(RecipientId.from(7)))
+    assertThat(resolved).isEqualTo(SharedContactSource.PirtchContact(RecipientId.from(7)))
   }
 
   @Test
-  fun `losing contacts permission on a row with no signal profile resolves to nothing`() = runTest(testDispatcher) {
+  fun `losing contacts permission on a row with no pirtch profile resolves to nothing`() = runTest(testDispatcher) {
     val resolved = sourceThatThrows(SecurityException("denied")).resolve(addressBookRecord(recipientId = null))
 
     assertThat(resolved).isNull()
   }
 
   @Test
-  fun `a lookup key the provider rejects degrades an address book row to its signal profile`() = runTest(testDispatcher) {
+  fun `a lookup key the provider rejects degrades an address book row to its pirtch profile`() = runTest(testDispatcher) {
     val resolved = sourceThatThrows(IllegalArgumentException("Invalid lookup id: $LOOKUP_KEY")).resolve(addressBookRecord(recipientId = RecipientId.from(7)))
 
-    assertThat(resolved).isEqualTo(SharedContactSource.SignalContact(RecipientId.from(7)))
+    assertThat(resolved).isEqualTo(SharedContactSource.PirtchContact(RecipientId.from(7)))
   }
 
   @Test
-  fun `a lookup key the provider rejects on a row with no signal profile resolves to nothing`() = runTest(testDispatcher) {
+  fun `a lookup key the provider rejects on a row with no pirtch profile resolves to nothing`() = runTest(testDispatcher) {
     val resolved = sourceThatThrows(IllegalArgumentException("Invalid lookup id: $LOOKUP_KEY")).resolve(addressBookRecord(recipientId = null))
 
     assertThat(resolved).isNull()

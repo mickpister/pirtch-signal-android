@@ -23,17 +23,17 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.signal.core.database.deleteAll
-import org.signal.donations.InAppPaymentType
+import org.pirtch.core.database.deleteAll
+import org.pirtch.donations.InAppPaymentType
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.app.subscription.permits.DonationPermits
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.testing.DisableAnimationsRule
 import org.thoughtcrime.securesms.testing.GooglePayTestRule
 import org.thoughtcrime.securesms.testing.InAppPaymentsRule
 import org.thoughtcrime.securesms.testing.RxTestSchedulerRule
-import org.thoughtcrime.securesms.testing.SignalActivityRule
+import org.thoughtcrime.securesms.testing.PirtchActivityRule
 import org.thoughtcrime.securesms.testing.actions.scrollToDescendant
 import org.thoughtcrime.securesms.testing.launchAndFlush
 
@@ -41,7 +41,7 @@ import org.thoughtcrime.securesms.testing.launchAndFlush
 @RunWith(AndroidJUnit4::class)
 class CheckoutFlowActivityTest__OneTimeDonations {
   @get:Rule
-  val harness = SignalActivityRule(othersCount = 10)
+  val harness = PirtchActivityRule(othersCount = 10)
 
   @get:Rule
   val iapRule = InAppPaymentsRule()
@@ -62,7 +62,7 @@ class CheckoutFlowActivityTest__OneTimeDonations {
 
   @Before
   fun setUp() {
-    SignalDatabase.inAppPayments.writableDatabase.deleteAll(InAppPaymentTable.TABLE_NAME)
+    PirtchDatabase.inAppPayments.writableDatabase.deleteAll(InAppPaymentTable.TABLE_NAME)
     startJobLoopForTests()
   }
 
@@ -82,8 +82,8 @@ class CheckoutFlowActivityTest__OneTimeDonations {
     onView(allOf(withId(R.id.boost_1), isClickable())).perform(ViewActions.click())
     rxRule.defaultTestScheduler.triggerActions()
 
-    scrollToDescendant(R.id.recycler, withText(R.string.DonateToSignalFragment__continue), rxRule.defaultTestScheduler)
-    onView(withText(R.string.DonateToSignalFragment__continue)).perform(ViewActions.click())
+    scrollToDescendant(R.id.recycler, withText(R.string.DonateToPirtchFragment__continue), rxRule.defaultTestScheduler)
+    onView(withText(R.string.DonateToPirtchFragment__continue)).perform(ViewActions.click())
     rxRule.defaultTestScheduler.triggerActions()
 
     scenario.selectGooglePay(composeRule, rxRule.defaultTestScheduler, InAppPaymentType.ONE_TIME_DONATION)

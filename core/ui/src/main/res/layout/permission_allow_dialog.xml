@@ -21,7 +21,7 @@
 
     <TextView
         android:id="@+id/permission_title"
-        style="@style/Signal.Text.Title"
+        style="@style/Pirtch.Text.Title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center"
@@ -29,7 +29,7 @@
 
     <TextView
         android:id="@+id/permission_details"
-        style="@style/Signal.Text.BodySmall"
+        style="@style/Pirtch.Text.BodySmall"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="15dp"

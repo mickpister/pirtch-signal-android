@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.conversation
 
-import org.signal.core.util.Util
+import org.pirtch.core.util.Util
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min

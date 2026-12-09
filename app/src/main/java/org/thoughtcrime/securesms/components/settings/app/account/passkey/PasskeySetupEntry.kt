@@ -15,16 +15,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
-import org.signal.appsettings.passkeysetup.PasskeySetupAction
-import org.signal.appsettings.passkeysetup.PasskeySetupEvent
-import org.signal.appsettings.passkeysetup.PasskeySetupScreen
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.core.ui.compose.CollectActions
-import org.signal.core.util.logging.Log
-import org.signal.passwordmanager.PasskeyCreationResult
-import org.signal.passwordmanager.SignalPasskeyManager
+import org.pirtch.appsettings.passkeysetup.PasskeySetupAction
+import org.pirtch.appsettings.passkeysetup.PasskeySetupEvent
+import org.pirtch.appsettings.passkeysetup.PasskeySetupScreen
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.core.ui.compose.CollectActions
+import org.pirtch.core.util.logging.Log
+import org.pirtch.passwordmanager.PasskeyCreationResult
+import org.pirtch.passwordmanager.PirtchPasskeyManager
 import org.thoughtcrime.securesms.util.CommunicationActions
-import org.signal.appsettings.R as AppSettingsR
+import org.pirtch.appsettings.R as AppSettingsR
 
 private const val TAG = "PasskeySetupEntry"
 
@@ -51,7 +51,7 @@ fun PasskeySetupEntry(parentEventEmitter: (AppSettingsNavigationEvent) -> Unit) 
       is PasskeySetupAction.CreatePasskey -> scope.launch {
         val parameters = action.parameters
         val result = try {
-          SignalPasskeyManager.createPasskey(
+          PirtchPasskeyManager.createPasskey(
             activityContext = activity,
             rpId = parameters.relyingPartyId,
             rpName = parameters.relyingPartyName,

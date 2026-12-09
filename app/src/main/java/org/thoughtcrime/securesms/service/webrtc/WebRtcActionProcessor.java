@@ -9,8 +9,8 @@ import androidx.annotation.Nullable;
 
 import java.util.stream.Collectors;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.logging.Log;
 import org.signal.libsignal.protocol.IdentityKey;
 import org.signal.libsignal.protocol.InvalidKeyException;
 import org.signal.ringrtc.CallException;
@@ -25,11 +25,11 @@ import org.thoughtcrime.securesms.components.webrtc.BroadcastVideoSink;
 import org.thoughtcrime.securesms.components.webrtc.EglBaseWrapper;
 import org.thoughtcrime.securesms.components.webrtc.GroupCallSafetyNumberChangeNotificationUtil;
 import org.thoughtcrime.securesms.database.CallTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.events.CallParticipant;
 import org.thoughtcrime.securesms.events.WebRtcViewModel;
 import org.thoughtcrime.securesms.groups.GroupId;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.notifications.profiles.NotificationProfile;
 import org.thoughtcrime.securesms.notifications.profiles.NotificationProfiles;
 import org.thoughtcrime.securesms.recipients.Recipient;
@@ -44,20 +44,20 @@ import org.thoughtcrime.securesms.service.webrtc.WebRtcData.ReceivedOfferMetadat
 import org.thoughtcrime.securesms.service.webrtc.state.WebRtcEphemeralState;
 import org.thoughtcrime.securesms.service.webrtc.state.WebRtcServiceState;
 import org.thoughtcrime.securesms.service.webrtc.state.WebRtcServiceStateBuilder;
-import org.signal.core.util.AppForegroundObserver;
+import org.pirtch.core.util.AppForegroundObserver;
 import org.thoughtcrime.securesms.util.NetworkUtil;
 import org.thoughtcrime.securesms.util.TelephonyUtil;
-import org.thoughtcrime.securesms.webrtc.audio.SignalAudioManager;
+import org.thoughtcrime.securesms.webrtc.audio.PirtchAudioManager;
 import org.thoughtcrime.securesms.webrtc.locks.LockManager;
 import org.webrtc.PeerConnection;
-import org.whispersystems.signalservice.api.messages.calls.AnswerMessage;
-import org.whispersystems.signalservice.api.messages.calls.BusyMessage;
-import org.whispersystems.signalservice.api.messages.calls.HangupMessage;
-import org.whispersystems.signalservice.api.messages.calls.IceUpdateMessage;
-import org.whispersystems.signalservice.api.messages.calls.OfferMessage;
-import org.whispersystems.signalservice.api.messages.calls.SignalServiceCallMessage;
-import org.signal.core.models.ServiceId;
-import org.signal.core.models.ServiceId.ACI;
+import org.whispersystems.pirtchservice.api.messages.calls.AnswerMessage;
+import org.whispersystems.pirtchservice.api.messages.calls.BusyMessage;
+import org.whispersystems.pirtchservice.api.messages.calls.HangupMessage;
+import org.whispersystems.pirtchservice.api.messages.calls.IceUpdateMessage;
+import org.whispersystems.pirtchservice.api.messages.calls.OfferMessage;
+import org.whispersystems.pirtchservice.api.messages.calls.PirtchServiceCallMessage;
+import org.pirtch.core.models.ServiceId;
+import org.pirtch.core.models.ServiceId.ACI;
 
 import java.util.Collection;
 import java.util.List;
@@ -77,7 +77,7 @@ import static org.thoughtcrime.securesms.service.webrtc.WebRtcData.ReceivedAnswe
  * For example, the {@link OutgoingCallActionProcessor} responds to the the
  * {@link #handleReceivedBusy(WebRtcServiceState, CallMetadata)} event but no others do.
  * <p>
- * Processing of the actions occur in by calls from {@link SignalCallManager} and
+ * Processing of the actions occur in by calls from {@link PirtchCallManager} and
  * result in atomic state updates that are returned to the caller. Part of the state change can be
  * the replacement of the current action processor.
  */
@@ -137,7 +137,7 @@ public abstract class WebRtcActionProcessor {
 
     OfferMessage             offerMessage        = new OfferMessage(callMetadata.getCallId().longValue(), offerMetadata.getOfferType(), offerMetadata.getOpaque());
     Integer                  destinationDeviceId = broadcast ? null : callMetadata.getRemoteDevice();
-    SignalServiceCallMessage callMessage         = SignalServiceCallMessage.forOffer(offerMessage, destinationDeviceId);
+    PirtchServiceCallMessage callMessage         = PirtchServiceCallMessage.forOffer(offerMessage, destinationDeviceId);
 
     Recipient callRecipient = currentState.getCallInfoState().getCallRecipient();
     RecipientUtil.shareProfileIfFirstSecureMessage(callRecipient);
@@ -219,7 +219,7 @@ public abstract class WebRtcActionProcessor {
       return currentState;
     }
 
-    NotificationProfile activeProfile = NotificationProfiles.getActiveProfile(SignalDatabase.notificationProfiles().getProfiles());
+    NotificationProfile activeProfile = NotificationProfiles.getActiveProfile(PirtchDatabase.notificationProfiles().getProfiles());
     if (activeProfile != null && !(activeProfile.isRecipientAllowed(callMetadata.getRemotePeer().getId()) || activeProfile.getAllowAllCalls())) {
       Log.w(tag, "Caller is excluded by notification profile.");
       webRtcInteractor.insertMissedCall(callMetadata.getRemotePeer(), receivedOfferMetadata.getServerReceivedTimestamp(), offerMetadata.getOfferType() == OfferMessage.Type.VIDEO_CALL, CallTable.Event.MISSED_NOTIFICATION_PROFILE);
@@ -251,7 +251,7 @@ public abstract class WebRtcActionProcessor {
 
     try {
       byte[] remoteIdentityKey = WebRtcUtil.getPublicKeyBytes(receivedOfferMetadata.getRemoteIdentityKey());
-      byte[] localIdentityKey  = WebRtcUtil.getPublicKeyBytes(SignalStore.account().getAciIdentityKey().getPublicKey().serialize());
+      byte[] localIdentityKey  = WebRtcUtil.getPublicKeyBytes(PirtchStore.account().getAciIdentityKey().getPublicKey().serialize());
 
       webRtcInteractor.getCallManager().receivedOffer(callMetadata.getCallId(),
                                                       callMetadata.getRemotePeer(),
@@ -259,7 +259,7 @@ public abstract class WebRtcActionProcessor {
                                                       offerMetadata.getOpaque(),
                                                       messageAgeSec,
                                                       WebRtcUtil.getCallMediaTypeFromOfferType(offerMetadata.getOfferType()),
-                                                      SignalStore.account().getDeviceId(),
+                                                      PirtchStore.account().getDeviceId(),
                                                       remoteIdentityKey,
                                                       localIdentityKey);
     } catch (CallException | InvalidKeyException e) {
@@ -320,7 +320,7 @@ public abstract class WebRtcActionProcessor {
 
     try {
       if (busy) {
-        webRtcInteractor.sendCallMessage(activePeer, SignalServiceCallMessage.forBusy(new BusyMessage(callId), null));
+        webRtcInteractor.sendCallMessage(activePeer, PirtchServiceCallMessage.forBusy(new BusyMessage(callId), null));
       }
       if (busy || currentState.getCallInfoState().getCallState() == WebRtcViewModel.State.CALL_INCOMING) {
         webRtcInteractor.insertMissedCall(activePeer, activePeer.getCallStartTimestamp(), currentState.getCallSetupState(id).isRemoteVideoOffer());
@@ -360,7 +360,7 @@ public abstract class WebRtcActionProcessor {
 
     AnswerMessage answerMessage          = new AnswerMessage(callMetadata.getCallId().longValue(), answerMetadata.getOpaque());
     Integer       destinationDeviceId    = broadcast ? null : callMetadata.getRemoteDevice();
-    SignalServiceCallMessage callMessage = SignalServiceCallMessage.forAnswer(answerMessage, destinationDeviceId);
+    PirtchServiceCallMessage callMessage = PirtchServiceCallMessage.forAnswer(answerMessage, destinationDeviceId);
 
     webRtcInteractor.sendCallMessage(callMetadata.getRemotePeer(), callMessage);
 
@@ -391,7 +391,7 @@ public abstract class WebRtcActionProcessor {
 
     BusyMessage              busyMessage         = new BusyMessage(callMetadata.getCallId().longValue());
     Integer                  destinationDeviceId = broadcast ? null : callMetadata.getRemoteDevice();
-    SignalServiceCallMessage callMessage         = SignalServiceCallMessage.forBusy(busyMessage, destinationDeviceId);
+    PirtchServiceCallMessage callMessage         = PirtchServiceCallMessage.forBusy(busyMessage, destinationDeviceId);
 
     webRtcInteractor.sendCallMessage(callMetadata.getRemotePeer(), callMessage);
 
@@ -469,7 +469,7 @@ public abstract class WebRtcActionProcessor {
 
     HangupMessage            hangupMessage       = new HangupMessage(callMetadata.getCallId().longValue(), hangupMetadata.getType(), hangupMetadata.getDeviceId());
     Integer                  destinationDeviceId = broadcast ? null : callMetadata.getRemoteDevice();
-    SignalServiceCallMessage callMessage         = SignalServiceCallMessage.forHangup(hangupMessage, destinationDeviceId);
+    PirtchServiceCallMessage callMessage         = PirtchServiceCallMessage.forHangup(hangupMessage, destinationDeviceId);
 
     webRtcInteractor.sendCallMessage(callMetadata.getRemotePeer(), callMessage);
 
@@ -518,7 +518,7 @@ public abstract class WebRtcActionProcessor {
     return builder.build();
   }
 
-  protected @NonNull WebRtcServiceState handleAudioDeviceChanged(@NonNull WebRtcServiceState currentState, @NonNull SignalAudioManager.AudioDevice activeDevice, @NonNull Set<SignalAudioManager.AudioDevice> availableDevices) {
+  protected @NonNull WebRtcServiceState handleAudioDeviceChanged(@NonNull WebRtcServiceState currentState, @NonNull PirtchAudioManager.AudioDevice activeDevice, @NonNull Set<PirtchAudioManager.AudioDevice> availableDevices) {
     Log.i(tag, "handleAudioDeviceChanged not processed");
     return currentState;
   }
@@ -543,7 +543,7 @@ public abstract class WebRtcActionProcessor {
     return currentState;
   }
 
-  protected @NonNull WebRtcServiceState handleSetUserAudioDevice(@NonNull WebRtcServiceState currentState, @NonNull SignalAudioManager.ChosenAudioDeviceIdentifier userDevice) {
+  protected @NonNull WebRtcServiceState handleSetUserAudioDevice(@NonNull WebRtcServiceState currentState, @NonNull PirtchAudioManager.ChosenAudioDeviceIdentifier userDevice) {
     Log.i(tag, "handleSetUserAudioDevice not processed");
     return currentState;
   }
@@ -569,7 +569,7 @@ public abstract class WebRtcActionProcessor {
                                                             .collect(Collectors.toList());
 
     Integer                  destinationDeviceId = broadcast ? null : callMetadata.getRemoteDevice();
-    SignalServiceCallMessage callMessage         = SignalServiceCallMessage.forIceUpdates(iceUpdateMessages, destinationDeviceId);
+    PirtchServiceCallMessage callMessage         = PirtchServiceCallMessage.forIceUpdates(iceUpdateMessages, destinationDeviceId);
 
     webRtcInteractor.sendCallMessage(callMetadata.getRemotePeer(), callMessage);
 
@@ -897,7 +897,7 @@ public abstract class WebRtcActionProcessor {
     try {
       webRtcInteractor.getCallManager().receivedCallMessage(opaqueMessageMetadata.getUuid(),
                                                             opaqueMessageMetadata.getRemoteDeviceId(),
-                                                            SignalStore.account().getDeviceId(),
+                                                            PirtchStore.account().getDeviceId(),
                                                             opaqueMessageMetadata.getOpaque(),
                                                             opaqueMessageMetadata.getMessageAgeSeconds());
     } catch (CallException e) {
@@ -920,7 +920,7 @@ public abstract class WebRtcActionProcessor {
       if (ringUpdate != RingUpdate.BUSY_LOCALLY && ringUpdate != RingUpdate.BUSY_ON_ANOTHER_DEVICE) {
         webRtcInteractor.getCallManager().cancelGroupRing(groupId.getDecodedId(), ringId, CallManager.RingCancelReason.Busy);
       }
-      SignalDatabase.calls().insertOrUpdateGroupCallFromRingState(ringId,
+      PirtchDatabase.calls().insertOrUpdateGroupCallFromRingState(ringId,
                                                                   remotePeerGroup.getId(),
                                                                   sender,
                                                                   System.currentTimeMillis(),

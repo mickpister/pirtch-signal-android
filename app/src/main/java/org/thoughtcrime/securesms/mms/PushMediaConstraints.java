@@ -6,15 +6,15 @@ import androidx.annotation.IntRange;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.Util;
-import org.signal.mediasend.MediaConstraints;
-import org.signal.core.models.media.SentMediaQuality;
-import org.signal.remoteconfig.RemoteConfig;
+import org.pirtch.core.util.Util;
+import org.pirtch.mediasend.MediaConstraints;
+import org.pirtch.core.models.media.SentMediaQuality;
+import org.pirtch.remoteconfig.RemoteConfig;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.jobs.AttachmentUploadJob;
 import org.thoughtcrime.securesms.util.LocaleRemoteConfig;
 import org.thoughtcrime.securesms.video.TranscodingConfig;
-import org.whispersystems.signalservice.api.crypto.AttachmentCipherStreamUtil;
+import org.whispersystems.pirtchservice.api.crypto.AttachmentCipherStreamUtil;
 
 import java.util.Arrays;
 import java.util.List;

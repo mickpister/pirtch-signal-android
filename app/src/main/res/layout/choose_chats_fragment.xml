@@ -44,7 +44,7 @@
         android:id="@+id/done_button"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        style="@style/Signal.Widget.Button.Medium.Tonal"
+        style="@style/Pirtch.Widget.Button.Medium.Tonal"
         android:layout_marginEnd="24dp"
         android:layout_marginBottom="16dp"
         app:layout_constraintEnd_toEndOf="parent"

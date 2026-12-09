@@ -7,7 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.signal.core.util.concurrent.SignalExecutors
+import org.pirtch.core.util.concurrent.PirtchExecutors
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.atomic.AtomicBoolean
@@ -25,7 +25,7 @@ class DatabaseObserverTest {
 
   @Before
   fun setup() {
-    db = SignalDatabase.instance!!.signalWritableDatabase
+    db = PirtchDatabase.instance!!.pirtchWritableDatabase
     observer = AppDependencies.databaseObserver
   }
 
@@ -112,7 +112,7 @@ class DatabaseObserverTest {
     db.beginTransaction()
 
     val latch = CountDownLatch(1)
-    SignalExecutors.BOUNDED.execute {
+    PirtchExecutors.BOUNDED.execute {
       val hasRun = AtomicBoolean(false)
 
       observer.registerConversationObserver(1) { hasRun.set(true) }

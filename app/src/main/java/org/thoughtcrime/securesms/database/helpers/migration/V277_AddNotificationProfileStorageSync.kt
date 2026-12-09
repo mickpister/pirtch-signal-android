@@ -6,16 +6,16 @@
 package org.thoughtcrime.securesms.database.helpers.migration
 
 import android.app.Application
-import org.signal.core.util.Base64
-import org.signal.core.util.readToList
-import org.signal.core.util.requireLong
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.requireLong
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
 
 /**
  * Adds columns to notification profiles to support storage service, drops names unique constraint, sets all profiles with a storage service id.
  */
-object V277_AddNotificationProfileStorageSync : SignalDatabaseMigration {
+object V277_AddNotificationProfileStorageSync : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     // Rebuild table to drop unique constraint on 'name'
     db.execSQL(

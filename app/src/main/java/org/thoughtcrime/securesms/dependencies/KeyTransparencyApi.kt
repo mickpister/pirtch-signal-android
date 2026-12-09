@@ -1,6 +1,6 @@
 package org.thoughtcrime.securesms.dependencies
 
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.signal.libsignal.keytrans.KeyTransparencyException
 import org.signal.libsignal.net.KeyTransparency
 import org.signal.libsignal.net.KeyTransparency.CheckMode
@@ -9,12 +9,12 @@ import org.signal.libsignal.protocol.IdentityKey
 import org.signal.libsignal.protocol.ServiceId
 import org.signal.libsignal.usernames.UsernameHash
 import org.thoughtcrime.securesms.database.model.KeyTransparencyStore
-import org.whispersystems.signalservice.api.websocket.SignalWebSocket
+import org.whispersystems.pirtchservice.api.websocket.PirtchWebSocket
 
 /**
  * Operations used when interacting with [org.signal.libsignal.net.KeyTransparencyClient]
  */
-class KeyTransparencyApi(private val unauthWebSocket: SignalWebSocket.UnauthenticatedWebSocket) {
+class KeyTransparencyApi(private val unauthWebSocket: PirtchWebSocket.UnauthenticatedWebSocket) {
 
   companion object {
     val TAG = Log.tag(KeyTransparencyApi::class.java)

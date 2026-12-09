@@ -1,6 +1,6 @@
 package org.thoughtcrime.securesms.payments
 
-import org.signal.core.util.Hex
+import org.pirtch.core.util.Hex
 
 /**
  * Represents the service configuration values for a given MobileCoin config, used to build

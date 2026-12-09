@@ -11,13 +11,13 @@ import android.provider.ContactsContract;
 import androidx.annotation.NonNull;
 import androidx.annotation.WorkerThread;
 
-import org.signal.core.util.CursorUtil;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.CursorUtil;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.database.RecipientTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
-import org.signal.core.ui.permissions.Permissions;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
+import org.pirtch.core.ui.permissions.Permissions;
 import org.thoughtcrime.securesms.recipients.Recipient;
-import org.signal.core.util.ServiceUtil;
+import org.pirtch.core.util.ServiceUtil;
 
 import java.util.concurrent.TimeUnit;
 
@@ -150,7 +150,7 @@ public final class DoNotDisturbUtil {
   }
 
   private static boolean isRepeatCaller(@NonNull Context context, @NonNull Recipient recipient) {
-    return SignalDatabase.threads().hasCalledSince(recipient, System.currentTimeMillis() - TimeUnit.MINUTES.toMillis(15));
+    return PirtchDatabase.threads().hasCalledSince(recipient, System.currentTimeMillis() - TimeUnit.MINUTES.toMillis(15));
   }
 
 }

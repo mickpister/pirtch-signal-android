@@ -15,9 +15,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Base64
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Base64
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.attachments.Cdn
 import org.thoughtcrime.securesms.attachments.PointerAttachment
@@ -25,7 +25,7 @@ import org.thoughtcrime.securesms.mms.OutgoingMessage
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
 import org.thoughtcrime.securesms.util.MediaUtil
-import org.whispersystems.signalservice.internal.util.Util
+import org.whispersystems.pirtchservice.internal.util.Util
 import java.util.UUID
 import kotlin.time.Duration.Companion.days
 
@@ -46,7 +46,7 @@ class MessageTableTest_outgoingEditAttachments {
     every { RemoteConfig.adminDeleteThreshold } returns 1.days.inWholeSeconds
 
     contactId = recipients.createRecipient("Contact Name")
-    threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(contactId))
+    threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(contactId))
   }
 
   @Test
@@ -89,7 +89,7 @@ class MessageTableTest_outgoingEditAttachments {
   }
 
   private fun contentTypes(messageId: Long): List<String?> {
-    return SignalDatabase.attachments.getAttachmentsForMessage(messageId).map { it.contentType }
+    return PirtchDatabase.attachments.getAttachmentsForMessage(messageId).map { it.contentType }
   }
 
   private fun pointer(contentType: String): PointerAttachment {

@@ -4,13 +4,13 @@ import android.content.Context;
 
 import androidx.annotation.NonNull;
 
-import org.signal.donations.InAppPaymentType;
+import org.pirtch.donations.InAppPaymentType;
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository;
 import org.thoughtcrime.securesms.database.InAppPaymentTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord;
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.recipients.Recipient;
 
 final class LogSectionBadges implements LogSection {
@@ -22,45 +22,45 @@ final class LogSectionBadges implements LogSection {
 
   @Override
   public @NonNull CharSequence getContent(@NonNull Context context) {
-    if (!SignalStore.account().isRegistered()) {
+    if (!PirtchStore.account().isRegistered()) {
       return "Unregistered";
     }
 
-    if (SignalStore.account().getAci() == null) {
+    if (PirtchStore.account().getAci() == null) {
       return "Self not yet available!";
     }
 
-    InAppPaymentTable.InAppPayment latestRecurringDonation = SignalDatabase.inAppPayments().getLatestInAppPaymentByType(InAppPaymentType.RECURRING_DONATION);
+    InAppPaymentTable.InAppPayment latestRecurringDonation = PirtchDatabase.inAppPayments().getLatestInAppPaymentByType(InAppPaymentType.RECURRING_DONATION);
 
     if (latestRecurringDonation != null) {
       InAppPaymentSubscriberRecord donationSubscriber = InAppPaymentsRepository.getSubscriber(InAppPaymentSubscriberRecord.Type.DONATION);
       boolean shouldCancel = donationSubscriber != null
           ? donationSubscriber.getRequiresCancel()
-          : SignalStore.inAppPayments().getShouldCancelSubscriptionBeforeNextSubscribeAttempt();
+          : PirtchStore.inAppPayments().getShouldCancelSubscriptionBeforeNextSubscribeAttempt();
 
       return new StringBuilder().append("Badge Count                       : ").append(Recipient.self().getBadges().size()).append("\n")
-                                .append("ExpiredBadge                      : ").append(SignalStore.inAppPayments().getExpiredBadge() != null).append("\n")
-                                .append("LastKeepAliveLaunchTime           : ").append(SignalStore.inAppPayments().getLastKeepAliveLaunchTime()).append("\n")
-                                .append("LastEndOfPeriod                   : ").append(SignalStore.inAppPayments().getLastEndOfPeriod()).append("\n")
+                                .append("ExpiredBadge                      : ").append(PirtchStore.inAppPayments().getExpiredBadge() != null).append("\n")
+                                .append("LastKeepAliveLaunchTime           : ").append(PirtchStore.inAppPayments().getLastKeepAliveLaunchTime()).append("\n")
+                                .append("LastEndOfPeriod                   : ").append(PirtchStore.inAppPayments().getLastEndOfPeriod()).append("\n")
                                 .append("InAppPayment.State                : ").append(latestRecurringDonation.getState()).append("\n")
                                 .append("InAppPayment.EndOfPeriod          : ").append(latestRecurringDonation.getEndOfPeriodSeconds()).append("\n")
                                 .append("InAppPaymentData.PaymentMethodType: ").append(getPaymentMethod(latestRecurringDonation.getData())).append("\n")
                                 .append("InAppPaymentData.RedemptionState  : ").append(getRedemptionStage(latestRecurringDonation.getData())).append("\n")
                                 .append("InAppPaymentData.Error            : ").append(getError(latestRecurringDonation.getData())).append("\n")
                                 .append("InAppPaymentData.Cancellation     : ").append(getCancellation(latestRecurringDonation.getData())).append("\n")
-                                .append("DisplayBadgesOnProfile            : ").append(SignalStore.inAppPayments().getDisplayBadgesOnProfile()).append("\n")
+                                .append("DisplayBadgesOnProfile            : ").append(PirtchStore.inAppPayments().getDisplayBadgesOnProfile()).append("\n")
                                 .append("ShouldCancelBeforeNextAttempt     : ").append(shouldCancel).append("\n")
-                                .append("IsUserManuallyCancelledDonation   : ").append(SignalStore.inAppPayments().isDonationSubscriptionManuallyCancelled()).append("\n");
+                                .append("IsUserManuallyCancelledDonation   : ").append(PirtchStore.inAppPayments().isDonationSubscriptionManuallyCancelled()).append("\n");
 
     } else {
       return new StringBuilder().append("Badge Count                             : ").append(Recipient.self().getBadges().size()).append("\n")
-                                .append("ExpiredBadge                            : ").append(SignalStore.inAppPayments().getExpiredBadge() != null).append("\n")
-                                .append("LastKeepAliveLaunchTime                 : ").append(SignalStore.inAppPayments().getLastKeepAliveLaunchTime()).append("\n")
-                                .append("LastEndOfPeriod                         : ").append(SignalStore.inAppPayments().getLastEndOfPeriod()).append("\n")
-                                .append("IsUserManuallyCancelledDonation         : ").append(SignalStore.inAppPayments().isDonationSubscriptionManuallyCancelled()).append("\n")
-                                .append("DisplayBadgesOnProfile                  : ").append(SignalStore.inAppPayments().getDisplayBadgesOnProfile()).append("\n")
-                                .append("SubscriptionRedemptionFailed            : ").append(SignalStore.inAppPayments().getSubscriptionRedemptionFailed()).append("\n")
-                                .append("ShouldCancelBeforeNextAttempt           : ").append(SignalStore.inAppPayments().getShouldCancelSubscriptionBeforeNextSubscribeAttempt()).append("\n");
+                                .append("ExpiredBadge                            : ").append(PirtchStore.inAppPayments().getExpiredBadge() != null).append("\n")
+                                .append("LastKeepAliveLaunchTime                 : ").append(PirtchStore.inAppPayments().getLastKeepAliveLaunchTime()).append("\n")
+                                .append("LastEndOfPeriod                         : ").append(PirtchStore.inAppPayments().getLastEndOfPeriod()).append("\n")
+                                .append("IsUserManuallyCancelledDonation         : ").append(PirtchStore.inAppPayments().isDonationSubscriptionManuallyCancelled()).append("\n")
+                                .append("DisplayBadgesOnProfile                  : ").append(PirtchStore.inAppPayments().getDisplayBadgesOnProfile()).append("\n")
+                                .append("SubscriptionRedemptionFailed            : ").append(PirtchStore.inAppPayments().getSubscriptionRedemptionFailed()).append("\n")
+                                .append("ShouldCancelBeforeNextAttempt           : ").append(PirtchStore.inAppPayments().getShouldCancelSubscriptionBeforeNextSubscribeAttempt()).append("\n");
     }
   }
 

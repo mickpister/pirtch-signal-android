@@ -12,7 +12,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
 import kotlin.time.Duration.Companion.days
@@ -30,103 +30,103 @@ class ThreadTableTest_mutedThreadIds {
   @Before
   fun setUp() {
     contactId = recipients.createRecipient("Alice Android")
-    threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(contactId))
-    SignalDatabase.threads.markAsActiveEarly(threadId)
-    SignalDatabase.recipients.setMuted(contactId, Long.MAX_VALUE)
+    threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(contactId))
+    PirtchDatabase.threads.markAsActiveEarly(threadId)
+    PirtchDatabase.recipients.setMuted(contactId, Long.MAX_VALUE)
   }
 
   private fun globalDefaults(unreadReminder: Boolean = true, mentions: Boolean = true, replies: Boolean = true) {
-    every { recipients.signalStore.settings.unreadReminderEnabled } returns unreadReminder
-    every { recipients.signalStore.settings.allowMentionsWhileMuted } returns mentions
-    every { recipients.signalStore.settings.allowRepliesWhileMuted } returns replies
+    every { recipients.pirtchStore.settings.unreadReminderEnabled } returns unreadReminder
+    every { recipients.pirtchStore.settings.allowMentionsWhileMuted } returns mentions
+    every { recipients.pirtchStore.settings.allowRepliesWhileMuted } returns replies
   }
 
   private fun isMutedFor(threshold: Long = 0): Boolean {
-    return threadId in SignalDatabase.threads.getMutedThreadIds(threshold)
+    return threadId in PirtchDatabase.threads.getMutedThreadIds(threshold)
   }
 
   @Test
   fun `allow-by-default plus system-default recipient setting includes the thread`() {
     globalDefaults(unreadReminder = true)
-    SignalDatabase.recipients.setUnreadReminder(contactId, RecipientTable.NotificationSetting.SYSTEM_DEFAULT)
-    SignalDatabase.threads.incrementUnread(threadId, 1, 1)
+    PirtchDatabase.recipients.setUnreadReminder(contactId, RecipientTable.NotificationSetting.SYSTEM_DEFAULT)
+    PirtchDatabase.threads.incrementUnread(threadId, 1, 1)
     assertThat(isMutedFor()).isTrue()
   }
 
   @Test
   fun `allow-by-default plus an explicit opt-out excludes the thread`() {
     globalDefaults(unreadReminder = true)
-    SignalDatabase.recipients.setUnreadReminder(contactId, RecipientTable.NotificationSetting.DO_NOT_NOTIFY)
+    PirtchDatabase.recipients.setUnreadReminder(contactId, RecipientTable.NotificationSetting.DO_NOT_NOTIFY)
     assertThat(isMutedFor()).isFalse()
   }
 
   @Test
   fun `allow-by-default plus an explicit always-allow includes the thread`() {
     globalDefaults(unreadReminder = true)
-    SignalDatabase.recipients.setUnreadReminder(contactId, RecipientTable.NotificationSetting.ALWAYS_NOTIFY)
-    SignalDatabase.threads.incrementUnread(threadId, 1, 1)
+    PirtchDatabase.recipients.setUnreadReminder(contactId, RecipientTable.NotificationSetting.ALWAYS_NOTIFY)
+    PirtchDatabase.threads.incrementUnread(threadId, 1, 1)
     assertThat(isMutedFor()).isTrue()
   }
 
   @Test
   fun `always-allow-required plus system-default recipient setting excludes the thread`() {
     globalDefaults(unreadReminder = false)
-    SignalDatabase.recipients.setUnreadReminder(contactId, RecipientTable.NotificationSetting.SYSTEM_DEFAULT)
+    PirtchDatabase.recipients.setUnreadReminder(contactId, RecipientTable.NotificationSetting.SYSTEM_DEFAULT)
     assertThat(isMutedFor()).isFalse()
   }
 
   @Test
   fun `always-allow-required plus an explicit opt-out excludes the thread`() {
     globalDefaults(unreadReminder = true)
-    SignalDatabase.recipients.setUnreadReminder(contactId, RecipientTable.NotificationSetting.DO_NOT_NOTIFY)
+    PirtchDatabase.recipients.setUnreadReminder(contactId, RecipientTable.NotificationSetting.DO_NOT_NOTIFY)
     assertThat(isMutedFor()).isFalse()
   }
 
   @Test
   fun `always-allow-required plus an explicit always-allow includes the thread`() {
     globalDefaults(unreadReminder = false)
-    SignalDatabase.recipients.setUnreadReminder(contactId, RecipientTable.NotificationSetting.ALWAYS_NOTIFY)
-    SignalDatabase.threads.incrementUnread(threadId, 1, 1)
+    PirtchDatabase.recipients.setUnreadReminder(contactId, RecipientTable.NotificationSetting.ALWAYS_NOTIFY)
+    PirtchDatabase.threads.incrementUnread(threadId, 1, 1)
     assertThat(isMutedFor()).isTrue()
   }
 
   @Test
   fun `an unmuted thread is excluded even when always-allowed`() {
     globalDefaults(unreadReminder = true)
-    SignalDatabase.recipients.setUnreadReminder(contactId, RecipientTable.NotificationSetting.ALWAYS_NOTIFY)
-    SignalDatabase.recipients.setMuted(contactId, 0L)
+    PirtchDatabase.recipients.setUnreadReminder(contactId, RecipientTable.NotificationSetting.ALWAYS_NOTIFY)
+    PirtchDatabase.recipients.setMuted(contactId, 0L)
     assertThat(isMutedFor()).isFalse()
   }
 
   @Test
   fun `a thread reminded within the last three days is excluded`() {
     globalDefaults(unreadReminder = true)
-    SignalDatabase.recipients.setUnreadReminder(contactId, RecipientTable.NotificationSetting.ALWAYS_NOTIFY)
-    SignalDatabase.threads.setUnreadReminderTime(threadId, System.currentTimeMillis())
+    PirtchDatabase.recipients.setUnreadReminder(contactId, RecipientTable.NotificationSetting.ALWAYS_NOTIFY)
+    PirtchDatabase.threads.setUnreadReminderTime(threadId, System.currentTimeMillis())
     assertThat(isMutedFor(3.days.inWholeMilliseconds)).isFalse()
   }
 
   @Test
   fun `a thread reminded more than three days ago is included again`() {
     globalDefaults(unreadReminder = true)
-    SignalDatabase.recipients.setUnreadReminder(contactId, RecipientTable.NotificationSetting.ALWAYS_NOTIFY)
-    SignalDatabase.threads.setUnreadReminderTime(threadId, System.currentTimeMillis() - 4.days.inWholeMilliseconds)
-    SignalDatabase.threads.incrementUnread(threadId, 1, 1)
+    PirtchDatabase.recipients.setUnreadReminder(contactId, RecipientTable.NotificationSetting.ALWAYS_NOTIFY)
+    PirtchDatabase.threads.setUnreadReminderTime(threadId, System.currentTimeMillis() - 4.days.inWholeMilliseconds)
+    PirtchDatabase.threads.incrementUnread(threadId, 1, 1)
     assertThat(isMutedFor(3.days.inWholeMilliseconds)).isTrue()
   }
 
   @Test
   fun `a thread that does not have any unread is not included`() {
     globalDefaults(unreadReminder = true)
-    SignalDatabase.recipients.setUnreadReminder(contactId, RecipientTable.NotificationSetting.ALWAYS_NOTIFY)
+    PirtchDatabase.recipients.setUnreadReminder(contactId, RecipientTable.NotificationSetting.ALWAYS_NOTIFY)
     assertThat(isMutedFor()).isFalse()
   }
 
   @Test
   fun `an archived thread is excluded even when muted and always-allowed`() {
     globalDefaults(unreadReminder = true)
-    SignalDatabase.recipients.setUnreadReminder(contactId, RecipientTable.NotificationSetting.ALWAYS_NOTIFY)
-    SignalDatabase.threads.setArchived(setOf(threadId), true)
+    PirtchDatabase.recipients.setUnreadReminder(contactId, RecipientTable.NotificationSetting.ALWAYS_NOTIFY)
+    PirtchDatabase.threads.setArchived(setOf(threadId), true)
     assertThat(isMutedFor()).isFalse()
   }
 }

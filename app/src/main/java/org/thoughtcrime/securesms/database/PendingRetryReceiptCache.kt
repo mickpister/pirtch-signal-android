@@ -1,8 +1,8 @@
 package org.thoughtcrime.securesms.database
 
 import androidx.annotation.VisibleForTesting
-import org.signal.core.models.recipients.RecipientId
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.database.model.PendingRetryReceiptModel
 
 /**
@@ -14,7 +14,7 @@ import org.thoughtcrime.securesms.database.model.PendingRetryReceiptModel
  * future reads can happen in memory.
  */
 class PendingRetryReceiptCache @VisibleForTesting constructor(
-  private val database: PendingRetryReceiptTable = SignalDatabase.pendingRetryReceipts
+  private val database: PendingRetryReceiptTable = PirtchDatabase.pendingRetryReceipts
 ) {
 
   private val pendingRetries: MutableMap<RemoteMessageId, PendingRetryReceiptModel> = HashMap()

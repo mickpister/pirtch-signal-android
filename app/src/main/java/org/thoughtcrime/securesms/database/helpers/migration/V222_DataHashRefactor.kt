@@ -12,7 +12,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Adds the new data hash columns and indexes.
  */
 @Suppress("ClassName")
-object V222_DataHashRefactor : SignalDatabaseMigration {
+object V222_DataHashRefactor : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("DROP INDEX attachment_data_hash_index")
     db.execSQL("ALTER TABLE attachment DROP COLUMN data_hash")

@@ -8,22 +8,22 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.documentfile.provider.DocumentFile;
 
-import org.signal.core.util.Stopwatch;
-import org.signal.core.util.UnableToStartException;
-import org.signal.core.util.androidx.DocumentFileUtil;
-import org.signal.core.util.androidx.DocumentFileUtil.OperationResult;
-import org.signal.core.util.crypto.AttachmentSecretProvider;
-import org.signal.core.util.eventbus.EventBus;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.Stopwatch;
+import org.pirtch.core.util.UnableToStartException;
+import org.pirtch.core.util.androidx.DocumentFileUtil;
+import org.pirtch.core.util.androidx.DocumentFileUtil.OperationResult;
+import org.pirtch.core.util.crypto.AttachmentSecretProvider;
+import org.pirtch.core.util.eventbus.EventBus;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.backup.BackupEvent;
 import org.thoughtcrime.securesms.backup.BackupFileIOError;
 import org.thoughtcrime.securesms.backup.BackupVerifier;
 import org.thoughtcrime.securesms.backup.FullBackupExporter;
 import org.thoughtcrime.securesms.crypto.AppAttachmentSecretStore;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.jobmanager.Job;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.notifications.NotificationChannels;
 import org.thoughtcrime.securesms.service.GenericForegroundService;
 import org.thoughtcrime.securesms.service.NotificationController;
@@ -75,19 +75,19 @@ public final class LocalBackupJobApi29 extends BaseJob {
       throw new IOException("Wrong backup job!");
     }
 
-    Uri backupDirectoryUri = SignalStore.settings().getSignalBackupDirectory();
+    Uri backupDirectoryUri = PirtchStore.settings().getPirtchBackupDirectory();
     if (backupDirectoryUri == null || backupDirectoryUri.getPath() == null) {
       throw new IOException("Backup Directory has not been selected!");
     }
 
-    ProgressUpdater updater = new ProgressUpdater(context.getString(R.string.LocalBackupJob_verifying_signal_backup));
+    ProgressUpdater updater = new ProgressUpdater(context.getString(R.string.LocalBackupJob_verifying_pirtch_backup));
 
     NotificationController notification = null;
     try {
       notification = GenericForegroundService.startForegroundTask(context,
-                                                                  context.getString(R.string.LocalBackupJob_creating_signal_backup),
+                                                                  context.getString(R.string.LocalBackupJob_creating_pirtch_backup),
                                                                   NotificationChannels.getInstance().BACKUPS,
-                                                                  org.signal.core.ui.R.drawable.ic_signal_backup);
+                                                                  org.pirtch.core.ui.R.drawable.ic_pirtch_backup);
     } catch (UnableToStartException e) {
       Log.w(TAG, "Unable to start foreground backup service, continuing without service");
     }
@@ -99,10 +99,10 @@ public final class LocalBackupJobApi29 extends BaseJob {
         notification.setIndeterminateProgress();
       }
 
-      String       backupPassword  = SignalStore.backup().getV1BackupPassphrase();
+      String       backupPassword  = PirtchStore.backup().getV1BackupPassphrase();
       DocumentFile backupDirectory = DocumentFile.fromTreeUri(context, backupDirectoryUri);
       String       timestamp       = new SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.US).format(new Date());
-      String       fileName        = String.format("signal-%s.backup", timestamp);
+      String       fileName        = String.format("pirtch-%s.backup", timestamp);
 
       if (backupDirectory == null || !backupDirectory.canWrite()) {
         BackupFileIOError.ACCESS_ERROR.postNotification(context);
@@ -130,7 +130,7 @@ public final class LocalBackupJobApi29 extends BaseJob {
         Stopwatch   stopwatch     = new Stopwatch("backup-export");
         BackupEvent finishedEvent = FullBackupExporter.export(context,
                                                               AttachmentSecretProvider.getInstance(context, AppAttachmentSecretStore.INSTANCE).getOrCreateAttachmentSecret(),
-                                                              SignalDatabase.getBackupDatabase(),
+                                                              PirtchDatabase.getBackupDatabase(),
                                                               temporaryFile,
                                                               backupPassword,
                                                               this::isCanceled);

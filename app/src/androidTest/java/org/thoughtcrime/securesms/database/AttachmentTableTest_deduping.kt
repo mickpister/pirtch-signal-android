@@ -11,26 +11,26 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.signal.core.database.update
-import org.signal.core.models.ServiceId
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.models.media.SentMediaQuality
-import org.signal.core.models.media.TransformProperties
-import org.signal.core.util.Base64
-import org.signal.core.util.Util
-import org.signal.core.util.readFully
-import org.signal.core.util.stream.LimitedInputStream
+import org.pirtch.core.database.update
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.models.media.SentMediaQuality
+import org.pirtch.core.models.media.TransformProperties
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.readFully
+import org.pirtch.core.util.stream.LimitedInputStream
 import org.thoughtcrime.securesms.attachments.Cdn
 import org.thoughtcrime.securesms.attachments.PointerAttachment
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.mms.MediaStream
 import org.thoughtcrime.securesms.mms.OutgoingMessage
 import org.thoughtcrime.securesms.mms.QuoteMissingState
 import org.thoughtcrime.securesms.mms.QuoteModel
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.MediaUtil
-import org.whispersystems.signalservice.internal.crypto.PaddingInputStream
+import org.whispersystems.pirtchservice.internal.crypto.PaddingInputStream
 import java.io.File
 import java.util.UUID
 import kotlin.random.Random
@@ -54,11 +54,11 @@ class AttachmentTableTest_deduping {
 
   @Before
   fun setUp() {
-    SignalStore.account.setAci(ServiceId.ACI.from(UUID.randomUUID()))
-    SignalStore.account.setPni(ServiceId.PNI.from(UUID.randomUUID()))
-    SignalStore.account.setE164("+15558675309")
+    PirtchStore.account.setAci(ServiceId.ACI.from(UUID.randomUUID()))
+    PirtchStore.account.setPni(ServiceId.PNI.from(UUID.randomUUID()))
+    PirtchStore.account.setE164("+15558675309")
 
-    SignalDatabase.attachments.deleteAllAttachments()
+    PirtchDatabase.attachments.deleteAllAttachments()
   }
 
   /**
@@ -436,12 +436,12 @@ class AttachmentTableTest_deduping {
       clearHashes(id2)
 
       val file = dataFile(id1)
-      SignalDatabase.attachments.markDataFileAsUnhashable(file)
+      PirtchDatabase.attachments.markDataFileAsUnhashable(file)
 
       assertDataFilesAreTheSame(id1, id2)
       assertDataHashEndMatches(id1, id2)
 
-      val dataFileInfo = SignalDatabase.attachments.getDataFileInfo(id1)!!
+      val dataFileInfo = PirtchDatabase.attachments.getDataFileInfo(id1)!!
       assertTrue(dataFileInfo.hashEnd!!.startsWith("UNHASHABLE-"))
     }
   }
@@ -585,7 +585,7 @@ class AttachmentTableTest_deduping {
     test {
       val id = insertWithData(DATA_A)
       upload(id)
-      assertNull(SignalDatabase.attachments.getUnhashedDataFile())
+      assertNull(PirtchDatabase.attachments.getUnhashedDataFile())
     }
 
     // Verifying that getUnhashedDataFile finds the missing hash
@@ -593,7 +593,7 @@ class AttachmentTableTest_deduping {
       val id = insertWithData(DATA_A)
       upload(id)
       clearHashes(id)
-      assertNotNull(SignalDatabase.attachments.getUnhashedDataFile())
+      assertNotNull(PirtchDatabase.attachments.getUnhashedDataFile())
     }
 
     // Verifying that getUnhashedDataFile doesn't return if the file isn't done downloading
@@ -602,7 +602,7 @@ class AttachmentTableTest_deduping {
       upload(id)
       setTransferState(id, AttachmentTable.TRANSFER_PROGRESS_PENDING)
       clearHashes(id)
-      assertNull(SignalDatabase.attachments.getUnhashedDataFile())
+      assertNull(PirtchDatabase.attachments.getUnhashedDataFile())
     }
 
     // If two attachments share the same file, when we backfill the hash, make sure both get their hashes set
@@ -616,7 +616,7 @@ class AttachmentTableTest_deduping {
       clearHashes(id2)
 
       val file = dataFile(id1)
-      SignalDatabase.attachments.setHashForDataFile(file, DATA_A_HASH)
+      PirtchDatabase.attachments.setHashForDataFile(file, DATA_A_HASH)
 
       assertDataHashEnd(id1, DATA_A_HASH)
       assertDataHashEndMatches(id1, id2)
@@ -635,13 +635,13 @@ class AttachmentTableTest_deduping {
       assertDataFilesAreDifferent(id1, id2)
 
       val file1 = dataFile(id1)
-      SignalDatabase.attachments.setHashForDataFile(file1, DATA_A_HASH)
+      PirtchDatabase.attachments.setHashForDataFile(file1, DATA_A_HASH)
 
       assertDataHashEnd(id1, DATA_A_HASH)
       assertDataFilesAreDifferent(id1, id2)
 
       val file2 = dataFile(id2)
-      SignalDatabase.attachments.setHashForDataFile(file2, DATA_A_HASH)
+      PirtchDatabase.attachments.setHashForDataFile(file2, DATA_A_HASH)
 
       assertDataFilesAreTheSame(id1, id2)
       assertDataHashEndMatches(id1, id2)
@@ -665,11 +665,11 @@ class AttachmentTableTest_deduping {
       assertDataFilesAreTheSame(id2, id3)
 
       val file1 = dataFile(id1)
-      SignalDatabase.attachments.setHashForDataFile(file1, DATA_A_HASH)
+      PirtchDatabase.attachments.setHashForDataFile(file1, DATA_A_HASH)
       assertDataHashEnd(id1, DATA_A_HASH)
 
       val file2 = dataFile(id2)
-      SignalDatabase.attachments.setHashForDataFile(file2, DATA_A_HASH)
+      PirtchDatabase.attachments.setHashForDataFile(file2, DATA_A_HASH)
 
       assertDataFilesAreTheSame(id1, id2)
       assertDataHashEndMatches(id1, id2)
@@ -690,11 +690,11 @@ class AttachmentTableTest_deduping {
       assertDataFilesAreDifferent(id1, id2)
 
       val file1 = dataFile(id1)
-      SignalDatabase.attachments.setHashForDataFile(file1, DATA_A_HASH)
+      PirtchDatabase.attachments.setHashForDataFile(file1, DATA_A_HASH)
       assertDataHashEnd(id1, DATA_A_HASH)
 
       val file2 = dataFile(id2)
-      SignalDatabase.attachments.setHashForDataFile(file2, DATA_A_HASH)
+      PirtchDatabase.attachments.setHashForDataFile(file2, DATA_A_HASH)
 
       assertDataFilesAreDifferent(id1, id2)
       assertTrue(file2.exists())
@@ -703,7 +703,7 @@ class AttachmentTableTest_deduping {
 
   private class TestContext {
     fun insertUndownloadedPlaceholder(): AttachmentId {
-      return SignalDatabase.attachments.insertAttachmentsForMessage(
+      return PirtchDatabase.attachments.insertAttachmentsForMessage(
         mmsId = 1,
         attachments = listOf(
           PointerAttachment(
@@ -747,13 +747,13 @@ class AttachmentTableTest_deduping {
         transformProperties = transformProperties
       )
 
-      return SignalDatabase.attachments.insertAttachmentForPreUpload(attachment).attachmentId
+      return PirtchDatabase.attachments.insertAttachmentForPreUpload(attachment).attachmentId
     }
 
     fun insertQuote(attachmentId: AttachmentId): AttachmentId {
-      val originalAttachment = SignalDatabase.attachments.getAttachment(attachmentId)!!
-      val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.self())
-      val messageId = SignalDatabase.messages.insertMessageOutbox(
+      val originalAttachment = PirtchDatabase.attachments.getAttachment(attachmentId)!!
+      val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.self())
+      val messageId = PirtchDatabase.messages.insertMessageOutbox(
         message = OutgoingMessage(
           threadRecipient = Recipient.self(),
           sentTimeMillis = System.currentTimeMillis(),
@@ -774,22 +774,22 @@ class AttachmentTableTest_deduping {
         insertListener = null
       ).messageId
 
-      val attachments = SignalDatabase.attachments.getAttachmentsForMessage(messageId)
+      val attachments = PirtchDatabase.attachments.getAttachmentsForMessage(messageId)
       return attachments[0].attachmentId
     }
 
     fun compress(attachmentId: AttachmentId, newData: ByteArray, mp4FastStart: Boolean = false) {
-      val databaseAttachment = SignalDatabase.attachments.getAttachment(attachmentId)!!
-      SignalDatabase.attachments.updateAttachmentData(databaseAttachment, newData.asMediaStream())
-      SignalDatabase.attachments.markAttachmentAsTransformed(attachmentId, withFastStart = mp4FastStart)
+      val databaseAttachment = PirtchDatabase.attachments.getAttachment(attachmentId)!!
+      PirtchDatabase.attachments.updateAttachmentData(databaseAttachment, newData.asMediaStream())
+      PirtchDatabase.attachments.markAttachmentAsTransformed(attachmentId, withFastStart = mp4FastStart)
     }
 
     fun upload(attachmentId: AttachmentId, uploadTimestamp: Long = System.currentTimeMillis()) {
-      SignalDatabase.attachments.createRemoteKeyIfNecessary(attachmentId)
-      SignalDatabase.attachments.finalizeAttachmentAfterUpload(attachmentId, AttachmentTableTestUtil.createUploadResult(attachmentId, uploadTimestamp))
+      PirtchDatabase.attachments.createRemoteKeyIfNecessary(attachmentId)
+      PirtchDatabase.attachments.finalizeAttachmentAfterUpload(attachmentId, AttachmentTableTestUtil.createUploadResult(attachmentId, uploadTimestamp))
 
-      val attachment = SignalDatabase.attachments.getAttachment(attachmentId)!!
-      SignalDatabase.attachments.setArchiveCdn(
+      val attachment = PirtchDatabase.attachments.getAttachment(attachmentId)!!
+      PirtchDatabase.attachments.setArchiveCdn(
         attachmentId = attachmentId,
         archiveCdn = Cdn.CDN_3.cdnNumber
       )
@@ -803,7 +803,7 @@ class AttachmentTableTest_deduping {
         data + badPadding
       }
 
-      SignalDatabase.attachments.finalizeAttachmentAfterDownload(
+      PirtchDatabase.attachments.finalizeAttachmentAfterDownload(
         mmsId = 1,
         attachmentId = attachmentId,
         inputStream = LimitedInputStream(paddedData.inputStream(), data.size.toLong())
@@ -811,20 +811,20 @@ class AttachmentTableTest_deduping {
     }
 
     fun delete(attachmentId: AttachmentId) {
-      SignalDatabase.attachments.deleteAttachment(attachmentId)
+      PirtchDatabase.attachments.deleteAttachment(attachmentId)
     }
 
     fun dataFile(attachmentId: AttachmentId): File {
-      return SignalDatabase.attachments.getDataFileInfo(attachmentId)!!.file
+      return PirtchDatabase.attachments.getDataFileInfo(attachmentId)!!.file
     }
 
     fun setTransferState(attachmentId: AttachmentId, transferState: Int) {
       // messageId doesn't actually matter -- that's for notifying listeners
-      SignalDatabase.attachments.setTransferState(messageId = -1, attachmentId = attachmentId, transferState = transferState)
+      PirtchDatabase.attachments.setTransferState(messageId = -1, attachmentId = attachmentId, transferState = transferState)
     }
 
     fun clearHashes(id: AttachmentId) {
-      SignalDatabase.attachments.writableDatabase
+      PirtchDatabase.attachments.writableDatabase
         .update(AttachmentTable.TABLE_NAME)
         .values(
           AttachmentTable.DATA_HASH_START to null,
@@ -835,25 +835,25 @@ class AttachmentTableTest_deduping {
     }
 
     fun assertDeleted(attachmentId: AttachmentId) {
-      assertNull("$attachmentId exists, but it shouldn't!", SignalDatabase.attachments.getAttachment(attachmentId))
+      assertNull("$attachmentId exists, but it shouldn't!", PirtchDatabase.attachments.getAttachment(attachmentId))
     }
 
     fun assertRowAndFileExists(attachmentId: AttachmentId) {
-      val databaseAttachment = SignalDatabase.attachments.getAttachment(attachmentId)
+      val databaseAttachment = PirtchDatabase.attachments.getAttachment(attachmentId)
       assertNotNull("$attachmentId does not exist!", databaseAttachment)
 
-      val dataFileInfo = SignalDatabase.attachments.getDataFileInfo(attachmentId)
+      val dataFileInfo = PirtchDatabase.attachments.getDataFileInfo(attachmentId)
       assertTrue("The file for $attachmentId does not exist!", dataFileInfo!!.file.exists())
     }
 
     fun assertRowExists(attachmentId: AttachmentId) {
-      val databaseAttachment = SignalDatabase.attachments.getAttachment(attachmentId)
+      val databaseAttachment = PirtchDatabase.attachments.getAttachment(attachmentId)
       assertNotNull("$attachmentId does not exist!", databaseAttachment)
     }
 
     fun assertDataFilesAreTheSame(lhs: AttachmentId, rhs: AttachmentId) {
-      val lhsInfo = SignalDatabase.attachments.getDataFileInfo(lhs)!!
-      val rhsInfo = SignalDatabase.attachments.getDataFileInfo(rhs)!!
+      val lhsInfo = PirtchDatabase.attachments.getDataFileInfo(lhs)!!
+      val rhsInfo = PirtchDatabase.attachments.getDataFileInfo(rhs)!!
 
       assert(lhsInfo.file.exists())
       assert(rhsInfo.file.exists())
@@ -864,8 +864,8 @@ class AttachmentTableTest_deduping {
     }
 
     fun assertDataFilesAreDifferent(lhs: AttachmentId, rhs: AttachmentId) {
-      val lhsInfo = SignalDatabase.attachments.getDataFileInfo(lhs)!!
-      val rhsInfo = SignalDatabase.attachments.getDataFileInfo(rhs)!!
+      val lhsInfo = PirtchDatabase.attachments.getDataFileInfo(lhs)!!
+      val rhsInfo = PirtchDatabase.attachments.getDataFileInfo(rhs)!!
 
       assert(lhsInfo.file.exists())
       assert(rhsInfo.file.exists())
@@ -874,29 +874,29 @@ class AttachmentTableTest_deduping {
     }
 
     fun assertDataHashStartMatches(lhs: AttachmentId, rhs: AttachmentId) {
-      val lhsInfo = SignalDatabase.attachments.getDataFileInfo(lhs)!!
-      val rhsInfo = SignalDatabase.attachments.getDataFileInfo(rhs)!!
+      val lhsInfo = PirtchDatabase.attachments.getDataFileInfo(lhs)!!
+      val rhsInfo = PirtchDatabase.attachments.getDataFileInfo(rhs)!!
 
       assertNotNull(lhsInfo.hashStart)
       assertEquals("DATA_HASH_START's did not match!", lhsInfo.hashStart, rhsInfo.hashStart)
     }
 
     fun assertDataHashEndMatches(lhs: AttachmentId, rhs: AttachmentId) {
-      val lhsInfo = SignalDatabase.attachments.getDataFileInfo(lhs)!!
-      val rhsInfo = SignalDatabase.attachments.getDataFileInfo(rhs)!!
+      val lhsInfo = PirtchDatabase.attachments.getDataFileInfo(lhs)!!
+      val rhsInfo = PirtchDatabase.attachments.getDataFileInfo(rhs)!!
 
       assertNotNull(lhsInfo.hashEnd)
       assertEquals("DATA_HASH_END's did not match!", lhsInfo.hashEnd, rhsInfo.hashEnd)
     }
 
     fun assertDataHashEnd(id: AttachmentId, byteArray: ByteArray) {
-      val dataFileInfo = SignalDatabase.attachments.getDataFileInfo(id)!!
+      val dataFileInfo = PirtchDatabase.attachments.getDataFileInfo(id)!!
       assertArrayEquals(byteArray, Base64.decode(dataFileInfo.hashEnd!!))
     }
 
     fun assertRemoteFieldsMatch(lhs: AttachmentId, rhs: AttachmentId) {
-      val lhsAttachment = SignalDatabase.attachments.getAttachment(lhs)!!
-      val rhsAttachment = SignalDatabase.attachments.getAttachment(rhs)!!
+      val lhsAttachment = PirtchDatabase.attachments.getAttachment(lhs)!!
+      val rhsAttachment = PirtchDatabase.attachments.getAttachment(rhs)!!
 
       assertEquals(lhsAttachment.remoteLocation, rhsAttachment.remoteLocation)
       assertEquals(lhsAttachment.remoteKey, rhsAttachment.remoteKey)
@@ -907,14 +907,14 @@ class AttachmentTableTest_deduping {
     }
 
     fun assertArchiveFieldsMatch(lhs: AttachmentId, rhs: AttachmentId) {
-      val lhsAttachment = SignalDatabase.attachments.getAttachment(lhs)!!
-      val rhsAttachment = SignalDatabase.attachments.getAttachment(rhs)!!
+      val lhsAttachment = PirtchDatabase.attachments.getAttachment(lhs)!!
+      val rhsAttachment = PirtchDatabase.attachments.getAttachment(rhs)!!
 
       assertEquals(lhsAttachment.archiveCdn, rhsAttachment.archiveCdn)
     }
 
     fun assertDoesNotHaveRemoteFields(attachmentId: AttachmentId) {
-      val databaseAttachment = SignalDatabase.attachments.getAttachment(attachmentId)!!
+      val databaseAttachment = PirtchDatabase.attachments.getAttachment(attachmentId)!!
       assertEquals(0, databaseAttachment.uploadTimestamp)
       assertNull(databaseAttachment.remoteLocation)
       assertNull(databaseAttachment.remoteDigest)
@@ -923,7 +923,7 @@ class AttachmentTableTest_deduping {
     }
 
     fun assertSkipTransform(attachmentId: AttachmentId, state: Boolean) {
-      val transformProperties = SignalDatabase.attachments.getTransformProperties(attachmentId)!!
+      val transformProperties = PirtchDatabase.attachments.getTransformProperties(attachmentId)!!
       assertEquals("Incorrect skipTransform!", transformProperties.skipTransform, state)
     }
 
@@ -933,7 +933,7 @@ class AttachmentTableTest_deduping {
   }
 
   private fun test(content: TestContext.() -> Unit) {
-    SignalDatabase.attachments.deleteAllAttachments()
+    PirtchDatabase.attachments.deleteAllAttachments()
     val context = TestContext()
     context.content()
   }

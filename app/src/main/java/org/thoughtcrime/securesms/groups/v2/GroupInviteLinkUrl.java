@@ -3,11 +3,11 @@ package org.thoughtcrime.securesms.groups.v2;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.Base64;
+import org.pirtch.core.util.Base64;
 import org.signal.libsignal.zkgroup.InvalidInputException;
 import org.signal.libsignal.zkgroup.groups.GroupMasterKey;
-import org.signal.storageservice.storage.protos.groups.GroupInviteLink;
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroup;
+import org.pirtch.storageservice.storage.protos.groups.GroupInviteLink;
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup;
 
 import java.io.IOException;
 import java.net.URI;

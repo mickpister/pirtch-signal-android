@@ -10,22 +10,22 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.thoughtcrime.securesms.database.GroupReceiptTable
-import org.thoughtcrime.securesms.database.SignalDatabase
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.buildWith
+import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.buildWith
 import org.thoughtcrime.securesms.testing.GroupTestingUtils
 import org.thoughtcrime.securesms.testing.GroupTestingUtils.asMember
 import org.thoughtcrime.securesms.testing.MessageContentFuzzer
-import org.thoughtcrime.securesms.testing.SignalActivityRule
+import org.thoughtcrime.securesms.testing.PirtchActivityRule
 import org.thoughtcrime.securesms.util.MessageTableTestUtils
-import org.whispersystems.signalservice.internal.push.DataMessage
-import org.whispersystems.signalservice.internal.push.GroupContextV2
+import org.whispersystems.pirtchservice.internal.push.DataMessage
+import org.whispersystems.pirtchservice.internal.push.GroupContextV2
 
 @Suppress("ClassName")
 @RunWith(AndroidJUnit4::class)
 class MessageContentProcessor__recipientStatusTest {
 
   @get:Rule
-  val harness = SignalActivityRule()
+  val harness = PirtchActivityRule()
 
   private lateinit var processor: MessageContentProcessor
   private var envelopeTimestamp: Long = 0
@@ -58,10 +58,10 @@ class MessageContentProcessor__recipientStatusTest {
       serverDeliveredTimestamp = MessageContentFuzzer.fuzzServerDeliveredTimestamp(envelopeTimestamp)
     )
 
-    val threadId = SignalDatabase.threads.getThreadIdFor(groupRecipientId)!!
+    val threadId = PirtchDatabase.threads.getThreadIdFor(groupRecipientId)!!
     val firstSyncMessages = MessageTableTestUtils.getMessages(threadId)
     val firstMessageId = firstSyncMessages[0].id
-    val firstReceiptInfo = SignalDatabase.groupReceipts.getGroupReceiptInfo(firstMessageId)
+    val firstReceiptInfo = PirtchDatabase.groupReceipts.getGroupReceiptInfo(firstMessageId)
 
     processor.process(
       envelope = MessageContentFuzzer.envelope(envelopeTimestamp),
@@ -71,7 +71,7 @@ class MessageContentProcessor__recipientStatusTest {
     )
 
     val secondSyncMessages = MessageTableTestUtils.getMessages(threadId)
-    val secondReceiptInfo = SignalDatabase.groupReceipts.getGroupReceiptInfo(firstMessageId)
+    val secondReceiptInfo = PirtchDatabase.groupReceipts.getGroupReceiptInfo(firstMessageId)
 
     assertThat(firstSyncMessages).hasSize(1)
     assertThat(firstSyncMessages[0].body).isEqualTo(initialTextMessage.body)

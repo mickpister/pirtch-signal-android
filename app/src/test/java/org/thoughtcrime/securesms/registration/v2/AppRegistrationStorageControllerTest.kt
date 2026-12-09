@@ -39,30 +39,30 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import org.signal.archive.LocalBackupRestoreProgress
-import org.signal.core.models.AccountEntropyPool
-import org.signal.core.models.MasterKey
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.ServiceId.PNI
-import org.signal.core.util.Result
-import org.signal.core.util.contentproviders.BlobProvider
-import org.signal.core.util.crypto.AttachmentSecretProvider
+import org.pirtch.archive.LocalBackupRestoreProgress
+import org.pirtch.core.models.AccountEntropyPool
+import org.pirtch.core.models.MasterKey
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.ServiceId.PNI
+import org.pirtch.core.util.Result
+import org.pirtch.core.util.contentproviders.BlobProvider
+import org.pirtch.core.util.crypto.AttachmentSecretProvider
 import org.signal.libsignal.protocol.IdentityKeyPair
-import org.signal.registration.RestoreDecision
-import org.signal.registration.proto.AccountData
-import org.signal.registration.proto.LinkedDeviceData
-import org.signal.registration.proto.RegistrationData
-import org.signal.storage.keyvalue.Completed
-import org.signal.storage.keyvalue.NewAccount
-import org.signal.storage.keyvalue.Skipped
-import org.signal.storage.protos.RestoreDecisionState
+import org.pirtch.registration.RestoreDecision
+import org.pirtch.registration.proto.AccountData
+import org.pirtch.registration.proto.LinkedDeviceData
+import org.pirtch.registration.proto.RegistrationData
+import org.pirtch.storage.keyvalue.Completed
+import org.pirtch.storage.keyvalue.NewAccount
+import org.pirtch.storage.keyvalue.Skipped
+import org.pirtch.storage.protos.RestoreDecisionState
 import org.thoughtcrime.securesms.backup.FullBackupImporter
 import org.thoughtcrime.securesms.backup.v2.local.ArchiveFileSystem
 import org.thoughtcrime.securesms.backup.v2.local.LocalArchiver
 import org.thoughtcrime.securesms.crypto.PreKeyUtil
 import org.thoughtcrime.securesms.crypto.ProfileKeyUtil
 import org.thoughtcrime.securesms.database.RecipientTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.runJobBlocking
@@ -74,12 +74,12 @@ import org.thoughtcrime.securesms.jobs.RefreshOwnProfileJob
 import org.thoughtcrime.securesms.jobs.RotateCertificateJob
 import org.thoughtcrime.securesms.jobs.StorageForcePushJob
 import org.thoughtcrime.securesms.jobs.Svr2MirrorJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.registration.util.RegistrationUtil
 import org.thoughtcrime.securesms.service.BackupProgressService
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
-import org.thoughtcrime.securesms.testutil.SignalDatabaseRule
-import org.thoughtcrime.securesms.testutil.SignalStoreRule
+import org.thoughtcrime.securesms.testutil.PirtchDatabaseRule
+import org.thoughtcrime.securesms.testutil.PirtchStoreRule
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.IOException
@@ -96,17 +96,17 @@ class AppRegistrationStorageControllerTest {
     private const val SERVICE_PASSWORD = "service-password"
     private const val PIN = "1234"
     private val BACKUP_ROOT_URI = Uri.parse("content://test/backups")
-    private val BACKUP_URI = Uri.parse("content://test/backups/signal.backup")
+    private val BACKUP_URI = Uri.parse("content://test/backups/pirtch.backup")
   }
 
   @get:Rule
-  val signalStore = SignalStoreRule()
+  val pirtchStore = PirtchStoreRule()
 
   @get:Rule
   val appDependencies = MockAppDependenciesRule()
 
   @get:Rule
-  val signalDatabase = SignalDatabaseRule()
+  val pirtchDatabase = PirtchDatabaseRule()
 
   private val context: Application = ApplicationProvider.getApplicationContext()
 
@@ -161,41 +161,41 @@ class AppRegistrationStorageControllerTest {
 
     controller.commitRegistrationData()
 
-    assertThat(SignalStore.account.aci).isEqualTo(aci)
-    assertThat(SignalStore.account.pni).isEqualTo(pni)
-    assertThat(SignalStore.account.e164).isEqualTo(E164)
-    assertThat(SignalStore.account.servicePassword).isEqualTo(SERVICE_PASSWORD)
-    assertThat(SignalStore.account.registrationId).isEqualTo(12345)
-    assertThat(SignalStore.account.pniRegistrationId).isEqualTo(54321)
-    assertThat(SignalStore.account.isRegistered).isTrue()
-    assertThat(SignalStore.account.isMultiDevice).isFalse()
-    assertThat(SignalStore.account.aciIdentityKey.serialize()).isEqualTo(aciIdentity.serialize())
-    assertThat(SignalStore.account.pniIdentityKey.serialize()).isEqualTo(pniIdentity.serialize())
-    assertThat(SignalStore.account.accountEntropyPool.value).isEqualTo(aep.value)
-    assertThat(SignalStore.account.restoredAccountEntropyPool).isTrue()
-    assertThat(SignalStore.account.authCredentialSalt).isNotNull().isEqualTo(authCredentialSalt)
+    assertThat(PirtchStore.account.aci).isEqualTo(aci)
+    assertThat(PirtchStore.account.pni).isEqualTo(pni)
+    assertThat(PirtchStore.account.e164).isEqualTo(E164)
+    assertThat(PirtchStore.account.servicePassword).isEqualTo(SERVICE_PASSWORD)
+    assertThat(PirtchStore.account.registrationId).isEqualTo(12345)
+    assertThat(PirtchStore.account.pniRegistrationId).isEqualTo(54321)
+    assertThat(PirtchStore.account.isRegistered).isTrue()
+    assertThat(PirtchStore.account.isMultiDevice).isFalse()
+    assertThat(PirtchStore.account.aciIdentityKey.serialize()).isEqualTo(aciIdentity.serialize())
+    assertThat(PirtchStore.account.pniIdentityKey.serialize()).isEqualTo(pniIdentity.serialize())
+    assertThat(PirtchStore.account.accountEntropyPool.value).isEqualTo(aep.value)
+    assertThat(PirtchStore.account.restoredAccountEntropyPool).isTrue()
+    assertThat(PirtchStore.account.authCredentialSalt).isNotNull().isEqualTo(authCredentialSalt)
 
-    assertThat(SignalStore.account.aciPreKeys.isSignedPreKeyRegistered).isTrue()
-    assertThat(SignalStore.account.aciPreKeys.activeSignedPreKeyId).isEqualTo(11)
-    assertThat(SignalStore.account.aciPreKeys.lastResortKyberPreKeyId).isEqualTo(21)
-    assertThat(SignalStore.account.pniPreKeys.isSignedPreKeyRegistered).isTrue()
-    assertThat(SignalStore.account.pniPreKeys.activeSignedPreKeyId).isEqualTo(12)
-    assertThat(SignalStore.account.pniPreKeys.lastResortKyberPreKeyId).isEqualTo(22)
+    assertThat(PirtchStore.account.aciPreKeys.isSignedPreKeyRegistered).isTrue()
+    assertThat(PirtchStore.account.aciPreKeys.activeSignedPreKeyId).isEqualTo(11)
+    assertThat(PirtchStore.account.aciPreKeys.lastResortKyberPreKeyId).isEqualTo(21)
+    assertThat(PirtchStore.account.pniPreKeys.isSignedPreKeyRegistered).isTrue()
+    assertThat(PirtchStore.account.pniPreKeys.activeSignedPreKeyId).isEqualTo(12)
+    assertThat(PirtchStore.account.pniPreKeys.lastResortKyberPreKeyId).isEqualTo(22)
 
-    assertThat(SignalStore.svr.pin).isEqualTo(PIN)
-    assertThat(SignalStore.svr.isRegistrationLockEnabled).isTrue()
-    assertThat(SignalStore.svr.hasOptedOut()).isFalse()
+    assertThat(PirtchStore.svr.pin).isEqualTo(PIN)
+    assertThat(PirtchStore.svr.isRegistrationLockEnabled).isTrue()
+    assertThat(PirtchStore.svr.hasOptedOut()).isFalse()
 
-    val selfId = SignalDatabase.recipients.getByAci(aci).get()
-    val selfRecord = SignalDatabase.recipients.getRecord(selfId)
+    val selfId = PirtchDatabase.recipients.getByAci(aci).get()
+    val selfRecord = PirtchDatabase.recipients.getRecord(selfId)
     assertThat(selfRecord.profileSharing).isTrue()
     assertThat(selfRecord.registered).isEqualTo(RecipientTable.RegisteredState.REGISTERED)
     assertThat(selfRecord.e164).isEqualTo(E164)
     assertThat(selfRecord.pni).isEqualTo(pni)
     assertThat(selfRecord.profileKey).isNotNull()
 
-    assertThat(SignalStore.registration.hasPromptedPushRegistration).isTrue()
-    assertThat(SignalStore.account.isUnauthorizedReceived).isFalse()
+    assertThat(PirtchStore.registration.hasPromptedPushRegistration).isTrue()
+    assertThat(PirtchStore.account.isUnauthorizedReceived).isFalse()
 
     assertThat(readInProgressData().accountDataCommitted).isTrue()
 
@@ -225,18 +225,18 @@ class AppRegistrationStorageControllerTest {
 
     controller.commitRegistrationData()
 
-    assertThat(SignalStore.account.deviceId).isEqualTo(2)
-    assertThat(SignalStore.account.deviceName).isEqualTo("device-name")
-    assertThat(SignalStore.account.isMultiDevice).isTrue()
-    assertThat(SignalStore.account.isRegistered).isTrue()
-    assertThat(SignalStore.account.accountEntropyPool.value).isEqualTo(aep.value)
-    assertThat(SignalStore.account.restoredAccountEntropyPool).isFalse()
-    assertThat(SignalStore.account.restoredAccountEntropyPoolFromPrimary).isTrue()
-    assertThat(SignalStore.backup.mediaRootBackupKey.value).isEqualTo(mediaRootBackupKey)
-    assertThat(SignalStore.settings.isReadReceiptsEnabled).isTrue()
+    assertThat(PirtchStore.account.deviceId).isEqualTo(2)
+    assertThat(PirtchStore.account.deviceName).isEqualTo("device-name")
+    assertThat(PirtchStore.account.isMultiDevice).isTrue()
+    assertThat(PirtchStore.account.isRegistered).isTrue()
+    assertThat(PirtchStore.account.accountEntropyPool.value).isEqualTo(aep.value)
+    assertThat(PirtchStore.account.restoredAccountEntropyPool).isFalse()
+    assertThat(PirtchStore.account.restoredAccountEntropyPoolFromPrimary).isTrue()
+    assertThat(PirtchStore.backup.mediaRootBackupKey.value).isEqualTo(mediaRootBackupKey)
+    assertThat(PirtchStore.settings.isReadReceiptsEnabled).isTrue()
 
-    assertThat(SignalStore.svr.pin).isNull()
-    assertThat(SignalStore.svr.hasOptedOut()).isFalse()
+    assertThat(PirtchStore.svr.pin).isNull()
+    assertThat(PirtchStore.svr.hasOptedOut()).isFalse()
 
     coVerify { AppDependencies.jobManager.runJobBlocking(ofType<RefreshOwnProfileJob>(), any()) }
     verify { AppDependencies.jobManager.add(ofType<RotateCertificateJob>()) }
@@ -263,16 +263,16 @@ class AppRegistrationStorageControllerTest {
 
     controller.commitRegistrationData()
 
-    assertThat(SignalStore.account.aci).isEqualTo(aci)
-    assertThat(SignalStore.account.pni).isNull()
-    assertThat(SignalStore.account.e164).isNull()
-    assertThat(SignalStore.account.hasPniIdentityKey()).isFalse()
-    assertThat(SignalStore.account.isRegistered).isTrue()
+    assertThat(PirtchStore.account.aci).isEqualTo(aci)
+    assertThat(PirtchStore.account.pni).isNull()
+    assertThat(PirtchStore.account.e164).isNull()
+    assertThat(PirtchStore.account.hasPniIdentityKey()).isFalse()
+    assertThat(PirtchStore.account.isRegistered).isTrue()
 
-    assertThat(SignalStore.account.aciPreKeys.isSignedPreKeyRegistered).isTrue()
-    assertThat(SignalStore.account.pniPreKeys.isSignedPreKeyRegistered).isFalse()
+    assertThat(PirtchStore.account.aciPreKeys.isSignedPreKeyRegistered).isTrue()
+    assertThat(PirtchStore.account.pniPreKeys.isSignedPreKeyRegistered).isFalse()
 
-    val selfRecord = SignalDatabase.recipients.getRecord(SignalDatabase.recipients.getByAci(aci).get())
+    val selfRecord = PirtchDatabase.recipients.getRecord(PirtchDatabase.recipients.getByAci(aci).get())
     assertThat(selfRecord.e164).isNull()
     assertThat(selfRecord.pni).isNull()
     assertThat(selfRecord.registered).isEqualTo(RecipientTable.RegisteredState.REGISTERED)
@@ -282,14 +282,14 @@ class AppRegistrationStorageControllerTest {
 
   @Test
   fun `commit - numberless re-registration over existing account - clears stale pni and e164`() = runBlocking<Unit> {
-    SignalStore.account.setAci(aci)
-    SignalStore.account.setPni(pni)
-    SignalStore.account.setE164(E164)
-    SignalStore.account.restoreAciIdentityKeyFromBackup(aciIdentity.publicKey.serialize(), aciIdentity.privateKey.serialize())
-    SignalStore.account.restorePniIdentityKeyFromBackup(pniIdentity.publicKey.serialize(), pniIdentity.privateKey.serialize())
-    SignalStore.account.pniPreKeys.isSignedPreKeyRegistered = true
-    SignalStore.account.pniPreKeys.activeSignedPreKeyId = 12
-    SignalStore.account.setRegistered(true)
+    PirtchStore.account.setAci(aci)
+    PirtchStore.account.setPni(pni)
+    PirtchStore.account.setE164(E164)
+    PirtchStore.account.restoreAciIdentityKeyFromBackup(aciIdentity.publicKey.serialize(), aciIdentity.privateKey.serialize())
+    PirtchStore.account.restorePniIdentityKeyFromBackup(pniIdentity.publicKey.serialize(), pniIdentity.privateKey.serialize())
+    PirtchStore.account.pniPreKeys.isSignedPreKeyRegistered = true
+    PirtchStore.account.pniPreKeys.activeSignedPreKeyId = 12
+    PirtchStore.account.setRegistered(true)
 
     seedInProgressData(
       RegistrationData(
@@ -307,20 +307,20 @@ class AppRegistrationStorageControllerTest {
 
     controller.commitRegistrationData()
 
-    assertThat(SignalStore.account.aci).isEqualTo(aci)
-    assertThat(SignalStore.account.pni).isNull()
-    assertThat(SignalStore.account.e164).isNull()
-    assertThat(SignalStore.account.hasPniIdentityKey()).isFalse()
-    assertThat(SignalStore.account.pniPreKeys.isSignedPreKeyRegistered).isFalse()
-    assertThat(SignalStore.account.aciPreKeys.isSignedPreKeyRegistered).isTrue()
-    assertThat(SignalStore.account.isRegistered).isTrue()
+    assertThat(PirtchStore.account.aci).isEqualTo(aci)
+    assertThat(PirtchStore.account.pni).isNull()
+    assertThat(PirtchStore.account.e164).isNull()
+    assertThat(PirtchStore.account.hasPniIdentityKey()).isFalse()
+    assertThat(PirtchStore.account.pniPreKeys.isSignedPreKeyRegistered).isFalse()
+    assertThat(PirtchStore.account.aciPreKeys.isSignedPreKeyRegistered).isTrue()
+    assertThat(PirtchStore.account.isRegistered).isTrue()
   }
 
   @Test
   fun `commit - different account than a completed registration - clears registration complete`() = runBlocking<Unit> {
-    SignalStore.account.setAci(ACI.from(UUID.randomUUID()))
-    SignalStore.account.setRegistered(true)
-    SignalStore.registration.markRegistrationComplete()
+    PirtchStore.account.setAci(ACI.from(UUID.randomUUID()))
+    PirtchStore.account.setRegistered(true)
+    PirtchStore.registration.markRegistrationComplete()
 
     seedInProgressData(
       RegistrationData(
@@ -338,15 +338,15 @@ class AppRegistrationStorageControllerTest {
 
     controller.commitRegistrationData()
 
-    assertThat(SignalStore.account.aci).isEqualTo(aci)
-    assertThat(SignalStore.registration.isRegistrationComplete).isFalse()
+    assertThat(PirtchStore.account.aci).isEqualTo(aci)
+    assertThat(PirtchStore.registration.isRegistrationComplete).isFalse()
   }
 
   @Test
   fun `commit - same account as a completed registration - leaves registration complete`() = runBlocking<Unit> {
-    SignalStore.account.setAci(aci)
-    SignalStore.account.setRegistered(true)
-    SignalStore.registration.markRegistrationComplete()
+    PirtchStore.account.setAci(aci)
+    PirtchStore.account.setRegistered(true)
+    PirtchStore.registration.markRegistrationComplete()
 
     seedInProgressData(
       RegistrationData(
@@ -358,7 +358,7 @@ class AppRegistrationStorageControllerTest {
 
     controller.commitRegistrationData()
 
-    assertThat(SignalStore.registration.isRegistrationComplete).isTrue()
+    assertThat(PirtchStore.registration.isRegistrationComplete).isTrue()
   }
 
   @Test
@@ -372,9 +372,9 @@ class AppRegistrationStorageControllerTest {
 
     controller.commitRegistrationData()
 
-    assertThat(SignalStore.account.isRegistered).isTrue()
-    assertThat(SignalStore.svr.pin).isNull()
-    assertThat(SignalStore.svr.hasOptedOut()).isTrue()
+    assertThat(PirtchStore.account.isRegistered).isTrue()
+    assertThat(PirtchStore.svr.pin).isNull()
+    assertThat(PirtchStore.svr.hasOptedOut()).isTrue()
   }
 
   @Test
@@ -388,16 +388,16 @@ class AppRegistrationStorageControllerTest {
 
     controller.commitRegistrationData()
 
-    assertThat(SignalStore.backup.backupSecretRestoreRequired).isTrue()
+    assertThat(PirtchStore.backup.backupSecretRestoreRequired).isTrue()
   }
 
   @Test
   fun `commit - aep differs from the account's existing aep - discards key-bound backup state and requires an svrb restore`() = runBlocking<Unit> {
-    SignalStore.account.setAci(aci)
-    SignalStore.account.setRegistered(true)
-    SignalStore.account.restoreAccountEntropyPool(AccountEntropyPool.generate())
-    SignalStore.backup.nextBackupSecretData = byteArrayOf(1, 2, 3)
-    SignalStore.backup.messageBackupInitialized = true
+    PirtchStore.account.setAci(aci)
+    PirtchStore.account.setRegistered(true)
+    PirtchStore.account.restoreAccountEntropyPool(AccountEntropyPool.generate())
+    PirtchStore.backup.nextBackupSecretData = byteArrayOf(1, 2, 3)
+    PirtchStore.backup.messageBackupInitialized = true
 
     seedInProgressData(
       RegistrationData(
@@ -408,20 +408,20 @@ class AppRegistrationStorageControllerTest {
 
     controller.commitRegistrationData()
 
-    assertThat(SignalStore.account.accountEntropyPool.value).isEqualTo(aep.value)
-    assertThat(SignalStore.backup.nextBackupSecretData).isNull()
-    assertThat(SignalStore.backup.messageBackupInitialized).isFalse()
-    assertThat(SignalStore.backup.backupSecretRestoreRequired).isTrue()
+    assertThat(PirtchStore.account.accountEntropyPool.value).isEqualTo(aep.value)
+    assertThat(PirtchStore.backup.nextBackupSecretData).isNull()
+    assertThat(PirtchStore.backup.messageBackupInitialized).isFalse()
+    assertThat(PirtchStore.backup.backupSecretRestoreRequired).isTrue()
   }
 
   @Test
   fun `commit - same aep as the account's existing aep - keeps the local svrb chain`() = runBlocking<Unit> {
     val chain = byteArrayOf(1, 2, 3)
-    SignalStore.account.setAci(aci)
-    SignalStore.account.setRegistered(true)
-    SignalStore.account.restoreAccountEntropyPool(aep)
-    SignalStore.backup.nextBackupSecretData = chain
-    SignalStore.backup.messageBackupInitialized = true
+    PirtchStore.account.setAci(aci)
+    PirtchStore.account.setRegistered(true)
+    PirtchStore.account.restoreAccountEntropyPool(aep)
+    PirtchStore.backup.nextBackupSecretData = chain
+    PirtchStore.backup.messageBackupInitialized = true
 
     seedInProgressData(
       RegistrationData(
@@ -432,15 +432,15 @@ class AppRegistrationStorageControllerTest {
 
     controller.commitRegistrationData()
 
-    assertThat(SignalStore.backup.nextBackupSecretData).isNotNull().isEqualTo(chain)
-    assertThat(SignalStore.backup.messageBackupInitialized).isTrue()
+    assertThat(PirtchStore.backup.nextBackupSecretData).isNotNull().isEqualTo(chain)
+    assertThat(PirtchStore.backup.messageBackupInitialized).isTrue()
   }
 
   @Test
   fun `commit - aep differs but this install never had an account - leaves backup state alone`() = runBlocking<Unit> {
     // A fresh install may lazily generate a throwaway AEP before registering. Replacing it is not a key change for any account.
-    SignalStore.account.restoreAccountEntropyPool(AccountEntropyPool.generate())
-    SignalStore.backup.messageBackupInitialized = true
+    PirtchStore.account.restoreAccountEntropyPool(AccountEntropyPool.generate())
+    PirtchStore.backup.messageBackupInitialized = true
 
     seedInProgressData(
       RegistrationData(
@@ -451,9 +451,9 @@ class AppRegistrationStorageControllerTest {
 
     controller.commitRegistrationData()
 
-    assertThat(SignalStore.account.accountEntropyPool.value).isEqualTo(aep.value)
-    assertThat(SignalStore.backup.messageBackupInitialized).isTrue()
-    assertThat(SignalStore.backup.backupSecretRestoreRequired).isFalse()
+    assertThat(PirtchStore.account.accountEntropyPool.value).isEqualTo(aep.value)
+    assertThat(PirtchStore.backup.messageBackupInitialized).isTrue()
+    assertThat(PirtchStore.backup.backupSecretRestoreRequired).isFalse()
   }
 
   @Test
@@ -467,7 +467,7 @@ class AppRegistrationStorageControllerTest {
 
     controller.commitRegistrationData()
 
-    assertThat(SignalStore.backup.backupSecretRestoreRequired).isFalse()
+    assertThat(PirtchStore.backup.backupSecretRestoreRequired).isFalse()
   }
 
   @Test
@@ -481,7 +481,7 @@ class AppRegistrationStorageControllerTest {
 
     controller.commitRegistrationData()
 
-    assertThat(SignalStore.misc.needsUsernameRestore).isTrue()
+    assertThat(PirtchStore.misc.needsUsernameRestore).isTrue()
   }
 
   @Test
@@ -495,7 +495,7 @@ class AppRegistrationStorageControllerTest {
 
     controller.commitRegistrationData()
 
-    assertThat(SignalStore.misc.needsUsernameRestore).isFalse()
+    assertThat(PirtchStore.misc.needsUsernameRestore).isFalse()
   }
 
   @Test
@@ -510,7 +510,7 @@ class AppRegistrationStorageControllerTest {
 
     controller.commitRegistrationData()
 
-    assertThat(SignalStore.onboarding.hasOnboarding()).isFalse()
+    assertThat(PirtchStore.onboarding.hasOnboarding()).isFalse()
   }
 
   @Test
@@ -525,57 +525,57 @@ class AppRegistrationStorageControllerTest {
 
     controller.commitRegistrationData()
 
-    assertThat(SignalStore.onboarding.hasOnboarding()).isTrue()
+    assertThat(PirtchStore.onboarding.hasOnboarding()).isTrue()
   }
 
   @Test
   fun `setRestoreDecision - completed - clears onboarding state`() = runBlocking<Unit> {
-    SignalStore.registration.onFirstEverAppLaunch()
+    PirtchStore.registration.onFirstEverAppLaunch()
     seedOnboardingState()
 
     controller.setRestoreDecision(RestoreDecision.COMPLETED)
 
-    assertThat(SignalStore.registration.restoreDecisionState).isEqualTo(RestoreDecisionState.Completed)
-    assertThat(SignalStore.onboarding.hasOnboarding()).isFalse()
+    assertThat(PirtchStore.registration.restoreDecisionState).isEqualTo(RestoreDecisionState.Completed)
+    assertThat(PirtchStore.onboarding.hasOnboarding()).isFalse()
   }
 
   @Test
   fun `setRestoreDecision - skipped - leaves onboarding state alone`() = runBlocking<Unit> {
-    SignalStore.registration.onFirstEverAppLaunch()
+    PirtchStore.registration.onFirstEverAppLaunch()
     seedOnboardingState()
 
     controller.setRestoreDecision(RestoreDecision.SKIPPED)
 
-    assertThat(SignalStore.registration.restoreDecisionState).isEqualTo(RestoreDecisionState.Skipped)
-    assertThat(SignalStore.onboarding.hasOnboarding()).isTrue()
+    assertThat(PirtchStore.registration.restoreDecisionState).isEqualTo(RestoreDecisionState.Skipped)
+    assertThat(PirtchStore.onboarding.hasOnboarding()).isTrue()
   }
 
   @Test
   fun `setRestoreDecision - new account - leaves onboarding state alone`() = runBlocking<Unit> {
-    SignalStore.registration.onFirstEverAppLaunch()
+    PirtchStore.registration.onFirstEverAppLaunch()
     seedOnboardingState()
 
     controller.setRestoreDecision(RestoreDecision.NEW_ACCOUNT)
 
-    assertThat(SignalStore.registration.restoreDecisionState).isEqualTo(RestoreDecisionState.NewAccount)
-    assertThat(SignalStore.onboarding.hasOnboarding()).isTrue()
+    assertThat(PirtchStore.registration.restoreDecisionState).isEqualTo(RestoreDecisionState.NewAccount)
+    assertThat(PirtchStore.onboarding.hasOnboarding()).isTrue()
   }
 
   @Test
   fun `setRestoreDecision - decision already made - leaves onboarding state alone`() = runBlocking<Unit> {
-    SignalStore.registration.onFirstEverAppLaunch()
+    PirtchStore.registration.onFirstEverAppLaunch()
     controller.setRestoreDecision(RestoreDecision.NEW_ACCOUNT)
     seedOnboardingState()
 
     controller.setRestoreDecision(RestoreDecision.COMPLETED)
 
-    assertThat(SignalStore.registration.restoreDecisionState).isEqualTo(RestoreDecisionState.NewAccount)
-    assertThat(SignalStore.onboarding.hasOnboarding()).isTrue()
+    assertThat(PirtchStore.registration.restoreDecisionState).isEqualTo(RestoreDecisionState.NewAccount)
+    assertThat(PirtchStore.onboarding.hasOnboarding()).isTrue()
   }
 
   @Test
   fun `onRegistrationFlowFinished - username reclaim pending - enqueues reclaim job`() = runBlocking<Unit> {
-    SignalStore.misc.needsUsernameRestore = true
+    PirtchStore.misc.needsUsernameRestore = true
 
     controller.onRegistrationFlowFinished()
 
@@ -584,7 +584,7 @@ class AppRegistrationStorageControllerTest {
 
   @Test
   fun `onRegistrationFlowFinished - no username reclaim pending - does not enqueue reclaim job`() = runBlocking<Unit> {
-    SignalStore.misc.needsUsernameRestore = false
+    PirtchStore.misc.needsUsernameRestore = false
 
     controller.onRegistrationFlowFinished()
 
@@ -620,7 +620,7 @@ class AppRegistrationStorageControllerTest {
     controller.commitRegistrationData()
 
     assertThat(readInProgressData().accountDataCommitted).isTrue()
-    assertThat(SignalStore.svr.pin).isEqualTo(PIN)
+    assertThat(PirtchStore.svr.pin).isEqualTo(PIN)
 
     verify(exactly = 1) { AppDependencies.jobManager.add(ofType<PreKeysSyncJob>()) }
     verify(exactly = 2) { RegistrationUtil.maybeMarkRegistrationComplete() }
@@ -636,9 +636,9 @@ class AppRegistrationStorageControllerTest {
 
     controller.commitRegistrationData()
 
-    assertThat(SignalStore.account.isRegistered).isFalse()
-    assertThat(SignalStore.svr.pin).isNull()
-    assertThat(SignalStore.svr.hasOptedOut()).isFalse()
+    assertThat(PirtchStore.account.isRegistered).isFalse()
+    assertThat(PirtchStore.svr.pin).isNull()
+    assertThat(PirtchStore.svr.hasOptedOut()).isFalse()
     assertThat(readInProgressData().accountDataCommitted).isFalse()
 
     verify(exactly = 0) { AppDependencies.jobManager.add(ofType<PreKeysSyncJob>()) }
@@ -660,7 +660,7 @@ class AppRegistrationStorageControllerTest {
 
     controller.commitRegistrationData()
 
-    assertThat(SignalStore.svr.masterKeyForInitialDataRestore!!.serialize()).isEqualTo(initialRestoreKey.serialize())
+    assertThat(PirtchStore.svr.masterKeyForInitialDataRestore!!.serialize()).isEqualTo(initialRestoreKey.serialize())
   }
 
   @Test
@@ -700,7 +700,7 @@ class AppRegistrationStorageControllerTest {
 
     controller.clearAllData()
 
-    assertThat(SignalStore.registration.inProgressRegistrationDataBlobUri).isNull()
+    assertThat(PirtchStore.registration.inProgressRegistrationDataBlobUri).isNull()
     assertThat(blobData.size).isEqualTo(0)
     assertThat(legacyFile.exists()).isFalse()
   }
@@ -714,15 +714,15 @@ class AppRegistrationStorageControllerTest {
 
   @Test
   fun `getPreExistingRegistrationData - registered - returns account state`() = runBlocking<Unit> {
-    SignalStore.account.setAci(aci)
-    SignalStore.account.setPni(pni)
-    SignalStore.account.setE164(E164)
-    SignalStore.account.setServicePassword(SERVICE_PASSWORD)
-    SignalStore.account.restoreAccountEntropyPool(aep)
-    SignalStore.account.restoreAciIdentityKeyFromBackup(aciIdentity.publicKey.serialize(), aciIdentity.privateKey.serialize())
-    SignalStore.account.restorePniIdentityKeyFromBackup(pniIdentity.publicKey.serialize(), pniIdentity.privateKey.serialize())
-    SignalStore.account.setRegistered(true)
-    SignalStore.svr.isRegistrationLockEnabled = true
+    PirtchStore.account.setAci(aci)
+    PirtchStore.account.setPni(pni)
+    PirtchStore.account.setE164(E164)
+    PirtchStore.account.setServicePassword(SERVICE_PASSWORD)
+    PirtchStore.account.restoreAccountEntropyPool(aep)
+    PirtchStore.account.restoreAciIdentityKeyFromBackup(aciIdentity.publicKey.serialize(), aciIdentity.privateKey.serialize())
+    PirtchStore.account.restorePniIdentityKeyFromBackup(pniIdentity.publicKey.serialize(), pniIdentity.privateKey.serialize())
+    PirtchStore.account.setRegistered(true)
+    PirtchStore.svr.isRegistrationLockEnabled = true
 
     val data = controller.getPreExistingRegistrationData()!!
 
@@ -744,11 +744,11 @@ class AppRegistrationStorageControllerTest {
 
     assertThat(result).isInstanceOf<LocalBackupRestoreProgress.Complete>()
     verify { FullBackupImporter.importFile(any(), any(), any(), any<InputStream>(), any(), true) }
-    assertThat(SignalStore.account.aciIdentityKey.serialize()).isEqualTo(aciIdentity.serialize())
-    assertThat(SignalStore.account.pniIdentityKey.serialize()).isEqualTo(pniIdentity.serialize())
-    assertThat(SignalStore.account.accountEntropyPool.value).isEqualTo(aep.value)
+    assertThat(PirtchStore.account.aciIdentityKey.serialize()).isEqualTo(aciIdentity.serialize())
+    assertThat(PirtchStore.account.pniIdentityKey.serialize()).isEqualTo(pniIdentity.serialize())
+    assertThat(PirtchStore.account.accountEntropyPool.value).isEqualTo(aep.value)
 
-    val selfRecord = SignalDatabase.recipients.getRecord(SignalDatabase.recipients.getByAci(aci).get())
+    val selfRecord = PirtchDatabase.recipients.getRecord(PirtchDatabase.recipients.getByAci(aci).get())
     assertThat(selfRecord.registered).isEqualTo(RecipientTable.RegisteredState.REGISTERED)
     assertThat(selfRecord.pni).isEqualTo(pni)
     assertThat(selfRecord.e164).isEqualTo(E164)
@@ -758,22 +758,22 @@ class AppRegistrationStorageControllerTest {
   fun `v1 restore after commit - keeps backup state that the backup's aep did not touch`() = runBlocking<Unit> {
     commitThenSetUpV1Restore(RegistrationData(accountData = accountData(), accountEntropyPool = aep.value, pin = PIN))
     val chain = byteArrayOf(1, 2, 3)
-    SignalStore.backup.nextBackupSecretData = chain
-    SignalStore.backup.messageBackupInitialized = true
+    PirtchStore.backup.nextBackupSecretData = chain
+    PirtchStore.backup.messageBackupInitialized = true
 
     runV1Restore { overwriteAccountKeysLikeABackup() }
 
-    assertThat(SignalStore.account.accountEntropyPool.value).isEqualTo(aep.value)
-    assertThat(SignalStore.backup.nextBackupSecretData).isNotNull().isEqualTo(chain)
-    assertThat(SignalStore.backup.messageBackupInitialized).isTrue()
-    assertThat(SignalStore.backup.backupSecretRestoreRequired).isFalse()
+    assertThat(PirtchStore.account.accountEntropyPool.value).isEqualTo(aep.value)
+    assertThat(PirtchStore.backup.nextBackupSecretData).isNotNull().isEqualTo(chain)
+    assertThat(PirtchStore.backup.messageBackupInitialized).isTrue()
+    assertThat(PirtchStore.backup.backupSecretRestoreRequired).isFalse()
   }
 
   @Test
   fun `v1 restore after commit - does not rewind prekey state that advanced after commit`() = runBlocking<Unit> {
     commitThenSetUpV1Restore(RegistrationData(accountData = accountData(), accountEntropyPool = aep.value, pin = PIN))
 
-    for (preKeys in listOf(SignalStore.account.aciPreKeys, SignalStore.account.pniPreKeys)) {
+    for (preKeys in listOf(PirtchStore.account.aciPreKeys, PirtchStore.account.pniPreKeys)) {
       preKeys.activeSignedPreKeyId = 300
       preKeys.nextSignedPreKeyId = 301
       preKeys.lastSignedPreKeyRotationTime = 1000
@@ -784,7 +784,7 @@ class AppRegistrationStorageControllerTest {
 
     runV1Restore { overwriteAccountKeysLikeABackup() }
 
-    for (preKeys in listOf(SignalStore.account.aciPreKeys, SignalStore.account.pniPreKeys)) {
+    for (preKeys in listOf(PirtchStore.account.aciPreKeys, PirtchStore.account.pniPreKeys)) {
       assertThat(preKeys.activeSignedPreKeyId).isEqualTo(300)
       assertThat(preKeys.nextSignedPreKeyId).isEqualTo(301)
       assertThat(preKeys.lastSignedPreKeyRotationTime).isEqualTo(1000)
@@ -813,8 +813,8 @@ class AppRegistrationStorageControllerTest {
 
     runV1Restore { overwriteAccountKeysLikeABackup() }
 
-    assertThat(SignalStore.account.aciIdentityKey.serialize()).isEqualTo(aciIdentity.serialize())
-    assertThat(SignalStore.account.hasPniIdentityKey()).isFalse()
+    assertThat(PirtchStore.account.aciIdentityKey.serialize()).isEqualTo(aciIdentity.serialize())
+    assertThat(PirtchStore.account.hasPniIdentityKey()).isFalse()
   }
 
   @Test
@@ -836,10 +836,10 @@ class AppRegistrationStorageControllerTest {
     stubV1RestoreDependencies()
     val backupIdentity = IdentityKeyPair.generate()
 
-    runV1Restore { SignalStore.account.restoreAciIdentityKeyFromBackup(backupIdentity.publicKey.serialize(), backupIdentity.privateKey.serialize()) }
+    runV1Restore { PirtchStore.account.restoreAciIdentityKeyFromBackup(backupIdentity.publicKey.serialize(), backupIdentity.privateKey.serialize()) }
 
     verify { FullBackupImporter.importFile(any(), any(), any(), any<InputStream>(), any(), false) }
-    assertThat(SignalStore.account.aciIdentityKey.serialize()).isEqualTo(backupIdentity.serialize())
+    assertThat(PirtchStore.account.aciIdentityKey.serialize()).isEqualTo(backupIdentity.serialize())
   }
 
   @Test
@@ -849,8 +849,8 @@ class AppRegistrationStorageControllerTest {
 
     runV2Restore(backupAep)
 
-    assertThat(SignalStore.account.accountEntropyPool.value).isEqualTo(backupAep.value)
-    assertThat(SignalStore.svr.masterKey).isEqualTo(backupAep.deriveMasterKey())
+    assertThat(PirtchStore.account.accountEntropyPool.value).isEqualTo(backupAep.value)
+    assertThat(PirtchStore.svr.masterKey).isEqualTo(backupAep.deriveMasterKey())
     verify { AppDependencies.jobManager.addAll(match<List<Job>> { jobs -> jobs.any { it is Svr2MirrorJob } && jobs.any { it is StorageForcePushJob } }) }
   }
 
@@ -860,7 +860,7 @@ class AppRegistrationStorageControllerTest {
 
     runV2Restore(aep)
 
-    assertThat(SignalStore.account.accountEntropyPool.value).isEqualTo(aep.value)
+    assertThat(PirtchStore.account.accountEntropyPool.value).isEqualTo(aep.value)
     verify(exactly = 0) { AppDependencies.jobManager.addAll(match<List<Job>> { jobs -> jobs.any { it is StorageForcePushJob } }) }
   }
 
@@ -935,8 +935,8 @@ class AppRegistrationStorageControllerTest {
     mockkStatic(FullBackupImporter::class)
     every { FullBackupImporter.validatePassphrase(any(), any(), any()) } returns true
 
-    every { SignalDatabase.backupDatabase } returns mockk(relaxed = true)
-    justRun { SignalDatabase.runPostBackupRestoreTasks(any()) }
+    every { PirtchDatabase.backupDatabase } returns mockk(relaxed = true)
+    justRun { PirtchDatabase.runPostBackupRestoreTasks(any()) }
 
     mockkObject(BackupProgressService)
     every { BackupProgressService.start(any(), any()) } returns mockk(relaxed = true)
@@ -957,27 +957,27 @@ class AppRegistrationStorageControllerTest {
     return result
   }
 
-  /** Writes every [SignalStore.account] key a V1 backup carries, with values from a different account. */
+  /** Writes every [PirtchStore.account] key a V1 backup carries, with values from a different account. */
   private fun overwriteAccountKeysLikeABackup() {
     val backupAci = IdentityKeyPair.generate()
     val backupPni = IdentityKeyPair.generate()
-    SignalStore.account.restoreAciIdentityKeyFromBackup(backupAci.publicKey.serialize(), backupAci.privateKey.serialize())
-    SignalStore.account.restorePniIdentityKeyFromBackup(backupPni.publicKey.serialize(), backupPni.privateKey.serialize())
-    SignalStore.account.restoreAccountEntropyPool(AccountEntropyPool.generate())
+    PirtchStore.account.restoreAciIdentityKeyFromBackup(backupAci.publicKey.serialize(), backupAci.privateKey.serialize())
+    PirtchStore.account.restorePniIdentityKeyFromBackup(backupPni.publicKey.serialize(), backupPni.privateKey.serialize())
+    PirtchStore.account.restoreAccountEntropyPool(AccountEntropyPool.generate())
   }
 
   /** Puts onboarding into the state a fresh install leaves it in, where the get-started megaphone would show. */
   private fun seedOnboardingState() {
-    SignalStore.onboarding.setShowNewGroup(true)
-    SignalStore.onboarding.setShowInviteFriends(true)
-    SignalStore.onboarding.setShowAppearance(true)
-    SignalStore.onboarding.setShowAddPhoto(true)
+    PirtchStore.onboarding.setShowNewGroup(true)
+    PirtchStore.onboarding.setShowInviteFriends(true)
+    PirtchStore.onboarding.setShowAppearance(true)
+    PirtchStore.onboarding.setShowAddPhoto(true)
   }
 
   private fun seedInProgressData(data: RegistrationData) {
     val uri = Uri.parse("memoryblob://registration/seed-${blobCounter++}")
     blobData[uri] = RegistrationData.ADAPTER.encode(data)
-    SignalStore.registration.inProgressRegistrationDataBlobUri = uri.toString()
+    PirtchStore.registration.inProgressRegistrationDataBlobUri = uri.toString()
   }
 
   private fun readInProgressData(): RegistrationData = runBlocking { controller.readInProgressRegistrationData() }

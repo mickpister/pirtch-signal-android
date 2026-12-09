@@ -5,12 +5,12 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.fragment.findNavController
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.appsettings.routes.navigateBack
-import org.signal.appsettings.routes.navigateTo
-import org.signal.core.ui.compose.CollectActions
-import org.signal.core.ui.compose.ComposeFragment
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.appsettings.routes.navigateTo
+import org.pirtch.core.ui.compose.CollectActions
+import org.pirtch.core.ui.compose.ComposeFragment
 import org.thoughtcrime.securesms.components.settings.app.appSettingsRouter
 import org.thoughtcrime.securesms.util.navigation.safeNavigate
 

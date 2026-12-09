@@ -1,7 +1,7 @@
 package org.thoughtcrime.securesms.conversationlist.chatfilter
 
 import androidx.annotation.FloatRange
-import org.signal.network.util.Preconditions
+import org.pirtch.network.util.Preconditions
 import kotlin.time.Duration
 
 /**

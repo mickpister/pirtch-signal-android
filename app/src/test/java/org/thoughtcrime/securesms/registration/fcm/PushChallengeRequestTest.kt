@@ -21,7 +21,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.thoughtcrime.securesms.isAbsent
-import org.whispersystems.signalservice.api.SignalServiceAccountManager
+import org.whispersystems.pirtchservice.api.PirtchServiceAccountManager
 import java.io.IOException
 import java.util.Optional
 
@@ -30,19 +30,19 @@ import java.util.Optional
 class PushChallengeRequestTest {
   @Test
   fun pushChallengeBlocking_returns_absent_if_times_out() {
-    val signal = mockk<SignalServiceAccountManager>(relaxUnitFun = true)
+    val pirtch = mockk<PirtchServiceAccountManager>(relaxUnitFun = true)
 
-    val challenge = PushChallengeRequest.getPushChallengeBlocking(signal, "session ID", Optional.of("token"), 50L)
+    val challenge = PushChallengeRequest.getPushChallengeBlocking(pirtch, "session ID", Optional.of("token"), 50L)
 
     assertThat(challenge).isAbsent()
   }
 
   @Test
   fun pushChallengeBlocking_waits_for_specified_period() {
-    val signal = mockk<SignalServiceAccountManager>(relaxUnitFun = true)
+    val pirtch = mockk<PirtchServiceAccountManager>(relaxUnitFun = true)
 
     val startTime = System.currentTimeMillis()
-    PushChallengeRequest.getPushChallengeBlocking(signal, "session ID", Optional.of("token"), 250L)
+    PushChallengeRequest.getPushChallengeBlocking(pirtch, "session ID", Optional.of("token"), 250L)
     val duration = System.currentTimeMillis() - startTime
 
     assertThat(duration).isGreaterThanOrEqualTo(250L)
@@ -50,7 +50,7 @@ class PushChallengeRequestTest {
 
   @Test
   fun pushChallengeBlocking_completes_fast_if_posted_to_event_bus() {
-    val signal = mockk<SignalServiceAccountManager> {
+    val pirtch = mockk<PirtchServiceAccountManager> {
       every {
         requestRegistrationPushChallenge("session ID", "token")
       } answers {
@@ -59,22 +59,22 @@ class PushChallengeRequestTest {
     }
 
     val startTime = System.currentTimeMillis()
-    val challenge = PushChallengeRequest.getPushChallengeBlocking(signal, "session ID", Optional.of("token"), 500L)
+    val challenge = PushChallengeRequest.getPushChallengeBlocking(pirtch, "session ID", Optional.of("token"), 500L)
     val duration = System.currentTimeMillis() - startTime
 
     assertThat(duration).isLessThan(500L)
-    verify { signal.requestRegistrationPushChallenge("session ID", "token") }
-    confirmVerified(signal)
+    verify { pirtch.requestRegistrationPushChallenge("session ID", "token") }
+    confirmVerified(pirtch)
 
     assertThat(challenge).isPresent().isEqualTo("CHALLENGE")
   }
 
   @Test
   fun pushChallengeBlocking_returns_fast_if_no_fcm_token_supplied() {
-    val signal = mockk<SignalServiceAccountManager>()
+    val pirtch = mockk<PirtchServiceAccountManager>()
 
     val startTime = System.currentTimeMillis()
-    PushChallengeRequest.getPushChallengeBlocking(signal, "session ID", Optional.empty(), 500L)
+    PushChallengeRequest.getPushChallengeBlocking(pirtch, "session ID", Optional.empty(), 500L)
     val duration = System.currentTimeMillis() - startTime
 
     assertThat(duration).isLessThan(500L)
@@ -82,21 +82,21 @@ class PushChallengeRequestTest {
 
   @Test
   fun pushChallengeBlocking_returns_absent_if_no_fcm_token_supplied() {
-    val signal = mockk<SignalServiceAccountManager>()
+    val pirtch = mockk<PirtchServiceAccountManager>()
 
-    val challenge = PushChallengeRequest.getPushChallengeBlocking(signal, "session ID", Optional.empty(), 500L)
+    val challenge = PushChallengeRequest.getPushChallengeBlocking(pirtch, "session ID", Optional.empty(), 500L)
 
-    verify { signal wasNot called }
+    verify { pirtch wasNot called }
     assertThat(challenge).isAbsent()
   }
 
   @Test
   fun pushChallengeBlocking_returns_absent_if_any_IOException_is_thrown() {
-    val signal = mockk<SignalServiceAccountManager> {
+    val pirtch = mockk<PirtchServiceAccountManager> {
       every { requestRegistrationPushChallenge(any(), any()) } throws IOException()
     }
 
-    val challenge = PushChallengeRequest.getPushChallengeBlocking(signal, "session ID", Optional.of("token"), 500L)
+    val challenge = PushChallengeRequest.getPushChallengeBlocking(pirtch, "session ID", Optional.of("token"), 500L)
 
     assertThat(challenge).isAbsent()
   }

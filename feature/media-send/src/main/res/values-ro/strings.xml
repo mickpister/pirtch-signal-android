@@ -61,25 +61,25 @@
   <!-- Accessibility description for the button that leaves media selection and opens the camera. -->
   <string name="MediaSelectScreen__go_to_camera">Mergi la cameră</string>
   <!-- Message shown in place of the gallery when the user has not granted permission to read their photos and videos. -->
-  <string name="MediaSelectScreen__signal_needs_permission_to_show_your_photos_and_videos">Signal are nevoie de permisiune ca să afișeze pozele și videoclipurile tale</string>
+  <string name="MediaSelectScreen__pirtch_needs_permission_to_show_your_photos_and_videos">Pirtch are nevoie de permisiune ca să afișeze pozele și videoclipurile tale</string>
   <!-- Label for the button that asks the system for permission to read the user\'s photos and videos. -->
   <string name="MediaSelectScreen__allow_access">Permite accesul</string>
-  <!-- Message shown in place of the gallery when the user only shared selected photos with Signal and none of them can be shown. -->
-  <string name="MediaSelectScreen__no_photos_or_videos_found">Nu s-au găsit fotografii sau videoclipuri. Signal are acces numai la fotografiile și videoclipurile pe care le-ai selectat.</string>
-  <!-- Reminder shown above the gallery when the user only shared selected photos with Signal. -->
-  <string name="MediaSelectScreen__signal_has_limited_access">Signal are acces limitat la fotografii sau videoclipuri</string>
-  <!-- Label for the button that opens the menu for changing which photos and videos Signal can see. -->
+  <!-- Message shown in place of the gallery when the user only shared selected photos with Pirtch and none of them can be shown. -->
+  <string name="MediaSelectScreen__no_photos_or_videos_found">Nu s-au găsit fotografii sau videoclipuri. Pirtch are acces numai la fotografiile și videoclipurile pe care le-ai selectat.</string>
+  <!-- Reminder shown above the gallery when the user only shared selected photos with Pirtch. -->
+  <string name="MediaSelectScreen__pirtch_has_limited_access">Pirtch are acces limitat la fotografii sau videoclipuri</string>
+  <!-- Label for the button that opens the menu for changing which photos and videos Pirtch can see. -->
   <string name="MediaSelectScreen__manage">Administrează</string>
-  <!-- Menu option that re-opens the system picker so the user can share more photos and videos with Signal. -->
+  <!-- Menu option that re-opens the system picker so the user can share more photos and videos with Pirtch. -->
   <string name="MediaSelectScreen__select_more_photos">Selectează mai multe fotografii</string>
-  <!-- Menu option that opens Signal\'s permission settings in the system settings app. -->
+  <!-- Menu option that opens Pirtch\'s permission settings in the system settings app. -->
   <string name="MediaSelectScreen__go_to_settings">Mergi la Setări</string>
   <!-- Title of the sheet shown when the permission to read photos and videos has been permanently denied, directing the user to app settings. -->
   <string name="MediaSelectScreen__allow_access_to_storage">Permite accesul la stocare</string>
   <!-- Subtitle of the sheet shown when the permission to read photos and videos has been permanently denied, introducing the steps that follow. -->
   <string name="MediaSelectScreen__to_show_photos_and_videos">Ca să afișezi fotografii și videoclipuri:</string>
   <!-- Snackbar shown when the user denies the permission to read their photos and videos. -->
-  <string name="MediaSelectScreen__signal_needs_access_to_show_your_photos_and_videos">Signal are nevoie de permisiune pentru a afișa pozele și videoclipurile tale.</string>
+  <string name="MediaSelectScreen__pirtch_needs_access_to_show_your_photos_and_videos">Pirtch are nevoie de permisiune pentru a afișa pozele și videoclipurile tale.</string>
 
   <!-- Label for the button that switches the capture screen to taking a photo. -->
   <string name="MediaCaptureScreen__photo">Poză</string>
@@ -137,27 +137,27 @@
   <string name="CameraXFragment_allow_access_camera">Permite accesul la camera foto</string>
   <!-- Dialog title asking users for microphone permission -->
   <string name="CameraXFragment_allow_access_microphone">Permite acces la microfonul tău</string>
-  <!-- Text explaining why Signal needs camera access in order to take photos and videos -->
-  <string name="CameraXFragment_to_capture_photos_and_video_allow_camera">Pentru a captura poze sau filme, permite aplicației Signal să acceseze camera.</string>
-  <!-- Text explaining why Signal needs camera and microphone access in order to take photos and videos -->
-  <string name="CameraXFragment_to_capture_photos_and_video_allow_camera_microphone">Ca să realizezi poze sau filme, permite aplicației Signal să acceseze camera și microfonul.</string>
-  <!-- Text explaining why Signal needs microphone access to take videos -->
-  <string name="CameraXFragment_to_capture_videos_with_sound">Ca să realizezi videoclipuri cu sunet, permite accesul la microfonul Signal.</string>
-  <!-- Text explaining why Signal needs camera access to scan QR codes -->
-  <string name="CameraXFragment_to_scan_qr_code_allow_camera">Ca să scanezi un cod QR, permite accesul Signal la cameră.</string>
-  <!-- Toast dialog explaining why Signal needs camera permissions when capturing photos -->
-  <string name="CameraXFragment_signal_needs_camera_access_capture_photos">Signal are nevoie de acces la cameră pentru a captura fotografii</string>
-  <!-- Toast dialog explaining why Signal needs camera permissions when scanning QR codes -->
-  <string name="CameraXFragment_signal_needs_camera_access_scan_qr_code">Signal are nevoie de acces la cameră pentru a scana codurile QR</string>
-  <!-- Toast dialog explaining why Signal needs microphone permissions -->
-  <string name="CameraXFragment_signal_needs_microphone_access_video">Signal are nevoie de acces la microfon pentru a captura video</string>
+  <!-- Text explaining why Pirtch needs camera access in order to take photos and videos -->
+  <string name="CameraXFragment_to_capture_photos_and_video_allow_camera">Pentru a captura poze sau filme, permite aplicației Pirtch să acceseze camera.</string>
+  <!-- Text explaining why Pirtch needs camera and microphone access in order to take photos and videos -->
+  <string name="CameraXFragment_to_capture_photos_and_video_allow_camera_microphone">Ca să realizezi poze sau filme, permite aplicației Pirtch să acceseze camera și microfonul.</string>
+  <!-- Text explaining why Pirtch needs microphone access to take videos -->
+  <string name="CameraXFragment_to_capture_videos_with_sound">Ca să realizezi videoclipuri cu sunet, permite accesul la microfonul Pirtch.</string>
+  <!-- Text explaining why Pirtch needs camera access to scan QR codes -->
+  <string name="CameraXFragment_to_scan_qr_code_allow_camera">Ca să scanezi un cod QR, permite accesul Pirtch la cameră.</string>
+  <!-- Toast dialog explaining why Pirtch needs camera permissions when capturing photos -->
+  <string name="CameraXFragment_pirtch_needs_camera_access_capture_photos">Pirtch are nevoie de acces la cameră pentru a captura fotografii</string>
+  <!-- Toast dialog explaining why Pirtch needs camera permissions when scanning QR codes -->
+  <string name="CameraXFragment_pirtch_needs_camera_access_scan_qr_code">Pirtch are nevoie de acces la cameră pentru a scana codurile QR</string>
+  <!-- Toast dialog explaining why Pirtch needs microphone permissions -->
+  <string name="CameraXFragment_pirtch_needs_microphone_access_video">Pirtch are nevoie de acces la microfon pentru a captura video</string>
   <!-- Dialog description that explains the steps needed to give camera permission -->
-  <string name="CameraXFragment_to_capture_photos">Ca să realizezi fotografii în Signal:</string>
+  <string name="CameraXFragment_to_capture_photos">Ca să realizezi fotografii în Pirtch:</string>
   <!-- Dialog description that explains the steps needed to give camera and microphone permission -->
-  <string name="CameraXFragment_to_capture_photos_videos">Ca să realizezi fotografii și clipuri video în Signal:</string>
+  <string name="CameraXFragment_to_capture_photos_videos">Ca să realizezi fotografii și clipuri video în Pirtch:</string>
   <!-- Dialog description that explains the steps needed to give microphone permission -->
   <string name="CameraXFragment_to_capture_videos">Ca să realizezi videoclipuri cu sunet:</string>
-  <!-- Dialog description that explains the steps needed to give Signal camera permissions -->
+  <!-- Dialog description that explains the steps needed to give Pirtch camera permissions -->
   <string name="CameraXFragment_to_scan_qr_codes">Ca să scanezi coduri QR:</string>
   <!-- Error message shown when we try to take a photo, but fail -->
   <string name="CameraXFragment_photo_capture_failed">Nu s-a putut face fotografia. Încearcă din nou.</string>
@@ -168,7 +168,7 @@
   <!-- Accessibility label for the camera toggle that keeps the camera open after each capture so several photos or videos can be taken in a row -->
   <string name="CameraXFragment_multi_capture">Captură multiplă</string>
   <!-- Displayed in a permissions dialog when the user has denied access to hardware for image and video capture. -->
-  <string name="CameraXFragment_signal_needs_the_recording_permissions_to_capture_video">Signal are nevoie de permisiunea pentru microfon pentru a putea înregistra videoclipuri, dar aceasta a fost refuzată. Te rugăm continuă la setările aplicației, selectează \"Permisiuni\" și activează \"Microfon\" și \"Cameră\".</string>
+  <string name="CameraXFragment_pirtch_needs_the_recording_permissions_to_capture_video">Pirtch are nevoie de permisiunea pentru microfon pentru a putea înregistra videoclipuri, dar aceasta a fost refuzată. Te rugăm continuă la setările aplicației, selectează \"Permisiuni\" și activează \"Microfon\" și \"Cameră\".</string>
 
   <!-- Displayed when there is an error capturing video -->
   <string name="MediaSendViewModel__error_recording_video">Eroare la înregistrarea videoclipului</string>
@@ -213,7 +213,7 @@
         <item quantity="other">%1$d de articole setate la calitate standard</item>
     </plurals>
   <!-- Message shown when saving the media being edited requires the storage permission, but that permission has been permanently denied by the user. -->
-  <string name="MediaSendViewModel__signal_needs_the_storage_permission">Signal are nevoie de permisiunea pentru spațiul de stocare extern, pentru a salva pe spațiul de stocare extern, dar i-a fost refuzat accesul permanent. Te rugăm mergi în meniul de setări al aplicației, selectează \"Permisiuni\" și activează \"Spațiu de stocare\".</string>
+  <string name="MediaSendViewModel__pirtch_needs_the_storage_permission">Pirtch are nevoie de permisiunea pentru spațiul de stocare extern, pentru a salva pe spațiul de stocare extern, dar i-a fost refuzat accesul permanent. Te rugăm mergi în meniul de setări al aplicației, selectează \"Permisiuni\" și activează \"Spațiu de stocare\".</string>
   <!-- Message shown when the user disables audio on a video -->
   <string name="MediaSendViewModel__video_will_be_sent_without_audio">Videoclipul va fi trimis fără sunet</string>
 
@@ -224,17 +224,17 @@
   <!-- The label of a dialog asking the user if they would like to start a chat with a specific user. -->
   <string name="UsernameScannedDialog__username_dialog_go_to_chat_button">Arată conversația</string>
 
-  <!-- The title of a dialog notifying that the user scanned a QR code that could be used to link a Signal device. -->
+  <!-- The title of a dialog notifying that the user scanned a QR code that could be used to link a Pirtch device. -->
   <string name="LinkedDeviceScannedDialog__device_link_dialog_title">Asociezi dispozitivul?</string>
-  <!-- The body of a dialog notifying that the user scanned a QR code that could be used to link a Signal device. -->
-  <string name="LinkedDeviceScannedDialog__it_looks_like_youre_trying">Se pare că încerci să asociezi un dispozitiv Signal. Atinge Continuă, apoi atinge „Asociază un dispozitiv nou” și scanează din nou codul QR.</string>
+  <!-- The body of a dialog notifying that the user scanned a QR code that could be used to link a Pirtch device. -->
+  <string name="LinkedDeviceScannedDialog__it_looks_like_youre_trying">Se pare că încerci să asociezi un dispozitiv Pirtch. Atinge Continuă, apoi atinge „Asociază un dispozitiv nou” și scanează din nou codul QR.</string>
   <!-- The label of a dialog asking the user if they would like to continue to the linked device settings screen. -->
   <string name="LinkedDeviceScannedDialog__device_link_dialog_continue">Continuare</string>
 
   <!-- The title of a dialog shown when the user scanned a transfer QR code from a device that is too old to accept their account. -->
   <string name="ReRegistrationScannedDialog__transfer_failed_title">Nu se poate transfera contul</string>
   <!-- The body of a dialog shown when the user scanned a transfer QR code from a device that is too old to accept their account. -->
-  <string name="ReRegistrationScannedDialog__the_device_you_are_transferring_to_is_out_of_date">Dispozitivul pe care te transferi este mai vechi. Actualizează Signal pe acel dispozitiv și încearcă din nou.</string>
+  <string name="ReRegistrationScannedDialog__the_device_you_are_transferring_to_is_out_of_date">Dispozitivul pe care te transferi este mai vechi. Actualizează Pirtch pe acel dispozitiv și încearcă din nou.</string>
 
     <!-- Gif label displayed in a pill in the editor specifying the type of media being sent. -->
     <plurals name="MediaEditScreen__gif">

@@ -7,20 +7,20 @@ package org.thoughtcrime.securesms.backup.v2.processor
 
 import okio.ByteString.Companion.EMPTY
 import okio.ByteString.Companion.toByteString
-import org.signal.appsettings.usernamelinks.UsernameQrCodeColorScheme
-import org.signal.archive.proto.AccountData
-import org.signal.archive.proto.ChatStyle
-import org.signal.archive.proto.Frame
-import org.signal.archive.stream.BackupFrameEmitter
-import org.signal.core.models.calls.CallDataMode
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.models.media.SentMediaQuality
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.UuidUtil
-import org.signal.core.util.logging.Log
-import org.signal.core.util.toByteArray
-import org.signal.storage.keyvalue.PhoneNumberPrivacyValues
-import org.signal.storage.keyvalue.PhoneNumberPrivacyValues.PhoneNumberDiscoverabilityMode
+import org.pirtch.appsettings.usernamelinks.UsernameQrCodeColorScheme
+import org.pirtch.archive.proto.AccountData
+import org.pirtch.archive.proto.ChatStyle
+import org.pirtch.archive.proto.Frame
+import org.pirtch.archive.stream.BackupFrameEmitter
+import org.pirtch.core.models.calls.CallDataMode
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.models.media.SentMediaQuality
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.UuidUtil
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.toByteArray
+import org.pirtch.storage.keyvalue.PhoneNumberPrivacyValues
+import org.pirtch.storage.keyvalue.PhoneNumberPrivacyValues.PhoneNumberDiscoverabilityMode
 import org.thoughtcrime.securesms.backup.v2.ExportState
 import org.thoughtcrime.securesms.backup.v2.ImportState
 import org.thoughtcrime.securesms.backup.v2.MessageBackupTier
@@ -34,20 +34,20 @@ import org.thoughtcrime.securesms.backup.v2.util.toLocal
 import org.thoughtcrime.securesms.backup.v2.util.toLocalAttachment
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository
 import org.thoughtcrime.securesms.conversation.colors.ChatColors
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.RetrieveProfileAvatarJob
 import org.thoughtcrime.securesms.keyvalue.SettingsValues
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.Environment
 import org.thoughtcrime.securesms.util.ProfileUtil
-import org.whispersystems.signalservice.api.push.UsernameLinkComponents
-import org.whispersystems.signalservice.api.storage.IAPSubscriptionId.AppleIAPOriginalTransactionId
-import org.whispersystems.signalservice.api.storage.IAPSubscriptionId.GooglePlayBillingPurchaseToken
-import org.whispersystems.signalservice.api.subscriptions.SubscriberId
+import org.whispersystems.pirtchservice.api.push.UsernameLinkComponents
+import org.whispersystems.pirtchservice.api.storage.IAPSubscriptionId.AppleIAPOriginalTransactionId
+import org.whispersystems.pirtchservice.api.storage.IAPSubscriptionId.GooglePlayBillingPurchaseToken
+import org.whispersystems.pirtchservice.api.subscriptions.SubscriberId
 import java.util.Currency
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -59,27 +59,27 @@ object AccountDataArchiveProcessor {
 
   private val TAG = Log.tag(AccountDataArchiveProcessor::class)
 
-  fun export(db: SignalDatabase, signalStore: SignalStore, exportState: ExportState, emitter: BackupFrameEmitter) {
-    val selfId = db.recipientTable.getByAci(signalStore.accountValues.aci!!).get()
+  fun export(db: PirtchDatabase, pirtchStore: PirtchStore, exportState: ExportState, emitter: BackupFrameEmitter) {
+    val selfId = db.recipientTable.getByAci(pirtchStore.accountValues.aci!!).get()
     val selfRecord = db.recipientTable.getRecordForSync(selfId)!!
 
-    val donationCurrency = signalStore.inAppPaymentValues.getRecurringDonationCurrency()
+    val donationCurrency = pirtchStore.inAppPaymentValues.getRecurringDonationCurrency()
     val donationSubscriber = db.inAppPaymentSubscriberTable.getByCurrencyCode(donationCurrency.currencyCode)
 
-    val chatColors = SignalStore.chatColors.chatColors
-    val chatWallpaper = SignalStore.wallpaper.currentRawWallpaper
+    val chatColors = PirtchStore.chatColors.chatColors
+    val chatWallpaper = PirtchStore.wallpaper.currentRawWallpaper
 
     val backupSubscriberRecord = db.inAppPaymentSubscriberTable.getBackupsSubscriber()
 
-    val screenLockTimeoutSeconds = signalStore.settingsValues.screenLockTimeout
+    val screenLockTimeoutSeconds = pirtchStore.settingsValues.screenLockTimeout
     val screenLockTimeoutMinutes = if (screenLockTimeoutSeconds > 0) {
       screenLockTimeoutSeconds.seconds.inWholeMinutes.toInt()
     } else {
       null
     }
 
-    val mobileAutoDownload = SignalStore.settings.mobileMediaDownloadAllowed
-    val wifiAutoDownload = SignalStore.settings.wifiMediaDownloadAllowed
+    val mobileAutoDownload = PirtchStore.settings.mobileMediaDownloadAllowed
+    val wifiAutoDownload = PirtchStore.settings.wifiMediaDownloadAllowed
 
     val username = selfRecord.username?.takeIf { it.isValidUsername() }
 
@@ -87,43 +87,43 @@ object AccountDataArchiveProcessor {
       Frame(
         account = AccountData(
           profileKey = selfRecord.profileKey?.toByteString() ?: EMPTY,
-          givenName = selfRecord.signalProfileName.givenName,
-          familyName = selfRecord.signalProfileName.familyName,
-          avatarUrlPath = selfRecord.signalProfileAvatar ?: "",
-          svrPin = SignalStore.svr.pin ?: "",
+          givenName = selfRecord.pirtchProfileName.givenName,
+          familyName = selfRecord.pirtchProfileName.familyName,
+          avatarUrlPath = selfRecord.pirtchProfileAvatar ?: "",
+          svrPin = PirtchStore.svr.pin ?: "",
           username = username,
-          usernameLink = if (username != null && signalStore.accountValues.usernameLink != null) {
+          usernameLink = if (username != null && pirtchStore.accountValues.usernameLink != null) {
             AccountData.UsernameLink(
-              entropy = signalStore.accountValues.usernameLink?.entropy?.toByteString() ?: EMPTY,
-              serverId = signalStore.accountValues.usernameLink?.serverId?.toByteArray()?.toByteString() ?: EMPTY,
-              color = signalStore.miscValues.usernameQrCodeColorScheme.toRemoteUsernameColor()
+              entropy = pirtchStore.accountValues.usernameLink?.entropy?.toByteString() ?: EMPTY,
+              serverId = pirtchStore.accountValues.usernameLink?.serverId?.toByteArray()?.toByteString() ?: EMPTY,
+              color = pirtchStore.miscValues.usernameQrCodeColorScheme.toRemoteUsernameColor()
             )
           } else {
             null
           },
           accountSettings = AccountData.AccountSettings(
-            storyViewReceiptsEnabled = signalStore.storyValues.viewedReceiptsEnabled,
-            typingIndicators = SignalStore.settings.isTypingIndicatorsEnabled,
-            readReceipts = SignalStore.settings.isReadReceiptsEnabled,
-            sealedSenderIndicators = SignalStore.settings.isShowUnidentifiedDeliveryIndicatorsEnabled,
-            allowSealedSenderFromAnyone = SignalStore.settings.isUniversalUnidentifiedAccess,
-            linkPreviews = signalStore.settingsValues.isLinkPreviewsEnabled,
-            notDiscoverableByPhoneNumber = signalStore.phoneNumberPrivacyValues.phoneNumberDiscoverabilityMode == PhoneNumberDiscoverabilityMode.NOT_DISCOVERABLE,
-            phoneNumberSharingMode = signalStore.phoneNumberPrivacyValues.phoneNumberSharingMode.toRemotePhoneNumberSharingMode(),
-            preferContactAvatars = signalStore.settingsValues.isPreferSystemContactPhotos,
-            universalExpireTimerSeconds = signalStore.settingsValues.universalExpireTimer,
-            preferredReactionEmoji = signalStore.emojiValues.rawReactions,
-            storiesDisabled = signalStore.storyValues.isFeatureDisabled,
-            hasViewedOnboardingStory = signalStore.storyValues.userHasViewedOnboardingStory,
-            hasSetMyStoriesPrivacy = signalStore.storyValues.userHasBeenNotifiedAboutStories,
-            keepMutedChatsArchived = signalStore.settingsValues.keepMutedChatsArchived,
-            displayBadgesOnProfile = signalStore.inAppPaymentValues.getDisplayBadgesOnProfile(),
-            hasSeenGroupStoryEducationSheet = signalStore.storyValues.userHasSeenGroupStoryEducationSheet,
-            hasCompletedUsernameOnboarding = signalStore.uiHintValues.hasCompletedUsernameOnboarding(),
+            storyViewReceiptsEnabled = pirtchStore.storyValues.viewedReceiptsEnabled,
+            typingIndicators = PirtchStore.settings.isTypingIndicatorsEnabled,
+            readReceipts = PirtchStore.settings.isReadReceiptsEnabled,
+            sealedSenderIndicators = PirtchStore.settings.isShowUnidentifiedDeliveryIndicatorsEnabled,
+            allowSealedSenderFromAnyone = PirtchStore.settings.isUniversalUnidentifiedAccess,
+            linkPreviews = pirtchStore.settingsValues.isLinkPreviewsEnabled,
+            notDiscoverableByPhoneNumber = pirtchStore.phoneNumberPrivacyValues.phoneNumberDiscoverabilityMode == PhoneNumberDiscoverabilityMode.NOT_DISCOVERABLE,
+            phoneNumberSharingMode = pirtchStore.phoneNumberPrivacyValues.phoneNumberSharingMode.toRemotePhoneNumberSharingMode(),
+            preferContactAvatars = pirtchStore.settingsValues.isPreferSystemContactPhotos,
+            universalExpireTimerSeconds = pirtchStore.settingsValues.universalExpireTimer,
+            preferredReactionEmoji = pirtchStore.emojiValues.rawReactions,
+            storiesDisabled = pirtchStore.storyValues.isFeatureDisabled,
+            hasViewedOnboardingStory = pirtchStore.storyValues.userHasViewedOnboardingStory,
+            hasSetMyStoriesPrivacy = pirtchStore.storyValues.userHasBeenNotifiedAboutStories,
+            keepMutedChatsArchived = pirtchStore.settingsValues.keepMutedChatsArchived,
+            displayBadgesOnProfile = pirtchStore.inAppPaymentValues.getDisplayBadgesOnProfile(),
+            hasSeenGroupStoryEducationSheet = pirtchStore.storyValues.userHasSeenGroupStoryEducationSheet,
+            hasCompletedUsernameOnboarding = pirtchStore.uiHintValues.hasCompletedUsernameOnboarding(),
             customChatColors = db.chatColorsTable.getSavedChatColors().toRemoteChatColors().also { colors -> exportState.customChatColorIds.addAll(colors.map { it.id }) },
-            optimizeOnDeviceStorage = signalStore.backupValues.optimizeStorage && signalStore.backupValues.backupTier == MessageBackupTier.PAID,
-            backupTier = signalStore.backupValues.backupTier?.toBackupLevel(),
-            defaultSentMediaQuality = signalStore.settingsValues.sentMediaQuality.toRemoteSentMediaQuality(),
+            optimizeOnDeviceStorage = pirtchStore.backupValues.optimizeStorage && pirtchStore.backupValues.backupTier == MessageBackupTier.PAID,
+            backupTier = pirtchStore.backupValues.backupTier?.toBackupLevel(),
+            defaultSentMediaQuality = pirtchStore.settingsValues.sentMediaQuality.toRemoteSentMediaQuality(),
             autoDownloadSettings = AccountData.AutoDownloadSettings(
               images = getRemoteAutoDownloadOption("image", mobileAutoDownload, wifiAutoDownload),
               audio = getRemoteAutoDownloadOption("audio", mobileAutoDownload, wifiAutoDownload),
@@ -131,9 +131,9 @@ object AccountDataArchiveProcessor {
               documents = getRemoteAutoDownloadOption("documents", mobileAutoDownload, wifiAutoDownload)
             ),
             screenLockTimeoutMinutes = screenLockTimeoutMinutes,
-            pinReminders = signalStore.pinValues.pinRemindersEnabled,
-            appTheme = signalStore.settingsValues.theme.toRemoteAppTheme(),
-            callsUseLessDataSetting = signalStore.settingsValues.callDataMode.toRemoteCallsUseLessDataSetting(),
+            pinReminders = pirtchStore.pinValues.pinRemindersEnabled,
+            appTheme = pirtchStore.settingsValues.theme.toRemoteAppTheme(),
+            callsUseLessDataSetting = pirtchStore.settingsValues.callDataMode.toRemoteCallsUseLessDataSetting(),
             defaultChatStyle = ChatStyleConverter.constructRemoteChatStyle(
               db = db,
               chatColors = chatColors,
@@ -141,24 +141,24 @@ object AccountDataArchiveProcessor {
               chatWallpaper = chatWallpaper,
               backupMode = exportState.backupMode
             ),
-            allowAutomaticKeyVerification = signalStore.settingsValues.automaticVerificationEnabled,
-            hasSeenAdminDeleteEducationDialog = signalStore.uiHintValues.hasSeenAdminDeleteEducationDialog(),
-            unreadBadgeType = signalStore.settingsValues.unreadBadgeType.toRemoteBadgeType(),
-            includeMutedChatsInBadge = signalStore.settingsValues.includeMutedInBadgeCount,
-            notifyForCallsIfMuted = signalStore.settingsValues.allowCallsWhileMuted,
-            notifyForMentionsIfMuted = signalStore.settingsValues.allowMentionsWhileMuted,
-            notifyForRepliesIfMuted = signalStore.settingsValues.allowRepliesWhileMuted,
-            reactionNotifications = signalStore.settingsValues.reactionNotifications,
-            showUnreadReminders = signalStore.settingsValues.unreadReminderEnabled,
-            notifyWhenContactJoins = signalStore.settingsValues.isNotifyWhenContactJoinsSignal
+            allowAutomaticKeyVerification = pirtchStore.settingsValues.automaticVerificationEnabled,
+            hasSeenAdminDeleteEducationDialog = pirtchStore.uiHintValues.hasSeenAdminDeleteEducationDialog(),
+            unreadBadgeType = pirtchStore.settingsValues.unreadBadgeType.toRemoteBadgeType(),
+            includeMutedChatsInBadge = pirtchStore.settingsValues.includeMutedInBadgeCount,
+            notifyForCallsIfMuted = pirtchStore.settingsValues.allowCallsWhileMuted,
+            notifyForMentionsIfMuted = pirtchStore.settingsValues.allowMentionsWhileMuted,
+            notifyForRepliesIfMuted = pirtchStore.settingsValues.allowRepliesWhileMuted,
+            reactionNotifications = pirtchStore.settingsValues.reactionNotifications,
+            showUnreadReminders = pirtchStore.settingsValues.unreadReminderEnabled,
+            notifyWhenContactJoins = pirtchStore.settingsValues.isNotifyWhenContactJoinsPirtch
           ),
-          donationSubscriberData = donationSubscriber?.toSubscriberData(signalStore.inAppPaymentValues.isDonationSubscriptionManuallyCancelled()),
+          donationSubscriberData = donationSubscriber?.toSubscriberData(pirtchStore.inAppPaymentValues.isDonationSubscriptionManuallyCancelled()),
           backupsSubscriberData = backupSubscriberRecord?.toIAPSubscriberData(),
           androidSpecificSettings = AccountData.AndroidSpecificSettings(
-            useSystemEmoji = signalStore.settingsValues.isPreferSystemEmoji,
-            screenshotSecurity = SignalStore.settings.isScreenSecurityEnabled,
-            navigationBarSize = signalStore.settingsValues.useCompactNavigationBar.toRemoteNavigationBarSize()
-          ).takeUnless { Environment.IS_INSTRUMENTATION && SignalStore.backup.importedEmptyAndroidSettings },
+            useSystemEmoji = pirtchStore.settingsValues.isPreferSystemEmoji,
+            screenshotSecurity = PirtchStore.settings.isScreenSecurityEnabled,
+            navigationBarSize = pirtchStore.settingsValues.useCompactNavigationBar.toRemoteNavigationBarSize()
+          ).takeUnless { Environment.IS_INSTRUMENTATION && PirtchStore.backup.importedEmptyAndroidSettings },
           bioText = selfRecord.about ?: "",
           bioEmoji = selfRecord.aboutEmoji ?: ""
         )
@@ -167,11 +167,11 @@ object AccountDataArchiveProcessor {
   }
 
   fun import(accountData: AccountData, selfId: RecipientId, importState: ImportState) {
-    SignalDatabase.recipients.restoreSelfFromBackup(accountData, selfId)
+    PirtchDatabase.recipients.restoreSelfFromBackup(accountData, selfId)
 
-    SignalStore.account.setRegistered(true)
+    PirtchStore.account.setRegistered(true)
     if (accountData.svrPin.isNotBlank()) {
-      SignalStore.svr.setPin(accountData.svrPin)
+      PirtchStore.svr.setPin(accountData.svrPin)
     }
 
     val settings = accountData.accountSettings
@@ -182,15 +182,15 @@ object AccountDataArchiveProcessor {
 
     val androidSpecificSettings = accountData.androidSpecificSettings
     if (androidSpecificSettings != null) {
-      SignalStore.settings.isPreferSystemEmoji = androidSpecificSettings.useSystemEmoji
-      SignalStore.settings.isScreenSecurityEnabled = androidSpecificSettings.screenshotSecurity
-      SignalStore.settings.useCompactNavigationBar = androidSpecificSettings.navigationBarSize.toLocalNavigationBarSize()
+      PirtchStore.settings.isPreferSystemEmoji = androidSpecificSettings.useSystemEmoji
+      PirtchStore.settings.isScreenSecurityEnabled = androidSpecificSettings.screenshotSecurity
+      PirtchStore.settings.useCompactNavigationBar = androidSpecificSettings.navigationBarSize.toLocalNavigationBarSize()
     } else if (Environment.IS_INSTRUMENTATION) {
-      SignalStore.backup.importedEmptyAndroidSettings = true
+      PirtchStore.backup.importedEmptyAndroidSettings = true
     }
 
     if (accountData.bioText.isNotBlank() || accountData.bioEmoji.isNotBlank()) {
-      SignalDatabase.recipients.setAbout(selfId, accountData.bioText.takeIf { it.isNotBlank() }, accountData.bioEmoji.takeIf { it.isNotBlank() })
+      PirtchDatabase.recipients.setAbout(selfId, accountData.bioText.takeIf { it.isNotBlank() }, accountData.bioEmoji.takeIf { it.isNotBlank() })
     }
 
     val donationSubscriberData = accountData.donationSubscriberData
@@ -212,7 +212,7 @@ object AccountDataArchiveProcessor {
       }
 
       if (donationSubscriberData.manuallyCancelled) {
-        SignalStore.inAppPayments.updateLocalStateForManualCancellation(InAppPaymentSubscriberRecord.Type.DONATION)
+        PirtchStore.inAppPayments.updateLocalStateForManualCancellation(InAppPaymentSubscriberRecord.Type.DONATION)
       }
     }
 
@@ -244,16 +244,16 @@ object AccountDataArchiveProcessor {
 
     val usernameLink = accountData.usernameLink
     if (usernameLink != null) {
-      SignalStore.account.usernameLink = UsernameLinkComponents(
+      PirtchStore.account.usernameLink = UsernameLinkComponents(
         usernameLink.entropy.toByteArray(),
         UuidUtil.parseOrThrow(usernameLink.serverId.toByteArray())
       )
-      SignalStore.misc.usernameQrCodeColorScheme = usernameLink.color.toLocalUsernameColor()
+      PirtchStore.misc.usernameQrCodeColorScheme = usernameLink.color.toLocalUsernameColor()
     } else {
-      SignalStore.account.usernameLink = null
+      PirtchStore.account.usernameLink = null
     }
 
-    SignalDatabase.recipients.clearSelfKeyTransparencyData()
+    PirtchDatabase.recipients.clearSelfKeyTransparencyData()
 
     ProfileUtil.handleSelfProfileKeyChange()
 
@@ -261,55 +261,55 @@ object AccountDataArchiveProcessor {
   }
 
   private fun importSettings(settings: AccountData.AccountSettings, importState: ImportState) {
-    SignalStore.settings.isReadReceiptsEnabled = settings.readReceipts
-    SignalStore.settings.isTypingIndicatorsEnabled = settings.typingIndicators
-    SignalStore.settings.isShowUnidentifiedDeliveryIndicatorsEnabled = settings.sealedSenderIndicators
-    SignalStore.settings.isUniversalUnidentifiedAccess = settings.allowSealedSenderFromAnyone
-    SignalStore.settings.isLinkPreviewsEnabled = settings.linkPreviews
-    SignalStore.phoneNumberPrivacy.phoneNumberDiscoverabilityMode = if (settings.notDiscoverableByPhoneNumber) PhoneNumberDiscoverabilityMode.NOT_DISCOVERABLE else PhoneNumberDiscoverabilityMode.DISCOVERABLE
-    SignalStore.phoneNumberPrivacy.phoneNumberSharingMode = settings.phoneNumberSharingMode.toLocalPhoneNumberMode()
-    SignalStore.settings.isPreferSystemContactPhotos = settings.preferContactAvatars
-    SignalStore.settings.universalExpireTimer = settings.universalExpireTimerSeconds
-    SignalStore.emoji.rawReactions = settings.preferredReactionEmoji
-    SignalStore.inAppPayments.setDisplayBadgesOnProfile(settings.displayBadgesOnProfile)
-    SignalStore.settings.keepMutedChatsArchived = settings.keepMutedChatsArchived
-    SignalStore.story.userHasBeenNotifiedAboutStories = settings.hasSetMyStoriesPrivacy
-    SignalStore.story.userHasViewedOnboardingStory = settings.hasViewedOnboardingStory
-    SignalStore.story.isFeatureDisabled = settings.storiesDisabled
-    SignalStore.story.userHasSeenGroupStoryEducationSheet = settings.hasSeenGroupStoryEducationSheet
-    SignalStore.story.viewedReceiptsEnabled = settings.storyViewReceiptsEnabled ?: settings.readReceipts
-    SignalStore.backup.optimizeStorage = !importState.backupMode.isLinkAndSync && settings.optimizeOnDeviceStorage
-    SignalStore.backup.backupTier = MessageBackupTier.fromBackupLevel(settings.backupTier)
-    SignalStore.settings.sentMediaQuality = settings.defaultSentMediaQuality.toLocalSentMediaQuality()
-    SignalStore.settings.theme = settings.appTheme.toLocalTheme()
-    SignalStore.settings.callDataMode = settings.callsUseLessDataSetting.toLocalCallDataMode()
-    SignalStore.settings.automaticVerificationEnabled = settings.allowAutomaticKeyVerification
-    SignalStore.settings.setUnreadBadgeType(settings.unreadBadgeType.value)
-    SignalStore.settings.setIncludeMutedInBadgeCount(settings.includeMutedChatsInBadge ?: false)
-    SignalStore.settings.allowCallsWhileMuted = settings.notifyForCallsIfMuted ?: false
-    SignalStore.settings.allowMentionsWhileMuted = settings.notifyForMentionsIfMuted ?: true
-    SignalStore.settings.allowRepliesWhileMuted = settings.notifyForRepliesIfMuted ?: true
-    SignalStore.settings.reactionNotifications = settings.reactionNotifications ?: true
-    SignalStore.settings.unreadReminderEnabled = settings.showUnreadReminders ?: true
-    SignalStore.settings.isNotifyWhenContactJoinsSignal = settings.notifyWhenContactJoins ?: false
+    PirtchStore.settings.isReadReceiptsEnabled = settings.readReceipts
+    PirtchStore.settings.isTypingIndicatorsEnabled = settings.typingIndicators
+    PirtchStore.settings.isShowUnidentifiedDeliveryIndicatorsEnabled = settings.sealedSenderIndicators
+    PirtchStore.settings.isUniversalUnidentifiedAccess = settings.allowSealedSenderFromAnyone
+    PirtchStore.settings.isLinkPreviewsEnabled = settings.linkPreviews
+    PirtchStore.phoneNumberPrivacy.phoneNumberDiscoverabilityMode = if (settings.notDiscoverableByPhoneNumber) PhoneNumberDiscoverabilityMode.NOT_DISCOVERABLE else PhoneNumberDiscoverabilityMode.DISCOVERABLE
+    PirtchStore.phoneNumberPrivacy.phoneNumberSharingMode = settings.phoneNumberSharingMode.toLocalPhoneNumberMode()
+    PirtchStore.settings.isPreferSystemContactPhotos = settings.preferContactAvatars
+    PirtchStore.settings.universalExpireTimer = settings.universalExpireTimerSeconds
+    PirtchStore.emoji.rawReactions = settings.preferredReactionEmoji
+    PirtchStore.inAppPayments.setDisplayBadgesOnProfile(settings.displayBadgesOnProfile)
+    PirtchStore.settings.keepMutedChatsArchived = settings.keepMutedChatsArchived
+    PirtchStore.story.userHasBeenNotifiedAboutStories = settings.hasSetMyStoriesPrivacy
+    PirtchStore.story.userHasViewedOnboardingStory = settings.hasViewedOnboardingStory
+    PirtchStore.story.isFeatureDisabled = settings.storiesDisabled
+    PirtchStore.story.userHasSeenGroupStoryEducationSheet = settings.hasSeenGroupStoryEducationSheet
+    PirtchStore.story.viewedReceiptsEnabled = settings.storyViewReceiptsEnabled ?: settings.readReceipts
+    PirtchStore.backup.optimizeStorage = !importState.backupMode.isLinkAndSync && settings.optimizeOnDeviceStorage
+    PirtchStore.backup.backupTier = MessageBackupTier.fromBackupLevel(settings.backupTier)
+    PirtchStore.settings.sentMediaQuality = settings.defaultSentMediaQuality.toLocalSentMediaQuality()
+    PirtchStore.settings.theme = settings.appTheme.toLocalTheme()
+    PirtchStore.settings.callDataMode = settings.callsUseLessDataSetting.toLocalCallDataMode()
+    PirtchStore.settings.automaticVerificationEnabled = settings.allowAutomaticKeyVerification
+    PirtchStore.settings.setUnreadBadgeType(settings.unreadBadgeType.value)
+    PirtchStore.settings.setIncludeMutedInBadgeCount(settings.includeMutedChatsInBadge ?: false)
+    PirtchStore.settings.allowCallsWhileMuted = settings.notifyForCallsIfMuted ?: false
+    PirtchStore.settings.allowMentionsWhileMuted = settings.notifyForMentionsIfMuted ?: true
+    PirtchStore.settings.allowRepliesWhileMuted = settings.notifyForRepliesIfMuted ?: true
+    PirtchStore.settings.reactionNotifications = settings.reactionNotifications ?: true
+    PirtchStore.settings.unreadReminderEnabled = settings.showUnreadReminders ?: true
+    PirtchStore.settings.isNotifyWhenContactJoinsPirtch = settings.notifyWhenContactJoins ?: false
 
     val autoDownloadSettings = settings.autoDownloadSettings
     if (autoDownloadSettings != null) {
       val mobileAndWifiDownloadSet = autoDownloadSettings.toLocalAutoDownloadSet(AccountData.AutoDownloadSettings.AutoDownloadOption.WIFI_AND_CELLULAR)
       val wifiDownloadSet = mobileAndWifiDownloadSet + autoDownloadSettings.toLocalAutoDownloadSet(AccountData.AutoDownloadSettings.AutoDownloadOption.WIFI)
 
-      SignalStore.settings.mobileMediaDownloadAllowed = mobileAndWifiDownloadSet
-      SignalStore.settings.wifiMediaDownloadAllowed = wifiDownloadSet
+      PirtchStore.settings.mobileMediaDownloadAllowed = mobileAndWifiDownloadSet
+      PirtchStore.settings.wifiMediaDownloadAllowed = wifiDownloadSet
     }
 
     val screenLockTimeoutMinutes = settings.screenLockTimeoutMinutes
     if (screenLockTimeoutMinutes != null) {
-      SignalStore.settings.screenLockTimeout = screenLockTimeoutMinutes.minutes.inWholeSeconds
+      PirtchStore.settings.screenLockTimeout = screenLockTimeoutMinutes.minutes.inWholeSeconds
     }
 
     val pinReminders = settings.pinReminders
     if (pinReminders != null) {
-      SignalStore.pin.pinRemindersEnabled = pinReminders
+      PirtchStore.pin.pinRemindersEnabled = pinReminders
     }
 
     settings.customChatColors
@@ -336,37 +336,37 @@ object AccountDataArchiveProcessor {
       }
       .forEach { chatColor ->
         // We need to use the "NotSet" chatId so that this operation is treated as an insert rather than an update
-        val saved = SignalDatabase.chatColors.saveChatColors(chatColor.withId(ChatColors.Id.NotSet))
+        val saved = PirtchDatabase.chatColors.saveChatColors(chatColor.withId(ChatColors.Id.NotSet))
         importState.remoteToLocalColorId[chatColor.id.longValue] = saved.id.longValue
       }
 
     val defaultChatStyle = settings.defaultChatStyle
     if (defaultChatStyle != null) {
       val chatColors = defaultChatStyle.toLocal(importState)
-      SignalStore.chatColors.chatColors = chatColors
+      PirtchStore.chatColors.chatColors = chatColors
 
       val wallpaperAttachmentId: AttachmentId? = defaultChatStyle.wallpaperPhoto?.let { filePointer ->
         filePointer.toLocalAttachment()?.let {
-          SignalDatabase.attachments.restoreWallpaperAttachment(it)
+          PirtchDatabase.attachments.restoreWallpaperAttachment(it)
         }
       }
 
-      SignalStore.wallpaper.wallpaper = defaultChatStyle.parseChatWallpaper(wallpaperAttachmentId)
+      PirtchStore.wallpaper.wallpaper = defaultChatStyle.parseChatWallpaper(wallpaperAttachmentId)
     } else {
-      SignalStore.chatColors.chatColors = null
-      SignalStore.wallpaper.wallpaper = null
+      PirtchStore.chatColors.chatColors = null
+      PirtchStore.wallpaper.wallpaper = null
     }
 
     if (settings.preferredReactionEmoji.isNotEmpty()) {
-      SignalStore.emoji.rawReactions = settings.preferredReactionEmoji
+      PirtchStore.emoji.rawReactions = settings.preferredReactionEmoji
     }
 
     if (settings.hasCompletedUsernameOnboarding) {
-      SignalStore.uiHints.setHasCompletedUsernameOnboarding(true)
+      PirtchStore.uiHints.setHasCompletedUsernameOnboarding(true)
     }
 
     if (settings.hasSeenAdminDeleteEducationDialog) {
-      SignalStore.uiHints.setHasSeenAdminDeleteEducationDialog()
+      PirtchStore.uiHints.setHasSeenAdminDeleteEducationDialog()
     }
   }
 

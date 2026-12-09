@@ -1,10 +1,10 @@
 package org.thoughtcrime.securesms.logsubmit
 
 import android.content.Context
-import org.signal.core.util.MemoryTracker
-import org.signal.core.util.bytes
-import org.signal.core.util.kibiBytes
-import org.signal.core.util.roundedString
+import org.pirtch.core.util.MemoryTracker
+import org.pirtch.core.util.bytes
+import org.pirtch.core.util.kibiBytes
+import org.pirtch.core.util.roundedString
 
 class LogSectionMemory : LogSection {
   override fun getTitle(): String = "MEMORY"

@@ -3,19 +3,19 @@ package org.thoughtcrime.securesms.database
 import android.content.ContentValues
 import android.content.Context
 import androidx.core.content.contentValuesOf
-import org.signal.core.database.SqlUtil
-import org.signal.core.database.delete
-import org.signal.core.database.select
-import org.signal.core.database.update
-import org.signal.core.database.withinTransaction
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.CursorUtil
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToList
-import org.signal.core.util.requireLong
-import org.signal.core.util.toInt
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.database.delete
+import org.pirtch.core.database.select
+import org.pirtch.core.database.update
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.CursorUtil
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.toInt
 import org.thoughtcrime.securesms.database.model.MessageId
-import org.whispersystems.signalservice.api.push.DistributionId
+import org.whispersystems.pirtchservice.api.push.DistributionId
 
 /**
  * Sending to a distribution list is a bit trickier. When we send to multiple distribution lists with overlapping membership, we want to
@@ -25,7 +25,7 @@ import org.whispersystems.signalservice.api.push.DistributionId
  * 1. Only send a single copy of each story to a given recipient, while
  * 2. Knowing which people would have gotten duplicate copies.
  */
-class StorySendTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTable(context, databaseHelper), RecipientIdDatabaseReference {
+class StorySendTable(context: Context, databaseHelper: PirtchDatabase) : DatabaseTable(context, databaseHelper), RecipientIdDatabaseReference {
 
   companion object {
     private val TAG = Log.tag(StorySendTable::class)
@@ -340,8 +340,8 @@ class StorySendTable(context: Context, databaseHelper: SignalDatabase) : Databas
 
       val messagesWithoutAnyReceivers = localRows.map { it.messageId }.distinct() - remoteRows.map { it.messageId }.distinct()
       messagesWithoutAnyReceivers.forEach {
-        SignalDatabase.messages.markAsDeleteBySelf(it)
-        SignalDatabase.messages.deleteRemotelyDeletedStory(it)
+        PirtchDatabase.messages.markAsDeleteBySelf(it)
+        PirtchDatabase.messages.deleteRemotelyDeletedStory(it)
       }
     }
   }

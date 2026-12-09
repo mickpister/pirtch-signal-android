@@ -2,17 +2,17 @@ package org.thoughtcrime.securesms.net
 
 import okhttp3.Interceptor
 import okhttp3.Response
-import org.signal.core.util.logging.Log
-import org.signal.core.util.logging.Log.tag
-import org.signal.core.util.orNull
-import org.signal.network.config.SignalServiceConfiguration
-import org.thoughtcrime.securesms.keyvalue.SignalStore.Companion.misc
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.logging.Log.tag
+import org.pirtch.core.util.orNull
+import org.pirtch.network.config.PirtchServiceConfiguration
+import org.thoughtcrime.securesms.keyvalue.PirtchStore.Companion.misc
 import java.io.IOException
 
 /**
  * Marks the client as remotely-deprecated when it receives a 499 response.
  */
-class RemoteDeprecationDetectorInterceptor(private val getConfiguration: () -> SignalServiceConfiguration) : Interceptor {
+class RemoteDeprecationDetectorInterceptor(private val getConfiguration: () -> PirtchServiceConfiguration) : Interceptor {
 
   companion object {
     private val TAG = tag(RemoteDeprecationDetectorInterceptor::class.java)
@@ -23,7 +23,7 @@ class RemoteDeprecationDetectorInterceptor(private val getConfiguration: () -> S
     val request = chain.request()
     val response = chain.proceed(request)
 
-    if (response.code == 499 && !misc.isClientDeprecated && getConfiguration().signalServiceUrls.any { request.url.toString().startsWith(it.url) && it.hostHeader.orNull() == request.header("host") }) {
+    if (response.code == 499 && !misc.isClientDeprecated && getConfiguration().pirtchServiceUrls.any { request.url.toString().startsWith(it.url) && it.hostHeader.orNull() == request.header("host") }) {
       Log.w(TAG, "Received 499. Client version is deprecated.", true)
       misc.isClientDeprecated = true
     }

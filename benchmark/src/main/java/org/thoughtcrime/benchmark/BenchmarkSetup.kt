@@ -6,14 +6,14 @@ import androidx.test.uiautomator.Until
 
 object BenchmarkSetup {
   private const val TARGET_PACKAGE = "org.thoughtcrime.securesms.benchmark"
-  private const val RECEIVER = "org.signal.benchmark.BenchmarkCommandReceiver"
+  private const val RECEIVER = "org.pirtch.benchmark.BenchmarkCommandReceiver"
 
   fun setup(type: String, device: UiDevice, timeout: Long = 25_000L, clearData: Boolean = true) {
     if (clearData) {
       device.executeShellCommand("pm clear $TARGET_PACKAGE")
     }
 
-    device.executeShellCommand("am start -W -n $TARGET_PACKAGE/org.signal.benchmark.BenchmarkSetupActivity --es setup-type $type")
+    device.executeShellCommand("am start -W -n $TARGET_PACKAGE/org.pirtch.benchmark.BenchmarkSetupActivity --es setup-type $type")
     device.wait(Until.hasObject(By.textContains("done")), timeout)
   }
 
@@ -42,6 +42,6 @@ object BenchmarkSetup {
   }
 
   private fun UiDevice.benchmarkCommandBroadcast(command: String) {
-    executeShellCommand("am broadcast -a org.signal.benchmark.action.COMMAND -e command $command -n $TARGET_PACKAGE/$RECEIVER")
+    executeShellCommand("am broadcast -a org.pirtch.benchmark.action.COMMAND -e command $command -n $TARGET_PACKAGE/$RECEIVER")
   }
 }

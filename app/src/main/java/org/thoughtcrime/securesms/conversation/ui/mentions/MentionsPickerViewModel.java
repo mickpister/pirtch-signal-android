@@ -10,7 +10,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import java.util.stream.Collectors;
 
-import org.signal.core.models.recipients.RecipientId;
+import org.pirtch.core.models.recipients.RecipientId;
 import org.thoughtcrime.securesms.conversation.ui.mentions.MentionsPickerRepository.MentionQuery;
 import org.thoughtcrime.securesms.recipients.LiveRecipient;
 import org.thoughtcrime.securesms.recipients.Recipient;

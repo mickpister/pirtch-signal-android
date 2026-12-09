@@ -8,7 +8,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import org.thoughtcrime.securesms.attachments.Attachment;
-import org.signal.core.ui.util.StorageUtil;
+import org.pirtch.core.ui.util.StorageUtil;
 
 public class DocumentSlide extends Slide {
 

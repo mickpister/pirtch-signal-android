@@ -19,11 +19,11 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.rx3.asFlowable
 import kotlinx.coroutines.withContext
-import org.signal.core.util.concurrent.SignalDispatchers
+import org.pirtch.core.util.concurrent.PirtchDispatchers
 import org.thoughtcrime.securesms.backup.v2.BackupRepository
 import org.thoughtcrime.securesms.calls.log.CallLogFilter
 import org.thoughtcrime.securesms.conversationlist.model.ConversationFilter
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 
 class MainToolbarViewModel : ViewModel() {
@@ -34,7 +34,7 @@ class MainToolbarViewModel : ViewModel() {
 
   fun refresh() {
     viewModelScope.launch {
-      val self = withContext(SignalDispatchers.Default) {
+      val self = withContext(PirtchDispatchers.Default) {
         Recipient.self().resolve()
       }
 
@@ -47,7 +47,7 @@ class MainToolbarViewModel : ViewModel() {
       it.copy(
         hasFailedBackups = BackupRepository.shouldDisplayBackupFailedIndicator() || BackupRepository.shouldDisplayBackupAlreadyRedeemedIndicator(),
         isOutOfRemoteStorageSpace = BackupRepository.shouldDisplayOutOfRemoteStorageSpaceUx(),
-        hasPassphrase = !SignalStore.settings.passphraseDisabled
+        hasPassphrase = !PirtchStore.settings.passphraseDisabled
       )
     }
   }

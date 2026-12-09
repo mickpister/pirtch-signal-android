@@ -6,8 +6,8 @@
 package org.thoughtcrime.securesms.conversation.clicklisteners
 
 import android.view.View
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.database.model.MessageRecord
 import org.thoughtcrime.securesms.mms.Slide
 import org.thoughtcrime.securesms.mms.SlidesClickedListener
@@ -20,7 +20,7 @@ class ResendClickListener(private val messageRecord: MessageRecord) : SlidesClic
       return
     }
 
-    SignalExecutors.BOUNDED.execute {
+    PirtchExecutors.BOUNDED.execute {
       MessageSender.resend(v.context, messageRecord)
     }
   }

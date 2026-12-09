@@ -52,9 +52,9 @@ import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.airbnb.lottie.compose.rememberLottieDynamicProperties
 import com.airbnb.lottie.compose.rememberLottieDynamicProperty
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.theme.SignalTheme
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.thoughtcrime.securesms.R
 
 private val LOTTIE_SIZE = 28.dp
@@ -68,7 +68,7 @@ fun MainNavigationBar(
   onDestinationSelected: (MainListRoute) -> Unit
 ) {
   NavigationBar(
-    containerColor = SignalTheme.colors.colorSurface2,
+    containerColor = PirtchTheme.colors.colorSurface2,
     contentColor = MaterialTheme.colorScheme.onSurface,
     modifier = Modifier.height(if (state.compact) 48.dp else 80.dp),
     windowInsets = WindowInsets(0, 0, 0, 0)
@@ -171,7 +171,7 @@ fun MainNavigationRail(
   onDestinationSelected: (MainListRoute) -> Unit
 ) {
   NavigationRail(
-    containerColor = SignalTheme.colors.colorSurface1
+    containerColor = PirtchTheme.colors.colorSurface1
   ) {
     Spacer(modifier = Modifier.height(40.dp).weight(1f, fill = false))
 

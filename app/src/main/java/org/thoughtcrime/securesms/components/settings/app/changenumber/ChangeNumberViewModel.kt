@@ -17,10 +17,10 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.signal.core.models.ServiceId
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.registration.data.RegistrationData
 import org.thoughtcrime.securesms.registration.data.RegistrationRepository
 import org.thoughtcrime.securesms.registration.data.network.Challenge
@@ -51,8 +51,8 @@ class ChangeNumberViewModel : ViewModel() {
   private val store = MutableStateFlow(ChangeNumberState())
   private val smsRetrieverReceiver: SmsRetrieverReceiver = SmsRetrieverReceiver(AppDependencies.application)
 
-  private val initialLocalNumber = SignalStore.account.e164
-  private val password = SignalStore.account.servicePassword!!
+  private val initialLocalNumber = PirtchStore.account.e164
+  private val password = PirtchStore.account.servicePassword!!
 
   private val changeNumberSessionInFlight = AtomicBoolean(false)
 
@@ -65,7 +65,7 @@ class ChangeNumberViewModel : ViewModel() {
   init {
     try {
       val countryCode: Int = PhoneNumberUtil.getInstance()
-        .parse(SignalStore.account.e164!!, null)
+        .parse(PirtchStore.account.e164!!, null)
         .countryCode
 
       store.update {
@@ -182,8 +182,8 @@ class ChangeNumberViewModel : ViewModel() {
   // region Public actions
 
   fun reattemptChangeLocalNumber(onSuccess: () -> Unit, onError: (Throwable) -> Unit) {
-    require(SignalStore.misc.pendingChangeNumberMetadata != null)
-    val metadata = SignalStore.misc.pendingChangeNumberMetadata!!
+    require(PirtchStore.misc.pendingChangeNumberMetadata != null)
+    val metadata = PirtchStore.misc.pendingChangeNumberMetadata!!
 
     Log.v(TAG, "reattemptChangeLocalNumber()")
     viewModelScope.launch(Dispatchers.IO) {
@@ -194,7 +194,7 @@ class ChangeNumberViewModel : ViewModel() {
 
         val remoteMatchesPrevious = remoteE164 == metadata.previousE164
         val remoteMatchesNew = remoteE164 == metadata.newE164
-        val remoteMatchesLocal = remoteE164 == SignalStore.account.requireE164()
+        val remoteMatchesLocal = remoteE164 == PirtchStore.account.requireE164()
 
         val reattempt = if (remoteMatchesLocal && remoteMatchesPrevious) {
           Log.i(TAG, "Remote matches local and previous, no state has changed on server or local, can skip reattempt")
@@ -211,11 +211,11 @@ class ChangeNumberViewModel : ViewModel() {
         }
 
         if (reattempt && remoteE164 != null) {
-          Log.i(TAG, "Reattempting local change.\n  Local state  (e164=${SignalStore.account.e164}, pni=${SignalStore.account.pni})\n  Remote state (e164=$remoteE164, pni=$remotePni)")
+          Log.i(TAG, "Reattempting local change.\n  Local state  (e164=${PirtchStore.account.e164}, pni=${PirtchStore.account.pni})\n  Remote state (e164=$remoteE164, pni=$remotePni)")
           repository.changeLocalNumber(remoteE164, remotePni)
         }
 
-        SignalStore.misc.unlockChangeNumber()
+        PirtchStore.misc.unlockChangeNumber()
 
         withContext(Dispatchers.Main) {
           onSuccess()
@@ -431,7 +431,7 @@ class ChangeNumberViewModel : ViewModel() {
 
   private suspend fun changeNumberWithRecoveryPassword(): ChangeLocalNumberOutcome {
     Log.v(TAG, "changeNumberWithRecoveryPassword()")
-    SignalStore.svr.recoveryPassword?.let { recoveryPassword ->
+    PirtchStore.svr.recoveryPassword?.let { recoveryPassword ->
       val result = repository.changeNumberWithRecoveryPassword(recoveryPassword = recoveryPassword, newE164 = number.e164Number)
 
       if (result is ChangeNumberResult.Success) {
@@ -454,7 +454,7 @@ class ChangeNumberViewModel : ViewModel() {
     Log.v(TAG, "handleSuccessfulChangedRemoteNumber(${result.javaClass.simpleName})")
     val changeLocalNumberResult: ChangeLocalNumberOutcome = try {
       repository.changeLocalNumber(e164, pni)
-      SignalStore.misc.clearPendingChangeNumberMetadata()
+      PirtchStore.misc.clearPendingChangeNumberMetadata()
       ChangeLocalNumberOutcome.Success
     } catch (ioException: IOException) {
       Log.w(TAG, "Failed to change local number!", ioException)
@@ -629,7 +629,7 @@ class ChangeNumberViewModel : ViewModel() {
     val currentState = store.value
     val code = currentState.enteredCode ?: throw IllegalStateException("Can't construct registration data without entered code!")
     val e164: String = number.e164Number ?: throw IllegalStateException("Can't construct registration data without E164!")
-    val recoveryPassword = if (currentState.sessionId == null) SignalStore.svr.recoveryPassword else null
+    val recoveryPassword = if (currentState.sessionId == null) PirtchStore.svr.recoveryPassword else null
     val fcmToken = RegistrationRepository.getFcmToken(context)
     return RegistrationData(code, e164, password, RegistrationRepository.getRegistrationId(), RegistrationRepository.getProfileKey(e164), fcmToken, RegistrationRepository.getPniRegistrationId(), recoveryPassword)
   }

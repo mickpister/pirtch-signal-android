@@ -14,17 +14,17 @@ import androidx.lifecycle.LifecycleOwner;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.database.MessageTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.ThreadTable;
 import org.thoughtcrime.securesms.database.model.MessageRecord;
 import org.thoughtcrime.securesms.database.model.ReactionRecord;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.notifications.MarkReadReceiver;
 import org.thoughtcrime.securesms.notifications.v2.ConversationId;
-import org.signal.core.util.Debouncer;
+import org.pirtch.core.util.Debouncer;
 import org.thoughtcrime.securesms.util.concurrent.SerialMonoLifoExecutor;
 
 import java.util.Collections;
@@ -37,7 +37,7 @@ public class MarkReadHelper {
   private static final String TAG = Log.tag(MarkReadHelper.class);
 
   private static final long     DEBOUNCE_TIMEOUT = 100;
-  private static final Executor EXECUTOR         = new SerialMonoLifoExecutor(SignalExecutors.BOUNDED);
+  private static final Executor EXECUTOR         = new SerialMonoLifoExecutor(PirtchExecutors.BOUNDED);
 
   private final ConversationId  conversationId;
   private final Context         context;
@@ -77,7 +77,7 @@ public class MarkReadHelper {
 
     debouncer.publish(() -> {
       EXECUTOR.execute(() -> {
-        ThreadTable                          threadTable = SignalDatabase.threads();
+        ThreadTable                          threadTable = PirtchDatabase.threads();
         List<MessageTable.MarkedMessageInfo> infos       = threadTable.setReadSince(conversationId, timestamp);
 
         Log.d(TAG, "Marking " + infos.size() + " messages as read.");

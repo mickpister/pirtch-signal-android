@@ -8,17 +8,17 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.donations.StripeDeclineCode
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.donations.StripeDeclineCode
 import org.thoughtcrime.securesms.badges.Badges
 import org.thoughtcrime.securesms.components.settings.app.subscription.errors.UnexpectedSubscriptionCancellation
 import org.thoughtcrime.securesms.components.settings.app.subscription.getBoostBadges
 import org.thoughtcrime.securesms.components.settings.app.subscription.getGiftBadges
 import org.thoughtcrime.securesms.components.settings.app.subscription.getSubscriptionLevels
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
-import org.whispersystems.signalservice.api.subscriptions.ActiveSubscription
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
+import org.whispersystems.pirtchservice.api.subscriptions.ActiveSubscription
 import java.util.Locale
 import kotlin.concurrent.withLock
 
@@ -29,8 +29,8 @@ class InternalDonorErrorConfigurationViewModel : ViewModel() {
   val state: StateFlow<InternalDonorErrorConfigurationState> = store
 
   init {
-    viewModelScope.launch(SignalDispatchers.IO) {
-      val configuration = SignalNetwork.donationsService.getDonationsConfiguration(Locale.getDefault()).toNetworkResult().successOrNull() ?: return@launch
+    viewModelScope.launch(PirtchDispatchers.IO) {
+      val configuration = PirtchNetwork.donationsService.getDonationsConfiguration(Locale.getDefault()).toNetworkResult().successOrNull() ?: return@launch
       val giftBadges = configuration.getGiftBadges()
       val boostBadges = configuration.getBoostBadges()
       val subscriptionBadges = configuration.getSubscriptionLevels().values.map { Badges.fromServiceBadge(it.badge!!) }
@@ -88,11 +88,11 @@ class InternalDonorErrorConfigurationViewModel : ViewModel() {
   fun clearErrorState(): Completable {
     return Completable.fromAction {
       InAppPaymentSubscriberRecord.Type.DONATION.lock.withLock {
-        SignalStore.inAppPayments.setExpiredBadge(null)
-        SignalStore.inAppPayments.setExpiredGiftBadge(null)
-        SignalStore.inAppPayments.unexpectedSubscriptionCancelationReason = null
-        SignalStore.inAppPayments.unexpectedSubscriptionCancelationTimestamp = 0L
-        SignalStore.inAppPayments.setUnexpectedSubscriptionCancelationChargeFailure(null)
+        PirtchStore.inAppPayments.setExpiredBadge(null)
+        PirtchStore.inAppPayments.setExpiredGiftBadge(null)
+        PirtchStore.inAppPayments.unexpectedSubscriptionCancelationReason = null
+        PirtchStore.inAppPayments.unexpectedSubscriptionCancelationTimestamp = 0L
+        PirtchStore.inAppPayments.setUnexpectedSubscriptionCancelationChargeFailure(null)
       }
 
       store.update {
@@ -106,24 +106,24 @@ class InternalDonorErrorConfigurationViewModel : ViewModel() {
   }
 
   private fun handleBoostExpiration(state: InternalDonorErrorConfigurationState) {
-    SignalStore.inAppPayments.setExpiredBadge(state.selectedBadge)
+    PirtchStore.inAppPayments.setExpiredBadge(state.selectedBadge)
   }
 
   private fun handleGiftExpiration(state: InternalDonorErrorConfigurationState) {
-    SignalStore.inAppPayments.setExpiredGiftBadge(state.selectedBadge)
+    PirtchStore.inAppPayments.setExpiredGiftBadge(state.selectedBadge)
   }
 
   private fun handleSubscriptionExpiration(state: InternalDonorErrorConfigurationState) {
-    SignalStore.inAppPayments.updateLocalStateForLocalSubscribe(InAppPaymentSubscriberRecord.Type.DONATION)
-    SignalStore.inAppPayments.setExpiredBadge(state.selectedBadge)
+    PirtchStore.inAppPayments.updateLocalStateForLocalSubscribe(InAppPaymentSubscriberRecord.Type.DONATION)
+    PirtchStore.inAppPayments.setExpiredBadge(state.selectedBadge)
     handleSubscriptionPaymentFailure(state)
   }
 
   private fun handleSubscriptionPaymentFailure(state: InternalDonorErrorConfigurationState) {
-    SignalStore.inAppPayments.unexpectedSubscriptionCancelationReason = state.selectedUnexpectedSubscriptionCancellation?.status
-    SignalStore.inAppPayments.unexpectedSubscriptionCancelationTimestamp = System.currentTimeMillis()
-    SignalStore.inAppPayments.showMonthlyDonationCanceledDialog = true
-    SignalStore.inAppPayments.setUnexpectedSubscriptionCancelationChargeFailure(
+    PirtchStore.inAppPayments.unexpectedSubscriptionCancelationReason = state.selectedUnexpectedSubscriptionCancellation?.status
+    PirtchStore.inAppPayments.unexpectedSubscriptionCancelationTimestamp = System.currentTimeMillis()
+    PirtchStore.inAppPayments.showMonthlyDonationCanceledDialog = true
+    PirtchStore.inAppPayments.setUnexpectedSubscriptionCancelationChargeFailure(
       state.selectedStripeDeclineCode?.let {
         ActiveSubscription.ChargeFailure(
           it.code,

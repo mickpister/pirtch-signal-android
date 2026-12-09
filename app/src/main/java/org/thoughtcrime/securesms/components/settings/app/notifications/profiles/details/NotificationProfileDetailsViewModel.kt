@@ -13,13 +13,13 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.transformWhile
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.appsettings.routes.PopUpTo
-import org.signal.appsettings.routes.navigateBack
-import org.signal.appsettings.routes.navigateTo
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.logging.Log
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.appsettings.routes.PopUpTo
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.appsettings.routes.navigateTo
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.components.settings.app.notifications.profiles.NotificationProfileEdits
 
 /**

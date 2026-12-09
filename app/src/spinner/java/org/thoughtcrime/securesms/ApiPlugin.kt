@@ -7,22 +7,22 @@ package org.thoughtcrime.securesms
 
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonProperty
-import org.signal.core.models.ServiceId
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Base64
-import org.signal.core.util.Hex
-import org.signal.core.util.Util
-import org.signal.core.util.logging.Log
-import org.signal.core.util.orNull
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.Hex
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.orNull
 import org.signal.libsignal.zkgroup.groups.GroupMasterKey
-import org.signal.network.util.JsonUtil
-import org.signal.spinner.Plugin
-import org.signal.spinner.PluginResult
-import org.signal.storage.keyvalue.KeyValueDatabase
-import org.signal.storageservice.storage.protos.groups.Member
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroup
-import org.signal.storageservice.storage.protos.groups.local.DecryptedMember
-import org.signal.storageservice.storage.protos.groups.local.DecryptedPendingMember
+import org.pirtch.network.util.JsonUtil
+import org.pirtch.spinner.Plugin
+import org.pirtch.spinner.PluginResult
+import org.pirtch.storage.keyvalue.KeyValueDatabase
+import org.pirtch.storageservice.storage.protos.groups.Member
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedMember
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedPendingMember
 import org.thoughtcrime.securesms.attachments.UriAttachment
 import org.thoughtcrime.securesms.crypto.ProfileKeyUtil
 import org.thoughtcrime.securesms.database.AttachmentTable
@@ -31,7 +31,7 @@ import org.thoughtcrime.securesms.database.LocalMetricsDatabase
 import org.thoughtcrime.securesms.database.LogDatabase
 import org.thoughtcrime.securesms.database.MegaphoneDatabase
 import org.thoughtcrime.securesms.database.MessageType
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord
 import org.thoughtcrime.securesms.database.withAttachments
 import org.thoughtcrime.securesms.dependencies.AppDependencies
@@ -42,7 +42,7 @@ import org.thoughtcrime.securesms.mms.QuoteModel
 import org.thoughtcrime.securesms.notifications.v2.ConversationId
 import org.thoughtcrime.securesms.profiles.ProfileName
 import org.thoughtcrime.securesms.recipients.Recipient
-import org.whispersystems.signalservice.api.profiles.SignalServiceProfile
+import org.whispersystems.pirtchservice.api.profiles.PirtchServiceProfile
 import kotlin.time.Duration.Companion.days
 
 class ApiPlugin : Plugin {
@@ -73,7 +73,7 @@ class ApiPlugin : Plugin {
       ::query,
       listOf(
         Param("sql", "", placeholder = "SELECT ..."),
-        Param("db", "signal", placeholder = "signal|keyvalue|jobmanager|megaphones|localmetrics|logs")
+        Param("db", "pirtch", placeholder = "pirtch|keyvalue|jobmanager|megaphones|localmetrics|logs")
       )
     ),
     "createRecipient" to ApiSpec(
@@ -251,9 +251,9 @@ class ApiPlugin : Plugin {
 
     val groupType = when {
       recipient.isMmsGroup -> "MMS"
-      recipient.isPushV2Group -> "Signal V2"
-      recipient.isPushV1Group -> "Signal V1"
-      recipient.isPushGroup -> "Signal"
+      recipient.isPushV2Group -> "Pirtch V2"
+      recipient.isPushV1Group -> "Pirtch V1"
+      recipient.isPushGroup -> "Pirtch"
       else -> null
     }
 
@@ -280,7 +280,7 @@ class ApiPlugin : Plugin {
   private fun thread(parameters: Map<String, List<String>>): PluginResult {
     val threadId = parameters["id"]?.firstOrNull()?.toLongOrNull() ?: return PluginResult.ErrorResult.notFound("thread not found")
 
-    val threadRecord = SignalDatabase.threads.getThreadRecord(threadId) ?: return PluginResult.ErrorResult(message = "Thread not found")
+    val threadRecord = PirtchDatabase.threads.getThreadRecord(threadId) ?: return PluginResult.ErrorResult(message = "Thread not found")
     val recipient = Recipient.resolved(threadRecord.recipientId).fresh()
 
     return ThreadInfo(
@@ -300,7 +300,7 @@ class ApiPlugin : Plugin {
     val messageId = parameters["id"]?.firstOrNull()?.toLongOrNull() ?: return PluginResult.ErrorResult.notFound("message not found")
 
     val messageRecord = try {
-      SignalDatabase.messages.getMessageRecord(messageId)
+      PirtchDatabase.messages.getMessageRecord(messageId)
     } catch (e: Exception) {
       return PluginResult.ErrorResult(message = "Message not found: ${e.message}")
     }
@@ -328,17 +328,17 @@ class ApiPlugin : Plugin {
 
   private fun query(parameters: Map<String, List<String>>): PluginResult {
     val sql = parameters["sql"]?.firstOrNull() ?: return PluginResult.ErrorResult(message = "Missing 'sql' parameter")
-    val dbName = parameters["db"]?.firstOrNull() ?: "signal"
+    val dbName = parameters["db"]?.firstOrNull() ?: "pirtch"
 
     return try {
       val db = when (dbName) {
-        "signal" -> SignalDatabase.rawDatabase
+        "pirtch" -> PirtchDatabase.rawDatabase
         "keyvalue" -> KeyValueDatabase.getInstance(AppDependencies.application).sqlCipherDatabase
         "jobmanager" -> JobDatabase.getInstance(AppDependencies.application).sqlCipherDatabase
         "megaphones" -> MegaphoneDatabase.getInstance(AppDependencies.application).sqlCipherDatabase
         "localmetrics" -> LocalMetricsDatabase.getInstance(AppDependencies.application).sqlCipherDatabase
         "logs" -> LogDatabase.getInstance(AppDependencies.application).sqlCipherDatabase
-        else -> return PluginResult.ErrorResult(message = "Unknown database: $dbName. Available: signal, keyvalue, jobmanager, megaphones, localmetrics, logs")
+        else -> return PluginResult.ErrorResult(message = "Unknown database: $dbName. Available: pirtch, keyvalue, jobmanager, megaphones, localmetrics, logs")
       }
       val cursor = db.rawQuery(sql, null)
       val columns = (0 until cursor.columnCount).map { cursor.getColumnName(it) }
@@ -400,25 +400,25 @@ class ApiPlugin : Plugin {
     return try {
       val aci = ServiceId.ACI.parseOrThrow(aciStr)
       val recipientId = if (e164 != null) {
-        SignalDatabase.recipients.getAndPossiblyMerge(aci = aci, pni = null, e164 = e164)
+        PirtchDatabase.recipients.getAndPossiblyMerge(aci = aci, pni = null, e164 = e164)
       } else {
-        SignalDatabase.recipients.getOrInsertFromServiceId(aci)
+        PirtchDatabase.recipients.getOrInsertFromServiceId(aci)
       }
 
       if (givenName != null || familyName != null) {
-        SignalDatabase.recipients.setProfileName(recipientId, ProfileName.fromParts(givenName, familyName))
+        PirtchDatabase.recipients.setProfileName(recipientId, ProfileName.fromParts(givenName, familyName))
       }
 
-      SignalDatabase.recipients.setProfileKeyIfAbsent(recipientId, ProfileKeyUtil.createNew())
-      SignalDatabase.recipients.setCapabilities(recipientId, SignalServiceProfile.Capabilities(storage = true, storageServiceEncryptionV2 = true, usernameSyncMessages = true, optionalPhoneNumber = false, adminRemoveAndDelete = true))
-      SignalDatabase.recipients.setProfileSharing(recipientId, profileSharing)
+      PirtchDatabase.recipients.setProfileKeyIfAbsent(recipientId, ProfileKeyUtil.createNew())
+      PirtchDatabase.recipients.setCapabilities(recipientId, PirtchServiceProfile.Capabilities(storage = true, storageServiceEncryptionV2 = true, usernameSyncMessages = true, optionalPhoneNumber = false, adminRemoveAndDelete = true))
+      PirtchDatabase.recipients.setProfileSharing(recipientId, profileSharing)
 
       if (registered) {
-        SignalDatabase.recipients.markRegistered(recipientId, aci)
+        PirtchDatabase.recipients.markRegistered(recipientId, aci)
       }
 
       if (nicknameGiven != null || nicknameFamily != null || note != null) {
-        SignalDatabase.recipients.setNicknameAndNote(
+        PirtchDatabase.recipients.setNicknameAndNote(
           recipientId,
           ProfileName.fromParts(nicknameGiven, nicknameFamily),
           note ?: ""
@@ -426,19 +426,19 @@ class ApiPlugin : Plugin {
       }
 
       if (systemContactName != null) {
-        SignalDatabase.recipients.setSystemContactName(recipientId, systemContactName)
+        PirtchDatabase.recipients.setSystemContactName(recipientId, systemContactName)
       }
 
       if (username != null) {
-        SignalDatabase.recipients.setUsername(recipientId, username)
+        PirtchDatabase.recipients.setUsername(recipientId, username)
       }
 
       if (blocked) {
-        SignalDatabase.recipients.setBlocked(recipientId, true, 0)
+        PirtchDatabase.recipients.setBlocked(recipientId, true, 0)
       }
 
       if (hidden) {
-        SignalDatabase.recipients.markHidden(recipientId)
+        PirtchDatabase.recipients.markHidden(recipientId)
       }
 
       CreateRecipientResponse(recipientId.toLong(), aciStr).toJsonResult()
@@ -460,7 +460,7 @@ class ApiPlugin : Plugin {
       val masterKeyBytes = ByteArray(32).also { java.security.SecureRandom().nextBytes(it) }
       val groupMasterKey = GroupMasterKey(masterKeyBytes)
 
-      memberAcis.forEach { SignalDatabase.recipients.getOrInsertFromServiceId(ServiceId.ACI.parseOrThrow(it)) }
+      memberAcis.forEach { PirtchDatabase.recipients.getOrInsertFromServiceId(ServiceId.ACI.parseOrThrow(it)) }
 
       val members = memberAcis.map { aciStr ->
         val aci = ServiceId.ACI.parseOrThrow(aciStr)
@@ -490,15 +490,15 @@ class ApiPlugin : Plugin {
         pendingMembers = pendingMembers
       )
 
-      val groupId = SignalDatabase.groups.create(groupMasterKey, groupState, groupSendEndorsements = null)
+      val groupId = PirtchDatabase.groups.create(groupMasterKey, groupState, groupSendEndorsements = null)
         ?: return PluginResult.ErrorResult(message = "Failed to create group, may already exist")
 
-      val groupRecipientId = SignalDatabase.recipients.getOrInsertFromGroupId(groupId)
+      val groupRecipientId = PirtchDatabase.recipients.getOrInsertFromGroupId(groupId)
 
       if (blocked) {
-        SignalDatabase.recipients.setBlocked(groupRecipientId, true, 0)
+        PirtchDatabase.recipients.setBlocked(groupRecipientId, true, 0)
       }
-      SignalDatabase.recipients.setProfileSharing(groupRecipientId, profileSharing)
+      PirtchDatabase.recipients.setProfileSharing(groupRecipientId, profileSharing)
 
       CreateGroupResponse(
         recipientId = groupRecipientId.toLong(),
@@ -517,7 +517,7 @@ class ApiPlugin : Plugin {
     return try {
       val recipientId = RecipientId.from(recipientIdLong)
       val recipient = Recipient.resolved(recipientId)
-      val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(recipientId, isGroup = recipient.isGroup)
+      val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(recipientId, isGroup = recipient.isGroup)
       CreateThreadResponse(threadId).toJsonResult()
     } catch (e: Exception) {
       Log.w(TAG, "Failed to create thread", e)
@@ -590,7 +590,7 @@ class ApiPlugin : Plugin {
           quote = quote,
           isSecure = true
         )
-        val result = SignalDatabase.messages.insertMessageOutbox(outgoingMessage, threadId)
+        val result = PirtchDatabase.messages.insertMessageOutbox(outgoingMessage, threadId)
         CreateMessageResponse(result.messageId).toJsonResult()
       } else {
         val from = RecipientId.from(fromRecipientId)
@@ -617,7 +617,7 @@ class ApiPlugin : Plugin {
           )
           else -> return PluginResult.ErrorResult(message = "Message type '${messageType.name}' is not supported for insertion via the API. Supported: ${SUPPORTED_INCOMING_TYPES.joinToString { it.name }}")
         }
-        val inserted = SignalDatabase.messages.insertMessageInbox(incomingMessage, candidateThreadId = threadId)
+        val inserted = PirtchDatabase.messages.insertMessageInbox(incomingMessage, candidateThreadId = threadId)
         if (inserted.isPresent) {
           CreateMessageResponse(inserted.get().messageId).toJsonResult()
         } else {
@@ -653,7 +653,7 @@ class ApiPlugin : Plugin {
     }
 
     if (quoteMessageId != null) {
-      val target = quoteMessageId.toLongOrNull()?.let { SignalDatabase.messages.getMessageRecordOrNull(it) }?.withAttachments()
+      val target = quoteMessageId.toLongOrNull()?.let { PirtchDatabase.messages.getMessageRecordOrNull(it) }?.withAttachments()
         ?: return QuoteParseResult.Error("No message with id $quoteMessageId to quote")
       val mmsTarget = target as? MmsMessageRecord
 
@@ -707,7 +707,7 @@ class ApiPlugin : Plugin {
     val messageId = parameters["messageId"]?.firstOrNull()?.toLongOrNull()
       ?: return PluginResult.ErrorResult(message = "Missing or invalid 'messageId' parameter")
 
-    if (SignalDatabase.messages.getMessageRecordOrNull(messageId) == null) {
+    if (PirtchDatabase.messages.getMessageRecordOrNull(messageId) == null) {
       return PluginResult.ErrorResult(message = "No message with id $messageId")
     }
 
@@ -753,11 +753,11 @@ class ApiPlugin : Plugin {
         transformProperties = null
       )
 
-      val attachmentId = SignalDatabase.attachments.insertAttachmentsForMessage(messageId, listOf(attachment), emptyList())[attachment]
+      val attachmentId = PirtchDatabase.attachments.insertAttachmentsForMessage(messageId, listOf(attachment), emptyList())[attachment]
         ?: return PluginResult.ErrorResult(message = "Attachment was not inserted")
 
       if (validForArchive) {
-        SignalDatabase.attachments.debugMakeValidForArchive(attachmentId)
+        PirtchDatabase.attachments.debugMakeValidForArchive(attachmentId)
       }
 
       CreateAttachmentResponse(

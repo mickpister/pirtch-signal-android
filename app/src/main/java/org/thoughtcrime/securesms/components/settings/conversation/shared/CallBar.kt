@@ -18,11 +18,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.DropdownMenus
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.SignalIcons
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.DropdownMenus
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.PirtchIcons
 import org.thoughtcrime.securesms.R
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
@@ -73,7 +73,7 @@ fun CallBar(
     if (state.isAddToStoryAvailable) {
       Buttons.ActionButton(
         onClick = onAddToStoryClick,
-        imageVector = SignalIcons.AddToStory.imageVector,
+        imageVector = PirtchIcons.AddToStory.imageVector,
         label = stringResource(R.string.ConversationSettingsFragment__story),
         enabled = enabled
       )
@@ -82,7 +82,7 @@ fun CallBar(
     if (state.isMessageAvailable) {
       Buttons.ActionButton(
         onClick = onMessageClick,
-        imageVector = SignalIcons.ChatMessage.imageVector,
+        imageVector = PirtchIcons.ChatMessage.imageVector,
         label = stringResource(R.string.ConversationSettingsFragment__message),
         enabled = enabled
       )
@@ -91,7 +91,7 @@ fun CallBar(
     if (state.isVideoAvailable) {
       Buttons.ActionButton(
         onClick = onVideoCallClick,
-        imageVector = SignalIcons.Video.imageVector,
+        imageVector = PirtchIcons.Video.imageVector,
         label = stringResource(R.string.ConversationSettingsFragment__video),
         enabled = enabled
       )
@@ -100,7 +100,7 @@ fun CallBar(
     if (state.isAudioAvailable) {
       Buttons.ActionButton(
         onClick = onAudioCallClick,
-        imageVector = if (state.isAudioSecure) SignalIcons.Phone.imageVector else SignalIcons.PhoneUnlock.imageVector,
+        imageVector = if (state.isAudioSecure) PirtchIcons.Phone.imageVector else PirtchIcons.PhoneUnlock.imageVector,
         label = stringResource(if (state.isAudioSecure) R.string.ConversationSettingsFragment__audio else R.string.ConversationSettingsFragment__call),
         enabled = enabled
       )
@@ -121,7 +121,7 @@ fun CallBar(
     if (state.isSearchAvailable) {
       Buttons.ActionButton(
         onClick = onSearchClick,
-        imageVector = SignalIcons.Search.imageVector,
+        imageVector = PirtchIcons.Search.imageVector,
         label = stringResource(R.string.ConversationSettingsFragment__search),
         enabled = enabled
       )
@@ -161,7 +161,7 @@ private fun MuteButton(
   Box(modifier = modifier) {
     Buttons.ActionButton(
       onClick = onClick,
-      imageVector = if (isMuted) SignalIcons.BellSlash.imageVector else SignalIcons.Bell.imageVector,
+      imageVector = if (isMuted) PirtchIcons.BellSlash.imageVector else PirtchIcons.Bell.imageVector,
       label = stringResource(if (isMuted) R.string.ConversationSettingsFragment__muted else R.string.ConversationSettingsFragment__mute),
       enabled = enabled
     )
@@ -178,14 +178,14 @@ private fun MuteButton(
 
       DropdownMenus.ItemWithIcon(
         menuController = menuController,
-        imageVector = SignalIcons.Calendar.imageVector,
+        imageVector = PirtchIcons.Calendar.imageVector,
         stringResId = R.string.MuteDialog__mute_until,
         onClick = onCustomTimeClick
       )
 
       DropdownMenus.ItemWithIcon(
         menuController = menuController,
-        imageVector = SignalIcons.BellSlash.imageVector,
+        imageVector = PirtchIcons.BellSlash.imageVector,
         stringResId = R.string.arrays__always,
         onClick = { onDurationSelected(Long.MAX_VALUE) }
       )
@@ -315,14 +315,14 @@ private fun CallBarDisabledPreview() {
 }
 
 private data class MuteDuration(
-  val icon: SignalIcons,
+  val icon: PirtchIcons,
   @StringRes val labelResId: Int,
   val durationMillis: Long
 )
 
 private val MUTE_DURATIONS = listOf(
-  MuteDuration(SignalIcons.Daytime, R.string.arrays__mute_for_one_hour, 1.hours.inWholeMilliseconds),
-  MuteDuration(SignalIcons.Nighttime, R.string.arrays__mute_for_eight_hours, 8.hours.inWholeMilliseconds),
-  MuteDuration(SignalIcons.CalendarOne, R.string.arrays__mute_for_one_day, 1.days.inWholeMilliseconds),
-  MuteDuration(SignalIcons.CalendarWeek, R.string.arrays__mute_for_seven_days, 7.days.inWholeMilliseconds)
+  MuteDuration(PirtchIcons.Daytime, R.string.arrays__mute_for_one_hour, 1.hours.inWholeMilliseconds),
+  MuteDuration(PirtchIcons.Nighttime, R.string.arrays__mute_for_eight_hours, 8.hours.inWholeMilliseconds),
+  MuteDuration(PirtchIcons.CalendarOne, R.string.arrays__mute_for_one_day, 1.days.inWholeMilliseconds),
+  MuteDuration(PirtchIcons.CalendarWeek, R.string.arrays__mute_for_seven_days, 7.days.inWholeMilliseconds)
 )

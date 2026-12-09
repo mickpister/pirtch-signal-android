@@ -37,7 +37,7 @@ class ConversationElementGenerator {
     "In",
     "Bubbles",
     "User",
-    "Signal",
+    "Pirtch",
     "The"
   )
 

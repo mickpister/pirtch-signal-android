@@ -33,23 +33,23 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.appsettings.usernamelinks.QrCodeState
-import org.signal.appsettings.usernamelinks.QrScanProblem
-import org.signal.appsettings.usernamelinks.UsernameLinkSettingsAction
-import org.signal.appsettings.usernamelinks.UsernameLinkSettingsEvent
-import org.signal.appsettings.usernamelinks.UsernameLinkSettingsState
-import org.signal.appsettings.usernamelinks.UsernameLinkSettingsState.Dialog
-import org.signal.appsettings.usernamelinks.UsernameLinkSettingsState.LinkState
-import org.signal.appsettings.usernamelinks.UsernameLinkSettingsState.ResetOutcome
-import org.signal.appsettings.usernamelinks.UsernameLinkSettingsState.Snackbar
-import org.signal.appsettings.usernamelinks.UsernameQrCodeColorScheme
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.QrCodeData
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.appsettings.usernamelinks.QrCodeState
+import org.pirtch.appsettings.usernamelinks.QrScanProblem
+import org.pirtch.appsettings.usernamelinks.UsernameLinkSettingsAction
+import org.pirtch.appsettings.usernamelinks.UsernameLinkSettingsEvent
+import org.pirtch.appsettings.usernamelinks.UsernameLinkSettingsState
+import org.pirtch.appsettings.usernamelinks.UsernameLinkSettingsState.Dialog
+import org.pirtch.appsettings.usernamelinks.UsernameLinkSettingsState.LinkState
+import org.pirtch.appsettings.usernamelinks.UsernameLinkSettingsState.ResetOutcome
+import org.pirtch.appsettings.usernamelinks.UsernameLinkSettingsState.Snackbar
+import org.pirtch.appsettings.usernamelinks.UsernameQrCodeColorScheme
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.QrCodeData
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.testing.CoroutineDispatcherRule
-import org.whispersystems.signalservice.api.push.UsernameLinkComponents
+import org.whispersystems.pirtchservice.api.push.UsernameLinkComponents
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class UsernameLinkSettingsViewModelTest {

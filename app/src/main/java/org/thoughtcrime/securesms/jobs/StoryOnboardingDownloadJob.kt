@@ -4,16 +4,16 @@ import androidx.core.os.LocaleListCompat
 import com.fasterxml.jackson.core.JsonParseException
 import org.json.JSONArray
 import org.json.JSONObject
-import org.signal.core.util.logging.Log
-import org.signal.network.exceptions.NonSuccessfulResponseCodeException
-import org.signal.storage.keyvalue.PlainTextKeyValueStore
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException
+import org.pirtch.storage.keyvalue.PlainTextKeyValueStore
 import org.thoughtcrime.securesms.database.MessageTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.StoryType
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.releasechannel.ReleaseChannel
 import org.thoughtcrime.securesms.s3.S3
@@ -50,7 +50,7 @@ class StoryOnboardingDownloadJob private constructor(parameters: Parameters) : B
     }
 
     fun enqueueIfNeeded() {
-      if (SignalStore.story.hasDownloadedOnboardingStory || SignalStore.story.userHasViewedOnboardingStory) {
+      if (PirtchStore.story.hasDownloadedOnboardingStory || PirtchStore.story.userHasViewedOnboardingStory) {
         Log.i(TAG, "Skipping because user has already viewed the onboarding story or it is already downloaded")
         return
       }
@@ -68,20 +68,20 @@ class StoryOnboardingDownloadJob private constructor(parameters: Parameters) : B
   override fun onFailure() = Unit
 
   override fun onRun() {
-    if (SignalStore.story.hasDownloadedOnboardingStory) {
+    if (PirtchStore.story.hasDownloadedOnboardingStory) {
       Log.i(TAG, "Already downloaded onboarding story. Exiting.")
       return
     }
 
-    val releaseChannelRecipientId = SignalStore.releaseChannel.releaseChannelRecipientId
+    val releaseChannelRecipientId = PirtchStore.releaseChannel.releaseChannelRecipientId
     if (releaseChannelRecipientId == null) {
       Log.w(TAG, "Cannot create story onboarding without release channel recipient.")
       throw Exception("No release channel recipient.")
     }
 
-    SignalDatabase.messages.getAllStoriesFor(releaseChannelRecipientId, -1).use { reader ->
+    PirtchDatabase.messages.getAllStoriesFor(releaseChannelRecipientId, -1).use { reader ->
       reader.forEach { messageRecord ->
-        SignalDatabase.messages.deleteMessage(messageRecord.id)
+        PirtchDatabase.messages.deleteMessage(messageRecord.id)
       }
     }
 
@@ -123,7 +123,7 @@ class StoryOnboardingDownloadJob private constructor(parameters: Parameters) : B
       throw Exception("Failed to locate onboarding image set.")
     }
 
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(releaseChannelRecipientId))
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(releaseChannelRecipientId))
 
     Log.i(TAG, "Inserting messages...")
     val insertResults: List<MessageTable.InsertResult> = (0 until candidateArray.length()).mapNotNull {
@@ -145,18 +145,18 @@ class StoryOnboardingDownloadJob private constructor(parameters: Parameters) : B
     if (insertResults.size != ONBOARDING_IMAGE_COUNT) {
       Log.w(TAG, "Failed to insert some search results. Deleting the ones we added and trying again later.")
       insertResults.forEach {
-        SignalDatabase.messages.deleteMessage(it.messageId)
+        PirtchDatabase.messages.deleteMessage(it.messageId)
       }
 
       throw RetryLaterException()
     }
 
     Log.d(TAG, "Marking onboarding story downloaded.")
-    SignalStore.story.hasDownloadedOnboardingStory = true
+    PirtchStore.story.hasDownloadedOnboardingStory = true
 
     Log.i(TAG, "Enqueueing download jobs...")
     insertResults.forEach { insertResult ->
-      SignalDatabase.attachments.getAttachmentsForMessage(insertResult.messageId).forEach {
+      PirtchDatabase.attachments.getAttachmentsForMessage(insertResult.messageId).forEach {
         AppDependencies.jobManager.add(AttachmentDownloadJob(insertResult.messageId, it.attachmentId, true))
       }
     }

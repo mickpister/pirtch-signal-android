@@ -12,18 +12,18 @@ import androidx.documentfile.provider.DocumentFile;
 
 import net.zetetic.database.sqlcipher.SQLiteDatabase;
 
-import org.signal.core.database.SqlUtil;
-import org.signal.core.models.database.AttachmentId;
-import org.signal.core.util.CursorUtil;
-import org.signal.core.util.SetUtil;
-import org.signal.core.util.Stopwatch;
-import org.signal.core.util.crypto.AttachmentSecret;
-import org.signal.core.util.crypto.ClassicDecryptingPartInputStream;
-import org.signal.core.util.crypto.ModernDecryptingPartInputStream;
-import org.signal.core.util.eventbus.EventBus;
-import org.signal.core.util.logging.Log;
-import org.signal.storage.keyvalue.KeyValueDataSet;
-import org.signal.storage.keyvalue.KeyValueDatabase;
+import org.pirtch.core.database.SqlUtil;
+import org.pirtch.core.models.database.AttachmentId;
+import org.pirtch.core.util.CursorUtil;
+import org.pirtch.core.util.SetUtil;
+import org.pirtch.core.util.Stopwatch;
+import org.pirtch.core.util.crypto.AttachmentSecret;
+import org.pirtch.core.util.crypto.ClassicDecryptingPartInputStream;
+import org.pirtch.core.util.crypto.ModernDecryptingPartInputStream;
+import org.pirtch.core.util.eventbus.EventBus;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.storage.keyvalue.KeyValueDataSet;
+import org.pirtch.storage.keyvalue.KeyValueDatabase;
 import org.thoughtcrime.securesms.backup.proto.KeyValue;
 import org.thoughtcrime.securesms.backup.proto.SqlStatement;
 import org.thoughtcrime.securesms.database.AttachmentTable;
@@ -49,7 +49,7 @@ import org.thoughtcrime.securesms.database.SignedPreKeyTable;
 import org.thoughtcrime.securesms.database.StickerTables;
 import org.thoughtcrime.securesms.database.model.AvatarPickerDatabase;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.profiles.AvatarHelper;
 
 import java.io.BufferedOutputStream;
@@ -198,7 +198,7 @@ public class FullBackupExporter extends FullBackupBase {
         stopwatch.split("table::" + table);
       }
 
-      count = exportKeyValues(outputStream, SignalStore.getKeysToIncludeInBackup(), count, estimatedCount, cancellationSignal);
+      count = exportKeyValues(outputStream, PirtchStore.getKeysToIncludeInBackup(), count, estimatedCount, cancellationSignal);
 
       stopwatch.split("key_values");
 
@@ -245,7 +245,7 @@ public class FullBackupExporter extends FullBackupBase {
 
     KeyValueDataSet dataSet = KeyValueDatabase.getInstance(AppDependencies.getApplication())
                                               .getDataSet();
-    for (String key : SignalStore.getKeysToIncludeInBackup()) {
+    for (String key : PirtchStore.getKeysToIncludeInBackup()) {
       if (dataSet.containsKey(key)) {
         count++;
       }

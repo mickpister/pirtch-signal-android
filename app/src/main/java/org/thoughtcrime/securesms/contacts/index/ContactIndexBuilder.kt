@@ -11,23 +11,23 @@ import android.database.Cursor
 import android.database.sqlite.SQLiteFullException
 import android.provider.ContactsContract
 import kotlinx.coroutines.CancellationException
-import org.signal.contacts.SystemContactsRepository
-import org.signal.core.ui.permissions.Permissions
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.logging.Log
-import org.signal.core.util.requireInt
-import org.signal.core.util.requireLongOrNull
-import org.signal.core.util.requireString
+import org.pirtch.contacts.SystemContactsRepository
+import org.pirtch.core.ui.permissions.Permissions
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.requireInt
+import org.pirtch.core.util.requireLongOrNull
+import org.pirtch.core.util.requireString
 import org.thoughtcrime.securesms.database.RecipientTable
-import org.thoughtcrime.securesms.database.SignalDatabase
-import org.thoughtcrime.securesms.util.SignalE164Util
+import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.util.PirtchE164Util
 
 /**
  * Populates a [ContactIndexDatabase] from the two sources that make up the merged contact list.
  *
  * The overlap between them is resolved by lookup key rather than by phone number, which is what lets
  * this avoid reading the Data table entirely. One query over registered recipients that carry a
- * system contact URI gives us every address book entry that is also on Signal, bounded by Signal
+ * system contact URI gives us every address book entry that is also on Pirtch, bounded by Pirtch
  * contact count rather than by address book size.
  */
 class ContactIndexBuilder(private val context: Context) {
@@ -45,24 +45,24 @@ class ContactIndexBuilder(private val context: Context) {
     return try {
       val hasPermission = Permissions.hasAll(context, Manifest.permission.READ_CONTACTS)
 
-      val links = SignalDatabase.recipients.getSystemContactLinks()
-      val signalOnly: List<RecipientTable.SignalOnlyContact> = SignalDatabase.recipients.getSignalOnlyContactsForIndex(excludeSystemContacts = hasPermission)
+      val links = PirtchDatabase.recipients.getSystemContactLinks()
+      val pirtchOnly: List<RecipientTable.PirtchOnlyContact> = PirtchDatabase.recipients.getPirtchOnlyContactsForIndex(excludeSystemContacts = hasPermission)
       stopwatch.split("recipients")
 
       val collation = ContactCollation()
 
-      var signalOnlyIndexed = 0
+      var pirtchOnlyIndexed = 0
       var addressBook = InsertCount()
 
       val count = database.withinBuild {
-        signalOnlyIndexed = insertSignalOnly(database, signalOnly, collation)
-        stopwatch.split("signal-only")
+        pirtchOnlyIndexed = insertPirtchOnly(database, pirtchOnly, collation)
+        stopwatch.split("pirtch-only")
 
         if (hasPermission) {
           addressBook = insertAddressBook(database, links, collation)
           stopwatch.split("address-book")
         } else {
-          Log.i(TAG, "No contacts permission. Indexing Signal contacts only.")
+          Log.i(TAG, "No contacts permission. Indexing Pirtch contacts only.")
         }
       }
       stopwatch.split("sort")
@@ -70,10 +70,10 @@ class ContactIndexBuilder(private val context: Context) {
 
       Log.i(
         TAG,
-        "Indexed $count rows. signalOnly=$signalOnlyIndexed/${signalOnly.size} addressBook=${addressBook.inserted}/${addressBook.inserted + addressBook.skipped + addressBook.invalidId} invalidId=${addressBook.invalidId} linkedToSignal=${links.size}"
+        "Indexed $count rows. pirtchOnly=$pirtchOnlyIndexed/${pirtchOnly.size} addressBook=${addressBook.inserted}/${addressBook.inserted + addressBook.skipped + addressBook.invalidId} invalidId=${addressBook.invalidId} linkedToPirtch=${links.size}"
       )
 
-      if (hasPermission) ContactIndexBuildResult.Success(count) else ContactIndexBuildResult.SignalOnly(count)
+      if (hasPermission) ContactIndexBuildResult.Success(count) else ContactIndexBuildResult.PirtchOnly(count)
     } catch (e: CancellationException) {
       throw e
     } catch (e: SQLiteFullException) {
@@ -85,9 +85,9 @@ class ContactIndexBuilder(private val context: Context) {
     }
   }
 
-  private fun insertSignalOnly(
+  private fun insertPirtchOnly(
     database: ContactIndexDatabase,
-    contacts: List<RecipientTable.SignalOnlyContact>,
+    contacts: List<RecipientTable.PirtchOnlyContact>,
     collation: ContactCollation
   ): Int {
     var inserted = 0
@@ -169,8 +169,8 @@ class ContactIndexBuilder(private val context: Context) {
   /** Rows that made it into the index versus rows the provider gave us that had nothing to show. */
   private data class InsertCount(val inserted: Int = 0, val skipped: Int = 0, val invalidId: Int = 0)
 
-  private fun RecipientTable.SignalOnlyContact.toEntry(collation: ContactCollation): ContactIndexEntry? {
-    val displayName = ContactDisplayName.forSignalContact(
+  private fun RecipientTable.PirtchOnlyContact.toEntry(collation: ContactCollation): ContactIndexEntry? {
+    val displayName = ContactDisplayName.forPirtchContact(
       nickname = nickname,
       systemName = systemName,
       profileName = profileName,
@@ -181,7 +181,7 @@ class ContactIndexBuilder(private val context: Context) {
 
     return ContactIndexEntry(
       sortKey = collation.sortKeyOf(displayName),
-      type = ContactIndexType.SIGNAL_ONLY,
+      type = ContactIndexType.PIRTCH_ONLY,
       section = collation.sectionFor(displayName, hasPersonalName = true, hasNickname = nickname != null),
       displayName = displayName,
       searchText = ContactDisplayName.searchTextOf(nickname, systemName, profileName, username, e164, email),
@@ -189,7 +189,7 @@ class ContactIndexBuilder(private val context: Context) {
     )
   }
 
-  /** One entry per registered recipient, since two numbers on one contact are two Signal accounts. */
+  /** One entry per registered recipient, since two numbers on one contact are two Pirtch accounts. */
   private fun Cursor.toEntries(
     contactId: Long,
     links: SystemContactLinks,
@@ -197,7 +197,7 @@ class ContactIndexBuilder(private val context: Context) {
   ): List<ContactIndexEntry> {
     val lookupKey = requireString(ContactsContract.Contacts.LOOKUP_KEY) ?: return emptyList()
     val matched = links.find(lookupKey) {
-      SystemContactsRepository.getDisplayNumbersForContact(context, contactId).mapNotNull { SignalE164Util.formatAsE164(it) }.toSet()
+      SystemContactsRepository.getDisplayNumbersForContact(context, contactId).mapNotNull { PirtchE164Util.formatAsE164(it) }.toSet()
     }
 
     return if (matched.isEmpty()) {

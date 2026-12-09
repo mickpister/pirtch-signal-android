@@ -30,17 +30,17 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.badges.Badge
-import org.signal.core.models.recipients.RecipientId
-import org.signal.network.NetworkResult
+import org.pirtch.core.models.badges.Badge
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.network.NetworkResult
 import org.thoughtcrime.securesms.badges.BadgeRepository
 import org.thoughtcrime.securesms.components.settings.app.subscription.RecurringInAppPaymentRepository
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.subscription.Subscription
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
-import org.thoughtcrime.securesms.testutil.MockSignalStoreRule
-import org.whispersystems.signalservice.api.subscriptions.ActiveSubscription
+import org.thoughtcrime.securesms.testutil.MockPirtchStoreRule
+import org.whispersystems.pirtchservice.api.subscriptions.ActiveSubscription
 import java.io.IOException
 
 @RunWith(RobolectricTestRunner::class)
@@ -51,7 +51,7 @@ class BadgesOverviewRepositoryTest {
   val appDependencies = MockAppDependenciesRule()
 
   @get:Rule
-  val signalStore = MockSignalStoreRule()
+  val pirtchStore = MockPirtchStoreRule()
 
   private val selfSubject = BehaviorSubject.create<Recipient>()
   private val badge = createBadge("first")

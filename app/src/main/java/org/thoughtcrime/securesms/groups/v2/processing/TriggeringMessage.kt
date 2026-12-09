@@ -5,8 +5,8 @@
 
 package org.thoughtcrime.securesms.groups.v2.processing
 
-import org.signal.core.models.ServiceId
-import org.whispersystems.signalservice.internal.push.GroupContextV2
+import org.pirtch.core.models.ServiceId
+import org.whispersystems.pirtchservice.internal.push.GroupContextV2
 
 /**
  * Context from the incoming message that caused a group update.

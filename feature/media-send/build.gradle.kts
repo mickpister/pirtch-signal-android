@@ -1,5 +1,5 @@
 plugins {
-  id("signal-library")
+  id("pirtch-library")
   id("kotlin-parcelize")
   alias(libs.plugins.ktlint)
   alias(libs.plugins.compose.compiler)
@@ -11,7 +11,7 @@ ktlint {
 }
 
 android {
-  namespace = "org.signal.mediasend"
+  namespace = "org.pirtch.mediasend"
 
   buildFeatures {
     compose = true

@@ -5,8 +5,8 @@
 
 package org.thoughtcrime.securesms.glide.cache
 
-import org.signal.core.util.bitmaps.ImageSizeLimit
-import org.signal.core.util.mebiBytes
+import org.pirtch.core.util.bitmaps.ImageSizeLimit
+import org.pirtch.core.util.mebiBytes
 import java.io.InputStream
 
 class OversizedImageDecoder<DecodeType : Any> : OversizedImageResourceDecoder<InputStream, DecodeType>() {

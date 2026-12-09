@@ -7,12 +7,12 @@ import android.database.Cursor;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.database.SqlUtil;
-import org.signal.core.util.CursorUtil;
-import org.signal.core.util.Base64;
-import org.whispersystems.signalservice.api.storage.SignalStorageRecord;
-import org.whispersystems.signalservice.api.storage.StorageId;
-import org.signal.network.util.Preconditions;
+import org.pirtch.core.database.SqlUtil;
+import org.pirtch.core.util.CursorUtil;
+import org.pirtch.core.util.Base64;
+import org.whispersystems.pirtchservice.api.storage.PirtchStorageRecord;
+import org.whispersystems.pirtchservice.api.storage.StorageId;
+import org.pirtch.network.util.Preconditions;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -38,14 +38,14 @@ public class UnknownStorageIdTable extends DatabaseTable {
       "CREATE INDEX IF NOT EXISTS storage_key_type_index ON " + TABLE_NAME + " (" + TYPE + ");"
   };
 
-  public UnknownStorageIdTable(Context context, SignalDatabase databaseHelper) {
+  public UnknownStorageIdTable(Context context, PirtchDatabase databaseHelper) {
     super(context, databaseHelper);
   }
 
   public List<StorageId> getAllUnknownIds() {
     List<StorageId> keys  = new ArrayList<>();
 
-    try (Cursor cursor = databaseHelper.getSignalReadableDatabase().query(TABLE_NAME, null, null, null, null, null, null)) {
+    try (Cursor cursor = databaseHelper.getPirtchReadableDatabase().query(TABLE_NAME, null, null, null, null, null, null)) {
       while (cursor != null && cursor.moveToNext()) {
         String keyEncoded = CursorUtil.requireString(cursor, STORAGE_ID);
         int    type       = CursorUtil.requireInt(cursor, TYPE);
@@ -67,7 +67,7 @@ public class UnknownStorageIdTable extends DatabaseTable {
     List<StorageId> ids   = new ArrayList<>();
     SqlUtil.Query   query = SqlUtil.buildSingleCollectionQuery(TYPE, types);
 
-    try (Cursor cursor = databaseHelper.getSignalReadableDatabase().query(TABLE_NAME, null, query.getWhere(), query.getWhereArgs(), null, null, null)) {
+    try (Cursor cursor = databaseHelper.getPirtchReadableDatabase().query(TABLE_NAME, null, query.getWhere(), query.getWhereArgs(), null, null, null)) {
       while (cursor != null && cursor.moveToNext()) {
         String keyEncoded = CursorUtil.requireString(cursor, STORAGE_ID);
         int    type       = CursorUtil.requireInt(cursor, TYPE);
@@ -95,26 +95,26 @@ public class UnknownStorageIdTable extends DatabaseTable {
     }
   }
 
-  public @Nullable SignalStorageRecord getById(@NonNull byte[] rawId) {
+  public @Nullable PirtchStorageRecord getById(@NonNull byte[] rawId) {
     String   query = STORAGE_ID + " = ?";
     String[] args  = new String[] { Base64.encodeWithPadding(rawId) };
 
-    try (Cursor cursor = databaseHelper.getSignalReadableDatabase().query(TABLE_NAME, null, query, args, null, null, null)) {
+    try (Cursor cursor = databaseHelper.getPirtchReadableDatabase().query(TABLE_NAME, null, query, args, null, null, null)) {
       if (cursor != null && cursor.moveToFirst()) {
         int type = CursorUtil.requireInt(cursor, TYPE);
-        return SignalStorageRecord.forUnknown(StorageId.forType(rawId, type));
+        return PirtchStorageRecord.forUnknown(StorageId.forType(rawId, type));
       } else {
         return null;
       }
     }
   }
 
-  public void insert(@NonNull Collection<SignalStorageRecord> inserts) {
-    SQLiteDatabase db = databaseHelper.getSignalWritableDatabase();
+  public void insert(@NonNull Collection<PirtchStorageRecord> inserts) {
+    SQLiteDatabase db = databaseHelper.getPirtchWritableDatabase();
 
     Preconditions.checkArgument(db.inTransaction(), "Must be in a transaction!");
 
-    for (SignalStorageRecord insert : inserts) {
+    for (PirtchStorageRecord insert : inserts) {
       ContentValues values = new ContentValues();
       values.put(TYPE, insert.getId().getType());
       values.put(STORAGE_ID, Base64.encodeWithPadding(insert.getId().getRaw()));
@@ -124,7 +124,7 @@ public class UnknownStorageIdTable extends DatabaseTable {
   }
 
   public void delete(@NonNull Collection<StorageId> deletes) {
-    SQLiteDatabase db          = databaseHelper.getSignalWritableDatabase();
+    SQLiteDatabase db          = databaseHelper.getPirtchWritableDatabase();
     String         deleteQuery = STORAGE_ID + " = ?";
 
     Preconditions.checkArgument(db.inTransaction(), "Must be in a transaction!");
@@ -136,6 +136,6 @@ public class UnknownStorageIdTable extends DatabaseTable {
   }
 
   public void deleteAll() {
-    databaseHelper.getSignalWritableDatabase().delete(TABLE_NAME, null, null);
+    databaseHelper.getPirtchWritableDatabase().delete(TABLE_NAME, null, null);
   }
 }

@@ -24,12 +24,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.setFragmentResult
-import org.signal.core.ui.compose.BottomSheets
-import org.signal.core.ui.compose.ComposeBottomSheetDialogFragment
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.BottomSheets
+import org.pirtch.core.ui.compose.ComposeBottomSheetDialogFragment
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
 import org.thoughtcrime.securesms.R
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 /**
  * Bottom sheet dialog allowing users to choose whether to transfer their message history
@@ -51,7 +51,7 @@ class LinkDeviceSyncBottomSheet : ComposeBottomSheetDialogFragment() {
         setFragmentResult(REQUEST_KEY, Bundle())
         dismissAllowingStateLoss()
       },
-      enabledMediaBackups = SignalStore.backup.backsUpMedia
+      enabledMediaBackups = PirtchStore.backup.backsUpMedia
     )
   }
 

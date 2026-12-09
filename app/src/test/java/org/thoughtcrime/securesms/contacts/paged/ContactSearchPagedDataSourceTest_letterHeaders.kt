@@ -15,11 +15,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.ServiceId.PNI
-import org.signal.core.models.recipients.RecipientId
-import org.signal.paging.PagedDataSource
+import org.pirtch.core.models.ServiceId.PNI
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.paging.PagedDataSource
 import org.thoughtcrime.securesms.database.RecipientTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.keyvalue.StorySend
 import org.thoughtcrime.securesms.profiles.ProfileName
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
@@ -128,7 +128,7 @@ class ContactSearchPagedDataSourceTest_letterHeaders {
   fun `letter header reflects the sort name, not the display name, when a nickname diverges from the profile name`() {
     recipients.createRecipient("Bella")
     val mikeSortsAsCharlie = recipients.createRecipient("Mike")
-    SignalDatabase.recipients.setNicknameAndNote(mikeSortsAsCharlie, ProfileName.fromParts("Charlie", null), "")
+    PirtchDatabase.recipients.setNicknameAndNote(mikeSortsAsCharlie, ProfileName.fromParts("Charlie", null), "")
     recipients.createRecipient("Dan")
 
     val dataSource = buildIndividualsDataSource()
@@ -172,7 +172,7 @@ class ContactSearchPagedDataSourceTest_letterHeaders {
   }
 
   private fun insertUnregisteredSystemContact(name: String): RecipientId {
-    val rowId = SignalDatabase.recipients.writableDatabase.insertOrThrow(
+    val rowId = PirtchDatabase.recipients.writableDatabase.insertOrThrow(
       RecipientTable.TABLE_NAME,
       null,
       contentValuesOf(

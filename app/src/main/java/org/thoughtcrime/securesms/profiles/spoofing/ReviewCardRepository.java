@@ -5,17 +5,17 @@ import android.content.Context;
 import androidx.annotation.NonNull;
 import androidx.annotation.WorkerThread;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.groups.GroupChangeException;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.groups.GroupChangeException;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.ThreadTable;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.groups.GroupId;
 import org.thoughtcrime.securesms.groups.GroupManager;
 import org.thoughtcrime.securesms.groups.GroupsInCommonRepository;
 import org.thoughtcrime.securesms.jobs.MultiDeviceMessageRequestResponseJob;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.recipients.RecipientUtil;
 
@@ -61,7 +61,7 @@ class ReviewCardRepository {
   }
 
   void block(@NonNull ReviewCard reviewCard, @NonNull Runnable onActionCompleteListener) {
-    SignalExecutors.BOUNDED.execute(() -> {
+    PirtchExecutors.BOUNDED.execute(() -> {
       RecipientUtil.blockNonGroup(context, reviewCard.getReviewRecipient());
       onActionCompleteListener.run();
     });
@@ -72,16 +72,16 @@ class ReviewCardRepository {
       throw new UnsupportedOperationException();
     }
 
-    SignalExecutors.BOUNDED.execute(() -> {
+    PirtchExecutors.BOUNDED.execute(() -> {
       Recipient resolved = Recipient.resolved(recipientId);
 
       if (resolved.isGroup()) throw new AssertionError();
 
-      if (SignalStore.account().isMultiDevice()) {
+      if (PirtchStore.account().isMultiDevice()) {
         AppDependencies.getJobManager().add(MultiDeviceMessageRequestResponseJob.forDelete(recipientId));
       }
 
-      ThreadTable threadTable = SignalDatabase.threads();
+      ThreadTable threadTable = PirtchDatabase.threads();
       long        threadId    = Objects.requireNonNull(threadTable.getThreadIdFor(recipientId));
 
       threadTable.deleteConversation(threadId, false);
@@ -94,7 +94,7 @@ class ReviewCardRepository {
       throw new UnsupportedOperationException();
     }
 
-    SignalExecutors.BOUNDED.execute(() -> {
+    PirtchExecutors.BOUNDED.execute(() -> {
       try {
         GroupManager.ejectAndBanFromGroup(context, groupId, reviewCard.getReviewRecipient(), false);
         onRemoveFromGroupListener.onActionCompleted();
@@ -107,10 +107,10 @@ class ReviewCardRepository {
   private static void loadRecipientsForGroup(@NonNull GroupId.V2 groupId,
                                              @NonNull OnRecipientsLoadedListener onRecipientsLoadedListener)
   {
-    SignalExecutors.BOUNDED.execute(() -> {
-      RecipientId groupRecipientId = SignalDatabase.recipients().getByGroupId(groupId).orElse(null);
+    PirtchExecutors.BOUNDED.execute(() -> {
+      RecipientId groupRecipientId = PirtchDatabase.recipients().getByGroupId(groupId).orElse(null);
       if (groupRecipientId != null) {
-        onRecipientsLoadedListener.onRecipientsLoaded(SignalDatabase.nameCollisions().getCollisionsForThreadRecipientId(groupRecipientId));
+        onRecipientsLoadedListener.onRecipientsLoaded(PirtchDatabase.nameCollisions().getCollisionsForThreadRecipientId(groupRecipientId));
       } else {
         onRecipientsLoadedListener.onRecipientsLoadFailed();
       }
@@ -120,8 +120,8 @@ class ReviewCardRepository {
   private static void loadSimilarRecipients(@NonNull RecipientId recipientId,
                                             @NonNull OnRecipientsLoadedListener onRecipientsLoadedListener)
   {
-    SignalExecutors.BOUNDED.execute(() -> {
-      onRecipientsLoadedListener.onRecipientsLoaded(SignalDatabase.nameCollisions().getCollisionsForThreadRecipientId(recipientId));
+    PirtchExecutors.BOUNDED.execute(() -> {
+      onRecipientsLoadedListener.onRecipientsLoaded(PirtchDatabase.nameCollisions().getCollisionsForThreadRecipientId(recipientId));
     });
   }
 

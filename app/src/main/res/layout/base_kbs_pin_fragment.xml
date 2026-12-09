@@ -27,7 +27,7 @@
             android:layout_marginStart="24dp"
             android:layout_marginTop="0dp"
             android:layout_marginEnd="24dp"
-            android:textAppearance="@style/Signal.Text.HeadlineMedium"
+            android:textAppearance="@style/Pirtch.Text.HeadlineMedium"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/kbs_pin_toolbar"
@@ -35,14 +35,14 @@
 
         <org.thoughtcrime.securesms.util.views.LearnMoreTextView
             android:id="@+id/edit_kbs_pin_description"
-            style="@style/Signal.Text.BodyLarge"
+            style="@style/Pirtch.Text.BodyLarge"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="24dp"
             android:layout_marginTop="16dp"
             android:layout_marginEnd="24dp"
             android:minHeight="66dp"
-            android:textColor="@color/signal_text_secondary"
+            android:textColor="@color/pirtch_text_secondary"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/edit_kbs_pin_title"
@@ -50,7 +50,7 @@
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/edit_kbs_textinputlayout"
-            style="@style/Widget.Signal.TextInputLayout"
+            style="@style/Widget.Pirtch.TextInputLayout"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="24dp"
@@ -62,7 +62,7 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/edit_kbs_pin_description"
-            app:materialThemeOverlay="@style/Signal.ThemeOverlay.TextInputLayout">
+            app:materialThemeOverlay="@style/Pirtch.ThemeOverlay.TextInputLayout">
 
             <org.thoughtcrime.securesms.components.NoAutofillEditText
                 android:id="@+id/edit_kbs_pin_input"
@@ -88,7 +88,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/edit_kbs_pin_keyboard_toggle"
-            style="@style/Signal.Widget.Button.Large.Secondary"
+            style="@style/Pirtch.Widget.Button.Large.Secondary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
@@ -103,7 +103,7 @@
 
         <org.thoughtcrime.securesms.util.views.CircularProgressMaterialButton
             android:id="@+id/edit_kbs_pin_confirm"
-            style="@style/Signal.Widget.Button.Large.Tonal"
+            style="@style/Pirtch.Widget.Button.Large.Tonal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="24dp"
@@ -113,6 +113,6 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="1.0"
             app:layout_constraintStart_toStartOf="parent"
-            app:materialThemeOverlay="@style/ThemeOverlay.Signal.CircularProgressIndicator.Tonal" />
+            app:materialThemeOverlay="@style/ThemeOverlay.Pirtch.CircularProgressIndicator.Tonal" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 </ScrollView>

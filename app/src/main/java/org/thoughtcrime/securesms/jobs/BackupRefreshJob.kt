@@ -6,14 +6,14 @@
 package org.thoughtcrime.securesms.jobs
 
 import arrow.core.Either
-import org.signal.core.util.logging.Log
-import org.signal.network.service.ArchiveError
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.service.ArchiveError
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.CoroutineJob
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -37,7 +37,7 @@ class BackupRefreshJob private constructor(
       }
 
       val now = System.currentTimeMillis().milliseconds
-      val lastCheckIn = SignalStore.backup.lastCheckInMillis.milliseconds
+      val lastCheckIn = PirtchStore.backup.lastCheckInMillis.milliseconds
 
       if ((now - lastCheckIn) >= TIME_BETWEEN_CHECKINS) {
         AppDependencies.jobManager.add(
@@ -56,12 +56,12 @@ class BackupRefreshJob private constructor(
     }
 
     private fun canExecuteJob(): Boolean {
-      if (!SignalStore.account.isRegistered) {
+      if (!PirtchStore.account.isRegistered) {
         Log.i(TAG, "Account not registered. Exiting.")
         return false
       }
 
-      if (!SignalStore.backup.areBackupsEnabled) {
+      if (!PirtchStore.backup.areBackupsEnabled) {
         Log.i(TAG, "Backups have not been enabled on this device. Exiting.")
         return false
       }
@@ -75,10 +75,10 @@ class BackupRefreshJob private constructor(
       return Result.success()
     }
 
-    return when (val result = SignalNetwork.archiveService.refreshBackup()) {
+    return when (val result = PirtchNetwork.archiveService.refreshBackup()) {
       is Either.Right -> {
-        SignalStore.backup.lastCheckInMillis = System.currentTimeMillis()
-        SignalStore.backup.lastCheckInSnoozeMillis = 0
+        PirtchStore.backup.lastCheckInMillis = System.currentTimeMillis()
+        PirtchStore.backup.lastCheckInSnoozeMillis = 0
         Result.success()
       }
       is Either.Left -> when (val error = result.value) {

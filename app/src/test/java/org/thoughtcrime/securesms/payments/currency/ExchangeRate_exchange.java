@@ -5,8 +5,8 @@ import androidx.annotation.NonNull;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
-import org.signal.core.util.money.FiatMoney;
-import org.whispersystems.signalservice.api.payments.Money;
+import org.pirtch.core.util.money.FiatMoney;
+import org.whispersystems.pirtchservice.api.payments.Money;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;

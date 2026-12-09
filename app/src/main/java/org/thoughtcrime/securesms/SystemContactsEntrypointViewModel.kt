@@ -12,10 +12,10 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.conversation.ConversationIntents
 import org.thoughtcrime.securesms.conversation.NewConversationActivity
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.Rfc5724Uri
@@ -56,7 +56,7 @@ class SystemContactsEntrypointViewModel : ViewModel() {
     val recipient = Recipient.external(destinationAddress!!)
 
     if (recipient != null) {
-      val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(recipient)
+      val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(recipient)
 
       val nextIntent = ConversationIntents.createBuilderSync(context, recipient.id, threadId)
         .withDraftText(destination.body)

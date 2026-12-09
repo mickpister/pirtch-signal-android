@@ -9,8 +9,8 @@ import android.net.Uri
 import androidx.annotation.MainThread
 import androidx.appcompat.content.res.AppCompatResources
 import com.airbnb.lottie.SimpleColorFilter
-import org.signal.core.models.media.Media
-import org.signal.core.util.concurrent.SignalExecutors
+import org.pirtch.core.models.media.Media
+import org.pirtch.core.util.concurrent.PirtchExecutors
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.mms.PartAuthority
 import org.thoughtcrime.securesms.profiles.AvatarHelper
@@ -79,7 +79,7 @@ object AvatarRenderer {
   }
 
   private fun renderPhoto(context: Context, avatar: Avatar.Photo, onAvatarRendered: (Media) -> Unit, onRenderFailed: (Throwable?) -> Unit) {
-    SignalExecutors.BOUNDED.execute {
+    PirtchExecutors.BOUNDED.execute {
       val blob = try {
         AppDependencies.blobs
           .forData(AvatarPickerStorage.read(context, PartAuthority.getAvatarPickerFilename(avatar.uri)), avatar.size)
@@ -108,7 +108,7 @@ object AvatarRenderer {
   }
 
   private fun renderInBackground(context: Context, onAvatarRendered: (Media) -> Unit, onRenderFailed: (Throwable?) -> Unit, drawAvatar: (Canvas) -> Result<Unit>) {
-    SignalExecutors.BOUNDED.execute {
+    PirtchExecutors.BOUNDED.execute {
       val media = try {
         renderToMedia(context, drawAvatar)
       } catch (e: Throwable) {

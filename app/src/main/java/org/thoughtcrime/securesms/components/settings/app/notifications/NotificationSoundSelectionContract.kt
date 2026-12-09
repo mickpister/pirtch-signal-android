@@ -11,8 +11,8 @@ import android.media.RingtoneManager
 import android.net.Uri
 import android.provider.Settings
 import androidx.activity.result.contract.ActivityResultContract
-import org.signal.core.util.getParcelableExtraCompat
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.pirtch.core.util.getParcelableExtraCompat
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 /**
  * Activity result contract for launching the system ringtone picker to select notification sounds.
@@ -45,7 +45,7 @@ class NotificationSoundSelectionContract(
   }
 
   private fun createIntentForMessageSoundSelection(): Intent {
-    val current = SignalStore.settings.messageNotificationSound
+    val current = PirtchStore.settings.messageNotificationSound
 
     return Intent(RingtoneManager.ACTION_RINGTONE_PICKER)
       .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
@@ -59,7 +59,7 @@ class NotificationSoundSelectionContract(
   }
 
   private fun createIntentForCallSoundSelection(): Intent {
-    val current = SignalStore.settings.callRingtone
+    val current = PirtchStore.settings.callRingtone
 
     return Intent(RingtoneManager.ACTION_RINGTONE_PICKER)
       .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)

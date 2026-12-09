@@ -2,29 +2,29 @@ package org.thoughtcrime.securesms.storage
 
 import okio.ByteString
 import okio.ByteString.Companion.toByteString
-import org.signal.appsettings.usernamelinks.UsernameQrCodeColorScheme
-import org.signal.core.models.ServiceId
-import org.signal.core.models.database.FavoriteStickerSyncRecord
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Hex
-import org.signal.core.util.UuidUtil
-import org.signal.core.util.isNotEmpty
-import org.signal.core.util.isNullOrEmpty
-import org.signal.core.util.logging.Log
+import org.pirtch.appsettings.usernamelinks.UsernameQrCodeColorScheme
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.database.FavoriteStickerSyncRecord
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Hex
+import org.pirtch.core.util.UuidUtil
+import org.pirtch.core.util.isNotEmpty
+import org.pirtch.core.util.isNullOrEmpty
+import org.pirtch.core.util.logging.Log
 import org.signal.libsignal.zkgroup.InvalidInputException
 import org.signal.libsignal.zkgroup.groups.GroupMasterKey
-import org.signal.storage.keyvalue.PhoneNumberPrivacyValues
+import org.pirtch.storage.keyvalue.PhoneNumberPrivacyValues
 import org.thoughtcrime.securesms.components.settings.app.chats.folders.ChatFolderRecord
 import org.thoughtcrime.securesms.conversation.colors.AvatarColor
 import org.thoughtcrime.securesms.database.GroupTable.ShowAsStoryState
 import org.thoughtcrime.securesms.database.IdentityTable.VerifiedStatus
 import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.database.RecipientTable.RecipientType
-import org.thoughtcrime.securesms.database.SignalDatabase
-import org.thoughtcrime.securesms.database.SignalDatabase.Companion.callLinks
-import org.thoughtcrime.securesms.database.SignalDatabase.Companion.distributionLists
-import org.thoughtcrime.securesms.database.SignalDatabase.Companion.groups
-import org.thoughtcrime.securesms.database.SignalDatabase.Companion.inAppPaymentSubscribers
+import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.callLinks
+import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.distributionLists
+import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.groups
+import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.inAppPaymentSubscribers
 import org.thoughtcrime.securesms.database.model.HiddenStickerPackSyncRecord
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.database.model.InstalledStickerPackSyncRecord
@@ -32,50 +32,50 @@ import org.thoughtcrime.securesms.database.model.RecipientRecord
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
 import org.thoughtcrime.securesms.groups.BadGroupIdException
 import org.thoughtcrime.securesms.groups.GroupId
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.notifications.profiles.NotificationProfile
 import org.thoughtcrime.securesms.recipients.Recipient
-import org.whispersystems.signalservice.api.push.SignalServiceAddress
-import org.whispersystems.signalservice.api.storage.IAPSubscriptionId
-import org.whispersystems.signalservice.api.storage.SignalCallLinkRecord
-import org.whispersystems.signalservice.api.storage.SignalChatFolderRecord
-import org.whispersystems.signalservice.api.storage.SignalContactRecord
-import org.whispersystems.signalservice.api.storage.SignalFavoriteStickerRecord
-import org.whispersystems.signalservice.api.storage.SignalGroupV2Record
-import org.whispersystems.signalservice.api.storage.SignalHiddenStickerPackRecord
-import org.whispersystems.signalservice.api.storage.SignalInstalledStickerPackRecord
-import org.whispersystems.signalservice.api.storage.SignalNotificationProfileRecord
-import org.whispersystems.signalservice.api.storage.SignalStorageRecord
-import org.whispersystems.signalservice.api.storage.SignalStoryDistributionListRecord
-import org.whispersystems.signalservice.api.storage.StorageId
-import org.whispersystems.signalservice.api.storage.toSignalCallLinkRecord
-import org.whispersystems.signalservice.api.storage.toSignalChatFolderRecord
-import org.whispersystems.signalservice.api.storage.toSignalContactRecord
-import org.whispersystems.signalservice.api.storage.toSignalFavoriteStickerRecord
-import org.whispersystems.signalservice.api.storage.toSignalGroupV2Record
-import org.whispersystems.signalservice.api.storage.toSignalHiddenStickerPackRecord
-import org.whispersystems.signalservice.api.storage.toSignalInstalledStickerPackRecord
-import org.whispersystems.signalservice.api.storage.toSignalNotificationProfileRecord
-import org.whispersystems.signalservice.api.storage.toSignalStorageRecord
-import org.whispersystems.signalservice.api.storage.toSignalStoryDistributionListRecord
-import org.whispersystems.signalservice.api.subscriptions.SubscriberId
-import org.whispersystems.signalservice.internal.storage.protos.AccountRecord
-import org.whispersystems.signalservice.internal.storage.protos.ContactRecord
-import org.whispersystems.signalservice.internal.storage.protos.ContactRecord.IdentityState
-import org.whispersystems.signalservice.internal.storage.protos.GroupV2Record
+import org.whispersystems.pirtchservice.api.push.PirtchServiceAddress
+import org.whispersystems.pirtchservice.api.storage.IAPSubscriptionId
+import org.whispersystems.pirtchservice.api.storage.PirtchCallLinkRecord
+import org.whispersystems.pirtchservice.api.storage.PirtchChatFolderRecord
+import org.whispersystems.pirtchservice.api.storage.PirtchContactRecord
+import org.whispersystems.pirtchservice.api.storage.PirtchFavoriteStickerRecord
+import org.whispersystems.pirtchservice.api.storage.PirtchGroupV2Record
+import org.whispersystems.pirtchservice.api.storage.PirtchHiddenStickerPackRecord
+import org.whispersystems.pirtchservice.api.storage.PirtchInstalledStickerPackRecord
+import org.whispersystems.pirtchservice.api.storage.PirtchNotificationProfileRecord
+import org.whispersystems.pirtchservice.api.storage.PirtchStorageRecord
+import org.whispersystems.pirtchservice.api.storage.PirtchStoryDistributionListRecord
+import org.whispersystems.pirtchservice.api.storage.StorageId
+import org.whispersystems.pirtchservice.api.storage.toPirtchCallLinkRecord
+import org.whispersystems.pirtchservice.api.storage.toPirtchChatFolderRecord
+import org.whispersystems.pirtchservice.api.storage.toPirtchContactRecord
+import org.whispersystems.pirtchservice.api.storage.toPirtchFavoriteStickerRecord
+import org.whispersystems.pirtchservice.api.storage.toPirtchGroupV2Record
+import org.whispersystems.pirtchservice.api.storage.toPirtchHiddenStickerPackRecord
+import org.whispersystems.pirtchservice.api.storage.toPirtchInstalledStickerPackRecord
+import org.whispersystems.pirtchservice.api.storage.toPirtchNotificationProfileRecord
+import org.whispersystems.pirtchservice.api.storage.toPirtchStorageRecord
+import org.whispersystems.pirtchservice.api.storage.toPirtchStoryDistributionListRecord
+import org.whispersystems.pirtchservice.api.subscriptions.SubscriberId
+import org.whispersystems.pirtchservice.internal.storage.protos.AccountRecord
+import org.whispersystems.pirtchservice.internal.storage.protos.ContactRecord
+import org.whispersystems.pirtchservice.internal.storage.protos.ContactRecord.IdentityState
+import org.whispersystems.pirtchservice.internal.storage.protos.GroupV2Record
 import java.time.DayOfWeek
 import java.util.Currency
 import kotlin.math.max
-import org.whispersystems.signalservice.internal.storage.protos.AvatarColor as RemoteAvatarColor
-import org.whispersystems.signalservice.internal.storage.protos.ChatFolderRecord as RemoteChatFolder
-import org.whispersystems.signalservice.internal.storage.protos.NotificationProfile.DayOfWeek as RemoteDayOfWeek
-import org.whispersystems.signalservice.internal.storage.protos.Recipient as RemoteRecipient
+import org.whispersystems.pirtchservice.internal.storage.protos.AvatarColor as RemoteAvatarColor
+import org.whispersystems.pirtchservice.internal.storage.protos.ChatFolderRecord as RemoteChatFolder
+import org.whispersystems.pirtchservice.internal.storage.protos.NotificationProfile.DayOfWeek as RemoteDayOfWeek
+import org.whispersystems.pirtchservice.internal.storage.protos.Recipient as RemoteRecipient
 
 object StorageSyncModels {
 
   private val TAG = Log.tag(StorageSyncModels::class.java)
 
-  fun localToRemoteRecord(settings: RecipientRecord): SignalStorageRecord {
+  fun localToRemoteRecord(settings: RecipientRecord): PirtchStorageRecord {
     if (settings.storageId == null) {
       throw AssertionError("Must have a storage key!")
     }
@@ -83,42 +83,42 @@ object StorageSyncModels {
     return localToRemoteRecord(settings, settings.storageId)
   }
 
-  fun localToRemoteRecord(settings: RecipientRecord, groupMasterKey: GroupMasterKey): SignalStorageRecord {
+  fun localToRemoteRecord(settings: RecipientRecord, groupMasterKey: GroupMasterKey): PirtchStorageRecord {
     if (settings.storageId == null) {
       throw AssertionError("Must have a storage key!")
     }
 
-    return localToRemoteGroupV2(settings, settings.storageId, groupMasterKey).toSignalStorageRecord()
+    return localToRemoteGroupV2(settings, settings.storageId, groupMasterKey).toPirtchStorageRecord()
   }
 
-  fun localToRemoteRecord(settings: RecipientRecord, rawStorageId: ByteArray): SignalStorageRecord {
+  fun localToRemoteRecord(settings: RecipientRecord, rawStorageId: ByteArray): PirtchStorageRecord {
     return when (settings.recipientType) {
-      RecipientType.INDIVIDUAL -> localToRemoteContact(settings, rawStorageId).toSignalStorageRecord()
-      RecipientType.GV2 -> localToRemoteGroupV2(settings, rawStorageId, settings.syncExtras.groupMasterKey!!).toSignalStorageRecord()
-      RecipientType.DISTRIBUTION_LIST -> localToRemoteStoryDistributionList(settings, rawStorageId).toSignalStorageRecord()
-      RecipientType.CALL_LINK -> localToRemoteCallLink(settings, rawStorageId).toSignalStorageRecord()
+      RecipientType.INDIVIDUAL -> localToRemoteContact(settings, rawStorageId).toPirtchStorageRecord()
+      RecipientType.GV2 -> localToRemoteGroupV2(settings, rawStorageId, settings.syncExtras.groupMasterKey!!).toPirtchStorageRecord()
+      RecipientType.DISTRIBUTION_LIST -> localToRemoteStoryDistributionList(settings, rawStorageId).toPirtchStorageRecord()
+      RecipientType.CALL_LINK -> localToRemoteCallLink(settings, rawStorageId).toPirtchStorageRecord()
       else -> throw AssertionError("Unsupported type!")
     }
   }
 
-  fun localToRemoteRecord(folder: ChatFolderRecord, rawStorageId: ByteArray): SignalStorageRecord {
-    return localToRemoteChatFolder(folder, rawStorageId).toSignalStorageRecord()
+  fun localToRemoteRecord(folder: ChatFolderRecord, rawStorageId: ByteArray): PirtchStorageRecord {
+    return localToRemoteChatFolder(folder, rawStorageId).toPirtchStorageRecord()
   }
 
-  fun localToRemoteRecord(profile: NotificationProfile, rawStorageId: ByteArray): SignalStorageRecord {
-    return localToRemoteNotificationProfile(profile, rawStorageId).toSignalStorageRecord()
+  fun localToRemoteRecord(profile: NotificationProfile, rawStorageId: ByteArray): PirtchStorageRecord {
+    return localToRemoteNotificationProfile(profile, rawStorageId).toPirtchStorageRecord()
   }
 
-  fun localToRemoteRecord(pack: InstalledStickerPackSyncRecord, rawStorageId: ByteArray): SignalStorageRecord {
-    return localToRemoteInstalledStickerPack(pack, rawStorageId).toSignalStorageRecord()
+  fun localToRemoteRecord(pack: InstalledStickerPackSyncRecord, rawStorageId: ByteArray): PirtchStorageRecord {
+    return localToRemoteInstalledStickerPack(pack, rawStorageId).toPirtchStorageRecord()
   }
 
-  fun localToRemoteRecord(pack: HiddenStickerPackSyncRecord, rawStorageId: ByteArray): SignalStorageRecord {
-    return localToRemoteHiddenStickerPack(pack, rawStorageId).toSignalStorageRecord()
+  fun localToRemoteRecord(pack: HiddenStickerPackSyncRecord, rawStorageId: ByteArray): PirtchStorageRecord {
+    return localToRemoteHiddenStickerPack(pack, rawStorageId).toPirtchStorageRecord()
   }
 
-  fun localToRemoteRecord(sticker: FavoriteStickerSyncRecord, rawStorageId: ByteArray): SignalStorageRecord {
-    return localToRemoteFavoriteSticker(sticker, rawStorageId).toSignalStorageRecord()
+  fun localToRemoteRecord(sticker: FavoriteStickerSyncRecord, rawStorageId: ByteArray): PirtchStorageRecord {
+    return localToRemoteFavoriteSticker(sticker, rawStorageId).toPirtchStorageRecord()
   }
 
   @JvmStatic
@@ -141,7 +141,7 @@ object StorageSyncModels {
 
   @JvmStatic
   fun localToRemotePinnedConversations(records: List<RecipientRecord>): List<AccountRecord.PinnedConversation> {
-    val releaseChannelId = SignalStore.releaseChannel.releaseChannelRecipientId
+    val releaseChannelId = PirtchStore.releaseChannel.releaseChannelRecipientId
     return records
       .filter { it.recipientType == RecipientType.GV1 || it.recipientType == RecipientType.GV2 || it.registered == RecipientTable.RegisteredState.REGISTERED || it.id == releaseChannelId }
       .mapNotNull { localToRemotePinnedConversation(it, releaseChannelId) }
@@ -210,20 +210,20 @@ object StorageSyncModels {
     }
   }
 
-  private fun localToRemoteContact(recipient: RecipientRecord, rawStorageId: ByteArray): SignalContactRecord {
+  private fun localToRemoteContact(recipient: RecipientRecord, rawStorageId: ByteArray): PirtchContactRecord {
     if (recipient.aci == null && recipient.pni == null && recipient.e164 == null) {
       throw AssertionError("Must have either a UUID or a phone number!")
     }
 
-    return SignalContactRecord.newBuilder(recipient.syncExtras.storageProto).apply {
+    return PirtchContactRecord.newBuilder(recipient.syncExtras.storageProto).apply {
       aciBinary = recipient.aci?.toByteString() ?: ByteString.EMPTY
       aci = ""
       e164 = recipient.e164 ?: ""
       pniBinary = recipient.pni?.toByteStringWithoutPrefix() ?: ByteString.EMPTY
       pni = ""
       profileKey = recipient.profileKey?.toByteString() ?: ByteString.EMPTY
-      givenName = recipient.signalProfileName.givenName
-      familyName = recipient.signalProfileName.familyName
+      givenName = recipient.pirtchProfileName.givenName
+      familyName = recipient.pirtchProfileName.familyName
       systemGivenName = recipient.systemProfileName.givenName
       systemFamilyName = recipient.systemProfileName.familyName
       systemNickname = recipient.syncExtras.systemNickname ?: ""
@@ -247,10 +247,10 @@ object StorageSyncModels {
       avatarColor = localToRemoteAvatarColor(recipient.avatarColor)
       notifyForCallsIfMuted = RecipientTable.NotificationSetting.toOptionalBool(recipient.callNotificationSetting)
       showUnreadReminders = RecipientTable.NotificationSetting.toOptionalBool(recipient.unreadReminder)
-    }.build().toSignalContactRecord(StorageId.forContact(rawStorageId))
+    }.build().toPirtchContactRecord(StorageId.forContact(rawStorageId))
   }
 
-  private fun localToRemoteGroupV2(recipient: RecipientRecord, rawStorageId: ByteArray?, groupMasterKey: GroupMasterKey): SignalGroupV2Record {
+  private fun localToRemoteGroupV2(recipient: RecipientRecord, rawStorageId: ByteArray?, groupMasterKey: GroupMasterKey): PirtchGroupV2Record {
     val groupId = recipient.groupId ?: throw AssertionError("Must have a groupId!")
 
     if (!groupId.isV2) {
@@ -259,7 +259,7 @@ object StorageSyncModels {
 
     val localVerifiedNameHash: ByteArray? = groups.getGroup(groupId).orElse(null)?.verifiedNameHash
 
-    return SignalGroupV2Record.newBuilder(recipient.syncExtras.storageProto).apply {
+    return PirtchGroupV2Record.newBuilder(recipient.syncExtras.storageProto).apply {
       masterKey = groupMasterKey.serialize().toByteString()
       blocked = recipient.isBlocked
       blockedAtTimestamp = recipient.blockedAt
@@ -282,10 +282,10 @@ object StorageSyncModels {
       if (localVerifiedNameHash != null) {
         verifiedNameHash = localVerifiedNameHash.toByteString()
       }
-    }.build().toSignalGroupV2Record(StorageId.forGroupV2(rawStorageId))
+    }.build().toPirtchGroupV2Record(StorageId.forGroupV2(rawStorageId))
   }
 
-  private fun localToRemoteCallLink(recipient: RecipientRecord, rawStorageId: ByteArray): SignalCallLinkRecord {
+  private fun localToRemoteCallLink(recipient: RecipientRecord, rawStorageId: ByteArray): PirtchCallLinkRecord {
     val callLinkRoomId = recipient.callLinkRoomId ?: throw AssertionError("Must have a callLinkRoomId!")
 
     val callLink = callLinks.getCallLinkByRoomId(callLinkRoomId) ?: throw AssertionError("Must have a call link record!")
@@ -297,26 +297,26 @@ object StorageSyncModels {
     val deletedTimestamp = max(0.0, callLinks.getDeletedTimestampByRoomId(callLinkRoomId).toDouble()).toLong()
     val adminPassword = if (deletedTimestamp > 0) byteArrayOf() else callLink.credentials.adminPassBytes!!
 
-    return SignalCallLinkRecord.newBuilder(null).apply {
+    return PirtchCallLinkRecord.newBuilder(null).apply {
       rootKey = callLink.credentials.linkKeyBytes.toByteString()
       adminPasskey = adminPassword.toByteString()
       deletedAtTimestampMs = deletedTimestamp
-    }.build().toSignalCallLinkRecord(StorageId.forCallLink(rawStorageId))
+    }.build().toPirtchCallLinkRecord(StorageId.forCallLink(rawStorageId))
   }
 
-  private fun localToRemoteStoryDistributionList(recipient: RecipientRecord, rawStorageId: ByteArray): SignalStoryDistributionListRecord {
+  private fun localToRemoteStoryDistributionList(recipient: RecipientRecord, rawStorageId: ByteArray): PirtchStoryDistributionListRecord {
     val distributionListId = recipient.distributionListId ?: throw AssertionError("Must have a distributionListId!")
 
     val record = distributionLists.getListForStorageSync(distributionListId) ?: throw AssertionError("Must have a distribution list record!")
 
     if (record.deletedAtTimestamp > 0L) {
-      return SignalStoryDistributionListRecord.newBuilder(recipient.syncExtras.storageProto).apply {
+      return PirtchStoryDistributionListRecord.newBuilder(recipient.syncExtras.storageProto).apply {
         identifier = UuidUtil.toByteArray(record.distributionId.asUuid()).toByteString()
         deletedAtTimestamp = record.deletedAtTimestamp
-      }.build().toSignalStoryDistributionListRecord(StorageId.forStoryDistributionList(rawStorageId))
+      }.build().toPirtchStoryDistributionListRecord(StorageId.forStoryDistributionList(rawStorageId))
     }
 
-    return SignalStoryDistributionListRecord.newBuilder(recipient.syncExtras.storageProto).apply {
+    return PirtchStoryDistributionListRecord.newBuilder(recipient.syncExtras.storageProto).apply {
       identifier = UuidUtil.toByteArray(record.distributionId.asUuid()).toByteString()
       name = record.name
       recipientServiceIds = emptyList()
@@ -326,7 +326,7 @@ object StorageSyncModels {
         .map { it.requireServiceId().toByteString() }
       allowsReplies = record.allowsReplies
       isBlockList = record.privacyMode.isBlockList
-    }.build().toSignalStoryDistributionListRecord(StorageId.forStoryDistributionList(rawStorageId))
+    }.build().toPirtchStoryDistributionListRecord(StorageId.forStoryDistributionList(rawStorageId))
   }
 
   fun remoteToLocalIdentityStatus(identityState: IdentityState): VerifiedStatus {
@@ -439,11 +439,11 @@ object StorageSyncModels {
     }
   }
 
-  fun localToRemoteChatFolder(folder: ChatFolderRecord, rawStorageId: ByteArray?): SignalChatFolderRecord {
+  fun localToRemoteChatFolder(folder: ChatFolderRecord, rawStorageId: ByteArray?): PirtchChatFolderRecord {
     if (folder.chatFolderId == null) {
       throw AssertionError("Chat folder must have a chat folder id.")
     }
-    return SignalChatFolderRecord.newBuilder(folder.storageServiceProto).apply {
+    return PirtchChatFolderRecord.newBuilder(folder.storageServiceProto).apply {
       identifier = UuidUtil.toByteArray(folder.chatFolderId.uuid).toByteString()
       name = folder.name
       position = folder.position
@@ -461,11 +461,11 @@ object StorageSyncModels {
       includedRecipients = localToRemoteChatFolderRecipients(folder.includedChats)
       excludedRecipients = localToRemoteChatFolderRecipients(folder.excludedChats)
       deletedAtTimestampMs = folder.deletedTimestampMs
-    }.build().toSignalChatFolderRecord(StorageId.forChatFolder(rawStorageId))
+    }.build().toPirtchChatFolderRecord(StorageId.forChatFolder(rawStorageId))
   }
 
-  fun localToRemoteNotificationProfile(profile: NotificationProfile, rawStorageId: ByteArray?): SignalNotificationProfileRecord {
-    return SignalNotificationProfileRecord.newBuilder(profile.storageServiceProto).apply {
+  fun localToRemoteNotificationProfile(profile: NotificationProfile, rawStorageId: ByteArray?): PirtchNotificationProfileRecord {
+    return PirtchNotificationProfileRecord.newBuilder(profile.storageServiceProto).apply {
       id = UuidUtil.toByteArray(profile.notificationProfileId.uuid).toByteString()
       name = profile.name
       emoji = profile.emoji
@@ -479,11 +479,11 @@ object StorageSyncModels {
       scheduleEndTime = profile.schedule.end
       scheduleDaysEnabled = localToRemoteDayOfWeek(profile.schedule.daysEnabled)
       deletedAtTimestampMs = profile.deletedTimestampMs
-    }.build().toSignalNotificationProfileRecord(StorageId.forNotificationProfile(rawStorageId))
+    }.build().toPirtchNotificationProfileRecord(StorageId.forNotificationProfile(rawStorageId))
   }
 
-  fun localToRemoteInstalledStickerPack(pack: InstalledStickerPackSyncRecord, rawStorageId: ByteArray?): SignalInstalledStickerPackRecord {
-    return SignalInstalledStickerPackRecord.newBuilder(pack.storageServiceProto).apply {
+  fun localToRemoteInstalledStickerPack(pack: InstalledStickerPackSyncRecord, rawStorageId: ByteArray?): PirtchInstalledStickerPackRecord {
+    return PirtchInstalledStickerPackRecord.newBuilder(pack.storageServiceProto).apply {
       packId = Hex.fromStringCondensed(pack.packId.value).toByteString()
 
       if (pack.deletedTimestampMs > 0) {
@@ -495,11 +495,11 @@ object StorageSyncModels {
         position = pack.position
         deletedAtTimestamp = 0
       }
-    }.build().toSignalInstalledStickerPackRecord(StorageId.forStickerPack(rawStorageId))
+    }.build().toPirtchInstalledStickerPackRecord(StorageId.forStickerPack(rawStorageId))
   }
 
-  fun localToRemoteHiddenStickerPack(pack: HiddenStickerPackSyncRecord, rawStorageId: ByteArray): SignalHiddenStickerPackRecord {
-    return SignalHiddenStickerPackRecord.newBuilder(pack.storageServiceProto).apply {
+  fun localToRemoteHiddenStickerPack(pack: HiddenStickerPackSyncRecord, rawStorageId: ByteArray): PirtchHiddenStickerPackRecord {
+    return PirtchHiddenStickerPackRecord.newBuilder(pack.storageServiceProto).apply {
       packId = Hex.fromStringCondensed(pack.packId.value).toByteString()
 
       if (pack.unhiddenTimestampMs > 0) {
@@ -509,11 +509,11 @@ object StorageSyncModels {
         packKey = Hex.fromStringCondensed(pack.packKey.value).toByteString()
         unhiddenAtTimestamp = 0
       }
-    }.build().toSignalHiddenStickerPackRecord(StorageId.forHiddenStickerPack(rawStorageId))
+    }.build().toPirtchHiddenStickerPackRecord(StorageId.forHiddenStickerPack(rawStorageId))
   }
 
-  fun localToRemoteFavoriteSticker(sticker: FavoriteStickerSyncRecord, rawStorageId: ByteArray): SignalFavoriteStickerRecord {
-    return SignalFavoriteStickerRecord.newBuilder(sticker.storageServiceProto).apply {
+  fun localToRemoteFavoriteSticker(sticker: FavoriteStickerSyncRecord, rawStorageId: ByteArray): PirtchFavoriteStickerRecord {
+    return PirtchFavoriteStickerRecord.newBuilder(sticker.storageServiceProto).apply {
       packId = Hex.fromStringCondensed(sticker.packId).toByteString()
       stickerId = sticker.stickerId
 
@@ -526,7 +526,7 @@ object StorageSyncModels {
         favoritedAtTimestamp = sticker.favoritedAt
         deletedAtTimestamp = 0
       }
-    }.build().toSignalFavoriteStickerRecord(StorageId.forFavoriteSticker(rawStorageId))
+    }.build().toPirtchFavoriteStickerRecord(StorageId.forFavoriteSticker(rawStorageId))
   }
 
   private fun localToRemoteDayOfWeek(daysEnabled: Set<DayOfWeek>): List<RemoteDayOfWeek> {
@@ -557,13 +557,13 @@ object StorageSyncModels {
   }
 
   private fun localToRemoteChatFolderRecipients(threadIds: List<Long>): List<RemoteRecipient> {
-    val recipientIds = SignalDatabase.threads.getRecipientIdsForThreadIds(threadIds)
+    val recipientIds = PirtchDatabase.threads.getRecipientIdsForThreadIds(threadIds)
     return localToRemoteRecipients(recipientIds)
   }
 
   private fun localToRemoteRecipients(recipientIds: List<RecipientId>): List<RemoteRecipient> {
     return recipientIds.mapNotNull { id ->
-      val recipient = SignalDatabase.recipients.getRecordForSync(id)
+      val recipient = PirtchDatabase.recipients.getRecordForSync(id)
       if (recipient == null) {
         Log.w(TAG, "Recipient $id cannot be found")
         null
@@ -606,7 +606,7 @@ object StorageSyncModels {
     return if (remoteRecipient.contact != null) {
       val serviceId = ServiceId.parseOrNull(remoteRecipient.contact!!.serviceId, remoteRecipient.contact!!.serviceIdBinary)
       val e164 = remoteRecipient.contact!!.e164
-      Recipient.externalPush(SignalServiceAddress(serviceId, e164))
+      Recipient.externalPush(PirtchServiceAddress(serviceId, e164))
     } else if (remoteRecipient.legacyGroupId != null) {
       try {
         Recipient.externalGroupExact(GroupId.v1(remoteRecipient.legacyGroupId!!.toByteArray()))

@@ -14,8 +14,8 @@ import androidx.annotation.Nullable;
 
 import com.bumptech.glide.load.data.StreamLocalUriFetcher;
 
-import org.signal.core.util.logging.Log;
-import org.signal.core.models.database.AttachmentId;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.core.models.database.AttachmentId;
 import org.thoughtcrime.securesms.mms.PartAuthority;
 import org.thoughtcrime.securesms.util.MediaUtil;
 

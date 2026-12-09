@@ -8,7 +8,7 @@ import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.runtime.Composable
 import androidx.fragment.app.FragmentManager
 import kotlinx.parcelize.Parcelize
-import org.signal.core.util.getParcelableArrayListExtraCompat
+import org.pirtch.core.util.getParcelableArrayListExtraCompat
 import org.thoughtcrime.securesms.contacts.paged.ArbitraryRepository
 import org.thoughtcrime.securesms.contacts.paged.ContactSearchConfiguration
 import org.thoughtcrime.securesms.contacts.paged.ContactSearchData

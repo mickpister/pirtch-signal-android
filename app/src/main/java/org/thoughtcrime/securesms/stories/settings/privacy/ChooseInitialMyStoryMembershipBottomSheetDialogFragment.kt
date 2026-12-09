@@ -11,13 +11,13 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.radiobutton.MaterialRadioButton
 import kotlinx.coroutines.launch
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.BottomSheetUtil
-import org.signal.core.ui.FixedRoundedCornerBottomSheetDialogFragment
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.BottomSheetUtil
+import org.pirtch.core.ui.FixedRoundedCornerBottomSheetDialogFragment
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.WrapperDialogFragment
 import org.thoughtcrime.securesms.database.model.DistributionListPrivacyMode
-import org.thoughtcrime.securesms.stories.settings.connections.ViewAllSignalConnectionsFragment
+import org.thoughtcrime.securesms.stories.settings.connections.ViewAllPirtchConnectionsFragment
 import org.thoughtcrime.securesms.stories.settings.select.BaseStoryRecipientSelectionFragment
 import org.thoughtcrime.securesms.util.fragments.findListener
 import org.thoughtcrime.securesms.util.visible
@@ -53,21 +53,21 @@ class ChooseInitialMyStoryMembershipBottomSheetDialogFragment :
   }
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-    allRow = view.findViewById(R.id.choose_initial_my_story_all_signal_connnections_row)
-    allExceptRow = view.findViewById(R.id.choose_initial_my_story_all_signal_connnections_except_row)
+    allRow = view.findViewById(R.id.choose_initial_my_story_all_pirtch_connnections_row)
+    allExceptRow = view.findViewById(R.id.choose_initial_my_story_all_pirtch_connnections_except_row)
     onlyWitRow = view.findViewById(R.id.choose_initial_my_story_only_share_with_row)
 
-    allRadio = view.findViewById(R.id.choose_initial_my_story_all_signal_connnections_radio)
-    allExceptRadio = view.findViewById(R.id.choose_initial_my_story_all_signal_connnections_except_radio)
+    allRadio = view.findViewById(R.id.choose_initial_my_story_all_pirtch_connnections_radio)
+    allExceptRadio = view.findViewById(R.id.choose_initial_my_story_all_pirtch_connnections_except_radio)
     onlyWitRadio = view.findViewById(R.id.choose_initial_my_story_only_share_with_radio)
 
-    allCount = view.findViewById(R.id.choose_initial_my_story_all_signal_connnections_count)
-    allExceptCount = view.findViewById(R.id.choose_initial_my_story_all_signal_connnections_except_count)
+    allCount = view.findViewById(R.id.choose_initial_my_story_all_pirtch_connnections_count)
+    allExceptCount = view.findViewById(R.id.choose_initial_my_story_all_pirtch_connnections_except_count)
     onlyWithCount = view.findViewById(R.id.choose_initial_my_story_only_share_with_count)
 
-    allView = view.findViewById(R.id.choose_initial_my_story_all_signal_connnections_view)
+    allView = view.findViewById(R.id.choose_initial_my_story_all_pirtch_connnections_view)
     allView.setOnClickListener {
-      ViewAllSignalConnectionsFragment.Dialog.show(parentFragmentManager)
+      ViewAllPirtchConnectionsFragment.Dialog.show(parentFragmentManager)
     }
 
     val save = view.findViewById<View>(R.id.choose_initial_my_story_save).apply {
@@ -83,8 +83,8 @@ class ChooseInitialMyStoryMembershipBottomSheetDialogFragment :
         allExceptCount.visible = allExceptRadio.isChecked
         onlyWithCount.visible = onlyWitRadio.isChecked
 
-        allCount.visible = state.allSignalConnectionsCount > 0
-        allCount.text = resources.getQuantityString(R.plurals.MyStorySettingsFragment__viewers, state.allSignalConnectionsCount, state.allSignalConnectionsCount)
+        allCount.visible = state.allPirtchConnectionsCount > 0
+        allCount.text = resources.getQuantityString(R.plurals.MyStorySettingsFragment__viewers, state.allPirtchConnectionsCount, state.allPirtchConnectionsCount)
 
         when (state.privacyState.privacyMode) {
           DistributionListPrivacyMode.ALL_EXCEPT -> allExceptCount.text = resources.getQuantityString(R.plurals.MyStorySettingsFragment__d_people_excluded, state.privacyState.connectionCount, state.privacyState.connectionCount)

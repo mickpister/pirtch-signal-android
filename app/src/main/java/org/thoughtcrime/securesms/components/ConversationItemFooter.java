@@ -25,23 +25,23 @@ import com.airbnb.lottie.LottieAnimationView;
 import com.airbnb.lottie.LottieProperty;
 import com.airbnb.lottie.model.KeyPath;
 
-import org.signal.core.ui.view.Stub;
-import org.signal.core.util.concurrent.SignalExecutors;
+import org.pirtch.core.ui.view.Stub;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.animation.AnimationCompleteListener;
 import org.thoughtcrime.securesms.conversation.ConversationItemDisplayMode;
 import org.thoughtcrime.securesms.conversation.v2.computed.FormattedDate;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.model.MessageRecord;
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
-import org.signal.core.ui.permissions.Permissions;
+import org.pirtch.core.ui.permissions.Permissions;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.util.DateUtils;
 import org.thoughtcrime.securesms.util.MessageRecordUtil;
 import org.thoughtcrime.securesms.util.Projection;
-import org.thoughtcrime.securesms.util.SignalLocalMetrics;
-import org.signal.core.ui.util.ViewUtil;
+import org.thoughtcrime.securesms.util.PirtchLocalMetrics;
+import org.pirtch.core.ui.util.ViewUtil;
 import org.thoughtcrime.securesms.util.dualsim.SubscriptionInfoCompat;
 import org.thoughtcrime.securesms.util.dualsim.SubscriptionManagerCompat;
 
@@ -113,16 +113,16 @@ public class ConversationItemFooter extends ConstraintLayout {
       int     mode       = typedArray.getInt(R.styleable.ConversationItemFooter_footer_mode, 0);
       boolean isOutgoing = mode == 0;
       if (isOutgoing) {
-        playbackSpeedToggleTextView.setTextColor(getResources().getColor(org.signal.core.ui.R.color.core_white));
+        playbackSpeedToggleTextView.setTextColor(getResources().getColor(org.pirtch.core.ui.R.color.core_white));
         playbackSpeedToggleTextView.setBackgroundTintList(AppCompatResources.getColorStateList(getContext(), R.color.transparent_white_20));
       } else {
-        playbackSpeedToggleTextView.setTextColor(getResources().getColor(R.color.signal_text_secondary));
+        playbackSpeedToggleTextView.setTextColor(getResources().getColor(R.color.pirtch_text_secondary));
         playbackSpeedToggleTextView.setBackgroundTintList(AppCompatResources.getColorStateList(getContext(), R.color.transparent_black_08));
       }
 
-      setTextColor(typedArray.getInt(R.styleable.ConversationItemFooter_footer_text_color, getResources().getColor(org.signal.core.ui.R.color.core_white)));
-      setIconColor(typedArray.getInt(R.styleable.ConversationItemFooter_footer_icon_color, getResources().getColor(org.signal.core.ui.R.color.core_white)));
-      setRevealDotColor(typedArray.getInt(R.styleable.ConversationItemFooter_footer_reveal_dot_color, getResources().getColor(org.signal.core.ui.R.color.core_white)));
+      setTextColor(typedArray.getInt(R.styleable.ConversationItemFooter_footer_text_color, getResources().getColor(org.pirtch.core.ui.R.color.core_white)));
+      setIconColor(typedArray.getInt(R.styleable.ConversationItemFooter_footer_icon_color, getResources().getColor(org.pirtch.core.ui.R.color.core_white)));
+      setRevealDotColor(typedArray.getInt(R.styleable.ConversationItemFooter_footer_reveal_dot_color, getResources().getColor(org.pirtch.core.ui.R.color.core_white)));
       typedArray.recycle();
     }
 
@@ -381,12 +381,12 @@ public class ConversationItemFooter extends ConstraintLayout {
           AppDependencies.getExpiringMessageManager().checkSchedule();
         }
       } else if (!messageRecord.isOutgoing() && !messageRecord.isMediaPending()) {
-        SignalExecutors.BOUNDED.execute(() -> {
+        PirtchExecutors.BOUNDED.execute(() -> {
           long    id  = messageRecord.getId();
           boolean mms = messageRecord.isMms();
           long    now = System.currentTimeMillis();
 
-          SignalDatabase.messages().markExpireStarted(id, now);
+          PirtchDatabase.messages().markExpireStarted(id, now);
           AppDependencies.getExpiringMessageManager().scheduleDeletion(id, mms, now, messageRecord.getExpiresIn());
         });
       }
@@ -404,9 +404,9 @@ public class ConversationItemFooter extends ConstraintLayout {
 
     if (previousMessageId == newMessageId && deliveryStatusView.isPending() && !messageRecord.isPending()) {
       if (messageRecord.getToRecipient().isGroup()) {
-        SignalLocalMetrics.GroupMessageSend.onUiUpdated(messageRecord.getId());
+        PirtchLocalMetrics.GroupMessageSend.onUiUpdated(messageRecord.getId());
       } else {
-        SignalLocalMetrics.IndividualMessageSend.onUiUpdated(messageRecord.getId());
+        PirtchLocalMetrics.IndividualMessageSend.onUiUpdated(messageRecord.getId());
       }
     }
 

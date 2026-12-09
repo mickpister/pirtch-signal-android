@@ -12,14 +12,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
-import org.signal.appsettings.screenlock.ScreenLockSettingsAction
-import org.signal.appsettings.screenlock.ScreenLockSettingsEvent
-import org.signal.appsettings.screenlock.ScreenLockSettingsState
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.logging.Log
+import org.pirtch.appsettings.screenlock.ScreenLockSettingsAction
+import org.pirtch.appsettings.screenlock.ScreenLockSettingsEvent
+import org.pirtch.appsettings.screenlock.ScreenLockSettingsState
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.logging.Log
 
 /**
- * Drives [org.signal.appsettings.screenlock.ScreenLockSettingsScreen].
+ * Drives [org.pirtch.appsettings.screenlock.ScreenLockSettingsScreen].
  */
 class ScreenLockSettingsViewModel : EventDrivenViewModel<ScreenLockSettingsEvent>(TAG) {
 

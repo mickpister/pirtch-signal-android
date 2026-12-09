@@ -15,10 +15,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
-import org.signal.core.util.AppForegroundObserver
-import org.signal.core.util.logging.Log
-import org.signal.remoteconfig.RemoteConfig
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.pirtch.core.util.AppForegroundObserver
+import org.pirtch.core.util.logging.Log
+import org.pirtch.remoteconfig.RemoteConfig
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import kotlin.math.abs
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -28,7 +28,7 @@ import kotlin.time.Duration.Companion.seconds
  * Detects when the local device clock is too far out of sync with the server's clock and holds that state in memory.
  *
  * We learn the server's true time from two sources: the websocket ([org.signal.libsignal.net.ChatConnectionListener.onServerTimestamp],
- * routed through [org.thoughtcrime.securesms.net.SignalWebSocketHealthMonitor]) and the remote config fetch. Because we
+ * routed through [org.thoughtcrime.securesms.net.PirtchWebSocketHealthMonitor]) and the remote config fetch. Because we
  * hold the websocket open aggressively, a user can change their clock while already connected — in which case we won't
  * receive a fresh server time. To catch that, we cache the last-known server time alongside a monotonic
  * [SystemClock.elapsedRealtime] reading and re-check on foreground, estimating the current server time without needing
@@ -73,7 +73,7 @@ object ClockSkewDetector {
   fun onServerTimeReceived(serverTime: Long) {
     lastServerTime = serverTime
     lastServerTimeElapsedRealtime = SystemClock.elapsedRealtime()
-    SignalStore.misc.setLastKnownServerTime(serverTime, System.currentTimeMillis())
+    PirtchStore.misc.setLastKnownServerTime(serverTime, System.currentTimeMillis())
 
     val skew = skewFrom(serverTime)
     if (skew > allowedSkew) {

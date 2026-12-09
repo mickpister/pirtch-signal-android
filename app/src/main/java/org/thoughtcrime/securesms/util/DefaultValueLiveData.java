@@ -3,7 +3,7 @@ package org.thoughtcrime.securesms.util;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.MutableLiveData;
 
-import org.signal.network.util.Preconditions;
+import org.pirtch.network.util.Preconditions;
 
 
 /**

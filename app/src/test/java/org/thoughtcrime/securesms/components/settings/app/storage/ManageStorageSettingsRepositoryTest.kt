@@ -25,11 +25,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.appsettings.managestorage.ChatLengthLimitSettingsState
-import org.signal.core.models.storage.KeepMessagesDuration
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.appsettings.managestorage.ChatLengthLimitSettingsState
+import org.pirtch.core.models.storage.KeepMessagesDuration
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.ThreadTable
-import org.thoughtcrime.securesms.testutil.MockSignalStoreRule
+import org.thoughtcrime.securesms.testutil.MockPirtchStoreRule
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -37,34 +37,34 @@ import org.thoughtcrime.securesms.testutil.MockSignalStoreRule
 class ManageStorageSettingsRepositoryTest {
 
   @get:Rule
-  val signalStore = MockSignalStoreRule()
+  val pirtchStore = MockPirtchStoreRule()
 
   private val threads = mockk<ThreadTable>(relaxUnitFun = true)
   private val repository = ManageStorageSettingsRepository(scope = CoroutineScope(UnconfinedTestDispatcher()))
 
   @Before
   fun setUp() {
-    mockkObject(SignalDatabase.Companion)
-    every { SignalDatabase.threads } returns threads
+    mockkObject(PirtchDatabase.Companion)
+    every { PirtchDatabase.threads } returns threads
   }
 
   @After
   fun tearDown() {
-    unmockkObject(SignalDatabase.Companion)
+    unmockkObject(PirtchDatabase.Companion)
   }
 
   @Test
   fun `getLengthLimit returns the stored length when trimming by length is enabled`() {
-    every { signalStore.settings.isTrimByLengthEnabled } returns true
-    every { signalStore.settings.threadTrimLength } returns 500
+    every { pirtchStore.settings.isTrimByLengthEnabled } returns true
+    every { pirtchStore.settings.threadTrimLength } returns 500
 
     assertThat(repository.getLengthLimit()).isEqualTo(500)
   }
 
   @Test
   fun `getLengthLimit returns NO_LIMIT when trimming by length is disabled`() {
-    every { signalStore.settings.isTrimByLengthEnabled } returns false
-    every { signalStore.settings.threadTrimLength } returns 500
+    every { pirtchStore.settings.isTrimByLengthEnabled } returns false
+    every { pirtchStore.settings.threadTrimLength } returns 500
 
     assertThat(repository.getLengthLimit()).isEqualTo(ChatLengthLimitSettingsState.NO_LIMIT)
   }
@@ -73,21 +73,21 @@ class ManageStorageSettingsRepositoryTest {
   fun `setLengthLimit with a limit enables trimming and stores the length`() {
     repository.setLengthLimit(1000)
 
-    verify { signalStore.settings.isTrimByLengthEnabled = true }
-    verify { signalStore.settings.threadTrimLength = 1000 }
+    verify { pirtchStore.settings.isTrimByLengthEnabled = true }
+    verify { pirtchStore.settings.threadTrimLength = 1000 }
   }
 
   @Test
   fun `setLengthLimit with NO_LIMIT disables trimming`() {
     repository.setLengthLimit(ChatLengthLimitSettingsState.NO_LIMIT)
 
-    verify { signalStore.settings.isTrimByLengthEnabled = false }
-    verify { signalStore.settings.threadTrimLength = ChatLengthLimitSettingsState.NO_LIMIT }
+    verify { pirtchStore.settings.isTrimByLengthEnabled = false }
+    verify { pirtchStore.settings.threadTrimLength = ChatLengthLimitSettingsState.NO_LIMIT }
   }
 
   @Test
   fun `trimAllThreads does not trim by date when messages are kept forever`() {
-    every { signalStore.settings.keepMessagesDuration } returns KeepMessagesDuration.FOREVER
+    every { pirtchStore.settings.keepMessagesDuration } returns KeepMessagesDuration.FOREVER
 
     repository.trimAllThreads(1000)
 
@@ -96,7 +96,7 @@ class ManageStorageSettingsRepositoryTest {
 
   @Test
   fun `trimAllThreads also trims by date when messages have a keep duration`() {
-    every { signalStore.settings.keepMessagesDuration } returns KeepMessagesDuration.THIRTY_DAYS
+    every { pirtchStore.settings.keepMessagesDuration } returns KeepMessagesDuration.THIRTY_DAYS
     val trimBeforeDate = slot<Long>()
 
     val before = System.currentTimeMillis()

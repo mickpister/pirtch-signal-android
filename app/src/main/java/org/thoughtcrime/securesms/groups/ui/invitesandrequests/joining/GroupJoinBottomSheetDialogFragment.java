@@ -19,7 +19,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.components.AvatarImageView;
 import org.thoughtcrime.securesms.components.emoji.EmojiTextView;
@@ -28,9 +28,9 @@ import org.thoughtcrime.securesms.conversation.colors.AvatarColor;
 import org.thoughtcrime.securesms.groups.ui.managegroup.dialogs.GroupDescriptionDialog;
 import org.thoughtcrime.securesms.groups.v2.GroupDescriptionUtil;
 import org.thoughtcrime.securesms.groups.v2.GroupInviteLinkUrl;
-import org.signal.core.ui.BottomSheetUtil;
+import org.pirtch.core.ui.BottomSheetUtil;
 import org.thoughtcrime.securesms.util.LongClickMovementMethod;
-import org.signal.core.ui.util.ThemeUtil;
+import org.pirtch.core.ui.util.ThemeUtil;
 import org.thoughtcrime.securesms.util.WindowUtil;
 
 public final class GroupJoinBottomSheetDialogFragment extends BottomSheetDialogFragment {
@@ -63,8 +63,8 @@ public final class GroupJoinBottomSheetDialogFragment extends BottomSheetDialogF
   @Override
   public void onCreate(@Nullable Bundle savedInstanceState) {
     setStyle(DialogFragment.STYLE_NORMAL,
-             ThemeUtil.isDarkTheme(requireContext()) ? R.style.Theme_Signal_RoundedBottomSheet
-                                                     : R.style.Theme_Signal_RoundedBottomSheet_Light);
+             ThemeUtil.isDarkTheme(requireContext()) ? R.style.Theme_Pirtch_RoundedBottomSheet
+                                                     : R.style.Theme_Pirtch_RoundedBottomSheet_Light);
 
     super.onCreate(savedInstanceState);
   }

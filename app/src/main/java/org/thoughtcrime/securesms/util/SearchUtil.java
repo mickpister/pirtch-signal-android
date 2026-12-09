@@ -12,7 +12,7 @@ import androidx.annotation.Nullable;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import org.signal.core.util.StringUtil;
+import org.pirtch.core.util.StringUtil;
 import org.thoughtcrime.securesms.components.spoiler.SpoilerAnnotation;
 
 import java.security.InvalidParameterException;

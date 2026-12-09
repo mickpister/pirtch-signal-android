@@ -10,10 +10,10 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import org.signal.core.util.PendingIntentFlags.mutable
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.logging.Log
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.util.PendingIntentFlags.mutable
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.logging.Log
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.MainActivity
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.dependencies.AppDependencies
@@ -21,7 +21,7 @@ import org.thoughtcrime.securesms.jobs.MessageFetchJob
 import org.thoughtcrime.securesms.messages.WebSocketDrainer
 import org.thoughtcrime.securesms.notifications.NotificationChannels
 import org.thoughtcrime.securesms.notifications.NotificationIds
-import org.thoughtcrime.securesms.util.SignalLocalMetrics
+import org.thoughtcrime.securesms.util.PirtchLocalMetrics
 import org.thoughtcrime.securesms.util.concurrent.SerialMonoLifoExecutor
 import kotlin.time.Duration.Companion.minutes
 
@@ -44,13 +44,13 @@ import kotlin.time.Duration.Companion.minutes
 object FcmFetchManager {
 
   private val TAG = Log.tag(FcmFetchManager::class.java)
-  private val EXECUTOR = SerialMonoLifoExecutor(SignalExecutors.UNBOUNDED)
+  private val EXECUTOR = SerialMonoLifoExecutor(PirtchExecutors.UNBOUNDED)
 
   private val KEEP_ALIVE_TOKEN = "FcmFetch"
 
   val WEBSOCKET_DRAIN_TIMEOUT: Long
     get() {
-      return if (AppDependencies.signalServiceNetworkAccess.isCensored()) {
+      return if (AppDependencies.pirtchServiceNetworkAccess.isCensored()) {
         2.minutes.inWholeMilliseconds
       } else {
         5.minutes.inWholeMilliseconds
@@ -67,16 +67,16 @@ object FcmFetchManager {
   fun startBackgroundService(context: Context) {
     Log.i(TAG, "Starting in the background.")
     context.startService(Intent(context, FcmFetchBackgroundService::class.java))
-    SignalLocalMetrics.FcmServiceStartSuccess.onFcmStarted()
+    PirtchLocalMetrics.FcmServiceStartSuccess.onFcmStarted()
   }
 
   @JvmStatic
   fun startForegroundService(context: Context) {
     Log.i(TAG, "Starting in the foreground.")
     if (FcmFetchForegroundService.startServiceIfNecessary(context)) {
-      SignalLocalMetrics.FcmServiceStartSuccess.onFcmStarted()
+      PirtchLocalMetrics.FcmServiceStartSuccess.onFcmStarted()
     } else {
-      SignalLocalMetrics.FcmServiceStartFailure.onFcmFailedToStart()
+      PirtchLocalMetrics.FcmServiceStartFailure.onFcmFailedToStart()
     }
   }
 
@@ -114,13 +114,13 @@ object FcmFetchManager {
   private fun fetch(context: Context) {
     val hasHighPriorityContext = highPriority
 
-    val metricId = SignalLocalMetrics.PushWebsocketFetch.startFetch()
+    val metricId = PirtchLocalMetrics.PushWebsocketFetch.startFetch()
     val success = retrieveMessages(context)
     if (success) {
-      SignalLocalMetrics.PushWebsocketFetch.onDrained(metricId)
+      PirtchLocalMetrics.PushWebsocketFetch.onDrained(metricId)
       cancelMayHaveMessagesNotification(context)
     } else {
-      SignalLocalMetrics.PushWebsocketFetch.onTimedOut(metricId)
+      PirtchLocalMetrics.PushWebsocketFetch.onTimedOut(metricId)
       if (hasHighPriorityContext) {
         postMayHaveMessagesNotification(context)
       }

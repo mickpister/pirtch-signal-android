@@ -5,11 +5,11 @@
 
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.util.ThreadUtil
-import org.signal.core.util.drain
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.util.ThreadUtil
+import org.pirtch.core.util.drain
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import java.io.File
@@ -47,7 +47,7 @@ class AttachmentHashBackfillJob private constructor(parameters: Parameters) : Jo
   override fun getFactoryKey() = KEY
 
   override fun run(): Result {
-    val (file: File?, attachmentId: AttachmentId?) = SignalDatabase.attachments.getUnhashedDataFile() ?: (null to null)
+    val (file: File?, attachmentId: AttachmentId?) = PirtchDatabase.attachments.getUnhashedDataFile() ?: (null to null)
     if (file == null || attachmentId == null) {
       Log.i(TAG, "No more unhashed files! Task complete.")
       return Result.success()
@@ -57,13 +57,13 @@ class AttachmentHashBackfillJob private constructor(parameters: Parameters) : Jo
 
     if (!file.exists()) {
       Log.w(TAG, "File does not exist! Clearing all usages.", true)
-      SignalDatabase.attachments.clearUsagesOfDataFile(file)
+      PirtchDatabase.attachments.clearUsagesOfDataFile(file)
       AppDependencies.jobManager.add(AttachmentHashBackfillJob())
       return Result.success()
     }
 
     try {
-      val inputStream = SignalDatabase.attachments.getAttachmentStream(attachmentId, 0)
+      val inputStream = PirtchDatabase.attachments.getAttachmentStream(attachmentId, 0)
       val messageDigest = MessageDigest.getInstance("SHA-256")
 
       DigestInputStream(inputStream, messageDigest).use {
@@ -72,16 +72,16 @@ class AttachmentHashBackfillJob private constructor(parameters: Parameters) : Jo
 
       val hash = messageDigest.digest()
 
-      SignalDatabase.attachments.setHashForDataFile(file, hash)
+      PirtchDatabase.attachments.setHashForDataFile(file, hash)
     } catch (e: FileNotFoundException) {
       Log.w(TAG, "File could not be found! Clearing all usages.", true)
-      SignalDatabase.attachments.clearUsagesOfDataFile(file)
+      PirtchDatabase.attachments.clearUsagesOfDataFile(file)
     } catch (e: IOException) {
       Log.e(TAG, "Error hashing attachment. Retrying.", e)
 
       if (e.cause is FileNotFoundException) {
         Log.w(TAG, "Underlying cause was a FileNotFoundException. Clearing all usages.", true)
-        SignalDatabase.attachments.clearUsagesOfDataFile(file)
+        PirtchDatabase.attachments.clearUsagesOfDataFile(file)
       } else {
         return Result.retry(defaultBackoff())
       }
@@ -97,7 +97,7 @@ class AttachmentHashBackfillJob private constructor(parameters: Parameters) : Jo
   override fun onFailure() {
     activeFile?.let { file ->
       Log.w(TAG, "Failed to calculate hash, marking as unhashable: $file", true)
-      SignalDatabase.attachments.markDataFileAsUnhashable(file)
+      PirtchDatabase.attachments.markDataFileAsUnhashable(file)
     } ?: Log.w(TAG, "Job failed, but no active file is set!")
 
     AppDependencies.jobManager.add(AttachmentHashBackfillJob())

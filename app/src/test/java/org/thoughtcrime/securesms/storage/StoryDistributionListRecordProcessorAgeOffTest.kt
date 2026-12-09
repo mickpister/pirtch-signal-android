@@ -15,14 +15,14 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.util.UuidUtil
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.UuidUtil
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.DistributionListId
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
-import org.whispersystems.signalservice.api.push.DistributionId
-import org.whispersystems.signalservice.api.storage.SignalStoryDistributionListRecord
-import org.whispersystems.signalservice.api.storage.StorageId
-import org.whispersystems.signalservice.internal.storage.protos.StoryDistributionListRecord
+import org.whispersystems.pirtchservice.api.push.DistributionId
+import org.whispersystems.pirtchservice.api.storage.PirtchStoryDistributionListRecord
+import org.whispersystems.pirtchservice.api.storage.StorageId
+import org.whispersystems.pirtchservice.internal.storage.protos.StoryDistributionListRecord
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 
@@ -48,15 +48,15 @@ class StoryDistributionListRecordProcessorAgeOffTest {
   }
 
   private fun insertAgedOffList(distributionId: DistributionId, deletedAt: Long): DistributionListId {
-    val listId = SignalDatabase.distributionLists.createList("test", emptyList(), distributionId = distributionId)!!
-    SignalDatabase.distributionLists.deleteList(listId, deletedAt)
-    SignalDatabase.distributionLists.removeStorageIdsFromOldDeletedLists(System.currentTimeMillis() - TimeUnit.DAYS.toMillis(45))
+    val listId = PirtchDatabase.distributionLists.createList("test", emptyList(), distributionId = distributionId)!!
+    PirtchDatabase.distributionLists.deleteList(listId, deletedAt)
+    PirtchDatabase.distributionLists.removeStorageIdsFromOldDeletedLists(System.currentTimeMillis() - TimeUnit.DAYS.toMillis(45))
 
     return listId
   }
 
-  private fun remoteTombstone(distributionId: DistributionId, deletedAt: Long): SignalStoryDistributionListRecord {
-    return SignalStoryDistributionListRecord(
+  private fun remoteTombstone(distributionId: DistributionId, deletedAt: Long): PirtchStoryDistributionListRecord {
+    return PirtchStoryDistributionListRecord(
       StorageId.forStoryDistributionList(byteArrayOf(1, 2, 3, 4)),
       StoryDistributionListRecord()
         .newBuilder()
@@ -67,7 +67,7 @@ class StoryDistributionListRecordProcessorAgeOffTest {
   }
 
   private fun storageIdOf(listId: DistributionListId): StorageId? {
-    val recipientId = SignalDatabase.distributionLists.getRecipientId(listId)!!
-    return SignalDatabase.recipients.getContactStorageSyncIdsMap()[recipientId]
+    val recipientId = PirtchDatabase.distributionLists.getRecipientId(listId)!!
+    return PirtchDatabase.recipients.getContactStorageSyncIdsMap()[recipientId]
   }
 }

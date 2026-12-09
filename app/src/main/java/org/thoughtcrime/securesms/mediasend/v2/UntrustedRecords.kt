@@ -4,9 +4,9 @@ import androidx.annotation.WorkerThread
 import androidx.core.util.Consumer
 import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.schedulers.Schedulers
-import org.signal.core.util.concurrent.SignalExecutors
+import org.pirtch.core.util.concurrent.PirtchExecutors
 import org.thoughtcrime.securesms.contacts.paged.ContactSearchKey
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.IdentityRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.recipients.Recipient
@@ -25,7 +25,7 @@ object UntrustedRecords {
   }
 
   fun checkForBadIdentityRecords(contactSearchKeys: Set<ContactSearchKey.RecipientSearchKey>, changedSince: Long, consumer: Consumer<List<IdentityRecord>>) {
-    SignalExecutors.BOUNDED.execute {
+    PirtchExecutors.BOUNDED.execute {
       consumer.accept(checkForBadIdentityRecordsSync(contactSearchKeys, changedSince))
     }
   }
@@ -37,7 +37,7 @@ object UntrustedRecords {
       .map { recipient ->
         when {
           recipient.isGroup -> Recipient.resolvedList(recipient.participantIds)
-          recipient.isDistributionList -> Recipient.resolvedList(SignalDatabase.distributionLists.getMembers(recipient.distributionListId.get()))
+          recipient.isDistributionList -> Recipient.resolvedList(PirtchDatabase.distributionLists.getMembers(recipient.distributionListId.get()))
           else -> listOf(recipient)
         }
       }

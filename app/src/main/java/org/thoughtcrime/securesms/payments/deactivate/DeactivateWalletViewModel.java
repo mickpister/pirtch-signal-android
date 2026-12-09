@@ -4,11 +4,11 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.payments.Balance;
 import org.thoughtcrime.securesms.payments.preferences.PaymentsHomeRepository;
 import org.thoughtcrime.securesms.util.SingleLiveEvent;
-import org.whispersystems.signalservice.api.payments.Money;
+import org.whispersystems.pirtchservice.api.payments.Money;
 
 public class DeactivateWalletViewModel extends ViewModel {
 
@@ -17,7 +17,7 @@ public class DeactivateWalletViewModel extends ViewModel {
   private final SingleLiveEvent<Result> deactivatePaymentResults = new SingleLiveEvent<>();
 
   public DeactivateWalletViewModel() {
-    balance = Transformations.map(SignalStore.payments().liveMobileCoinBalance(), Balance::getFullAmount);
+    balance = Transformations.map(PirtchStore.payments().liveMobileCoinBalance(), Balance::getFullAmount);
   }
 
   void deactivateWallet() {

@@ -8,7 +8,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * table, so we can get rid of that too.
  */
 @Suppress("ClassName")
-object V169_EmojiSearchIndexRank : SignalDatabaseMigration {
+object V169_EmojiSearchIndexRank : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL(
       """

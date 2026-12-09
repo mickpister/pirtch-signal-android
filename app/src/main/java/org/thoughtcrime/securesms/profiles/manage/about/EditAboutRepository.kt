@@ -6,9 +6,9 @@
 package org.thoughtcrime.securesms.profiles.manage.about
 
 import kotlinx.coroutines.withContext
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.MultiDeviceProfileContentUpdateJob
 import org.thoughtcrime.securesms.recipients.Recipient
@@ -25,10 +25,10 @@ object EditAboutRepository {
 
   /** Uploads [about] and [emoji] and, once the service has them, saves them locally and syncs them to linked devices. */
   suspend fun setAbout(about: String, emoji: String): SaveResult {
-    return withContext(SignalDispatchers.IO) {
+    return withContext(PirtchDispatchers.IO) {
       try {
         ProfileUtil.uploadProfileWithAbout(AppDependencies.application, about, emoji)
-        SignalDatabase.recipients.setAbout(Recipient.self().id, about, emoji)
+        PirtchDatabase.recipients.setAbout(Recipient.self().id, about, emoji)
         AppDependencies.jobManager.add(MultiDeviceProfileContentUpdateJob())
         SaveResult.SUCCESS
       } catch (e: IOException) {

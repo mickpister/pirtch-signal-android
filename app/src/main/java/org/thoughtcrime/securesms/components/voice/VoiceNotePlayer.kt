@@ -14,8 +14,8 @@ import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.audio.AudioSink
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.video.exo.SignalMediaSourceFactory
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.video.exo.PirtchMediaSourceFactory
 
 /**
  * A lightweight wrapper around ExoPlayer that compartmentalizes some logic and adds a few functions, most importantly the seek behavior.
@@ -27,7 +27,7 @@ class VoiceNotePlayer @JvmOverloads constructor(
   context: Context,
   internalPlayer: ExoPlayer = ExoPlayer.Builder(context)
     .setRenderersFactory(WorkaroundRenderersFactory(context))
-    .setMediaSourceFactory(SignalMediaSourceFactory(context))
+    .setMediaSourceFactory(PirtchMediaSourceFactory(context))
     .setLoadControl(
       DefaultLoadControl.Builder()
         .setBufferDurationsMs(Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE)

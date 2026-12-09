@@ -22,8 +22,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.ui.CoreUiDependenciesRule
-import org.signal.core.ui.compose.theme.SignalTheme
+import org.pirtch.core.ui.CoreUiDependenciesRule
+import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.thoughtcrime.securesms.contactshare.screens.share.ShareContactState.DetailLabel
 import org.thoughtcrime.securesms.contactshare.screens.share.ShareContactState.DetailSelection
 
@@ -129,7 +129,7 @@ class ShareContactScreenTest {
     val emitted = mutableListOf<ShareContactEvent>()
 
     composeTestRule.setContent {
-      SignalTheme {
+      PirtchTheme {
         ShareContactScreen(state = state, onEvent = { emitted += it })
       }
     }

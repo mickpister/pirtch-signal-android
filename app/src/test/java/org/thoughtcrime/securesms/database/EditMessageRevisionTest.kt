@@ -19,9 +19,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.CursorUtil
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.CursorUtil
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.database.model.MessageId
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord
 import org.thoughtcrime.securesms.database.model.ReactionRecord
@@ -48,9 +48,9 @@ class EditMessageRevisionTest {
     every { RemoteConfig.adminDeleteThreshold } returns 86_400L
 
     senderId = recipients.createRecipient("Sender Name")
-    threadId = SignalDatabase.threads.getOrCreateThreadIdFor(senderId, false, ThreadTable.DistributionTypes.DEFAULT)
+    threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(senderId, false, ThreadTable.DistributionTypes.DEFAULT)
     contactId = recipients.createRecipient("Contact Name")
-    contactThreadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(contactId))
+    contactThreadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(contactId))
   }
 
   @Test
@@ -190,14 +190,14 @@ class EditMessageRevisionTest {
     // Simulate what a backup import can produce: the latest revision is gone (deleted as a duplicate, or never inserted), but the
     // earlier revisions still point at it via latest_revision_id. Foreign keys are disabled during import, so this is not caught until
     // the final integrity check.
-    SignalDatabase.writableDatabase.execSQL("PRAGMA foreign_keys=OFF")
-    SignalDatabase.writableDatabase.execSQL("DELETE FROM ${MessageTable.TABLE_NAME} WHERE ${MessageTable.ID} = ?", arrayOf(edit2Id))
+    PirtchDatabase.writableDatabase.execSQL("PRAGMA foreign_keys=OFF")
+    PirtchDatabase.writableDatabase.execSQL("DELETE FROM ${MessageTable.TABLE_NAME} WHERE ${MessageTable.ID} = ?", arrayOf(edit2Id))
     assertThat(getLatestRevisionId(originalId)).isNotNull().isEqualTo(edit2Id)
 
-    SignalDatabase.messages.removeDuplicatesPostBackupRestore()
+    PirtchDatabase.messages.removeDuplicatesPostBackupRestore()
 
     assertEquals("Orphaned latest_revision_id references must be cleaned up", 0, countDanglingLatestRevisionIds())
-    SignalDatabase.writableDatabase.execSQL("PRAGMA foreign_keys=ON")
+    PirtchDatabase.writableDatabase.execSQL("PRAGMA foreign_keys=ON")
   }
 
   @Test
@@ -241,12 +241,12 @@ class EditMessageRevisionTest {
   fun outgoingEditTargetingStaleRevisionMovesReactionsToNewRevision() {
     val originalId = recipients.insertOutgoingMessage(contactId, body = "original", sentTimeMillis = 2000)
     val edit1Id = insertOutgoingEdit(messageToEdit = originalId, sentTimeMillis = 2001)
-    SignalDatabase.reactions.addReaction(MessageId(edit1Id), ReactionRecord(emoji = "\uD83D\uDC4D", author = contactId, dateSent = 2001, dateReceived = 2001))
+    PirtchDatabase.reactions.addReaction(MessageId(edit1Id), ReactionRecord(emoji = "\uD83D\uDC4D", author = contactId, dateSent = 2001, dateReceived = 2001))
 
     val edit2Id = insertOutgoingEdit(messageToEdit = originalId, sentTimeMillis = 2002)
 
-    assertEquals("Reactions must follow the chain onto the visible revision", 1, SignalDatabase.reactions.getReactions(MessageId(edit2Id)).size)
-    assertEquals("Reactions must not be stranded on a hidden revision", 0, SignalDatabase.reactions.getReactions(MessageId(edit1Id)).size)
+    assertEquals("Reactions must follow the chain onto the visible revision", 1, PirtchDatabase.reactions.getReactions(MessageId(edit2Id)).size)
+    assertEquals("Reactions must not be stranded on a hidden revision", 0, PirtchDatabase.reactions.getReactions(MessageId(edit1Id)).size)
   }
 
   @Test
@@ -255,7 +255,7 @@ class EditMessageRevisionTest {
     val edit1Id = insertOutgoingEdit(messageToEdit = originalId, sentTimeMillis = 2001)
     val edit2Id = insertOutgoingEdit(messageToEdit = edit1Id, sentTimeMillis = 2002)
 
-    SignalDatabase.writableDatabase.execSQL(
+    PirtchDatabase.writableDatabase.execSQL(
       "UPDATE ${MessageTable.TABLE_NAME} SET ${MessageTable.LATEST_REVISION_ID} = NULL WHERE ${MessageTable.ID} = ?",
       arrayOf(edit1Id)
     )
@@ -275,7 +275,7 @@ class EditMessageRevisionTest {
     val originalId = recipients.insertOutgoingMessage(contactId, body = "original", sentTimeMillis = 2000)
     val edit1Id = insertOutgoingEdit(messageToEdit = originalId, sentTimeMillis = 2001)
 
-    SignalDatabase.writableDatabase.execSQL(
+    PirtchDatabase.writableDatabase.execSQL(
       "UPDATE ${MessageTable.TABLE_NAME} SET ${MessageTable.LATEST_REVISION_ID} = NULL WHERE ${MessageTable.ID} = ?",
       arrayOf(originalId)
     )
@@ -293,20 +293,20 @@ class EditMessageRevisionTest {
   fun incomingEditTargetingStaleRevisionMovesReactionsToNewRevision() {
     insertOriginalMessage(sentTimeMillis = 1000)
     val edit1Id = insertEdit(originalSentTimestamp = 1000, editSentTimeMillis = 1001)
-    SignalDatabase.reactions.addReaction(MessageId(edit1Id), ReactionRecord(emoji = "\uD83D\uDC4D", author = senderId, dateSent = 1001, dateReceived = 1001))
+    PirtchDatabase.reactions.addReaction(MessageId(edit1Id), ReactionRecord(emoji = "\uD83D\uDC4D", author = senderId, dateSent = 1001, dateReceived = 1001))
 
     // A second edit that still targets the original timestamp, e.g. from a sender that hasn't seen the first edit yet.
     val edit2Id = insertEdit(originalSentTimestamp = 1000, editSentTimeMillis = 1002)
 
-    assertEquals("Reactions must follow the chain onto the visible revision", 1, SignalDatabase.reactions.getReactions(MessageId(edit2Id)).size)
-    assertEquals("Reactions must not be stranded on a hidden revision", 0, SignalDatabase.reactions.getReactions(MessageId(edit1Id)).size)
+    assertEquals("Reactions must follow the chain onto the visible revision", 1, PirtchDatabase.reactions.getReactions(MessageId(edit2Id)).size)
+    assertEquals("Reactions must not be stranded on a hidden revision", 0, PirtchDatabase.reactions.getReactions(MessageId(edit1Id)).size)
   }
 
   @Test
   fun incomingEditTargetingStaleRevisionMovesPinToNewRevision() {
     insertOriginalMessage(sentTimeMillis = 1000)
     val edit1Id = insertEdit(originalSentTimestamp = 1000, editSentTimeMillis = 1001)
-    SignalDatabase.writableDatabase.execSQL(
+    PirtchDatabase.writableDatabase.execSQL(
       "UPDATE ${MessageTable.TABLE_NAME} SET ${MessageTable.PINNED_AT} = 1500, ${MessageTable.PINNED_UNTIL} = 999999 WHERE ${MessageTable.ID} = ?",
       arrayOf(edit1Id)
     )
@@ -339,20 +339,20 @@ class EditMessageRevisionTest {
     val edit2Id = insertEdit(originalSentTimestamp = 1001, editSentTimeMillis = 1002)
 
     // Older builds didn't update the original when an edit targeted a middle revision, leaving it pointing at a hidden one.
-    SignalDatabase.writableDatabase.execSQL(
+    PirtchDatabase.writableDatabase.execSQL(
       "UPDATE ${MessageTable.TABLE_NAME} SET ${MessageTable.LATEST_REVISION_ID} = ? WHERE ${MessageTable.ID} = ?",
       arrayOf(edit1Id, originalId)
     )
-    SignalDatabase.reactions.addReaction(MessageId(edit2Id), ReactionRecord(emoji = "👍", author = senderId, dateSent = 1002, dateReceived = 1002))
-    SignalDatabase.writableDatabase.execSQL(
+    PirtchDatabase.reactions.addReaction(MessageId(edit2Id), ReactionRecord(emoji = "👍", author = senderId, dateSent = 1002, dateReceived = 1002))
+    PirtchDatabase.writableDatabase.execSQL(
       "UPDATE ${MessageTable.TABLE_NAME} SET ${MessageTable.PINNED_AT} = 1500, ${MessageTable.PINNED_UNTIL} = 999999 WHERE ${MessageTable.ID} = ?",
       arrayOf(edit2Id)
     )
 
     val edit3Id = insertEdit(originalSentTimestamp = 1000, editSentTimeMillis = 1003)
 
-    assertEquals("Reactions must follow the chain onto the visible revision", 1, SignalDatabase.reactions.getReactions(MessageId(edit3Id)).size)
-    assertEquals("Reactions must not be stranded on a hidden revision", 0, SignalDatabase.reactions.getReactions(MessageId(edit2Id)).size)
+    assertEquals("Reactions must follow the chain onto the visible revision", 1, PirtchDatabase.reactions.getReactions(MessageId(edit3Id)).size)
+    assertEquals("Reactions must not be stranded on a hidden revision", 0, PirtchDatabase.reactions.getReactions(MessageId(edit2Id)).size)
     assertEquals("Pin must follow the chain onto the visible revision", 1500L, getPinnedAt(edit3Id))
     assertEquals("Pin must not be stranded on a hidden revision", 0L, getPinnedAt(edit2Id))
     assertEquals("Revision numbers continue from the visible revision", 3, getRevisionNumber(edit3Id))
@@ -373,7 +373,7 @@ class EditMessageRevisionTest {
   }
 
   private fun countVisibleRevisions(originalId: Long): Int {
-    return SignalDatabase.writableDatabase
+    return PirtchDatabase.writableDatabase
       .query(
         "SELECT COUNT(*) FROM ${MessageTable.TABLE_NAME} WHERE ${MessageTable.LATEST_REVISION_ID} IS NULL AND (${MessageTable.ID} = ? OR ${MessageTable.ORIGINAL_MESSAGE_ID} = ?)",
         arrayOf(originalId, originalId)
@@ -397,7 +397,7 @@ class EditMessageRevisionTest {
   }
 
   private fun <T> readColumn(messageId: Long, column: String, read: (Cursor, Int) -> T): T {
-    return SignalDatabase.writableDatabase
+    return PirtchDatabase.writableDatabase
       .query(MessageTable.TABLE_NAME, arrayOf(column), "${MessageTable.ID} = ?", arrayOf(messageId.toString()), null, null, null)
       .use { cursor ->
         require(cursor.moveToFirst()) { "No message with id $messageId" }
@@ -406,7 +406,7 @@ class EditMessageRevisionTest {
   }
 
   private fun countDanglingLatestRevisionIds(): Int {
-    return SignalDatabase.writableDatabase
+    return PirtchDatabase.writableDatabase
       .query("SELECT COUNT(*) FROM ${MessageTable.TABLE_NAME} WHERE ${MessageTable.LATEST_REVISION_ID} IS NOT NULL AND ${MessageTable.LATEST_REVISION_ID} NOT IN (SELECT ${MessageTable.ID} FROM ${MessageTable.TABLE_NAME})")
       .use { cursor ->
         cursor.moveToFirst()
@@ -423,7 +423,7 @@ class EditMessageRevisionTest {
       receivedTimeMillis = System.currentTimeMillis(),
       body = "original message"
     )
-    return SignalDatabase.messages.insertMessageInbox(message, threadId).get().messageId
+    return PirtchDatabase.messages.insertMessageInbox(message, threadId).get().messageId
   }
 
   /**
@@ -432,7 +432,7 @@ class EditMessageRevisionTest {
    * is always the original message's row ID.
    */
   private fun insertEdit(originalSentTimestamp: Long, editSentTimeMillis: Long): Long {
-    val targetMessage = SignalDatabase.messages.getMessageFor(originalSentTimestamp, senderId) as MmsMessageRecord
+    val targetMessage = PirtchDatabase.messages.getMessageFor(originalSentTimestamp, senderId) as MmsMessageRecord
 
     val editMessage = IncomingMessage(
       type = MessageType.NORMAL,
@@ -442,11 +442,11 @@ class EditMessageRevisionTest {
       receivedTimeMillis = System.currentTimeMillis(),
       body = "edited at $editSentTimeMillis"
     )
-    return SignalDatabase.messages.insertEditMessageInbox(editMessage, targetMessage).get().messageId
+    return PirtchDatabase.messages.insertEditMessageInbox(editMessage, targetMessage).get().messageId
   }
 
   private fun getLatestRevisionId(messageId: Long): Long? {
-    return SignalDatabase.writableDatabase
+    return PirtchDatabase.writableDatabase
       .query(MessageTable.TABLE_NAME, arrayOf(MessageTable.LATEST_REVISION_ID), "${MessageTable.ID} = ?", arrayOf(messageId.toString()), null, null, null)
       .use { cursor ->
         if (cursor.moveToFirst()) {
@@ -459,7 +459,7 @@ class EditMessageRevisionTest {
   }
 
   private fun getNotificationStateMessageIds(): List<Long> {
-    return SignalDatabase.messages.getMessagesForNotificationState(emptyList()).use { cursor ->
+    return PirtchDatabase.messages.getMessagesForNotificationState(emptyList()).use { cursor ->
       val ids = mutableListOf<Long>()
       while (cursor.moveToNext()) {
         ids.add(CursorUtil.requireLong(cursor, MessageTable.ID))
@@ -469,14 +469,14 @@ class EditMessageRevisionTest {
   }
 
   private fun markAsRead(messageId: Long) {
-    SignalDatabase.writableDatabase.execSQL(
+    PirtchDatabase.writableDatabase.execSQL(
       "UPDATE ${MessageTable.TABLE_NAME} SET ${MessageTable.READ} = 1 WHERE ${MessageTable.ID} = ?",
       arrayOf(messageId)
     )
   }
 
   private fun markAsReadAndNotified(messageId: Long) {
-    SignalDatabase.writableDatabase.execSQL(
+    PirtchDatabase.writableDatabase.execSQL(
       "UPDATE ${MessageTable.TABLE_NAME} SET ${MessageTable.READ} = 1, ${MessageTable.NOTIFIED} = 1 WHERE ${MessageTable.ID} = ?",
       arrayOf(messageId)
     )

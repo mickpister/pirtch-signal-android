@@ -4,7 +4,7 @@
     android:layout_height="wrap_content"
     xmlns:tools="http://schemas.android.com/tools"
     android:orientation="horizontal"
-    android:background="@color/signal_colorSurface1">
+    android:background="@color/pirtch_colorSurface1">
 
         <TextView
             android:id="@+id/scheduled_messages_text"
@@ -16,7 +16,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/scheduled_messages_show_all"
-            style="@style/Widget.Signal.Button.TextButton"
+            style="@style/Widget.Pirtch.Button.TextButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/conversation_scheduled_messages_bar__see_all" />

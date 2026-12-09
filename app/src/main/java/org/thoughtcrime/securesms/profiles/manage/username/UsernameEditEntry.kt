@@ -14,11 +14,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.UsernameEditMode
-import org.signal.appsettings.usernameedit.UsernameEditAction
-import org.signal.appsettings.usernameedit.UsernameEditScreen
-import org.signal.core.ui.compose.CollectActions
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.UsernameEditMode
+import org.pirtch.appsettings.usernameedit.UsernameEditAction
+import org.pirtch.appsettings.usernameedit.UsernameEditScreen
+import org.pirtch.core.ui.compose.CollectActions
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.util.CommunicationActions
 

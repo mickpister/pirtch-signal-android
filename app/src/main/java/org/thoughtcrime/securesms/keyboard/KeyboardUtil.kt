@@ -7,8 +7,8 @@ package org.thoughtcrime.securesms.keyboard
 
 import android.net.Uri
 import androidx.annotation.WorkerThread
-import org.signal.core.util.bitmaps.BitmapUtil
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.bitmaps.BitmapUtil
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 
 object KeyboardUtil {

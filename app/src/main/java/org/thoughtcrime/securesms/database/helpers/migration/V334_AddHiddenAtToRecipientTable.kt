@@ -13,7 +13,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * 0 means we don't know the time they were hidden (eg hidden prior to us storing it, or hidden on another device)
  */
 @Suppress("ClassName")
-object V334_AddHiddenAtToRecipientTable : SignalDatabaseMigration {
+object V334_AddHiddenAtToRecipientTable : PirtchDatabaseMigration {
 
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("ALTER TABLE recipient ADD COLUMN hidden_at INTEGER DEFAULT 0")

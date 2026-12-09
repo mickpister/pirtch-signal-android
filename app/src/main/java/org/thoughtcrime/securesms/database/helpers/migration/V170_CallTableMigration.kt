@@ -4,7 +4,7 @@ import android.app.Application
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 
 @Suppress("ClassName")
-object V170_CallTableMigration : SignalDatabaseMigration {
+object V170_CallTableMigration : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL(
       """

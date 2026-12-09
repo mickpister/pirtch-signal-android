@@ -27,12 +27,12 @@
 
         <TextView
             android:id="@+id/document_extension"
-            style="@style/Signal.Text.Caption"
+            style="@style/Pirtch.Text.Caption"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:clickable="false"
-            android:textAppearance="@style/TextAppearance.Signal.Subtitle.Bold"
+            android:textAppearance="@style/TextAppearance.Pirtch.Subtitle.Bold"
             android:textColor="@color/core_black"
             android:visibility="visible"
             tools:text="pdf"

@@ -5,13 +5,13 @@ import android.content.Context;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.jobmanager.Job;
 
 import java.io.File;
 
 /**
- * We moved files stored by {@link org.signal.core.util.contentproviders.BlobProvider} from the cache
+ * We moved files stored by {@link org.pirtch.core.util.contentproviders.BlobProvider} from the cache
  * into internal storage, so we gotta move any existing multi-session files.
  */
 public class BlobStorageLocationMigrationJob extends MigrationJob {

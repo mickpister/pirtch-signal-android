@@ -11,7 +11,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.MockCursor
 import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.database.model.DistributionListPrivacyMode
@@ -203,7 +203,7 @@ class ContactSearchPagedDataSourceTest {
     }
 
     every { repository.getRecents(recents) } returns cursor
-    every { repository.querySignalContacts(any()) } returns cursor
+    every { repository.queryPirtchContacts(any()) } returns cursor
     every { cursor.count } returns 10
 
     return ContactSearchPagedDataSource(configuration, repository)

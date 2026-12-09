@@ -1,10 +1,10 @@
 package org.thoughtcrime.securesms.database.model
 
-import org.signal.core.util.LongSerializer
+import org.pirtch.core.util.LongSerializer
 
 /**
  * A list can explicit ([ONLY_WITH]) where only members of the list can send or exclusionary ([ALL_EXCEPT]) where
- * all connections are sent the story except for those members of the list. [ALL] is all of your Signal Connections.
+ * all connections are sent the story except for those members of the list. [ALL] is all of your Pirtch Connections.
  */
 enum class DistributionListPrivacyMode(private val code: Long) {
   ONLY_WITH(0),

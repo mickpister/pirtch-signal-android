@@ -80,31 +80,31 @@ import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.signal.appsettings.twofactorverify.TwoFactorVerifyMethod
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.BottomSheetUtil
-import org.signal.core.ui.NavigationType
-import org.signal.core.ui.compose.Snackbars
-import org.signal.core.ui.compose.navigationBarsCompat
-import org.signal.core.ui.compose.split.ListDetailEvents
-import org.signal.core.ui.compose.split.ListDetailNavDisplay
-import org.signal.core.ui.compose.split.ListDetailPaneLayout
-import org.signal.core.ui.compose.split.ListDetailPaneMetrics
-import org.signal.core.ui.compose.split.ListPaneChrome
-import org.signal.core.ui.compose.split.PaneAnchor
-import org.signal.core.ui.compose.split.rememberListDetailPaneLayout
-import org.signal.core.ui.compose.split.rememberListDetailPaneMetrics
-import org.signal.core.ui.compose.systemBarsCompat
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.ui.permissions.Permissions
-import org.signal.core.ui.rememberIsSplitPane
-import org.signal.core.ui.viewModel
-import org.signal.core.util.AppForegroundObserver
-import org.signal.core.util.Util
-import org.signal.core.util.concurrent.LifecycleDisposable
-import org.signal.core.util.getSerializableCompat
-import org.signal.core.util.logging.Log
-import org.signal.donations.StripeApi
+import org.pirtch.appsettings.twofactorverify.TwoFactorVerifyMethod
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.BottomSheetUtil
+import org.pirtch.core.ui.NavigationType
+import org.pirtch.core.ui.compose.Snackbars
+import org.pirtch.core.ui.compose.navigationBarsCompat
+import org.pirtch.core.ui.compose.split.ListDetailEvents
+import org.pirtch.core.ui.compose.split.ListDetailNavDisplay
+import org.pirtch.core.ui.compose.split.ListDetailPaneLayout
+import org.pirtch.core.ui.compose.split.ListDetailPaneMetrics
+import org.pirtch.core.ui.compose.split.ListPaneChrome
+import org.pirtch.core.ui.compose.split.PaneAnchor
+import org.pirtch.core.ui.compose.split.rememberListDetailPaneLayout
+import org.pirtch.core.ui.compose.split.rememberListDetailPaneMetrics
+import org.pirtch.core.ui.compose.systemBarsCompat
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.ui.permissions.Permissions
+import org.pirtch.core.ui.rememberIsSplitPane
+import org.pirtch.core.ui.viewModel
+import org.pirtch.core.util.AppForegroundObserver
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.concurrent.LifecycleDisposable
+import org.pirtch.core.util.getSerializableCompat
+import org.pirtch.core.util.logging.Log
+import org.pirtch.donations.StripeApi
 import org.thoughtcrime.securesms.backup.v2.ArchiveRestoreProgress
 import org.thoughtcrime.securesms.backup.v2.ArchiveRestoreProgressState
 import org.thoughtcrime.securesms.backup.v2.ui.CouldNotCompleteBackupRestoreSheet
@@ -122,7 +122,7 @@ import org.thoughtcrime.securesms.components.compose.DeviceSpecificNotificationB
 import org.thoughtcrime.securesms.components.settings.app.AppSettingsActivity
 import org.thoughtcrime.securesms.components.settings.app.AppSettingsActivity.Companion.manageSubscriptions
 import org.thoughtcrime.securesms.components.settings.app.AppSettingsRepository
-import org.thoughtcrime.securesms.components.settings.app.account.signallogin.verify.SignalLoginVerifyActivity
+import org.thoughtcrime.securesms.components.settings.app.account.pirtchlogin.verify.PirtchLoginVerifyActivity
 import org.thoughtcrime.securesms.components.settings.app.account.twofactor.verify.TwoFactorVerifyActivity
 import org.thoughtcrime.securesms.components.settings.app.notifications.manual.NotificationProfileSelectionFragment
 import org.thoughtcrime.securesms.components.settings.app.subscription.GooglePayComponent
@@ -144,7 +144,7 @@ import org.thoughtcrime.securesms.conversationlist.model.ConversationFilter
 import org.thoughtcrime.securesms.conversationlist.model.UnreadPaymentsLiveData
 import org.thoughtcrime.securesms.devicetransfer.olddevice.OldDeviceExitActivity
 import org.thoughtcrime.securesms.groups.ui.creategroup.CreateGroupActivity
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.lock.v2.CreateSvrPinActivity
 import org.thoughtcrime.securesms.main.EmptyDetailScreen
 import org.thoughtcrime.securesms.main.MainBottomChrome
@@ -185,13 +185,13 @@ import org.thoughtcrime.securesms.util.CachedInflater
 import org.thoughtcrime.securesms.util.CommunicationActions
 import org.thoughtcrime.securesms.util.DynamicNoActionBarTheme
 import org.thoughtcrime.securesms.util.Material3OnScrollHelper
-import org.thoughtcrime.securesms.util.SignalTrace
+import org.thoughtcrime.securesms.util.PirtchTrace
 import org.thoughtcrime.securesms.util.SplashScreenUtil
 import org.thoughtcrime.securesms.util.TopToastPopup
-import org.whispersystems.signalservice.api.websocket.WebSocketConnectionState
+import org.whispersystems.pirtchservice.api.websocket.WebSocketConnectionState
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 class MainActivity :
   PassphraseRequiredActivity(),
@@ -300,8 +300,8 @@ class MainActivity :
       return
     }
 
-    SignalTrace.beginSection("MainActivity#onCreate")
-    SignalTrace.beginAsyncSection(FIRST_FRAME_HOLD_TRACE, hashCode())
+    PirtchTrace.beginSection("MainActivity#onCreate")
+    PirtchTrace.beginAsyncSection(FIRST_FRAME_HOLD_TRACE, hashCode())
     AppStartup.getInstance().onCriticalRenderEventStart()
 
     super.onCreate(savedInstanceState, ready)
@@ -363,7 +363,7 @@ class MainActivity :
 
       launch {
         repeatOnLifecycle(Lifecycle.State.RESUMED) {
-          SignalStore
+          PirtchStore
             .account
             .verificationCodeRequestedAtMsFlow
             .filter { it > 0L }
@@ -375,7 +375,7 @@ class MainActivity :
                 Log.i(TAG, "Verification code requested but is older than 10 minutes, not showing sheet")
               }
 
-              SignalStore.account.verificationCodeRequestedAtMs = 0L
+              PirtchStore.account.verificationCodeRequestedAtMs = 0L
             }
         }
       }
@@ -443,9 +443,9 @@ class MainActivity :
         val context = LocalContext.current
         val isDarkTheme = isSystemInDarkTheme()
         val navBarColor = when {
-          isSplitPane -> SignalTheme.colors.colorSurface1.toArgb()
+          isSplitPane -> PirtchTheme.colors.colorSurface1.toArgb()
           isConversationFullscreen -> Color.Transparent.toArgb()
-          else -> ContextCompat.getColor(context, CoreUiR.color.signal_colorSurface2)
+          else -> ContextCompat.getColor(context, CoreUiR.color.pirtch_colorSurface2)
         }
 
         LaunchedEffect(isDarkTheme, navBarColor) {
@@ -521,7 +521,7 @@ class MainActivity :
         // Use pre draw listener to delay drawing frames till conversation list is ready
         return if (onFirstRender) {
           content.viewTreeObserver.removeOnPreDrawListener(this)
-          SignalTrace.endAsyncSection(FIRST_FRAME_HOLD_TRACE, this@MainActivity.hashCode())
+          PirtchTrace.endAsyncSection(FIRST_FRAME_HOLD_TRACE, this@MainActivity.hashCode())
           true
         } else {
           false
@@ -537,7 +537,7 @@ class MainActivity :
     CachedInflater.from(this).clear()
 
     lifecycleDisposable += vitalsViewModel.vitalsState.subscribe(this::presentVitalsState)
-    SignalTrace.endSection()
+    PirtchTrace.endSection()
   }
 
   /**
@@ -599,7 +599,7 @@ class MainActivity :
     }
 
     val listContainerColor = if (isSplitPane) {
-      SignalTheme.colors.colorSurface1
+      PirtchTheme.colors.colorSurface1
     } else {
       MaterialTheme.colorScheme.surface
     }
@@ -646,7 +646,7 @@ class MainActivity :
           Column(
             modifier = Modifier
               .clip(contentLayoutData.navigationBarShape)
-              .background(color = SignalTheme.colors.colorSurface2)
+              .background(color = PirtchTheme.colors.colorSurface2)
           ) {
             MainNavigationBar(
               state = mainNavigationState,
@@ -667,11 +667,11 @@ class MainActivity :
     val isSplitPane = LocalResources.current.rememberIsSplitPane()
 
     CompositionLocalProvider(LocalSnackbarStateConsumerRegistry provides mainNavigationViewModel.snackbarRegistry) {
-      SignalTheme {
+      PirtchTheme {
         val backgroundColor = if (!isSplitPane) {
           MaterialTheme.colorScheme.surface
         } else {
-          SignalTheme.colors.colorSurface1
+          PirtchTheme.colors.colorSurface1
         }
 
         val modifier = when {
@@ -742,21 +742,21 @@ class MainActivity :
 
     toolbarViewModel.refresh()
 
-    if (SignalStore.misc.shouldShowLinkedDevicesReminder) {
-      SignalStore.misc.shouldShowLinkedDevicesReminder = false
+    if (PirtchStore.misc.shouldShowLinkedDevicesReminder) {
+      PirtchStore.misc.shouldShowLinkedDevicesReminder = false
       RelinkDevicesReminderBottomSheetFragment.show(supportFragmentManager)
     }
 
-    if (SignalStore.registration.restoringOnNewDevice) {
-      SignalStore.registration.restoringOnNewDevice = false
+    if (PirtchStore.registration.restoringOnNewDevice) {
+      PirtchStore.registration.restoringOnNewDevice = false
       RestoreCompleteBottomSheetDialog.show(supportFragmentManager)
-    } else if (SignalStore.misc.isOldDeviceTransferLocked) {
+    } else if (PirtchStore.misc.isOldDeviceTransferLocked) {
       MaterialAlertDialogBuilder(this)
         .setTitle(R.string.OldDeviceTransferLockedDialog__complete_registration_on_your_new_device)
-        .setMessage(R.string.OldDeviceTransferLockedDialog__your_signal_account_has_been_transferred_to_your_new_device)
+        .setMessage(R.string.OldDeviceTransferLockedDialog__your_pirtch_account_has_been_transferred_to_your_new_device)
         .setPositiveButton(R.string.OldDeviceTransferLockedDialog__done) { _, _ -> OldDeviceExitActivity.exit(this) }
         .setNegativeButton(R.string.OldDeviceTransferLockedDialog__cancel_and_activate_this_device) { _, _ ->
-          SignalStore.misc.isOldDeviceTransferLocked = false
+          PirtchStore.misc.isOldDeviceTransferLocked = false
           DeviceTransferBlockingInterceptor.getInstance().unblockNetwork()
         }
         .setCancelable(false)
@@ -783,7 +783,7 @@ class MainActivity :
     super.onStop()
     hasBeenOffScreen = true
     coverHold = CoverHold.NONE
-    SplashScreenUtil.setSplashScreenThemeIfNecessary(this, SignalStore.settings.theme)
+    SplashScreenUtil.setSplashScreenThemeIfNecessary(this, PirtchStore.settings.theme)
   }
 
   override fun onDestroy() {
@@ -805,7 +805,7 @@ class MainActivity :
     }
 
     if (resultCode == RESULT_OK && requestCode == UsernameEditFragment.REQUEST_CODE) {
-      val snackbarString = getString(R.string.ConversationListFragment_username_recovered_toast, SignalStore.account.username)
+      val snackbarString = getString(R.string.ConversationListFragment_username_recovered_toast, PirtchStore.account.username)
       mainNavigationViewModel.snackbarRegistry.emit(
         SnackbarState(
           message = snackbarString,
@@ -849,16 +849,16 @@ class MainActivity :
       mainNavigationViewModel.onEvent(MainNavigationEvents.MegaphoneSnoozed(Megaphones.Event.TWO_FACTOR_REMINDER))
     }
 
-    if (resultCode == RESULT_OK && requestCode == SignalLoginVerifyActivity.REQUEST_CODE) {
+    if (resultCode == RESULT_OK && requestCode == PirtchLoginVerifyActivity.REQUEST_CODE) {
       mainNavigationViewModel.snackbarRegistry.emit(
         SnackbarState(
-          message = getString(R.string.SignalLoginReminderMegaphone__thanks_for_confirming_your_signal_login),
+          message = getString(R.string.PirtchLoginReminderMegaphone__thanks_for_confirming_your_pirtch_login),
           duration = Snackbars.Duration.SHORT,
           hostKey = MainSnackbarHostKey.MainChrome
         )
       )
 
-      mainNavigationViewModel.onEvent(MainNavigationEvents.MegaphoneSnoozed(Megaphones.Event.SIGNAL_LOGIN_REMINDER))
+      mainNavigationViewModel.onEvent(MainNavigationEvents.MegaphoneSnoozed(Megaphones.Event.PIRTCH_LOGIN_REMINDER))
     }
   }
 
@@ -896,7 +896,7 @@ class MainActivity :
   }
 
   override fun updateProxyStatus(state: WebSocketConnectionState) {
-    if (SignalStore.proxy.isProxyEnabled) {
+    if (PirtchStore.proxy.isProxyEnabled) {
       val proxyState: MainToolbarState.ProxyState = when (state) {
         WebSocketConnectionState.CONNECTING, WebSocketConnectionState.DISCONNECTING, WebSocketConnectionState.DISCONNECTED -> MainToolbarState.ProxyState.CONNECTING
         WebSocketConnectionState.CONNECTED -> MainToolbarState.ProxyState.CONNECTED
@@ -922,7 +922,7 @@ class MainActivity :
     handleConversationIntent(intent, isNewActivity)
     handleGroupLinkInIntent(intent)
     handleProxyInIntent(intent)
-    handleSignalMeIntent(intent)
+    handlePirtchMeIntent(intent)
     handleCallLinkInIntent(intent)
     handleDonateReturnIntent(intent)
     handleQuickRestoreIntent(intent)
@@ -1074,9 +1074,9 @@ class MainActivity :
     }
   }
 
-  private fun handleSignalMeIntent(intent: Intent) {
+  private fun handlePirtchMeIntent(intent: Intent) {
     intent.data?.let { data ->
-      CommunicationActions.handlePotentialSignalMeUrl(this, data.toString())
+      CommunicationActions.handlePotentialPirtchMeUrl(this, data.toString())
     }
   }
 
@@ -1107,15 +1107,15 @@ class MainActivity :
   private fun updateNotificationProfileStatus(notificationProfiles: List<NotificationProfile>) {
     val activeProfile = NotificationProfiles.getActiveProfile(profiles = notificationProfiles, shouldSync = true)
     if (activeProfile != null) {
-      if (activeProfile.id != SignalStore.notificationProfile.lastProfilePopup) {
+      if (activeProfile.id != PirtchStore.notificationProfile.lastProfilePopup) {
         val view = findViewById<ViewGroup>(android.R.id.content)
 
         view.postDelayed({
           try {
             var fragmentView = view ?: return@postDelayed
 
-            SignalStore.notificationProfile.lastProfilePopup = activeProfile.id
-            SignalStore.notificationProfile.lastProfilePopupTime = System.currentTimeMillis()
+            PirtchStore.notificationProfile.lastProfilePopup = activeProfile.id
+            PirtchStore.notificationProfile.lastProfilePopupTime = System.currentTimeMillis()
 
             if (previousTopToastPopup?.isShowing == true) {
               previousTopToastPopup?.dismiss()
@@ -1137,7 +1137,7 @@ class MainActivity :
       toolbarViewModel.setNotificationProfileEnabled(false)
     }
 
-    if (!SignalStore.notificationProfile.hasSeenTooltip && Util.hasItems(notificationProfiles)) {
+    if (!PirtchStore.notificationProfile.hasSeenTooltip && Util.hasItems(notificationProfiles)) {
       toolbarViewModel.setShowNotificationProfilesTooltip(true)
     }
   }
@@ -1265,7 +1265,7 @@ class MainActivity :
     }
 
     override fun onNotificationProfileTooltipDismissed() {
-      SignalStore.notificationProfile.hasSeenTooltip = true
+      PirtchStore.notificationProfile.hasSeenTooltip = true
       toolbarViewModel.setShowNotificationProfilesTooltip(false)
     }
   }

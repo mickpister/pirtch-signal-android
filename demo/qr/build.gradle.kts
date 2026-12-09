@@ -1,13 +1,13 @@
 plugins {
-  id("signal-sample-app")
+  id("pirtch-sample-app")
   alias(libs.plugins.compose.compiler)
 }
 
 android {
-  namespace = "org.signal.qrtest"
+  namespace = "org.pirtch.qrtest"
 
   defaultConfig {
-    applicationId = "org.signal.qrtest"
+    applicationId = "org.pirtch.qrtest"
   }
 }
 

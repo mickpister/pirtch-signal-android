@@ -5,10 +5,10 @@ import android.content.Context;
 import androidx.annotation.NonNull;
 
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord;
 import org.thoughtcrime.securesms.database.model.MessageRecord;
-import org.signal.core.util.Util;
+import org.pirtch.core.util.Util;
 
 import java.util.Collection;
 import java.util.HashMap;
@@ -35,7 +35,7 @@ public class AttachmentHelper {
   }
 
   public void fetchAttachments() {
-    messageIdToAttachments = SignalDatabase.attachments().getAttachmentsForMessages(messageIds);
+    messageIdToAttachments = PirtchDatabase.attachments().getAttachmentsForMessages(messageIds);
   }
 
   public @NonNull List<MessageRecord> buildUpdatedModels(@NonNull Context context, @NonNull List<MessageRecord> records) {

@@ -4,7 +4,7 @@ import android.os.PowerManager;
 
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 
 /**
  * Controls access to the proximity lock.
@@ -24,7 +24,7 @@ class ProximityLock {
 
   private @Nullable PowerManager.WakeLock getProximityLock(PowerManager pm) {
     if (pm.isWakeLockLevelSupported(PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK)) {
-      return pm.newWakeLock(PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK, "signal:proximity");
+      return pm.newWakeLock(PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK, "pirtch:proximity");
     } else {
       return null;
     }

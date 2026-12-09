@@ -30,11 +30,11 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.signal.appsettings.backups.BackupCreationProgress
-import org.signal.appsettings.chats.ChatExportState
-import org.signal.appsettings.chats.ChatsSettingsEvents
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
+import org.pirtch.appsettings.backups.BackupCreationProgress
+import org.pirtch.appsettings.chats.ChatExportState
+import org.pirtch.appsettings.chats.ChatsSettingsEvents
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
 import org.thoughtcrime.securesms.keyvalue.protos.LocalBackupCreationProgress
 import org.thoughtcrime.securesms.testing.CoroutineDispatcherRule
 

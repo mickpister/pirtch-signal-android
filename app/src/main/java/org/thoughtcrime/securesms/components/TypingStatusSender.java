@@ -2,11 +2,11 @@ package org.thoughtcrime.securesms.components;
 
 import android.annotation.SuppressLint;
 
-import org.signal.core.util.ThreadUtil;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.ThreadUtil;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.jobs.TypingSendJob;
-import org.signal.core.util.Util;
+import org.pirtch.core.util.Util;
 
 import java.util.HashMap;
 import java.util.Map;

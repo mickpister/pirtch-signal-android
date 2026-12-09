@@ -10,12 +10,12 @@ import androidx.annotation.WorkerThread;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.MediaMetadata;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.R;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.model.MessageRecord;
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.mms.AudioSlide;
 import org.thoughtcrime.securesms.preferences.widgets.NotificationPrivacyPreference;
 import org.thoughtcrime.securesms.recipients.Recipient;
@@ -50,7 +50,7 @@ class VoiceNoteMediaItemFactory {
                                   @NonNull Uri draftUri)
   {
 
-    Recipient threadRecipient = SignalDatabase.threads().getRecipientForThreadId(threadId);
+    Recipient threadRecipient = PirtchDatabase.threads().getRecipientForThreadId(threadId);
     if (threadRecipient == null) {
       threadRecipient = Recipient.UNKNOWN;
     }
@@ -78,11 +78,11 @@ class VoiceNoteMediaItemFactory {
   @Nullable static MediaItem buildMediaItem(@NonNull Context context,
                                             @NonNull MessageRecord messageRecord)
   {
-    int startingPosition = SignalDatabase.messages()
+    int startingPosition = PirtchDatabase.messages()
                                          .getMessagePositionInConversation(messageRecord.getThreadId(),
                                                                            messageRecord.getDateReceived());
 
-    Recipient threadRecipient = Objects.requireNonNull(SignalDatabase.threads()
+    Recipient threadRecipient = Objects.requireNonNull(PirtchDatabase.threads()
                                                                       .getRecipientForThreadId(messageRecord.getThreadId()));
     Recipient  sender          = messageRecord.getFromRecipient();
     Recipient  avatarRecipient = threadRecipient.isGroup() ? threadRecipient : sender;
@@ -130,7 +130,7 @@ class VoiceNoteMediaItemFactory {
     extras.putLong(EXTRA_MESSAGE_ID, messageId);
     extras.putLong(EXTRA_MESSAGE_TIMESTAMP, dateReceived);
 
-    NotificationPrivacyPreference preference = SignalStore.settings().getMessageNotificationsPrivacy();
+    NotificationPrivacyPreference preference = PirtchStore.settings().getMessageNotificationsPrivacy();
 
     String title = getTitle(context, sender, threadRecipient, preference);
 
@@ -175,7 +175,7 @@ class VoiceNoteMediaItemFactory {
       return sender.isSelf() && threadRecipient.isSelf() ? context.getString(R.string.note_to_self)
                                                          : sender.getDisplayName(context);
     } else {
-      return context.getString(R.string.MessageNotifier_signal_message);
+      return context.getString(R.string.MessageNotifier_pirtch_message);
     }
   }
 

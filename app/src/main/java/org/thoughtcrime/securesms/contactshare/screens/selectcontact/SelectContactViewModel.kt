@@ -25,9 +25,9 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.ui.compose.PermissionController
-import org.signal.core.util.logging.Log
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.ui.compose.PermissionController
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.contacts.index.ContactIndexBuildResult
 import org.thoughtcrime.securesms.contacts.index.ContactIndexRecord
 import org.thoughtcrime.securesms.contactshare.SharedContactSource
@@ -167,7 +167,7 @@ class SelectContactViewModel(
 
     val built = when (result) {
       is ContactIndexBuildResult.Success -> ContactsPermissionState.GRANTED
-      is ContactIndexBuildResult.SignalOnly -> ContactsPermissionState.DENIED
+      is ContactIndexBuildResult.PirtchOnly -> ContactsPermissionState.DENIED
 
       ContactIndexBuildResult.OutOfSpace -> {
         Log.w(TAG, "Not enough space to index contacts. Showing an empty list.")
@@ -189,7 +189,7 @@ class SelectContactViewModel(
 
     val count = when (result) {
       is ContactIndexBuildResult.Success -> result.count
-      is ContactIndexBuildResult.SignalOnly -> result.count
+      is ContactIndexBuildResult.PirtchOnly -> result.count
       else -> 0
     }
 

@@ -3,11 +3,11 @@ package org.thoughtcrime.securesms.megaphone
 import android.app.Application
 import androidx.annotation.AnyThread
 import androidx.annotation.WorkerThread
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.database.MegaphoneDatabase
 import org.thoughtcrime.securesms.database.model.MegaphoneRecord
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import java.util.concurrent.Executor
 import kotlin.time.Duration.Companion.days
 
@@ -16,7 +16,7 @@ import kotlin.time.Duration.Companion.days
  * data structures or fields on anything except the executor.
  */
 class MegaphoneRepository(private val context: Application) {
-  private val executor: Executor = SignalExecutors.SERIAL
+  private val executor: Executor = PirtchExecutors.SERIAL
   private val database: MegaphoneDatabase = MegaphoneDatabase.getInstance(context)
   private val databaseCache: MutableMap<Megaphones.Event?, MegaphoneRecord> = mutableMapOf()
 
@@ -60,7 +60,7 @@ class MegaphoneRepository(private val context: Application) {
   @AnyThread
   fun getNextMegaphone(callback: Callback<Megaphone?>) {
     executor.execute {
-      if (enabled && SignalStore.account.isRegistered) {
+      if (enabled && PirtchStore.account.isRegistered) {
         init()
 
         val currentTime = System.currentTimeMillis()

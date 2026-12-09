@@ -12,15 +12,15 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.signal.core.models.backup.MessageBackupKey
-import org.signal.core.util.ServiceUtil
-import org.signal.core.util.Util
-import org.signal.core.util.logging.Log
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.models.backup.MessageBackupKey
+import org.pirtch.core.util.ServiceUtil
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.logging.Log
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.LinkedDeviceInactiveCheckJob
 import org.thoughtcrime.securesms.jobs.NewLinkedDeviceNotificationJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.linkdevice.LinkDeviceRepository.LinkDeviceResult
 import org.thoughtcrime.securesms.linkdevice.LinkDeviceRepository.getPlaintextDevice
 import org.thoughtcrime.securesms.linkdevice.LinkDeviceSettingsState.DialogState
@@ -28,8 +28,8 @@ import org.thoughtcrime.securesms.linkdevice.LinkDeviceSettingsState.OneTimeEven
 import org.thoughtcrime.securesms.linkdevice.LinkDeviceSettingsState.QrCodeState
 import org.thoughtcrime.securesms.logsubmit.SubmitDebugLogRepository
 import org.thoughtcrime.securesms.notifications.NotificationIds
-import org.whispersystems.signalservice.api.link.TransferArchiveError
-import org.whispersystems.signalservice.api.link.WaitForLinkedDeviceResponse
+import org.whispersystems.pirtchservice.api.link.TransferArchiveError
+import org.whispersystems.pirtchservice.api.link.WaitForLinkedDeviceResponse
 import kotlin.jvm.optionals.getOrNull
 import kotlin.time.Duration.Companion.seconds
 
@@ -57,14 +57,14 @@ class LinkDeviceViewModel : ViewModel() {
    * Checks for the existence of a newly linked device and shows a dialog if it has since been unlinked
    */
   private fun checkForNewDevice(devices: List<Device>) {
-    val newLinkedDeviceId = SignalStore.misc.newLinkedDeviceId
-    val newLinkedDeviceCreatedAt = SignalStore.misc.newLinkedDeviceCreatedTime
+    val newLinkedDeviceId = PirtchStore.misc.newLinkedDeviceId
+    val newLinkedDeviceCreatedAt = PirtchStore.misc.newLinkedDeviceCreatedTime
 
     val hasNewLinkedDevice = newLinkedDeviceId > 0
     if (hasNewLinkedDevice) {
       ServiceUtil.getNotificationManager(AppDependencies.application).cancel(NotificationIds.NEW_LINKED_DEVICE)
-      SignalStore.misc.newLinkedDeviceId = 0
-      SignalStore.misc.newLinkedDeviceCreatedTime = 0
+      PirtchStore.misc.newLinkedDeviceId = 0
+      PirtchStore.misc.newLinkedDeviceCreatedTime = 0
     }
 
     val isMissingNewLinkedDevice = devices.none { device -> device.id == newLinkedDeviceId && device.createdMillis == newLinkedDeviceCreatedAt }
@@ -158,7 +158,7 @@ class LinkDeviceViewModel : ViewModel() {
   }
 
   fun markQrEducationSheetSeen() {
-    SignalStore.uiHints.markHasSeenLinkDeviceQrEducationSheet()
+    PirtchStore.uiHints.markHasSeenLinkDeviceQrEducationSheet()
     _state.update {
       it.copy(
         seenQrEducationSheet = true
@@ -175,7 +175,7 @@ class LinkDeviceViewModel : ViewModel() {
     if (LinkDeviceRepository.isValidQr(uri)) {
       val capabilities = uri.getCapabilities()
       val qrCodeState = when {
-        Capability.Numberless !in capabilities && SignalStore.account.pni == null -> QrCodeState.OUTDATED_DEVICE
+        Capability.Numberless !in capabilities && PirtchStore.account.pni == null -> QrCodeState.OUTDATED_DEVICE
         Capability.LinkAndSync in capabilities -> QrCodeState.VALID_WITH_SYNC
         else -> QrCodeState.VALID_WITHOUT_SYNC
       }

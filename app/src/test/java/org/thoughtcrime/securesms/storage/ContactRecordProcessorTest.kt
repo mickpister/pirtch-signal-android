@@ -14,22 +14,22 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.BeforeClass
 import org.junit.Test
-import org.signal.core.models.ServiceId
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.ServiceId.PNI
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.ServiceId.PNI
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.database.RecipientTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.jobs.RetrieveProfileJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.releasechannel.ReleaseChannel
 import org.thoughtcrime.securesms.testutil.EmptyLogger
-import org.whispersystems.signalservice.api.storage.SignalContactRecord
-import org.whispersystems.signalservice.api.storage.StorageId
-import org.whispersystems.signalservice.internal.storage.protos.ContactRecord
-import org.whispersystems.signalservice.internal.storage.protos.OptionalBool
+import org.whispersystems.pirtchservice.api.storage.PirtchContactRecord
+import org.whispersystems.pirtchservice.api.storage.StorageId
+import org.whispersystems.pirtchservice.internal.storage.protos.ContactRecord
+import org.whispersystems.pirtchservice.internal.storage.protos.OptionalBool
 import java.util.UUID
 
 class ContactRecordProcessorTest {
@@ -38,19 +38,19 @@ class ContactRecordProcessorTest {
 
   @Before
   fun setup() {
-    mockkObject(SignalStore)
-    every { SignalStore.account.isPrimaryDevice } returns true
-    every { SignalStore.account.e164 } returns "+11234567890"
+    mockkObject(PirtchStore)
+    every { PirtchStore.account.isPrimaryDevice } returns true
+    every { PirtchStore.account.e164 } returns "+11234567890"
 
     recipientTable = mockk(relaxed = true)
   }
 
   @After
   fun tearDown() {
-    unmockkObject(SignalStore)
+    unmockkObject(PirtchStore)
     unmockkObject(Recipient.Companion)
     unmockkObject(RetrieveProfileJob.Companion)
-    unmockkObject(SignalDatabase.Companion)
+    unmockkObject(PirtchDatabase.Companion)
   }
 
   @Test
@@ -460,7 +460,7 @@ class ContactRecordProcessorTest {
   @Test
   fun `merge, identityKeys conflict on linked device, useRemote`() {
     // GIVEN
-    every { SignalStore.account.isPrimaryDevice } returns false
+    every { PirtchStore.account.isPrimaryDevice } returns false
     val subject = ContactRecordProcessor(ACI_A, PNI_A, E164_A, recipientTable, mutableSetOf())
 
     val local = buildRecord(
@@ -491,13 +491,13 @@ class ContactRecordProcessorTest {
   @Test
   fun `merge, identityKeys conflict on linked device but has ACI, keepLocal`() {
     // GIVEN
-    every { SignalStore.account.isPrimaryDevice } returns false
+    every { PirtchStore.account.isPrimaryDevice } returns false
     mockkObject(Recipient.Companion)
     mockkObject(RetrieveProfileJob.Companion)
-    mockkObject(SignalDatabase.Companion)
+    mockkObject(PirtchDatabase.Companion)
     every { Recipient.trustedPush(any(), any(), any()) } returns mockk(relaxed = true)
     every { RetrieveProfileJob.enqueueToResolveIdentityKeyConflict(any<RecipientId>()) } returns Unit
-    every { SignalDatabase.runPostSuccessfulTransaction(any<Runnable>()) } answers { firstArg<Runnable>().run() }
+    every { PirtchDatabase.runPostSuccessfulTransaction(any<Runnable>()) } answers { firstArg<Runnable>().run() }
 
     val subject = ContactRecordProcessor(ACI_A, PNI_A, E164_A, recipientTable, mutableSetOf())
 
@@ -533,10 +533,10 @@ class ContactRecordProcessorTest {
     // GIVEN
     mockkObject(Recipient.Companion)
     mockkObject(RetrieveProfileJob.Companion)
-    mockkObject(SignalDatabase.Companion)
+    mockkObject(PirtchDatabase.Companion)
     every { Recipient.trustedPush(any(), any(), any()) } returns mockk(relaxed = true)
     every { RetrieveProfileJob.enqueueToResolveIdentityKeyConflict(any<RecipientId>()) } returns Unit
-    every { SignalDatabase.runPostSuccessfulTransaction(any<Runnable>()) } answers { firstArg<Runnable>().run() }
+    every { PirtchDatabase.runPostSuccessfulTransaction(any<Runnable>()) } answers { firstArg<Runnable>().run() }
 
     val subject = ContactRecordProcessor(ACI_A, PNI_A, E164_A, recipientTable, mutableSetOf())
 
@@ -572,10 +572,10 @@ class ContactRecordProcessorTest {
     // GIVEN
     mockkObject(Recipient.Companion)
     mockkObject(RetrieveProfileJob.Companion)
-    mockkObject(SignalDatabase.Companion)
+    mockkObject(PirtchDatabase.Companion)
     every { Recipient.trustedPush(any(), any(), any()) } returns mockk(relaxed = true)
     every { RetrieveProfileJob.enqueueToResolveIdentityKeyConflict(any<RecipientId>()) } returns Unit
-    every { SignalDatabase.runPostSuccessfulTransaction(any<Runnable>()) } answers { firstArg<Runnable>().run() }
+    every { PirtchDatabase.runPostSuccessfulTransaction(any<Runnable>()) } answers { firstArg<Runnable>().run() }
 
     val callerSet = mutableSetOf(STORAGE_ID_C)
     val subject = ContactRecordProcessor(ACI_A, PNI_A, E164_A, recipientTable, callerSet)
@@ -669,7 +669,7 @@ class ContactRecordProcessorTest {
   @Test
   fun `merge, identityKeys match on linked device, keepLocal`() {
     // GIVEN
-    every { SignalStore.account.isPrimaryDevice } returns false
+    every { PirtchStore.account.isPrimaryDevice } returns false
     val subject = ContactRecordProcessor(ACI_A, PNI_A, E164_A, recipientTable, mutableSetOf())
 
     val local = buildRecord(
@@ -729,7 +729,7 @@ class ContactRecordProcessorTest {
   @Test
   fun `merge, remote identityKey missing on linked device, keepLocal`() {
     // GIVEN
-    every { SignalStore.account.isPrimaryDevice } returns false
+    every { PirtchStore.account.isPrimaryDevice } returns false
     val subject = ContactRecordProcessor(ACI_A, PNI_A, E164_A, recipientTable, mutableSetOf())
 
     val local = buildRecord(
@@ -968,8 +968,8 @@ class ContactRecordProcessorTest {
     assertEquals(2000L, result.proto.hiddenAtTimestamp)
   }
 
-  private fun buildRecord(id: StorageId = STORAGE_ID_A, record: ContactRecord): SignalContactRecord {
-    return SignalContactRecord(id, record)
+  private fun buildRecord(id: StorageId = STORAGE_ID_A, record: ContactRecord): PirtchContactRecord {
+    return PirtchContactRecord(id, record)
   }
 
   private class TestKeyGenerator(private val value: StorageId) : StorageKeyGenerator {

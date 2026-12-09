@@ -8,13 +8,13 @@ package org.thoughtcrime.securesms.recipients
 import androidx.annotation.WorkerThread
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.contacts.sync.ContactDiscovery
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.phonenumbers.NumberUtil
-import org.thoughtcrime.securesms.util.SignalE164Util
+import org.thoughtcrime.securesms.util.PirtchE164Util
 import java.io.IOException
 import kotlin.time.Duration.Companion.seconds
 
@@ -27,7 +27,7 @@ object RecipientRepository {
   private val TAG = Log.tag(RecipientRepository::class.java)
 
   /**
-   * Validates whether the provided [PhoneNumber] is a registered Signal user. Checks locally first, then queries the CDSI directory if needed.
+   * Validates whether the provided [PhoneNumber] is a registered Pirtch user. Checks locally first, then queries the CDSI directory if needed.
    */
   suspend fun lookup(phone: PhoneNumber): PhoneLookupResult {
     return withContext(Dispatchers.IO) {
@@ -36,7 +36,7 @@ object RecipientRepository {
   }
 
   /**
-   * Validates whether the provided [RecipientId]s are registered Signal users.
+   * Validates whether the provided [RecipientId]s are registered Pirtch users.
    */
   suspend fun lookup(recipientIds: List<RecipientId>): IdLookupResult {
     val recipientsNeedingRegistrationCheck = Recipient
@@ -62,7 +62,7 @@ object RecipientRepository {
     val allRecipients = Recipient.resolvedList(recipientIds)
     val (registeredRecipients, unregisteredRecipients) = allRecipients.partition { it.isRegistered && it.hasServiceId }
     return if (unregisteredRecipients.isNotEmpty()) {
-      Log.w(TAG, "Found ${unregisteredRecipients.size} non-Signal users: ${unregisteredRecipients.joinToString(", ") { it.id.toString() }}")
+      Log.w(TAG, "Found ${unregisteredRecipients.size} non-Pirtch users: ${unregisteredRecipients.joinToString(", ") { it.id.toString() }}")
       IdLookupResult.FoundSome(found = registeredRecipients, notFound = unregisteredRecipients)
     } else {
       IdLookupResult.FoundAll(registeredRecipients)
@@ -78,13 +78,13 @@ object RecipientRepository {
   @WorkerThread
   @JvmStatic
   fun lookupNewE164(inputE164: String): PhoneLookupResult {
-    val e164 = SignalE164Util.formatAsE164(inputE164)
+    val e164 = PirtchE164Util.formatAsE164(inputE164)
 
     if (e164 == null || !NumberUtil.isVisuallyValidNumber(e164)) {
       return PhoneLookupResult.InvalidPhone(inputE164)
     }
 
-    val matchingFullRecipientId = SignalDatabase.recipients.getByE164IfRegisteredAndDiscoverable(e164)
+    val matchingFullRecipientId = PirtchDatabase.recipients.getByE164IfRegisteredAndDiscoverable(e164)
     if (matchingFullRecipientId != null) {
       Log.i(TAG, "Already have a full, discoverable recipient for $e164. $matchingFullRecipientId")
       return PhoneLookupResult.Found(recipient = Recipient.resolved(matchingFullRecipientId), phone = PhoneNumber(e164))

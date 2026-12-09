@@ -6,7 +6,7 @@
 package org.thoughtcrime.securesms.components.settings.app.backups.remote
 
 /**
- * Sent through the [org.signal.core.ui.navigation.ResultEventBus] when the backup key screen finishes rotating the key,
+ * Sent through the [org.pirtch.core.ui.navigation.ResultEventBus] when the backup key screen finishes rotating the key,
  * for whichever screen sent the user there to do it.
  */
 data object BackupKeyRotated

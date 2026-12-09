@@ -1,14 +1,14 @@
 package org.thoughtcrime.securesms.database
 
 import android.content.ContentValues
-import org.signal.core.database.SqlUtil.buildArgs
-import org.signal.core.models.recipients.RecipientId
-import org.whispersystems.signalservice.internal.push.Content
+import org.pirtch.core.database.SqlUtil.buildArgs
+import org.pirtch.core.models.recipients.RecipientId
+import org.whispersystems.pirtchservice.internal.push.Content
 
 object TestDbUtils {
 
   fun setMessageReceived(messageId: Long, timestamp: Long) {
-    val database: SQLiteDatabase = SignalDatabase.messages.databaseHelper.signalWritableDatabase
+    val database: SQLiteDatabase = PirtchDatabase.messages.databaseHelper.pirtchWritableDatabase
     val contentValues = ContentValues()
     contentValues.put(MessageTable.DATE_RECEIVED, timestamp)
     val rowsUpdated = database.update(MessageTable.TABLE_NAME, contentValues, DatabaseTable.ID_WHERE, buildArgs(messageId))
@@ -18,7 +18,7 @@ object TestDbUtils {
    * Bulk-inserts a reaction on every Nth message (by _id modulo) in the given thread.
    */
   fun insertReactionsForThread(threadId: Long, authorId: RecipientId, moduloFilter: Int) {
-    val db = SignalDatabase.messages.databaseHelper.signalWritableDatabase
+    val db = PirtchDatabase.messages.databaseHelper.pirtchWritableDatabase
     db.execSQL(
       """
       INSERT INTO reaction (message_id, author_id, emoji, date_sent, date_received)
@@ -34,7 +34,7 @@ object TestDbUtils {
    * Bulk-inserts group receipt rows for every message in the given thread, one row per member.
    */
   fun insertGroupReceiptsForThread(threadId: Long, memberRecipientIds: List<RecipientId>) {
-    val db = SignalDatabase.messages.databaseHelper.signalWritableDatabase
+    val db = PirtchDatabase.messages.databaseHelper.pirtchWritableDatabase
     db.beginTransaction()
     try {
       for (recipientId in memberRecipientIds) {
@@ -58,7 +58,7 @@ object TestDbUtils {
    * Bulk-inserts a mention on every Nth message (by _id modulo) in the given thread.
    */
   fun insertMentionsForThread(threadId: Long, mentionedRecipientId: RecipientId, moduloFilter: Int) {
-    val db = SignalDatabase.messages.databaseHelper.signalWritableDatabase
+    val db = PirtchDatabase.messages.databaseHelper.pirtchWritableDatabase
     db.execSQL(
       """
       INSERT INTO mention (thread_id, message_id, recipient_id, range_start, range_length)
@@ -72,7 +72,7 @@ object TestDbUtils {
 
   fun getOutgoingMessageTimestamps(threadId: Long, selfRecipientId: Long): List<Long> {
     val timestamps = mutableListOf<Long>()
-    SignalDatabase.messages.databaseHelper.signalReadableDatabase.query(
+    PirtchDatabase.messages.databaseHelper.pirtchReadableDatabase.query(
       MessageTable.TABLE_NAME,
       arrayOf(MessageTable.DATE_SENT),
       "${MessageTable.THREAD_ID} = ? AND ${MessageTable.FROM_RECIPIENT_ID} = ?",
@@ -89,7 +89,7 @@ object TestDbUtils {
   }
 
   fun insertMessageSendLogEntries(messageIds: List<Long>, timestamps: List<Long>, recipientIds: List<RecipientId>) {
-    val db = SignalDatabase.messages.databaseHelper.signalWritableDatabase
+    val db = PirtchDatabase.messages.databaseHelper.pirtchWritableDatabase
     val dummyContent = Content.Builder().build().encode()
 
     db.beginTransaction()

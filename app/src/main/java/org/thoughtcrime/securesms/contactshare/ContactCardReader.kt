@@ -10,8 +10,8 @@ import android.net.Uri
 import android.provider.ContactsContract
 import androidx.annotation.WorkerThread
 import ezvcard.Ezvcard
-import org.signal.contacts.SystemContactsRepository
-import org.signal.core.util.logging.Log
+import org.pirtch.contacts.SystemContactsRepository
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.contacts.avatars.ContactPhoto
 import org.thoughtcrime.securesms.contactshare.Contact.Avatar
 import org.thoughtcrime.securesms.contactshare.Contact.Email
@@ -21,7 +21,7 @@ import org.thoughtcrime.securesms.contactshare.Contact.PostalAddress
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.mms.PartAuthority
 import org.thoughtcrime.securesms.recipients.Recipient
-import org.thoughtcrime.securesms.util.SignalE164Util
+import org.thoughtcrime.securesms.util.PirtchE164Util
 
 /** Reads a contact card off a uri, either an address book entry or a vcard attachment. */
 class ContactCardReader(context: Context) {
@@ -74,7 +74,7 @@ class ContactCardReader(context: Context) {
 
     val phones = listOf(Phone(number, VCardUtil.phoneTypeFromContactType(picked.type), picked.label))
 
-    return Contact(name, null, phones, emptyList(), emptyList(), signalAvatar(phones))
+    return Contact(name, null, phones, emptyList(), emptyList(), pirtchAvatar(phones))
   }
 
   /** A .vcf, which carries no contact id and so cannot go through [readSystemContact]. */
@@ -170,19 +170,19 @@ class ContactCardReader(context: Context) {
       }
   }
 
-  /** The address book photo, else the Signal photo of whoever the numbers match. */
+  /** The address book photo, else the Pirtch photo of whoever the numbers match. */
   private fun avatar(contactId: Long, phoneNumbers: List<Phone>): Avatar? {
     SystemContactsRepository.getAvatarUri(context, contactId)?.let { uri ->
       return Avatar(uri, false)
     }
 
-    return signalAvatar(phoneNumbers)
+    return pirtchAvatar(phoneNumbers)
   }
 
-  private fun signalAvatar(phoneNumbers: List<Phone>): Avatar? {
+  private fun pirtchAvatar(phoneNumbers: List<Phone>): Avatar? {
     return phoneNumbers
       .asSequence()
-      .mapNotNull { SignalE164Util.formatAsE164(it.number) }
+      .mapNotNull { PirtchE164Util.formatAsE164(it.number) }
       .mapNotNull { recipientAvatar(it) }
       .firstOrNull()
   }

@@ -5,12 +5,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.fragment.app.FragmentManager
-import org.signal.core.models.badges.Badge
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.BottomSheetUtil
-import org.signal.core.ui.compose.BottomSheets
-import org.signal.core.ui.compose.ComposeBottomSheetDialogFragment
-import org.signal.core.util.getParcelableCompat
+import org.pirtch.core.models.badges.Badge
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.BottomSheetUtil
+import org.pirtch.core.ui.compose.BottomSheets
+import org.pirtch.core.ui.compose.ComposeBottomSheetDialogFragment
+import org.pirtch.core.util.getParcelableCompat
 
 /**
  * Fragment host for [ViewBadgeSheetEntry], for screens that show sheets as dialog fragments. Composable screens use

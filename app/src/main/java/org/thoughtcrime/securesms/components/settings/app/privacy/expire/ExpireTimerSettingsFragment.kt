@@ -8,7 +8,7 @@ package org.thoughtcrime.securesms.components.settings.app.privacy.expire
 import android.os.Bundle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import org.signal.core.ui.compose.ComposeFragment
+import org.pirtch.core.ui.compose.ComposeFragment
 import org.thoughtcrime.securesms.components.settings.app.appSettingsRouter
 
 /**

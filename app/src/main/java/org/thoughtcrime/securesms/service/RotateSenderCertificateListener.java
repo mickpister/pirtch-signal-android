@@ -5,10 +5,10 @@ import android.content.Context;
 
 import androidx.annotation.VisibleForTesting;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.jobs.RotateCertificateJob;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 
 import java.util.concurrent.TimeUnit;
 
@@ -20,7 +20,7 @@ public class RotateSenderCertificateListener extends PersistentAlarmManagerListe
 
   @Override
   protected long getNextScheduledExecutionTime(Context context) {
-    return resolveNextExecutionTime(SignalStore.certificate().getLastRotationTime(), System.currentTimeMillis());
+    return resolveNextExecutionTime(PirtchStore.certificate().getLastRotationTime(), System.currentTimeMillis());
   }
 
   @Override

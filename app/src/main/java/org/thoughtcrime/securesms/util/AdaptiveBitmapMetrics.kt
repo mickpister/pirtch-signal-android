@@ -7,7 +7,7 @@ package org.thoughtcrime.securesms.util
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import org.signal.core.util.dp
+import org.pirtch.core.util.dp
 import kotlin.math.ceil
 import kotlin.math.floor
 

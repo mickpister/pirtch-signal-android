@@ -1,10 +1,10 @@
 plugins {
-  id("signal-library")
+  id("pirtch-library")
   alias(libs.plugins.compose.compiler)
 }
 
 android {
-  namespace = "org.signal.uicomponents"
+  namespace = "org.pirtch.uicomponents"
 
   buildFeatures {
     compose = true

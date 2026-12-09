@@ -9,11 +9,11 @@ import android.content.Intent
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
-import org.signal.appsettings.usernamelinks.UsernameLinkShareSheetContent
-import org.signal.appsettings.usernamelinks.UsernameLinkShareSheetEvent
-import org.signal.core.ui.compose.BottomSheets
-import org.signal.core.ui.compose.LocalBottomSheetHostState
-import org.signal.core.util.Util
+import org.pirtch.appsettings.usernamelinks.UsernameLinkShareSheetContent
+import org.pirtch.appsettings.usernamelinks.UsernameLinkShareSheetEvent
+import org.pirtch.core.ui.compose.BottomSheets
+import org.pirtch.core.ui.compose.LocalBottomSheetHostState
+import org.pirtch.core.util.Util
 
 /**
  * A sheet for copying or sharing [usernameLink]. Copying calls [onLinkCopied] so the screen beneath can confirm it.

@@ -18,7 +18,7 @@ import androidx.annotation.Nullable;
 
 import com.bumptech.glide.RequestManager;
 
-import org.signal.core.ui.view.Stub;
+import org.pirtch.core.ui.view.Stub;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.components.transfercontrols.TransferControlView;
 import org.thoughtcrime.securesms.components.transfercontrols.TransferControls;

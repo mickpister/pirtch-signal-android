@@ -1,4 +1,4 @@
-package org.signal.glide
+package org.pirtch.glide
 
 object Log {
   fun tag(clazz: Class<*>?): String {

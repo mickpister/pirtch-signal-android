@@ -6,8 +6,8 @@
 package org.thoughtcrime.securesms.database.helpers.migration
 
 import android.app.Application
-import org.signal.core.database.SqlUtil
-import org.signal.core.util.logging.Log
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 
 /**
@@ -16,7 +16,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Important: May be ran twice depending on people's upgrade path during the beta.
  */
 @Suppress("ClassName")
-object V252_AttachmentOffloadRestoredAtColumn : SignalDatabaseMigration {
+object V252_AttachmentOffloadRestoredAtColumn : PirtchDatabaseMigration {
 
   private val TAG = Log.tag(V252_AttachmentOffloadRestoredAtColumn::class)
 

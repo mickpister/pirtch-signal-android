@@ -29,8 +29,8 @@
     <string name="StorageUtil__s_s">%1$s/%2$s</string>
 
     <!-- DevicePinAuthEducationSheet -->
-    <!-- Body of bottom sheet explaining that users should use their device pin or biometrics and not their Signal pin -->
-    <string name="LinkDeviceFragment__tap_continue_and_enter_phone">Kliko \"Vazhdo\" dhe vendos kodin e zhbllokimit të telefonit për konfirmim. Mos vendos PIN-in e Signal.</string>
+    <!-- Body of bottom sheet explaining that users should use their device pin or biometrics and not their Pirtch pin -->
+    <string name="LinkDeviceFragment__tap_continue_and_enter_phone">Kliko \"Vazhdo\" dhe vendos kodin e zhbllokimit të telefonit për konfirmim. Mos vendos PIN-in e Pirtch.</string>
     <!-- Button that dismisses the bottom sheet -->
     <string name="LinkDeviceFragment__continue">Vazhdo</string>
 

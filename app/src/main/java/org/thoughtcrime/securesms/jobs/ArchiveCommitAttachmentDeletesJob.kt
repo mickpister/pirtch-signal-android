@@ -7,20 +7,20 @@ package org.thoughtcrime.securesms.jobs
 
 import androidx.annotation.VisibleForTesting
 import arrow.core.Either
-import org.signal.core.models.backup.MediaId
-import org.signal.core.util.Base64
-import org.signal.core.util.logging.Log
-import org.signal.network.service.ArchiveError
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.models.backup.MediaId
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.service.ArchiveError
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.attachments.Cdn
 import org.thoughtcrime.securesms.backup.v2.ArchivedMediaObject
 import org.thoughtcrime.securesms.database.AttachmentTable
 import org.thoughtcrime.securesms.database.BackupMediaSnapshotTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.jobmanager.CoroutineJob
 import org.thoughtcrime.securesms.jobmanager.Job
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 
@@ -59,7 +59,7 @@ class ArchiveCommitAttachmentDeletesJob private constructor(parameters: Paramete
 
         val mediaToDelete = chunk.filter { it.cdn == Cdn.CDN_3.cdnNumber }.map { it.toDeleteBackupMediaItem() }
 
-        when (val result = SignalNetwork.archiveService.deleteArchivedMedia(mediaToDelete)) {
+        when (val result = PirtchNetwork.archiveService.deleteArchivedMedia(mediaToDelete)) {
           is Either.Right -> {
             Log.i(tag, "Successfully deleted ${chunk.size} attachments off of the CDN. (Note: Count includes thumbnails)", true)
           }
@@ -113,18 +113,18 @@ class ArchiveCommitAttachmentDeletesJob private constructor(parameters: Paramete
   override fun getFactoryKey(): String = KEY
 
   override suspend fun doRun(): Result {
-    if (!SignalStore.backup.backsUpMedia) {
+    if (!PirtchStore.backup.backsUpMedia) {
       Log.w(TAG, "This user doesn't back up media! Skipping.")
       return Result.success()
     }
 
     // Read once so every page judges against the same threshold, even if a backup finishes while we're paging.
-    val messageInclusionCutoffTime = SignalStore.backup.lastUsedMessageCutoffTime
+    val messageInclusionCutoffTime = PirtchStore.backup.lastUsedMessageCutoffTime
 
     var retainedCount = 0
     var unknownCdnCount = 0
     var lastId = 0L
-    var page = SignalDatabase.backupMediaSnapshots.getPageOfOldMediaEntries(pageSize = REMOTE_DELETE_BATCH_SIZE, afterId = lastId)
+    var page = PirtchDatabase.backupMediaSnapshots.getPageOfOldMediaEntries(pageSize = REMOTE_DELETE_BATCH_SIZE, afterId = lastId)
 
     while (page.isNotEmpty()) {
       if (isCanceled) {
@@ -139,11 +139,11 @@ class ArchiveCommitAttachmentDeletesJob private constructor(parameters: Paramete
       val (thumbnailPage, fullSizePage) = page.partition { it.isThumbnail }
 
       val fullSizeByMediaName = fullSizePage.groupBy { it.mediaNameParts() }
-      val unreferencedFullSizeNames = SignalDatabase.attachments.getMediaNamesWithNoAttachment(fullSizeByMediaName.keys, messageInclusionCutoffTime)
+      val unreferencedFullSizeNames = PirtchDatabase.attachments.getMediaNamesWithNoAttachment(fullSizeByMediaName.keys, messageInclusionCutoffTime)
       val unreferencedFullSize = fullSizeByMediaName.filterKeys { it in unreferencedFullSizeNames }.values.flatten()
 
       val thumbnailsByMediaName = thumbnailPage.groupBy { it.mediaNameParts() }
-      val unreferencedThumbnailNames = SignalDatabase.attachments.getMediaNamesWithNoEligibleThumbnail(thumbnailsByMediaName.keys, messageInclusionCutoffTime)
+      val unreferencedThumbnailNames = PirtchDatabase.attachments.getMediaNamesWithNoEligibleThumbnail(thumbnailsByMediaName.keys, messageInclusionCutoffTime)
       val unreferencedThumbnails = thumbnailsByMediaName.filterKeys { it in unreferencedThumbnailNames }.values.flatten()
 
       val unreferencedEntries = unreferencedFullSize + unreferencedThumbnails
@@ -161,10 +161,10 @@ class ArchiveCommitAttachmentDeletesJob private constructor(parameters: Paramete
           cancellationSignal = this::isCanceled
         )?.let { result -> return result }
 
-        SignalDatabase.backupMediaSnapshots.deleteOldMediaObjects(safeToDelete.map { it.mediaId })
+        PirtchDatabase.backupMediaSnapshots.deleteOldMediaObjects(safeToDelete.map { it.mediaId })
       }
 
-      page = SignalDatabase.backupMediaSnapshots.getPageOfOldMediaEntries(pageSize = REMOTE_DELETE_BATCH_SIZE, afterId = lastId)
+      page = PirtchDatabase.backupMediaSnapshots.getPageOfOldMediaEntries(pageSize = REMOTE_DELETE_BATCH_SIZE, afterId = lastId)
     }
 
     if (retainedCount > 0) {

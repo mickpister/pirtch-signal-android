@@ -26,8 +26,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.util.ReflectionHelpers
-import org.signal.core.util.logging.Log
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.util.logging.Log
+import org.pirtch.remoteconfig.RemoteConfig
 import org.signal.ringrtc.AudioConfig
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule

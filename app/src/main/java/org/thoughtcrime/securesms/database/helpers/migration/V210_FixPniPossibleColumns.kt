@@ -6,11 +6,11 @@
 package org.thoughtcrime.securesms.database.helpers.migration
 
 import android.app.Application
-import org.signal.core.database.SqlUtil
-import org.signal.core.models.ServiceId
-import org.signal.core.util.logging.Log
-import org.signal.core.util.requireString
-import org.signal.storage.keyvalue.KeyValueDatabase
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.requireString
+import org.pirtch.storage.keyvalue.KeyValueDatabase
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 
 /**
@@ -22,7 +22,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * then become PNP enabled.
  */
 @Suppress("ClassName")
-object V210_FixPniPossibleColumns : SignalDatabaseMigration {
+object V210_FixPniPossibleColumns : PirtchDatabaseMigration {
 
   private val TAG = Log.tag(V210_FixPniPossibleColumns::class.java)
 

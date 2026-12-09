@@ -5,7 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@color/signal_colorSurfaceVariant">
+    android:background="@color/pirtch_colorSurfaceVariant">
 
     <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/media_gallery_image"
@@ -39,7 +39,7 @@
         android:gravity="center"
         android:minWidth="26dp"
         android:paddingHorizontal="9.5dp"
-        android:textColor="@color/signal_light_colorNeutral"
+        android:textColor="@color/pirtch_light_colorNeutral"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         tools:text="1" />

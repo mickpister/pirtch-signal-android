@@ -31,17 +31,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.compose.AllDevicePreviews
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.Dividers
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Rows
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.Texts
-import org.signal.core.ui.fonts.SignalSymbols
-import org.signal.core.ui.fonts.SignalSymbols.buildSignalSymbolAnnotatedString
-import org.signal.emoji.EmojiText
+import org.pirtch.core.ui.compose.AllDevicePreviews
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.Dividers
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Texts
+import org.pirtch.core.ui.fonts.PirtchSymbols
+import org.pirtch.core.ui.fonts.PirtchSymbols.buildPirtchSymbolAnnotatedString
+import org.pirtch.emoji.EmojiText
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.avatar.AvatarImage
 import org.thoughtcrime.securesms.components.settings.conversation.group.GroupSettingsState.Dialog
@@ -71,7 +71,7 @@ import org.thoughtcrime.securesms.groups.memberlabel.MemberLabelPill
 import org.thoughtcrime.securesms.groups.memberlabel.StyledMemberLabel
 import org.thoughtcrime.securesms.profiles.ProfileName
 import org.thoughtcrime.securesms.recipients.Recipient
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Settings for a group conversation.
@@ -116,7 +116,7 @@ fun GroupSettingsScreen(
         if (state.isClosed) {
           val label = if (state.isTerminated) {
             val ended = stringResource(R.string.ConversationSettingsFragment__this_group_was_ended)
-            buildSignalSymbolAnnotatedString(glyphStart = SignalSymbols.Glyph.GROUP_X) { append(ended) }
+            buildPirtchSymbolAnnotatedString(glyphStart = PirtchSymbols.Glyph.GROUP_X) { append(ended) }
           } else {
             AnnotatedString(stringResource(R.string.ConversationSettingsFragment__youre_no_longer_a_member_of_this_group))
           }
@@ -297,7 +297,7 @@ private fun LazyListScope.managementSection(
       Rows.TextRow(
         text = stringResource(R.string.ConversationSettingsFragment__group_link),
         label = stringResource(if (state.groupLinkEnabled) CoreUiR.string.preferences_on else CoreUiR.string.preferences_off),
-        icon = SignalIcons.Link.painter,
+        icon = PirtchIcons.Link.painter,
         enabled = state.isActive && !state.isDeprecatedOrUnregistered,
         onClick = { onEvent(GroupSettingsEvent.GroupLinkClicked) }
       )
@@ -316,7 +316,7 @@ private fun LazyListScope.managementSection(
     item {
       Rows.TextRow(
         text = stringResource(R.string.ConversationSettingsFragment__requests_and_invites),
-        icon = SignalIcons.Group.painter,
+        icon = PirtchIcons.Group.painter,
         enabled = state.isActive && !state.isDeprecatedOrUnregistered,
         onClick = { onEvent(GroupSettingsEvent.RequestsAndInvitesClicked) }
       )
@@ -326,7 +326,7 @@ private fun LazyListScope.managementSection(
       item {
         Rows.TextRow(
           text = stringResource(R.string.ConversationSettingsFragment__permissions),
-          icon = SignalIcons.Lock.painter,
+          icon = PirtchIcons.Lock.painter,
           enabled = state.isActive && !state.isDeprecatedOrUnregistered,
           onClick = { onEvent(GroupSettingsEvent.PermissionsClicked) }
         )

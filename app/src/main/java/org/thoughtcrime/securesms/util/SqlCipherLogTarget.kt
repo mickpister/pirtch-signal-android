@@ -7,7 +7,7 @@ package org.thoughtcrime.securesms.util
 
 import net.zetetic.database.LogTarget
 import net.zetetic.database.Logger
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 
 object SqlCipherLogTarget : LogTarget {
   override fun isLoggable(tag: String?, priority: Int): Boolean {

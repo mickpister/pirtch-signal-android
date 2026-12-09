@@ -63,16 +63,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.compose.AllDevicePreviews
-import org.signal.core.ui.compose.AnimatedFlowRow
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.IconButtons
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Rows
-import org.signal.core.ui.compose.horizontalGutters
+import org.pirtch.core.ui.compose.AllDevicePreviews
+import org.pirtch.core.ui.compose.AnimatedFlowRow
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.IconButtons
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.horizontalGutters
 import org.thoughtcrime.securesms.R
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

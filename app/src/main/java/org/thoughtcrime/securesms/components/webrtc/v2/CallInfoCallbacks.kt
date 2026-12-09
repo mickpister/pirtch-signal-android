@@ -56,16 +56,16 @@ class CallInfoCallbacks(
       .setNegativeButton(android.R.string.cancel, null)
       .setMessage(activity.resources.getString(R.string.CallLinkInfoSheet__remove_s_from_the_call, callParticipant.recipient.getShortDisplayName(activity)))
       .setPositiveButton(R.string.CallLinkInfoSheet__remove) { _, _ ->
-        AppDependencies.signalCallManager.removeFromCallLink(callParticipant)
+        AppDependencies.pirtchCallManager.removeFromCallLink(callParticipant)
       }
       .setNeutralButton(R.string.CallLinkInfoSheet__block_from_call) { _, _ ->
-        AppDependencies.signalCallManager.blockFromCallLink(callParticipant)
+        AppDependencies.pirtchCallManager.blockFromCallLink(callParticipant)
       }
       .show()
   }
 
   override fun onMuteAudio(callParticipant: CallParticipant) {
-    AppDependencies.signalCallManager.sendRemoteMuteRequest(callParticipant)
+    AppDependencies.pirtchCallManager.sendRemoteMuteRequest(callParticipant)
   }
 
   override fun onRemoveFromCall(callParticipant: CallParticipant) {
@@ -73,10 +73,10 @@ class CallInfoCallbacks(
       .setNegativeButton(android.R.string.cancel, null)
       .setMessage(activity.resources.getString(R.string.CallLinkInfoSheet__remove_s_from_the_call, callParticipant.recipient.getShortDisplayName(activity)))
       .setPositiveButton(R.string.CallLinkInfoSheet__remove) { _, _ ->
-        AppDependencies.signalCallManager.removeFromCallLink(callParticipant)
+        AppDependencies.pirtchCallManager.removeFromCallLink(callParticipant)
       }
       .setNeutralButton(R.string.CallLinkInfoSheet__block_from_call) { _, _ ->
-        AppDependencies.signalCallManager.blockFromCallLink(callParticipant)
+        AppDependencies.pirtchCallManager.blockFromCallLink(callParticipant)
       }
       .show()
   }

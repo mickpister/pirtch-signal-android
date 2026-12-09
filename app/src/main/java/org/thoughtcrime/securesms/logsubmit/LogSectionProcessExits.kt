@@ -10,7 +10,7 @@ import androidx.annotation.RequiresApi
 import org.thoughtcrime.securesms.database.LocalMetricsDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.util.ProcessExitReasonTracker
-import org.thoughtcrime.securesms.util.SignalLocalMetrics
+import org.thoughtcrime.securesms.util.PirtchLocalMetrics
 
 /**
  * Recent process exits as reported by the system, plus the longer history of force stops kept in local metrics.
@@ -26,7 +26,7 @@ class LogSectionProcessExits : LogSection {
 
   override fun getContent(context: Context): CharSequence {
     val exits = ProcessExitReasonTracker.getExits(context)
-    val forceStops = LocalMetricsDatabase.getInstance(AppDependencies.application).getEventTimes(SignalLocalMetrics.ProcessExit.FORCE_STOP_EVENT, MAX_FORCE_STOPS)
+    val forceStops = LocalMetricsDatabase.getInstance(AppDependencies.application).getEventTimes(PirtchLocalMetrics.ProcessExit.FORCE_STOP_EVENT, MAX_FORCE_STOPS)
 
     return buildString {
       append("-- Recent exits (from the system)\n")

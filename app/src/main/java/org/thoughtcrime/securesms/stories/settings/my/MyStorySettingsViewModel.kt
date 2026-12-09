@@ -7,8 +7,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.logging.Log
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.database.model.DistributionListPrivacyMode
 
 /**
@@ -36,11 +36,11 @@ class MyStorySettingsViewModel(
       MyStorySettingsEvent.NavigateBackClicked -> {
         _actions.send(MyStorySettingsAction.NavigateBack)
       }
-      MyStorySettingsEvent.AllSignalConnectionsClicked -> {
+      MyStorySettingsEvent.AllPirtchConnectionsClicked -> {
         selectPrivacyMode(DistributionListPrivacyMode.ALL)
       }
-      MyStorySettingsEvent.ViewAllSignalConnectionsClicked -> {
-        _actions.send(MyStorySettingsAction.ShowAllSignalConnections)
+      MyStorySettingsEvent.ViewAllPirtchConnectionsClicked -> {
+        _actions.send(MyStorySettingsAction.ShowAllPirtchConnections)
       }
       MyStorySettingsEvent.AllExceptClicked -> {
         selectPrivacyMode(DistributionListPrivacyMode.ALL_EXCEPT)
@@ -51,7 +51,7 @@ class MyStorySettingsViewModel(
         _actions.send(MyStorySettingsAction.NavigateToOnlyShareWith)
       }
       MyStorySettingsEvent.LearnMoreClicked -> {
-        _actions.send(MyStorySettingsAction.ShowSignalConnectionsEducation)
+        _actions.send(MyStorySettingsAction.ShowPirtchConnectionsEducation)
       }
       is MyStorySettingsEvent.RepliesAndReactionsToggled -> {
         repository.setRepliesAndReactionsEnabled(event.enabled)
@@ -75,13 +75,13 @@ class MyStorySettingsViewModel(
   private suspend fun refresh() {
     val privacyState = repository.getPrivacyState()
     val repliesAndReactionsEnabled = repository.getRepliesAndReactionsEnabled()
-    val allSignalConnectionsCount = repository.getAllSignalConnectionsCount()
+    val allPirtchConnectionsCount = repository.getAllPirtchConnectionsCount()
 
     _state.update {
       it.copy(
         myStoryPrivacyState = privacyState,
         areRepliesAndReactionsEnabled = repliesAndReactionsEnabled,
-        allSignalConnectionsCount = allSignalConnectionsCount
+        allPirtchConnectionsCount = allPirtchConnectionsCount
       )
     }
   }

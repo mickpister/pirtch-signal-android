@@ -19,11 +19,11 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.compose.NightPreview
-import org.signal.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.NightPreview
+import org.pirtch.core.ui.compose.Previews
 import org.thoughtcrime.securesms.R
 import kotlin.time.Duration.Companion.seconds
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Popup shown to hint the user that they should swipe between the grid view and
@@ -54,13 +54,13 @@ fun SwipeToSpeakerHintPopup(
       Icon(
         imageVector = ImageVector.vectorResource(id = R.drawable.symbol_arrow_down_24),
         contentDescription = null,
-        tint = colorResource(CoreUiR.color.signal_light_colorOnSecondaryContainer),
+        tint = colorResource(CoreUiR.color.pirtch_light_colorOnSecondaryContainer),
         modifier = Modifier.size(24.dp)
       )
 
       Text(
         text = stringResource(textResId),
-        color = colorResource(CoreUiR.color.signal_light_colorOnSecondaryContainer),
+        color = colorResource(CoreUiR.color.pirtch_light_colorOnSecondaryContainer),
         modifier = Modifier.padding(start = 8.dp)
       )
     }

@@ -4,8 +4,8 @@
   <!-- Removed by excludeNonTranslatables <string name="AccountLockedScreen__learn_more_url" translatable="false">https://support.signal.org/hc/articles/360007059792</string> -->
 
     <string name="RegistrationActivity_take_privacy_with_you_be_yourself_in_every_message">Võta privaatsus endaga kaasa.\nJää iga sõnumiga iseendaks.</string>
-    <!-- Non-English translations should use "Signal is a nonprofit" instead, dropping the 501c3 reference. -->
-    <string name="RegistrationActivity_terms_and_privacy">Signal on mittetulundusühing\nTingimused ja privaatsuseeskirjad</string>
+    <!-- Non-English translations should use "Pirtch is a nonprofit" instead, dropping the 501c3 reference. -->
+    <string name="RegistrationActivity_terms_and_privacy">Pirtch on mittetulundusühing\nTingimused ja privaatsuseeskirjad</string>
     <string name="RegistrationActivity_continue">Jätka</string>
     <!-- Screen title for restoring or transfering account -->
     <string name="registration_activity__restore_or_transfer">Taasta või edasta</string>
@@ -14,7 +14,7 @@
     <!-- Displayed as a title at the top of the screen -->
     <string name="GrantPermissionsFragment__allow_permissions">Õiguste lubamine</string>
     <!-- Displayed as a subtitle at the top of the screen -->
-    <string name="GrantPermissionsFragment__to_help_you_message_people_you_know">Selleks, et sul oleks lihtsam tuttavatele sõnumeid saata, küsib Signal järgmisi nõusolekuid. </string>
+    <string name="GrantPermissionsFragment__to_help_you_message_people_you_know">Selleks, et sul oleks lihtsam tuttavatele sõnumeid saata, küsib Pirtch järgmisi nõusolekuid. </string>
     <!-- Displayed as a text-only action button at the bottom start of the screen -->
     <string name="GrantPermissionsFragment__not_now">Mitte praegu</string>
     <!-- Displayed as an action button at the bottom end of the screen -->
@@ -26,7 +26,7 @@
     <!-- Contacts permission row title -->
     <string name="GrantPermissionsFragment__contacts">Kontaktid</string>
     <!-- Contacts permission row description -->
-    <string name="GrantPermissionsFragment__find_people_you_know">Leia tuttavaid. Sinu kontaktid on krüptitud ega ole Signali teenusele nähtavad.</string>
+    <string name="GrantPermissionsFragment__find_people_you_know">Leia tuttavaid. Sinu kontaktid on krüptitud ega ole Pirtchi teenusele nähtavad.</string>
     <!-- Phone calls permission row title -->
     <string name="GrantPermissionsFragment__phone_calls">Telefonikõned</string>
     <!-- Phone calls permission row description -->
@@ -53,9 +53,9 @@
     <!-- Dialog body shown when the entered phone number is rejected as invalid -->
     <string name="RegistrationActivity_the_number_you_entered_is_not_valid">Tundub, et sinu sisestatud number on kehtetu. Palun kontrolli riigikoodi ja telefoninumbrit ning proovi uuesti.</string>
     <string name="RegistrationActivity_next">Edasi</string>
-    <!-- Button on the phone number screen that starts registering with a purchased Signal Login instead of a phone number -->
+    <!-- Button on the phone number screen that starts registering with a purchased Pirtch Login instead of a phone number -->
     <string name="RegistrationActivity_register_without_number">Registreeri ilma numbrita</string>
-    <!-- Button on the phone number screen, shown when the user already said they have an account to restore, that goes straight to entering their existing Signal Login -->
+    <!-- Button on the phone number screen, shown when the user already said they have an account to restore, that goes straight to entering their existing Pirtch Login -->
     <string name="RegistrationActivity_use_account_id">Kasuta konto ID-d</string>
     <!-- Dialog title to confirm phone number -->
     <string name="RegistrationActivity_is_the_phone_number">Kas sinu allpool toodud telefoninumber on korrektne?</string>
@@ -76,9 +76,9 @@
     <!-- Dialog button that lets the user contact support after their captcha response was rejected -->
     <string name="PhoneNumberEntryScreen__contact_support">Võta ühendust kasutajatoega</string>
     <!-- Subject line of the support email composed when the user\'s captcha response was rejected during registration -->
-    <string name="PhoneNumberEntryScreen__contact_support_email_subject">Signali registreerimine – captchat ei aktsepteeritud Androidi jaoks</string>
+    <string name="PhoneNumberEntryScreen__contact_support_email_subject">Pirtchi registreerimine – captchat ei aktsepteeritud Androidi jaoks</string>
     <!-- Text placed in the body of the support email composed when the user\'s captcha response was rejected. Used to route the request, so it is not translated. -->
-  <!-- Removed by excludeNonTranslatables <string name="PhoneNumberEntryScreen__contact_support_email_filter" translatable="false">Signal Registration - Captcha Not Accepted for Android</string> -->
+  <!-- Removed by excludeNonTranslatables <string name="PhoneNumberEntryScreen__contact_support_email_filter" translatable="false">Pirtch Registration - Captcha Not Accepted for Android</string> -->
 
     <!-- CountryCodePickerScreen -->
     <!-- Title of the country code selection screen -->
@@ -138,9 +138,9 @@
     <!-- Clickable substring linking to contacting support within VerificationCodeScreen__support_bottom_sheet_body_call_to_action -->
     <string name="VerificationCodeScreen__support_bottom_sheet_cta_contact_support_substring">Võta ühendust kasutajatoega</string>
     <!-- Email subject used when contacting support from the verification code screen -->
-    <string name="VerificationCodeScreen__contact_support_email_subject">Signali registreerimine – kinnituskood Androidile</string>
+    <string name="VerificationCodeScreen__contact_support_email_subject">Pirtchi registreerimine – kinnituskood Androidile</string>
     <!-- Text placed in the body of the support email composed from the verification code screen. Used to route the request, so it is not translated. -->
-  <!-- Removed by excludeNonTranslatables <string name="VerificationCodeScreen__contact_support_email_filter" translatable="false">Signal Registration - Verification Code for Android</string> -->
+  <!-- Removed by excludeNonTranslatables <string name="VerificationCodeScreen__contact_support_email_filter" translatable="false">Pirtch Registration - Verification Code for Android</string> -->
     <!-- URL opened for troubleshooting steps from the verification code screen -->
   <!-- Removed by excludeNonTranslatables <string name="VerificationCodeScreen__support_center_url" translatable="false">https://support.signal.org/</string> -->
 
@@ -148,21 +148,21 @@
     <!-- Row title for restore/transfer using a previous registered phone/device -->
     <string name="WelcomeFragment_restore_action_i_have_my_old_phone">Mul on mu vana telefon alles</string>
     <!-- Row subtitle for restore/transfer using a previous registered phone/device -->
-    <string name="WelcomeFragment_restore_action_scan_qr">Kiiresti alustamiseks skanni oma praeguse Signali konto alt QR-kood</string>
+    <string name="WelcomeFragment_restore_action_scan_qr">Kiiresti alustamiseks skanni oma praeguse Pirtchi konto alt QR-kood</string>
     <!-- Row title for restore/transfer without using a previous device -->
     <string name="WelcomeFragment_restore_action_i_dont_have_my_old_phone">Mul ei ole mu vana telefoni</string>
     <!-- Row subtitle for restore/transfer without using a previous device -->
-    <string name="WelcomeFragment_restore_action_reinstalling">Või paigaldad Signalit uuesti samasse seadmesse</string>
+    <string name="WelcomeFragment_restore_action_reinstalling">Või paigaldad Pirtchit uuesti samasse seadmesse</string>
 
     <!-- ArchiveRestoreSelectionScreen -->
     <!-- Title text for the archive restore selection screen -->
     <string name="ArchiveRestoreSelectionScreen__restore_or_transfer_account">Taasta või edasta konto</string>
     <!-- Subtitle text for the archive restore selection screen -->
     <string name="ArchiveRestoreSelectionScreen__subheading">Vali, kuidas soovid oma sõnumiajalugu ja kontoandmeid taastada.</string>
-    <!-- Title for the Signal Backups option card -->
-    <string name="ArchiveRestoreSelectionScreen__from_signal_backups">Signali varukoopiatest</string>
-    <!-- Subtitle for the Signal Backups option card -->
-    <string name="ArchiveRestoreSelectionScreen__your_free_or_paid_signal_backup_plan">Sinu tasuta või tasuline Signali varundamisplaan</string>
+    <!-- Title for the Pirtch Backups option card -->
+    <string name="ArchiveRestoreSelectionScreen__from_pirtch_backups">Pirtchi varukoopiatest</string>
+    <!-- Subtitle for the Pirtch Backups option card -->
+    <string name="ArchiveRestoreSelectionScreen__your_free_or_paid_pirtch_backup_plan">Sinu tasuta või tasuline Pirtchi varundamisplaan</string>
     <!-- Title for an option that, when clicked, will take the user to a flow to restore form a local backup -->
     <string name="ArchiveRestoreSelectionScreen__local_backup_card_title">Seadmesisese varukoopia taastamine</string>
     <!-- Description for an option that, when clicked, will take the user to a flow to restore form a local backup -->
@@ -208,7 +208,7 @@
     <!-- Title when no backup is found -->
     <string name="LocalBackupRestoreScreen__no_backup_found">Varukoopiat ei leitud</string>
     <!-- Description when no backup is found -->
-    <string name="LocalBackupRestoreScreen__no_backup_found_description">Valitud kaustast ei leitud ühtegi Signali varukoopiat. Palun proovi mõnda teist kausta.</string>
+    <string name="LocalBackupRestoreScreen__no_backup_found_description">Valitud kaustast ei leitud ühtegi Pirtchi varukoopiat. Palun proovi mõnda teist kausta.</string>
     <!-- Button to try a different folder -->
     <string name="LocalBackupRestoreScreen__try_different_folder">Proovi mõnda teist kausta</string>
     <!-- Title for V1 passphrase entry screen -->
@@ -241,17 +241,17 @@
     <!-- Title of the dialog warning that the backup being restored was created with a different account -->
     <string name="EnterAepScreen__restore_to_new_account">Kas taastada uuele kontole?</string>
     <!-- Body of the dialog warning the user that the backup was created with a different account and they will lose group memberships -->
-    <string name="EnterAepScreen__restore_to_new_account_body">Varukoopia, mida sa taastad, loodi teise Signali konto kaudu. Sa saad seda varukoopiat uuele kontole taastada, kuid sa ei ole enam taastatud gruppide liige.</string>
+    <string name="EnterAepScreen__restore_to_new_account_body">Varukoopia, mida sa taastad, loodi teise Pirtchi konto kaudu. Sa saad seda varukoopiat uuele kontole taastada, kuid sa ei ole enam taastatud gruppide liige.</string>
     <!-- Confirm button label for the restore to new account dialog -->
     <string name="EnterAepScreen__restore">Taasta</string>
-    <!-- Title of the dialog shown when the entered recovery key is correct, but the account has no Signal Backup to restore -->
+    <!-- Title of the dialog shown when the entered recovery key is correct, but the account has no Pirtch Backup to restore -->
     <string name="EnterAepScreen__no_backup_found">Varukoopiat ei leitud</string>
-    <!-- Body of the dialog shown when the entered recovery key is correct, but the account has no Signal Backup to restore -->
-    <string name="EnterAepScreen__no_backup_found_body">Sinu varukoopia võti on õige, kuid sellel kontol ei ole Signali varukoopiat. Mine tagasi ja vali teine taastamise viis või jätka ilma taastamata.</string>
+    <!-- Body of the dialog shown when the entered recovery key is correct, but the account has no Pirtch Backup to restore -->
+    <string name="EnterAepScreen__no_backup_found_body">Sinu varukoopia võti on õige, kuid sellel kontol ei ole Pirtchi varukoopiat. Mine tagasi ja vali teine taastamise viis või jätka ilma taastamata.</string>
     <!-- Title of the dialog shown when the entered recovery key does not match the account being registered -->
     <string name="EnterAepScreen__incorrect_recovery_key_dialog_title">Vale taastevõti</string>
     <!-- Body of the dialog shown when the entered recovery key does not match the account being registered -->
-    <string name="EnterAepScreen__incorrect_recovery_key_dialog_body">Veendu, et kasutad registreerimisel sama telefoninumbrit ja 64-kohalist taastevõtit, mille salvestasid Signali varukoopiaid seadistades. Ilma selle võtmeta ei ole võimalik varukoopiaid taastada.</string>
+    <string name="EnterAepScreen__incorrect_recovery_key_dialog_body">Veendu, et kasutad registreerimisel sama telefoninumbrit ja 64-kohalist taastevõtit, mille salvestasid Pirtchi varukoopiaid seadistades. Ilma selle võtmeta ei ole võimalik varukoopiaid taastada.</string>
     <!-- Button in the incorrect recovery key dialog that dismisses it so the user can re-enter their key -->
     <string name="EnterAepScreen__try_again">Proovi uuesti</string>
     <!-- Button in the incorrect recovery key dialog that offers to verify the phone number over SMS instead -->
@@ -261,7 +261,7 @@
     <!-- Title of the dialog offering to verify the phone number with an SMS code instead of the recovery key -->
     <string name="EnterAepScreen__verify_with_sms_code">Kas kinnitada SMS-koodiga?</string>
     <!-- Body of the dialog offering to verify the phone number with an SMS code instead of the recovery key -->
-    <string name="EnterAepScreen__verify_with_sms_code_body">Saad registreerida oma konto, registreerides selle SMS-koodiga, mille Signal sulle saadab. Pärast koodi sisestamist saad proovida oma varukoopiat uuesti taastevõtme abil taastada.</string>
+    <string name="EnterAepScreen__verify_with_sms_code_body">Saad registreerida oma konto, registreerides selle SMS-koodiga, mille Pirtch sulle saadab. Pärast koodi sisestamist saad proovida oma varukoopiat uuesti taastevõtme abil taastada.</string>
     <!-- Confirm button in the verify with SMS code dialog that requests an SMS verification code -->
     <string name="EnterAepScreen__send_code">Saada kood</string>
     <!-- Text shown while preparing the restore -->
@@ -284,11 +284,11 @@
     <string name="LocalBackupRestoreScreen__incorrect_recovery_key">Vale varukoopia võti</string>
     <!-- Description shown when the entered passphrase or recovery key cannot decrypt the selected backup -->
     <string name="LocalBackupRestoreScreen__incorrect_credential_description">Sinu sisestatud kasutajatunnus ei vasta sellele varukoopiale. Palun kontrolli seda ja proovi uuesti.</string>
-    <!-- Button to link an existing Signal account to this device -->
+    <!-- Button to link an existing Pirtch account to this device -->
     <string name="WelcomeScreen__link_your_account">Seo oma konto</string>
-    <!-- Prompt shown to users who don\'t have a Signal account yet -->
-    <string name="WelcomeScreen__not_on_signal_yet">Ei ole veel Signalis?</string>
-    <!-- Button to create a new Signal account -->
+    <!-- Prompt shown to users who don\'t have a Pirtch account yet -->
+    <string name="WelcomeScreen__not_on_pirtch_yet">Ei ole veel Pirtchis?</string>
+    <!-- Button to create a new Pirtch account -->
     <string name="WelcomeScreen__create_account">Loo konto</string>
 
     <!-- RemoteRestoreScreen -->
@@ -321,9 +321,9 @@
     <!-- Title for the invalid backup version dialog -->
     <string name="RemoteRestoreScreen__couldnt_restore_this_backup">Seda varukoopiat ei saanud taastada</string>
     <!-- Body for the invalid backup version dialog -->
-    <string name="RemoteRestoreScreen__update_latest">See Signali versioon ei saa su varukoopiat taastada. Hangi uusim versioon ja proovi uuesti.</string>
-    <!-- Button to update Signal -->
-    <string name="RemoteRestoreScreen__update_signal">Uuenda Signalit</string>
+    <string name="RemoteRestoreScreen__update_latest">See Pirtchi versioon ei saa su varukoopiat taastada. Hangi uusim versioon ja proovi uuesti.</string>
+    <!-- Button to update Pirtch -->
+    <string name="RemoteRestoreScreen__update_pirtch">Uuenda Pirtchit</string>
     <!-- Button to dismiss update dialog -->
     <string name="RemoteRestoreScreen__not_now">Mitte praegu</string>
     <!-- Title for unrecoverable backup failure dialog -->
@@ -333,9 +333,9 @@
     <!-- Button to contact support -->
     <string name="RemoteRestoreScreen__contact_support">Võta ühendust kasutajatoega</string>
     <!-- Subject line of the support email composed when the user contacts support about an unrecoverable backup. -->
-    <string name="RemoteRestoreScreen__contact_support_email_subject">Püsiv tõrge Signal Androidi varukoopia taastamisel</string>
+    <string name="RemoteRestoreScreen__contact_support_email_subject">Püsiv tõrge Pirtch Androidi varukoopia taastamisel</string>
     <!-- Text placed in the body of the support email composed when the user contacts support about an unrecoverable backup. Used to route the request, so it is not translated. -->
-  <!-- Removed by excludeNonTranslatables <string name="RemoteRestoreScreen__contact_support_email_filter" translatable="false">Android SignalBackups Import Permanent Failure</string> -->
+  <!-- Removed by excludeNonTranslatables <string name="RemoteRestoreScreen__contact_support_email_filter" translatable="false">Android PirtchBackups Import Permanent Failure</string> -->
     <!-- Shown while downloading the backup from the server -->
     <string name="RemoteRestoreScreen__downloading_backup">Varukoopia allalaadimine …</string>
     <!-- Shown while restoring messages from the downloaded backup -->
@@ -355,7 +355,7 @@
     <string name="AccountLockedScreen__your_account">Sinu konto on sinu privaatsuse ja turvalisuse kaitseks lukustatud. Pärast %1$d päeva mitteaktiivsust sinu kontol on sul võimalik see telefoninumber ilma PIN-koodi vajamata uuesti registreerida. Kogu sisu eemaldatakse.</string>
 
     <!-- Step 1 to quick restore -->
-    <string name="QuickRestoreQRScreen__step_1">Ava Signal oma vanas seadmes</string>
+    <string name="QuickRestoreQRScreen__step_1">Ava Pirtch oma vanas seadmes</string>
     <!-- Step 2 to quick restore -->
     <string name="QuickRestoreQRScreen__step_2">Toksa kaamera ikooni </string>
     <!-- Step 3 to quick restore -->
@@ -381,41 +381,41 @@
 
     <!-- PIN creation screen title. -->
     <string name="PinCreationScreen__create_your_pin">Loo enda PIN-kood</string>
-    <!-- PIN creation screen title when confirming the new Signal PIN. -->
+    <!-- PIN creation screen title when confirming the new Pirtch PIN. -->
     <string name="PinCreationScreen__confirm_your_pin">Kinnita enda PIN-kood</string>
-    <!-- Describes how to confirm the new Signal PIN. -->
+    <!-- Describes how to confirm the new Pirtch PIN. -->
     <string name="PinCreationScreen__reenter_pin_description">Sisesta just loodud PIN-kood uuesti</string>
-    <!-- Describes the purpose of creating a Signal PIN. -->
+    <!-- Describes the purpose of creating a Pirtch PIN. -->
     <string name="PinCreationScreen__pins_can_help">PIN-kood võimaldab sul konto taastada, kui sa oma telefoni ära kaotad. </string>
-    <!-- Labels the button to learn more about Signal PINs. -->
+    <!-- Labels the button to learn more about Pirtch PINs. -->
     <string name="PinCreationScreen__learn_more">Rohkem teavet</string>
     <!-- Labels the button to switch to the numeric PIN keyboard type. -->
     <string name="PinCreationScreen__switch_to_numeric">Lülitu numbrilisele klaviatuurile</string>
     <!-- Labels the button to switch to the alphanumeric PIN keyboard type. -->
     <string name="PinCreationScreen__switch_to_alphanumeric">Lülitu tähtnumbrilisele klaviatuurile</string>
-    <!-- Labels the button to submit a new Signal PIN. -->
+    <!-- Labels the button to submit a new Pirtch PIN. -->
     <string name="PinCreationScreen__next">Edasi</string>
     <!-- Hint shown below the create PIN field when numeric keyboard is active. -->
     <string name="PinCreationScreen__pin_at_least_4_digits">PIN-kood peab olema vähemalt 4 numbrit pikk</string>
     <!-- Hint shown below the create PIN field when alphanumeric keyboard is active. -->
     <string name="PinCreationScreen__pin_at_least_4_characters">PIN-kood peab olema vähemalt 4 tähemärki pikk</string>
-    <!-- Hint shown below the create PIN field when the user is confirming their new Signal PIN. -->
+    <!-- Hint shown below the create PIN field when the user is confirming their new Pirtch PIN. -->
     <string name="PinCreationScreen__reenter_pin">Sisesta PIN-kood uuesti</string>
     <!-- Error shown below the PIN field when the confirmation PIN does not match the one the user first entered. -->
     <string name="PinCreationScreen__pins_dont_match">PIN-koodid pole samad. Proovi uuesti.</string>
     <!-- Error shown below the PIN field when the user tries to create a PIN that is too easy to guess, such as one made of sequential or repeated digits. -->
     <string name="PinCreationScreen__choose_a_stronger_pin">Vali tugevam PIN-kood</string>
     <!-- Error shown below the PIN field when the user tries to create a PIN that matches the code used to verify their phone number. -->
-    <string name="PinCreationScreen__reentered_verification_code">Sa sisestasid uuesti juba kasutatud koodi oma telefoninumbri kontrollimiseks. Vali uus unikaalne Signali PIN-kood.</string>
-    <!-- Overflow menu item that opens a help article about Signal PINs. -->
+    <string name="PinCreationScreen__reentered_verification_code">Sa sisestasid uuesti juba kasutatud koodi oma telefoninumbri kontrollimiseks. Vali uus unikaalne Pirtchi PIN-kood.</string>
+    <!-- Overflow menu item that opens a help article about Pirtch PINs. -->
     <string name="PinCreationScreen__learn_more_about_pins">Uuri lähemalt PIN-koodide kohta</string>
-    <!-- Title of the dialog confirming that the user wants to disable their Signal PIN. -->
+    <!-- Title of the dialog confirming that the user wants to disable their Pirtch PIN. -->
     <string name="PinCreationScreen__warning">Hoiatus</string>
-    <!-- Warning shown in the dialog confirming that the user wants to disable their Signal PIN. -->
-    <string name="PinCreationScreen__disable_pin_warning">Kui keelad PIN-koodi, siis kaotad Signalisse uuesti registreerudes kõik andmed, mida sa pole käsitsi varundanud ja taastanud. Registreerimislukku pole võimalik sisse lülitada, kui PIN-kood on keelatud.</string>
-    <!-- Overflow menu item and dialog button that disables the Signal PIN. -->
+    <!-- Warning shown in the dialog confirming that the user wants to disable their Pirtch PIN. -->
+    <string name="PinCreationScreen__disable_pin_warning">Kui keelad PIN-koodi, siis kaotad Pirtchisse uuesti registreerudes kõik andmed, mida sa pole käsitsi varundanud ja taastanud. Registreerimislukku pole võimalik sisse lülitada, kui PIN-kood on keelatud.</string>
+    <!-- Overflow menu item and dialog button that disables the Pirtch PIN. -->
     <string name="PinCreationScreen__disable_pin">Keela PIN</string>
-    <!-- Labels the button that cancels disabling the Signal PIN. -->
+    <!-- Labels the button that cancels disabling the Pirtch PIN. -->
     <string name="PinCreationScreen__cancel">Loobu</string>
     <!-- Dialog message shown when the PIN could not be created because of a problem reaching the service. -->
     <string name="PinCreationScreen__service_error">Teenusega ühendamisel esines viga.</string>
@@ -429,9 +429,9 @@
     <!-- PIN entry screen title when restoring an account. -->
     <string name="PinEntryScreen__enter_your_pin">Sisesta enda PIN-kood</string>
     <!-- Describes the PIN that needs to be entered. -->
-    <string name="PinEntryScreen__enter_the_pin_you_created">Sisesta PIN-kood, mille sa Signalit esmakordselt paigaldades lõid</string>
+    <string name="PinEntryScreen__enter_the_pin_you_created">Sisesta PIN-kood, mille sa Pirtchit esmakordselt paigaldades lõid</string>
     <!-- Error shown when the user enters the code used to verify their phone number instead of their PIN, and it was not their actual PIN. -->
-    <string name="PinEntryScreen__reentered_verification_code">Sa sisestasid uuesti juba kasutatud koodi oma telefoninumbri kontrollimiseks. Sisesta unikaalne Signali PIN-kood, mille oled varem oma konto jaoks loonud.</string>
+    <string name="PinEntryScreen__reentered_verification_code">Sa sisestasid uuesti juba kasutatud koodi oma telefoninumbri kontrollimiseks. Sisesta unikaalne Pirtchi PIN-kood, mille oled varem oma konto jaoks loonud.</string>
     <!-- Error shown when an incorrect PIN is entered. %1$d is the number of attempts remaining. -->
     <plurals name="PinEntryScreen__incorrect_pin">
         <item quantity="one">Vale PIN-kood. %1$d katse jäänud.</item>
@@ -458,14 +458,14 @@
     <!-- Labels the button in the no-data-to-restore dialog that lets the user contact support. -->
     <string name="PinEntryScreen__contact_support">Võta ühendust kasutajatoega</string>
     <!-- Subject line of the support email composed when the user contacts support about PIN entry. -->
-    <string name="PinEntryScreen__contact_support_email_subject">Signali registreerimine – vajad abi Androidi PIN-koodiga</string>
+    <string name="PinEntryScreen__contact_support_email_subject">Pirtchi registreerimine – vajad abi Androidi PIN-koodiga</string>
     <!-- Text placed in the body of the support email composed when the user contacts support about PIN entry. Used to route the request, so it is not translated. -->
-  <!-- Removed by excludeNonTranslatables <string name="PinEntryScreen__contact_support_email_filter" translatable="false">Signal Registration - Need Help with PIN for Android</string> -->
+  <!-- Removed by excludeNonTranslatables <string name="PinEntryScreen__contact_support_email_filter" translatable="false">Pirtch Registration - Need Help with PIN for Android</string> -->
 
     <!-- Title for the screen asking the user to grant the notification permission -->
     <string name="AllowNotificationsScreen__allow_notifications">Luba teavitused</string>
     <!-- Description for the screen asking the user to grant the notification permission -->
-    <string name="AllowNotificationsScreen__signal_would_like_to_request_the_notification_permission">Signal soovib luba teavituste saatmiseks. Nii saab su seade sind teavitada, kui uued sõnumid saabuvad.</string>
+    <string name="AllowNotificationsScreen__pirtch_would_like_to_request_the_notification_permission">Pirtch soovib luba teavituste saatmiseks. Nii saab su seade sind teavitada, kui uued sõnumid saabuvad.</string>
     <!-- Button label that dismisses the notification permission request without granting it -->
     <string name="AllowNotificationsScreen__not_now">Mitte praegu</string>
     <!-- Button label that proceeds with the notification permission request -->
@@ -500,10 +500,10 @@
 
     <!-- Title for the screen that shows a QR code the user scans with their existing primary device to link this device as a secondary -->
     <string name="LinkAccountScreen__scan_this_code_to_link_your_account">Skanni see kood oma konto linkimiseks</string>
-    <!-- Step in the link-account instructions: open Signal on the user\'s existing phone -->
-    <string name="LinkAccountScreen__open_signal_on_your_phone">Ava Signal enda telefonis</string>
-    <!-- Step in the link-account instructions: tap profile picture to open Signal Settings -->
-    <string name="LinkAccountScreen__tap_your_profile_picture_to_open_signal_settings">Toksa oma profiilipilti ja ava Signali sätted</string>
+    <!-- Step in the link-account instructions: open Pirtch on the user\'s existing phone -->
+    <string name="LinkAccountScreen__open_pirtch_on_your_phone">Ava Pirtch enda telefonis</string>
+    <!-- Step in the link-account instructions: tap profile picture to open Pirtch Settings -->
+    <string name="LinkAccountScreen__tap_your_profile_picture_to_open_pirtch_settings">Toksa oma profiilipilti ja ava Pirtchi sätted</string>
     <!-- Step in the link-account instructions: navigate to the Linked devices section and tap Link new device. The quoted strings should match the button/menu labels in the primary device\'s settings. -->
     <string name="LinkAccountScreen__tap_linked_devices_and_link_new_device">Vali Lingitud seadmete alt Lingi uus seade</string>
     <!-- Button label opening help content for users who can\'t complete the link-account steps -->
@@ -514,8 +514,8 @@
     <string name="LinkAccountScreen__scanned">Skannitud</string>
     <!-- Error label shown in place of the QR code if it could not be generated -->
     <string name="LinkAccountScreen__failed_to_generate_code">Koodi ei saanud luua</string>
-    <!-- Footer prompt asking the user if they have another device with Signal. Precedes a separate "Create account" link. -->
-    <string name="LinkAccountScreen__dont_have_signal_on_another_device">Kas sul ei ole teises seadmes Signalit?</string>
+    <!-- Footer prompt asking the user if they have another device with Pirtch. Precedes a separate "Create account" link. -->
+    <string name="LinkAccountScreen__dont_have_pirtch_on_another_device">Kas sul ei ole teises seadmes Pirtchit?</string>
     <!-- Inline link in the link-account screen footer that takes the user to the new-account creation flow instead of linking -->
     <string name="LinkAccountScreen__create_account">Loo konto</string>
     <!-- Button to retry generating the QR code after it failed to load -->
@@ -529,7 +529,7 @@
     <!-- Title of the confirmation dialog shown when the scanned QR code belongs to a different account than the one this device is currently linked to -->
     <string name="LinkAccountScreen__delete_app_data_question">Kas kustutada äpi andmed?</string>
     <!-- Body of the confirmation dialog warning that continuing will erase all local data before relinking to a different account -->
-    <string name="LinkAccountScreen__you_are_attempting_to_link_a_different_account">Sa üritad siduda teist Signali kontot. Kui jätkad, kustutatakse kõik praegu selles seadmes olevad Signali andmed.</string>
+    <string name="LinkAccountScreen__you_are_attempting_to_link_a_different_account">Sa üritad siduda teist Pirtchi kontot. Kui jätkad, kustutatakse kõik praegu selles seadmes olevad Pirtchi andmed.</string>
     <!-- Destructive confirmation button that deletes all local data and restarts the app so it can be linked to a different account -->
     <string name="LinkAccountScreen__delete_and_restart">Kustuta ja taaskäivita</string>
     <!-- Content description for the button that closes the maximized QR code overlay -->
@@ -537,7 +537,7 @@
 
     <!-- Device transfer: Instructions screen -->
     <string name="DeviceTransferInstructions__transfer_your_account">Konto edastamine</string>
-    <string name="DeviceTransferInstructions__to_transfer_open_signal_on_your_old_android_device">Oma konto edastamiseks ava oma vanas Android-seadmes Signal ja vali Konto edastamine.</string>
+    <string name="DeviceTransferInstructions__to_transfer_open_pirtch_on_your_old_android_device">Oma konto edastamiseks ava oma vanas Android-seadmes Pirtch ja vali Konto edastamine.</string>
     <string name="DeviceTransferInstructions__continue">Jätka</string>
 
     <!-- Device transfer: Setup screen -->
@@ -548,11 +548,11 @@
     <string name="DeviceTransferSetup__numbers_match">Jah, numbrid ühtivad</string>
     <string name="DeviceTransferSetup__numbers_do_not_match">Numbrid ei ole samad</string>
     <string name="DeviceTransferSetup__waiting_for_other_to_verify">Ootan vana seadme kinnitamist …</string>
-    <string name="DeviceTransferSetup__location_permission_required">Signal vajab sinu vana seadme leidmiseks ja sellega ühendamiseks juurdepääsu asukohainfole.</string>
+    <string name="DeviceTransferSetup__location_permission_required">Pirtch vajab sinu vana seadme leidmiseks ja sellega ühendamiseks juurdepääsu asukohainfole.</string>
     <string name="DeviceTransferSetup__grant_location_permission">Anna luba</string>
-    <string name="DeviceTransferSetup__location_services_required">Signal vajab sinu vana seadme leidmiseks ja sellega ühendumiseks ligipääsu asukohainfole.</string>
+    <string name="DeviceTransferSetup__location_services_required">Pirtch vajab sinu vana seadme leidmiseks ja sellega ühendumiseks ligipääsu asukohainfole.</string>
     <string name="DeviceTransferSetup__turn_on_location_services">Lülita sisse asukohateenused</string>
-    <string name="DeviceTransferSetup__wifi_required">Signalil on vaja su vana seadme leidmiseks ja sellega ühenduse loomiseks Wi-Fi ühendust.</string>
+    <string name="DeviceTransferSetup__wifi_required">Pirtchil on vaja su vana seadme leidmiseks ja sellega ühenduse loomiseks Wi-Fi ühendust.</string>
     <string name="DeviceTransferSetup__turn_on_wifi">Lülita Wi-Fi sisse</string>
     <string name="DeviceTransferSetup__wifi_direct_unavailable">Kahjuks tundub, et su seade ei toeta Wi-Fi Directi.</string>
     <string name="DeviceTransferSetup__restore_a_backup">Taasta selle asemel varukoopia</string>
@@ -569,7 +569,7 @@
     <string name="DeviceTransferProgress__transferring_data">Andmete ülekandmine</string>
     <string name="DeviceTransferProgress__d_messages_so_far">Siiani leidsime %1$d sõnumit</string>
     <string name="DeviceTransferProgress__unable_to_transfer">Ülekandmine ei ole võimalik</string>
-    <string name="DeviceTransferProgress__cannot_transfer_from_newer_signal">Ülekandmine uuematest Signali versioonidest ei ole võimalik.</string>
+    <string name="DeviceTransferProgress__cannot_transfer_from_newer_pirtch">Ülekandmine uuematest Pirtchi versioonidest ei ole võimalik.</string>
     <string name="DeviceTransferProgress__failure_foreign_key">Andmebaasi piirangute tõttu ei õnnestunud osasid andmeid edastada.</string>
     <string name="DeviceTransferProgress__transfer_failed">Edastus ebaõnnestus. Palun proovi uuesti.</string>
     <string name="DeviceTransferProgress__try_again">Proovi uuesti</string>
@@ -591,161 +591,161 @@
     <!-- Content description for the back arrow in a registration screen header. -->
     <string name="RegistrationScreen__back">Tagasi</string>
 
-    <!-- Signal Login purchase screen -->
-    <!-- Title of the screen where the user buys a Signal Login to register without a phone number. -->
-    <string name="SignalLoginPaymentScreen__signal_login">Signal Login</string>
-    <!-- Description of what a Signal Login is. Followed by a "learn more" link. -->
-    <string name="SignalLoginPaymentScreen__register_without_a_phone_number">Registreeri ilma telefoninumbrita, kasutades funktsiooni Signal Login. Ühekordse ostuga saad alustamiseks konto ID.</string>
-    <!-- Link at the end of the description that opens a support article about Signal Login. -->
-    <string name="SignalLoginPaymentScreen__learn_more">Rohkem teavet</string>
+    <!-- Pirtch Login purchase screen -->
+    <!-- Title of the screen where the user buys a Pirtch Login to register without a phone number. -->
+    <string name="PirtchLoginPaymentScreen__pirtch_login">Pirtch Login</string>
+    <!-- Description of what a Pirtch Login is. Followed by a "learn more" link. -->
+    <string name="PirtchLoginPaymentScreen__register_without_a_phone_number">Registreeri ilma telefoninumbrita, kasutades funktsiooni Pirtch Login. Ühekordse ostuga saad alustamiseks konto ID.</string>
+    <!-- Link at the end of the description that opens a support article about Pirtch Login. -->
+    <string name="PirtchLoginPaymentScreen__learn_more">Rohkem teavet</string>
     <!-- Subtitle of the purchase option, clarifying the price is not a subscription. -->
-    <string name="SignalLoginPaymentScreen__one_time_purchase">Ühekordne ost</string>
+    <string name="PirtchLoginPaymentScreen__one_time_purchase">Ühekordne ost</string>
     <!-- Selling point of the purchase option: no phone number is required. -->
-    <string name="SignalLoginPaymentScreen__no_phone_number_needed">Telefoninumbrit pole vaja</string>
+    <string name="PirtchLoginPaymentScreen__no_phone_number_needed">Telefoninumbrit pole vaja</string>
     <!-- Selling point of the purchase option: a username is used to reach the user. -->
-    <string name="SignalLoginPaymentScreen__username_for_messaging_and_calls">Kasutajanimi sõnumite saatmiseks ja helistamiseks</string>
-    <!-- Selling point of the purchase option: the purchase supports Signal. -->
-    <string name="SignalLoginPaymentScreen__signal_is_a_non_profit">Signal on mittetulundusühing – sinu ost aitab meie missiooni toetada</string>
-    <!-- Title of the option for users who already bought a Signal Login. -->
-    <string name="SignalLoginPaymentScreen__i_have_a_signal_login">Mul on Signal Login</string>
+    <string name="PirtchLoginPaymentScreen__username_for_messaging_and_calls">Kasutajanimi sõnumite saatmiseks ja helistamiseks</string>
+    <!-- Selling point of the purchase option: the purchase supports Pirtch. -->
+    <string name="PirtchLoginPaymentScreen__pirtch_is_a_non_profit">Pirtch on mittetulundusühing – sinu ost aitab meie missiooni toetada</string>
+    <!-- Title of the option for users who already bought a Pirtch Login. -->
+    <string name="PirtchLoginPaymentScreen__i_have_a_pirtch_login">Mul on Pirtch Login</string>
     <!-- Subtitle of the existing-login option. -->
-    <string name="SignalLoginPaymentScreen__use_your_existing_account_key">Kasuta olemasolevaid sisselogimisandmeid</string>
+    <string name="PirtchLoginPaymentScreen__use_your_existing_account_key">Kasuta olemasolevaid sisselogimisandmeid</string>
     <!-- Selling point of the existing-login option: the account can be restored. -->
-    <string name="SignalLoginPaymentScreen__login_and_restore_your_account">Logi sisse ja taasta konto</string>
+    <string name="PirtchLoginPaymentScreen__login_and_restore_your_account">Logi sisse ja taasta konto</string>
     <!-- Selling point of the existing-login option, thanking the user for their previous purchase. -->
-    <string name="SignalLoginPaymentScreen__thanks_for_supporting_signal">Aitäh, et toetad Signalit</string>
+    <string name="PirtchLoginPaymentScreen__thanks_for_supporting_pirtch">Aitäh, et toetad Pirtchit</string>
     <!-- Action button that starts the purchase. Placeholder is the localized price, e.g. "$1.99". -->
-    <string name="SignalLoginPaymentScreen__pay_s">Maksa %1$s</string>
+    <string name="PirtchLoginPaymentScreen__pay_s">Maksa %1$s</string>
     <!-- Action button that starts the purchase, shown while the price is still loading. -->
-    <string name="SignalLoginPaymentScreen__pay">Maksa</string>
-    <!-- Action button shown when the user indicated they already have a Signal Login. -->
-    <string name="SignalLoginPaymentScreen__continue">Jätka</string>
+    <string name="PirtchLoginPaymentScreen__pay">Maksa</string>
+    <!-- Action button shown when the user indicated they already have a Pirtch Login. -->
+    <string name="PirtchLoginPaymentScreen__continue">Jätka</string>
     <!-- Error shown when the purchase does not go through. -->
-    <string name="SignalLoginPaymentScreen__your_purchase_could_not_be_completed">Sinu ostu ei saanud lõpuni viia. Sinu kontolt ei võetud raha.</string>
+    <string name="PirtchLoginPaymentScreen__your_purchase_could_not_be_completed">Sinu ostu ei saanud lõpuni viia. Sinu kontolt ei võetud raha.</string>
     <!-- Shown in place of the price when Google Play cannot offer the purchase. -->
-    <string name="SignalLoginPaymentScreen__unavailable">Pole saadaval</string>
+    <string name="PirtchLoginPaymentScreen__unavailable">Pole saadaval</string>
     <!-- Label for the button that retries loading the purchase price after it failed to load. -->
-    <string name="SignalLoginPaymentScreen__retry">Proovi uuesti</string>
-    <!-- Shown in place of the price when the user already paid for a Signal Login but it was never redeemed. -->
-    <string name="SignalLoginPaymentScreen__already_paid">Juba makstud</string>
-    <!-- Error shown when Signal Login cannot be purchased on this device, for example because the Google Play Store is unavailable. -->
-    <string name="SignalLoginPaymentScreen__signal_login_cant_be_purchased">Signal Logini ei saa selles seadmes praegu osta. Proovi hiljem uuesti.</string>
+    <string name="PirtchLoginPaymentScreen__retry">Proovi uuesti</string>
+    <!-- Shown in place of the price when the user already paid for a Pirtch Login but it was never redeemed. -->
+    <string name="PirtchLoginPaymentScreen__already_paid">Juba makstud</string>
+    <!-- Error shown when Pirtch Login cannot be purchased on this device, for example because the Google Play Store is unavailable. -->
+    <string name="PirtchLoginPaymentScreen__pirtch_login_cant_be_purchased">Pirtch Logini ei saa selles seadmes praegu osta. Proovi hiljem uuesti.</string>
     <!-- Message shown when the user\'s payment has gone through but has not finished processing yet. -->
-    <string name="SignalLoginPaymentScreen__your_payment_is_still_processing">Sinu makset veel töödeldakse. Kui see on läbi läinud, tule tagasi ja toksa „Jätka“. Sinu arvelt ei võeta uuesti raha.</string>
+    <string name="PirtchLoginPaymentScreen__your_payment_is_still_processing">Sinu makset veel töödeldakse. Kui see on läbi läinud, tule tagasi ja toksa „Jätka“. Sinu arvelt ei võeta uuesti raha.</string>
     <!-- Label for the internal-testing text field where a receipt credential can be pasted to skip payment. Not shown to real users. -->
-  <!-- Removed by excludeNonTranslatables <string name="SignalLoginPaymentScreen__paste_a_receipt_credential" translatable="false">Paste a receipt credential (testing)</string> -->
+  <!-- Removed by excludeNonTranslatables <string name="PirtchLoginPaymentScreen__paste_a_receipt_credential" translatable="false">Paste a receipt credential (testing)</string> -->
     <!-- Error shown when a manually-pasted receipt credential can\'t be parsed or is rejected. Internal testing only. -->
-  <!-- Removed by excludeNonTranslatables <string name="SignalLoginPaymentScreen__this_receipt_credential_is_invalid" translatable="false">This receipt credential is invalid.</string> -->
+  <!-- Removed by excludeNonTranslatables <string name="PirtchLoginPaymentScreen__this_receipt_credential_is_invalid" translatable="false">This receipt credential is invalid.</string> -->
     <!-- Title of the dialog shown when Google Play services is too old to take a payment. -->
-    <string name="SignalLoginPaymentScreen__update_google_play_services">Uuenda Google Play teenuseid</string>
+    <string name="PirtchLoginPaymentScreen__update_google_play_services">Uuenda Google Play teenuseid</string>
     <!-- Body of the dialog shown when Google Play services is too old to take a payment. -->
-    <string name="SignalLoginPaymentScreen__to_purchase_a_signal_login_update_google_play_services">Signal Logini ostmiseks uuenda selles seadmes Google Play teenuseid.</string>
+    <string name="PirtchLoginPaymentScreen__to_purchase_a_pirtch_login_update_google_play_services">Pirtch Logini ostmiseks uuenda selles seadmes Google Play teenuseid.</string>
     <!-- Button that updates Google Play services. -->
-    <string name="SignalLoginPaymentScreen__update">Uuenda</string>
+    <string name="PirtchLoginPaymentScreen__update">Uuenda</string>
     <!-- Title of the dialog shown when Google Play services is not installed. -->
-    <string name="SignalLoginPaymentScreen__google_play_services_missing">Google Play teenused puuduvad</string>
+    <string name="PirtchLoginPaymentScreen__google_play_services_missing">Google Play teenused puuduvad</string>
     <!-- Body of the dialog shown when Google Play services is not installed. -->
-    <string name="SignalLoginPaymentScreen__to_purchase_a_signal_login_google_play_services_needs_to_be_installed">Signal Logini ostmiseks tuleb paigaldada Google Play teenused.</string>
+    <string name="PirtchLoginPaymentScreen__to_purchase_a_pirtch_login_google_play_services_needs_to_be_installed">Pirtch Logini ostmiseks tuleb paigaldada Google Play teenused.</string>
     <!-- Button that installs Google Play services. -->
-    <string name="SignalLoginPaymentScreen__install_play_services">Paigalda Play teenused</string>
+    <string name="PirtchLoginPaymentScreen__install_play_services">Paigalda Play teenused</string>
     <!-- Title of the dialog shown while Google Play services is updating itself. -->
-    <string name="SignalLoginPaymentScreen__google_play_services_are_updating">Google Play teenuseid värskendatakse</string>
+    <string name="PirtchLoginPaymentScreen__google_play_services_are_updating">Google Play teenuseid värskendatakse</string>
     <!-- Body of the dialog shown while Google Play services is updating itself. -->
-    <string name="SignalLoginPaymentScreen__to_purchase_a_signal_login_wait_for_google_play_services">Palun oota Signal Logini ostmiseks, kuni Google Play teenuseid värskendatakse.</string>
+    <string name="PirtchLoginPaymentScreen__to_purchase_a_pirtch_login_wait_for_google_play_services">Palun oota Pirtch Logini ostmiseks, kuni Google Play teenuseid värskendatakse.</string>
     <!-- Title of the dialog shown when Google Play cannot be used to take a payment. -->
-    <string name="SignalLoginPaymentScreen__google_play_is_required">Vajalik on Google Play</string>
+    <string name="PirtchLoginPaymentScreen__google_play_is_required">Vajalik on Google Play</string>
     <!-- Body of the dialog shown when Google Play services is installed but turned off. -->
-    <string name="SignalLoginPaymentScreen__to_purchase_a_signal_login_enable_google_play_services">Signal Logini ostmiseks luba selles seadmes Google Play teenused ja logi Google Play poodi sisse.</string>
+    <string name="PirtchLoginPaymentScreen__to_purchase_a_pirtch_login_enable_google_play_services">Pirtch Logini ostmiseks luba selles seadmes Google Play teenused ja logi Google Play poodi sisse.</string>
     <!-- Body of the dialog shown when the device cannot run Google Play services at all. -->
-    <string name="SignalLoginPaymentScreen__you_cant_purchase_a_signal_login_on_this_device">Sa ei saa Signal Logini osta, sest see seade ei toeta Google Play teenuseid. Abi saamiseks võta ühendust telefoni tootjaga.</string>
+    <string name="PirtchLoginPaymentScreen__you_cant_purchase_a_pirtch_login_on_this_device">Sa ei saa Pirtch Logini osta, sest see seade ei toeta Google Play teenuseid. Abi saamiseks võta ühendust telefoni tootjaga.</string>
     <!-- Body of the dialog shown when Google Play services works but nobody is signed into the Play Store. -->
-    <string name="SignalLoginPaymentScreen__to_purchase_a_signal_login_sign_into_the_google_play_store">Signal Logini ostmiseks logi Google Play poodi sisse.</string>
-    <!-- Body of the dialog shown when this version of Signal cannot make Google Play purchases at all. -->
-    <string name="SignalLoginPaymentScreen__you_cant_purchase_a_signal_login_in_this_version">Selle Signali versiooniga ei saa Signal Logini osta. Selle ostmiseks paigalda Signal Google Play poe kaudu.</string>
+    <string name="PirtchLoginPaymentScreen__to_purchase_a_pirtch_login_sign_into_the_google_play_store">Pirtch Logini ostmiseks logi Google Play poodi sisse.</string>
+    <!-- Body of the dialog shown when this version of Pirtch cannot make Google Play purchases at all. -->
+    <string name="PirtchLoginPaymentScreen__you_cant_purchase_a_pirtch_login_in_this_version">Selle Pirtchi versiooniga ei saa Pirtch Logini osta. Selle ostmiseks paigalda Pirtch Google Play poe kaudu.</string>
     <!-- Button that opens the Google Play store so the user can sign into it. -->
-    <string name="SignalLoginPaymentScreen__open_play_store">Ava Play Store</string>
+    <string name="PirtchLoginPaymentScreen__open_play_store">Ava Play Store</string>
 
-    <!-- Signal Login details screen -->
-    <!-- Title of the screen that shows the user their newly purchased Signal Login. -->
-    <string name="SignalLoginInfoScreen__your_signal_login">Sinu Signal Login</string>
-    <!-- Description warning the user that a lost Signal Login cannot be recovered. -->
-    <string name="SignalLoginInfoScreen__thanks_for_your_purchase">Aitäh sinu ostu eest. Kasuta funktsiooni Signal Login oma konto registreerimiseks ja taastamiseks. Kui oma võtmed unustad, ei ole sul enam võimalik oma kontot taastada.</string>
-    <!-- Action button that stores the Signal Login in the device password manager. -->
-    <string name="SignalLoginInfoScreen__save_to_password_manager">Salvesta paroolihaldurisse</string>
+    <!-- Pirtch Login details screen -->
+    <!-- Title of the screen that shows the user their newly purchased Pirtch Login. -->
+    <string name="PirtchLoginInfoScreen__your_pirtch_login">Sinu Pirtch Login</string>
+    <!-- Description warning the user that a lost Pirtch Login cannot be recovered. -->
+    <string name="PirtchLoginInfoScreen__thanks_for_your_purchase">Aitäh sinu ostu eest. Kasuta funktsiooni Pirtch Login oma konto registreerimiseks ja taastamiseks. Kui oma võtmed unustad, ei ole sul enam võimalik oma kontot taastada.</string>
+    <!-- Action button that stores the Pirtch Login in the device password manager. -->
+    <string name="PirtchLoginInfoScreen__save_to_password_manager">Salvesta paroolihaldurisse</string>
     <!-- Toast shown when the user taps the disabled save to password manager button and the device has no password manager. -->
-    <string name="SignalLoginInfoScreen__no_password_manager_available">Sul ei ole paroolihaldurit seadistatud.</string>
-    <!-- Body of the dialog asking the user to confirm saving their Signal Login credentials to the device password manager. -->
-    <string name="SignalLoginInfoScreen__only_store_your_credentials">Salvesta oma sisselogimisandmed vaid paroolihaldurisse, mida sa täielikult usaldad. Signal ei anna soovitust, milline paroolihaldur sulle sobib.</string>
-    <!-- Action button for users who would rather write the Signal Login down themselves. -->
-    <string name="SignalLoginInfoScreen__save_manually">Salvesta käsitsi</string>
-    <!-- Error shown when the Signal Login could not be stored in the password manager. -->
-    <string name="SignalLoginInfoScreen__your_signal_login_could_not_be_saved">Sinu Signal Login ei salvestunud. Palun salvesta see käsitsi.</string>
-    <!-- Title of the dialog shown when the Signal Login could not be found in the password manager after saving it. -->
-    <string name="SignalLoginInfoScreen__error_confirming_login_info">Viga sisselogimisinfo kinnitamisel</string>
-    <!-- Description telling the user that the Signal Login we saved could not be read back out of their password manager. -->
-    <string name="SignalLoginInfoScreen__your_signal_login_could_not_be_confirmed">Sinu Signal Logini ei saanud kinnitada. Veendu, et oled selle oma paroolihaldurisse salvestanud või salvesta see käsitsi.</string>
+    <string name="PirtchLoginInfoScreen__no_password_manager_available">Sul ei ole paroolihaldurit seadistatud.</string>
+    <!-- Body of the dialog asking the user to confirm saving their Pirtch Login credentials to the device password manager. -->
+    <string name="PirtchLoginInfoScreen__only_store_your_credentials">Salvesta oma sisselogimisandmed vaid paroolihaldurisse, mida sa täielikult usaldad. Pirtch ei anna soovitust, milline paroolihaldur sulle sobib.</string>
+    <!-- Action button for users who would rather write the Pirtch Login down themselves. -->
+    <string name="PirtchLoginInfoScreen__save_manually">Salvesta käsitsi</string>
+    <!-- Error shown when the Pirtch Login could not be stored in the password manager. -->
+    <string name="PirtchLoginInfoScreen__your_pirtch_login_could_not_be_saved">Sinu Pirtch Login ei salvestunud. Palun salvesta see käsitsi.</string>
+    <!-- Title of the dialog shown when the Pirtch Login could not be found in the password manager after saving it. -->
+    <string name="PirtchLoginInfoScreen__error_confirming_login_info">Viga sisselogimisinfo kinnitamisel</string>
+    <!-- Description telling the user that the Pirtch Login we saved could not be read back out of their password manager. -->
+    <string name="PirtchLoginInfoScreen__your_pirtch_login_could_not_be_confirmed">Sinu Pirtch Logini ei saanud kinnitada. Veendu, et oled selle oma paroolihaldurisse salvestanud või salvesta see käsitsi.</string>
 
-    <!-- Sheet that double-checks the user\'s Signal Login really made it into their password manager -->
-    <!-- Title of the sheet asking the user to confirm their Signal Login was saved to their password manager. -->
+    <!-- Sheet that double-checks the user\'s Pirtch Login really made it into their password manager -->
+    <!-- Title of the sheet asking the user to confirm their Pirtch Login was saved to their password manager. -->
     <string name="ConfirmLoginSavedToPasswordManagerBottomSheet__confirm_your_login_info_is_saved">Kinnita, et su sisselogimisinfo on salvestatud</string>
-    <!-- Description telling the user they are about to be asked to fill in the Signal Login they just saved. -->
-    <string name="ConfirmLoginSavedToPasswordManagerBottomSheet__confirm_that_your_login_info_was_saved">Kinnita, et su Signal Login on korrektselt salvestatud. Järgmises etapis palutakse sul sisestada oma salvestatud parool.</string>
-    <!-- Action button that starts checking the password manager for the Signal Login. -->
+    <!-- Description telling the user they are about to be asked to fill in the Pirtch Login they just saved. -->
+    <string name="ConfirmLoginSavedToPasswordManagerBottomSheet__confirm_that_your_login_info_was_saved">Kinnita, et su Pirtch Login on korrektselt salvestatud. Järgmises etapis palutakse sul sisestada oma salvestatud parool.</string>
+    <!-- Action button that starts checking the password manager for the Pirtch Login. -->
     <string name="ConfirmLoginSavedToPasswordManagerBottomSheet__confirm_login_info">Kinnita sisselogimisinfo</string>
-    <!-- Action button that sends the user back to their Signal Login. -->
+    <!-- Action button that sends the user back to their Pirtch Login. -->
     <string name="ConfirmLoginSavedToPasswordManagerBottomSheet__see_login_info_again">Vaata sisselogimisinfot uuesti</string>
 
-    <!-- Save Signal Login screen -->
-    <!-- Title of the screen that spells out the Signal Login so the user can record it themselves. -->
-    <string name="SignalLoginViewDetailsForManualSaveScreen__save_your_signal_login">Salvesta oma Signal Login</string>
-    <!-- Description telling the user to keep their Signal Login somewhere safe and private. -->
-    <string name="SignalLoginViewDetailsForManualSaveScreen__store_your_signal_login_somewhere_safe">Säilita oma Signal Logini turvaliselt. Ära jaga oma sisselogimisinfot mitte kellegagi.</string>
-    <!-- Action button that saves the Signal Login to a PDF file. -->
-    <string name="SignalLoginViewDetailsForManualSaveScreen__save_as_pdf">Salvesta PDF-ina</string>
-    <!-- Action button for users who are done recording their Signal Login. -->
-    <string name="SignalLoginViewDetailsForManualSaveScreen__continue">Jätka</string>
+    <!-- Save Pirtch Login screen -->
+    <!-- Title of the screen that spells out the Pirtch Login so the user can record it themselves. -->
+    <string name="PirtchLoginViewDetailsForManualSaveScreen__save_your_pirtch_login">Salvesta oma Pirtch Login</string>
+    <!-- Description telling the user to keep their Pirtch Login somewhere safe and private. -->
+    <string name="PirtchLoginViewDetailsForManualSaveScreen__store_your_pirtch_login_somewhere_safe">Säilita oma Pirtch Logini turvaliselt. Ära jaga oma sisselogimisinfot mitte kellegagi.</string>
+    <!-- Action button that saves the Pirtch Login to a PDF file. -->
+    <string name="PirtchLoginViewDetailsForManualSaveScreen__save_as_pdf">Salvesta PDF-ina</string>
+    <!-- Action button for users who are done recording their Pirtch Login. -->
+    <string name="PirtchLoginViewDetailsForManualSaveScreen__continue">Jätka</string>
 
-    <!-- Sheet that double-checks the user really saved their Signal Login -->
-    <!-- Title of the sheet asking the user to confirm they saved their Signal Login. -->
+    <!-- Sheet that double-checks the user really saved their Pirtch Login -->
+    <!-- Title of the sheet asking the user to confirm they saved their Pirtch Login. -->
     <string name="ConfirmLoginSavedBottomSheet__confirm_your_login_info_is_saved">Kinnita, et su sisselogimisinfo on salvestatud</string>
-    <!-- Description warning the user that they are about to be asked for their Signal Login and that it cannot be recovered. -->
-    <string name="ConfirmLoginSavedBottomSheet__you_will_be_prompted_to_sign_in">Järgmiseks palutakse sul Signal Loginiga sisse logida. Veendu, et oled need andmed salvestanud või kopeerinud. Signal ei saa sul aidata kontot taastada.</string>
-    <!-- Action button confirming the Signal Login is saved. -->
+    <!-- Description warning the user that they are about to be asked for their Pirtch Login and that it cannot be recovered. -->
+    <string name="ConfirmLoginSavedBottomSheet__you_will_be_prompted_to_sign_in">Järgmiseks palutakse sul Pirtch Loginiga sisse logida. Veendu, et oled need andmed salvestanud või kopeerinud. Pirtch ei saa sul aidata kontot taastada.</string>
+    <!-- Action button confirming the Pirtch Login is saved. -->
     <string name="ConfirmLoginSavedBottomSheet__continue">Jätka</string>
-    <!-- Action button that sends the user back to their Signal Login. -->
+    <!-- Action button that sends the user back to their Pirtch Login. -->
     <string name="ConfirmLoginSavedBottomSheet__show_login_info_again">Kuva sisselogimisinfo uuesti</string>
 
     <!-- Errors shown beneath an account ID text field, wherever one is offered -->
     <!-- Error shown when the entered account ID contains characters that can\'t appear in one. -->
     <string name="AccountIdField__invalid_account_id">Kehtetu konto ID</string>
 
-    <!-- Signal Login credential entry screen -->
-    <!-- Title of the screen where a user with an existing Signal Login types it in to log back in. -->
-    <string name="SignalLoginCredentialEntryScreen__signal_login">Signal Login</string>
+    <!-- Pirtch Login credential entry screen -->
+    <!-- Title of the screen where a user with an existing Pirtch Login types it in to log back in. -->
+    <string name="PirtchLoginCredentialEntryScreen__pirtch_login">Pirtch Login</string>
     <!-- Description telling the user what to enter to log in. -->
-    <string name="SignalLoginCredentialEntryScreen__enter_your_account_id_followed_by_your_recovery_key">Oma konto taastamiseks sisesta oma konto ID ning oma taastevõti.</string>
+    <string name="PirtchLoginCredentialEntryScreen__enter_your_account_id_followed_by_your_recovery_key">Oma konto taastamiseks sisesta oma konto ID ning oma taastevõti.</string>
     <!-- Label of the text field the account ID is typed into. -->
-    <string name="SignalLoginCredentialEntryScreen__account_id">Konto ID</string>
+    <string name="PirtchLoginCredentialEntryScreen__account_id">Konto ID</string>
     <!-- Label of the text field the recovery key is typed into. -->
-    <string name="SignalLoginCredentialEntryScreen__recovery_key">Varukoopia võti</string>
+    <string name="PirtchLoginCredentialEntryScreen__recovery_key">Varukoopia võti</string>
     <!-- Description of the button that spells out the typed recovery key instead of masking it. -->
-    <string name="SignalLoginCredentialEntryScreen__show_recovery_key">Näita varukoopia võtit</string>
+    <string name="PirtchLoginCredentialEntryScreen__show_recovery_key">Näita varukoopia võtit</string>
     <!-- Description of the button that masks the typed recovery key. -->
-    <string name="SignalLoginCredentialEntryScreen__hide_recovery_key">Peida varukoopia võti</string>
-    <!-- Button that opens a support article for users who can\'t find their Signal Login. -->
-    <string name="SignalLoginCredentialEntryScreen__need_help">Kas vajad abi?</string>
-    <!-- Action button that submits the entered Signal Login. -->
-    <string name="SignalLoginCredentialEntryScreen__next">Edasi</string>
+    <string name="PirtchLoginCredentialEntryScreen__hide_recovery_key">Peida varukoopia võti</string>
+    <!-- Button that opens a support article for users who can\'t find their Pirtch Login. -->
+    <string name="PirtchLoginCredentialEntryScreen__need_help">Kas vajad abi?</string>
+    <!-- Action button that submits the entered Pirtch Login. -->
+    <string name="PirtchLoginCredentialEntryScreen__next">Edasi</string>
     <!-- Error shown when the service rejects the entered login, which means one of the two halves is wrong. -->
-    <string name="SignalLoginCredentialEntryScreen__incorrect_account_id_or_recovery_key">Vale konto ID või varukoopia võti</string>
-    <!-- Description shown instead when the user is typing back the Signal Login they were just given, to check they recorded it correctly. -->
-    <string name="SignalLoginCredentialEntryScreen__enter_your_signal_login_to_confirm_it_was_recorded_correctly">Sisesta oma Signal Login, et kinnitada, et see on sul õigel kujul olemas.</string>
-    <!-- Button that takes the user back to their Signal Login if they can\'t remember what they recorded. -->
-    <string name="SignalLoginCredentialEntryScreen__show_login_info_again">Kuva sisselogimisinfo uuesti</string>
-    <!-- Error shown when what the user typed back doesn\'t match the Signal Login they were given. -->
-    <string name="SignalLoginCredentialEntryScreen__that_doesnt_match_the_signal_login_you_were_shown">See ei klapi sulle kuvatud Signal Loginiga</string>
-    <!-- Subtitle on the Signal Login entry screen when the user opened it from a reminder to check they still know their login -->
-    <string name="SignalLoginCredentialEntryScreen__enter_your_signal_login_to_verify_you_still_know_it">Sisesta oma Signal Login, et kinnitada, et see sul meeles on.</string>
+    <string name="PirtchLoginCredentialEntryScreen__incorrect_account_id_or_recovery_key">Vale konto ID või varukoopia võti</string>
+    <!-- Description shown instead when the user is typing back the Pirtch Login they were just given, to check they recorded it correctly. -->
+    <string name="PirtchLoginCredentialEntryScreen__enter_your_pirtch_login_to_confirm_it_was_recorded_correctly">Sisesta oma Pirtch Login, et kinnitada, et see on sul õigel kujul olemas.</string>
+    <!-- Button that takes the user back to their Pirtch Login if they can\'t remember what they recorded. -->
+    <string name="PirtchLoginCredentialEntryScreen__show_login_info_again">Kuva sisselogimisinfo uuesti</string>
+    <!-- Error shown when what the user typed back doesn\'t match the Pirtch Login they were given. -->
+    <string name="PirtchLoginCredentialEntryScreen__that_doesnt_match_the_pirtch_login_you_were_shown">See ei klapi sulle kuvatud Pirtch Loginiga</string>
+    <!-- Subtitle on the Pirtch Login entry screen when the user opened it from a reminder to check they still know their login -->
+    <string name="PirtchLoginCredentialEntryScreen__enter_your_pirtch_login_to_verify_you_still_know_it">Sisesta oma Pirtch Login, et kinnitada, et see sul meeles on.</string>
 
     <!-- Add username screen -->
     <!-- Title of the screen offering the user an optional username. -->
@@ -789,7 +789,7 @@
     <!-- Title of the dialog confirming the user wants to skip choosing a username. -->
     <string name="AddUsernameScreen__are_you_sure">Kas oled kindel?</string>
     <!-- Body of the dialog confirming the user wants to skip choosing a username. -->
-    <string name="AddUsernameScreen__without_a_username_people_wont_be_able_to_find_you">Kui sul puudub kasutajanimi, ei saa teised sind Signalist leida.</string>
+    <string name="AddUsernameScreen__without_a_username_people_wont_be_able_to_find_you">Kui sul puudub kasutajanimi, ei saa teised sind Pirtchist leida.</string>
     <!-- Button in the skip-username confirmation dialog that returns to the screen without skipping. -->
     <string name="AddUsernameScreen__cancel">Loobu</string>
     <!-- Button in the skip-username confirmation dialog that skips choosing a username. -->

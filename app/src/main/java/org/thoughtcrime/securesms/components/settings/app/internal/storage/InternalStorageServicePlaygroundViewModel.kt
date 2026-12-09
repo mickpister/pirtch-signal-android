@@ -13,14 +13,14 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.signal.core.util.ByteSize
-import org.signal.core.util.bytes
-import org.signal.core.util.logging.Log
-import org.signal.network.service.StorageServiceService
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
-import org.whispersystems.signalservice.api.storage.SignalStorageManifest
-import org.whispersystems.signalservice.api.storage.SignalStorageRecord
+import org.pirtch.core.util.ByteSize
+import org.pirtch.core.util.bytes
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.service.StorageServiceService
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
+import org.whispersystems.pirtchservice.api.storage.PirtchStorageManifest
+import org.whispersystems.pirtchservice.api.storage.PirtchStorageRecord
 
 class InternalStorageServicePlaygroundViewModel : ViewModel() {
 
@@ -28,12 +28,12 @@ class InternalStorageServicePlaygroundViewModel : ViewModel() {
     private val TAG = Log.tag(InternalStorageServicePlaygroundViewModel::class)
   }
 
-  private val _manifest: MutableState<SignalStorageManifest> = mutableStateOf(SignalStorageManifest.EMPTY)
-  val manifest: State<SignalStorageManifest>
+  private val _manifest: MutableState<PirtchStorageManifest> = mutableStateOf(PirtchStorageManifest.EMPTY)
+  val manifest: State<PirtchStorageManifest>
     get() = _manifest
 
-  private val _storageItems: MutableState<List<SignalStorageRecord>> = mutableStateOf(emptyList())
-  val storageRecords: State<List<SignalStorageRecord>>
+  private val _storageItems: MutableState<List<PirtchStorageRecord>> = mutableStateOf(emptyList())
+  val storageRecords: State<List<PirtchStorageRecord>>
     get() = _storageItems
 
   private val _storageInsights: MutableState<StorageInsights> = mutableStateOf(StorageInsights())
@@ -47,8 +47,8 @@ class InternalStorageServicePlaygroundViewModel : ViewModel() {
   fun onViewTabSelected() {
     viewModelScope.launch {
       withContext(Dispatchers.IO) {
-        val repository = SignalNetwork.storageService
-        val storageKey = SignalStore.storageService.storageKeyForInitialDataRestore ?: SignalStore.storageService.storageKey
+        val repository = PirtchNetwork.storageService
+        val storageKey = PirtchStore.storageService.storageKeyForInitialDataRestore ?: PirtchStore.storageService.storageKey
 
         val manifest = when (val result = repository.getStorageManifest(storageKey)) {
           is StorageServiceService.ManifestResult.Success -> result.manifest
@@ -96,7 +96,7 @@ class InternalStorageServicePlaygroundViewModel : ViewModel() {
     }
   }
 
-  private fun SignalStorageRecord.sizeInBytes(): Int {
+  private fun PirtchStorageRecord.sizeInBytes(): Int {
     return this.proto.encode().size
   }
 

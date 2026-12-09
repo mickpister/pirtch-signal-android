@@ -1,6 +1,6 @@
 package org.thoughtcrime.securesms.components.settings.app.usernamelinks.main
 
-import org.whispersystems.signalservice.api.push.UsernameLinkComponents
+import org.whispersystems.pirtchservice.api.push.UsernameLinkComponents
 
 /**
  * Result of resetting the username link.

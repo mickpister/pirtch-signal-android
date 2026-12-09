@@ -5,16 +5,16 @@
 
 package org.thoughtcrime.securesms.components.transfercontrols
 
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.util.ByteSize
-import org.signal.core.util.bytes
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.util.ByteSize
+import org.pirtch.core.util.bytes
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment
 import org.thoughtcrime.securesms.database.AttachmentTable
 import org.thoughtcrime.securesms.mms.Slide
 import org.thoughtcrime.securesms.util.MediaUtil
-import org.whispersystems.signalservice.api.crypto.AttachmentCipherStreamUtil
-import org.whispersystems.signalservice.internal.crypto.PaddingInputStream
+import org.whispersystems.pirtchservice.api.crypto.AttachmentCipherStreamUtil
+import org.whispersystems.pirtchservice.internal.crypto.PaddingInputStream
 
 /**
  * Pure, Android-View-free logic for the transfer controls UI.

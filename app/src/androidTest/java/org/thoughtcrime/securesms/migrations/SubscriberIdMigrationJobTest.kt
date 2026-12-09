@@ -7,15 +7,15 @@ import assertk.assertions.isNotNull
 import assertk.assertions.isTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.signal.core.database.count
-import org.signal.core.util.readToSingleInt
-import org.signal.donations.PaymentSourceType
+import org.pirtch.core.database.count
+import org.pirtch.core.util.readToSingleInt
+import org.pirtch.donations.PaymentSourceType
 import org.thoughtcrime.securesms.database.InAppPaymentSubscriberTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.whispersystems.signalservice.api.subscriptions.SubscriberId
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.whispersystems.pirtchservice.api.subscriptions.SubscriberId
 import java.util.Currency
 
 @RunWith(AndroidJUnit4::class)
@@ -27,7 +27,7 @@ class SubscriberIdMigrationJobTest {
   fun givenNoSubscriber_whenIRunSubscriberIdMigrationJob_thenIExpectNoDatabaseEntries() {
     testSubject.run()
 
-    val actual = SignalDatabase.inAppPaymentSubscribers.readableDatabase.count()
+    val actual = PirtchDatabase.inAppPaymentSubscribers.readableDatabase.count()
       .from(InAppPaymentSubscriberTable.TABLE_NAME)
       .run()
       .readToSingleInt()
@@ -38,14 +38,14 @@ class SubscriberIdMigrationJobTest {
   @Test
   fun givenUSDSubscriber_whenIRunSubscriberIdMigrationJob_thenIExpectASingleEntry() {
     val subscriberId = SubscriberId.generate()
-    SignalStore.inAppPayments.setRecurringDonationCurrency(Currency.getInstance("USD"))
-    SignalStore.inAppPayments.setSubscriber("USD", subscriberId)
-    SignalStore.inAppPayments.setSubscriptionPaymentSourceType(PaymentSourceType.PayPal)
-    SignalStore.inAppPayments.shouldCancelSubscriptionBeforeNextSubscribeAttempt = true
+    PirtchStore.inAppPayments.setRecurringDonationCurrency(Currency.getInstance("USD"))
+    PirtchStore.inAppPayments.setSubscriber("USD", subscriberId)
+    PirtchStore.inAppPayments.setSubscriptionPaymentSourceType(PaymentSourceType.PayPal)
+    PirtchStore.inAppPayments.shouldCancelSubscriptionBeforeNextSubscribeAttempt = true
 
     testSubject.run()
 
-    val actual = SignalDatabase.inAppPaymentSubscribers.getByCurrencyCode("USD")
+    val actual = PirtchDatabase.inAppPaymentSubscribers.getByCurrencyCode("USD")
 
     assertThat(actual)
       .isNotNull()

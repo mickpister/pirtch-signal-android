@@ -16,9 +16,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.donations.permits.DonationPermitError
+import org.pirtch.donations.permits.DonationPermitError
 import org.signal.libsignal.net.RequestResult
-import org.signal.network.rest.RestStatusCodeError
+import org.pirtch.network.rest.RestStatusCodeError
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
 import java.io.IOException

@@ -124,53 +124,53 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.signal.core.models.database.StickerRecord
-import org.signal.core.models.media.Media
-import org.signal.core.models.media.TransformProperties
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.BottomSheetUtil
-import org.signal.core.ui.compose.keyboard.KeyboardSheetAction
-import org.signal.core.ui.compose.keyboard.KeyboardSheetController
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.ui.getWindowSizeClass
-import org.signal.core.ui.isSplitPane
-import org.signal.core.ui.logging.LoggingFragment
-import org.signal.core.ui.permissions.Permissions
-import org.signal.core.ui.util.ViewUtil
-import org.signal.core.ui.view.Stub
-import org.signal.core.ui.viewModel
-import org.signal.core.util.ByteLimitInputFilter
-import org.signal.core.util.Debouncer
-import org.signal.core.util.DrawableUtil
-import org.signal.core.util.PendingIntentFlags
-import org.signal.core.util.PlayStoreUtil
-import org.signal.core.util.Result
-import org.signal.core.util.ThreadUtil
-import org.signal.core.util.atMidnight
-import org.signal.core.util.atUTC
-import org.signal.core.util.collectFlowOnViewLifecycle
-import org.signal.core.util.concurrent.LifecycleDisposable
-import org.signal.core.util.concurrent.ListenableFuture
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.concurrent.addTo
-import org.signal.core.util.dp
-import org.signal.core.util.encourageNewBrowserTab
-import org.signal.core.util.eventbus.EventBus
-import org.signal.core.util.eventbus.RestartableSubscription
-import org.signal.core.util.eventbus.ThreadMode
-import org.signal.core.util.invite.InviteActions
-import org.signal.core.util.logging.Log
-import org.signal.core.util.orNull
-import org.signal.core.util.requireDrawable
-import org.signal.core.util.requireParcelableCompat
-import org.signal.core.util.setActionItemTint
-import org.signal.core.util.toMillis
-import org.signal.donations.InAppPaymentType
-import org.signal.emoji.EmojiEventListener
-import org.signal.mediakeyboard.MediaKeyboardAction
-import org.signal.mediakeyboard.MediaKeyboardTab
-import org.signal.mediakeyboard.data.KeyboardSticker
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.models.database.StickerRecord
+import org.pirtch.core.models.media.Media
+import org.pirtch.core.models.media.TransformProperties
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.BottomSheetUtil
+import org.pirtch.core.ui.compose.keyboard.KeyboardSheetAction
+import org.pirtch.core.ui.compose.keyboard.KeyboardSheetController
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.ui.getWindowSizeClass
+import org.pirtch.core.ui.isSplitPane
+import org.pirtch.core.ui.logging.LoggingFragment
+import org.pirtch.core.ui.permissions.Permissions
+import org.pirtch.core.ui.util.ViewUtil
+import org.pirtch.core.ui.view.Stub
+import org.pirtch.core.ui.viewModel
+import org.pirtch.core.util.ByteLimitInputFilter
+import org.pirtch.core.util.Debouncer
+import org.pirtch.core.util.DrawableUtil
+import org.pirtch.core.util.PendingIntentFlags
+import org.pirtch.core.util.PlayStoreUtil
+import org.pirtch.core.util.Result
+import org.pirtch.core.util.ThreadUtil
+import org.pirtch.core.util.atMidnight
+import org.pirtch.core.util.atUTC
+import org.pirtch.core.util.collectFlowOnViewLifecycle
+import org.pirtch.core.util.concurrent.LifecycleDisposable
+import org.pirtch.core.util.concurrent.ListenableFuture
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.concurrent.addTo
+import org.pirtch.core.util.dp
+import org.pirtch.core.util.encourageNewBrowserTab
+import org.pirtch.core.util.eventbus.EventBus
+import org.pirtch.core.util.eventbus.RestartableSubscription
+import org.pirtch.core.util.eventbus.ThreadMode
+import org.pirtch.core.util.invite.InviteActions
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.orNull
+import org.pirtch.core.util.requireDrawable
+import org.pirtch.core.util.requireParcelableCompat
+import org.pirtch.core.util.setActionItemTint
+import org.pirtch.core.util.toMillis
+import org.pirtch.donations.InAppPaymentType
+import org.pirtch.emoji.EmojiEventListener
+import org.pirtch.mediakeyboard.MediaKeyboardAction
+import org.pirtch.mediakeyboard.MediaKeyboardTab
+import org.pirtch.mediakeyboard.data.KeyboardSticker
+import org.pirtch.remoteconfig.RemoteConfig
 import org.signal.ringrtc.CallLinkRootKey
 import org.thoughtcrime.securesms.BlockUnblockDialog
 import org.thoughtcrime.securesms.MainActivity
@@ -195,17 +195,17 @@ import org.thoughtcrime.securesms.components.ProgressCardDialogFragment
 import org.thoughtcrime.securesms.components.RotatedTiledDrawable
 import org.thoughtcrime.securesms.components.ScrollToPositionDelegate
 import org.thoughtcrime.securesms.components.SendButton
-import org.thoughtcrime.securesms.components.SignalProgressDialog
+import org.thoughtcrime.securesms.components.PirtchProgressDialog
 import org.thoughtcrime.securesms.components.ViewBinderDelegate
 import org.thoughtcrime.securesms.components.compose.ActionModeTopBarView
 import org.thoughtcrime.securesms.components.emoji.RecentEmojiStore
-import org.thoughtcrime.securesms.components.location.SignalPlace
+import org.thoughtcrime.securesms.components.location.PirtchPlace
 import org.thoughtcrime.securesms.components.mention.MentionAnnotation
 import org.thoughtcrime.securesms.components.menu.ActionItem
-import org.thoughtcrime.securesms.components.menu.SignalBottomActionBar
+import org.thoughtcrime.securesms.components.menu.PirtchBottomActionBar
 import org.thoughtcrime.securesms.components.settings.app.AppSettingsActivity
 import org.thoughtcrime.securesms.components.settings.app.subscription.donate.CheckoutFlowActivity
-import org.thoughtcrime.securesms.components.settings.app.subscription.donate.DonateToSignalFragment
+import org.thoughtcrime.securesms.components.settings.app.subscription.donate.DonateToPirtchFragment
 import org.thoughtcrime.securesms.components.snackbars.makeSnackbar
 import org.thoughtcrime.securesms.components.spoiler.SpoilerAnnotation
 import org.thoughtcrime.securesms.components.voice.VoiceNoteDraft
@@ -220,7 +220,7 @@ import org.thoughtcrime.securesms.contactshare.Contact
 import org.thoughtcrime.securesms.contactshare.ContactUtil
 import org.thoughtcrime.securesms.contactshare.SharedContactDetailsActivityV2
 import org.thoughtcrime.securesms.contactshare.SharedContactSource
-import org.thoughtcrime.securesms.contactshare.resolveOrCreateSignalRecipient
+import org.thoughtcrime.securesms.contactshare.resolveOrCreatePirtchRecipient
 import org.thoughtcrime.securesms.conversation.AttachmentKeyboardButton
 import org.thoughtcrime.securesms.conversation.BadDecryptLearnMoreDialog
 import org.thoughtcrime.securesms.conversation.ConversationAdapter
@@ -280,7 +280,7 @@ import org.thoughtcrime.securesms.conversation.v2.items.ChatColorsDrawable
 import org.thoughtcrime.securesms.conversation.v2.items.InteractiveConversationElement
 import org.thoughtcrime.securesms.conversation.v2.keyboard.AttachmentKeyboardFragment
 import org.thoughtcrime.securesms.database.DraftTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.StickerTables
 import org.thoughtcrime.securesms.database.model.IdentityRecord
 import org.thoughtcrime.securesms.database.model.InMemoryMessageRecord
@@ -317,7 +317,7 @@ import org.thoughtcrime.securesms.jobs.ServiceOutageDetectionJob
 import org.thoughtcrime.securesms.keyboard.KeyboardUtil
 import org.thoughtcrime.securesms.keyboard.sticker.StickerSearchDialogFragment
 import org.thoughtcrime.securesms.keyvalue.SettingsValues.MediaKeyboardMode
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.linkpreview.LinkPreview
 import org.thoughtcrime.securesms.linkpreview.LinkPreviewViewModelV2
 import org.thoughtcrime.securesms.longmessage.LongMessageFragment
@@ -327,7 +327,7 @@ import org.thoughtcrime.securesms.main.MainNavigationEventSink
 import org.thoughtcrime.securesms.main.MainNavigationEvents
 import org.thoughtcrime.securesms.main.MainNavigationViewModel
 import org.thoughtcrime.securesms.main.MainSnackbarHostKey
-import org.thoughtcrime.securesms.mediakeyboard.SignalMediaKeyboardRepository
+import org.thoughtcrime.securesms.mediakeyboard.PirtchMediaKeyboardRepository
 import org.thoughtcrime.securesms.mediaoverview.MediaOverviewActivity
 import org.thoughtcrime.securesms.mediapreview.MediaIntentFactory
 import org.thoughtcrime.securesms.mediasend.MediaSendActivityResult
@@ -396,7 +396,7 @@ import org.thoughtcrime.securesms.util.MessageConstraintsUtil.getEditMessageThre
 import org.thoughtcrime.securesms.util.MessageConstraintsUtil.isValidEditMessageSend
 import org.thoughtcrime.securesms.util.MessageUtil
 import org.thoughtcrime.securesms.util.Projection
-import org.thoughtcrime.securesms.util.SignalLocalMetrics
+import org.thoughtcrime.securesms.util.PirtchLocalMetrics
 import org.thoughtcrime.securesms.util.UriUtil
 import org.thoughtcrime.securesms.util.doAfterNextLayout
 import org.thoughtcrime.securesms.util.fragments.findListener
@@ -428,9 +428,9 @@ import java.util.concurrent.ExecutionException
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.milliseconds
 import androidx.compose.ui.graphics.Color as ComposeColor
-import org.signal.appsettings.R as AppSettingsR
-import org.signal.core.ui.R as CoreUiR
-import org.signal.core.util.R as CoreUtilsR
+import org.pirtch.appsettings.R as AppSettingsR
+import org.pirtch.core.ui.R as CoreUiR
+import org.pirtch.core.util.R as CoreUtilsR
 
 /**
  * A single unified fragment for Conversations.
@@ -690,8 +690,8 @@ class ConversationFragment :
     minimumVisibleContentPx = MINIMUM_VISIBLE_MESSAGES_DP.dp + binding.toolbar.bottom.coerceAtLeast(0) + inputPanel.height
   }
 
-  private val mediaKeyboardRepository: SignalMediaKeyboardRepository by lazy(LazyThreadSafetyMode.NONE) {
-    SignalMediaKeyboardRepository(requireContext(), recentEmojis)
+  private val mediaKeyboardRepository: PirtchMediaKeyboardRepository by lazy(LazyThreadSafetyMode.NONE) {
+    PirtchMediaKeyboardRepository(requireContext(), recentEmojis)
   }
 
   private val stickerConfirmation: ChatStickerConfirmationController by lazy(LazyThreadSafetyMode.NONE) {
@@ -767,7 +767,7 @@ class ConversationFragment :
   private fun sendKeyboardSticker(sticker: KeyboardSticker) {
     viewLifecycleOwner.lifecycleScope.launch {
       val record = withContext(Dispatchers.Default) {
-        SignalDatabase.stickers.getSticker(sticker.packId, sticker.stickerId.toInt(), false)
+        PirtchDatabase.stickers.getSticker(sticker.packId, sticker.stickerId.toInt(), false)
       }
 
       if (record != null) {
@@ -791,7 +791,7 @@ class ConversationFragment :
   private fun setStickerFavorite(sticker: KeyboardSticker, favorited: Boolean) {
     val packKey = sticker.packKey ?: return
     viewLifecycleOwner.lifecycleScope.launch {
-      val result = withContext(SignalDispatchers.IO) {
+      val result = withContext(PirtchDispatchers.IO) {
         StickerFavoriteRepository.setFavorite(sticker.packId, packKey, sticker.stickerId.toInt(), favorited = favorited)
       }
 
@@ -813,7 +813,7 @@ class ConversationFragment :
   /** Moves favorited sticker to the top by refavoriting it. */
   private fun moveFavoriteStickerToTop(sticker: KeyboardSticker) {
     val packKey = sticker.packKey ?: return
-    viewLifecycleOwner.lifecycleScope.launch(SignalDispatchers.IO) {
+    viewLifecycleOwner.lifecycleScope.launch(PirtchDispatchers.IO) {
       StickerFavoriteRepository.setFavorite(sticker.packId, packKey, sticker.stickerId.toInt(), favorited = true)
     }
   }
@@ -931,7 +931,7 @@ class ConversationFragment :
   private val sendEditButton: ImageButton
     get() = binding.conversationInputPanel.sendEditButton
 
-  private val bottomActionBar: SignalBottomActionBar
+  private val bottomActionBar: PirtchBottomActionBar
     get() = binding.conversationBottomActionBar
 
   private val searchNav: ConversationSearchBottomBar
@@ -985,7 +985,7 @@ class ConversationFragment :
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    SignalLocalMetrics.ConversationOpen.start()
+    PirtchLocalMetrics.ConversationOpen.start()
     registerForResults()
 
     if (args.conversationScreenType.isInBubble) {
@@ -1016,7 +1016,7 @@ class ConversationFragment :
     val composition = ComposeView(requireContext()).apply {
       setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
       setContent {
-        SignalTheme {
+        PirtchTheme {
           ChatScreen(
             controller = mediaKeyboardController,
             onScaffoldAction = ::onKeyboardSheetAction,
@@ -1305,7 +1305,7 @@ class ConversationFragment :
       updateToggleButtonState()
     }
 
-    if (SignalStore.rateLimit.needsRecaptcha()) {
+    if (PirtchStore.rateLimit.needsRecaptcha()) {
       RecaptchaProofBottomSheetFragment.show(childFragmentManager)
     }
   }
@@ -1619,7 +1619,7 @@ class ConversationFragment :
       .conversationThreadState
       .subscribeOn(Schedulers.io())
       .doOnSuccess { state ->
-        SignalLocalMetrics.ConversationOpen.onDataLoaded()
+        PirtchLocalMetrics.ConversationOpen.onDataLoaded()
         conversationItemDecorations.selfRecipientId = Recipient.self().id
         conversationItemDecorations.setUnreadState(state.meta.unreadCount, state.meta.firstUnreadId)
         colorizer.onGroupMembershipChanged(state.meta.groupMemberAcis)
@@ -1633,7 +1633,7 @@ class ConversationFragment :
       .observeOn(AndroidSchedulers.mainThread())
       .subscribeBy(onNext = {
         if (firstRender) {
-          SignalLocalMetrics.ConversationOpen.onDataPostedToMain()
+          PirtchLocalMetrics.ConversationOpen.onDataPostedToMain()
         }
 
         adapter.submitList(it) {
@@ -1643,7 +1643,7 @@ class ConversationFragment :
           if (firstRender) {
             firstRender = false
             doAfterSettledLayout {
-              SignalLocalMetrics.ConversationOpen.onRenderFinished()
+              PirtchLocalMetrics.ConversationOpen.onRenderFinished()
               (context as? MainActivity)?.onFirstRender()
               doAfterFirstRender()
             }
@@ -1890,7 +1890,7 @@ class ConversationFragment :
       }
     }
 
-    if (SignalStore.misc.serviceOutage) {
+    if (PirtchStore.misc.serviceOutage) {
       AppDependencies.jobManager.add(ServiceOutageDetectionJob())
     }
 
@@ -2050,7 +2050,7 @@ class ConversationFragment :
   }
 
   private fun presentStoryRing() {
-    if (SignalStore.story.isFeatureDisabled) {
+    if (PirtchStore.story.isFeatureDisabled) {
       return
     }
 
@@ -2087,7 +2087,7 @@ class ConversationFragment :
       inputReadyState.isActiveGroup == false -> disabledInputView.showAsNoLongerAMember()
       inputReadyState.isAnnouncementGroup == true && inputReadyState.isAdmin == false -> disabledInputView.showAsAnnouncementGroupAdminsOnly()
       isReleaseNotes -> Unit
-      inputReadyState.shouldShowInviteToSignal() -> disabledInputView.showAsInviteToSignal(requireContext(), inputReadyState.conversationRecipient, inputReadyState.threadContainsSms)
+      inputReadyState.shouldShowInviteToPirtch() -> disabledInputView.showAsInviteToPirtch(requireContext(), inputReadyState.conversationRecipient, inputReadyState.threadContainsSms)
       else -> inputDisabled = false
     }
 
@@ -2099,7 +2099,7 @@ class ConversationFragment :
       disabledInputView.clear()
     }
 
-    composeText.setMessageSendType(MessageSendType.SignalMessageSendType)
+    composeText.setMessageSendType(MessageSendType.PirtchMessageSendType)
 
     invalidateOptionsMenu()
   }
@@ -2161,7 +2161,7 @@ class ConversationFragment :
         isVideoGif = videoGif,
         bucketId = null,
         caption = null,
-        transformProperties = TransformProperties.forSentMediaQuality(SignalStore.settings.sentMediaQuality.code),
+        transformProperties = TransformProperties.forSentMediaQuality(PirtchStore.settings.sentMediaQuality.code),
         fileName = null
       )
       conversationActivityResultContracts.launchMediaEditor(listOf(media), recipientId, composeText.textTrimmed)
@@ -2174,7 +2174,7 @@ class ConversationFragment :
   }
 
   private fun observePlaintextExportState() {
-    var progressDialog: SignalProgressDialog? = null
+    var progressDialog: PirtchProgressDialog? = null
 
     lifecycleScope.launch {
       viewModel.plaintextExportState.collectLatest { state ->
@@ -2192,7 +2192,7 @@ class ConversationFragment :
           }
 
           is ConversationViewModel.PlaintextExportState.Preparing -> {
-            progressDialog = SignalProgressDialog.show(
+            progressDialog = PirtchProgressDialog.show(
               context = requireContext(),
               title = getString(R.string.conversation_export__exporting),
               message = getString(R.string.conversation_export__preparing),
@@ -2311,7 +2311,7 @@ class ConversationFragment :
       binding.toolbar.navigationIcon?.setTint(
         ContextCompat.getColor(
           requireContext(),
-          if (viewModel.wallpaperSnapshot != null) CoreUiR.color.signal_colorNeutralInverse else CoreUiR.color.signal_colorOnSurface
+          if (viewModel.wallpaperSnapshot != null) CoreUiR.color.pirtch_colorNeutralInverse else CoreUiR.color.pirtch_colorOnSurface
         )
       )
       binding.toolbar.setNavigationContentDescription(R.string.ConversationFragment__content_description_back_button)
@@ -2335,10 +2335,10 @@ class ConversationFragment :
   private fun presentNavigationIconForBubble() {
     binding.toolbar.navigationIcon = DrawableUtil.tint(
       requireContext().requireDrawable(R.drawable.ic_notification),
-      ContextCompat.getColor(requireContext(), CoreUiR.color.signal_accent_primary)
+      ContextCompat.getColor(requireContext(), CoreUiR.color.pirtch_accent_primary)
     )
 
-    binding.toolbar.setNavigationContentDescription(R.string.ConversationFragment__content_description_launch_signal_button)
+    binding.toolbar.setNavigationContentDescription(R.string.ConversationFragment__content_description_launch_pirtch_button)
 
     binding.toolbar.setNavigationOnClickListener {
       startActivity(MainActivity.clearTop(requireContext()))
@@ -2401,9 +2401,9 @@ class ConversationFragment :
     val toolbarTint = ContextCompat.getColor(
       requireContext(),
       if (wallpaperEnabled) {
-        CoreUiR.color.signal_colorNeutralInverse
+        CoreUiR.color.pirtch_colorNeutralInverse
       } else {
-        CoreUiR.color.signal_colorOnSurface
+        CoreUiR.color.pirtch_colorOnSurface
       }
     )
 
@@ -2431,7 +2431,7 @@ class ConversationFragment :
     binding.scrollDateHeader.setTextColor(
       ContextCompat.getColor(
         requireContext(),
-        if (wallpaperEnabled) R.color.sticky_header_foreground_wallpaper else CoreUiR.color.signal_colorOnSurfaceVariant
+        if (wallpaperEnabled) R.color.sticky_header_foreground_wallpaper else CoreUiR.color.pirtch_colorOnSurfaceVariant
       )
     )
 
@@ -2471,14 +2471,14 @@ class ConversationFragment :
     val navColor = if (hasWallpaper) {
       R.color.conversation_navigation_wallpaper
     } else {
-      CoreUiR.color.signal_colorBackground
+      CoreUiR.color.pirtch_colorBackground
     }
 
     chatScrims.navigationBarColor = ContextCompat.getColor(requireContext(), navColor)
     chatScrims.attachmentKeyboardColor = androidx.compose.ui.graphics.Color(
       ContextCompat.getColor(
         requireContext(),
-        if (hasWallpaper) R.color.wallpaper_compose_background else R.color.signal_background_primary
+        if (hasWallpaper) R.color.wallpaper_compose_background else R.color.pirtch_background_primary
       )
     )
   }
@@ -2544,9 +2544,9 @@ class ConversationFragment :
         selection = which
       }
       .setPositiveButton(android.R.string.ok) { dialog, _ ->
-        if (conversationMessage.messageRecord.expiresIn > 0 && SignalStore.uiHints.shouldDisplayPinnedSheet()) {
+        if (conversationMessage.messageRecord.expiresIn > 0 && PirtchStore.uiHints.shouldDisplayPinnedSheet()) {
           PinDisappearingMessageBottomSheet.show(childFragmentManager)
-          SignalStore.uiHints.incrementSeenPinnedSheetCount()
+          PirtchStore.uiHints.incrementSeenPinnedSheetCount()
         }
         disposables += viewModel
           .pinMessage(
@@ -2829,7 +2829,7 @@ class ConversationFragment :
     conversationHeaderPositionDecoration = ConversationHeaderPositionDecoration()
 
     val statusBarInset = ViewCompat.getRootWindowInsets(binding.root)?.getInsets(WindowInsetsCompat.Type.systemBars())?.top ?: 0
-    conversationHeaderPositionDecoration.toolbarMargin = statusBarInset + resources.getDimensionPixelSize(R.dimen.signal_m3_toolbar_height) + 16.dp
+    conversationHeaderPositionDecoration.toolbarMargin = statusBarInset + resources.getDimensionPixelSize(R.dimen.pirtch_m3_toolbar_height) + 16.dp
     binding.conversationItemRecycler.addItemDecoration(conversationHeaderPositionDecoration)
 
     conversationItemDecorations = ConversationItemDecorations(hasWallpaper = args.hasWallpaper)
@@ -2881,7 +2881,7 @@ class ConversationFragment :
 
   /** Which keyboard the toggle should offer, from the mode remembered across runs. */
   private fun preferredKeyboardTab(): MediaKeyboardTab {
-    return when (SignalStore.settings.mediaKeyboardMode) {
+    return when (PirtchStore.settings.mediaKeyboardMode) {
       MediaKeyboardMode.EMOJI -> MediaKeyboardTab.EMOJI
       MediaKeyboardMode.STICKER -> MediaKeyboardTab.STICKER
       MediaKeyboardMode.GIF -> if (RemoteConfig.gifSearchAvailable) MediaKeyboardTab.GIF else MediaKeyboardTab.STICKER
@@ -2889,13 +2889,13 @@ class ConversationFragment :
   }
 
   private fun initializeMediaKeyboard() {
-    val stickerIntro: Boolean = !SignalStore.tooltips.hasSeenStickerIntroTooltip()
+    val stickerIntro: Boolean = !PirtchStore.tooltips.hasSeenStickerIntroTooltip()
 
     inputPanel.showMediaKeyboardToggle(true)
     inputPanel.setMediaKeyboardToggleMode(preferredKeyboardTab())
 
     if (stickerIntro) {
-      SignalStore.settings.mediaKeyboardMode = MediaKeyboardMode.STICKER
+      PirtchStore.settings.mediaKeyboardMode = MediaKeyboardMode.STICKER
       inputPanel.setMediaKeyboardToggleMode(MediaKeyboardTab.STICKER)
       conversationTooltips.displayStickerIntroductionTooltip(inputPanel.mediaKeyboardToggleAnchorView) {
         EventBus.default.removeStickyEvent<StickerPackInstallEvent>()
@@ -3077,7 +3077,7 @@ class ConversationFragment :
       return
     }
 
-    val metricId = viewModel.recipientSnapshot?.let { if (it.isGroup) SignalLocalMetrics.GroupMessageSend.start() else SignalLocalMetrics.IndividualMessageSend.start() }
+    val metricId = viewModel.recipientSnapshot?.let { if (it.isGroup) PirtchLocalMetrics.GroupMessageSend.start() else PirtchLocalMetrics.IndividualMessageSend.start() }
 
     val send: Completable = viewModel.sendMessage(
       metricId = metricId,
@@ -3197,7 +3197,7 @@ class ConversationFragment :
   }
 
   private fun maybeShowSwipeToReplyTooltip() {
-    if (!SignalStore.tooltips.hasSeenSwipeToReplyTooltip()) {
+    if (!PirtchStore.tooltips.hasSeenSwipeToReplyTooltip()) {
       val tooltipText = if (ViewUtil.isLtr(requireContext())) {
         R.string.ConversationFragment_you_can_swipe_to_the_right_reply
       } else {
@@ -3206,7 +3206,7 @@ class ConversationFragment :
 
       snackbar(tooltipText)
 
-      SignalStore.tooltips.markSwipeToReplyTooltipSeen()
+      PirtchStore.tooltips.markSwipeToReplyTooltipSeen()
     }
   }
 
@@ -3751,7 +3751,7 @@ class ConversationFragment :
   }
 
   private fun maybeShowDeletedForMeSnackbar(records: Set<MessageRecord>) {
-    if (!SignalStore.labs.improvedMessageDeletion) {
+    if (!PirtchStore.labs.improvedMessageDeletion) {
       return
     }
 
@@ -4305,7 +4305,7 @@ class ConversationFragment :
       // A card that carries only an ACI has nobody to pick between and no row yet, so tapping it is
       // what seeds one.
       viewLifecycleOwner.lifecycleScope.launch {
-        val recipientId = withContext(SignalDispatchers.IO) { contact.resolveOrCreateSignalRecipient() } ?: return@launch
+        val recipientId = withContext(PirtchDispatchers.IO) { contact.resolveOrCreatePirtchRecipient() } ?: return@launch
         CommunicationActions.startConversation(context, Recipient.resolved(recipientId), null)
       }
     }
@@ -4324,7 +4324,7 @@ class ConversationFragment :
     /** A number gets an SMS, an email only card gets an email, since those are the only two ways to reach them. */
     override fun onInviteSharedContactClicked(contact: Contact) {
       val context = context ?: return
-      val inviteText = getString(CoreUtilsR.string.Invite__lets_switch_to_signal, getString(CoreUtilsR.string.install_url))
+      val inviteText = getString(CoreUtilsR.string.Invite__lets_switch_to_pirtch, getString(CoreUtilsR.string.install_url))
       val numbers = contact.phoneNumbers.map { it.number }
       val email = contact.emails.firstOrNull()?.email
 
@@ -4339,7 +4339,7 @@ class ConversationFragment :
           }
         }
       } else if (email != null) {
-        CommunicationActions.openEmail(context, email, getString(R.string.SharedContactDetailsScreen__join_me_on_signal), inviteText)
+        CommunicationActions.openEmail(context, email, getString(R.string.SharedContactDetailsScreen__join_me_on_pirtch), inviteText)
       }
     }
 
@@ -4366,7 +4366,7 @@ class ConversationFragment :
         return
       }
 
-      if (SignalStore.uiHints.hasSeenDoubleTapEditEducationSheet) {
+      if (PirtchStore.uiHints.hasSeenDoubleTapEditEducationSheet) {
         onDoubleTapEditEducationSheetNext(conversationMessage)
         return
       }
@@ -4382,7 +4382,7 @@ class ConversationFragment :
       viewLifecycleOwner.lifecycleScope.launch {
         val isUpgradeAvailable = BackupUpgradeAvailabilityChecker.isUpgradeAvailable(requireContext())
 
-        if (SignalStore.backup.areBackupsEnabled && isUpgradeAvailable) {
+        if (PirtchStore.backup.areBackupsEnabled && isUpgradeAvailable) {
           UpgradeToStartMediaBackupSheet().show(parentFragmentManager, BottomSheetUtil.STANDARD_BOTTOM_SHEET_FRAGMENT_TAG)
         } else {
           MediaNoLongerAvailableBottomSheet().show(parentFragmentManager, BottomSheetUtil.STANDARD_BOTTOM_SHEET_FRAGMENT_TAG)
@@ -4476,7 +4476,7 @@ class ConversationFragment :
       UnverifiedProfileNameBottomSheet.show(parentFragmentManager, forGroup)
     }
 
-    override fun onUpdateSignalClicked() {
+    override fun onUpdatePirtchClicked() {
       PlayStoreUtil.openPlayStoreOrOurApkDownloadPage(requireContext())
     }
 
@@ -4584,7 +4584,7 @@ class ConversationFragment :
         "calls_tab" -> startActivity(MainActivity.clearTopAndOpenTab(requireContext(), MainListRoute.Calls))
         "chat_folder" -> startActivity(AppSettingsActivity.chatFolders(requireContext()))
         "remote_backups" -> {
-          if (SignalStore.backup.areBackupsEnabled) {
+          if (PirtchStore.backup.areBackupsEnabled) {
             startActivity(AppSettingsActivity.remoteBackups(requireContext()))
           } else {
             startActivity(AppSettingsActivity.backupsSettings(requireContext(), launchCheckoutFlow = true))
@@ -4597,7 +4597,7 @@ class ConversationFragment :
       requireActivity()
         .supportFragmentManager
         .beginTransaction()
-        .add(DonateToSignalFragment.Dialog.create(InAppPaymentType.ONE_TIME_DONATION), "one_time_nav")
+        .add(DonateToPirtchFragment.Dialog.create(InAppPaymentType.ONE_TIME_DONATION), "one_time_nav")
         .commitNow()
     }
 
@@ -4627,8 +4627,8 @@ class ConversationFragment :
       }
     }
 
-    override fun onInviteToSignalClicked() {
-      InviteActions.inviteUserToSignal(
+    override fun onInviteToPirtchClicked() {
+      InviteActions.inviteUserToPirtch(
         requireContext(),
         this@ConversationFragment::startActivity
       )
@@ -5014,7 +5014,7 @@ class ConversationFragment :
 
       searchMenuItem!!.setOnActionExpandListener(object : MenuItem.OnActionExpandListener {
         override fun onMenuItemActionExpand(item: MenuItem): Boolean {
-          searchView.setIncognitoKeyboardEnabled(SignalStore.settings.isIncognitoKeyboardEnabled)
+          searchView.setIncognitoKeyboardEnabled(PirtchStore.settings.isIncognitoKeyboardEnabled)
           searchView.setOnQueryTextListener(queryListener)
           isSearchRequested = true
           searchViewModel.onSearchOpened()
@@ -5050,9 +5050,9 @@ class ConversationFragment :
       val toolbarTextAndIconColor = ContextCompat.getColor(
         requireContext(),
         if (viewModel.wallpaperSnapshot != null) {
-          CoreUiR.color.signal_colorNeutralInverse
+          CoreUiR.color.pirtch_colorNeutralInverse
         } else {
-          CoreUiR.color.signal_colorOnSurface
+          CoreUiR.color.pirtch_colorOnSurface
         }
       )
 
@@ -5137,7 +5137,7 @@ class ConversationFragment :
     override fun handleInviteLink() {
       val recipient = viewModel.recipientSnapshot ?: return
 
-      InviteActions.inviteUserToSignal(
+      InviteActions.inviteUserToPirtch(
         context = requireContext(),
         launchIntent = this@ConversationFragment::startActivity
       )
@@ -5366,7 +5366,7 @@ class ConversationFragment :
       }
     }
 
-    override fun onLocationSelected(place: SignalPlace?, uri: Uri?) {
+    override fun onLocationSelected(place: PirtchPlace?, uri: Uri?) {
       if (place != null && uri != null) {
         attachmentManager.setLocation(place, uri)
         draftViewModel.setLocationDraft(place)
@@ -5432,7 +5432,7 @@ class ConversationFragment :
 
     @SuppressLint("InlinedApi")
     override fun changeBubbleSettingAction(disableSetting: Boolean) {
-      SignalStore.tooltips.markBubbleOptOutTooltipSeen()
+      PirtchStore.tooltips.markBubbleOptOutTooltipSeen()
 
       if (disableSetting) {
         val intent = Intent(Settings.ACTION_APP_NOTIFICATION_BUBBLE_SETTINGS)
@@ -5553,8 +5553,8 @@ class ConversationFragment :
       onReportSpam()
     }
 
-    override fun onInviteToSignal(recipient: Recipient) {
-      InviteActions.inviteUserToSignal(
+    override fun onInviteToPirtch(recipient: Recipient) {
+      InviteActions.inviteUserToPirtch(
         context = requireContext(),
         launchIntent = this@ConversationFragment::startActivity
       )
@@ -5615,7 +5615,7 @@ class ConversationFragment :
     override fun onKey(v: View, keyCode: Int, event: KeyEvent): Boolean {
       if (event.action == KeyEvent.ACTION_DOWN) {
         if (keyCode == KeyEvent.KEYCODE_ENTER) {
-          if (SignalStore.settings.isEnterKeySends || event.isCtrlPressed) {
+          if (PirtchStore.settings.isEnterKeySends || event.isCtrlPressed) {
             sendButton.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER))
             sendButton.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER))
             return true
@@ -5742,15 +5742,15 @@ class ConversationFragment :
         .with(this@ConversationFragment)
         .request(Manifest.permission.RECORD_AUDIO)
         .ifNecessary()
-        .withRationaleDialog(getString(R.string.ConversationActivity_allow_access_microphone), getString(R.string.ConversationActivity_to_send_voice_messages_allow_signal_access_to_your_microphone), R.drawable.ic_mic_24)
+        .withRationaleDialog(getString(R.string.ConversationActivity_allow_access_microphone), getString(R.string.ConversationActivity_to_send_voice_messages_allow_pirtch_access_to_your_microphone), R.drawable.ic_mic_24)
         .withPermanentDenialDialog(
-          getString(R.string.ConversationActivity_signal_requires_the_microphone_permission_in_order_to_send_audio_messages),
+          getString(R.string.ConversationActivity_pirtch_requires_the_microphone_permission_in_order_to_send_audio_messages),
           null,
           R.string.ConversationActivity_allow_access_microphone,
-          R.string.ConversationActivity_signal_to_send_audio_messages,
+          R.string.ConversationActivity_pirtch_to_send_audio_messages,
           this@ConversationFragment.parentFragmentManager
         )
-        .onAnyDenied { Toast.makeText(this@ConversationFragment.requireContext(), R.string.ConversationActivity_signal_needs_microphone_access_voice_message, Toast.LENGTH_LONG).show() }
+        .onAnyDenied { Toast.makeText(this@ConversationFragment.requireContext(), R.string.ConversationActivity_pirtch_needs_microphone_access_voice_message, Toast.LENGTH_LONG).show() }
         .execute()
     }
 
@@ -5931,7 +5931,7 @@ class ConversationFragment :
   }
 
   private fun onStickerPackInstalled(event: StickerPackInstallEvent) {
-    if (!SignalStore.tooltips.hasSeenStickerIntroTooltip()) {
+    if (!PirtchStore.tooltips.hasSeenStickerIntroTooltip()) {
       return
     }
 

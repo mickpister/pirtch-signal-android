@@ -7,9 +7,9 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.setFragmentResult
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.util.ViewUtil
-import org.signal.core.util.concurrent.LifecycleDisposable
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.util.ViewUtil
+import org.pirtch.core.util.concurrent.LifecycleDisposable
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.ViewBinderDelegate
 import org.thoughtcrime.securesms.components.settings.DSLConfiguration

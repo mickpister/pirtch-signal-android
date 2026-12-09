@@ -7,10 +7,10 @@ package org.thoughtcrime.securesms.components.settings.app.notifications.profile
 
 import kotlinx.coroutines.rx3.await
 import kotlinx.coroutines.withContext
-import org.signal.core.util.concurrent.SignalDispatchers
+import org.pirtch.core.util.concurrent.PirtchDispatchers
 import org.thoughtcrime.securesms.components.settings.app.notifications.profiles.NotificationProfilesRepository
 import org.thoughtcrime.securesms.database.NotificationProfileTables.NotificationProfileChangeResult
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.notifications.profiles.NotificationProfile
 
 /**
@@ -19,8 +19,8 @@ import org.thoughtcrime.securesms.notifications.profiles.NotificationProfile
 object EditNotificationProfileRepository {
 
   suspend fun getProfile(profileId: Long): NotificationProfile? {
-    return withContext(SignalDispatchers.Default) {
-      SignalDatabase.notificationProfiles.getProfile(profileId)
+    return withContext(PirtchDispatchers.Default) {
+      PirtchDatabase.notificationProfiles.getProfile(profileId)
     }
   }
 

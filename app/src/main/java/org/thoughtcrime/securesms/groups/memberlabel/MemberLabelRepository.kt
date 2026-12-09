@@ -9,21 +9,21 @@ import android.content.Context
 import androidx.annotation.WorkerThread
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.signal.core.models.ServiceId
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.orNull
-import org.signal.network.NetworkResult
-import org.signal.storage.keyvalue.UiHintValues
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.orNull
+import org.pirtch.network.NetworkResult
+import org.pirtch.storage.keyvalue.UiHintValues
 import org.thoughtcrime.securesms.conversation.colors.ColorizerV2
 import org.thoughtcrime.securesms.conversation.colors.NameColor
 import org.thoughtcrime.securesms.database.GroupTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.GroupRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.groups.GroupAccessControl
 import org.thoughtcrime.securesms.groups.GroupId
 import org.thoughtcrime.securesms.groups.GroupManager
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.recipients.RecipientUtil
 
@@ -32,8 +32,8 @@ import org.thoughtcrime.securesms.recipients.RecipientUtil
  */
 class MemberLabelRepository private constructor(
   private val context: Context = AppDependencies.application,
-  private val groupsTable: GroupTable = SignalDatabase.groups,
-  private val uiHints: UiHintValues = SignalStore.uiHints
+  private val groupsTable: GroupTable = PirtchDatabase.groups,
+  private val uiHints: UiHintValues = PirtchStore.uiHints
 ) {
   companion object {
     @JvmStatic

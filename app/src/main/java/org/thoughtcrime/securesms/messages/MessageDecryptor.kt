@@ -10,17 +10,17 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.squareup.wire.internal.toUnmodifiableList
-import org.signal.core.models.ServiceId
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.ServiceId.PNI
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.LRUCache
-import org.signal.core.util.PendingIntentFlags
-import org.signal.core.util.UuidUtil
-import org.signal.core.util.logging.Log
-import org.signal.core.util.logging.logW
-import org.signal.core.util.orNull
-import org.signal.core.util.roundedString
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.ServiceId.PNI
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.LRUCache
+import org.pirtch.core.util.PendingIntentFlags
+import org.pirtch.core.util.UuidUtil
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.logging.logW
+import org.pirtch.core.util.orNull
+import org.pirtch.core.util.roundedString
 import org.signal.libsignal.metadata.InvalidMetadataMessageException
 import org.signal.libsignal.metadata.InvalidMetadataVersionException
 import org.signal.libsignal.metadata.ProtocolDuplicateMessageException
@@ -41,11 +41,11 @@ import org.signal.libsignal.protocol.message.DecryptionErrorMessage
 import org.signal.libsignal.protocol.message.SenderKeyDistributionMessage
 import org.signal.libsignal.zkgroup.InvalidInputException
 import org.signal.libsignal.zkgroup.groups.GroupMasterKey
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.crypto.ReentrantSessionLock
 import org.thoughtcrime.securesms.crypto.SealedSenderAccessUtil
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.groups.BadGroupIdException
 import org.thoughtcrime.securesms.groups.GroupId
@@ -53,28 +53,28 @@ import org.thoughtcrime.securesms.jobmanager.JobManager
 import org.thoughtcrime.securesms.jobs.AutomaticSessionResetJob
 import org.thoughtcrime.securesms.jobs.PreKeysSyncJob
 import org.thoughtcrime.securesms.jobs.SendRetryReceiptJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.logsubmit.SubmitDebugLogActivity
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.hasGroupContext
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.hasGroupContext
 import org.thoughtcrime.securesms.messages.protocol.BufferedProtocolStore
 import org.thoughtcrime.securesms.notifications.NotificationChannels
 import org.thoughtcrime.securesms.notifications.NotificationIds
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.recipients.RecipientIds
-import org.thoughtcrime.securesms.util.SignalTrace
+import org.thoughtcrime.securesms.util.PirtchTrace
 import org.thoughtcrime.securesms.util.asChain
-import org.whispersystems.signalservice.api.InvalidMessageStructureException
-import org.whispersystems.signalservice.api.crypto.ContentHint
-import org.whispersystems.signalservice.api.crypto.EnvelopeMetadata
-import org.whispersystems.signalservice.api.crypto.SignalGroupSessionBuilder
-import org.whispersystems.signalservice.api.crypto.SignalServiceCipher
-import org.whispersystems.signalservice.api.crypto.SignalServiceCipherResult
-import org.whispersystems.signalservice.api.messages.EnvelopeContentValidator
-import org.whispersystems.signalservice.api.push.SignalServiceAddress
-import org.whispersystems.signalservice.internal.push.Content
-import org.whispersystems.signalservice.internal.push.Envelope
-import org.whispersystems.signalservice.internal.push.PniSignatureMessage
-import org.whispersystems.signalservice.internal.util.Util
+import org.whispersystems.pirtchservice.api.InvalidMessageStructureException
+import org.whispersystems.pirtchservice.api.crypto.ContentHint
+import org.whispersystems.pirtchservice.api.crypto.EnvelopeMetadata
+import org.whispersystems.pirtchservice.api.crypto.PirtchGroupSessionBuilder
+import org.whispersystems.pirtchservice.api.crypto.PirtchServiceCipher
+import org.whispersystems.pirtchservice.api.crypto.PirtchServiceCipherResult
+import org.whispersystems.pirtchservice.api.messages.EnvelopeContentValidator
+import org.whispersystems.pirtchservice.api.push.PirtchServiceAddress
+import org.whispersystems.pirtchservice.internal.push.Content
+import org.whispersystems.pirtchservice.internal.push.Envelope
+import org.whispersystems.pirtchservice.internal.push.PniSignatureMessage
+import org.whispersystems.pirtchservice.internal.util.Util
 import java.util.Optional
 import kotlin.time.Duration.Companion.nanoseconds
 import kotlin.time.DurationUnit
@@ -91,7 +91,7 @@ object MessageDecryptor {
   private val decryptionErrorCounts: MutableMap<RecipientId, DecryptionErrorCount> = LRUCache(100)
 
   /**
-   * Decrypts an envelope and provides a [Result]. This method has side effects, but all of them are limited to [SignalDatabase].
+   * Decrypts an envelope and provides a [Result]. This method has side effects, but all of them are limited to [PirtchDatabase].
    * That means that this operation should be atomic when performed within a transaction.
    * To keep that property, there may be [Result.followUpOperations] you have to perform after your transaction is committed.
    * These can vary from enqueueing jobs to inserting items into the [org.thoughtcrime.securesms.database.PendingRetryReceiptCache].
@@ -102,8 +102,8 @@ object MessageDecryptor {
     envelope: Envelope,
     serverDeliveredTimestamp: Long
   ): Result {
-    val selfAci: ACI = SignalStore.account.requireAci()
-    val selfPni: PNI? = SignalStore.account.pni
+    val selfAci: ACI = PirtchStore.account.requireAci()
+    val selfPni: PNI? = PirtchStore.account.pni
 
     val destination: ServiceId? = ServiceId.parseOrNull(envelope.destinationServiceId, envelope.destinationServiceIdBinary)
 
@@ -124,7 +124,7 @@ object MessageDecryptor {
 
       if (sourceServiceId != null) {
         val sender = RecipientIds.from(sourceServiceId)
-        SignalDatabase.recipients.markNeedsPniSignature(sender)
+        PirtchDatabase.recipients.markNeedsPniSignature(sender)
       } else {
         Log.w(TAG, "${logPrefix(envelope)} Could not mark sender as needing a PNI signature because the sender serviceId was invalid!")
       }
@@ -151,18 +151,18 @@ object MessageDecryptor {
     }
 
     val bufferedStore = bufferedProtocolStore.get(destination)
-    val localAddress = SignalServiceAddress(destination, SignalStore.account.e164)
-    val cipher = SignalServiceCipher(localAddress, SignalStore.account.deviceId, bufferedStore, ReentrantSessionLock.INSTANCE, SealedSenderAccessUtil.getCertificateValidator())
+    val localAddress = PirtchServiceAddress(destination, PirtchStore.account.e164)
+    val cipher = PirtchServiceCipher(localAddress, PirtchStore.account.deviceId, bufferedStore, ReentrantSessionLock.INSTANCE, SealedSenderAccessUtil.getCertificateValidator())
 
     val startTimeNanos = System.nanoTime()
-    SignalTrace.beginSection("MessageDecryptor#cipherDecrypt")
+    PirtchTrace.beginSection("MessageDecryptor#cipherDecrypt")
 
-    val cipherResult: SignalServiceCipherResult? = try {
+    val cipherResult: PirtchServiceCipherResult? = try {
       cipher.decrypt(envelope, serverDeliveredTimestamp)
     } catch (e: Exception) {
       return buildResultForDecryptionFailure(context, envelope, serverDeliveredTimestamp, followUpOperations, e)
     } finally {
-      SignalTrace.endSection()
+      PirtchTrace.endSection()
     }
 
     val endTimeNanos = System.nanoTime()
@@ -191,7 +191,7 @@ object MessageDecryptor {
 
     Log.d(TAG, "${logPrefix(envelope, cipherResult)} Successfully decrypted the envelope in ${(endTimeNanos - startTimeNanos).nanoseconds.toDouble(DurationUnit.MILLISECONDS).roundedString(2)} ms  (GUID ${UuidUtil.getStringUUID(envelope.serverGuid, envelope.serverGuidBinary)}). Delivery latency: ${serverDeliveredTimestamp - envelope.serverTimestamp!!} ms, Urgent: ${envelope.urgent}")
 
-    val validationResult: EnvelopeContentValidator.Result = EnvelopeContentValidator.validate(envelope, cipherResult.content, SignalStore.account.aci!!, cipherResult.metadata.ciphertextMessageType)
+    val validationResult: EnvelopeContentValidator.Result = EnvelopeContentValidator.validate(envelope, cipherResult.content, PirtchStore.account.aci!!, cipherResult.metadata.ciphertextMessageType)
 
     if (validationResult is EnvelopeContentValidator.Result.Invalid) {
       Log.w(TAG, "${logPrefix(envelope, cipherResult)} Invalid content! ${validationResult.reason}", validationResult.throwable)
@@ -239,7 +239,7 @@ object MessageDecryptor {
     // TODO We can move this to the "message processing" stage once we give it access to the envelope. But for now it'll stay here.
     if (envelope.report_spam_token != null && envelope.report_spam_token!!.size > 0) {
       val sender = RecipientIds.from(cipherResult.metadata.sourceServiceId)
-      SignalDatabase.recipients.setReportingToken(sender, envelope.report_spam_token!!.toByteArray())
+      PirtchDatabase.recipients.setReportingToken(sender, envelope.report_spam_token!!.toByteArray())
     }
 
     return Result.Success(envelope, serverDeliveredTimestamp, cipherResult.content, cipherResult.metadata, followUpOperations.toUnmodifiableList())
@@ -325,7 +325,7 @@ object MessageDecryptor {
     followUpOperations: MutableList<FollowUpOperation>,
     protocolException: ProtocolException
   ): Result {
-    if (ServiceId.parseOrNull(envelope.destinationServiceId, envelope.destinationServiceIdBinary) == SignalStore.account.pni) {
+    if (ServiceId.parseOrNull(envelope.destinationServiceId, envelope.destinationServiceIdBinary) == PirtchStore.account.pni) {
       Log.w(TAG, "${logPrefix(envelope)} Decryption error for message sent to our PNI! Ignoring.")
 
       if (envelope.type == Envelope.Type.PREKEY_MESSAGE) {
@@ -404,15 +404,15 @@ object MessageDecryptor {
           val groupId: GroupId? = protocolException.parseGroupId(envelope)
 
           val threadId: Long? = if (groupId != null) {
-            if (!SignalDatabase.groups.groupExists(groupId)) {
+            if (!PirtchDatabase.groups.groupExists(groupId)) {
               Log.w(TAG, "${logPrefix(envelope, senderServiceId)} No group found for $groupId! Not inserting a retry receipt.")
               return@FollowUpOperation null
             }
 
             val groupRecipient: Recipient = Recipient.externalPossiblyMigratedGroup(groupId)
-            SignalDatabase.threads.getThreadIdFor(groupRecipient.id)
+            PirtchDatabase.threads.getThreadIdFor(groupRecipient.id)
           } else {
-            SignalDatabase.threads.getThreadIdFor(sender.id)
+            PirtchDatabase.threads.getThreadIdFor(sender.id)
           }
 
           if (threadId == null) {
@@ -439,7 +439,7 @@ object MessageDecryptor {
     Log.i(TAG, "${logPrefix(envelope, serviceId)} Processing SenderKeyDistributionMessage for distributionId ${message.distributionId}")
 
     val sender = SignalProtocolAddress(serviceId.toString(), deviceId)
-    SignalGroupSessionBuilder(ReentrantSessionLock.INSTANCE, GroupSessionBuilder(senderKeyStore)).process(sender, message)
+    PirtchGroupSessionBuilder(ReentrantSessionLock.INSTANCE, GroupSessionBuilder(senderKeyStore)).process(sender, message)
   }
 
   private fun handlePniSignatureMessage(envelope: Envelope, protocolStore: BufferedProtocolStore, aci: ACI, e164: String?, deviceId: Int, pniSignatureMessage: PniSignatureMessage) {
@@ -447,7 +447,7 @@ object MessageDecryptor {
 
     val pni: PNI = PNI.parseOrThrow(pniSignatureMessage.pni!!.toByteArray())
 
-    if (SignalDatabase.recipients.isAssociated(aci, pni)) {
+    if (PirtchDatabase.recipients.isAssociated(aci, pni)) {
       Log.i(TAG, "${logPrefix(envelope, aci)}[handlePniSignatureMessage] ACI ($aci) and PNI ($pni) are already associated.")
       return
     }
@@ -464,8 +464,8 @@ object MessageDecryptor {
 
     if (pniIdentity == null) {
       Log.w(TAG, "${logPrefix(envelope, aci)}[validatePniSignature] No identity found for PNI address $pniAddress")
-      if (deviceId != SignalServiceAddress.DEFAULT_DEVICE_ID) {
-        pniIdentity = protocolStore.getAciStore().getIdentity(SignalProtocolAddress(pni.toString(), SignalServiceAddress.DEFAULT_DEVICE_ID))
+      if (deviceId != PirtchServiceAddress.DEFAULT_DEVICE_ID) {
+        pniIdentity = protocolStore.getAciStore().getIdentity(SignalProtocolAddress(pni.toString(), PirtchServiceAddress.DEFAULT_DEVICE_ID))
 
         if (pniIdentity != null) {
           Log.w(TAG, "${logPrefix(envelope, aci)}[validatePniSignature] Found PNI identity when looking up device 1. Using that.")
@@ -480,7 +480,7 @@ object MessageDecryptor {
 
     if (pniIdentity.verifyAlternateIdentity(aciIdentity, pniSignatureMessage.signature!!.toByteArray())) {
       Log.i(TAG, "${logPrefix(envelope, aci)}[validatePniSignature] PNI signature is valid. Associating ACI ($aci) with PNI ($pni)")
-      SignalDatabase.recipients.getAndPossiblyMergePnpVerified(aci, pni, e164)
+      PirtchDatabase.recipients.getAndPossiblyMergePnpVerified(aci, pni, e164)
     } else {
       Log.w(TAG, "${logPrefix(envelope, aci)}[validatePniSignature] Invalid PNI signature! Cannot associate ACI ($aci) with PNI ($pni)")
     }
@@ -530,7 +530,7 @@ object MessageDecryptor {
     return logPrefix(envelope.clientTimestamp!!, ServiceId.parseOrNull(sender)?.logString() ?: "?", envelope.sourceDeviceId)
   }
 
-  private fun logPrefix(envelope: Envelope, cipherResult: SignalServiceCipherResult): String {
+  private fun logPrefix(envelope: Envelope, cipherResult: PirtchServiceCipherResult): String {
     return logPrefix(envelope.clientTimestamp!!, cipherResult.metadata.sourceServiceId.logString(), cipherResult.metadata.sourceDeviceId)
   }
 
@@ -595,7 +595,7 @@ object MessageDecryptor {
     )
   }
 
-  private fun SignalServiceCipherResult.toErrorMetadata(): ErrorMetadata {
+  private fun PirtchServiceCipherResult.toErrorMetadata(): ErrorMetadata {
     val groupMasterKey = if (this.content.dataMessage.hasGroupContext) {
       this.content.dataMessage!!.groupV2!!.masterKey!!.toByteArray().toGroupMasterKeyOrNull()
     } else {
@@ -639,7 +639,7 @@ object MessageDecryptor {
       override val followUpOperations: List<FollowUpOperation>
     ) : Result, Error
 
-    /** The envelope used an invalid version of the Signal protocol. */
+    /** The envelope used an invalid version of the Pirtch protocol. */
     class InvalidVersion(
       override val envelope: Envelope,
       override val serverDeliveredTimestamp: Long,
@@ -656,7 +656,7 @@ object MessageDecryptor {
     ) : Result, Error
 
     /**
-     * Indicates the that the [org.whispersystems.signalservice.internal.push.SignalServiceProtos.DataMessage.getRequiredProtocolVersion]
+     * Indicates the that the [org.whispersystems.pirtchservice.internal.push.PirtchServiceProtos.DataMessage.getRequiredProtocolVersion]
      * is higher than we support.
      */
     class UnsupportedDataMessage(

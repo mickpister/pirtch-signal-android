@@ -18,7 +18,7 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import org.thoughtcrime.securesms.database.RecipientTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.RecipientRecord
 import java.util.concurrent.TimeUnit
 
@@ -40,7 +40,7 @@ class InternalSearchViewModel : ViewModel() {
       .debounce(250, TimeUnit.MILLISECONDS, Schedulers.io())
       .observeOn(Schedulers.io())
       .map { query ->
-        SignalDatabase.recipients.queryByInternalFields(query)
+        PirtchDatabase.recipients.queryByInternalFields(query)
           .map { record ->
             InternalSearchResult(
               id = record.id,
@@ -74,7 +74,7 @@ class InternalSearchViewModel : ViewModel() {
       this.recipientType == RecipientTable.RecipientType.MMS -> "MMS_GROUP::${this.groupId}"
       this.recipientType == RecipientTable.RecipientType.DISTRIBUTION_LIST -> "DLIST::${this.distributionListId}"
       this.systemDisplayName?.isNotBlank() == true -> this.systemDisplayName
-      this.signalProfileName.toString().isNotBlank() -> this.signalProfileName.serialize()
+      this.pirtchProfileName.toString().isNotBlank() -> this.pirtchProfileName.serialize()
       this.e164 != null -> this.e164
       else -> "Unknown"
     }

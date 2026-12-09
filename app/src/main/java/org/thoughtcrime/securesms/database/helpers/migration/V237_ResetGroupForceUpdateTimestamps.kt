@@ -12,7 +12,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Reset last forced update timestamp for groups to fix a local group state bug.
  */
 @Suppress("ClassName")
-object V237_ResetGroupForceUpdateTimestamps : SignalDatabaseMigration {
+object V237_ResetGroupForceUpdateTimestamps : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("UPDATE groups SET last_force_update_timestamp = 0")
   }

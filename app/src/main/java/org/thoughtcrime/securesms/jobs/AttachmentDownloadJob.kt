@@ -6,23 +6,23 @@ package org.thoughtcrime.securesms.jobs
 
 import okio.Source
 import okio.buffer
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.util.Base64
-import org.signal.core.util.Hex
-import org.signal.core.util.Util
-import org.signal.core.util.eventbus.EventBus
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.Hex
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.eventbus.EventBus
+import org.pirtch.core.util.logging.Log
 import org.signal.libsignal.protocol.InvalidMacException
 import org.signal.libsignal.protocol.InvalidMessageException
-import org.signal.network.exceptions.NonSuccessfulResponseCodeException
-import org.signal.network.exceptions.PushNetworkException
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException
+import org.pirtch.network.exceptions.PushNetworkException
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.attachments.Cdn
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment
 import org.thoughtcrime.securesms.attachments.InvalidAttachmentException
 import org.thoughtcrime.securesms.database.AttachmentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.events.PartProgressEvent
 import org.thoughtcrime.securesms.jobmanager.Job
@@ -32,7 +32,7 @@ import org.thoughtcrime.securesms.jobmanager.JsonJobData
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.jobmanager.impl.NotInCallConstraint
 import org.thoughtcrime.securesms.jobmanager.persistence.JobSpec
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.mms.MmsException
 import org.thoughtcrime.securesms.notifications.v2.ConversationId.Companion.forConversation
 import org.thoughtcrime.securesms.s3.S3
@@ -40,15 +40,15 @@ import org.thoughtcrime.securesms.transport.RetryLaterException
 import org.thoughtcrime.securesms.util.AttachmentUtil
 import org.thoughtcrime.securesms.util.MediaUtil
 import org.thoughtcrime.securesms.util.MessageUtil
-import org.whispersystems.signalservice.api.crypto.AttachmentCipherInputStream.IntegrityCheck
-import org.whispersystems.signalservice.api.crypto.AttachmentCipherStreamUtil
-import org.whispersystems.signalservice.api.messages.AttachmentTransferProgress
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachment
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachmentPointer
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachmentRemoteId
-import org.whispersystems.signalservice.api.push.exceptions.MissingConfigurationException
-import org.whispersystems.signalservice.api.push.exceptions.RangeException
-import org.whispersystems.signalservice.internal.crypto.PaddingInputStream
+import org.whispersystems.pirtchservice.api.crypto.AttachmentCipherInputStream.IntegrityCheck
+import org.whispersystems.pirtchservice.api.crypto.AttachmentCipherStreamUtil
+import org.whispersystems.pirtchservice.api.messages.AttachmentTransferProgress
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachment
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachmentPointer
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachmentRemoteId
+import org.whispersystems.pirtchservice.api.push.exceptions.MissingConfigurationException
+import org.whispersystems.pirtchservice.api.push.exceptions.RangeException
+import org.whispersystems.pirtchservice.internal.crypto.PaddingInputStream
 import java.io.File
 import java.io.IOException
 import java.util.Optional
@@ -101,7 +101,7 @@ class AttachmentDownloadJob private constructor(
 
         AttachmentTable.TRANSFER_PROGRESS_PENDING,
         AttachmentTable.TRANSFER_PROGRESS_FAILED -> {
-          if (SignalStore.backup.backsUpMedia && (databaseAttachment.remoteLocation == null || databaseAttachment.remoteDigest == null)) {
+          if (PirtchStore.backup.backsUpMedia && (databaseAttachment.remoteLocation == null || databaseAttachment.remoteDigest == null)) {
             if (databaseAttachment.dataHash != null) {
               Log.i(TAG, "Trying to restore attachment from archive cdn")
               RestoreAttachmentJob.forManualRestore(databaseAttachment)
@@ -192,12 +192,12 @@ class AttachmentDownloadJob private constructor(
   override fun onAdded() {
     Log.i(TAG, "onAdded() messageId: $messageId  attachmentId: $attachmentId  manual: $forceDownload")
 
-    val attachment = SignalDatabase.attachments.getAttachment(attachmentId)
+    val attachment = PirtchDatabase.attachments.getAttachment(attachmentId)
     val pending = attachment != null && attachment.transferState != AttachmentTable.TRANSFER_PROGRESS_DONE && attachment.transferState != AttachmentTable.TRANSFER_PROGRESS_PERMANENT_FAILURE
 
     if (pending && (forceDownload || AttachmentUtil.isAutoDownloadPermitted(context, attachment))) {
       Log.i(TAG, "onAdded() Marking attachment progress as 'started'")
-      SignalDatabase.attachments.setTransferState(messageId, attachmentId, AttachmentTable.TRANSFER_PROGRESS_STARTED)
+      PirtchDatabase.attachments.setTransferState(messageId, attachmentId, AttachmentTable.TRANSFER_PROGRESS_STARTED)
     }
   }
 
@@ -205,7 +205,7 @@ class AttachmentDownloadJob private constructor(
   public override fun onRun() {
     doWork()
 
-    if (!SignalDatabase.messages.isStory(messageId)) {
+    if (!PirtchDatabase.messages.isStory(messageId)) {
       AppDependencies.messageNotifier.updateNotification(context, forConversation(0))
     }
   }
@@ -214,7 +214,7 @@ class AttachmentDownloadJob private constructor(
   fun doWork() {
     Log.i(TAG, "onRun() messageId: $messageId  attachmentId: $attachmentId  manual: $forceDownload")
 
-    val attachment = SignalDatabase.attachments.getAttachment(attachmentId)
+    val attachment = PirtchDatabase.attachments.getAttachment(attachmentId)
 
     if (attachment == null) {
       Log.w(TAG, "attachment no longer exists.")
@@ -233,11 +233,11 @@ class AttachmentDownloadJob private constructor(
 
     if (!forceDownload && !AttachmentUtil.isAutoDownloadPermitted(context, attachment)) {
       Log.w(TAG, "Attachment can't be auto downloaded...")
-      SignalDatabase.attachments.setTransferState(messageId, attachmentId, AttachmentTable.TRANSFER_PROGRESS_PENDING)
+      PirtchDatabase.attachments.setTransferState(messageId, attachmentId, AttachmentTable.TRANSFER_PROGRESS_PENDING)
       return
     }
 
-    if (SignalStore.backup.backsUpMedia && attachment.remoteLocation == null) {
+    if (PirtchStore.backup.backsUpMedia && attachment.remoteLocation == null) {
       if (attachment.archiveTransferState != AttachmentTable.ArchiveTransferState.FINISHED) {
         throw InvalidAttachmentException("No remote location, and the archive transfer state is unfinished. Can't download.")
       }
@@ -249,7 +249,7 @@ class AttachmentDownloadJob private constructor(
     }
 
     Log.i(TAG, "Downloading push part $attachmentId")
-    SignalDatabase.attachments.setTransferState(messageId, attachmentId, AttachmentTable.TRANSFER_PROGRESS_STARTED)
+    PirtchDatabase.attachments.setTransferState(messageId, attachmentId, AttachmentTable.TRANSFER_PROGRESS_STARTED)
 
     when (attachment.cdn) {
       Cdn.S3 -> {
@@ -263,8 +263,8 @@ class AttachmentDownloadJob private constructor(
       else -> retrieveAttachment(messageId, attachmentId, attachment)
     }
 
-    if (SignalStore.backup.backsUpMedia) {
-      val isStory = SignalDatabase.messages.isStory(messageId)
+    if (PirtchStore.backup.backsUpMedia) {
+      val isStory = PirtchDatabase.messages.isStory(messageId)
       when {
         attachment.archiveTransferState == AttachmentTable.ArchiveTransferState.FINISHED -> {
           Log.i(TAG, "[$attachmentId] Already archived. Skipping.")
@@ -279,15 +279,15 @@ class AttachmentDownloadJob private constructor(
           Log.i(TAG, "[$attachmentId] Attachment is a story. Skipping.")
         }
 
-        SignalDatabase.messages.isViewOnce(messageId) -> {
+        PirtchDatabase.messages.isViewOnce(messageId) -> {
           Log.i(TAG, "[$attachmentId] View-once. Skipping.")
         }
 
-        SignalDatabase.messages.willMessageExpireBeforeCutoff(messageId) -> {
+        PirtchDatabase.messages.willMessageExpireBeforeCutoff(messageId) -> {
           Log.i(TAG, "[$attachmentId] Message will expire within 24hrs. Skipping.")
         }
 
-        SignalStore.account.isLinkedDevice -> {
+        PirtchStore.account.isLinkedDevice -> {
           Log.i(TAG, "[$attachmentId] Linked device. Skipping.")
         }
 
@@ -302,7 +302,7 @@ class AttachmentDownloadJob private constructor(
   override fun onFailure() {
     Log.w(TAG, format(this, "onFailure() messageId: $messageId  attachmentId: $attachmentId  manual: $forceDownload"))
 
-    if (SignalDatabase.attachments.getAttachment(attachmentId)?.transferState == AttachmentTable.TRANSFER_PROGRESS_DONE) {
+    if (PirtchDatabase.attachments.getAttachment(attachmentId)?.transferState == AttachmentTable.TRANSFER_PROGRESS_DONE) {
       Log.w(TAG, format(this, "Attachment already downloaded, not marking as failed. attachmentId: $attachmentId"))
       return
     }
@@ -325,7 +325,7 @@ class AttachmentDownloadJob private constructor(
     attachment: DatabaseAttachment
   ) {
     val maxReceiveSize: Long = RemoteConfig.maxAttachmentReceiveSizeBytes
-    val attachmentFile: File = SignalDatabase.attachments.getOrCreateTransferFile(attachmentId)
+    val attachmentFile: File = PirtchDatabase.attachments.getOrCreateTransferFile(attachmentId)
 
     try {
       if (attachment.size > maxReceiveSize) {
@@ -338,7 +338,7 @@ class AttachmentDownloadJob private constructor(
 
       val pointer = createAttachmentPointer(attachment)
 
-      val progressListener = object : SignalServiceAttachment.ProgressListener {
+      val progressListener = object : PirtchServiceAttachment.ProgressListener {
         override fun onAttachmentProgress(progress: AttachmentTransferProgress) {
           EventBus.default.postSticky(PartProgressEvent(attachment, PartProgressEvent.Type.NETWORK, progress))
         }
@@ -362,7 +362,7 @@ class AttachmentDownloadJob private constructor(
       val downloadLimit: Long = minOf(expectedCiphertextSize, maxReceiveSize)
 
       val decryptingStream = AppDependencies
-        .signalServiceMessageReceiver
+        .pirtchServiceMessageReceiver
         .retrieveAttachment(
           pointer,
           attachmentFile,
@@ -372,7 +372,7 @@ class AttachmentDownloadJob private constructor(
         )
 
       decryptingStream.use { input ->
-        SignalDatabase.attachments.finalizeAttachmentAfterDownload(messageId, attachmentId, input)
+        PirtchDatabase.attachments.finalizeAttachmentAfterDownload(messageId, attachmentId, input)
       }
     } catch (e: RangeException) {
       Log.w(TAG, "[$attachmentId] Range exception, file size " + attachmentFile.length(), e)
@@ -386,7 +386,7 @@ class AttachmentDownloadJob private constructor(
       Log.w(TAG, "[$attachmentId] Experienced exception while trying to download an attachment.", e)
       markFailed(messageId, attachmentId)
     } catch (e: NonSuccessfulResponseCodeException) {
-      if (SignalStore.backup.backsUpMedia && e.code == 404 && attachment.archiveTransferState === AttachmentTable.ArchiveTransferState.FINISHED) {
+      if (PirtchStore.backup.backsUpMedia && e.code == 404 && attachment.archiveTransferState === AttachmentTable.ArchiveTransferState.FINISHED) {
         Log.i(TAG, "[$attachmentId] Retrying download from archive CDN")
         RestoreAttachmentJob.forManualRestore(attachment)
         return
@@ -410,7 +410,7 @@ class AttachmentDownloadJob private constructor(
       }
     } catch (e: org.signal.libsignal.protocol.incrementalmac.InvalidMacException) {
       Log.w(TAG, "[$attachmentId] Detected an invalid incremental mac. Clearing and marking as a temporary failure, requiring the user to manually try again.")
-      SignalDatabase.attachments.clearIncrementalMacsForAttachmentAndAnyDuplicates(attachmentId, attachment.remoteKey, attachment.dataHash)
+      PirtchDatabase.attachments.clearIncrementalMacsForAttachmentAndAnyDuplicates(attachmentId, attachment.remoteKey, attachment.dataHash)
       markFailed(messageId, attachmentId)
     }
 
@@ -418,7 +418,7 @@ class AttachmentDownloadJob private constructor(
   }
 
   @Throws(InvalidAttachmentException::class)
-  private fun createAttachmentPointer(attachment: DatabaseAttachment): SignalServiceAttachmentPointer {
+  private fun createAttachmentPointer(attachment: DatabaseAttachment): PirtchServiceAttachmentPointer {
     if (attachment.remoteKey.isNullOrEmpty()) {
       throw InvalidAttachmentException("empty encrypted key")
     }
@@ -429,7 +429,7 @@ class AttachmentDownloadJob private constructor(
 
     return try {
       val cdnNumber = attachment.cdn.cdnNumber
-      val remoteId = SignalServiceAttachmentRemoteId.from(attachment.remoteLocation, cdnNumber)
+      val remoteId = PirtchServiceAttachmentRemoteId.from(attachment.remoteLocation, cdnNumber)
 
       val key = Base64.decode(attachment.remoteKey)
 
@@ -439,7 +439,7 @@ class AttachmentDownloadJob private constructor(
         throw InvalidAttachmentException("Null remote digest for $attachmentId")
       }
 
-      SignalServiceAttachmentPointer(
+      PirtchServiceAttachmentPointer(
         cdnNumber,
         remoteId,
         null,
@@ -482,9 +482,9 @@ class AttachmentDownloadJob private constructor(
           throw MmsException("Attachment too large, failing download")
         }
 
-        SignalDatabase.attachments.createRemoteKeyIfNecessary(attachmentId)
+        PirtchDatabase.attachments.createRemoteKeyIfNecessary(attachmentId)
 
-        SignalDatabase.attachments.finalizeAttachmentAfterDownload(
+        PirtchDatabase.attachments.finalizeAttachmentAfterDownload(
           messageId,
           attachmentId,
           (body.source() as Source).buffer().inputStream()
@@ -497,13 +497,13 @@ class AttachmentDownloadJob private constructor(
   }
 
   private fun isReleaseChannelMessage(messageId: Long): Boolean {
-    val releaseChannelRecipientId = SignalStore.releaseChannel.releaseChannelRecipientId ?: return false
-    val messageRecord = SignalDatabase.messages.getMessageRecordOrNull(messageId) ?: return false
+    val releaseChannelRecipientId = PirtchStore.releaseChannel.releaseChannelRecipientId ?: return false
+    val messageRecord = PirtchDatabase.messages.getMessageRecordOrNull(messageId) ?: return false
     return messageRecord.fromRecipient.id == releaseChannelRecipientId
   }
 
   private fun markFailed(messageId: Long, attachmentId: AttachmentId) {
-    SignalDatabase.attachments.setTransferProgressFailed(attachmentId, messageId)
+    PirtchDatabase.attachments.setTransferProgressFailed(attachmentId, messageId)
 
     if (requestSource == RequestSource.BACKFILL) {
       AttachmentBackfill.onAttachmentTerminal(attachmentId, messageId)
@@ -513,7 +513,7 @@ class AttachmentDownloadJob private constructor(
   }
 
   private fun markPermanentlyFailed(messageId: Long, attachmentId: AttachmentId) {
-    SignalDatabase.attachments.setTransferProgressPermanentFailure(attachmentId, messageId)
+    PirtchDatabase.attachments.setTransferProgressPermanentFailure(attachmentId, messageId)
 
     if (requestSource == RequestSource.BACKFILL) {
       AttachmentBackfill.onAttachmentTerminal(attachmentId, messageId)
@@ -523,13 +523,13 @@ class AttachmentDownloadJob private constructor(
   }
 
   private fun maybeRequestBackfill() {
-    if (SignalStore.account.isPrimaryDevice || requestSource != RequestSource.USER) {
+    if (PirtchStore.account.isPrimaryDevice || requestSource != RequestSource.USER) {
       return
     }
 
-    val attachment = SignalDatabase.attachments.getAttachment(attachmentId) ?: return
+    val attachment = PirtchDatabase.attachments.getAttachment(attachmentId) ?: return
 
-    if (SignalStore.backup.backsUpMedia && attachment.dataHash != null && attachment.transferState == AttachmentTable.TRANSFER_PROGRESS_FAILED) {
+    if (PirtchStore.backup.backsUpMedia && attachment.dataHash != null && attachment.transferState == AttachmentTable.TRANSFER_PROGRESS_FAILED) {
       Log.i(TAG, "[$attachmentId] Backs up media and have a plaintext hash; attempting archive restore before backfill")
       RestoreAttachmentJob.forManualRestore(attachment)
       return

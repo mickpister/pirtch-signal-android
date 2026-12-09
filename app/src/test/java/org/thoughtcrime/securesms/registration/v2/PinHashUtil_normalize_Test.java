@@ -1,11 +1,11 @@
 package org.thoughtcrime.securesms.registration.v2;
 
 import org.junit.Test;
-import org.signal.core.util.Hex;
-import org.signal.core.util.StreamUtil;
+import org.pirtch.core.util.Hex;
+import org.pirtch.core.util.StreamUtil;
 import org.thoughtcrime.securesms.registration.testdata.PinSanitationVector;
-import org.signal.core.util.PinHashUtil;
-import org.signal.network.util.JsonUtil;
+import org.pirtch.core.util.PinHashUtil;
+import org.pirtch.network.util.JsonUtil;
 
 import java.io.IOException;
 import java.io.InputStream;

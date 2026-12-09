@@ -12,7 +12,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Add a column for attachment uuids
  */
 @Suppress("ClassName")
-object V235_AttachmentUuidColumn : SignalDatabaseMigration {
+object V235_AttachmentUuidColumn : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("ALTER TABLE attachment ADD COLUMN attachment_uuid TEXT DEFAULT NULL")
   }

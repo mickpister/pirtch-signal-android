@@ -14,12 +14,12 @@ import android.os.ParcelFileDescriptor;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.CoreUtilDependencies;
-import org.signal.core.util.MemoryFileUtil;
-import org.signal.core.util.StreamUtil;
-import org.signal.core.util.Util;
-import org.signal.core.util.contentproviders.BaseContentProvider;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.CoreUtilDependencies;
+import org.pirtch.core.util.MemoryFileUtil;
+import org.pirtch.core.util.StreamUtil;
+import org.pirtch.core.util.Util;
+import org.pirtch.core.util.contentproviders.BaseContentProvider;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 
 import java.io.FileNotFoundException;

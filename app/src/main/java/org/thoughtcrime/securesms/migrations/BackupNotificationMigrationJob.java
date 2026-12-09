@@ -5,10 +5,10 @@ import android.os.Build;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.backup.BackupFileIOError;
 import org.thoughtcrime.securesms.jobmanager.Job;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.util.BackupUtil;
 
 import java.io.IOException;
@@ -43,13 +43,13 @@ public final class BackupNotificationMigrationJob extends MigrationJob {
 
   @Override
   public void performMigration() {
-    if (Build.VERSION.SDK_INT >= 29 && !SignalStore.settings().isBackupEnabled() && BackupUtil.hasBackupFiles(context)) {
+    if (Build.VERSION.SDK_INT >= 29 && !PirtchStore.settings().isBackupEnabled() && BackupUtil.hasBackupFiles(context)) {
       Log.w(TAG, "Stranded backup! Notifying.");
       BackupFileIOError.UNKNOWN.postNotification(context);
     } else {
       Log.w(TAG, String.format(Locale.US, "Does not meet criteria. API: %d, BackupsEnabled: %s, HasFiles: %s",
                                Build.VERSION.SDK_INT,
-                               SignalStore.settings().isBackupEnabled(),
+                               PirtchStore.settings().isBackupEnabled(),
                                BackupUtil.hasBackupFiles(context)));
     }
   }

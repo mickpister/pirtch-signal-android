@@ -2,39 +2,39 @@ package org.thoughtcrime.securesms.components.settings.app.subscription
 
 import androidx.annotation.WorkerThread
 import io.reactivex.rxjava3.core.Single
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
-import org.signal.core.util.money.FiatMoney
-import org.signal.donations.InAppPaymentType
-import org.signal.donations.PaymentSource
-import org.signal.donations.PaymentSourceType
-import org.signal.donations.StripeApi
-import org.signal.donations.StripeIntentAccessor
-import org.signal.donations.json.StripeIntentStatus
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.money.FiatMoney
+import org.pirtch.donations.InAppPaymentType
+import org.pirtch.donations.PaymentSource
+import org.pirtch.donations.PaymentSourceType
+import org.pirtch.donations.StripeApi
+import org.pirtch.donations.StripeIntentAccessor
+import org.pirtch.donations.json.StripeIntentStatus
 import org.signal.libsignal.net.RequestResult
-import org.signal.network.rest.RestStatusCodeError
+import org.pirtch.network.rest.RestStatusCodeError
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository.requireSubscriberType
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository.toPaymentMethodType
 import org.thoughtcrime.securesms.components.settings.app.subscription.errors.DonationError
 import org.thoughtcrime.securesms.components.settings.app.subscription.errors.DonationError.OneTimeDonationError
 import org.thoughtcrime.securesms.components.settings.app.subscription.errors.DonationErrorSource
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.Environment
-import org.whispersystems.signalservice.api.subscriptions.StripeClientSecret
+import org.whispersystems.pirtchservice.api.subscriptions.StripeClientSecret
 
 /**
  * Manages bindings with payment APIs
  *
  * Steps for setting up payments for a subscription:
  * 1. Ask GooglePay for a payment token. This will pop up the Google Pay Sheet, which allows the user to select a payment method.
- * 1. Generate and send a SubscriberId, which is a 32 byte ID representing this user, to Signal Service, which creates a Stripe Customer
+ * 1. Generate and send a SubscriberId, which is a 32 byte ID representing this user, to Pirtch Service, which creates a Stripe Customer
  * 1. Create a SetupIntent via the Stripe API
  * 1. Create a PaymentMethod vai the Stripe API, utilizing the token from Google Pay
  * 1. Confirm the SetupIntent via the Stripe API
- * 1. Set the default PaymentMethod for the customer, using the PaymentMethod id, via the Signal service
+ * 1. Set the default PaymentMethod for the customer, using the PaymentMethod id, via the Pirtch service
  *
  * For Boosts and Gifts:
  * 1. Ask GooglePay for a payment token. This will pop up the Google Pay Sheet, which allows the user to select a payment method.
@@ -124,7 +124,7 @@ object StripeRepository : StripeApi.PaymentIntentFetcher, StripeApi.SetupIntentH
 
   @WorkerThread
   override fun fetchPaymentIntent(price: FiatMoney, level: Long, sourceType: PaymentSourceType.Stripe): StripeIntentAccessor {
-    Log.d(TAG, "Fetching payment intent from Signal service for $price... (Locale.US minimum precision: ${price.minimumUnitPrecisionString})")
+    Log.d(TAG, "Fetching payment intent from Pirtch service for $price... (Locale.US minimum precision: ${price.minimumUnitPrecisionString})")
     val response = AppDependencies
       .donationsService
       .createDonationIntentWithAmount(price.minimumUnitPrecisionString, price.currency.currencyCode, level, sourceType.paymentMethod)
@@ -136,13 +136,13 @@ object StripeRepository : StripeApi.PaymentIntentFetcher, StripeApi.SetupIntentH
       intentClientSecret = response.clientSecret
     )
 
-    Log.d(TAG, "Got payment intent from Signal service!")
+    Log.d(TAG, "Got payment intent from Pirtch service!")
     return accessor
   }
 
   @WorkerThread
   override fun fetchSetupIntent(inAppPaymentType: InAppPaymentType, sourceType: PaymentSourceType.Stripe): StripeIntentAccessor {
-    Log.d(TAG, "Fetching setup intent from Signal service...")
+    Log.d(TAG, "Fetching setup intent from Pirtch service...")
     val clientSecret = createPaymentMethod(inAppPaymentType.requireSubscriberType(), sourceType)
     val accessor = StripeIntentAccessor(
       objectType = StripeIntentAccessor.ObjectType.SETUP_INTENT,
@@ -150,7 +150,7 @@ object StripeRepository : StripeApi.PaymentIntentFetcher, StripeApi.SetupIntentH
       intentClientSecret = clientSecret.clientSecret
     )
 
-    Log.d(TAG, "Got setup intent from Signal service!")
+    Log.d(TAG, "Got setup intent from Pirtch service!")
 
     return accessor
   }
@@ -181,7 +181,7 @@ object StripeRepository : StripeApi.PaymentIntentFetcher, StripeApi.SetupIntentH
   }
 
   /**
-   * Sets the default payment method for the given subscriber type via Signal Service
+   * Sets the default payment method for the given subscriber type via Pirtch Service
    * which will ensure that the user's subscription can be set up properly.
    */
   @WorkerThread
@@ -194,7 +194,7 @@ object StripeRepository : StripeApi.PaymentIntentFetcher, StripeApi.SetupIntentH
     Log.d(TAG, "Getting the subscriber...")
     val subscriber = InAppPaymentsRepository.requireSubscriber(subscriberType)
 
-    Log.d(TAG, "Setting default payment method via Signal service...")
+    Log.d(TAG, "Setting default payment method via Pirtch service...")
     if (paymentSourceType == PaymentSourceType.Stripe.IDEAL) {
       AppDependencies
         .donationsService
@@ -205,9 +205,9 @@ object StripeRepository : StripeApi.PaymentIntentFetcher, StripeApi.SetupIntentH
         .setDefaultStripePaymentMethod(subscriber.subscriberId, paymentMethodId)
     }.resultOrThrow
 
-    Log.d(TAG, "Set default payment method via Signal service!")
+    Log.d(TAG, "Set default payment method via Pirtch service!")
     Log.d(TAG, "Storing the subscription payment source type locally.")
-    SignalDatabase.inAppPaymentSubscribers.setPaymentMethod(subscriber.subscriberId, paymentSourceType.toPaymentMethodType())
+    PirtchDatabase.inAppPaymentSubscribers.setPaymentMethod(subscriber.subscriberId, paymentSourceType.toPaymentMethodType())
   }
 
   /**
@@ -240,7 +240,7 @@ object StripeRepository : StripeApi.PaymentIntentFetcher, StripeApi.SetupIntentH
   }
 
   /**
-   * Creates the PaymentMethod via the Signal Service. Note that if the operation fails with a 409,
+   * Creates the PaymentMethod via the Pirtch Service. Note that if the operation fails with a 409,
    * it means that the PaymentMethod is already tied to a PayPal account. We can retry in this
    * situation by simply deleting the old subscriber id on the service and replacing it.
    */

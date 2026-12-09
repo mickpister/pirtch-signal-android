@@ -2,7 +2,7 @@ import java.io.FileInputStream
 import java.util.Properties
 
 plugins {
-  id("signal-sample-app")
+  id("pirtch-sample-app")
   alias(libs.plugins.compose.compiler)
   alias(libs.plugins.kotlinx.serialization)
 }
@@ -10,10 +10,10 @@ plugins {
 val keystoreProperties: Properties? = loadKeystoreProperties("keystore.debug.properties")
 
 android {
-  namespace = "org.signal.registration.sample"
+  namespace = "org.pirtch.registration.sample"
 
   defaultConfig {
-    // IMPORTANT: We use the same package name as the signal staging app so that FCM works.
+    // IMPORTANT: We use the same package name as the pirtch staging app so that FCM works.
     applicationId = "org.thoughtcrime.securesms.staging"
     versionCode = 1
     versionName = "1.0"

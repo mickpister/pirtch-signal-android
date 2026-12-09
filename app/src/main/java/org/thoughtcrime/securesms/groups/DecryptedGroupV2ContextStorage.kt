@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.groups
 
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroup
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup
 import org.thoughtcrime.securesms.database.model.databaseprotos.DecryptedGroupV2Context
 import org.thoughtcrime.securesms.database.model.databaseprotos.MessageExtras
 

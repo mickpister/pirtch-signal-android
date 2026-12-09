@@ -7,10 +7,10 @@ import android.os.Bundle
 import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.WriteWith
-import org.signal.core.models.parcelers.NullableCharSequenceParceler
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.dp
-import org.signal.core.util.getParcelableCompat
+import org.pirtch.core.models.parcelers.NullableCharSequenceParceler
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.dp
+import org.pirtch.core.util.getParcelableCompat
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment
 import org.thoughtcrime.securesms.database.MediaTable
 import org.thoughtcrime.securesms.database.MediaTable.MediaRecord

@@ -5,12 +5,12 @@
 
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.util.logging.Log
-import org.signal.glide.decryptableuri.DecryptableUri
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.util.logging.Log
+import org.pirtch.glide.decryptableuri.DecryptableUri
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment
 import org.thoughtcrime.securesms.database.AttachmentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.util.MediaUtil
@@ -43,7 +43,7 @@ class QuoteThumbnailReconstructionJob private constructor(params: Parameters) : 
   override fun getFactoryKey() = KEY
 
   override fun run(): Result {
-    val quoteAttachment = SignalDatabase.attachments.getNewestQuotePendingReconstruction()
+    val quoteAttachment = PirtchDatabase.attachments.getNewestQuotePendingReconstruction()
     if (quoteAttachment == null) {
       Log.i(TAG, "No remaining quotes to reconstruct. Done!")
       return Result.success()
@@ -51,17 +51,17 @@ class QuoteThumbnailReconstructionJob private constructor(params: Parameters) : 
 
     activeQuoteAttachment = quoteAttachment
 
-    val message = SignalDatabase.messages.getMessageRecordOrNull(quoteAttachment.mmsId)
+    val message = PirtchDatabase.messages.getMessageRecordOrNull(quoteAttachment.mmsId)
     if (message == null) {
       Log.w(TAG, "Failed to find message for quote attachment. Possible race condition where it was just deleted. Marking as migrated and continuing.")
-      SignalDatabase.attachments.clearQuotePendingReconstruction(quoteAttachment.attachmentId)
+      PirtchDatabase.attachments.clearQuotePendingReconstruction(quoteAttachment.attachmentId)
       AppDependencies.jobManager.add(QuoteThumbnailReconstructionJob())
       return Result.success()
     }
 
     if (message.getQuote() == null) {
       Log.w(TAG, "The target message has no quote data. Marking as migrated and continuing.")
-      SignalDatabase.attachments.clearQuotePendingReconstruction(quoteAttachment.attachmentId)
+      PirtchDatabase.attachments.clearQuotePendingReconstruction(quoteAttachment.attachmentId)
       AppDependencies.jobManager.add(QuoteThumbnailReconstructionJob())
       return Result.success()
     }
@@ -69,35 +69,35 @@ class QuoteThumbnailReconstructionJob private constructor(params: Parameters) : 
     val messageAge = System.currentTimeMillis().milliseconds - message.dateReceived.milliseconds
     if (messageAge > RemoteConfig.messageQueueTime.milliseconds) {
       Log.w(TAG, "Target message is older than the message queue time. Clearing remaining pending quotes and ending the reconstruction process.")
-      SignalDatabase.attachments.clearAllQuotesPendingReconstruction()
+      PirtchDatabase.attachments.clearAllQuotesPendingReconstruction()
       return Result.success()
     }
 
-    val targetMessage = SignalDatabase.messages.getMessageFor(message.getQuote()!!.id, message.getQuote()!!.author)
+    val targetMessage = PirtchDatabase.messages.getMessageFor(message.getQuote()!!.id, message.getQuote()!!.author)
     if (targetMessage == null) {
       Log.w(TAG, "Failed to find the target message of the quote. Marking as migrated and continuing.")
-      SignalDatabase.attachments.clearQuotePendingReconstruction(quoteAttachment.attachmentId)
+      PirtchDatabase.attachments.clearQuotePendingReconstruction(quoteAttachment.attachmentId)
       AppDependencies.jobManager.add(QuoteThumbnailReconstructionJob())
       return Result.success()
     }
 
-    val targetAttachment = SignalDatabase.attachments.getAttachmentsForMessage(targetMessage.id).firstOrNull { !it.quote && MediaUtil.isImageOrVideoType(it.contentType) && it.uri != null }
+    val targetAttachment = PirtchDatabase.attachments.getAttachmentsForMessage(targetMessage.id).firstOrNull { !it.quote && MediaUtil.isImageOrVideoType(it.contentType) && it.uri != null }
     if (targetAttachment == null) {
       Log.w(TAG, "No applicable attachments found for the target message. Marking as migrated and continuing.")
-      SignalDatabase.attachments.clearQuotePendingReconstruction(quoteAttachment.attachmentId)
+      PirtchDatabase.attachments.clearQuotePendingReconstruction(quoteAttachment.attachmentId)
       AppDependencies.jobManager.add(QuoteThumbnailReconstructionJob())
       return Result.success()
     }
 
-    val thumbnailData = SignalDatabase.attachments.generateQuoteThumbnail(DecryptableUri(targetAttachment.uri!!), targetAttachment.contentType, quiet = true)
+    val thumbnailData = PirtchDatabase.attachments.generateQuoteThumbnail(DecryptableUri(targetAttachment.uri!!), targetAttachment.contentType, quiet = true)
     if (thumbnailData == null) {
       Log.w(TAG, "Failed to generate a thumbnail for the attachment. Marking as migrated and continuing.")
-      SignalDatabase.attachments.clearQuotePendingReconstruction(quoteAttachment.attachmentId)
+      PirtchDatabase.attachments.clearQuotePendingReconstruction(quoteAttachment.attachmentId)
       AppDependencies.jobManager.add(QuoteThumbnailReconstructionJob())
       return Result.success()
     }
 
-    SignalDatabase.attachments.applyReconstructedQuoteData(quoteAttachment.attachmentId, thumbnailData)
+    PirtchDatabase.attachments.applyReconstructedQuoteData(quoteAttachment.attachmentId, thumbnailData)
     Log.d(TAG, "Successfully reconstructed quote attachment for ${quoteAttachment.attachmentId}")
 
     AppDependencies.jobManager.add(QuoteThumbnailReconstructionJob())
@@ -107,7 +107,7 @@ class QuoteThumbnailReconstructionJob private constructor(params: Parameters) : 
   override fun onFailure() {
     activeQuoteAttachment?.let { attachment ->
       Log.w(TAG, "Failed during reconstruction. Marking as migrated and continuing.", true)
-      SignalDatabase.attachments.clearQuotePendingReconstruction(attachment.attachmentId)
+      PirtchDatabase.attachments.clearQuotePendingReconstruction(attachment.attachmentId)
     } ?: Log.w(TAG, "Job failed, but no active file is set!")
 
     AppDependencies.jobManager.add(QuoteThumbnailReconstructionJob())

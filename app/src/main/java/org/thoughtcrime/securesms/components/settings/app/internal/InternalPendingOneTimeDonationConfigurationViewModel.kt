@@ -12,11 +12,11 @@ import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.disposables.Disposable
 import io.reactivex.rxjava3.schedulers.Schedulers
-import org.signal.core.util.money.FiatMoney
+import org.pirtch.core.util.money.FiatMoney
 import org.thoughtcrime.securesms.badges.Badges
 import org.thoughtcrime.securesms.components.settings.app.subscription.DonationSerializationHelper.toFiatValue
 import org.thoughtcrime.securesms.database.model.databaseprotos.PendingOneTimeDonation
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import java.math.BigDecimal
 import java.util.Currency
 import java.util.Locale
@@ -35,7 +35,7 @@ class InternalPendingOneTimeDonationConfigurationViewModel : ViewModel() {
 
   val disposable: Disposable = Single
     .fromCallable {
-      SignalNetwork.donationsService
+      PirtchNetwork.donationsService
         .getDonationsConfiguration(Locale.getDefault())
     }
     .flatMap { it.flattenResult() }

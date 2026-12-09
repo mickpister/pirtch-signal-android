@@ -8,9 +8,9 @@ import assertk.assertions.isInstanceOf
 import okio.ByteString
 import org.junit.Before
 import org.junit.Test
-import org.signal.core.util.Util
+import org.pirtch.core.util.Util
 import org.signal.libsignal.protocol.IdentityKeyPair
-import org.whispersystems.signalservice.test.LibSignalLibraryUtil
+import org.whispersystems.pirtchservice.test.LibSignalLibraryUtil
 
 class MobileCoinPublicAddressProfileUtilTest {
   @Before

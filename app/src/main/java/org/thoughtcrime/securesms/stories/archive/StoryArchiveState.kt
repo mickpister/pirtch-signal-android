@@ -1,7 +1,7 @@
 package org.thoughtcrime.securesms.stories.archive
 
 import android.net.Uri
-import org.signal.blurhash.BlurHash
+import org.pirtch.blurhash.BlurHash
 import org.thoughtcrime.securesms.database.model.StoryType
 
 data class StoryArchiveState(

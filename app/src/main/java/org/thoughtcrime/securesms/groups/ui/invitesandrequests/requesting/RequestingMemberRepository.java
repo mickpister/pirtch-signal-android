@@ -4,9 +4,9 @@ import android.content.Context;
 
 import androidx.annotation.NonNull;
 
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.groups.GroupChangeException;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.groups.GroupChangeException;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.groups.GroupId;
 import org.thoughtcrime.securesms.groups.GroupManager;
 import org.thoughtcrime.securesms.groups.ui.GroupChangeFailureReason;
@@ -34,7 +34,7 @@ final class RequestingMemberRepository {
   void approveRequest(@NonNull Recipient recipient,
                       @NonNull AsynchronousCallback.WorkerThread<Void, GroupChangeFailureReason> callback)
   {
-    SignalExecutors.UNBOUNDED.execute(() -> {
+    PirtchExecutors.UNBOUNDED.execute(() -> {
       try {
         GroupManager.approveRequests(context, groupId, Collections.singleton(recipient.getId()));
         callback.onComplete(null);
@@ -48,7 +48,7 @@ final class RequestingMemberRepository {
   void denyRequest(@NonNull Recipient recipient,
                    @NonNull AsynchronousCallback.WorkerThread<Void, GroupChangeFailureReason> callback)
   {
-    SignalExecutors.UNBOUNDED.execute(() -> {
+    PirtchExecutors.UNBOUNDED.execute(() -> {
       try {
         GroupManager.denyRequests(context, groupId, Collections.singleton(recipient.getId()));
         callback.onComplete(null);

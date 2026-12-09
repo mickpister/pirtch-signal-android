@@ -3,25 +3,25 @@ package org.thoughtcrime.securesms.jobs;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.signal.libsignal.protocol.InvalidMessageException;
 import org.thoughtcrime.securesms.database.GroupTable;
 import org.thoughtcrime.securesms.database.model.GroupRecord;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.groups.GroupId;
 import org.thoughtcrime.securesms.jobmanager.JsonJobData;
 import org.thoughtcrime.securesms.jobmanager.Job;
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint;
 import org.thoughtcrime.securesms.profiles.AvatarHelper;
-import org.signal.core.util.Hex;
-import org.whispersystems.signalservice.api.SignalServiceMessageReceiver;
-import org.whispersystems.signalservice.api.crypto.AttachmentCipherInputStream;
-import org.whispersystems.signalservice.api.crypto.AttachmentCipherInputStream.IntegrityCheck;
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachmentPointer;
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachmentRemoteId;
-import org.whispersystems.signalservice.api.push.exceptions.MissingConfigurationException;
-import org.signal.network.exceptions.NonSuccessfulResponseCodeException;
+import org.pirtch.core.util.Hex;
+import org.whispersystems.pirtchservice.api.PirtchServiceMessageReceiver;
+import org.whispersystems.pirtchservice.api.crypto.AttachmentCipherInputStream;
+import org.whispersystems.pirtchservice.api.crypto.AttachmentCipherInputStream.IntegrityCheck;
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachmentPointer;
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachmentRemoteId;
+import org.whispersystems.pirtchservice.api.push.exceptions.MissingConfigurationException;
+import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException;
 
 import java.io.File;
 import java.io.IOException;
@@ -63,7 +63,7 @@ public final class AvatarGroupsV1DownloadJob extends BaseJob {
 
   @Override
   public void onRun() throws IOException {
-    GroupTable            database = SignalDatabase.groups();
+    GroupTable            database = PirtchDatabase.groups();
     Optional<GroupRecord> record   = database.getGroup(groupId);
     File                  attachment = null;
 
@@ -87,8 +87,8 @@ public final class AvatarGroupsV1DownloadJob extends BaseJob {
         attachment.deleteOnExit();
 
 
-        SignalServiceMessageReceiver   receiver = AppDependencies.getSignalServiceMessageReceiver();
-        SignalServiceAttachmentPointer pointer  = new SignalServiceAttachmentPointer(0, new SignalServiceAttachmentRemoteId.V2(avatarId), contentType, key, Optional.of(0), Optional.empty(), 0, 0, digest, Optional.empty(), 0, fileName, false, false, false, Optional.empty(), Optional.empty(), System.currentTimeMillis(), null);
+        PirtchServiceMessageReceiver   receiver = AppDependencies.getPirtchServiceMessageReceiver();
+        PirtchServiceAttachmentPointer pointer  = new PirtchServiceAttachmentPointer(0, new PirtchServiceAttachmentRemoteId.V2(avatarId), contentType, key, Optional.of(0), Optional.empty(), 0, 0, digest, Optional.empty(), 0, fileName, false, false, false, Optional.empty(), Optional.empty(), System.currentTimeMillis(), null);
 
         if (pointer.getDigest().isEmpty()) {
           throw new InvalidMessageException("Missing digest!");
@@ -98,7 +98,7 @@ public final class AvatarGroupsV1DownloadJob extends BaseJob {
         InputStream    inputStream    = receiver.retrieveAttachment(pointer, attachment, AvatarHelper.AVATAR_DOWNLOAD_FAILSAFE_MAX_SIZE, integrityCheck);
 
         AvatarHelper.setAvatar(context, record.get().getRecipientId(), inputStream);
-        SignalDatabase.groups().onAvatarUpdated(groupId, true);
+        PirtchDatabase.groups().onAvatarUpdated(groupId, true);
 
         inputStream.close();
       }

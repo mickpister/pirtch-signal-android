@@ -4,9 +4,9 @@ import android.content.Context
 import android.os.PowerManager
 import androidx.annotation.AnyThread
 import androidx.annotation.WorkerThread
-import org.signal.core.util.ServiceUtil
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.ServiceUtil
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.JobTracker

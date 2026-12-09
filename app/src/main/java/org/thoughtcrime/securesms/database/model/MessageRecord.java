@@ -30,22 +30,22 @@ import androidx.annotation.VisibleForTesting;
 import androidx.annotation.WorkerThread;
 import androidx.core.content.ContextCompat;
 
-import org.signal.archive.proto.GroupChangeChatUpdate;
-import org.signal.archive.proto.GroupCreationUpdate;
-import org.signal.core.models.ServiceId;
-import org.signal.core.models.ServiceId.ACI;
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.ui.fonts.SignalSymbols.Glyph;
-import org.signal.core.util.Base64;
-import org.signal.core.util.BidiUtil;
-import org.signal.core.util.Util;
-import org.signal.core.util.UuidUtil;
-import org.signal.core.util.logging.Log;
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroup;
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroupChange;
+import org.pirtch.archive.proto.GroupChangeChatUpdate;
+import org.pirtch.archive.proto.GroupCreationUpdate;
+import org.pirtch.core.models.ServiceId;
+import org.pirtch.core.models.ServiceId.ACI;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.ui.fonts.PirtchSymbols.Glyph;
+import org.pirtch.core.util.Base64;
+import org.pirtch.core.util.BidiUtil;
+import org.pirtch.core.util.Util;
+import org.pirtch.core.util.UuidUtil;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup;
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroupChange;
 import org.thoughtcrime.securesms.R;
-import org.signal.emoji.EmojiProvider;
-import org.signal.emoji.parsing.EmojiParser;
+import org.pirtch.emoji.EmojiProvider;
+import org.pirtch.emoji.parsing.EmojiParser;
 import org.thoughtcrime.securesms.components.transfercontrols.TransferControls;
 import org.thoughtcrime.securesms.database.CollapsedState;
 import org.thoughtcrime.securesms.database.MessageTypes;
@@ -59,20 +59,20 @@ import org.thoughtcrime.securesms.database.model.databaseprotos.MessageExtras;
 import org.thoughtcrime.securesms.database.model.databaseprotos.ProfileChangeDetails;
 import org.thoughtcrime.securesms.database.model.databaseprotos.SessionSwitchoverEvent;
 import org.thoughtcrime.securesms.database.model.databaseprotos.ThreadMergeEvent;
-import org.signal.emoji.EmojiSource;
-import org.signal.emoji.JumboEmoji;
+import org.pirtch.emoji.EmojiSource;
+import org.pirtch.emoji.JumboEmoji;
 import org.thoughtcrime.securesms.groups.GroupMigrationMembershipChange;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.mms.Slide;
 import org.thoughtcrime.securesms.profiles.ProfileName;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.util.DateUtils;
-import org.signal.core.ui.util.ExpirationUtil;
+import org.pirtch.core.ui.util.ExpirationUtil;
 import org.thoughtcrime.securesms.util.GroupUtil;
 import org.thoughtcrime.securesms.util.MessageRecordUtil;
-import org.thoughtcrime.securesms.util.SignalE164Util;
-import org.whispersystems.signalservice.api.groupsv2.DecryptedGroupUtil;
-import org.whispersystems.signalservice.api.push.ServiceIds;
+import org.thoughtcrime.securesms.util.PirtchE164Util;
+import org.whispersystems.pirtchservice.api.groupsv2.DecryptedGroupUtil;
+import org.whispersystems.pirtchservice.api.push.ServiceIds;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -231,13 +231,13 @@ public abstract class MessageRecord extends DisplayRecord {
     } else if (isOutgoingVideoCall()) {
       return staticUpdateDescription(context.getString(R.string.MessageRecord_call_message_with_date, context.getString(R.string.MessageRecord_outgoing_video_call), getCallDateString(context)), Glyph.VIDEO_CAMERA);
     } else if (isMissedAudioCall()) {
-      return staticUpdateDescription(context.getString(R.string.MessageRecord_call_message_with_date, context.getString(R.string.MessageRecord_missed_voice_call), getCallDateString(context)), Glyph.PHONE, ContextCompat.getColor(context, org.signal.core.ui.R.color.core_red_shade), ContextCompat.getColor(context, org.signal.core.ui.R.color.core_red));
+      return staticUpdateDescription(context.getString(R.string.MessageRecord_call_message_with_date, context.getString(R.string.MessageRecord_missed_voice_call), getCallDateString(context)), Glyph.PHONE, ContextCompat.getColor(context, org.pirtch.core.ui.R.color.core_red_shade), ContextCompat.getColor(context, org.pirtch.core.ui.R.color.core_red));
     } else if (isMissedVideoCall()) {
-      return staticUpdateDescription(context.getString(R.string.MessageRecord_call_message_with_date, context.getString(R.string.MessageRecord_missed_video_call), getCallDateString(context)), Glyph.VIDEO_CAMERA, ContextCompat.getColor(context, org.signal.core.ui.R.color.core_red_shade), ContextCompat.getColor(context, org.signal.core.ui.R.color.core_red));
+      return staticUpdateDescription(context.getString(R.string.MessageRecord_call_message_with_date, context.getString(R.string.MessageRecord_missed_video_call), getCallDateString(context)), Glyph.VIDEO_CAMERA, ContextCompat.getColor(context, org.pirtch.core.ui.R.color.core_red_shade), ContextCompat.getColor(context, org.pirtch.core.ui.R.color.core_red));
     } else if (isGroupCall()) {
       return getGroupCallUpdateDescription(context, getBody(), true);
     } else if (isJoined()) {
-      return staticUpdateDescription(context.getString(R.string.MessageRecord_s_joined_signal, getFromRecipient().getDisplayName(context)), Glyph.PERSON_PLUS);
+      return staticUpdateDescription(context.getString(R.string.MessageRecord_s_joined_pirtch, getFromRecipient().getDisplayName(context)), Glyph.PERSON_PLUS);
     } else if (isExpirationTimerUpdate()) {
       int seconds = (int)(getExpiresIn() / 1000);
       if (seconds <= 0) {
@@ -260,7 +260,7 @@ public abstract class MessageRecord extends DisplayRecord {
     } else if (isChangeNumber()) {
       return fromRecipient(getFromRecipient(), r -> context.getString(R.string.MessageRecord_s_changed_their_phone_number, r.getDisplayName(context)), Glyph.PHONE);
     } else if (isReleaseChannelDonationRequest()) {
-      return staticUpdateDescription(context.getString(R.string.MessageRecord_like_this_new_feature_help_support_signal_with_a_one_time_donation), null);
+      return staticUpdateDescription(context.getString(R.string.MessageRecord_like_this_new_feature_help_support_pirtch_with_a_one_time_donation), null);
     } else if (isEndSession()) {
       if (isOutgoing()) return staticUpdateDescription(context.getString(R.string.SmsMessageRecord_secure_session_reset), Glyph.INFO);
       else              return fromRecipient(getFromRecipient(), r-> context.getString(R.string.SmsMessageRecord_secure_session_reset_s, r.getDisplayName(context)), Glyph.INFO);
@@ -277,7 +277,7 @@ public abstract class MessageRecord extends DisplayRecord {
         if (event.previousE164.isEmpty()) {
           return fromRecipient(getFromRecipient(), r -> context.getString(R.string.MessageRecord_your_message_history_with_s_and_another_chat_has_been_merged, r.getDisplayName(context)), Glyph.MERGE);
         } else {
-          return fromRecipient(getFromRecipient(), r -> context.getString(R.string.MessageRecord_your_message_history_with_s_and_their_number_s_has_been_merged, r.getDisplayName(context), SignalE164Util.prettyPrint(event.previousE164)), Glyph.MERGE);
+          return fromRecipient(getFromRecipient(), r -> context.getString(R.string.MessageRecord_your_message_history_with_s_and_their_number_s_has_been_merged, r.getDisplayName(context), PirtchE164Util.prettyPrint(event.previousE164)), Glyph.MERGE);
         }
       } catch (IOException e) {
         throw new AssertionError(e);
@@ -289,13 +289,13 @@ public abstract class MessageRecord extends DisplayRecord {
         if (event.e164.isEmpty()) {
           return fromRecipient(getFromRecipient(), r -> context.getString(R.string.MessageRecord_your_safety_number_with_s_has_changed, r.getDisplayName(context)), Glyph.SAFETY_NUMBER);
         } else {
-          return fromRecipient(getFromRecipient(), r -> context.getString(R.string.MessageRecord_s_belongs_to_s, SignalE164Util.prettyPrint(event.e164), r.getDisplayName(context)), Glyph.INFO);
+          return fromRecipient(getFromRecipient(), r -> context.getString(R.string.MessageRecord_s_belongs_to_s, PirtchE164Util.prettyPrint(event.e164), r.getDisplayName(context)), Glyph.INFO);
         }
       } catch (IOException e) {
         throw new AssertionError(e);
       }
     } else if (isSmsExportType()) {
-      int messageResource = R.string.MessageRecord__you_can_no_longer_send_sms_messages_in_signal;
+      int messageResource = R.string.MessageRecord__you_can_no_longer_send_sms_messages_in_pirtch;
       return fromRecipient(getFromRecipient(), r -> context.getString(messageResource, r.getDisplayName(context)), Glyph.INFO);
     } else if (isPaymentsRequestToActivate()) {
       return isOutgoing() ? fromRecipient(getToRecipient(), r -> context.getString(R.string.MessageRecord_you_sent_request, r.getShortDisplayName(context)), Glyph.ACTIVATE_PAYMENTS)
@@ -344,7 +344,7 @@ public abstract class MessageRecord extends DisplayRecord {
 
       return update != null &&
              update.updaterAci != null &&
-             update.updaterAci.equals(SignalStore.account().requireAci().toByteString());
+             update.updaterAci.equals(PirtchStore.account().requireAci().toByteString());
     }
 
     return false;
@@ -395,7 +395,7 @@ public abstract class MessageRecord extends DisplayRecord {
   private static boolean selfCreatedGroup(@Nullable DecryptedGroupChange change) {
     return change != null &&
            change.revision == 0 &&
-           change.editorServiceIdBytes.equals(SignalStore.account().requireAci().toByteString());
+           change.editorServiceIdBytes.equals(PirtchStore.account().requireAci().toByteString());
   }
 
   public static @NonNull UpdateDescription getGv2ChangeDescription(@NonNull Context context, @NonNull String body, @Nullable Consumer<RecipientId> recipientClickHandler) {
@@ -412,7 +412,7 @@ public abstract class MessageRecord extends DisplayRecord {
   public static @NonNull UpdateDescription getGv2ChangeDescription(@NonNull Context context, @NonNull MessageExtras messageExtras, @Nullable Consumer<RecipientId> recipientClickHandler) {
     if (messageExtras.gv2UpdateDescription != null) {
       if (messageExtras.gv2UpdateDescription.groupChangeUpdate != null) {
-        GroupsV2UpdateMessageProducer updateMessageProducer = new GroupsV2UpdateMessageProducer(context, SignalStore.account().getServiceIds(), recipientClickHandler);
+        GroupsV2UpdateMessageProducer updateMessageProducer = new GroupsV2UpdateMessageProducer(context, PirtchStore.account().getServiceIds(), recipientClickHandler);
 
         return concatWithNewLinesCapped(context, updateMessageProducer.describeChanges(messageExtras.gv2UpdateDescription.groupChangeUpdate.updates));
       } else if (messageExtras.gv2UpdateDescription.gv2ChangeDescription != null) {
@@ -426,7 +426,7 @@ public abstract class MessageRecord extends DisplayRecord {
 
   public static @NonNull UpdateDescription getGv2ChangeDescription(@NonNull Context context, @NonNull DecryptedGroupV2Context decryptedGroupV2Context, @Nullable Consumer<RecipientId> recipientClickHandler) {
     try {
-      GroupsV2UpdateMessageProducer  updateMessageProducer   = new GroupsV2UpdateMessageProducer(context, SignalStore.account().getServiceIds(), recipientClickHandler);
+      GroupsV2UpdateMessageProducer  updateMessageProducer   = new GroupsV2UpdateMessageProducer(context, PirtchStore.account().getServiceIds(), recipientClickHandler);
 
       if (decryptedGroupV2Context.change != null && ((decryptedGroupV2Context.groupState != null && decryptedGroupV2Context.groupState.revision != 0) || decryptedGroupV2Context.previousGroupState != null)) {
         return concatWithNewLinesCapped(context, updateMessageProducer.describeChanges(decryptedGroupV2Context.previousGroupState, decryptedGroupV2Context.change));
@@ -464,7 +464,7 @@ public abstract class MessageRecord extends DisplayRecord {
       return null;
     }
 
-    ServiceIds     selfIds    = SignalStore.account().getServiceIds();
+    ServiceIds     selfIds    = PirtchStore.account().getServiceIds();
     DecryptedGroup groupState = decryptedGroupV2Context.groupState;
     boolean        invited    = (decryptedGroupV2Context.change != null && DecryptedGroupUtil.findPendingByServiceIds(decryptedGroupV2Context.change.newPendingMembers, selfIds).isPresent()) ||
                                 (groupState != null && DecryptedGroupUtil.findPendingByServiceIds(groupState.pendingMembers, selfIds).isPresent());
@@ -555,7 +555,7 @@ public abstract class MessageRecord extends DisplayRecord {
       } else if (profileChangeDetails.learnedProfileName != null) {
         String previouslyKnownAs;
         if (!Util.isEmpty(profileChangeDetails.learnedProfileName.e164)) {
-          previouslyKnownAs = SignalE164Util.prettyPrint(profileChangeDetails.learnedProfileName.e164);
+          previouslyKnownAs = PirtchE164Util.prettyPrint(profileChangeDetails.learnedProfileName.e164);
         } else if (!Util.isEmpty(profileChangeDetails.learnedProfileName.username)) {
           previouslyKnownAs = profileChangeDetails.learnedProfileName.username;
         } else {

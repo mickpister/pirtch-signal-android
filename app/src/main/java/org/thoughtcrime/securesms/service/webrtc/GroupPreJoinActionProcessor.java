@@ -7,8 +7,8 @@ import androidx.annotation.Nullable;
 
 import java.util.stream.Collectors;
 
-import org.signal.core.util.logging.Log;
-import org.signal.remoteconfig.RemoteConfig;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.remoteconfig.RemoteConfig;
 import org.signal.ringrtc.CallException;
 import org.signal.ringrtc.GroupCall;
 import org.signal.ringrtc.PeekInfo;
@@ -18,15 +18,15 @@ import org.thoughtcrime.securesms.components.webrtc.EglBaseWrapper;
 import org.thoughtcrime.securesms.events.CallParticipant;
 import org.thoughtcrime.securesms.events.CallParticipantId;
 import org.thoughtcrime.securesms.events.WebRtcViewModel;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.recipients.Recipient;
-import org.signal.core.models.recipients.RecipientId;
+import org.pirtch.core.models.recipients.RecipientId;
 import org.thoughtcrime.securesms.ringrtc.RemotePeer;
 import org.thoughtcrime.securesms.service.webrtc.state.WebRtcServiceState;
 import org.thoughtcrime.securesms.service.webrtc.state.WebRtcServiceStateBuilder;
 import org.thoughtcrime.securesms.util.NetworkUtil;
-import org.whispersystems.signalservice.api.messages.calls.OfferMessage;
-import org.signal.core.models.ServiceId.ACI;
+import org.whispersystems.pirtchservice.api.messages.calls.OfferMessage;
+import org.pirtch.core.models.ServiceId.ACI;
 
 import java.util.List;
 
@@ -67,7 +67,7 @@ public class GroupPreJoinActionProcessor extends GroupActionProcessor {
     byte      dredDuration = (byte) RemoteConfig.dredDuration();
     byte[]    groupId      = currentState.getCallInfoState().getCallRecipient().requireGroupId().getDecodedId();
     GroupCall groupCall    = webRtcInteractor.getCallManager().createGroupCall(groupId,
-                                                                               SignalStore.internal().getGroupCallingServer(),
+                                                                               PirtchStore.internal().getGroupCallingServer(),
                                                                                new byte[0],
                                                                                AUDIO_LEVELS_INTERVAL,
                                                                                dredDuration,
@@ -89,7 +89,7 @@ public class GroupPreJoinActionProcessor extends GroupActionProcessor {
       return groupCallFailure(currentState, "Unable to connect to group call", e);
     }
 
-    SignalStore.tooltips().markGroupCallingLobbyEntered();
+    PirtchStore.tooltips().markGroupCallingLobbyEntered();
     return currentState.builder()
                        .changeCallInfoState()
                        .groupCall(groupCall)

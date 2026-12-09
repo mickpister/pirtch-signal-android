@@ -6,8 +6,8 @@ import android.text.TextUtils;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.Hex;
-import org.whispersystems.signalservice.api.util.OptionalUtil;
+import org.pirtch.core.util.Hex;
+import org.whispersystems.pirtchservice.api.util.OptionalUtil;
 
 import java.util.Optional;
 import java.util.regex.Matcher;

@@ -9,13 +9,13 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
 
-import org.signal.core.util.StreamUtil;
-import org.signal.core.util.logging.Log;
-import org.signal.core.models.media.Media;
-import org.signal.imageeditor.core.model.EditorModel;
+import org.pirtch.core.util.StreamUtil;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.core.models.media.Media;
+import org.pirtch.imageeditor.core.model.EditorModel;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.fonts.FontTypefaceProvider;
-import org.signal.core.util.contentproviders.BlobProvider;
+import org.pirtch.core.util.contentproviders.BlobProvider;
 import org.thoughtcrime.securesms.util.MediaUtil;
 
 import java.io.ByteArrayOutputStream;

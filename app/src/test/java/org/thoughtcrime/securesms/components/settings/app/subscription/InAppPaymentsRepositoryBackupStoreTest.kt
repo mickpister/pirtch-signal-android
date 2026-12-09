@@ -15,16 +15,16 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
-import org.thoughtcrime.securesms.testutil.MockSignalStoreRule
-import org.thoughtcrime.securesms.testutil.SignalDatabaseRule
-import org.whispersystems.signalservice.api.storage.IAPSubscriptionId
-import org.whispersystems.signalservice.api.subscriptions.ActiveSubscription
-import org.whispersystems.signalservice.api.subscriptions.SubscriberId
-import org.whispersystems.signalservice.internal.push.SubscriptionsConfiguration
+import org.thoughtcrime.securesms.testutil.MockPirtchStoreRule
+import org.thoughtcrime.securesms.testutil.PirtchDatabaseRule
+import org.whispersystems.pirtchservice.api.storage.IAPSubscriptionId
+import org.whispersystems.pirtchservice.api.subscriptions.ActiveSubscription
+import org.whispersystems.pirtchservice.api.subscriptions.SubscriberId
+import org.whispersystems.pirtchservice.internal.push.SubscriptionsConfiguration
 import java.math.BigDecimal
 
 /**
@@ -37,13 +37,13 @@ import java.math.BigDecimal
 class InAppPaymentsRepositoryBackupStoreTest {
 
   @get:Rule
-  val signalStore = MockSignalStoreRule()
+  val pirtchStore = MockPirtchStoreRule()
 
   @get:Rule
   val appDependencies = MockAppDependenciesRule()
 
   @get:Rule
-  val signalDatabaseRule = SignalDatabaseRule()
+  val pirtchDatabaseRule = PirtchDatabaseRule()
 
   @Test
   fun givenAnAppleSubscriber_whenICheckBillingStore_thenIExpectOtherStore() {
@@ -98,7 +98,7 @@ class InAppPaymentsRepositoryBackupStoreTest {
   }
 
   private fun insertBackupSubscriber(iapSubscriptionId: IAPSubscriptionId) {
-    SignalDatabase.inAppPaymentSubscribers.insertOrReplace(
+    PirtchDatabase.inAppPaymentSubscribers.insertOrReplace(
       InAppPaymentSubscriberRecord(
         subscriberId = SubscriberId.generate(),
         currency = null,

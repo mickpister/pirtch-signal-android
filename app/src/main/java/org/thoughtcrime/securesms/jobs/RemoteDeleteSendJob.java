@@ -4,16 +4,16 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.SetUtil;
-import org.signal.core.util.Util;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.SetUtil;
+import org.pirtch.core.util.Util;
+import org.pirtch.core.util.logging.Log;
 import org.signal.libsignal.protocol.NoSessionException;
 import org.thoughtcrime.securesms.database.GroupTable;
 import org.thoughtcrime.securesms.database.MessageTable;
 import org.thoughtcrime.securesms.database.NoSuchMessageException;
 import org.thoughtcrime.securesms.database.RecipientTable.RegisteredState;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.model.DistributionListId;
 import org.thoughtcrime.securesms.database.model.MessageId;
 import org.thoughtcrime.securesms.database.model.MessageRecord;
@@ -31,11 +31,11 @@ import org.thoughtcrime.securesms.recipients.RecipientUtil;
 import org.thoughtcrime.securesms.transport.RetryLaterException;
 import org.thoughtcrime.securesms.transport.UndeliverableMessageException;
 import org.thoughtcrime.securesms.util.GroupUtil;
-import org.whispersystems.signalservice.api.crypto.ContentHint;
-import org.whispersystems.signalservice.api.crypto.UntrustedIdentityException;
-import org.whispersystems.signalservice.api.messages.SendMessageResult;
-import org.whispersystems.signalservice.api.messages.SignalServiceDataMessage;
-import org.whispersystems.signalservice.api.push.exceptions.ServerRejectedException;
+import org.whispersystems.pirtchservice.api.crypto.ContentHint;
+import org.whispersystems.pirtchservice.api.crypto.UntrustedIdentityException;
+import org.whispersystems.pirtchservice.api.messages.SendMessageResult;
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceDataMessage;
+import org.whispersystems.pirtchservice.api.push.exceptions.ServerRejectedException;
 
 import java.io.IOException;
 import java.util.List;
@@ -62,25 +62,25 @@ public class RemoteDeleteSendJob extends BaseJob {
   public static @NonNull JobManager.Chain create(long messageId)
       throws NoSuchMessageException
   {
-    MessageRecord message = SignalDatabase.messages().getMessageRecord(messageId);
+    MessageRecord message = PirtchDatabase.messages().getMessageRecord(messageId);
 
-    RecipientId conversationRecipientId = SignalDatabase.threads().getRecipientIdForThreadId(message.getThreadId());
+    RecipientId conversationRecipientId = PirtchDatabase.threads().getRecipientIdForThreadId(message.getThreadId());
 
     if (conversationRecipientId == null) {
       throw new AssertionError("We have a message, but couldn't find the thread!");
     }
 
-    RecipientRecord conversationRecipient = SignalDatabase.recipients().getRecord(conversationRecipientId);
+    RecipientRecord conversationRecipient = PirtchDatabase.recipients().getRecord(conversationRecipientId);
 
     List<RecipientId> recipients;
     if (conversationRecipient.getDistributionListId() != null) {
-      recipients = SignalDatabase.storySends().getRemoteDeleteRecipients(message.getId(), message.getTimestamp());
+      recipients = PirtchDatabase.storySends().getRemoteDeleteRecipients(message.getId(), message.getTimestamp());
       if (recipients.isEmpty()) {
         return AppDependencies.getJobManager().startChain(MultiDeviceStorySendSyncJob.create(message.getDateSent(), messageId));
       }
     } else {
       recipients = conversationRecipient.getGroupId() != null
-                   ? SignalDatabase.groups().getGroupMemberIds(conversationRecipient.getGroupId(), GroupTable.MemberSet.FULL_MEMBERS_INCLUDING_SELF).stream().collect(Collectors.toList())
+                   ? PirtchDatabase.groups().getGroupMemberIds(conversationRecipient.getGroupId(), GroupTable.MemberSet.FULL_MEMBERS_INCLUDING_SELF).stream().collect(Collectors.toList())
                    : Stream.of(conversationRecipient.getId()).collect(Collectors.toList());
     }
 
@@ -136,17 +136,17 @@ public class RemoteDeleteSendJob extends BaseJob {
       throw new NotPushRegisteredException();
     }
 
-    MessageTable  db      = SignalDatabase.messages();
-    MessageRecord message = SignalDatabase.messages().getMessageRecord(messageId);
+    MessageTable  db      = PirtchDatabase.messages();
+    MessageRecord message = PirtchDatabase.messages().getMessageRecord(messageId);
 
     long      targetSentTimestamp   = message.getDateSent();
-    RecipientId conversationRecipientId = SignalDatabase.threads().getRecipientIdForThreadId(message.getThreadId());
+    RecipientId conversationRecipientId = PirtchDatabase.threads().getRecipientIdForThreadId(message.getThreadId());
 
     if (conversationRecipientId == null) {
       throw new AssertionError("We have a message, but couldn't find the thread!");
     }
 
-    RecipientRecord conversationRecipient = SignalDatabase.recipients().getRecord(conversationRecipientId);
+    RecipientRecord conversationRecipient = PirtchDatabase.recipients().getRecord(conversationRecipientId);
 
     if (!message.isOutgoing()) {
       throw new IllegalStateException("Cannot delete a message that isn't yours!");
@@ -165,7 +165,7 @@ public class RemoteDeleteSendJob extends BaseJob {
       return;
     }
 
-    if (conversationRecipient.getGroupId() != null && conversationRecipient.getGroupId().isV2() && !SignalDatabase.groups().isActive(conversationRecipient.getGroupId())) {
+    if (conversationRecipient.getGroupId() != null && conversationRecipient.getGroupId().isV2() && !PirtchDatabase.groups().isActive(conversationRecipient.getGroupId())) {
       Log.w(TAG, "Unable to remote delete messages in terminated or inactive groups");
       return;
     }
@@ -184,7 +184,7 @@ public class RemoteDeleteSendJob extends BaseJob {
     }
 
     for (RecipientId unregistered : sendResult.unregistered) {
-      SignalDatabase.recipients().markUnregistered(unregistered);
+      PirtchDatabase.recipients().markUnregistered(unregistered);
     }
 
     for (RecipientId skip : skipped) {
@@ -196,7 +196,7 @@ public class RemoteDeleteSendJob extends BaseJob {
     Log.i(TAG, "Completed now: " + sendResult.completed.size() + ", Skipped: " + totalSkips.size() + ", Remaining: " + recipients.size());
 
     if (totalSkips.size() > 0 && message.getToRecipient().isGroup()) {
-      SignalDatabase.groupReceipts().setSkipped(totalSkips, messageId);
+      PirtchDatabase.groupReceipts().setSkipped(totalSkips, messageId);
     }
 
     if (recipients.isEmpty()) {
@@ -232,15 +232,15 @@ public class RemoteDeleteSendJob extends BaseJob {
                                                          @Nullable DistributionListId distributionListId)
       throws IOException, UntrustedIdentityException, NoSessionException, UndeliverableMessageException
   {
-    SignalServiceDataMessage.Builder dataMessageBuilder = SignalServiceDataMessage.newBuilder()
+    PirtchServiceDataMessage.Builder dataMessageBuilder = PirtchServiceDataMessage.newBuilder()
                                                                                   .withTimestamp(System.currentTimeMillis())
-                                                                                  .withRemoteDelete(new SignalServiceDataMessage.RemoteDelete(targetSentTimestamp));
+                                                                                  .withRemoteDelete(new PirtchServiceDataMessage.RemoteDelete(targetSentTimestamp));
 
     if (conversationRecipient.getGroupId() != null) {
       GroupUtil.setDataMessageGroupContext(context, dataMessageBuilder, conversationRecipient.getGroupId().requirePush());
     }
 
-    SignalServiceDataMessage dataMessage = dataMessageBuilder.build();
+    PirtchServiceDataMessage dataMessage = dataMessageBuilder.build();
     List<SendMessageResult>  results     = GroupSendUtil.sendResendableDataMessage(context,
                                                                                    conversationRecipient.getGroupId() != null ? conversationRecipient.getGroupId().requireV2() : null,
                                                                                    distributionListId,
@@ -255,7 +255,7 @@ public class RemoteDeleteSendJob extends BaseJob {
                                                                                    null);
 
     if (conversationRecipient.getId().equals(Recipient.self().getId())) {
-      AppDependencies.getSignalServiceMessageSender().sendSyncMessage(dataMessage);
+      AppDependencies.getPirtchServiceMessageSender().sendSyncMessage(dataMessage);
     }
 
     return GroupSendJobHelper.getCompletedSends(destinations, results);

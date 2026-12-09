@@ -8,10 +8,10 @@ import androidx.lifecycle.LiveData;
 
 import java.util.stream.Collectors;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.database.PaymentTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.payments.Direction;
 import org.thoughtcrime.securesms.payments.MobileCoinLedgerWrapper;
 import org.thoughtcrime.securesms.payments.Payment;
@@ -35,10 +35,10 @@ public class PaymentsRepository {
   private final LiveData<List<Payment>> recentReceivedPayments;
 
   public PaymentsRepository() {
-    paymentDatabase = SignalDatabase.payments();
+    paymentDatabase = PirtchDatabase.payments();
 
     LiveData<List<PaymentTable.PaymentTransaction>> localPayments = paymentDatabase.getAllLive();
-    LiveData<MobileCoinLedgerWrapper>               ledger        = SignalStore.payments().liveMobileCoinLedger();
+    LiveData<MobileCoinLedgerWrapper>               ledger        = PirtchStore.payments().liveMobileCoinLedger();
 
     //noinspection NullableProblems
     this.recentPayments         = LiveDataUtil.mapAsync(LiveDataUtil.combineLatest(localPayments, ledger, (a, b) -> new Pair<>(a, b)), p -> reconcile(p.getFirst(), p.getSecond()));

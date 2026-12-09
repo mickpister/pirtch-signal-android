@@ -12,7 +12,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * This updates the PNI column to have the proper serialized format.
  */
 @Suppress("ClassName")
-object V200_ResetPniColumn : SignalDatabaseMigration {
+object V200_ResetPniColumn : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("UPDATE recipient SET pni = 'PNI:' || pni WHERE pni NOT NULL")
     db.execSQL("ALTER TABLE recipient RENAME COLUMN uuid to aci")

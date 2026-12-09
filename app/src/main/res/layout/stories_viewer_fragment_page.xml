@@ -88,11 +88,11 @@
         android:layout_height="48sp"
         android:background="?selectableItemBackground"
         android:gravity="center"
-        android:textAppearance="@style/Signal.Text.Body"
-        android:textColor="@color/signal_colorOnSurface"
+        android:textAppearance="@style/Pirtch.Text.Body"
+        android:textColor="@color/pirtch_colorOnSurface"
         app:iconGravity="textStart"
         app:iconSize="20dp"
-        app:iconTint="@color/signal_colorOnSurface"
+        app:iconTint="@color/pirtch_colorOnSurface"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -105,7 +105,7 @@
         android:id="@+id/sending_bar"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:background="@color/signal_colorSurface"
+        android:background="@color/pirtch_colorSurface"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="@id/views_and_replies_bar"
         app:layout_constraintTop_toTopOf="@id/views_and_replies_bar">
@@ -117,8 +117,8 @@
             android:layout_gravity="center"
             android:drawablePadding="10dp"
             android:text="@string/StoriesLandingItem__sending"
-            android:textAppearance="@style/Signal.Text.Body"
-            app:drawableTint="@color/signal_colorOnSurface" />
+            android:textAppearance="@style/Pirtch.Text.Body"
+            app:drawableTint="@color/pirtch_colorOnSurface" />
 
     </FrameLayout>
 
@@ -151,7 +151,7 @@
             android:layout_marginHorizontal="16dp"
             android:gravity="bottom"
             android:layout_gravity="bottom"
-            android:textAppearance="@style/Signal.Text.BodyLarge"
+            android:textAppearance="@style/Pirtch.Text.BodyLarge"
             android:textColor="@color/core_white"
             app:emoji_renderSpoilers="true"
             tools:text="Ugh." />
@@ -173,7 +173,7 @@
         android:layout_marginEnd="16dp"
         android:layout_marginBottom="24dp"
         android:scrollbars="vertical"
-        android:textAppearance="@style/Signal.Text.Body"
+        android:textAppearance="@style/Pirtch.Text.Body"
         android:textColor="@color/core_white"
         android:visibility="gone"
         app:layout_constrainedHeight="true"
@@ -219,17 +219,17 @@
             android:paddingEnd="12dp"
             android:text="@string/StoryViewerPageFragment__add"
             android:textAllCaps="false"
-            android:textAppearance="@style/Signal.Text.BodyMedium"
-            android:textColor="@color/signal_dark_colorOnSurface"
+            android:textAppearance="@style/Pirtch.Text.BodyMedium"
+            android:textColor="@color/pirtch_dark_colorOnSurface"
             android:visibility="gone"
-            app:backgroundTint="@color/signal_colorSurfaceVariant_64"
+            app:backgroundTint="@color/pirtch_colorSurfaceVariant_64"
             app:backgroundTintMode="src_in"
             app:cornerRadius="16dp"
             app:icon="@drawable/add_to_story_16"
             app:iconGravity="textStart"
             app:iconPadding="8dp"
             app:iconSize="16dp"
-            app:iconTint="@color/signal_dark_colorOnSurface"
+            app:iconTint="@color/pirtch_dark_colorOnSurface"
             tools:visibility="visible" />
     </FrameLayout>
 
@@ -266,8 +266,8 @@
         android:layout_marginStart="12dp"
         android:ellipsize="end"
         android:maxLines="1"
-        android:textAppearance="@style/TextAppearance.Signal.Body2.Bold"
-        android:textColor="@color/signal_colorNeutralInverse"
+        android:textAppearance="@style/TextAppearance.Pirtch.Body2.Bold"
+        android:textColor="@color/pirtch_colorNeutralInverse"
         app:layout_constrainedWidth="true"
         app:layout_constraintBottom_toTopOf="@id/distribution_list"
         app:layout_constraintEnd_toStartOf="@id/date"
@@ -284,8 +284,8 @@
         android:layout_marginStart="8dp"
         android:layout_marginEnd="12dp"
         android:alpha="0.64"
-        android:textAppearance="@style/Signal.Text.MaterialCaption"
-        android:textColor="@color/signal_colorNeutralVariantInverse"
+        android:textAppearance="@style/Pirtch.Text.MaterialCaption"
+        android:textColor="@color/pirtch_colorNeutralVariantInverse"
         app:layout_constraintBottom_toBottomOf="@id/from"
         app:layout_constraintEnd_toStartOf="@id/more"
         app:layout_constraintStart_toEndOf="@id/from"
@@ -300,7 +300,7 @@
         android:drawablePadding="4dp"
         android:ellipsize="end"
         android:maxLines="1"
-        android:textAppearance="@style/Signal.Text.MaterialCaption"
+        android:textAppearance="@style/Pirtch.Text.MaterialCaption"
         android:visibility="gone"
         app:drawableStartCompat="@drawable/symbol_stories_fill_compact_12"
         app:drawableTint="@color/transparent_white_80"
@@ -319,7 +319,7 @@
         app:layout_constraintBottom_toTopOf="@id/progress"
         app:layout_constraintEnd_toEndOf="parent"
         app:srcCompat="@drawable/ic_more_vert_24"
-        app:tint="@color/signal_colorNeutralInverse" />
+        app:tint="@color/pirtch_colorNeutralInverse" />
 
     <org.thoughtcrime.securesms.components.segmentedprogressbar.SegmentedProgressBar
         android:id="@+id/progress"
@@ -334,9 +334,9 @@
         app:segmentBackgroundColor="@color/transparent_white_40"
         app:segmentCornerRadius="10dp"
         app:segmentMargins="2dp"
-        app:segmentSelectedBackgroundColor="@color/signal_colorNeutralInverse"
-        app:segmentSelectedStrokeColor="@color/signal_colorNeutralInverse"
-        app:segmentStrokeColor="@color/signal_colorNeutralInverse"
+        app:segmentSelectedBackgroundColor="@color/pirtch_colorNeutralInverse"
+        app:segmentSelectedStrokeColor="@color/pirtch_colorNeutralInverse"
+        app:segmentStrokeColor="@color/pirtch_colorNeutralInverse"
         app:totalSegments="0"
         tools:totalSegments="5" />
 

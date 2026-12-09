@@ -12,7 +12,7 @@ class GooglePayButton @JvmOverloads constructor(
   attrs: AttributeSet? = null
 ) : FrameLayout(context, attrs) {
   init {
-    inflate(context, org.signal.donations.R.layout.donate_with_googlepay_button, this)
+    inflate(context, org.pirtch.donations.R.layout.donate_with_googlepay_button, this)
   }
 
   fun setOnGooglePayClickListener(action: () -> Unit) {

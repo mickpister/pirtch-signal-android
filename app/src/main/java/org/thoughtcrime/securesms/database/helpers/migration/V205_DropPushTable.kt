@@ -12,7 +12,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Drop the no longer used push table.
  */
 @Suppress("ClassName")
-object V205_DropPushTable : SignalDatabaseMigration {
+object V205_DropPushTable : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("DROP TABLE IF EXISTS push")
   }

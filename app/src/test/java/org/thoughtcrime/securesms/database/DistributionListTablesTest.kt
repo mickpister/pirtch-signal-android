@@ -15,21 +15,21 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.database.delete
-import org.signal.core.database.update
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.UuidUtil
+import org.pirtch.core.database.delete
+import org.pirtch.core.database.update
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.UuidUtil
 import org.thoughtcrime.securesms.database.model.DistributionListId
 import org.thoughtcrime.securesms.database.model.DistributionListRecord
 import org.thoughtcrime.securesms.database.model.StoryType
 import org.thoughtcrime.securesms.storage.StorageRecordUpdate
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
-import org.whispersystems.signalservice.api.push.DistributionId
-import org.whispersystems.signalservice.api.storage.SignalStoryDistributionListRecord
-import org.whispersystems.signalservice.api.storage.StorageId
-import org.whispersystems.signalservice.internal.storage.protos.StoryDistributionListRecord
+import org.whispersystems.pirtchservice.api.push.DistributionId
+import org.whispersystems.pirtchservice.api.storage.PirtchStoryDistributionListRecord
+import org.whispersystems.pirtchservice.api.storage.StorageId
+import org.whispersystems.pirtchservice.internal.storage.protos.StoryDistributionListRecord
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 
@@ -44,7 +44,7 @@ class DistributionListTablesTest {
 
   @Before
   fun setup() {
-    distributionDatabase = SignalDatabase.distributionLists
+    distributionDatabase = PirtchDatabase.distributionLists
   }
 
   @Test
@@ -241,20 +241,20 @@ class DistributionListTablesTest {
     return myStoryId
   }
 
-  private fun storageUpdate(distributionId: DistributionId): StorageRecordUpdate<SignalStoryDistributionListRecord> {
+  private fun storageUpdate(distributionId: DistributionId): StorageRecordUpdate<PirtchStoryDistributionListRecord> {
     val proto = StoryDistributionListRecord(
       identifier = UuidUtil.toByteArray(distributionId.asUuid()).toByteString(),
       name = "",
       allowsReplies = true,
       isBlockList = true
     )
-    val record = SignalStoryDistributionListRecord(StorageId.forStoryDistributionList(StorageSyncHelper.generateKey()), proto)
+    val record = PirtchStoryDistributionListRecord(StorageId.forStoryDistributionList(StorageSyncHelper.generateKey()), proto)
     return StorageRecordUpdate(record, record)
   }
 
   private fun createRecipients(count: Int): List<RecipientId> {
     return (0 until count).map {
-      SignalDatabase.recipients.getOrInsertFromServiceId(ACI.from(UUID.randomUUID()))
+      PirtchDatabase.recipients.getOrInsertFromServiceId(ACI.from(UUID.randomUUID()))
     }
   }
 
@@ -273,7 +273,7 @@ class DistributionListTablesTest {
   }
 
   private fun storageIdOf(recipientId: RecipientId): StorageId? {
-    return SignalDatabase.recipients.getContactStorageSyncIdsMap()[recipientId]
+    return PirtchDatabase.recipients.getContactStorageSyncIdsMap()[recipientId]
   }
 
   private fun setDeletionTimestamp(listId: DistributionListId, timestamp: Long) {

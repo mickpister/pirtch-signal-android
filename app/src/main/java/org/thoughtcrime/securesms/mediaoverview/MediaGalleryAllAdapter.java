@@ -36,7 +36,7 @@ import java.util.stream.Collectors;
 import com.bumptech.glide.RequestManager;
 import com.codewaves.stickyheadergrid.StickyHeaderGridAdapter;
 
-import org.signal.core.util.ByteSize;
+import org.pirtch.core.util.ByteSize;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment;
 import org.thoughtcrime.securesms.components.AudioView;
@@ -46,7 +46,7 @@ import org.thoughtcrime.securesms.database.MediaTable;
 import org.thoughtcrime.securesms.database.MediaTable.MediaRecord;
 import org.thoughtcrime.securesms.database.loaders.GroupedThreadMediaLoader.GroupedThreadMedia;
 import org.thoughtcrime.securesms.jobs.AttachmentDownloadJob;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.linkpreview.LinkPreview;
 import org.thoughtcrime.securesms.mediapreview.MediaPreviewCache;
 import org.thoughtcrime.securesms.mms.AudioSlide;
@@ -539,7 +539,7 @@ final class MediaGalleryAllAdapter extends StickyHeaderGridAdapter {
 
       documentType.setText(slide.getFileType(context).orElse("").toLowerCase());
 
-      if (SignalStore.internal().getShowArchiveStateHint() && slide.asAttachment() instanceof DatabaseAttachment) {
+      if (PirtchStore.internal().getShowArchiveStateHint() && slide.asAttachment() instanceof DatabaseAttachment) {
         DatabaseAttachment dbAttachment = (DatabaseAttachment) slide.asAttachment();
         View mediaArchive = itemView.findViewById(R.id.thumbnail_media_archive);
         if (mediaArchive != null) {
@@ -592,7 +592,7 @@ final class MediaGalleryAllAdapter extends StickyHeaderGridAdapter {
       audioView.setOnClickListener(view -> itemClickListener.onMediaClicked(audioView, mediaRecord));
       itemView.setOnClickListener(view -> itemClickListener.onMediaClicked(audioView, mediaRecord));
 
-      if (SignalStore.internal().getShowArchiveStateHint() && slide.asAttachment() instanceof DatabaseAttachment) {
+      if (PirtchStore.internal().getShowArchiveStateHint() && slide.asAttachment() instanceof DatabaseAttachment) {
         DatabaseAttachment dbAttachment = (DatabaseAttachment) slide.asAttachment();
         View mediaArchive = itemView.findViewById(R.id.thumbnail_media_archive);
         if (mediaArchive != null) {

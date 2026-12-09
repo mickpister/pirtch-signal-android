@@ -7,7 +7,7 @@ import android.view.animation.Interpolator
 import androidx.core.animation.doOnEnd
 import androidx.core.view.animation.PathInterpolatorCompat
 import androidx.recyclerview.widget.RecyclerView
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.conversation.ConversationAdapter
 
 /**

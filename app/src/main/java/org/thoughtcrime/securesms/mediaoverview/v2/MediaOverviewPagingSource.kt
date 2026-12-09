@@ -7,10 +7,10 @@ package org.thoughtcrime.securesms.mediaoverview.v2
 
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.logging.Log
-import org.signal.mediaoverview.MediaOverviewItem
-import org.signal.mediaoverview.MediaOverviewState
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.logging.Log
+import org.pirtch.mediaoverview.MediaOverviewItem
+import org.pirtch.mediaoverview.MediaOverviewState
 import org.thoughtcrime.securesms.database.MediaTable
 
 /**

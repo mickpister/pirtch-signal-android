@@ -21,10 +21,10 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.signal.appsettings.managestorage.ChatLengthLimitSettingsEvent
-import org.signal.appsettings.managestorage.ChatLengthLimitSettingsState
-import org.signal.appsettings.managestorage.ChatLengthLimitSettingsState.Dialog
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.managestorage.ChatLengthLimitSettingsEvent
+import org.pirtch.appsettings.managestorage.ChatLengthLimitSettingsState
+import org.pirtch.appsettings.managestorage.ChatLengthLimitSettingsState.Dialog
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
 import org.thoughtcrime.securesms.testing.CoroutineDispatcherRule
 
 @OptIn(ExperimentalCoroutinesApi::class)

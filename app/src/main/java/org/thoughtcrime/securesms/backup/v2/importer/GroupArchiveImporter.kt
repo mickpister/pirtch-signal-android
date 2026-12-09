@@ -6,36 +6,36 @@
 package org.thoughtcrime.securesms.backup.v2.importer
 
 import android.content.ContentValues
-import org.signal.archive.proto.Group
-import org.signal.core.models.ServiceId
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Base64
-import org.signal.core.util.toInt
+import org.pirtch.archive.proto.Group
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.toInt
 import org.signal.libsignal.zkgroup.groups.GroupMasterKey
 import org.signal.libsignal.zkgroup.groups.GroupSecretParams
-import org.signal.storageservice.storage.protos.groups.AccessControl
-import org.signal.storageservice.storage.protos.groups.Member
-import org.signal.storageservice.storage.protos.groups.local.DecryptedBannedMember
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroup
-import org.signal.storageservice.storage.protos.groups.local.DecryptedMember
-import org.signal.storageservice.storage.protos.groups.local.DecryptedPendingMember
-import org.signal.storageservice.storage.protos.groups.local.DecryptedRequestingMember
-import org.signal.storageservice.storage.protos.groups.local.DecryptedTimer
-import org.signal.storageservice.storage.protos.groups.local.EnabledState
+import org.pirtch.storageservice.storage.protos.groups.AccessControl
+import org.pirtch.storageservice.storage.protos.groups.Member
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedBannedMember
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedMember
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedPendingMember
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedRequestingMember
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedTimer
+import org.pirtch.storageservice.storage.protos.groups.local.EnabledState
 import org.thoughtcrime.securesms.backup.v2.ArchiveGroup
 import org.thoughtcrime.securesms.backup.v2.util.toLocal
 import org.thoughtcrime.securesms.conversation.colors.AvatarColorHash
 import org.thoughtcrime.securesms.database.GroupTable
 import org.thoughtcrime.securesms.database.RecipientTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.databaseprotos.RecipientExtras
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.groups.GroupId
 import org.thoughtcrime.securesms.groups.v2.processing.GroupsV2StateProcessor
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
-import org.whispersystems.signalservice.api.groupsv2.GroupsV2Operations
-import org.whispersystems.signalservice.api.groupsv2.toDeletedDataTombstone
+import org.whispersystems.pirtchservice.api.groupsv2.GroupsV2Operations
+import org.whispersystems.pirtchservice.api.groupsv2.toDeletedDataTombstone
 
 /**
  * Handles the importing of [ArchiveGroup] models into the local database.
@@ -69,10 +69,10 @@ object GroupArchiveImporter {
       }
     }
 
-    val recipientId = SignalDatabase.writableDatabase.insert(RecipientTable.TABLE_NAME, null, values)
-    val restoredId = SignalDatabase.groups.create(masterKey, decryptedState, groupSendEndorsements = null)
+    val recipientId = PirtchDatabase.writableDatabase.insert(RecipientTable.TABLE_NAME, null, values)
+    val restoredId = PirtchDatabase.groups.create(masterKey, decryptedState, groupSendEndorsements = null)
     if (restoredId != null) {
-      SignalDatabase.groups.setShowAsStoryState(restoredId, group.storySendMode.toLocal())
+      PirtchDatabase.groups.setShowAsStoryState(restoredId, group.storySendMode.toLocal())
     }
 
     return RecipientId.from(recipientId)
@@ -150,7 +150,7 @@ private fun Group.MemberBanned.toLocal(): DecryptedBannedMember {
 }
 
 private fun Group.GroupSnapshot.toLocal(operations: GroupsV2Operations.GroupOperations): DecryptedGroup {
-  val selfAciBytes = SignalStore.account.aci?.toByteString()
+  val selfAciBytes = PirtchStore.account.aci?.toByteString()
   val members = this.members.map { member -> member.toLocal() }
   val requestingMembers = this.membersPendingAdminApproval.map { requesting -> requesting.toLocal() }
   val isJoinPlaceholder = this.accessControl == null && members.size == 1 && members[0].aciBytes == selfAciBytes

@@ -12,33 +12,33 @@ import io.reactivex.rxjava3.disposables.CompositeDisposable
 import io.reactivex.rxjava3.kotlin.plusAssign
 import io.reactivex.rxjava3.schedulers.Schedulers
 import io.reactivex.rxjava3.subjects.BehaviorSubject
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.ThreadUtil
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToList
-import org.signal.core.util.requireBlob
-import org.signal.core.util.requireBoolean
-import org.signal.core.util.requireInt
-import org.signal.core.util.requireLong
-import org.signal.core.util.requireObject
-import org.signal.core.util.requireString
-import org.signal.storageservice.storage.protos.groups.Member
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroup
-import org.signal.storageservice.storage.protos.groups.local.EnabledState
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.ThreadUtil
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.requireBlob
+import org.pirtch.core.util.requireBoolean
+import org.pirtch.core.util.requireInt
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.requireObject
+import org.pirtch.core.util.requireString
+import org.pirtch.storageservice.storage.protos.groups.Member
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup
+import org.pirtch.storageservice.storage.protos.groups.local.EnabledState
 import org.thoughtcrime.securesms.database.CallTable
 import org.thoughtcrime.securesms.database.CallTable.Direction
 import org.thoughtcrime.securesms.database.CallTable.Event
 import org.thoughtcrime.securesms.database.CallTable.Type
 import org.thoughtcrime.securesms.database.GroupTable
 import org.thoughtcrime.securesms.database.MessageTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.GroupCallUpdateDetailsUtil
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
-import org.whispersystems.signalservice.api.groupsv2.DecryptedGroupUtil
+import org.whispersystems.pirtchservice.api.groupsv2.DecryptedGroupUtil
 import java.util.concurrent.Executor
 import kotlin.math.abs
 import kotlin.math.max
@@ -50,7 +50,7 @@ import kotlin.time.Duration.Companion.hours
  * a change occurs.
  */
 class CallEventCache(
-  private val executor: Executor = SignalExecutors.newCachedSingleThreadExecutor("call-event-cache", ThreadUtil.PRIORITY_IMPORTANT_BACKGROUND_THREAD)
+  private val executor: Executor = PirtchExecutors.newCachedSingleThreadExecutor("call-event-cache", ThreadUtil.PRIORITY_IMPORTANT_BACKGROUND_THREAD)
 ) {
   companion object {
     private val TAG = Log.tag(CallEventCache::class)
@@ -123,7 +123,7 @@ class CallEventCache(
     private fun readDataFromDatabase(): List<CacheRecord> {
       val stopwatch = Stopwatch("call-log-read-db")
 
-      val events = SignalDatabase.calls.getCallsForCache(10_000).readToList { it.readCacheRecord() }
+      val events = PirtchDatabase.calls.getCallsForCache(10_000).readToList { it.readCacheRecord() }
       stopwatch.split("db[${events.count()}]")
 
       stopwatch.stop(TAG)
@@ -154,8 +154,8 @@ class CallEventCache(
         val proto = DecryptedGroup.ADAPTER.decode(decryptedGroup)
         when {
           proto.terminated -> return CallLogRow.CanStartCall.GROUP_TERMINATED
-          DecryptedGroupUtil.findMemberByAci(proto.members, SignalStore.account.requireAci()).isEmpty -> return CallLogRow.CanStartCall.NOT_A_MEMBER
-          proto.isAnnouncementGroup == EnabledState.ENABLED && proto.members.firstOrNull { it.aciBytes == SignalStore.account.aci?.toByteString() }?.role != Member.Role.ADMINISTRATOR -> return CallLogRow.CanStartCall.ADMIN_ONLY
+          DecryptedGroupUtil.findMemberByAci(proto.members, PirtchStore.account.requireAci()).isEmpty -> return CallLogRow.CanStartCall.NOT_A_MEMBER
+          proto.isAnnouncementGroup == EnabledState.ENABLED && proto.members.firstOrNull { it.aciBytes == PirtchStore.account.aci?.toByteString() }?.role != Member.Role.ADMINISTRATOR -> return CallLogRow.CanStartCall.ADMIN_ONLY
         }
       }
       return CallLogRow.CanStartCall.ALLOWED
@@ -202,7 +202,7 @@ class CallEventCache(
         },
         children = setOf(parent.rowId) + children,
         searchQuery = filterState.query,
-        callLinkPeekInfo = if (isActiveCallLinkRow) AppDependencies.signalCallManager.peekInfoSnapshot[peer.id] else null,
+        callLinkPeekInfo = if (isActiveCallLinkRow) AppDependencies.pirtchCallManager.peekInfoSnapshot[peer.id] else null,
         canUserBeginCall = if (peer.isGroup) {
           canUserBeginCallMap.getOrPut(parent.peer) { canUserBeginCall(peer, parent.decryptedGroupBytes) }
         } else {
@@ -249,7 +249,7 @@ class CallEventCache(
       }
 
     disposables += AppDependencies
-      .signalCallManager
+      .pirtchCallManager
       .peekInfoCache
       .skipWhile { cache -> cache.isEmpty() || cache.values.all { it.isCompletelyInactive } }
       .subscribeOn(Schedulers.computation())

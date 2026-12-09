@@ -6,15 +6,15 @@
 package org.thoughtcrime.securesms.database.helpers.migration
 
 import android.app.Application
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 
 /**
  * We want to be able to distinguish between an unset CDN (null) and CDN 0. But we default the current CDN values to zero.
  * This migration updates things so that the CDN columns default to null. We also consider all current CDN 0's to actually be unset values.
  */
-object V276_AttachmentCdnDefaultValueMigration : SignalDatabaseMigration {
+object V276_AttachmentCdnDefaultValueMigration : PirtchDatabaseMigration {
 
   private val TAG = Log.tag(V276_AttachmentCdnDefaultValueMigration::class)
 

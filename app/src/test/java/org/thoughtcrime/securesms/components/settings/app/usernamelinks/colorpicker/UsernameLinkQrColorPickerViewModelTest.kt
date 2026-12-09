@@ -27,12 +27,12 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.usernamecolorpicker.UsernameLinkQrColorPickerEvent
-import org.signal.appsettings.usernamecolorpicker.UsernameLinkQrColorPickerState
-import org.signal.appsettings.usernamelinks.QrCodeState
-import org.signal.appsettings.usernamelinks.UsernameQrCodeColorScheme
-import org.signal.core.ui.compose.QrCodeData
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.usernamecolorpicker.UsernameLinkQrColorPickerEvent
+import org.pirtch.appsettings.usernamecolorpicker.UsernameLinkQrColorPickerState
+import org.pirtch.appsettings.usernamelinks.QrCodeState
+import org.pirtch.appsettings.usernamelinks.UsernameQrCodeColorScheme
+import org.pirtch.core.ui.compose.QrCodeData
 import org.thoughtcrime.securesms.testing.CoroutineDispatcherRule
 
 @OptIn(ExperimentalCoroutinesApi::class)

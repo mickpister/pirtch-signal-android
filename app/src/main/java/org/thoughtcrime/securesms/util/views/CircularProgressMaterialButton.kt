@@ -14,7 +14,7 @@ import androidx.core.content.withStyledAttributes
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.progressindicator.CircularProgressIndicator
 import com.google.android.material.theme.overlay.MaterialThemeOverlay
-import org.signal.core.util.getParcelableCompat
+import org.pirtch.core.util.getParcelableCompat
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.util.visible
 import kotlin.math.max

@@ -3,11 +3,11 @@ package org.thoughtcrime.securesms.stories.viewer.views
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
-import org.signal.core.util.DimensionUnit
+import org.pirtch.core.util.DimensionUnit
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.AvatarImageView
 import org.thoughtcrime.securesms.components.menu.ActionItem
-import org.thoughtcrime.securesms.components.menu.SignalContextMenu
+import org.thoughtcrime.securesms.components.menu.PirtchContextMenu
 import org.thoughtcrime.securesms.components.settings.PreferenceModel
 import org.thoughtcrime.securesms.util.DateUtils
 import org.thoughtcrime.securesms.util.adapter.mapping.LayoutFactory
@@ -91,7 +91,7 @@ object StoryViewItem {
         )
       }
 
-      SignalContextMenu.Builder(itemView, itemView.rootView as ViewGroup)
+      PirtchContextMenu.Builder(itemView, itemView.rootView as ViewGroup)
         .offsetY(DimensionUnit.DP.toPixels(16f).toInt())
         .onDismiss { itemView.isSelected = false }
         .show(actions)

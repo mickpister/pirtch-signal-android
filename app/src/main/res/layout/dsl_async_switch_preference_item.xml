@@ -26,7 +26,7 @@
         android:layout_marginStart="24dp"
         android:layout_marginTop="16dp"
         android:layout_marginEnd="24dp"
-        android:textAppearance="@style/Signal.Text.BodyLarge"
+        android:textAppearance="@style/Pirtch.Text.BodyLarge"
         app:layout_constraintBottom_toTopOf="@id/summary"
         app:layout_constraintEnd_toStartOf="@id/switcher"
         app:layout_constraintStart_toEndOf="@id/icon"
@@ -44,7 +44,7 @@
         android:layout_marginEnd="@dimen/dsl_settings_gutter"
         android:layout_marginBottom="16dp"
         android:lineSpacingExtra="4sp"
-        android:textAppearance="@style/Signal.Text.BodyMedium"
+        android:textAppearance="@style/Pirtch.Text.BodyMedium"
         android:textColor="@color/text_color_secondary_enabled_selector"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@id/switcher"
@@ -65,7 +65,7 @@
         app:layout_constraintTop_toTopOf="parent">
 
         <com.google.android.material.materialswitch.MaterialSwitch
-            style="@style/Widget.Signal.CompoundButton.MaterialSwitch"
+            style="@style/Widget.Pirtch.CompoundButton.MaterialSwitch"
             android:id="@+id/switch_widget"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

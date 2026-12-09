@@ -16,7 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.AbstractComposeView
-import org.signal.core.ui.compose.theme.SignalTheme
+import org.pirtch.core.ui.compose.theme.PirtchTheme
 
 /**
  * A View wrapper for [ActionModeTopBar] so that we can use the same UI element in View and Compose land.
@@ -32,7 +32,7 @@ class ActionModeTopBarView @JvmOverloads constructor(
 
   @Composable
   override fun Content() {
-    SignalTheme {
+    PirtchTheme {
       Surface(
         color = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onSurface

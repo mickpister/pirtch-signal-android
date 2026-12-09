@@ -1,8 +1,8 @@
 package org.thoughtcrime.securesms.database.helpers.migration
 
 import android.app.Application
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 
 /**
@@ -10,7 +10,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * This is likely the result of a bad past migration, since a foreign key is in place. Cleaning it up now.
  */
 @Suppress("ClassName")
-object V181_ThreadTableForeignKeyCleanup : SignalDatabaseMigration {
+object V181_ThreadTableForeignKeyCleanup : PirtchDatabaseMigration {
 
   val TAG = Log.tag(V181_ThreadTableForeignKeyCleanup::class.java)
 

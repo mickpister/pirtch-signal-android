@@ -9,9 +9,9 @@ import android.os.Bundle
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import org.signal.core.ui.compose.Fragments
-import org.signal.core.ui.compose.rememberIsSplitPaneSettings
-import org.signal.core.ui.compose.split.LocalIsDetailPaneRoot
+import org.pirtch.core.ui.compose.Fragments
+import org.pirtch.core.ui.compose.rememberIsSplitPaneSettings
+import org.pirtch.core.ui.compose.split.LocalIsDetailPaneRoot
 
 /**
  * Hosts a [DSLSettingsFragment] as a nav entry. Like a Compose settings scaffold, its toolbar has no navigation icon

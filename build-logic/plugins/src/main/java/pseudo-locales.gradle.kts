@@ -1,7 +1,7 @@
 import com.android.build.api.variant.AndroidComponentsExtension
 
 /**
- * Adds the [org.signal.buildtools.PseudoLanguage] translations of a module's English strings to its debug builds, which
+ * Adds the [org.pirtch.buildtools.PseudoLanguage] translations of a module's English strings to its debug builds, which
  * unit tests and previews use, so layouts can be stress tested against them without shipping them. Apply it after
  * the Android plugin.
  */

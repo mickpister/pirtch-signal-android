@@ -8,21 +8,21 @@ import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 import androidx.annotation.WorkerThread;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.ThreadUtil;
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.ThreadUtil;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.database.RecipientTable;
 import org.thoughtcrime.securesms.database.RecipientTable.MissingRecipientException;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.ThreadTable;
 import org.thoughtcrime.securesms.database.model.ThreadWithRecipient;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
-import org.signal.core.util.CursorUtil;
-import org.signal.core.util.LRUCache;
-import org.signal.core.util.Stopwatch;
-import org.signal.core.util.concurrent.FilteredExecutor;
-import org.signal.core.models.ServiceId.ACI;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
+import org.pirtch.core.util.CursorUtil;
+import org.pirtch.core.util.LRUCache;
+import org.pirtch.core.util.Stopwatch;
+import org.pirtch.core.util.concurrent.FilteredExecutor;
+import org.pirtch.core.models.ServiceId.ACI;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -51,12 +51,12 @@ public final class LiveRecipientCache {
   private final AtomicBoolean                warmedUp;
 
   public LiveRecipientCache() {
-    this(new FilteredExecutor(SignalExecutors.newCachedBoundedExecutor("signal-recipients", ThreadUtil.PRIORITY_UI_BLOCKING_THREAD, 1, 4, 15), () -> !SignalDatabase.inTransaction()));
+    this(new FilteredExecutor(PirtchExecutors.newCachedBoundedExecutor("pirtch-recipients", ThreadUtil.PRIORITY_UI_BLOCKING_THREAD, 1, 4, 15), () -> !PirtchDatabase.inTransaction()));
   }
 
   @VisibleForTesting
   public LiveRecipientCache(@NonNull Executor executor) {
-    this.recipientTable = SignalDatabase.recipients();
+    this.recipientTable = PirtchDatabase.recipients();
     this.recipients     = new LRUCache<>(CACHE_MAX);
     this.warmedUp          = new AtomicBoolean(false);
     this.localRecipientId  = new AtomicReference<>(null);
@@ -204,8 +204,8 @@ public final class LiveRecipientCache {
     }
 
     if (selfId == null) {
-      ACI    localAci  = SignalStore.account().getAci();
-      String localE164 = SignalStore.account().getE164();
+      ACI    localAci  = PirtchStore.account().getAci();
+      String localE164 = PirtchStore.account().getE164();
 
       if (localAci == null && localE164 == null) {
         throw new IllegalStateException("Tried to call getSelf() before local data was set!");
@@ -247,8 +247,8 @@ public final class LiveRecipientCache {
       return selfId;
     }
 
-    ACI    localAci  = SignalStore.account().getAci();
-    String localE164 = SignalStore.account().getE164();
+    ACI    localAci  = PirtchStore.account().getAci();
+    String localE164 = PirtchStore.account().getE164();
 
     if (localAci == null && localE164 == null) {
       return null;
@@ -265,8 +265,8 @@ public final class LiveRecipientCache {
 
     Stopwatch stopwatch = new Stopwatch("recipient-warm-up");
 
-    SignalExecutors.BOUNDED.execute(() -> {
-      ThreadTable     threadTable = SignalDatabase.threads();
+    PirtchExecutors.BOUNDED.execute(() -> {
+      ThreadTable     threadTable = PirtchDatabase.threads();
       List<Recipient> recipients  = new ArrayList<>();
 
       try (ThreadTable.Reader reader = threadTable.readerFor(threadTable.getRecentConversationList(THREAD_CACHE_WARM_MAX, false, false))) {
@@ -284,8 +284,8 @@ public final class LiveRecipientCache {
 
       stopwatch.split("thread");
 
-      if (SignalStore.registration().isRegistrationComplete() && SignalStore.account().getAci() != null) {
-        try (Cursor cursor = SignalDatabase.recipients().getNonGroupContacts(RecipientTable.IncludeSelfMode.Exclude.INSTANCE)) {
+      if (PirtchStore.registration().isRegistrationComplete() && PirtchStore.account().getAci() != null) {
+        try (Cursor cursor = PirtchDatabase.recipients().getNonGroupContacts(RecipientTable.IncludeSelfMode.Exclude.INSTANCE)) {
           int count = 0;
           while (cursor != null && cursor.moveToNext() && count < CONTACT_CACHE_WARM_MAX) {
             RecipientId id = RecipientId.from(CursorUtil.requireLong(cursor, RecipientTable.ID));

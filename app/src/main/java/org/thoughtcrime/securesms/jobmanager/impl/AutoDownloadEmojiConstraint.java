@@ -7,7 +7,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 
 import org.thoughtcrime.securesms.jobmanager.Constraint;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.util.NetworkUtil;
 
 import java.util.Collections;
@@ -41,8 +41,8 @@ public class AutoDownloadEmojiConstraint implements Constraint {
   @RequiresApi(26)
   @Override
   public void applyToJobInfo(@NonNull JobInfo.Builder jobInfoBuilder) {
-    boolean canDownloadWhileRoaming = SignalStore.settings().getRoamingMediaDownloadAllowed().contains(IMAGE_TYPE);
-    boolean canDownloadWhileMobile  = SignalStore.settings().getMobileMediaDownloadAllowed().contains(IMAGE_TYPE);
+    boolean canDownloadWhileRoaming = PirtchStore.settings().getRoamingMediaDownloadAllowed().contains(IMAGE_TYPE);
+    boolean canDownloadWhileMobile  = PirtchStore.settings().getMobileMediaDownloadAllowed().contains(IMAGE_TYPE);
 
     if (canDownloadWhileRoaming) {
       jobInfoBuilder.setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY);
@@ -62,9 +62,9 @@ public class AutoDownloadEmojiConstraint implements Constraint {
   }
 
   private static @NonNull Set<String> getAllowedAutoDownloadTypes(@NonNull Context context, boolean forceWifi) {
-    if      (NetworkUtil.isConnectedWifi(context))    return forceWifi ? Collections.singleton(IMAGE_TYPE) : SignalStore.settings().getWifiMediaDownloadAllowed();
-    else if (NetworkUtil.isConnectedRoaming(context)) return SignalStore.settings().getRoamingMediaDownloadAllowed();
-    else if (NetworkUtil.isConnectedMobile(context))  return SignalStore.settings().getMobileMediaDownloadAllowed();
+    if      (NetworkUtil.isConnectedWifi(context))    return forceWifi ? Collections.singleton(IMAGE_TYPE) : PirtchStore.settings().getWifiMediaDownloadAllowed();
+    else if (NetworkUtil.isConnectedRoaming(context)) return PirtchStore.settings().getRoamingMediaDownloadAllowed();
+    else if (NetworkUtil.isConnectedMobile(context))  return PirtchStore.settings().getMobileMediaDownloadAllowed();
     else                                              return Collections.emptySet();
   }
 

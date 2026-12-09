@@ -6,15 +6,15 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.map
 import com.mobilecoin.lib.Mnemonics
 import com.mobilecoin.lib.exceptions.BadMnemonicException
-import org.signal.core.util.Util
-import org.signal.core.util.logging.Log
-import org.signal.remoteconfig.RemoteConfig
-import org.signal.storage.keyvalue.KeyValueStore
-import org.signal.storage.keyvalue.SignalStoreValues
-import org.signal.storage.keyvalue.booleanValue
-import org.signal.storage.keyvalue.integerValue
-import org.signal.storage.keyvalue.longValue
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.logging.Log
+import org.pirtch.remoteconfig.RemoteConfig
+import org.pirtch.storage.keyvalue.KeyValueStore
+import org.pirtch.storage.keyvalue.PirtchStoreValues
+import org.pirtch.storage.keyvalue.booleanValue
+import org.pirtch.storage.keyvalue.integerValue
+import org.pirtch.storage.keyvalue.longValue
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.lock.v2.PinKeyboardType
 import org.thoughtcrime.securesms.payments.Balance
 import org.thoughtcrime.securesms.payments.Entropy
@@ -25,14 +25,14 @@ import org.thoughtcrime.securesms.payments.currency.CurrencyUtil
 import org.thoughtcrime.securesms.payments.proto.MobileCoinLedger
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
-import org.whispersystems.signalservice.api.payments.Money
+import org.whispersystems.pirtchservice.api.payments.Money
 import java.io.IOException
 import java.math.BigDecimal
 import java.util.Arrays
 import java.util.Currency
 import java.util.Locale
 
-class PaymentsValues internal constructor(store: KeyValueStore) : SignalStoreValues(store) {
+class PaymentsValues internal constructor(store: KeyValueStore) : PirtchStoreValues(store) {
 
   companion object {
     private val TAG = Log.tag(PaymentsValues::class.java)
@@ -118,17 +118,17 @@ class PaymentsValues internal constructor(store: KeyValueStore) : SignalStoreVal
    */
   val paymentsAvailability: PaymentsAvailability
     get() {
-      if (!SignalStore.account.isRegistered) {
+      if (!PirtchStore.account.isRegistered) {
         return PaymentsAvailability.NOT_IN_REGION
       }
       return if (RemoteConfig.payments) {
         if (mobileCoinPaymentsEnabled()) {
-          if (GeographicalRestrictions.e164Allowed(SignalStore.account.e164)) {
+          if (GeographicalRestrictions.e164Allowed(PirtchStore.account.e164)) {
             PaymentsAvailability.WITHDRAW_AND_SEND
           } else {
             return PaymentsAvailability.WITHDRAW_ONLY
           }
-        } else if (GeographicalRestrictions.e164Allowed(SignalStore.account.e164)) {
+        } else if (GeographicalRestrictions.e164Allowed(PirtchStore.account.e164)) {
           PaymentsAvailability.REGISTRATION_AVAILABLE
         } else {
           PaymentsAvailability.NOT_IN_REGION
@@ -164,7 +164,7 @@ class PaymentsValues internal constructor(store: KeyValueStore) : SignalStoreVal
         .putBoolean(USER_CONFIRMED_MNEMONIC, false)
         .commit()
     }
-    SignalDatabase.recipients.markNeedsSync(Recipient.self().id)
+    PirtchDatabase.recipients.markNeedsSync(Recipient.self().id)
     StorageSyncHelper.scheduleSyncForDataChange()
   }
 
@@ -248,9 +248,9 @@ class PaymentsValues internal constructor(store: KeyValueStore) : SignalStoreVal
 
   fun showUpdatePinInfoCard(): Boolean {
     return if (userHasLargeBalance() &&
-      SignalStore.svr.hasPin() &&
-      !SignalStore.svr.hasOptedOut() &&
-      SignalStore.pin.keyboardType == PinKeyboardType.NUMERIC
+      PirtchStore.svr.hasPin() &&
+      !PirtchStore.svr.hasOptedOut() &&
+      PirtchStore.pin.keyboardType == PinKeyboardType.NUMERIC
     ) {
       store.getBoolean(SHOW_CASHING_OUT_INFO_CARD, true)
     } else {
@@ -307,7 +307,7 @@ class PaymentsValues internal constructor(store: KeyValueStore) : SignalStoreVal
   }
 
   private fun determineCurrency(): Currency {
-    val localE164: String = SignalStore.account.e164 ?: ""
+    val localE164: String = PirtchStore.account.e164 ?: ""
 
     return Util.firstNonNull(
       CurrencyUtil.getCurrencyByE164(localE164),

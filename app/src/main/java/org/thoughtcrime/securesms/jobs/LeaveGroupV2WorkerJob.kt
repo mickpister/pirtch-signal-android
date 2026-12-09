@@ -1,9 +1,9 @@
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.util.groups.GroupChangeBusyException
-import org.signal.core.util.groups.GroupChangeFailedException
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.groups.GroupChangeBusyException
+import org.pirtch.core.util.groups.GroupChangeFailedException
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.groups.GroupId
 import org.thoughtcrime.securesms.groups.GroupManager
@@ -45,11 +45,11 @@ class LeaveGroupV2WorkerJob(parameters: Parameters, private val groupId: GroupId
 
     GroupManager.leaveGroup(context, groupId, false)
 
-    val threadId = SignalDatabase.threads.getThreadIdIfExistsFor(groupRecipient.id)
+    val threadId = PirtchDatabase.threads.getThreadIdIfExistsFor(groupRecipient.id)
     if (threadId != -1L) {
-      SignalDatabase.recipients.setProfileSharing(groupRecipient.id, enabled = false)
-      SignalDatabase.threads.setEntireThreadRead(threadId)
-      SignalDatabase.threads.update(threadId, unarchive = false, allowDeletion = false)
+      PirtchDatabase.recipients.setProfileSharing(groupRecipient.id, enabled = false)
+      PirtchDatabase.threads.setEntireThreadRead(threadId)
+      PirtchDatabase.threads.update(threadId, unarchive = false, allowDeletion = false)
       AppDependencies.messageNotifier.updateNotification(context)
     }
   }

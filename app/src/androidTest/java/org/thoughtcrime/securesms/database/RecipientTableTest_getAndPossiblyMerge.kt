@@ -14,18 +14,18 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.signal.core.database.SqlUtil
-import org.signal.core.database.exists
-import org.signal.core.database.select
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.ServiceId.PNI
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Base64
-import org.signal.core.util.Util
-import org.signal.core.util.orNull
-import org.signal.core.util.readToSingleBoolean
-import org.signal.core.util.requireLong
-import org.signal.core.util.requireNonNullString
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.database.exists
+import org.pirtch.core.database.select
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.ServiceId.PNI
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.orNull
+import org.pirtch.core.util.readToSingleBoolean
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.requireNonNullString
 import org.signal.libsignal.protocol.IdentityKey
 import org.signal.libsignal.protocol.SignalProtocolAddress
 import org.signal.libsignal.protocol.state.SessionRecord
@@ -40,7 +40,7 @@ import org.thoughtcrime.securesms.database.model.databaseprotos.SessionSwitchove
 import org.thoughtcrime.securesms.database.model.databaseprotos.ThreadMergeEvent
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.groups.GroupId
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.mms.IncomingMessage
 import org.thoughtcrime.securesms.notifications.profiles.NotificationProfile
 import org.thoughtcrime.securesms.recipients.Recipient
@@ -54,9 +54,9 @@ class RecipientTableTest_getAndPossiblyMerge {
 
   @Before
   fun setup() {
-    SignalStore.account.setE164(E164_SELF)
-    SignalStore.account.setAci(ACI_SELF)
-    SignalStore.account.setPni(PNI_SELF)
+    PirtchStore.account.setE164(E164_SELF)
+    PirtchStore.account.setAci(ACI_SELF)
+    PirtchStore.account.setPni(PNI_SELF)
   }
 
   @Test
@@ -65,7 +65,7 @@ class RecipientTableTest_getAndPossiblyMerge {
       val id = process(E164_A, null, null)
       expect(E164_A, null, null)
 
-      val record = SignalDatabase.recipients.getRecord(id)
+      val record = PirtchDatabase.recipients.getRecord(id)
       assertEquals(RecipientTable.RegisteredState.UNKNOWN, record.registered)
     }
 
@@ -73,7 +73,7 @@ class RecipientTableTest_getAndPossiblyMerge {
       val id = process(null, PNI_A, null)
       expect(null, PNI_A, null)
 
-      val record = SignalDatabase.recipients.getRecord(id)
+      val record = PirtchDatabase.recipients.getRecord(id)
       assertEquals(RecipientTable.RegisteredState.REGISTERED, record.registered)
     }
 
@@ -81,7 +81,7 @@ class RecipientTableTest_getAndPossiblyMerge {
       val id = process(null, null, ACI_A)
       expect(null, null, ACI_A)
 
-      val record = SignalDatabase.recipients.getRecord(id)
+      val record = PirtchDatabase.recipients.getRecord(id)
       assertEquals(RecipientTable.RegisteredState.REGISTERED, record.registered)
     }
 
@@ -89,7 +89,7 @@ class RecipientTableTest_getAndPossiblyMerge {
       val id = process(E164_A, PNI_A, null)
       expect(E164_A, PNI_A, null)
 
-      val record = SignalDatabase.recipients.getRecord(id)
+      val record = PirtchDatabase.recipients.getRecord(id)
       assertEquals(RecipientTable.RegisteredState.REGISTERED, record.registered)
     }
 
@@ -97,7 +97,7 @@ class RecipientTableTest_getAndPossiblyMerge {
       val id = process(E164_A, null, ACI_A)
       expect(E164_A, null, ACI_A)
 
-      val record = SignalDatabase.recipients.getRecord(id)
+      val record = PirtchDatabase.recipients.getRecord(id)
       assertEquals(RecipientTable.RegisteredState.REGISTERED, record.registered)
     }
 
@@ -105,7 +105,7 @@ class RecipientTableTest_getAndPossiblyMerge {
       val id = process(E164_A, PNI_A, ACI_A)
       expect(E164_A, PNI_A, ACI_A)
 
-      val record = SignalDatabase.recipients.getRecord(id)
+      val record = PirtchDatabase.recipients.getRecord(id)
       assertEquals(RecipientTable.RegisteredState.REGISTERED, record.registered)
     }
 
@@ -114,7 +114,7 @@ class RecipientTableTest_getAndPossiblyMerge {
       expect(E164_A, PNI_A, ACI_A)
       expectPniVerified()
 
-      val record = SignalDatabase.recipients.getRecord(id)
+      val record = PirtchDatabase.recipients.getRecord(id)
       assertEquals(RecipientTable.RegisteredState.REGISTERED, record.registered)
 
       process(E164_A, PNI_A, ACI_A, pniVerified = false)
@@ -857,51 +857,51 @@ class RecipientTableTest_getAndPossiblyMerge {
   @Test
   fun getAndPossiblyMerge_merge_general() {
     // Setup
-    val recipientIdAci: RecipientId = SignalDatabase.recipients.getOrInsertFromServiceId(ACI_A)
-    val recipientIdE164: RecipientId = SignalDatabase.recipients.getOrInsertFromE164(E164_A)
-    val recipientIdAciB: RecipientId = SignalDatabase.recipients.getOrInsertFromServiceId(ACI_B)
+    val recipientIdAci: RecipientId = PirtchDatabase.recipients.getOrInsertFromServiceId(ACI_A)
+    val recipientIdE164: RecipientId = PirtchDatabase.recipients.getOrInsertFromE164(E164_A)
+    val recipientIdAciB: RecipientId = PirtchDatabase.recipients.getOrInsertFromServiceId(ACI_B)
 
-    val smsId1: Long = SignalDatabase.messages.insertMessageInbox(smsMessage(sender = recipientIdAci, time = 0, body = "0")).get().messageId
-    val smsId2: Long = SignalDatabase.messages.insertMessageInbox(smsMessage(sender = recipientIdE164, time = 1, body = "1")).get().messageId
-    val smsId3: Long = SignalDatabase.messages.insertMessageInbox(smsMessage(sender = recipientIdAci, time = 2, body = "2")).get().messageId
+    val smsId1: Long = PirtchDatabase.messages.insertMessageInbox(smsMessage(sender = recipientIdAci, time = 0, body = "0")).get().messageId
+    val smsId2: Long = PirtchDatabase.messages.insertMessageInbox(smsMessage(sender = recipientIdE164, time = 1, body = "1")).get().messageId
+    val smsId3: Long = PirtchDatabase.messages.insertMessageInbox(smsMessage(sender = recipientIdAci, time = 2, body = "2")).get().messageId
 
-    val mmsId1: Long = SignalDatabase.messages.insertMessageInbox(mmsMessage(sender = recipientIdAci, time = 3, body = "3"), -1).get().messageId
-    val mmsId2: Long = SignalDatabase.messages.insertMessageInbox(mmsMessage(sender = recipientIdE164, time = 4, body = "4"), -1).get().messageId
-    val mmsId3: Long = SignalDatabase.messages.insertMessageInbox(mmsMessage(sender = recipientIdAci, time = 5, body = "5"), -1).get().messageId
+    val mmsId1: Long = PirtchDatabase.messages.insertMessageInbox(mmsMessage(sender = recipientIdAci, time = 3, body = "3"), -1).get().messageId
+    val mmsId2: Long = PirtchDatabase.messages.insertMessageInbox(mmsMessage(sender = recipientIdE164, time = 4, body = "4"), -1).get().messageId
+    val mmsId3: Long = PirtchDatabase.messages.insertMessageInbox(mmsMessage(sender = recipientIdAci, time = 5, body = "5"), -1).get().messageId
 
-    val threadIdAci: Long = SignalDatabase.threads.getThreadIdFor(recipientIdAci)!!
-    val threadIdE164: Long = SignalDatabase.threads.getThreadIdFor(recipientIdE164)!!
+    val threadIdAci: Long = PirtchDatabase.threads.getThreadIdFor(recipientIdAci)!!
+    val threadIdE164: Long = PirtchDatabase.threads.getThreadIdFor(recipientIdE164)!!
     Assert.assertNotEquals(threadIdAci, threadIdE164)
 
-    SignalDatabase.mentions.insert(threadIdAci, mmsId1, listOf(Mention(recipientIdE164, 0, 1)))
-    SignalDatabase.mentions.insert(threadIdE164, mmsId2, listOf(Mention(recipientIdAci, 0, 1)))
+    PirtchDatabase.mentions.insert(threadIdAci, mmsId1, listOf(Mention(recipientIdE164, 0, 1)))
+    PirtchDatabase.mentions.insert(threadIdE164, mmsId2, listOf(Mention(recipientIdAci, 0, 1)))
 
-    SignalDatabase.groupReceipts.insert(listOf(recipientIdAci, recipientIdE164), mmsId1, 0, 3)
+    PirtchDatabase.groupReceipts.insert(listOf(recipientIdAci, recipientIdE164), mmsId1, 0, 3)
 
     val identityKeyAci: IdentityKey = identityKey(1)
     val identityKeyE164: IdentityKey = identityKey(2)
 
-    SignalDatabase.identities.saveIdentity(ACI_A.toString(), recipientIdAci, identityKeyAci, IdentityTable.VerifiedStatus.VERIFIED, false, 0, false)
-    SignalDatabase.identities.saveIdentity(E164_A, recipientIdE164, identityKeyE164, IdentityTable.VerifiedStatus.VERIFIED, false, 0, false)
+    PirtchDatabase.identities.saveIdentity(ACI_A.toString(), recipientIdAci, identityKeyAci, IdentityTable.VerifiedStatus.VERIFIED, false, 0, false)
+    PirtchDatabase.identities.saveIdentity(E164_A, recipientIdE164, identityKeyE164, IdentityTable.VerifiedStatus.VERIFIED, false, 0, false)
 
-    SignalDatabase.sessions.store(ACI_SELF, SignalProtocolAddress(ACI_A.toString(), 1), SessionRecord())
+    PirtchDatabase.sessions.store(ACI_SELF, SignalProtocolAddress(ACI_A.toString(), 1), SessionRecord())
 
-    SignalDatabase.reactions.addReaction(MessageId(smsId1), ReactionRecord("a", recipientIdAci, 1, 1))
-    SignalDatabase.reactions.addReaction(MessageId(mmsId1), ReactionRecord("b", recipientIdE164, 1, 1))
+    PirtchDatabase.reactions.addReaction(MessageId(smsId1), ReactionRecord("a", recipientIdAci, 1, 1))
+    PirtchDatabase.reactions.addReaction(MessageId(mmsId1), ReactionRecord("b", recipientIdE164, 1, 1))
 
     val profile1: NotificationProfile = notificationProfile(name = "Test")
     val profile2: NotificationProfile = notificationProfile(name = "Test2")
 
-    SignalDatabase.notificationProfiles.addAllowedRecipient(profileId = profile1.id, recipientId = recipientIdAci)
-    SignalDatabase.notificationProfiles.addAllowedRecipient(profileId = profile1.id, recipientId = recipientIdE164)
-    SignalDatabase.notificationProfiles.addAllowedRecipient(profileId = profile2.id, recipientId = recipientIdE164)
-    SignalDatabase.notificationProfiles.addAllowedRecipient(profileId = profile2.id, recipientId = recipientIdAciB)
+    PirtchDatabase.notificationProfiles.addAllowedRecipient(profileId = profile1.id, recipientId = recipientIdAci)
+    PirtchDatabase.notificationProfiles.addAllowedRecipient(profileId = profile1.id, recipientId = recipientIdE164)
+    PirtchDatabase.notificationProfiles.addAllowedRecipient(profileId = profile2.id, recipientId = recipientIdE164)
+    PirtchDatabase.notificationProfiles.addAllowedRecipient(profileId = profile2.id, recipientId = recipientIdAciB)
 
-    val distributionListId: DistributionListId = SignalDatabase.distributionLists.createList("testlist", listOf(recipientIdE164, recipientIdAciB))!!
+    val distributionListId: DistributionListId = PirtchDatabase.distributionLists.createList("testlist", listOf(recipientIdE164, recipientIdAciB))!!
 
     // Merge
-    val retrievedId: RecipientId = SignalDatabase.recipients.getAndPossiblyMerge(ACI_A, E164_A, true)
-    val retrievedThreadId: Long = SignalDatabase.threads.getThreadIdFor(retrievedId)!!
+    val retrievedId: RecipientId = PirtchDatabase.recipients.getAndPossiblyMerge(ACI_A, E164_A, true)
+    val retrievedThreadId: Long = PirtchDatabase.threads.getThreadIdFor(retrievedId)!!
     assertEquals(recipientIdAci, retrievedId)
 
     // Recipient validation
@@ -914,13 +914,13 @@ class RecipientTableTest_getAndPossiblyMerge {
 
     // Thread validation
     assertEquals(threadIdAci, retrievedThreadId)
-    assertNull(SignalDatabase.threads.getThreadIdFor(recipientIdE164))
-    assertNull(SignalDatabase.threads.getThreadRecord(threadIdE164))
+    assertNull(PirtchDatabase.threads.getThreadIdFor(recipientIdE164))
+    assertNull(PirtchDatabase.threads.getThreadRecord(threadIdE164))
 
     // SMS validation
-    val sms1: MessageRecord = SignalDatabase.messages.getMessageRecord(smsId1)!!
-    val sms2: MessageRecord = SignalDatabase.messages.getMessageRecord(smsId2)!!
-    val sms3: MessageRecord = SignalDatabase.messages.getMessageRecord(smsId3)!!
+    val sms1: MessageRecord = PirtchDatabase.messages.getMessageRecord(smsId1)!!
+    val sms2: MessageRecord = PirtchDatabase.messages.getMessageRecord(smsId2)!!
+    val sms3: MessageRecord = PirtchDatabase.messages.getMessageRecord(smsId3)!!
 
     assertEquals(retrievedId, sms1.fromRecipient.id)
     assertEquals(retrievedId, sms2.fromRecipient.id)
@@ -931,9 +931,9 @@ class RecipientTableTest_getAndPossiblyMerge {
     assertEquals(retrievedThreadId, sms3.threadId)
 
     // MMS validation
-    val mms1: MessageRecord = SignalDatabase.messages.getMessageRecord(mmsId1)!!
-    val mms2: MessageRecord = SignalDatabase.messages.getMessageRecord(mmsId2)!!
-    val mms3: MessageRecord = SignalDatabase.messages.getMessageRecord(mmsId3)!!
+    val mms1: MessageRecord = PirtchDatabase.messages.getMessageRecord(mmsId1)!!
+    val mms2: MessageRecord = PirtchDatabase.messages.getMessageRecord(mmsId2)!!
+    val mms3: MessageRecord = PirtchDatabase.messages.getMessageRecord(mmsId3)!!
 
     assertEquals(retrievedId, mms1.fromRecipient.id)
     assertEquals(retrievedId, mms2.fromRecipient.id)
@@ -953,20 +953,20 @@ class RecipientTableTest_getAndPossiblyMerge {
     assertEquals(retrievedThreadId, mention2.threadId)
 
     // Group receipt validation
-    val groupReceipts: List<GroupReceiptTable.GroupReceiptInfo> = SignalDatabase.groupReceipts.getGroupReceiptInfo(mmsId1)
+    val groupReceipts: List<GroupReceiptTable.GroupReceiptInfo> = PirtchDatabase.groupReceipts.getGroupReceiptInfo(mmsId1)
     assertEquals(retrievedId, groupReceipts[0].recipientId)
     assertEquals(retrievedId, groupReceipts[1].recipientId)
 
     // Identity validation
-    assertEquals(identityKeyAci, SignalDatabase.identities.getIdentityStoreRecord(ACI_A.toString())!!.identityKey)
-    assertNull(SignalDatabase.identities.getIdentityStoreRecord(E164_A))
+    assertEquals(identityKeyAci, PirtchDatabase.identities.getIdentityStoreRecord(ACI_A.toString())!!.identityKey)
+    assertNull(PirtchDatabase.identities.getIdentityStoreRecord(E164_A))
 
     // Session validation
-    assertNotNull(SignalDatabase.sessions.load(ACI_SELF, SignalProtocolAddress(ACI_A.toString(), 1)))
+    assertNotNull(PirtchDatabase.sessions.load(ACI_SELF, SignalProtocolAddress(ACI_A.toString(), 1)))
 
     // Reaction validation
-    val reactionsSms: List<ReactionRecord> = SignalDatabase.reactions.getReactions(MessageId(smsId1))
-    val reactionsMms: List<ReactionRecord> = SignalDatabase.reactions.getReactions(MessageId(mmsId1))
+    val reactionsSms: List<ReactionRecord> = PirtchDatabase.reactions.getReactions(MessageId(smsId1))
+    val reactionsMms: List<ReactionRecord> = PirtchDatabase.reactions.getReactions(MessageId(mmsId1))
 
     assertEquals(1, reactionsSms.size)
     assertEquals(ReactionRecord("a", recipientIdAci, 1, 1), reactionsSms[0])
@@ -975,8 +975,8 @@ class RecipientTableTest_getAndPossiblyMerge {
     assertEquals(ReactionRecord("b", recipientIdAci, 1, 1), reactionsMms[0])
 
     // Notification Profile validation
-    val updatedProfile1: NotificationProfile = SignalDatabase.notificationProfiles.getProfile(profile1.id)!!
-    val updatedProfile2: NotificationProfile = SignalDatabase.notificationProfiles.getProfile(profile2.id)!!
+    val updatedProfile1: NotificationProfile = PirtchDatabase.notificationProfiles.getProfile(profile1.id)!!
+    val updatedProfile2: NotificationProfile = PirtchDatabase.notificationProfiles.getProfile(profile2.id)!!
 
     assertThat(updatedProfile1.allowedMembers, "Notification Profile 1 should now only contain ACI $recipientIdAci")
       .containsExactlyInAnyOrder(recipientIdAci)
@@ -984,7 +984,7 @@ class RecipientTableTest_getAndPossiblyMerge {
       .containsExactlyInAnyOrder(recipientIdAci, recipientIdAciB)
 
     // Distribution List validation
-    val updatedList: DistributionListRecord = SignalDatabase.distributionLists.getList(distributionListId)!!
+    val updatedList: DistributionListRecord = PirtchDatabase.distributionLists.getList(distributionListId)!!
 
     assertThat(updatedList.members, "Distribution list should have updated $recipientIdE164 to $recipientIdAci")
       .containsExactlyInAnyOrder(recipientIdAci, recipientIdAciB)
@@ -1030,11 +1030,11 @@ class RecipientTableTest_getAndPossiblyMerge {
   }
 
   private fun notificationProfile(name: String): NotificationProfile {
-    return (SignalDatabase.notificationProfiles.createProfile(name = name, emoji = "", color = AvatarColor.A210, System.currentTimeMillis()) as NotificationProfileTables.NotificationProfileChangeResult.Success).notificationProfile
+    return (PirtchDatabase.notificationProfiles.createProfile(name = name, emoji = "", color = AvatarColor.A210, System.currentTimeMillis()) as NotificationProfileTables.NotificationProfileChangeResult.Success).notificationProfile
   }
 
   private fun getMention(messageId: Long): MentionModel {
-    return SignalDatabase.rawDatabase.rawQuery("SELECT * FROM ${MentionTable.TABLE_NAME} WHERE ${MentionTable.MESSAGE_ID} = $messageId").use { cursor ->
+    return PirtchDatabase.rawDatabase.rawQuery("SELECT * FROM ${MentionTable.TABLE_NAME} WHERE ${MentionTable.MESSAGE_ID} = $messageId").use { cursor ->
       cursor.moveToFirst()
       MentionModel(
         recipientId = RecipientId.from(cursor.requireLong(MentionTable.RECIPIENT_ID)),
@@ -1107,14 +1107,14 @@ class RecipientTableTest_getAndPossiblyMerge {
 
     init {
       // Need to delete these first to prevent foreign key crash
-      SignalDatabase.rawDatabase.execSQL("DELETE FROM ${DistributionListTables.ListTable.TABLE_NAME}")
-      SignalDatabase.rawDatabase.execSQL("DELETE FROM ${DistributionListTables.MembershipTable.TABLE_NAME}")
+      PirtchDatabase.rawDatabase.execSQL("DELETE FROM ${DistributionListTables.ListTable.TABLE_NAME}")
+      PirtchDatabase.rawDatabase.execSQL("DELETE FROM ${DistributionListTables.MembershipTable.TABLE_NAME}")
 
-      SqlUtil.getAllTables(SignalDatabase.rawDatabase)
+      SqlUtil.getAllTables(PirtchDatabase.rawDatabase)
         .filterNot { it.contains("sqlite") || it.contains("fts") || it.startsWith("emoji_search_") } // If we delete these we'll corrupt the DB
         .sorted()
         .forEach { table ->
-          SignalDatabase.rawDatabase.execSQL("DELETE FROM $table")
+          PirtchDatabase.rawDatabase.execSQL("DELETE FROM $table")
         }
 
       AppDependencies.recipientCache.clear()
@@ -1134,8 +1134,8 @@ class RecipientTableTest_getAndPossiblyMerge {
       generatedIds += id
       if (createThread) {
         // Create a thread and throw a dummy message in it so it doesn't get automatically deleted
-        val result = SignalDatabase.messages.insertMessageInbox(smsMessage(sender = id, time = (Math.random() * 10000000).toLong(), body = "1"))
-        SignalDatabase.threads.markAsActiveEarly(result.get().threadId)
+        val result = PirtchDatabase.messages.insertMessageInbox(smsMessage(sender = id, time = (Math.random() * 10000000).toLong(), body = "1"))
+        PirtchDatabase.threads.markAsActiveEarly(result.get().threadId)
       }
 
       if (pniSession) {
@@ -1143,7 +1143,7 @@ class RecipientTableTest_getAndPossiblyMerge {
           throw IllegalArgumentException("pniSession = true but pni is null!")
         }
 
-        SignalDatabase.sessions.store(pni, SignalProtocolAddress(pni.toString(), 1), SessionRecord())
+        PirtchDatabase.sessions.store(pni, SignalProtocolAddress(pni.toString(), 1), SessionRecord())
       }
 
       if (aciSession) {
@@ -1151,11 +1151,11 @@ class RecipientTableTest_getAndPossiblyMerge {
           throw IllegalArgumentException("aciSession = true but aci is null!")
         }
 
-        SignalDatabase.sessions.store(aci, SignalProtocolAddress(aci.toString(), 1), SessionRecord())
+        PirtchDatabase.sessions.store(aci, SignalProtocolAddress(aci.toString(), 1), SessionRecord())
       }
 
       if (aci != null) {
-        SignalDatabase.identities.saveIdentity(
+        PirtchDatabase.identities.saveIdentity(
           addressName = aci.toString(),
           recipientId = id,
           identityKey = identityKey(Util.getSecretBytes(32)),
@@ -1166,7 +1166,7 @@ class RecipientTableTest_getAndPossiblyMerge {
         )
       }
       if (pni != null) {
-        SignalDatabase.identities.saveIdentity(
+        PirtchDatabase.identities.saveIdentity(
           addressName = pni.toString(),
           recipientId = id,
           identityKey = identityKey(Util.getSecretBytes(32)),
@@ -1181,7 +1181,7 @@ class RecipientTableTest_getAndPossiblyMerge {
     }
 
     fun process(e164: String?, pni: PNI?, aci: ACI?, changeSelf: Boolean = false, pniVerified: Boolean = false): RecipientId {
-      outputRecipientId = SignalDatabase.recipients.getAndPossiblyMerge(aci = aci, pni = pni, e164 = e164, pniVerified = pniVerified, changeSelf = changeSelf)
+      outputRecipientId = PirtchDatabase.recipients.getAndPossiblyMerge(aci = aci, pni = pni, e164 = e164, pniVerified = pniVerified, changeSelf = changeSelf)
       generatedIds += outputRecipientId
       return outputRecipientId
     }
@@ -1191,7 +1191,7 @@ class RecipientTableTest_getAndPossiblyMerge {
     }
 
     fun expect(id: RecipientId, e164: String?, pni: PNI?, aci: ACI?) {
-      val record = SignalDatabase.recipients.getRecord(id)
+      val record = PirtchDatabase.recipients.getRecord(id)
       val expected = RecipientTuple(
         e164 = e164,
         pni = pni,
@@ -1211,7 +1211,7 @@ class RecipientTableTest_getAndPossiblyMerge {
     }
 
     fun expectDeleted(id: RecipientId) {
-      val found = SignalDatabase.rawDatabase
+      val found = PirtchDatabase.rawDatabase
         .exists(RecipientTable.TABLE_NAME)
         .where("${RecipientTable.ID} = ?", id)
         .run()
@@ -1220,12 +1220,12 @@ class RecipientTableTest_getAndPossiblyMerge {
     }
 
     fun expectChangeNumberEvent() {
-      assertEquals("Missing change number event!", 1, SignalDatabase.messages.getChangeNumberMessageCount(outputRecipientId))
+      assertEquals("Missing change number event!", 1, PirtchDatabase.messages.getChangeNumberMessageCount(outputRecipientId))
       changeNumberExpected = true
     }
 
     fun expectNoChangeNumberEvent() {
-      assertEquals("Unexpected change number event!", 0, SignalDatabase.messages.getChangeNumberMessageCount(outputRecipientId))
+      assertEquals("Unexpected change number event!", 0, PirtchDatabase.messages.getChangeNumberMessageCount(outputRecipientId))
       changeNumberExpected = false
     }
 
@@ -1265,7 +1265,7 @@ class RecipientTableTest_getAndPossiblyMerge {
     }
 
     private fun isPniVerified(recipientId: RecipientId): Boolean {
-      return SignalDatabase.rawDatabase
+      return PirtchDatabase.rawDatabase
         .select(RecipientTable.PNI_SIGNATURE_VERIFIED)
         .from(RecipientTable.TABLE_NAME)
         .where("${RecipientTable.ID} = ?", recipientId)
@@ -1274,7 +1274,7 @@ class RecipientTableTest_getAndPossiblyMerge {
     }
 
     private fun insert(e164: String?, pni: PNI?, aci: ACI?): RecipientId {
-      val id: Long = SignalDatabase.rawDatabase.insert(
+      val id: Long = PirtchDatabase.rawDatabase.insert(
         RecipientTable.TABLE_NAME,
         null,
         contentValuesOf(
@@ -1338,7 +1338,7 @@ class RecipientTableTest_getAndPossiblyMerge {
   }
 
   private fun getLatestThreadMergeEvent(recipientId: RecipientId): ThreadMergeEvent? {
-    return SignalDatabase.rawDatabase
+    return PirtchDatabase.rawDatabase
       .select(MessageTable.BODY)
       .from(MessageTable.TABLE_NAME)
       .where("${MessageTable.FROM_RECIPIENT_ID} = ? AND ${MessageTable.TYPE} = ?", recipientId, MessageTypes.THREAD_MERGE_TYPE)
@@ -1356,7 +1356,7 @@ class RecipientTableTest_getAndPossiblyMerge {
   }
 
   private fun getLatestSessionSwitchoverEvent(recipientId: RecipientId): SessionSwitchoverEvent? {
-    return SignalDatabase.rawDatabase
+    return PirtchDatabase.rawDatabase
       .select(MessageTable.BODY)
       .from(MessageTable.TABLE_NAME)
       .where("${MessageTable.FROM_RECIPIENT_ID} = ? AND ${MessageTable.TYPE} = ?", recipientId, MessageTypes.SESSION_SWITCHOVER_TYPE)

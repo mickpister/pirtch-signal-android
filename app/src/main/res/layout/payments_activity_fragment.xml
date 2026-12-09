@@ -15,11 +15,11 @@
         <androidx.appcompat.widget.Toolbar
             android:id="@+id/payments_all_activity_fragment_toolbar"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/signal_m3_toolbar_height"
-            android:minHeight="@dimen/signal_m3_toolbar_height"
+            android:layout_height="@dimen/pirtch_m3_toolbar_height"
+            android:minHeight="@dimen/pirtch_m3_toolbar_height"
             app:navigationIcon="@drawable/symbol_arrow_start_24"
             app:title="@string/PaymentsActivityFragment__all_activity"
-            app:titleTextAppearance="@style/Signal.Text.TitleLarge" />
+            app:titleTextAppearance="@style/Pirtch.Text.TitleLarge" />
 
         <com.google.android.material.tabs.TabLayout
             android:id="@+id/payments_all_activity_fragment_tabs"

@@ -1,8 +1,8 @@
 package org.thoughtcrime.securesms.util
 
 import com.google.android.gms.wallet.WalletConstants
-import org.signal.donations.GooglePayApi
-import org.signal.donations.StripeApi
+import org.pirtch.donations.GooglePayApi
+import org.pirtch.donations.StripeApi
 import org.thoughtcrime.securesms.BuildConfig
 
 object Environment {
@@ -62,7 +62,7 @@ object Environment {
   object Calling {
     @JvmStatic
     fun defaultSfuUrl(): String {
-      return if (IS_STAGING) BuildConfig.SIGNAL_STAGING_SFU_URL else BuildConfig.SIGNAL_SFU_URL
+      return if (IS_STAGING) BuildConfig.PIRTCH_STAGING_SFU_URL else BuildConfig.PIRTCH_SFU_URL
     }
   }
 }

@@ -17,19 +17,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.navigateBack
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.ComposeFragment
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Rows
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.ComposeFragment
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Rows
 import org.thoughtcrime.securesms.components.settings.app.appSettingsRouter
 import org.thoughtcrime.securesms.components.settings.app.internal.donor.DonationErrorValueCodeSelector
 import org.thoughtcrime.securesms.components.settings.app.internal.donor.DonationErrorValueTypeSelector
 import org.thoughtcrime.securesms.database.model.databaseprotos.DonationErrorValue
 import org.thoughtcrime.securesms.database.model.databaseprotos.PendingOneTimeDonation
 import org.thoughtcrime.securesms.database.model.databaseprotos.TerminalDonationQueue
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 /**
  * Configuration fragment for [TerminalDonationQueue.TerminalDonation]
@@ -51,7 +51,7 @@ class InternalTerminalDonationConfigurationFragment : ComposeFragment() {
 fun InternalTerminalDonationConfigurationEntry(parentEventEmitter: (AppSettingsNavigationEvent) -> Unit) {
   InternalTerminalDonationConfigurationContent(
     onAddClick = {
-      SignalStore.inAppPayments.appendToTerminalDonationQueue(it)
+      PirtchStore.inAppPayments.appendToTerminalDonationQueue(it)
       parentEventEmitter.navigateBack()
     }
   )

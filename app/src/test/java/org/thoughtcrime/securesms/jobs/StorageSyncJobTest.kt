@@ -30,20 +30,20 @@ import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.database.update
-import org.signal.core.database.withinTransaction
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.AppForegroundObserver
-import org.signal.core.util.Hex
-import org.signal.core.util.Util
-import org.signal.core.util.logging.Log
+import org.pirtch.core.database.update
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.AppForegroundObserver
+import org.pirtch.core.util.Hex
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.logging.Log
 import org.signal.libsignal.zkgroup.profiles.ProfileKey
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.backup.v2.MessageBackupTier
 import org.thoughtcrime.securesms.database.IssueReporter
 import org.thoughtcrime.securesms.database.RecipientTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.IssuePriority
 import org.thoughtcrime.securesms.database.model.StickerPackId
 import org.thoughtcrime.securesms.dependencies.AppDependencies
@@ -57,13 +57,13 @@ import org.thoughtcrime.securesms.storage.StorageSyncHelper
 import org.thoughtcrime.securesms.testutil.FakeStorageServiceRule
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
 import org.thoughtcrime.securesms.testutil.SystemOutLogger
-import org.whispersystems.signalservice.api.storage.SignalStorageRecord
-import org.whispersystems.signalservice.api.storage.StorageId
-import org.whispersystems.signalservice.internal.storage.protos.AccountRecord
-import org.whispersystems.signalservice.internal.storage.protos.ContactRecord
-import org.whispersystems.signalservice.internal.storage.protos.GroupV1Record
-import org.whispersystems.signalservice.internal.storage.protos.InstalledStickerPackRecord
-import org.whispersystems.signalservice.internal.storage.protos.StorageRecord
+import org.whispersystems.pirtchservice.api.storage.PirtchStorageRecord
+import org.whispersystems.pirtchservice.api.storage.StorageId
+import org.whispersystems.pirtchservice.internal.storage.protos.AccountRecord
+import org.whispersystems.pirtchservice.internal.storage.protos.ContactRecord
+import org.whispersystems.pirtchservice.internal.storage.protos.GroupV1Record
+import org.whispersystems.pirtchservice.internal.storage.protos.InstalledStickerPackRecord
+import org.whispersystems.pirtchservice.internal.storage.protos.StorageRecord
 import java.util.UUID
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
@@ -92,7 +92,7 @@ class StorageSyncJobTest {
   @Before
   fun setUp() {
     Log.initialize(SystemOutLogger())
-    remoteStorage.stubDefaults(recipients.signalStore)
+    remoteStorage.stubDefaults(recipients.pirtchStore)
 
     every { RemoteConfig.defaultMaxBackoff } returns 1.minutes.inWholeMilliseconds
 
@@ -123,8 +123,8 @@ class StorageSyncJobTest {
 
   @Test
   fun `given no access to storage service, when I run, then I touch nothing`() {
-    every { recipients.signalStore.svr.hasPin() } returns false
-    SignalDatabase.recipients.rotateStorageId(recipients.createRecipient("Local Contact"))
+    every { recipients.pirtchStore.svr.hasPin() } returns false
+    PirtchDatabase.recipients.rotateStorageId(recipients.createRecipient("Local Contact"))
 
     val result = runJob(StorageSyncJob.forRemoteChange())
 
@@ -135,8 +135,8 @@ class StorageSyncJobTest {
 
   @Test
   fun `given storage service is disabled, when I run, then I touch nothing`() {
-    every { recipients.signalStore.internal.storageServiceDisabled } returns true
-    SignalDatabase.recipients.rotateStorageId(recipients.createRecipient("Local Contact"))
+    every { recipients.pirtchStore.internal.storageServiceDisabled } returns true
+    PirtchDatabase.recipients.rotateStorageId(recipients.createRecipient("Local Contact"))
 
     val result = runJob(StorageSyncJob.forRemoteChange())
 
@@ -148,8 +148,8 @@ class StorageSyncJobTest {
   @Test
   fun `given I am backgrounded and recently synced in the background, when I run, then I touch nothing`() {
     every { AppForegroundObserver.isForegrounded() } returns false
-    recipients.signalStore.storageService.lastBackgroundSyncTime = System.currentTimeMillis() - 1.minutes.inWholeMilliseconds
-    SignalDatabase.recipients.rotateStorageId(recipients.createRecipient("Local Contact"))
+    recipients.pirtchStore.storageService.lastBackgroundSyncTime = System.currentTimeMillis() - 1.minutes.inWholeMilliseconds
+    PirtchDatabase.recipients.rotateStorageId(recipients.createRecipient("Local Contact"))
 
     val result = runJob(StorageSyncJob.forLocalChange())
 
@@ -161,42 +161,42 @@ class StorageSyncJobTest {
   @Test
   fun `given I am backgrounded and recently synced in the background, when I run, then I mark that I need a sync on foreground`() {
     every { AppForegroundObserver.isForegrounded() } returns false
-    recipients.signalStore.storageService.lastBackgroundSyncTime = System.currentTimeMillis() - 1.minutes.inWholeMilliseconds
+    recipients.pirtchStore.storageService.lastBackgroundSyncTime = System.currentTimeMillis() - 1.minutes.inWholeMilliseconds
 
     runJob(StorageSyncJob.forLocalChange())
 
-    assertTrue(recipients.signalStore.storageService.needsSyncOnForeground)
+    assertTrue(recipients.pirtchStore.storageService.needsSyncOnForeground)
   }
 
   @Test
   fun `given I am backgrounded and last synced in the background long ago, when I run, then I sync`() {
     every { AppForegroundObserver.isForegrounded() } returns false
-    recipients.signalStore.storageService.lastBackgroundSyncTime = System.currentTimeMillis() - (RemoteConfig.storageServiceBackgroundSyncInterval + 1.minutes).inWholeMilliseconds
-    SignalDatabase.recipients.rotateStorageId(recipients.createRecipient("Local Contact"))
+    recipients.pirtchStore.storageService.lastBackgroundSyncTime = System.currentTimeMillis() - (RemoteConfig.storageServiceBackgroundSyncInterval + 1.minutes).inWholeMilliseconds
+    PirtchDatabase.recipients.rotateStorageId(recipients.createRecipient("Local Contact"))
 
     val result = runJob(StorageSyncJob.forLocalChange())
 
     assertTrue(result.isSuccess)
     assertEquals(1, remoteStorage.writeCount)
-    assertFalse(recipients.signalStore.storageService.needsSyncOnForeground)
+    assertFalse(recipients.pirtchStore.storageService.needsSyncOnForeground)
   }
 
   @Test
   fun `given I am backgrounded and last synced in the background long ago, when I run, then I record the background sync time`() {
     every { AppForegroundObserver.isForegrounded() } returns false
-    recipients.signalStore.storageService.lastBackgroundSyncTime = System.currentTimeMillis() - (RemoteConfig.storageServiceBackgroundSyncInterval + 1.minutes).inWholeMilliseconds
+    recipients.pirtchStore.storageService.lastBackgroundSyncTime = System.currentTimeMillis() - (RemoteConfig.storageServiceBackgroundSyncInterval + 1.minutes).inWholeMilliseconds
 
     val before = System.currentTimeMillis()
     runJob(StorageSyncJob.forLocalChange())
 
-    assertTrue(recipients.signalStore.storageService.lastBackgroundSyncTime >= before)
+    assertTrue(recipients.pirtchStore.storageService.lastBackgroundSyncTime >= before)
   }
 
   @Test
   fun `given I am backgrounded and my last background sync time is in the future, when I run, then I sync`() {
     every { AppForegroundObserver.isForegrounded() } returns false
-    recipients.signalStore.storageService.lastBackgroundSyncTime = System.currentTimeMillis() + 1.hours.inWholeMilliseconds
-    SignalDatabase.recipients.rotateStorageId(recipients.createRecipient("Local Contact"))
+    recipients.pirtchStore.storageService.lastBackgroundSyncTime = System.currentTimeMillis() + 1.hours.inWholeMilliseconds
+    PirtchDatabase.recipients.rotateStorageId(recipients.createRecipient("Local Contact"))
 
     val result = runJob(StorageSyncJob.forLocalChange())
 
@@ -207,8 +207,8 @@ class StorageSyncJobTest {
   @Test
   fun `given I am backgrounded and recently synced in the background, when I run a high priority sync, then I sync`() {
     every { AppForegroundObserver.isForegrounded() } returns false
-    recipients.signalStore.storageService.lastBackgroundSyncTime = System.currentTimeMillis() - 1.minutes.inWholeMilliseconds
-    SignalDatabase.recipients.rotateStorageId(recipients.createRecipient("Local Contact"))
+    recipients.pirtchStore.storageService.lastBackgroundSyncTime = System.currentTimeMillis() - 1.minutes.inWholeMilliseconds
+    PirtchDatabase.recipients.rotateStorageId(recipients.createRecipient("Local Contact"))
 
     val result = runJob(StorageSyncJob.forAccountRestore())
 
@@ -218,8 +218,8 @@ class StorageSyncJobTest {
 
   @Test
   fun `given I am foregrounded and recently synced in the background, when I run, then I sync`() {
-    recipients.signalStore.storageService.lastBackgroundSyncTime = System.currentTimeMillis() - 1.minutes.inWholeMilliseconds
-    SignalDatabase.recipients.rotateStorageId(recipients.createRecipient("Local Contact"))
+    recipients.pirtchStore.storageService.lastBackgroundSyncTime = System.currentTimeMillis() - 1.minutes.inWholeMilliseconds
+    PirtchDatabase.recipients.rotateStorageId(recipients.createRecipient("Local Contact"))
 
     val result = runJob(StorageSyncJob.forLocalChange())
 
@@ -230,15 +230,15 @@ class StorageSyncJobTest {
   @Test
   fun `given a background sync was skipped, when I run in the foreground, then I clear the need to sync on foreground`() {
     every { AppForegroundObserver.isForegrounded() } returns false
-    recipients.signalStore.storageService.lastBackgroundSyncTime = System.currentTimeMillis() - 1.minutes.inWholeMilliseconds
+    recipients.pirtchStore.storageService.lastBackgroundSyncTime = System.currentTimeMillis() - 1.minutes.inWholeMilliseconds
     check(runJob(StorageSyncJob.forLocalChange()).isSuccess)
-    check(recipients.signalStore.storageService.needsSyncOnForeground)
+    check(recipients.pirtchStore.storageService.needsSyncOnForeground)
 
     every { AppForegroundObserver.isForegrounded() } returns true
     val result = runJob(StorageSyncJob.forRemoteChange())
 
     assertTrue(result.isSuccess)
-    assertFalse(recipients.signalStore.storageService.needsSyncOnForeground)
+    assertFalse(recipients.pirtchStore.storageService.needsSyncOnForeground)
   }
 
   @Test
@@ -250,7 +250,7 @@ class StorageSyncJobTest {
 
     assertTrue(result.isSuccess)
 
-    val inserted = SignalDatabase.recipients.getByAci(aci)
+    val inserted = PirtchDatabase.recipients.getByAci(aci)
     assertTrue(inserted.isPresent)
     assertEquals(ProfileName.fromParts("Remote", "Contact"), Recipient.resolved(inserted.get()).profileName)
   }
@@ -270,7 +270,7 @@ class StorageSyncJobTest {
   @Test
   fun `given a local-only contact, when I run, then I write it remotely`() {
     val local = recipients.createRecipient("Local Contact")
-    SignalDatabase.recipients.rotateStorageId(local)
+    PirtchDatabase.recipients.rotateStorageId(local)
 
     val result = runJob(StorageSyncJob.forLocalChange())
 
@@ -284,7 +284,7 @@ class StorageSyncJobTest {
 
   @Test
   fun `given a local-only contact, when I run, then I save the new manifest on both sides`() {
-    SignalDatabase.recipients.rotateStorageId(recipients.createRecipient("Local Contact"))
+    PirtchDatabase.recipients.rotateStorageId(recipients.createRecipient("Local Contact"))
 
     val result = runJob(StorageSyncJob.forLocalChange())
 
@@ -295,7 +295,7 @@ class StorageSyncJobTest {
 
   @Test
   fun `given the remote write hits a conflict, when I run, then I retry without changing remote state`() {
-    SignalDatabase.recipients.rotateStorageId(recipients.createRecipient("Local Contact"))
+    PirtchDatabase.recipients.rotateStorageId(recipients.createRecipient("Local Contact"))
     remoteStorage.failNextWriteWithConflict = true
 
     val result = runJob(StorageSyncJob.forLocalChange())
@@ -306,7 +306,7 @@ class StorageSyncJobTest {
 
   @Test
   fun `given the remote write hits a network error, when I run, then I retry without changing remote state`() {
-    SignalDatabase.recipients.rotateStorageId(recipients.createRecipient("Local Contact"))
+    PirtchDatabase.recipients.rotateStorageId(recipients.createRecipient("Local Contact"))
     remoteStorage.failNextWriteWithNetworkError = true
 
     val result = runJob(StorageSyncJob.forLocalChange())
@@ -322,7 +322,7 @@ class StorageSyncJobTest {
     val result = runJob(StorageSyncJob.forLocalChange())
 
     assertTrue(result.isSuccess)
-    assertTrue(SignalDatabase.unknownStorageIds.allUnknownIds.isEmpty())
+    assertTrue(PirtchDatabase.unknownStorageIds.allUnknownIds.isEmpty())
     assertEquals(0, remoteStorage.writeCount)
     assertEquals(BASE_MANIFEST_VERSION, remoteStorage.manifest!!.version)
   }
@@ -335,7 +335,7 @@ class StorageSyncJobTest {
     val result = runJob(StorageSyncJob.forRemoteChange())
 
     assertTrue(result.isSuccess)
-    assertTrue(SignalDatabase.unknownStorageIds.allUnknownIds.isEmpty())
+    assertTrue(PirtchDatabase.unknownStorageIds.allUnknownIds.isEmpty())
     assertEquals(BASE_MANIFEST_VERSION + 1, localManifestVersion())
   }
 
@@ -350,9 +350,9 @@ class StorageSyncJobTest {
     val result = runJob(StorageSyncJob.forRemoteChange())
 
     assertTrue(result.isSuccess)
-    assertTrue(SignalDatabase.unknownStorageIds.allUnknownIds.isEmpty())
+    assertTrue(PirtchDatabase.unknownStorageIds.allUnknownIds.isEmpty())
 
-    val pack = SignalDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(Hex.toStringCondensed(packId)))
+    val pack = PirtchDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(Hex.toStringCondensed(packId)))
     assertNotNull(pack)
     assertArrayEquals(record.id.raw, pack!!.storageServiceId!!.raw)
   }
@@ -367,7 +367,7 @@ class StorageSyncJobTest {
     assertTrue(result.isSuccess)
     assertEquals(0, remoteStorage.writeCount)
     assertTrue(remoteStorage.manifest!!.storageIds.contains(record.id))
-    assertTrue(SignalDatabase.unknownStorageIds.allUnknownIds.contains(record.id))
+    assertTrue(PirtchDatabase.unknownStorageIds.allUnknownIds.contains(record.id))
   }
 
   @Test
@@ -378,14 +378,14 @@ class StorageSyncJobTest {
     val result = runJob(StorageSyncJob.forRemoteChange())
 
     assertTrue(result.isSuccess)
-    assertFalse(SignalDatabase.recipients.getByGroupId(groupId).isPresent)
+    assertFalse(PirtchDatabase.recipients.getByGroupId(groupId).isPresent)
   }
 
   @Test
   fun `given a GV1 recipient with a storage ID, when I run, then I ignore it entirely`() {
     val storageId = StorageId.forGroupV1(Util.getSecretBytes(16))
-    val recipientId = SignalDatabase.recipients.getOrInsertFromGroupId(GroupId.v1(Util.getSecretBytes(16)))
-    SignalDatabase.recipients.updateStorageId(recipientId, storageId.raw)
+    val recipientId = PirtchDatabase.recipients.getOrInsertFromGroupId(GroupId.v1(Util.getSecretBytes(16)))
+    PirtchDatabase.recipients.updateStorageId(recipientId, storageId.raw)
 
     val result = runJob(StorageSyncJob.forLocalChange())
 
@@ -399,7 +399,7 @@ class StorageSyncJobTest {
     val record = groupV1Record()
     remoteStorage.addRemoteRecords(listOf(record))
     check(runJob(StorageSyncJob.forRemoteChange()).isSuccess)
-    check(SignalDatabase.unknownStorageIds.allUnknownIds.contains(record.id))
+    check(PirtchDatabase.unknownStorageIds.allUnknownIds.contains(record.id))
 
     val withoutGroupV1 = remoteStorage.records.filterNot { it.id == record.id }
     remoteStorage.setRemoteState(withoutGroupV1, version = remoteStorage.manifest!!.version + 1)
@@ -407,14 +407,14 @@ class StorageSyncJobTest {
     val result = runJob(StorageSyncJob.forRemoteChange())
 
     assertTrue(result.isSuccess)
-    assertFalse(SignalDatabase.unknownStorageIds.allUnknownIds.contains(record.id))
+    assertFalse(PirtchDatabase.unknownStorageIds.allUnknownIds.contains(record.id))
   }
 
   @Test
   fun `given a local-only unknown ID and a local contact, when I run, then I write only the contact and drop the unknown ID`() {
     val strandedId = StorageId.forGroupV1(Util.getSecretBytes(16))
     insertUnknownStorageId(strandedId)
-    SignalDatabase.recipients.rotateStorageId(recipients.createRecipient("Local Contact"))
+    PirtchDatabase.recipients.rotateStorageId(recipients.createRecipient("Local Contact"))
 
     val result = runJob(StorageSyncJob.forLocalChange())
 
@@ -422,7 +422,7 @@ class StorageSyncJobTest {
     assertEquals(1, remoteStorage.writeCount)
     assertEquals(1, remoteStorage.records.count { it.proto.contact?.givenName == "Local" })
     assertFalse(remoteStorage.manifest!!.storageIds.contains(strandedId))
-    assertFalse(SignalDatabase.unknownStorageIds.allUnknownIds.contains(strandedId))
+    assertFalse(PirtchDatabase.unknownStorageIds.allUnknownIds.contains(strandedId))
   }
 
   @Test
@@ -484,8 +484,8 @@ class StorageSyncJobTest {
   @Test
   fun `given a linked device with a tier, when I write our account record, then I include our tier`() {
     stubLinkedDevice()
-    every { recipients.signalStore.backup.areBackupsEnabled } returns true
-    every { recipients.signalStore.backup.backupTier } returns MessageBackupTier.PAID
+    every { recipients.pirtchStore.backup.areBackupsEnabled } returns true
+    every { recipients.pirtchStore.backup.backupTier } returns MessageBackupTier.PAID
 
     markSelfNeedsSync()
 
@@ -505,15 +505,15 @@ class StorageSyncJobTest {
     val result = runJob(StorageSyncJob.forRemoteChange())
 
     assertTrue(result.isSuccess)
-    verify { recipients.signalStore.backup.backupTier = MessageBackupTier.PAID }
+    verify { recipients.pirtchStore.backup.backupTier = MessageBackupTier.PAID }
     verify(exactly = 0) { jobManager.add(ofType<BackupTierDowngradeCheckJob>()) }
   }
 
   @Test
   fun `given a linked device and a remote record without a tier, when I run, then I keep our tier and confirm with the service`() {
     stubLinkedDevice()
-    every { recipients.signalStore.backup.areBackupsEnabled } returns true
-    every { recipients.signalStore.backup.backupTier } returns MessageBackupTier.PAID
+    every { recipients.pirtchStore.backup.areBackupsEnabled } returns true
+    every { recipients.pirtchStore.backup.backupTier } returns MessageBackupTier.PAID
 
     remoteStorage.setRemoteState(listOf(accountRecordWithBackupTier(null)), version = BASE_MANIFEST_VERSION + 1)
 
@@ -521,15 +521,15 @@ class StorageSyncJobTest {
     val result = runJob(StorageSyncJob.forRemoteChange())
 
     assertTrue(result.isSuccess)
-    verify(exactly = 0) { recipients.signalStore.backup.backupTier = null }
+    verify(exactly = 0) { recipients.pirtchStore.backup.backupTier = null }
     verify { jobManager.add(ofType<BackupTierDowngradeCheckJob>()) }
   }
 
   @Test
   fun `given a linked device on paid and a remote record on free, when I run, then I keep our tier and confirm with the service`() {
     stubLinkedDevice()
-    every { recipients.signalStore.backup.areBackupsEnabled } returns true
-    every { recipients.signalStore.backup.backupTier } returns MessageBackupTier.PAID
+    every { recipients.pirtchStore.backup.areBackupsEnabled } returns true
+    every { recipients.pirtchStore.backup.backupTier } returns MessageBackupTier.PAID
 
     remoteStorage.setRemoteState(listOf(accountRecordWithBackupTier(MessageBackupTier.FREE.toBackupLevel())), version = BASE_MANIFEST_VERSION + 1)
 
@@ -537,14 +537,14 @@ class StorageSyncJobTest {
     val result = runJob(StorageSyncJob.forRemoteChange())
 
     assertTrue(result.isSuccess)
-    verify(exactly = 0) { recipients.signalStore.backup.backupTier = MessageBackupTier.FREE }
+    verify(exactly = 0) { recipients.pirtchStore.backup.backupTier = MessageBackupTier.FREE }
     verify { jobManager.add(ofType<BackupTierDowngradeCheckJob>()) }
   }
 
   @Test
   fun `given a primary with a tier and a remote record without one, when I run, then I write our tier back and confirm nothing`() {
-    every { recipients.signalStore.backup.areBackupsEnabled } returns true
-    every { recipients.signalStore.backup.backupTier } returns MessageBackupTier.PAID
+    every { recipients.pirtchStore.backup.areBackupsEnabled } returns true
+    every { recipients.pirtchStore.backup.backupTier } returns MessageBackupTier.PAID
 
     remoteStorage.setRemoteState(listOf(accountRecordWithBackupTier(null)), version = BASE_MANIFEST_VERSION + 1)
 
@@ -559,7 +559,7 @@ class StorageSyncJobTest {
   @Test
   fun `given a contact was unregistered long ago, when I run, then I remove their storage id`() {
     val contact = recipients.createRecipient("Local Contact")
-    SignalDatabase.recipients.rotateStorageId(contact)
+    PirtchDatabase.recipients.rotateStorageId(contact)
     check(runJob(StorageSyncJob.forLocalChange()).isSuccess)
     check(remoteStorage.records.count { it.proto.contact != null } == 1)
 
@@ -576,11 +576,11 @@ class StorageSyncJobTest {
   @Test
   fun `given a contact was unregistered recently, when I run, then I keep their storage id`() {
     val contact = recipients.createRecipient("Local Contact")
-    SignalDatabase.recipients.rotateStorageId(contact)
+    PirtchDatabase.recipients.rotateStorageId(contact)
     check(runJob(StorageSyncJob.forLocalChange()).isSuccess)
     check(remoteStorage.records.count { it.proto.contact != null } == 1)
 
-    SignalDatabase.recipients.markUnregistered(contact)
+    PirtchDatabase.recipients.markUnregistered(contact)
     Recipient.live(contact).refresh()
     remoteStorage.resetCounters()
 
@@ -615,13 +615,13 @@ class StorageSyncJobTest {
   @Test
   fun `given a local-only contact the other device leaves alone, when I run repeatedly, then I keep writing`() {
     stubIssueReporter()
-    every { recipients.signalStore.account.isMultiDevice } returns true
-    SignalDatabase.recipients.rotateStorageId(recipients.createRecipient("Local Contact"))
+    every { recipients.pirtchStore.account.isMultiDevice } returns true
+    PirtchDatabase.recipients.rotateStorageId(recipients.createRecipient("Local Contact"))
 
     check(runJob(StorageSyncJob.forLocalChange()).isSuccess)
 
     repeat(4) {
-      SignalDatabase.recipients.rotateStorageId(recipients.createRecipient("Local Contact ${it + 2}"))
+      PirtchDatabase.recipients.rotateStorageId(recipients.createRecipient("Local Contact ${it + 2}"))
       remoteStorage.resetCounters()
 
       assertTrue(runJob(StorageSyncJob.forLocalChange()).isSuccess)
@@ -636,7 +636,7 @@ class StorageSyncJobTest {
     bumpRemoteManifestWithoutTouchingAccountRecord()
 
     assertTrue(runJob(StorageSyncJob.forRemoteChange()).isSuccess)
-    assertArrayEquals(rotated.serialize(), SignalDatabase.recipients.getRecord(recipients.self).profileKey)
+    assertArrayEquals(rotated.serialize(), PirtchDatabase.recipients.getRecord(recipients.self).profileKey)
   }
 
   @Test
@@ -650,45 +650,45 @@ class StorageSyncJobTest {
     val accounts = remoteStorage.records.mapNotNull { it.proto.account }
     assertEquals(1, accounts.size)
     assertArrayEquals(rotated.serialize(), accounts[0].profileKey.toByteArray())
-    assertNull(recipients.signalStore.account.notSyncedRotatedSelfProfileKey)
+    assertNull(recipients.pirtchStore.account.notSyncedRotatedSelfProfileKey)
   }
 
   @Test
   fun `given no rotation of mine is pending, when remote has a different profile key, then I take theirs`() {
-    val remoteKey = SignalDatabase.recipients.getRecord(recipients.self).profileKey
+    val remoteKey = PirtchDatabase.recipients.getRecord(recipients.self).profileKey
 
     // Registration always leaves us a locally generated key, so this must still defer to remote.
-    SignalDatabase.recipients.setProfileKey(recipients.self, ProfileKey(Util.getSecretBytes(32)))
+    PirtchDatabase.recipients.setProfileKey(recipients.self, ProfileKey(Util.getSecretBytes(32)))
     Recipient.self().live().refresh()
 
     bumpRemoteManifestWithoutTouchingAccountRecord()
 
     assertTrue(runJob(StorageSyncJob.forRemoteChange()).isSuccess)
-    assertArrayEquals(remoteKey, SignalDatabase.recipients.getRecord(recipients.self).profileKey)
+    assertArrayEquals(remoteKey, PirtchDatabase.recipients.getRecord(recipients.self).profileKey)
   }
 
   @Test
   fun `given a recorded rotation that no longer matches my profile key, when remote has a different one, then I take theirs`() {
-    recipients.signalStore.account.notSyncedRotatedSelfProfileKey = Util.getSecretBytes(32)
+    recipients.pirtchStore.account.notSyncedRotatedSelfProfileKey = Util.getSecretBytes(32)
 
-    val remoteKey = SignalDatabase.recipients.getRecord(recipients.self).profileKey
-    SignalDatabase.recipients.setProfileKey(recipients.self, ProfileKey(Util.getSecretBytes(32)))
+    val remoteKey = PirtchDatabase.recipients.getRecord(recipients.self).profileKey
+    PirtchDatabase.recipients.setProfileKey(recipients.self, ProfileKey(Util.getSecretBytes(32)))
     Recipient.self().live().refresh()
 
     bumpRemoteManifestWithoutTouchingAccountRecord()
 
     assertTrue(runJob(StorageSyncJob.forRemoteChange()).isSuccess)
-    assertArrayEquals(remoteKey, SignalDatabase.recipients.getRecord(recipients.self).profileKey)
+    assertArrayEquals(remoteKey, PirtchDatabase.recipients.getRecord(recipients.self).profileKey)
   }
 
   @Test
   fun `given I just rotated my profile key, when their account record has an avatar path, then I do not fetch it`() {
-    SignalDatabase.recipients.setProfileAvatar(recipients.self, "avatar-path-for-the-old-key")
+    PirtchDatabase.recipients.setProfileAvatar(recipients.self, "avatar-path-for-the-old-key")
     Recipient.self().live().refresh()
     check(runJob(StorageSyncJob.forLocalChange()).isSuccess)
     check(remoteStorage.records.mapNotNull { it.proto.account }.single().avatarUrlPath == "avatar-path-for-the-old-key")
 
-    SignalDatabase.recipients.setProfileAvatar(recipients.self, null)
+    PirtchDatabase.recipients.setProfileAvatar(recipients.self, null)
     rotateSelfProfileKey()
 
     bumpRemoteManifestWithoutTouchingAccountRecord()
@@ -705,8 +705,8 @@ class StorageSyncJobTest {
    * count because the record's payload settles after its first sync, so the number of passes isn't fixed.
    */
   private fun loopWritesUntilThrottled(): Job.Result {
-    every { recipients.signalStore.account.isMultiDevice } returns true
-    SignalDatabase.recipients.rotateStorageId(recipients.createRecipient("Loop Contact"))
+    every { recipients.pirtchStore.account.isMultiDevice } returns true
+    PirtchDatabase.recipients.rotateStorageId(recipients.createRecipient("Loop Contact"))
 
     repeat(12) { pass ->
       remoteStorage.resetCounters()
@@ -739,7 +739,7 @@ class StorageSyncJobTest {
    * the fresh database came with (the default chat folder), leaving both sides at [BASE_MANIFEST_VERSION].
    */
   private fun runInitialSync() {
-    SignalDatabase.recipients.updateStorageId(recipients.self, StorageSyncHelper.generateKey())
+    PirtchDatabase.recipients.updateStorageId(recipients.self, StorageSyncHelper.generateKey())
     Recipient.self().live().refresh()
 
     val accountRecord = StorageSyncHelper.buildAccountRecord(Recipient.self())
@@ -753,15 +753,15 @@ class StorageSyncJobTest {
   }
 
   private fun localManifestVersion(): Long {
-    return recipients.signalStore.storageService.manifest.version
+    return recipients.pirtchStore.storageService.manifest.version
   }
 
   private fun storageIdOf(id: RecipientId): ByteArray? {
-    return SignalDatabase.recipients.getRecord(id).storageId
+    return PirtchDatabase.recipients.getRecord(id).storageId
   }
 
   private fun clearStorageId(id: RecipientId) {
-    SignalDatabase.writableDatabase
+    PirtchDatabase.writableDatabase
       .update(RecipientTable.TABLE_NAME)
       .values(RecipientTable.STORAGE_SERVICE_ID to null)
       .where("${RecipientTable.ID} = ?", id.toLong())
@@ -772,9 +772,9 @@ class StorageSyncJobTest {
 
   /** Marks [id] unregistered further back than [RemoteConfig.messageQueueTime], making its storageId eligible for cleanup. */
   private fun markUnregisteredLongAgo(id: RecipientId) {
-    SignalDatabase.recipients.markUnregistered(id)
+    PirtchDatabase.recipients.markUnregistered(id)
 
-    SignalDatabase.writableDatabase
+    PirtchDatabase.writableDatabase
       .update(RecipientTable.TABLE_NAME)
       .values(RecipientTable.UNREGISTERED_TIMESTAMP to System.currentTimeMillis() - RemoteConfig.messageQueueTime - 1)
       .where("${RecipientTable.ID} = ?", id.toLong())
@@ -783,8 +783,8 @@ class StorageSyncJobTest {
     Recipient.live(id).refresh()
   }
 
-  private fun contactRecord(aci: ACI, profileName: ProfileName): SignalStorageRecord {
-    return SignalStorageRecord(
+  private fun contactRecord(aci: ACI, profileName: ProfileName): PirtchStorageRecord {
+    return PirtchStorageRecord(
       id = StorageId.forContact(Util.getSecretBytes(16)),
       proto = StorageRecord(
         contact = ContactRecord(
@@ -797,8 +797,8 @@ class StorageSyncJobTest {
     )
   }
 
-  private fun stickerPackRecord(packId: ByteArray): SignalStorageRecord {
-    return SignalStorageRecord(
+  private fun stickerPackRecord(packId: ByteArray): PirtchStorageRecord {
+    return PirtchStorageRecord(
       id = StorageId.forStickerPack(Util.getSecretBytes(16)),
       proto = StorageRecord(
         installedStickerPack = InstalledStickerPackRecord(
@@ -812,13 +812,13 @@ class StorageSyncJobTest {
 
   /** Puts [id] in the unknown ID table, as if we'd synced it before we understood its type. */
   private fun insertUnknownStorageId(id: StorageId) {
-    SignalDatabase.writableDatabase.withinTransaction {
-      SignalDatabase.unknownStorageIds.insert(listOf(SignalStorageRecord.forUnknown(id)))
+    PirtchDatabase.writableDatabase.withinTransaction {
+      PirtchDatabase.unknownStorageIds.insert(listOf(PirtchStorageRecord.forUnknown(id)))
     }
   }
 
-  private fun groupV1Record(groupId: GroupId.V1 = GroupId.v1(Util.getSecretBytes(16)), storageId: StorageId = StorageId.forGroupV1(Util.getSecretBytes(16))): SignalStorageRecord {
-    return SignalStorageRecord(
+  private fun groupV1Record(groupId: GroupId.V1 = GroupId.v1(Util.getSecretBytes(16)), storageId: StorageId = StorageId.forGroupV1(Util.getSecretBytes(16))): PirtchStorageRecord {
+    return PirtchStorageRecord(
       id = storageId,
       proto = StorageRecord(
         groupV1 = GroupV1Record(
@@ -839,8 +839,8 @@ class StorageSyncJobTest {
   private fun rotateSelfProfileKey(): ProfileKey {
     val rotated = ProfileKey(Util.getSecretBytes(32))
 
-    recipients.signalStore.account.notSyncedRotatedSelfProfileKey = rotated.serialize()
-    SignalDatabase.recipients.setProfileKey(recipients.self, rotated)
+    recipients.pirtchStore.account.notSyncedRotatedSelfProfileKey = rotated.serialize()
+    PirtchDatabase.recipients.setProfileKey(recipients.self, rotated)
     Recipient.self().live().refresh()
 
     return rotated
@@ -852,7 +852,7 @@ class StorageSyncJobTest {
   }
 
   private fun markSelfNeedsSync() {
-    SignalDatabase.recipients.markNeedsSync(recipients.self)
+    PirtchDatabase.recipients.markNeedsSync(recipients.self)
     Recipient.self().live().refresh()
   }
 
@@ -861,13 +861,13 @@ class StorageSyncJobTest {
   }
 
   private fun stubLinkedDevice() {
-    every { recipients.signalStore.account.isLinkedDevice } returns true
-    every { recipients.signalStore.account.isPrimaryDevice } returns false
-    every { recipients.signalStore.account.restoredAccountEntropyPoolFromPrimary } returns true
+    every { recipients.pirtchStore.account.isLinkedDevice } returns true
+    every { recipients.pirtchStore.account.isPrimaryDevice } returns false
+    every { recipients.pirtchStore.account.restoredAccountEntropyPoolFromPrimary } returns true
   }
 
   /** Our account record as another device would have rewritten it: same contents, [backupTier] swapped in, under a fresh storage id so that we see it as remote-only. */
-  private fun accountRecordWithBackupTier(backupTier: Long?): SignalStorageRecord {
+  private fun accountRecordWithBackupTier(backupTier: Long?): PirtchStorageRecord {
     val record = StorageSyncHelper.buildAccountRecord(Recipient.self())
 
     return record.copy(

@@ -30,13 +30,13 @@ public abstract class DatabaseTable {
   protected static final String   ID_WHERE = "_id = ?";
   protected static final String[] COUNT    = new String[] { "COUNT(*)" };
 
-  protected       SignalDatabase databaseHelper;
+  protected       PirtchDatabase databaseHelper;
   protected final Context        context;
 
   static final Set<RecipientIdDatabaseReference> recipientIdDatabaseTables = new HashSet<>();
   static final Set<ThreadIdDatabaseReference>    threadIdDatabaseTables    = new HashSet<>();
 
-  public DatabaseTable(Context context, SignalDatabase databaseHelper) {
+  public DatabaseTable(Context context, PirtchDatabase databaseHelper) {
     this.context        = context;
     this.databaseHelper = databaseHelper;
 
@@ -81,15 +81,15 @@ public abstract class DatabaseTable {
     AppDependencies.getDatabaseObserver().notifyStickerObservers();
   }
 
-  public void reset(SignalDatabase databaseHelper) {
+  public void reset(PirtchDatabase databaseHelper) {
     this.databaseHelper = databaseHelper;
   }
 
   public SQLiteDatabase getReadableDatabase() {
-    return databaseHelper.getSignalReadableDatabase();
+    return databaseHelper.getPirtchReadableDatabase();
   }
 
   public SQLiteDatabase getWritableDatabase() {
-    return databaseHelper.getSignalWritableDatabase();
+    return databaseHelper.getPirtchWritableDatabase();
   }
 }

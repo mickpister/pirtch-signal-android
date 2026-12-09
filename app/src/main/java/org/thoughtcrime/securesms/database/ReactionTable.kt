@@ -3,14 +3,14 @@ package org.thoughtcrime.securesms.database
 import android.content.ContentValues
 import android.content.Context
 import android.database.Cursor
-import org.signal.core.database.SqlUtil
-import org.signal.core.database.delete
-import org.signal.core.database.select
-import org.signal.core.database.update
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.CursorUtil
-import org.signal.core.util.forEach
-import org.signal.core.util.logging.Log
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.database.delete
+import org.pirtch.core.database.select
+import org.pirtch.core.database.update
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.CursorUtil
+import org.pirtch.core.util.forEach
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.database.model.MessageId
 import org.thoughtcrime.securesms.database.model.ReactionRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
@@ -18,7 +18,7 @@ import org.thoughtcrime.securesms.dependencies.AppDependencies
 /**
  * Store reactions on messages.
  */
-class ReactionTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTable(context, databaseHelper), RecipientIdDatabaseReference {
+class ReactionTable(context: Context, databaseHelper: PirtchDatabase) : DatabaseTable(context, databaseHelper), RecipientIdDatabaseReference {
 
   companion object {
     private val TAG = Log.tag(ReactionTable::class)
@@ -117,7 +117,7 @@ class ReactionTable(context: Context, databaseHelper: SignalDatabase) : Database
       }
 
       writableDatabase.insert(TABLE_NAME, null, values)
-      SignalDatabase.messages.updateReactionsUnread(writableDatabase, messageId.id, hasReactions(messageId), false)
+      PirtchDatabase.messages.updateReactionsUnread(writableDatabase, messageId.id, hasReactions(messageId), false)
 
       writableDatabase.setTransactionSuccessful()
     } finally {
@@ -135,7 +135,7 @@ class ReactionTable(context: Context, databaseHelper: SignalDatabase) : Database
         .where("$MESSAGE_ID = ? AND $AUTHOR_ID = ?", messageId.id, recipientId)
         .run()
 
-      SignalDatabase.messages.updateReactionsUnread(writableDatabase, messageId.id, hasReactions(messageId), true)
+      PirtchDatabase.messages.updateReactionsUnread(writableDatabase, messageId.id, hasReactions(messageId), true)
 
       writableDatabase.setTransactionSuccessful()
     } finally {

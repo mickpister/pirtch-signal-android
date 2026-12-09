@@ -6,9 +6,9 @@
 package org.thoughtcrime.securesms.jobs
 
 import okio.ByteString
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.ServiceId.PNI
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.ServiceId.PNI
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.contacts.management.ContactsManagementRepository
 import org.thoughtcrime.securesms.contacts.sync.FuzzyPhoneNumberHelper
 import org.thoughtcrime.securesms.database.RecipientIdentifiers

@@ -1,11 +1,11 @@
 package org.thoughtcrime.securesms.logsubmit
 
 import android.content.Context
-import org.signal.core.models.recipients.RecipientId
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.models.recipients.RecipientId
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.DistributionListId
 import org.thoughtcrime.securesms.recipients.Recipient
-import org.whispersystems.signalservice.api.push.DistributionId
+import org.whispersystems.pirtchservice.api.push.DistributionId
 
 /**
  * Prints off the current SMS settings
@@ -19,13 +19,13 @@ class LogSectionStories : LogSection {
     output.append("--- My Story\n\n")
 
     if (Recipient.isSelfSet) {
-      val myStoryRecord = SignalDatabase.distributionLists.getList(DistributionListId.MY_STORY)
-      val myStoryRecipientId = SignalDatabase.distributionLists.getRecipientId(DistributionListId.MY_STORY)
+      val myStoryRecord = PirtchDatabase.distributionLists.getList(DistributionListId.MY_STORY)
+      val myStoryRecipientId = PirtchDatabase.distributionLists.getRecipientId(DistributionListId.MY_STORY)
 
       if (myStoryRecord != null) {
         output.append("Database ID        : ${myStoryRecord.id}\n")
         output.append("Distribution ID    : ${myStoryRecord.distributionId} (Matches expected value? ${myStoryRecord.distributionId == DistributionId.MY_STORY})\n")
-        output.append("Raw Distribution ID: ${SignalDatabase.distributionLists.getRawDistributionId(myStoryRecord.id)}\n")
+        output.append("Raw Distribution ID: ${PirtchDatabase.distributionLists.getRawDistributionId(myStoryRecord.id)}\n")
         output.append("Recipient ID       : ${presentRecipientId(myStoryRecipientId)}\n")
         output.append("toString() Test    : ${DistributionId.MY_STORY} | ${DistributionId.MY_STORY.asUuid()}")
       } else {

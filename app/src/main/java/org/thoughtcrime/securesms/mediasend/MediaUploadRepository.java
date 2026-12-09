@@ -6,15 +6,15 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
 
-import org.signal.core.models.media.Media;
-import org.signal.core.models.media.TransformProperties;
-import org.signal.core.util.ThreadUtil;
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.media.Media;
+import org.pirtch.core.models.media.TransformProperties;
+import org.pirtch.core.util.ThreadUtil;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.attachments.Attachment;
-import org.signal.core.models.database.AttachmentId;
+import org.pirtch.core.models.database.AttachmentId;
 import org.thoughtcrime.securesms.database.AttachmentTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.jobmanager.JobManager;
 import org.thoughtcrime.securesms.mms.GifSlide;
@@ -56,7 +56,7 @@ public class MediaUploadRepository {
   public MediaUploadRepository(@NonNull Context context) {
     this.context       = context;
     this.uploadResults = new LinkedHashMap<>();
-    this.executor      = SignalExecutors.newCachedSingleThreadExecutor("signal-MediaUpload", ThreadUtil.PRIORITY_IMPORTANT_BACKGROUND_THREAD);
+    this.executor      = PirtchExecutors.newCachedSingleThreadExecutor("pirtch-MediaUpload", ThreadUtil.PRIORITY_IMPORTANT_BACKGROUND_THREAD);
   }
 
   public void startUpload(@NonNull Media media, @Nullable Recipient recipient) {
@@ -156,7 +156,7 @@ public class MediaUploadRepository {
 
   public void deleteAbandonedAttachments() {
     executor.execute(() -> {
-      int deleted = SignalDatabase.attachments().deleteAbandonedPreuploadedAttachments();
+      int deleted = PirtchDatabase.attachments().deleteAbandonedPreuploadedAttachments();
       Log.i(TAG, "Deleted " + deleted + " abandoned attachments.");
     });
   }
@@ -181,13 +181,13 @@ public class MediaUploadRepository {
       Log.d(TAG, "Canceling attachment upload job for " + result.getAttachmentId());
       result.getJobIds().stream().forEach(jobManager::cancel);
       uploadResults.remove(media);
-      SignalDatabase.attachments().deleteAttachment(result.getAttachmentId());
+      PirtchDatabase.attachments().deleteAttachment(result.getAttachmentId());
     }
   }
 
   @WorkerThread
   private void updateCaptionsInternal(@NonNull List<Media> updatedMedia) {
-    AttachmentTable db = SignalDatabase.attachments();
+    AttachmentTable db = PirtchDatabase.attachments();
 
     for (Media updated : updatedMedia) {
       PreUploadResult result = uploadResults.get(updated);
@@ -217,7 +217,7 @@ public class MediaUploadRepository {
       }
     }
 
-    SignalDatabase.attachments().updateDisplayOrder(orderMap);
+    PirtchDatabase.attachments().updateDisplayOrder(orderMap);
 
     if (orderedUploadResults.size() == uploadResults.size()) {
       uploadResults.clear();

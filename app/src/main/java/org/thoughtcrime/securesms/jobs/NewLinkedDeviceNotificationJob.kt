@@ -2,16 +2,16 @@ package org.thoughtcrime.securesms.jobs
 
 import android.app.PendingIntent
 import androidx.core.app.NotificationCompat
-import org.signal.core.util.PendingIntentFlags.cancelCurrent
-import org.signal.core.util.ServiceUtil
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.PendingIntentFlags.cancelCurrent
+import org.pirtch.core.util.ServiceUtil
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.app.AppSettingsActivity
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.jobs.protos.NewLinkedDeviceNotificationJobData
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.notifications.NotificationChannels
 import org.thoughtcrime.securesms.notifications.NotificationIds
 import org.thoughtcrime.securesms.recipients.Recipient
@@ -81,8 +81,8 @@ class NewLinkedDeviceNotificationJob private constructor(
 
       ServiceUtil.getNotificationManager(context).notify(NotificationIds.NEW_LINKED_DEVICE, builder.build())
     }
-    SignalStore.misc.newLinkedDeviceId = data.deviceId
-    SignalStore.misc.newLinkedDeviceCreatedTime = data.deviceCreatedAt
+    PirtchStore.misc.newLinkedDeviceId = data.deviceId
+    PirtchStore.misc.newLinkedDeviceCreatedTime = data.deviceCreatedAt
     return Result.success()
   }
 

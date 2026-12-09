@@ -9,23 +9,23 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.signal.core.database.select
-import org.signal.core.database.withinTransaction
-import org.signal.core.util.ThreadUtil
-import org.signal.core.util.readToList
+import org.pirtch.core.database.select
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.util.ThreadUtil
+import org.pirtch.core.util.readToList
 import org.thoughtcrime.securesms.database.AttachmentTable
 import org.thoughtcrime.securesms.database.MessageTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.ThreadTable
 import org.thoughtcrime.securesms.database.model.toBodyRangeList
 import org.thoughtcrime.securesms.mms.OutgoingMessage
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.testing.MessageContentFuzzer
-import org.thoughtcrime.securesms.testing.SignalActivityRule
+import org.thoughtcrime.securesms.testing.PirtchActivityRule
 import org.thoughtcrime.securesms.util.MessageTableTestUtils
-import org.whispersystems.signalservice.internal.push.Content
-import org.whispersystems.signalservice.internal.push.EditMessage
-import org.whispersystems.signalservice.internal.push.SyncMessage
+import org.whispersystems.pirtchservice.internal.push.Content
+import org.whispersystems.pirtchservice.internal.push.EditMessage
+import org.whispersystems.pirtchservice.internal.push.SyncMessage
 import kotlin.time.Duration.Companion.seconds
 
 @RunWith(AndroidJUnit4::class)
@@ -45,7 +45,7 @@ class EditMessageSyncProcessorTest {
   }
 
   @get:Rule
-  val harness = SignalActivityRule()
+  val harness = PirtchActivityRule()
 
   private lateinit var processorV2: MessageContentProcessor
   private lateinit var testResult: TestResults
@@ -86,7 +86,7 @@ class EditMessageSyncProcessorTest {
             .build()
         ).build()
       ).build()
-      SignalDatabase.recipients.setExpireMessages(toRecipient.id, content.dataMessage?.expireTimer ?: 0, content.dataMessage?.expireTimerVersion ?: 1)
+      PirtchDatabase.recipients.setExpireMessages(toRecipient.id, content.dataMessage?.expireTimer ?: 0, content.dataMessage?.expireTimerVersion ?: 1)
       val syncTextMessage = TestMessage(
         envelope = MessageContentFuzzer.envelope(originalTimestamp),
         content = syncContent,
@@ -129,7 +129,7 @@ class EditMessageSyncProcessorTest {
 
       testResult.runSync(listOf(syncTextMessage, syncEditMessage))
 
-      SignalDatabase.recipients.setExpireMessages(toRecipient.id, (content.dataMessage?.expireTimer ?: 0) / 1000, content.dataMessage?.expireTimerVersion ?: 1)
+      PirtchDatabase.recipients.setExpireMessages(toRecipient.id, (content.dataMessage?.expireTimer ?: 0) / 1000, content.dataMessage?.expireTimerVersion ?: 1)
       val originalTextMessage = OutgoingMessage(
         threadRecipient = toRecipient,
         sentTimeMillis = originalTimestamp,
@@ -139,11 +139,11 @@ class EditMessageSyncProcessorTest {
         isSecure = true,
         bodyRanges = content.dataMessage?.bodyRanges.toBodyRangeList()
       )
-      val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(toRecipient)
-      val originalMessageId = SignalDatabase.messages.insertMessageOutbox(originalTextMessage, threadId, false, null).messageId
-      SignalDatabase.messages.markAsSent(originalMessageId, true)
+      val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(toRecipient)
+      val originalMessageId = PirtchDatabase.messages.insertMessageOutbox(originalTextMessage, threadId, false, null).messageId
+      PirtchDatabase.messages.markAsSent(originalMessageId, true)
       if ((content.dataMessage?.expireTimer ?: 0) > 0) {
-        SignalDatabase.messages.markExpireStarted(originalMessageId, originalTimestamp)
+        PirtchDatabase.messages.markExpireStarted(originalMessageId, originalTimestamp)
       }
 
       val editMessage = OutgoingMessage(
@@ -157,11 +157,11 @@ class EditMessageSyncProcessorTest {
         messageToEdit = originalMessageId
       )
 
-      val editMessageId = SignalDatabase.messages.insertMessageOutbox(editMessage, threadId, false, null).messageId
-      SignalDatabase.messages.markAsSent(editMessageId, true)
+      val editMessageId = PirtchDatabase.messages.insertMessageOutbox(editMessage, threadId, false, null).messageId
+      PirtchDatabase.messages.markAsSent(editMessageId, true)
 
       if ((content.dataMessage?.expireTimer ?: 0) > 0) {
-        SignalDatabase.messages.markExpireStarted(editMessageId, originalTimestamp)
+        PirtchDatabase.messages.markExpireStarted(editMessageId, originalTimestamp)
       }
       testResult.collectLocal()
       testResult.assert()
@@ -207,8 +207,8 @@ class EditMessageSyncProcessorTest {
     }
 
     fun cleanup() {
-      SignalDatabase.writableDatabase.withinTransaction { db ->
-        SignalDatabase.threads.deleteAllConversations()
+      PirtchDatabase.writableDatabase.withinTransaction { db ->
+        PirtchDatabase.threads.deleteAllConversations()
         db.execSQL("DELETE FROM sqlite_sequence WHERE name = '${MessageTable.TABLE_NAME}'")
         db.execSQL("DELETE FROM sqlite_sequence WHERE name = '${ThreadTable.TABLE_NAME}'")
         db.execSQL("DELETE FROM sqlite_sequence WHERE name = '${AttachmentTable.TABLE_NAME}'")
@@ -246,7 +246,7 @@ class EditMessageSyncProcessorTest {
     }
 
     private fun dumpTable(table: String): List<List<Pair<String, String?>>> {
-      return SignalDatabase.rawDatabase
+      return PirtchDatabase.rawDatabase
         .select()
         .from(table)
         .run()

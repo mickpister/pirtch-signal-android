@@ -8,21 +8,21 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.database.count
-import org.signal.core.database.delete
-import org.signal.core.database.update
-import org.signal.core.util.readToSingleInt
+import org.pirtch.core.database.count
+import org.pirtch.core.database.delete
+import org.pirtch.core.database.update
+import org.pirtch.core.util.readToSingleInt
 import org.thoughtcrime.securesms.database.DistributionListTables
 import org.thoughtcrime.securesms.database.model.DistributionListId
-import org.thoughtcrime.securesms.testutil.SignalDatabaseRule
-import org.whispersystems.signalservice.api.push.DistributionId
+import org.thoughtcrime.securesms.testutil.PirtchDatabaseRule
+import org.whispersystems.pirtchservice.api.push.DistributionId
 import java.util.UUID
 
 @RunWith(RobolectricTestRunner::class)
 @Config(manifest = Config.NONE, application = Application::class)
 class MyStoryMigrationTest {
 
-  @get:Rule val signalDatabaseRule = SignalDatabaseRule()
+  @get:Rule val pirtchDatabaseRule = PirtchDatabaseRule()
 
   @Test
   fun givenAValidMyStory_whenIMigrate_thenIExpectMyStoryToBeValid() {
@@ -61,7 +61,7 @@ class MyStoryMigrationTest {
   }
 
   private fun setMyStoryDistributionId(serializedId: String) {
-    signalDatabaseRule.writeableDatabase
+    pirtchDatabaseRule.writeableDatabase
       .update(DistributionListTables.LIST_TABLE_NAME)
       .values(DistributionListTables.DISTRIBUTION_ID to serializedId)
       .where("_id = ?", DistributionListId.MY_STORY_ID)
@@ -69,14 +69,14 @@ class MyStoryMigrationTest {
   }
 
   private fun deleteMyStory() {
-    signalDatabaseRule.writeableDatabase
+    pirtchDatabaseRule.writeableDatabase
       .delete(DistributionListTables.LIST_TABLE_NAME)
       .where("_id = ?", DistributionListId.MY_STORY_ID)
       .run()
   }
 
   private fun assertValidMyStoryExists() {
-    val count = signalDatabaseRule.writeableDatabase
+    val count = pirtchDatabaseRule.writeableDatabase
       .count()
       .from(DistributionListTables.LIST_TABLE_NAME)
       .where("_id = ? AND ${DistributionListTables.DISTRIBUTION_ID} = ?", DistributionListId.MY_STORY_ID, DistributionId.MY_STORY.toString())
@@ -89,7 +89,7 @@ class MyStoryMigrationTest {
   private fun runMigration() {
     V151_MyStoryMigration.migrate(
       ApplicationProvider.getApplicationContext(),
-      signalDatabaseRule.writeableDatabase,
+      pirtchDatabaseRule.writeableDatabase,
       0,
       1
     )

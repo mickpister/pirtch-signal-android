@@ -2,10 +2,10 @@ package org.thoughtcrime.securesms.net;
 
 import androidx.annotation.NonNull;
 
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 
 import java.io.IOException;
 
@@ -30,7 +30,7 @@ public final class DeviceTransferBlockingInterceptor implements Interceptor {
   }
 
   public DeviceTransferBlockingInterceptor() {
-    this.blockNetworking = SignalStore.misc().isOldDeviceTransferLocked();
+    this.blockNetworking = PirtchStore.misc().isOldDeviceTransferLocked();
   }
 
   @Override

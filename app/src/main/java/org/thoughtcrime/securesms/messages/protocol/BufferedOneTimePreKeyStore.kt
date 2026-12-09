@@ -1,11 +1,11 @@
 package org.thoughtcrime.securesms.messages.protocol
 
-import org.signal.core.models.ServiceId
+import org.pirtch.core.models.ServiceId
 import org.signal.libsignal.protocol.InvalidKeyIdException
 import org.signal.libsignal.protocol.state.PreKeyRecord
 import org.signal.libsignal.protocol.state.PreKeyStore
-import org.thoughtcrime.securesms.database.SignalDatabase
-import org.whispersystems.signalservice.api.SignalServiceAccountDataStore
+import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.whispersystems.pirtchservice.api.PirtchServiceAccountDataStore
 
 /**
  * An in-memory one-time prekey store that is intended to be used temporarily while decrypting messages.
@@ -21,7 +21,7 @@ class BufferedOneTimePreKeyStore(private val selfServiceId: ServiceId) : PreKeyS
   @kotlin.jvm.Throws(InvalidKeyIdException::class)
   override fun loadPreKey(id: Int): PreKeyRecord {
     return store.computeIfAbsent(id) {
-      SignalDatabase.oneTimePreKeys.get(selfServiceId, id) ?: throw InvalidKeyIdException("Missing one-time prekey with ID: $id")
+      PirtchDatabase.oneTimePreKeys.get(selfServiceId, id) ?: throw InvalidKeyIdException("Missing one-time prekey with ID: $id")
     }
   }
 
@@ -39,7 +39,7 @@ class BufferedOneTimePreKeyStore(private val selfServiceId: ServiceId) : PreKeyS
     removed += id
   }
 
-  fun flushToDisk(persistentStore: SignalServiceAccountDataStore) {
+  fun flushToDisk(persistentStore: PirtchServiceAccountDataStore) {
     for (id in removed) {
       persistentStore.removePreKey(id)
     }

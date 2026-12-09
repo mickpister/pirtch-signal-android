@@ -16,8 +16,8 @@ import androidx.core.content.ContextCompat;
 import androidx.lifecycle.DefaultLifecycleObserver;
 import androidx.lifecycle.LifecycleOwner;
 
-import org.signal.core.util.logging.Log;
-import org.signal.core.util.ServiceUtil;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.core.util.ServiceUtil;
 
 /**
  * A lifecycle-safe way to retrieve a single location update. If a cached location is available,

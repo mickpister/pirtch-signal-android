@@ -8,11 +8,11 @@ package org.thoughtcrime.securesms.badges.self.expired
 import android.net.Uri
 import org.junit.Rule
 import org.junit.Test
-import org.signal.core.models.badges.Badge
-import org.signal.core.ui.SignalLayoutStressTest
+import org.pirtch.core.models.badges.Badge
+import org.pirtch.core.ui.PirtchLayoutStressTest
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
 
-class ExpiredBadgeSheetContentLayoutTest : SignalLayoutStressTest() {
+class ExpiredBadgeSheetContentLayoutTest : PirtchLayoutStressTest() {
 
   /** Badge images load through Glide, which reads its HTTP client out of AppDependencies. */
   @get:Rule

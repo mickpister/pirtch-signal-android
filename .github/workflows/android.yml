@@ -60,12 +60,30 @@ jobs:
     # full Android lint (qaRemote). Both include screenshot validation, which is deliberately kept
     # out of the local qa/ci tasks because screenshot rendering is host-OS dependent.
     - name: Build with Gradle
+      if: ${{ github.repository == 'signalapp/Signal-Android' }}
       env:
-        SIGNAL_BUILD_CACHE_URL: ${{ secrets.SIGNAL_BUILD_CACHE_URL }}
-        SIGNAL_BUILD_CACHE_USER: ${{ secrets.SIGNAL_BUILD_CACHE_USER }}
-        SIGNAL_BUILD_CACHE_PASSWORD: ${{ secrets.SIGNAL_BUILD_CACHE_PASSWORD }}
-        SIGNAL_BUILD_CACHE_PUSH: ${{ startsWith(github.ref, 'refs/heads/8.') }}
+        PIRTCH_BUILD_CACHE_URL: ${{ secrets.PIRTCH_BUILD_CACHE_URL }}
+        PIRTCH_BUILD_CACHE_USER: ${{ secrets.PIRTCH_BUILD_CACHE_USER }}
+        PIRTCH_BUILD_CACHE_PASSWORD: ${{ secrets.PIRTCH_BUILD_CACHE_PASSWORD }}
+        PIRTCH_BUILD_CACHE_PUSH: ${{ startsWith(github.ref, 'refs/heads/8.') }}
       run: ./gradlew ${{ github.event_name == 'pull_request' && 'ciRemote' || 'qaRemote' }}
+
+    # Forks (e.g. Pirtch) have no build-cache secrets and run on the 4-core / 16 GB standard runner.
+    # Run the local `ci` task (ktlint, build-logic QA, stopship check, fast lint, unit tests,
+    # instrumentation-test compile) plus a Play/Prod debug APK. Screenshot validation is skipped
+    # because the reference images still show upstream branding.
+    - name: Tune Gradle memory for the standard runner (forks)
+      if: ${{ github.repository != 'signalapp/Signal-Android' }}
+      run: |
+        mkdir -p ~/.gradle
+        {
+          echo "org.gradle.jvmargs=-Xmx5g -Xms256m -XX:MaxMetaspaceSize=1g -Dcom.android.tools.r8.deterministicdebugging=true -XX:+UnlockExperimentalVMOptions -XX:hashCode=3"
+          echo "kotlin.daemon.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=768m"
+        } >> ~/.gradle/gradle.properties
+
+    - name: Build and test with Gradle (forks)
+      if: ${{ github.repository != 'signalapp/Signal-Android' }}
+      run: ./gradlew ci :Pirtch-Android:assemblePlayProdDebug
 
     - name: Archive reports for failed build
       if: ${{ failure() }}

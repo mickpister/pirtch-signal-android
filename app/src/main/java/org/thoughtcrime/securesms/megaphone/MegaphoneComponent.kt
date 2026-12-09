@@ -48,23 +48,23 @@ import com.airbnb.lottie.compose.rememberLottieComposition
 import com.google.accompanist.drawablepainter.rememberDrawablePainter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.IconButtons
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.emoji.Emojifier
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.IconButtons
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.emoji.Emojifier
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.main.EmptyMegaphoneActionController
 import org.thoughtcrime.securesms.megaphone.Megaphones.Event
 import kotlin.math.roundToInt
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Allows us to utilize our composeView from Java code.
  */
 fun setContent(composeView: ComposeView, megaphone: Megaphone, megaphoneActionController: MegaphoneActionController) {
   composeView.setContent {
-    SignalTheme {
+    PirtchTheme {
       MegaphoneComponent(
         megaphone,
         megaphoneActionController

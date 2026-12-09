@@ -29,7 +29,7 @@
         android:ellipsize="end"
         android:lineSpacingExtra="4sp"
         android:textAlignment="center"
-        android:textAppearance="@style/Signal.Text.Title.Large"
+        android:textAppearance="@style/Pirtch.Text.Title.Large"
         app:layout_constraintEnd_toEndOf="@id/badge"
         app:layout_constraintStart_toStartOf="@id/badge"
         app:layout_constraintTop_toBottomOf="@id/badge"

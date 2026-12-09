@@ -35,7 +35,7 @@ import java.util.concurrent.TimeoutException
  * job run on its worker thread and commit the next state before the loop advances the scheduler again to pick
  * it up. Throws once [timeoutMs] is exceeded, which means the expected UI state never materialised.
  *
- * [condition] may either return `false` or throw (e.g. an Espresso `check` that has not yet matched) to signal
+ * [condition] may either return `false` or throw (e.g. an Espresso `check` that has not yet matched) to pirtch
  * "not satisfied"; a thrown failure is retained and chained as the cause of the timeout [AssertionError] so a
  * flake surfaces the underlying Espresso error rather than an opaque "condition not satisfied".
  */

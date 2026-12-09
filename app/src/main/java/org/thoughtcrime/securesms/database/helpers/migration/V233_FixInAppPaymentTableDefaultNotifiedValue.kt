@@ -12,7 +12,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Updates notified default value from 0 to 1
  */
 @Suppress("ClassName")
-object V233_FixInAppPaymentTableDefaultNotifiedValue : SignalDatabaseMigration {
+object V233_FixInAppPaymentTableDefaultNotifiedValue : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL(
       """

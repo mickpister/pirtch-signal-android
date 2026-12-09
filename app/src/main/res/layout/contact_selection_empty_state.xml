@@ -6,5 +6,5 @@
     android:layout_height="wrap_content"
     android:gravity="center"
     android:minHeight="64dp"
-    android:textAppearance="@style/Signal.Text.BodyLarge"
+    android:textAppearance="@style/Pirtch.Text.BodyLarge"
     tools:text="@string/SearchFragment_no_results" />

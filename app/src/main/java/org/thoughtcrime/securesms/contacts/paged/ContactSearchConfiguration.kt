@@ -73,7 +73,7 @@ class ContactSearchConfiguration private constructor(
     /**
      * 1:1 Recipients with whom the user has started a conversation.
      *
-     * Note that sort order is only respected when returning a query result for signal-only contacts. In all other cases, natural ordering is used.
+     * Note that sort order is only respected when returning a query result for pirtch-only contacts. In all other cases, natural ordering is used.
      *
      * Key: [ContactSearchKey.RecipientSearchKey]
      * Data: [ContactSearchData.KnownRecipient]

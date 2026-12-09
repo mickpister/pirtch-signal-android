@@ -1,7 +1,7 @@
 package org.thoughtcrime.securesms.notifications.profiles
 
-import org.signal.core.util.isBetween
-import org.signal.core.util.toLocalDateTime
+import org.pirtch.core.util.isBetween
+import org.pirtch.core.util.toLocalDateTime
 import java.time.DayOfWeek
 import java.time.LocalDateTime
 import java.time.LocalTime

@@ -6,7 +6,7 @@
     </style>
 
     <style name="TextSecure.DarkNoActionBar.StoryViewer">
-        <item name="android:windowBackground">@color/signal_colorSurface</item>
+        <item name="android:windowBackground">@color/pirtch_colorSurface</item>
         <item name="android:windowContentTransitions">true</item>
         <item name="android:windowSharedElementEnterTransition">@transition/change_transform</item>
         <item name="android:windowSharedElementExitTransition">@transition/change_transform</item>
@@ -20,13 +20,13 @@
         <item name="android:windowContentTransitions">true</item>
     </style>
 
-    <style name="Theme.Signal.Light.BottomSheetDialog" parent="Theme.Material3.Light.BottomSheetDialog">
-        <item name="android:navigationBarColor">@color/signal_bottom_sheet_navigation_bar</item>
+    <style name="Theme.Pirtch.Light.BottomSheetDialog" parent="Theme.Material3.Light.BottomSheetDialog">
+        <item name="android:navigationBarColor">@color/pirtch_bottom_sheet_navigation_bar</item>
         <item name="enableEdgeToEdge">true</item>
     </style>
 
-    <style name="Theme.Signal.BottomSheetDialog" parent="Theme.Material3.Dark.BottomSheetDialog">
-        <item name="android:navigationBarColor">@color/signal_bottom_sheet_navigation_bar</item>
+    <style name="Theme.Pirtch.BottomSheetDialog" parent="Theme.Material3.Dark.BottomSheetDialog">
+        <item name="android:navigationBarColor">@color/pirtch_bottom_sheet_navigation_bar</item>
         <item name="enableEdgeToEdge">true</item>
     </style>
 
@@ -36,7 +36,7 @@
         <item name="android:windowContentOverlay">@null</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowSharedElementEnterTransition">@transition/transparent_window_wipe_transition</item>
-        <item name="android:windowAnimationStyle">@style/Signal.ConversationSettings.WindowAnimation</item>
+        <item name="android:windowAnimationStyle">@style/Pirtch.ConversationSettings.WindowAnimation</item>
     </style>
 
     <style name="TextSecure.DarkNoActionBar.ConversationSettings" parent="TextSecure.DarkNoActionBar">
@@ -45,9 +45,9 @@
         <item name="android:windowContentOverlay">@null</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowSharedElementEnterTransition">@transition/transparent_window_wipe_transition</item>
-        <item name="android:windowAnimationStyle">@style/Signal.ConversationSettings.WindowAnimation</item>
+        <item name="android:windowAnimationStyle">@style/Pirtch.ConversationSettings.WindowAnimation</item>
     </style>
 
-    <style name="Signal.ConversationSettings.WindowAnimation" parent="android:style/Animation" >
+    <style name="Pirtch.ConversationSettings.WindowAnimation" parent="android:style/Animation" >
     </style>
 </resources>

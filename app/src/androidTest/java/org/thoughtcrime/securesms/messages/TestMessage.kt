@@ -1,8 +1,8 @@
 package org.thoughtcrime.securesms.messages
 
-import org.whispersystems.signalservice.api.crypto.EnvelopeMetadata
-import org.whispersystems.signalservice.internal.push.Content
-import org.whispersystems.signalservice.internal.push.Envelope
+import org.whispersystems.pirtchservice.api.crypto.EnvelopeMetadata
+import org.whispersystems.pirtchservice.internal.push.Content
+import org.whispersystems.pirtchservice.internal.push.Envelope
 
 data class TestMessage(
   val envelope: Envelope,

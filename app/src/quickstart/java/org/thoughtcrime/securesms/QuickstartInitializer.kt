@@ -11,17 +11,17 @@ import android.preference.PreferenceManager
 import android.util.Base64
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
-import org.signal.core.models.AccountEntropyPool
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.AccountEntropyPool
+import org.pirtch.core.util.logging.Log
 import org.signal.libsignal.protocol.IdentityKeyPair
 import org.signal.libsignal.protocol.state.KyberPreKeyRecord
 import org.signal.libsignal.protocol.state.SignedPreKeyRecord
 import org.signal.libsignal.zkgroup.profiles.ProfileKey
-import org.signal.storage.keyvalue.Skipped
-import org.signal.storage.protos.RestoreDecisionState
+import org.pirtch.storage.keyvalue.Skipped
+import org.pirtch.storage.protos.RestoreDecisionState
 import org.thoughtcrime.securesms.crypto.MasterSecretUtil
-import org.thoughtcrime.securesms.database.SignalDatabase
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.profiles.ProfileName
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.registration.data.AccountRegistrationResult
@@ -30,14 +30,14 @@ import org.thoughtcrime.securesms.registration.data.QuickstartCredentials
 import org.thoughtcrime.securesms.registration.data.RegistrationData
 import org.thoughtcrime.securesms.registration.data.RegistrationRepository
 import org.thoughtcrime.securesms.registration.util.RegistrationUtil
-import org.whispersystems.signalservice.api.account.PreKeyCollection
+import org.whispersystems.pirtchservice.api.account.PreKeyCollection
 import java.io.File
 
 /**
  * Reads pre-baked registration credentials from assets and performs
  * local registration, bypassing the normal registration flow.
  *
- * Follows the same pattern as [org.signal.benchmark.setup.TestUsers.setupSelf].
+ * Follows the same pattern as [org.pirtch.benchmark.setup.TestUsers.setupSelf].
  */
 object QuickstartInitializer {
 
@@ -57,7 +57,7 @@ object QuickstartInitializer {
 
     // Restore AEP before any derived keys are accessed
     if (credentials.accountEntropyPool != null) {
-      SignalStore.account.restoreAccountEntropyPool(AccountEntropyPool(credentials.accountEntropyPool))
+      PirtchStore.account.restoreAccountEntropyPool(AccountEntropyPool(credentials.accountEntropyPool))
       Log.i(TAG, "Restored account entropy pool from quickstart credentials")
     }
 
@@ -68,8 +68,8 @@ object QuickstartInitializer {
     context.getSharedPreferences(MasterSecretUtil.PREFERENCES_NAME, 0).edit().putBoolean("passphrase_initialized", true).commit()
 
     // Set registration IDs from credentials
-    SignalStore.account.registrationId = credentials.registrationId
-    SignalStore.account.pniRegistrationId = credentials.pniRegistrationId
+    PirtchStore.account.registrationId = credentials.registrationId
+    PirtchStore.account.pniRegistrationId = credentials.pniRegistrationId
 
     // Decode pre-baked keys
     val aciIdentityKeyPair = IdentityKeyPair(Base64.decode(credentials.aciIdentityKeyPair, Base64.DEFAULT))
@@ -118,18 +118,18 @@ object QuickstartInitializer {
 
     // Enable FCM so the app fetches a token through its normal startup flow
     // rather than keeping a websocket open.
-    SignalStore.account.fcmEnabled = true
+    PirtchStore.account.fcmEnabled = true
 
     // Finalize registration state
-    SignalStore.svr.optOut()
-    SignalStore.registration.restoreDecisionState = RestoreDecisionState.Skipped
-    SignalDatabase.recipients.setProfileName(Recipient.self().id, ProfileName.fromParts(credentials.profileGivenName, credentials.profileFamilyName))
+    PirtchStore.svr.optOut()
+    PirtchStore.registration.restoreDecisionState = RestoreDecisionState.Skipped
+    PirtchDatabase.recipients.setProfileName(Recipient.self().id, ProfileName.fromParts(credentials.profileGivenName, credentials.profileFamilyName))
     RegistrationUtil.maybeMarkRegistrationComplete()
 
     // Check for a local backup to restore
-    val backupsDir = File(DISK_CREDENTIALS_DIR, "SignalBackups")
+    val backupsDir = File(DISK_CREDENTIALS_DIR, "PirtchBackups")
     if (backupsDir.exists() && backupsDir.isDirectory) {
-      val hasSnapshot = backupsDir.listFiles()?.any { it.isDirectory && it.name.startsWith("signal-backup") } == true
+      val hasSnapshot = backupsDir.listFiles()?.any { it.isDirectory && it.name.startsWith("pirtch-backup") } == true
       if (hasSnapshot) {
         Log.i(TAG, "Found local backup directory at ${backupsDir.absolutePath}, will restore after launch")
         pendingBackupDir = DISK_CREDENTIALS_DIR
@@ -139,7 +139,7 @@ object QuickstartInitializer {
     Log.i(TAG, "Quickstart initialization complete for ${credentials.e164}")
   }
 
-  private val DISK_CREDENTIALS_DIR = File(Environment.getExternalStorageDirectory(), "signal-quickstart")
+  private val DISK_CREDENTIALS_DIR = File(Environment.getExternalStorageDirectory(), "pirtch-quickstart")
 
   private val diskCredentialFileName: String
     get() = if (org.thoughtcrime.securesms.util.Environment.IS_STAGING) "staging_credentials.json" else "prod_credentials.json"

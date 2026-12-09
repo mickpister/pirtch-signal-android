@@ -1,15 +1,15 @@
 package org.thoughtcrime.securesms.database
 
 import androidx.annotation.WorkerThread
-import org.signal.core.models.ServiceId
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.recipients.RecipientIds
-import org.whispersystems.signalservice.api.messages.SignalServiceStoryMessageRecipient
-import org.whispersystems.signalservice.api.push.DistributionId
-import org.whispersystems.signalservice.api.push.SignalServiceAddress
-import org.whispersystems.signalservice.internal.push.SyncMessage
-import org.whispersystems.signalservice.internal.util.Util
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceStoryMessageRecipient
+import org.whispersystems.pirtchservice.api.push.DistributionId
+import org.whispersystems.pirtchservice.api.push.PirtchServiceAddress
+import org.whispersystems.pirtchservice.internal.push.SyncMessage
+import org.whispersystems.pirtchservice.internal.util.Util
 
 /**
  * Represents a list of, or update to a list of, who can access a story through what
@@ -42,7 +42,7 @@ data class SentStorySyncManifest(
     return entries.map { it.distributionLists }.flatten().toSet()
   }
 
-  fun toRecipientsSet(): Set<SignalServiceStoryMessageRecipient> {
+  fun toRecipientsSet(): Set<PirtchServiceStoryMessageRecipient> {
     val recipients = Recipient.resolvedList(entries.map { it.recipientId })
     return recipients
       .filter { it.hasServiceId }
@@ -50,8 +50,8 @@ data class SentStorySyncManifest(
         val serviceId = recipient.requireServiceId()
         val entry = entries.first { it.recipientId == recipient.id }
 
-        SignalServiceStoryMessageRecipient(
-          SignalServiceAddress(serviceId),
+        PirtchServiceStoryMessageRecipient(
+          PirtchServiceAddress(serviceId),
           entry.distributionLists.map { it.toString() },
           entry.allowedToReply
         )
@@ -77,10 +77,10 @@ data class SentStorySyncManifest(
   companion object {
     @WorkerThread
     @JvmStatic
-    fun fromRecipientsSet(recipientsSet: Set<SignalServiceStoryMessageRecipient>): SentStorySyncManifest {
+    fun fromRecipientsSet(recipientsSet: Set<PirtchServiceStoryMessageRecipient>): SentStorySyncManifest {
       val entries = recipientsSet.map { recipient ->
         Entry(
-          recipientId = RecipientIds.from(recipient.signalServiceAddress),
+          recipientId = RecipientIds.from(recipient.pirtchServiceAddress),
           allowedToReply = recipient.isAllowedToReply,
           distributionLists = recipient.distributionListIds.map { DistributionId.from(it) }
         )

@@ -9,17 +9,17 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import org.signal.appsettings.hiddencontacts.HiddenContactsEvent
-import org.signal.appsettings.hiddencontacts.HiddenContactsState
-import org.signal.appsettings.hiddencontacts.HiddenContactsState.Dialog
-import org.signal.appsettings.hiddencontacts.HiddenContactsState.Snackbar
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.navigateBack
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.logging.Log
+import org.pirtch.appsettings.hiddencontacts.HiddenContactsEvent
+import org.pirtch.appsettings.hiddencontacts.HiddenContactsState
+import org.pirtch.appsettings.hiddencontacts.HiddenContactsState.Dialog
+import org.pirtch.appsettings.hiddencontacts.HiddenContactsState.Snackbar
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.logging.Log
 
 /**
- * Drives [org.signal.appsettings.hiddencontacts.HiddenContactsScreen]. Navigation goes straight to [parentEventEmitter].
+ * Drives [org.pirtch.appsettings.hiddencontacts.HiddenContactsScreen]. Navigation goes straight to [parentEventEmitter].
  */
 class HiddenContactsViewModel(
   private val parentEventEmitter: (AppSettingsNavigationEvent) -> Unit,

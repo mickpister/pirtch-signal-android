@@ -7,19 +7,19 @@ import androidx.annotation.ArrayRes
 import androidx.core.app.NotificationCompat
 import androidx.lifecycle.LiveData
 import kotlinx.coroutines.flow.Flow
-import org.signal.core.models.calls.CallDataMode
-import org.signal.core.models.media.SentMediaQuality
-import org.signal.core.models.storage.KeepMessagesDuration
-import org.signal.core.util.StringStringSerializer
-import org.signal.core.util.logging.Log
-import org.signal.storage.keyvalue.KeyValueStore
-import org.signal.storage.keyvalue.LegacySharedPrefs
-import org.signal.storage.keyvalue.SignalStoreValues
-import org.signal.storage.keyvalue.booleanValue
-import org.signal.storage.keyvalue.integerValue
-import org.signal.storage.keyvalue.longValue
-import org.signal.storage.keyvalue.stringValue
-import org.signal.storage.protos.SignalStoreList
+import org.pirtch.core.models.calls.CallDataMode
+import org.pirtch.core.models.media.SentMediaQuality
+import org.pirtch.core.models.storage.KeepMessagesDuration
+import org.pirtch.core.util.StringStringSerializer
+import org.pirtch.core.util.logging.Log
+import org.pirtch.storage.keyvalue.KeyValueStore
+import org.pirtch.storage.keyvalue.LegacySharedPrefs
+import org.pirtch.storage.keyvalue.PirtchStoreValues
+import org.pirtch.storage.keyvalue.booleanValue
+import org.pirtch.storage.keyvalue.integerValue
+import org.pirtch.storage.keyvalue.longValue
+import org.pirtch.storage.keyvalue.stringValue
+import org.pirtch.storage.protos.PirtchStoreList
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.preferences.widgets.NotificationPrivacyPreference
 import org.thoughtcrime.securesms.util.DynamicTheme
@@ -28,10 +28,10 @@ import org.thoughtcrime.securesms.util.SingleLiveEvent
 import java.util.Arrays
 import java.util.Random
 import kotlin.math.abs
-import org.signal.appsettings.R as AppSettingsR
+import org.pirtch.appsettings.R as AppSettingsR
 
 @Suppress("DEPRECATION")
-class SettingsValues internal constructor(store: KeyValueStore, private val context: Context) : SignalStoreValues(store) {
+class SettingsValues internal constructor(store: KeyValueStore, private val context: Context) : PirtchStoreValues(store) {
 
   companion object {
     private val TAG = Log.tag(SettingsValues::class.java)
@@ -41,9 +41,9 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
 
     const val PREFER_SYSTEM_CONTACT_PHOTOS = "settings.prefer.system.contact.photos"
 
-    private const val SIGNAL_BACKUP_DIRECTORY = "settings.signal.backup.directory"
-    private const val SIGNAL_LATEST_BACKUP_DIRECTORY = "settings.signal.backup.directory,latest"
-    private const val CALL_DATA_MODE = "settings.signal.call.bandwidth.mode"
+    private const val PIRTCH_BACKUP_DIRECTORY = "settings.pirtch.backup.directory"
+    private const val PIRTCH_LATEST_BACKUP_DIRECTORY = "settings.pirtch.backup.directory,latest"
+    private const val CALL_DATA_MODE = "settings.pirtch.call.bandwidth.mode"
 
     const val THREAD_TRIM_LENGTH = "pref_trim_length"
     const val THREAD_TRIM_ENABLED = "pref_trim_threads"
@@ -55,8 +55,8 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
     const val BACKUPS_ENABLED = "settings.backups.enabled"
     const val BACKUPS_SCHEDULE_HOUR = "settings.backups.schedule.hour"
     const val BACKUPS_SCHEDULE_MINUTE = "settings.backups.schedule.minute"
-    const val SIGNAL_BACKUPS_SCHEDULE_HOUR = "settings.signal.backups.schedule.hour"
-    const val SIGNAL_BACKUPS_SCHEDULE_MINUTE = "settings.signal.backups.schedule.minute"
+    const val PIRTCH_BACKUPS_SCHEDULE_HOUR = "settings.pirtch.backups.schedule.hour"
+    const val PIRTCH_BACKUPS_SCHEDULE_MINUTE = "settings.pirtch.backups.schedule.minute"
     const val SMS_DELIVERY_REPORTS_ENABLED = "settings.sms.delivery.reports.enabled"
     const val WIFI_CALLING_COMPATIBILITY_MODE_ENABLED = "settings.wifi.calling.compatibility.mode.enabled"
     const val MESSAGE_NOTIFICATIONS_ENABLED = "settings.message.notifications.enabled"
@@ -78,7 +78,7 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
     const val CALL_NOTIFICATIONS_ENABLED = "settings.call.notifications.enabled"
     const val CALL_RINGTONE = "settings.call.ringtone"
     const val CALL_VIBRATE_ENABLED = "settings.call.vibrate.enabled"
-    const val NOTIFY_WHEN_CONTACT_JOINS_SIGNAL = "settings.notify.when.contact.joins.signal"
+    const val NOTIFY_WHEN_CONTACT_JOINS_PIRTCH = "settings.notify.when.contact.joins.pirtch"
     private const val UNIVERSAL_EXPIRE_TIMER = "settings.universal.expire.timer"
     private const val SENT_MEDIA_QUALITY = "settings.sentMediaQuality"
     private const val CENSORSHIP_CIRCUMVENTION_ENABLED = "settings.censorshipCircumventionEnabled"
@@ -134,8 +134,8 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
       // Initialize backup time to a 5min interval between 1-5am
       setBackupSchedule(Random().nextInt(5) + 1, Random().nextInt(12) * 5)
     }
-    if (!store.containsKey(SIGNAL_BACKUPS_SCHEDULE_HOUR)) {
-      initSignalBackupsSchedule()
+    if (!store.containsKey(PIRTCH_BACKUPS_SCHEDULE_HOUR)) {
+      initPirtchBackupsSchedule()
     }
   }
 
@@ -163,7 +163,7 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
       CALL_NOTIFICATIONS_ENABLED,
       CALL_RINGTONE,
       CALL_VIBRATE_ENABLED,
-      NOTIFY_WHEN_CONTACT_JOINS_SIGNAL,
+      NOTIFY_WHEN_CONTACT_JOINS_PIRTCH,
       UNIVERSAL_EXPIRE_TIMER,
       SENT_MEDIA_QUALITY,
       KEEP_MUTED_CHATS_ARCHIVED,
@@ -210,25 +210,25 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
         syncThreadTrimDeletes = !isTrimByLengthEnabled && keepMessagesDuration == KeepMessagesDuration.FOREVER
       }
 
-      return getBoolean(THREAD_TRIM_SYNC_TO_LINKED_DEVICES, true) && SignalStore.account.isPrimaryDevice
+      return getBoolean(THREAD_TRIM_SYNC_TO_LINKED_DEVICES, true) && PirtchStore.account.isPrimaryDevice
     }
     set(value) {
       putBoolean(THREAD_TRIM_SYNC_TO_LINKED_DEVICES, value)
     }
 
-  var signalBackupDirectory: Uri?
-    get() = getUri(SIGNAL_BACKUP_DIRECTORY)
+  var pirtchBackupDirectory: Uri?
+    get() = getUri(PIRTCH_BACKUP_DIRECTORY)
     set(value) {
-      putString(SIGNAL_BACKUP_DIRECTORY, value?.toString())
+      putString(PIRTCH_BACKUP_DIRECTORY, value?.toString())
 
       // The latest directory is intentionally left in place when clearing so we can re-offer the last-used location.
       if (value != null) {
-        putString(SIGNAL_LATEST_BACKUP_DIRECTORY, value.toString())
+        putString(PIRTCH_LATEST_BACKUP_DIRECTORY, value.toString())
       }
     }
 
-  val latestSignalBackupDirectory: Uri?
-    get() = getUri(SIGNAL_LATEST_BACKUP_DIRECTORY)
+  val latestPirtchBackupDirectory: Uri?
+    get() = getUri(PIRTCH_LATEST_BACKUP_DIRECTORY)
 
   var isPreferSystemContactPhotos: Boolean by booleanValue(PREFER_SYSTEM_CONTACT_PHOTOS, false)
 
@@ -276,23 +276,23 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
   val backupMinute: Int
     get() = getInteger(BACKUPS_SCHEDULE_MINUTE, BACKUP_DEFAULT_MINUTE)
 
-  val signalBackupHour: Int
+  val pirtchBackupHour: Int
     get() {
-      val hour = getInteger(SIGNAL_BACKUPS_SCHEDULE_HOUR, -1)
+      val hour = getInteger(PIRTCH_BACKUPS_SCHEDULE_HOUR, -1)
       return if (hour < 0) {
-        initSignalBackupsSchedule()
-        getInteger(SIGNAL_BACKUPS_SCHEDULE_HOUR, BACKUP_DEFAULT_HOUR)
+        initPirtchBackupsSchedule()
+        getInteger(PIRTCH_BACKUPS_SCHEDULE_HOUR, BACKUP_DEFAULT_HOUR)
       } else {
         hour
       }
     }
 
-  val signalBackupMinute: Int
+  val pirtchBackupMinute: Int
     get() {
-      val minute = getInteger(SIGNAL_BACKUPS_SCHEDULE_MINUTE, -1)
+      val minute = getInteger(PIRTCH_BACKUPS_SCHEDULE_MINUTE, -1)
       return if (minute < 0) {
-        initSignalBackupsSchedule()
-        getInteger(SIGNAL_BACKUPS_SCHEDULE_MINUTE, BACKUP_DEFAULT_MINUTE)
+        initPirtchBackupsSchedule()
+        getInteger(PIRTCH_BACKUPS_SCHEDULE_MINUTE, BACKUP_DEFAULT_MINUTE)
       } else {
         minute
       }
@@ -303,13 +303,13 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
     putInteger(BACKUPS_SCHEDULE_MINUTE, minute)
   }
 
-  private fun initSignalBackupsSchedule() {
-    setSignalBackupSchedule(Random().nextInt(5) + 1, Random().nextInt(12) * 5)
+  private fun initPirtchBackupsSchedule() {
+    setPirtchBackupSchedule(Random().nextInt(5) + 1, Random().nextInt(12) * 5)
   }
 
-  fun setSignalBackupSchedule(hour: Int, minute: Int) {
-    putInteger(SIGNAL_BACKUPS_SCHEDULE_HOUR, hour)
-    putInteger(SIGNAL_BACKUPS_SCHEDULE_MINUTE, minute)
+  fun setPirtchBackupSchedule(hour: Int, minute: Int) {
+    putInteger(PIRTCH_BACKUPS_SCHEDULE_HOUR, hour)
+    putInteger(PIRTCH_BACKUPS_SCHEDULE_MINUTE, minute)
   }
 
   var localBackupNextTime: Long by longValue(LOCAL_BACKUP_NEXT_TIME, -1)
@@ -402,7 +402,7 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
 
   var isCallVibrateEnabled: Boolean by booleanValue(CALL_VIBRATE_ENABLED, true)
 
-  var isNotifyWhenContactJoinsSignal: Boolean by booleanValue(NOTIFY_WHEN_CONTACT_JOINS_SIGNAL, false)
+  var isNotifyWhenContactJoinsPirtch: Boolean by booleanValue(NOTIFY_WHEN_CONTACT_JOINS_PIRTCH, false)
 
   var universalExpireTimer: Int by integerValue(UNIVERSAL_EXPIRE_TIMER, 0)
 
@@ -475,7 +475,7 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
     }
 
   /** Whether the websocket should be kept open while the app is in the background. */
-  fun shouldStayConnectedInBackground(): Boolean = forceWebsocketMode.shouldStayConnected(SignalStore.account.fcmEnabled)
+  fun shouldStayConnectedInBackground(): Boolean = forceWebsocketMode.shouldStayConnected(PirtchStore.account.fcmEnabled)
 
   var mediaKeyboardMode: MediaKeyboardMode
     get() = MediaKeyboardMode.valueOf(getNonNullString(MEDIA_KEYBOARD_MODE, MediaKeyboardMode.EMOJI.name))
@@ -630,8 +630,8 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
       val systemVibrateWhenRinging = Settings.System.getInt(context.contentResolver, Settings.System.VIBRATE_WHEN_RINGING, 1) == 1
       writer.putBoolean(CALL_VIBRATE_ENABLED, LegacySharedPrefs.getBoolean(context, "pref_call_vibrate", systemVibrateWhenRinging))
     }
-    if (!store.containsKey(NOTIFY_WHEN_CONTACT_JOINS_SIGNAL)) {
-      writer.putBoolean(NOTIFY_WHEN_CONTACT_JOINS_SIGNAL, LegacySharedPrefs.getBoolean(context, "pref_enable_new_contacts_notifications", false))
+    if (!store.containsKey(NOTIFY_WHEN_CONTACT_JOINS_PIRTCH)) {
+      writer.putBoolean(NOTIFY_WHEN_CONTACT_JOINS_PIRTCH, LegacySharedPrefs.getBoolean(context, "pref_enable_new_contacts_notifications", false))
     }
 
     writer.putString(MESSAGE_LED_BLINK_PATTERN_CUSTOM, LegacySharedPrefs.getString(context, "pref_led_blink_custom", "500,2000"))
@@ -656,7 +656,7 @@ class SettingsValues internal constructor(store: KeyValueStore, private val cont
       val legacyValue = LegacySharedPrefs.getStringSet(context, legacyKey, null)
 
       if (legacyValue != null) {
-        writer.putBlob(key, SignalStoreList(contents = legacyValue.toList()).encode())
+        writer.putBlob(key, PirtchStoreList(contents = legacyValue.toList()).encode())
       }
     }
 

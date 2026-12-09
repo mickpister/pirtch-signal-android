@@ -20,11 +20,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.attachments.UriAttachment
 import org.thoughtcrime.securesms.database.AttachmentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.ThreadWithRecipient
 import org.thoughtcrime.securesms.mms.OutgoingMessage
 import org.thoughtcrime.securesms.sms.MessageSender
@@ -44,14 +44,14 @@ class DataSeedingPlaygroundViewModel(application: Application) : AndroidViewMode
     viewModelScope.launch(Dispatchers.Default) {
       try {
         val threads = mutableListOf<ThreadWithRecipient>()
-        val cursor: Cursor = SignalDatabase.threads.getRecentConversationList(
+        val cursor: Cursor = PirtchDatabase.threads.getRecentConversationList(
           limit = MAX_RECENT_THREADS,
           includeInactiveGroups = false,
           hideV1Groups = true
         )
 
         cursor.use {
-          val reader = SignalDatabase.threads.readerFor(it)
+          val reader = PirtchDatabase.threads.readerFor(it)
           var threadRecord = reader.getNext()
           while (threadRecord != null) {
             threads.add(threadRecord)
@@ -165,7 +165,7 @@ class DataSeedingPlaygroundViewModel(application: Application) : AndroidViewMode
         val mediaFile = documentFile.listFiles().find { it.name == mediaFileName }
 
         if (mediaFile != null && mediaFile.uri != null) {
-          val recipient = SignalDatabase.threads.getRecipientForThreadId(threadId)
+          val recipient = PirtchDatabase.threads.getRecipientForThreadId(threadId)
 
           if (recipient != null) {
             val mimeType = mediaFile.type ?: MediaUtil.getCorrectedMimeType(mediaFileName)
@@ -199,7 +199,7 @@ class DataSeedingPlaygroundViewModel(application: Application) : AndroidViewMode
               context,
               message,
               threadId,
-              MessageSender.SendType.SIGNAL,
+              MessageSender.SendType.PIRTCH,
               null,
               null
             )

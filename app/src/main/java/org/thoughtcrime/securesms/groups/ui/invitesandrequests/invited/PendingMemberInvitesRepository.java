@@ -7,20 +7,20 @@ import androidx.annotation.WorkerThread;
 import androidx.core.util.Consumer;
 
 
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.groups.GroupChangeException;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.groups.GroupChangeException;
+import org.pirtch.core.util.logging.Log;
 import org.signal.libsignal.zkgroup.InvalidInputException;
 import org.signal.libsignal.zkgroup.groups.UuidCiphertext;
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroup;
-import org.signal.storageservice.storage.protos.groups.local.DecryptedPendingMember;
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup;
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedPendingMember;
 import org.thoughtcrime.securesms.database.GroupTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.model.GroupRecord;
 import org.thoughtcrime.securesms.groups.GroupId;
 import org.thoughtcrime.securesms.groups.GroupManager;
 import org.thoughtcrime.securesms.groups.GroupProtoUtil;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.recipients.Recipient;
 
 import java.io.IOException;
@@ -45,13 +45,13 @@ final class PendingMemberInvitesRepository {
 
   PendingMemberInvitesRepository(@NonNull Context context, @NonNull GroupId.V2 groupId) {
     this.context  = context.getApplicationContext();
-    this.executor = SignalExecutors.BOUNDED;
+    this.executor = PirtchExecutors.BOUNDED;
     this.groupId  = groupId;
   }
 
   public void getInvitees(@NonNull Consumer<InviteeResult> onInviteesLoaded) {
     executor.execute(() -> {
-      GroupTable  groupDatabase = SignalDatabase.groups();
+      GroupTable  groupDatabase = PirtchDatabase.groups();
       GroupRecord groupRecord   = groupDatabase.getGroup(groupId).orElse(null);
 
       if (groupRecord == null || !groupRecord.getHasV2GroupProperties()) {
@@ -64,7 +64,7 @@ final class PendingMemberInvitesRepository {
       List<DecryptedPendingMember>                 pendingMembersList = decryptedGroup.pendingMembers;
       List<SinglePendingMemberInvitedByYou>        byMe               = new ArrayList<>(pendingMembersList.size());
       List<MultiplePendingMembersInvitedByAnother> byOthers           = new ArrayList<>(pendingMembersList.size());
-      ByteString                                   self               = SignalStore.account().requireAci().toByteString();
+      ByteString                                   self               = PirtchStore.account().requireAci().toByteString();
       boolean                                      selfIsAdmin        = v2GroupProperties.isAdmin(Recipient.self());
 
       pendingMembersList.stream()
@@ -110,7 +110,7 @@ final class PendingMemberInvitesRepository {
   @WorkerThread
   boolean revokeInvites(@NonNull Collection<UuidCiphertext> uuidCipherTexts) {
     try {
-      GroupManager.revokeInvites(context, SignalStore.account().requireAci(), groupId, uuidCipherTexts);
+      GroupManager.revokeInvites(context, PirtchStore.account().requireAci(), groupId, uuidCipherTexts);
       return true;
     } catch (GroupChangeException | IOException e) {
       Log.w(TAG, e);

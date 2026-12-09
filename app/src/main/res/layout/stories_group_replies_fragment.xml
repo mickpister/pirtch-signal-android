@@ -60,8 +60,8 @@
             android:gravity="center"
             android:minHeight="48dp"
             android:text="@string/StoryGroupReplyFragment__you_cant_reply"
-            android:textAppearance="@style/Signal.Text.BodyMedium"
-            android:textColor="@color/signal_colorOnSurfaceVariant"
+            android:textAppearance="@style/Pirtch.Text.BodyMedium"
+            android:textColor="@color/pirtch_colorOnSurfaceVariant"
             android:visibility="gone" />
 
         <org.thoughtcrime.securesms.stories.viewer.reply.composer.StoryReplyComposer

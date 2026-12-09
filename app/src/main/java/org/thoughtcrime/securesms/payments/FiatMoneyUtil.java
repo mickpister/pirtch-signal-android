@@ -4,14 +4,14 @@ import android.content.res.Resources;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 
-import org.signal.core.util.logging.Log;
-import org.signal.core.util.money.FiatMoney;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.core.util.money.FiatMoney;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.util.DateUtils;
 import org.thoughtcrime.securesms.util.livedata.LiveDataUtil;
-import org.whispersystems.signalservice.api.payments.Money;
+import org.whispersystems.pirtchservice.api.payments.Money;
 
 import java.io.IOException;
 import java.text.DecimalFormat;
@@ -35,7 +35,7 @@ public final class FiatMoneyUtil {
       try {
         return AppDependencies.getPayments()
                               .getCurrencyExchange(false)
-                              .getExchangeRate(SignalStore.payments().currentCurrency())
+                              .getExchangeRate(PirtchStore.payments().currentCurrency())
                               .exchange(a);
       } catch (IOException e) {
         Log.w(TAG, e);

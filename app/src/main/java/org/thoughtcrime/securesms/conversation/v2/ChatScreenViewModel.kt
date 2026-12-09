@@ -6,8 +6,8 @@
 package org.thoughtcrime.securesms.conversation.v2
 
 import androidx.lifecycle.ViewModel
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 /** Remembers how tall the system keyboard is across runs. The scaffold measures it but does not persist it. */
 class ChatScreenViewModel : ViewModel() {
@@ -21,7 +21,7 @@ class ChatScreenViewModel : ViewModel() {
    * @param minimumPx Floor, used when nothing usable has been persisted.
    */
   fun getStoredKeyboardHeight(isLandscape: Boolean, minimumPx: Int): Int {
-    val stored = if (isLandscape) SignalStore.misc.keyboardLandscapeHeight else SignalStore.misc.keyboardPortraitHeight
+    val stored = if (isLandscape) PirtchStore.misc.keyboardLandscapeHeight else PirtchStore.misc.keyboardPortraitHeight
     if (stored <= minimumPx) {
       Log.w(TAG, "Saved keyboard height ($stored) is too low, using default size ($minimumPx)")
     }
@@ -30,9 +30,9 @@ class ChatScreenViewModel : ViewModel() {
 
   fun setKeyboardHeight(isLandscape: Boolean, heightPx: Int) {
     if (isLandscape) {
-      SignalStore.misc.keyboardLandscapeHeight = heightPx
+      PirtchStore.misc.keyboardLandscapeHeight = heightPx
     } else {
-      SignalStore.misc.keyboardPortraitHeight = heightPx
+      PirtchStore.misc.keyboardPortraitHeight = heightPx
     }
   }
 }

@@ -26,57 +26,57 @@ import androidx.core.content.contentValuesOf
 import com.bumptech.glide.Glide
 import okio.ByteString
 import okio.ByteString.Companion.toByteString
-import org.signal.archive.proto.BackupDebugInfo
-import org.signal.blurhash.BlurHash
-import org.signal.core.database.SqlUtil
-import org.signal.core.database.count
-import org.signal.core.database.delete
-import org.signal.core.database.deleteAll
-import org.signal.core.database.exists
-import org.signal.core.database.select
-import org.signal.core.database.update
-import org.signal.core.database.withinTransaction
-import org.signal.core.models.backup.MediaId
-import org.signal.core.models.backup.MediaName
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.models.media.TransformProperties
-import org.signal.core.ui.util.StorageUtil
-import org.signal.core.util.Base64
-import org.signal.core.util.ThreadUtil
-import org.signal.core.util.Util
-import org.signal.core.util.UuidUtil
-import org.signal.core.util.bitmaps.BitmapDecodingException
-import org.signal.core.util.copyTo
-import org.signal.core.util.crypto.AttachmentSecret
-import org.signal.core.util.crypto.ClassicDecryptingPartInputStream
-import org.signal.core.util.crypto.ModernDecryptingPartInputStream
-import org.signal.core.util.crypto.ModernEncryptingPartOutputStream
-import org.signal.core.util.drain
-import org.signal.core.util.forEach
-import org.signal.core.util.groupBy
-import org.signal.core.util.isNull
-import org.signal.core.util.logging.Log
-import org.signal.core.util.nullIfEmpty
-import org.signal.core.util.readToList
-import org.signal.core.util.readToSet
-import org.signal.core.util.readToSingleBoolean
-import org.signal.core.util.readToSingleInt
-import org.signal.core.util.readToSingleLong
-import org.signal.core.util.readToSingleObject
-import org.signal.core.util.requireBlob
-import org.signal.core.util.requireBoolean
-import org.signal.core.util.requireInt
-import org.signal.core.util.requireIntOrNull
-import org.signal.core.util.requireLong
-import org.signal.core.util.requireLongOrNull
-import org.signal.core.util.requireNonNullBlob
-import org.signal.core.util.requireNonNullString
-import org.signal.core.util.requireObject
-import org.signal.core.util.requireString
-import org.signal.core.util.toInt
-import org.signal.glide.decryptableuri.DecryptableUri
-import org.signal.network.api.AttachmentUploadResult
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.archive.proto.BackupDebugInfo
+import org.pirtch.blurhash.BlurHash
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.database.count
+import org.pirtch.core.database.delete
+import org.pirtch.core.database.deleteAll
+import org.pirtch.core.database.exists
+import org.pirtch.core.database.select
+import org.pirtch.core.database.update
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.models.backup.MediaId
+import org.pirtch.core.models.backup.MediaName
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.models.media.TransformProperties
+import org.pirtch.core.ui.util.StorageUtil
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.ThreadUtil
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.UuidUtil
+import org.pirtch.core.util.bitmaps.BitmapDecodingException
+import org.pirtch.core.util.copyTo
+import org.pirtch.core.util.crypto.AttachmentSecret
+import org.pirtch.core.util.crypto.ClassicDecryptingPartInputStream
+import org.pirtch.core.util.crypto.ModernDecryptingPartInputStream
+import org.pirtch.core.util.crypto.ModernEncryptingPartOutputStream
+import org.pirtch.core.util.drain
+import org.pirtch.core.util.forEach
+import org.pirtch.core.util.groupBy
+import org.pirtch.core.util.isNull
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.nullIfEmpty
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.readToSet
+import org.pirtch.core.util.readToSingleBoolean
+import org.pirtch.core.util.readToSingleInt
+import org.pirtch.core.util.readToSingleLong
+import org.pirtch.core.util.readToSingleObject
+import org.pirtch.core.util.requireBlob
+import org.pirtch.core.util.requireBoolean
+import org.pirtch.core.util.requireInt
+import org.pirtch.core.util.requireIntOrNull
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.requireLongOrNull
+import org.pirtch.core.util.requireNonNullBlob
+import org.pirtch.core.util.requireNonNullString
+import org.pirtch.core.util.requireObject
+import org.pirtch.core.util.requireString
+import org.pirtch.core.util.toInt
+import org.pirtch.glide.decryptableuri.DecryptableUri
+import org.pirtch.network.api.AttachmentUploadResult
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.attachments.ArchivedAttachment
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.attachments.Cdn
@@ -98,8 +98,8 @@ import org.thoughtcrime.securesms.database.AttachmentTable.Companion.QUOTE_PENDI
 import org.thoughtcrime.securesms.database.AttachmentTable.Companion.REMOTE_KEY
 import org.thoughtcrime.securesms.database.AttachmentTable.Companion.TRANSFER_PROGRESS_DONE
 import org.thoughtcrime.securesms.database.MessageTable.SyncMessageId
-import org.thoughtcrime.securesms.database.SignalDatabase.Companion.messages
-import org.thoughtcrime.securesms.database.SignalDatabase.Companion.threads
+import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.messages
+import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.threads
 import org.thoughtcrime.securesms.database.model.MessageId
 import org.thoughtcrime.securesms.database.model.MessageRecord
 import org.thoughtcrime.securesms.database.model.databaseprotos.AudioWaveFormData
@@ -107,7 +107,7 @@ import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.AttachmentDownloadJob
 import org.thoughtcrime.securesms.jobs.AttachmentUploadJob
 import org.thoughtcrime.securesms.jobs.GenerateAudioWaveFormJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.mms.MediaStream
 import org.thoughtcrime.securesms.mms.MmsException
 import org.thoughtcrime.securesms.mms.PartAuthority
@@ -116,8 +116,8 @@ import org.thoughtcrime.securesms.util.FileUtils
 import org.thoughtcrime.securesms.util.ImageCompressionUtil
 import org.thoughtcrime.securesms.util.MediaUtil
 import org.thoughtcrime.securesms.video.EncryptedMediaDataSource
-import org.whispersystems.signalservice.api.crypto.AttachmentCipherStreamUtil
-import org.whispersystems.signalservice.internal.crypto.PaddingInputStream
+import org.whispersystems.pirtchservice.api.crypto.AttachmentCipherStreamUtil
+import org.whispersystems.pirtchservice.internal.crypto.PaddingInputStream
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.FileNotFoundException
@@ -133,7 +133,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 class AttachmentTable(
   context: Context,
-  databaseHelper: SignalDatabase,
+  databaseHelper: PirtchDatabase,
   private val attachmentSecret: AttachmentSecret
 ) : DatabaseTable(context, databaseHelper) {
 
@@ -1405,7 +1405,7 @@ class AttachmentTable(
     """
 
     val oldestAllowedDateReceived = now - minimumAge.inWholeMilliseconds
-    val mediaRootBackupKey = SignalStore.backup.mediaRootBackupKey
+    val mediaRootBackupKey = PirtchStore.backup.mediaRootBackupKey
 
     var lastId = 0L
     var offloadedCount = 0
@@ -1457,7 +1457,7 @@ class AttachmentTable(
       }
 
       // Narrow to media the server itself told us about. This is the only step backed by evidence that didn't originate on this device.
-      val confirmedOnCdn = SignalDatabase.backupMediaSnapshots.getMediaIdsConfirmedOnCdn(candidateIdsByMediaId.keys, lastCompletedCrawlVersion)
+      val confirmedOnCdn = PirtchDatabase.backupMediaSnapshots.getMediaIdsConfirmedOnCdn(candidateIdsByMediaId.keys, lastCompletedCrawlVersion)
       val idsToOffload: List<Long> = confirmedOnCdn.flatMap { candidateIdsByMediaId[it] ?: emptyList() }
 
       candidateCount += candidateIdsByMediaId.size
@@ -1602,7 +1602,7 @@ class AttachmentTable(
         .where("$MESSAGE_ID = ?", mmsId)
         .run()
 
-      SignalDatabase.attachmentMetadata.cleanupById(metadataIdsToCleanup)
+      PirtchDatabase.attachmentMetadata.cleanupById(metadataIdsToCleanup)
 
       AppDependencies.databaseObserver.notifyAttachmentDeletedObservers()
 
@@ -1690,7 +1690,7 @@ class AttachmentTable(
         .where("$MESSAGE_ID = ?", messageId)
         .run()
 
-      SignalDatabase.attachmentMetadata.cleanupById(metadataIdsToCleanup)
+      PirtchDatabase.attachmentMetadata.cleanupById(metadataIdsToCleanup)
 
       AppDependencies.databaseObserver.notifyAttachmentDeletedObservers()
 
@@ -1701,7 +1701,7 @@ class AttachmentTable(
     }
 
     if (threadId > 0) {
-      SignalDatabase.threads.updateSnippetContentTypeSilently(threadId, messageId, MediaUtil.VIEW_ONCE)
+      PirtchDatabase.threads.updateSnippetContentTypeSilently(threadId, messageId, MediaUtil.VIEW_ONCE)
     }
 
     deleteDataFiles(filePathsToDelete, contentTypesToDelete)
@@ -1734,7 +1734,7 @@ class AttachmentTable(
             .where("$ID = ?", id.id)
             .run()
 
-          SignalDatabase.attachmentMetadata.cleanupById(listOfNotNull(metadataId))
+          PirtchDatabase.attachmentMetadata.cleanupById(listOfNotNull(metadataId))
 
           if (filePath != null && isSafeToDeleteDataFile(filePath, id)) {
             filePathsToDelete += filePath
@@ -1824,7 +1824,7 @@ class AttachmentTable(
         }
     }
 
-    filesInDb += SignalDatabase.stickers.getAllStickerFiles()
+    filesInDb += PirtchDatabase.stickers.getAllStickerFiles()
 
     val onDiskButNotInDatabase: Set<String> = filesOnDisk - filesInDb
 
@@ -1870,7 +1870,7 @@ class AttachmentTable(
     Log.d(TAG, "[deleteAllAttachments]")
 
     writableDatabase.deleteAll(TABLE_NAME)
-    SignalDatabase.attachmentMetadata.cleanup()
+    PirtchDatabase.attachmentMetadata.cleanup()
 
     FileUtils.deleteDirectoryContents(context.getDir(DIRECTORY, Context.MODE_PRIVATE))
 
@@ -2870,7 +2870,7 @@ class AttachmentTable(
     }
 
     val objectsByMediaId: Map<String, ArchivedMediaObject> = objects.associateBy { it.mediaId }
-    val mediaRootBackupKey = SignalStore.backup.mediaRootBackupKey
+    val mediaRootBackupKey = PirtchStore.backup.mediaRootBackupKey
 
     // Collect updates grouped by CDN: Map<cdn, List<Pair<plaintextHash, remoteKey>>>
     val updatesByCdn: MutableMap<Int, MutableList<Pair<String, String>>> = mutableMapOf()
@@ -2955,7 +2955,7 @@ class AttachmentTable(
     }
 
     val mediaIds: Set<String> = objects.map { it.mediaId }.toSet()
-    val mediaRootBackupKey = SignalStore.backup.mediaRootBackupKey
+    val mediaRootBackupKey = PirtchStore.backup.mediaRootBackupKey
     val matches: MutableList<MediaNameParts> = mutableListOf()
 
     readableDatabase
@@ -3397,7 +3397,7 @@ class AttachmentTable(
       val plaintextHash = attachment.plaintextHash.takeIf { it.isNotEmpty() }?.let { Base64.encodeWithPadding(it) }
 
       val metadataId: Long? = if (plaintextHash != null && attachment.localBackupKey != null) {
-        SignalDatabase.attachmentMetadata.insert(plaintextHash, attachment.localBackupKey)
+        PirtchDatabase.attachmentMetadata.insert(plaintextHash, attachment.localBackupKey)
       } else {
         null
       }
@@ -3855,7 +3855,7 @@ class AttachmentTable(
    * This needs to be accounted by allowing nulls when reading any message table row.
    */
   private fun buildAttachmentsThatCanArchiveQuery(archiveTransferStateFilter: String, includeOptimized: Boolean = false): String {
-    val notReleaseChannelClause = SignalStore.releaseChannel.releaseChannelRecipientId?.let {
+    val notReleaseChannelClause = PirtchStore.releaseChannel.releaseChannelRecipientId?.let {
       "(${MessageTable.FROM_RECIPIENT_ID} IS NULL OR ${MessageTable.FROM_RECIPIENT_ID} != ${it.toLong()}) AND"
     } ?: ""
 
@@ -3991,7 +3991,7 @@ class AttachmentTable(
   fun getAttachmentDataForMediaIds(mediaIds: Collection<MediaId>): List<ArchiveAttachmentMatch> {
     if (mediaIds.isEmpty()) return emptyList()
     val mediaIdByteStrings = mediaIds.map { it.value.toByteString() }.toSet()
-    val mediaRootBackupKey = SignalStore.backup.mediaRootBackupKey
+    val mediaRootBackupKey = PirtchStore.backup.mediaRootBackupKey
 
     val matchedIds: MutableList<MediaIdMatch> = mutableListOf()
 
@@ -4144,7 +4144,7 @@ class AttachmentTable(
     }
 
     val objectsByMediaId: MutableMap<String, ArchivedMediaObject> = objects.associateBy { it.mediaId }.toMutableMap()
-    val mediaRootBackupKey = SignalStore.backup.mediaRootBackupKey
+    val mediaRootBackupKey = PirtchStore.backup.mediaRootBackupKey
 
     readableDatabase
       .select(DATA_HASH_END, REMOTE_KEY)
@@ -4241,8 +4241,8 @@ class AttachmentTable(
     val uploadedThumbnailCount = archiveStatusMediaNameThumbnailCounts.getOrDefault(ArchiveTransferState.FINISHED, 0L)
     val uploadedThumbnailBytes = uploadedThumbnailCount * RemoteConfig.backupMaxThumbnailFileSize.inWholeBytes
 
-    val lastSnapshotFullSizeCount = SignalDatabase.backupMediaSnapshots.debugGetFullSizeAttachmentCountForMostRecentSnapshot()
-    val lastSnapshotThumbnailCount = SignalDatabase.backupMediaSnapshots.debugGetThumbnailAttachmentCountForMostRecentSnapshot()
+    val lastSnapshotFullSizeCount = PirtchDatabase.backupMediaSnapshots.debugGetFullSizeAttachmentCountForMostRecentSnapshot()
+    val lastSnapshotThumbnailCount = PirtchDatabase.backupMediaSnapshots.debugGetThumbnailAttachmentCountForMostRecentSnapshot()
 
     return DebugAttachmentStats(
       totalAttachmentRows = totalAttachmentRows,

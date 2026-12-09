@@ -24,15 +24,15 @@ import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.signal.core.database.update
-import org.signal.core.models.backup.MediaName
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.models.media.SentMediaQuality
-import org.signal.core.models.media.TransformProperties
-import org.signal.core.util.Base64
-import org.signal.core.util.Base64.decodeBase64OrThrow
-import org.signal.core.util.copyTo
-import org.signal.core.util.stream.NullOutputStream
+import org.pirtch.core.database.update
+import org.pirtch.core.models.backup.MediaName
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.models.media.SentMediaQuality
+import org.pirtch.core.models.media.TransformProperties
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.Base64.decodeBase64OrThrow
+import org.pirtch.core.util.copyTo
+import org.pirtch.core.util.stream.NullOutputStream
 import org.thoughtcrime.securesms.attachments.ArchivedAttachment
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.attachments.PointerAttachment
@@ -40,15 +40,15 @@ import org.thoughtcrime.securesms.attachments.UriAttachment
 import org.thoughtcrime.securesms.backup.v2.ArchivedMediaObject
 import org.thoughtcrime.securesms.database.model.databaseprotos.AudioWaveFormData
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.mms.IncomingMessage
 import org.thoughtcrime.securesms.mms.MediaStream
-import org.thoughtcrime.securesms.testing.SignalActivityRule
+import org.thoughtcrime.securesms.testing.PirtchActivityRule
 import org.thoughtcrime.securesms.util.MediaUtil
-import org.whispersystems.signalservice.api.crypto.AttachmentCipherOutputStream
-import org.whispersystems.signalservice.api.crypto.NoCipherOutputStream
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachmentPointer
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachmentRemoteId
+import org.whispersystems.pirtchservice.api.crypto.AttachmentCipherOutputStream
+import org.whispersystems.pirtchservice.api.crypto.NoCipherOutputStream
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachmentPointer
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachmentRemoteId
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -69,11 +69,11 @@ class AttachmentTableTest {
   }
 
   @get:Rule
-  val harness = SignalActivityRule(othersCount = 10)
+  val harness = PirtchActivityRule(othersCount = 10)
 
   @Before
   fun setUp() {
-    SignalDatabase.attachments.deleteAllAttachments()
+    PirtchDatabase.attachments.deleteAllAttachments()
   }
 
   @Test
@@ -81,8 +81,8 @@ class AttachmentTableTest {
     val blob = AppDependencies.blobs.forData(byteArrayOf(1, 2, 3, 4, 5)).createForSingleSessionInMemory()
     val highQualityProperties = createHighQualityTransformProperties()
     val highQualityImage = createAttachment(1, blob, highQualityProperties)
-    val attachment = SignalDatabase.attachments.insertAttachmentForPreUpload(highQualityImage)
-    val attachment2 = SignalDatabase.attachments.insertAttachmentForPreUpload(highQualityImage)
+    val attachment = PirtchDatabase.attachments.insertAttachmentForPreUpload(highQualityImage)
+    val attachment2 = PirtchDatabase.attachments.insertAttachmentForPreUpload(highQualityImage)
 
     assertNotEquals(attachment2.attachmentId, attachment.attachmentId)
     assertEquals(attachment2.fileName, attachment.fileName)
@@ -95,21 +95,21 @@ class AttachmentTableTest {
     val highQualityProperties = createHighQualityTransformProperties()
     val highQualityImage = createAttachment(1, blob, highQualityProperties)
     val lowQualityImage = createAttachment(1, blob, TransformProperties.empty())
-    val attachment = SignalDatabase.attachments.insertAttachmentForPreUpload(highQualityImage)
-    val attachment2 = SignalDatabase.attachments.insertAttachmentForPreUpload(lowQualityImage)
+    val attachment = PirtchDatabase.attachments.insertAttachmentForPreUpload(highQualityImage)
+    val attachment2 = PirtchDatabase.attachments.insertAttachmentForPreUpload(lowQualityImage)
 
-    SignalDatabase.attachments.updateAttachmentData(
+    PirtchDatabase.attachments.updateAttachmentData(
       attachment,
       createMediaStream(byteArrayOf(1, 2, 3, 4, 5))
     )
 
-    SignalDatabase.attachments.updateAttachmentData(
+    PirtchDatabase.attachments.updateAttachmentData(
       attachment2,
       createMediaStream(byteArrayOf(1, 2, 3))
     )
 
-    val attachment1Info = SignalDatabase.attachments.getDataFileInfo(attachment.attachmentId)
-    val attachment2Info = SignalDatabase.attachments.getDataFileInfo(attachment2.attachmentId)
+    val attachment1Info = PirtchDatabase.attachments.getDataFileInfo(attachment.attachmentId)
+    val attachment2Info = PirtchDatabase.attachments.getDataFileInfo(attachment2.attachmentId)
 
     assertNotEquals(attachment1Info, attachment2Info)
   }
@@ -121,21 +121,21 @@ class AttachmentTableTest {
     val blob = AppDependencies.blobs.forData(byteArrayOf(1, 2, 3, 4, 5)).createForSingleSessionInMemory()
     val highQualityProperties = createHighQualityTransformProperties()
     val highQualityImage = createAttachment(1, blob, highQualityProperties)
-    val attachment = SignalDatabase.attachments.insertAttachmentForPreUpload(highQualityImage)
-    val attachment2 = SignalDatabase.attachments.insertAttachmentForPreUpload(highQualityImage)
+    val attachment = PirtchDatabase.attachments.insertAttachmentForPreUpload(highQualityImage)
+    val attachment2 = PirtchDatabase.attachments.insertAttachmentForPreUpload(highQualityImage)
 
-    SignalDatabase.attachments.updateAttachmentData(
+    PirtchDatabase.attachments.updateAttachmentData(
       attachment,
       createMediaStream(byteArrayOf(1, 2, 3, 4, 5))
     )
 
-    SignalDatabase.attachments.updateAttachmentData(
+    PirtchDatabase.attachments.updateAttachmentData(
       attachment2,
       createMediaStream(byteArrayOf(1, 2, 3, 4))
     )
 
-    val attachment1Info = SignalDatabase.attachments.getDataFileInfo(attachment.attachmentId)
-    val attachment2Info = SignalDatabase.attachments.getDataFileInfo(attachment2.attachmentId)
+    val attachment1Info = PirtchDatabase.attachments.getDataFileInfo(attachment.attachmentId)
+    val attachment2Info = PirtchDatabase.attachments.getDataFileInfo(attachment2.attachmentId)
 
     assertNotEquals(attachment1Info, attachment2Info)
   }
@@ -157,21 +157,21 @@ class AttachmentTableTest {
     val blobUncompressed = AppDependencies.blobs.forData(uncompressData).createForSingleSessionInMemory()
 
     val previousAttachment = createAttachment(1, AppDependencies.blobs.forData(compressedData).createForSingleSessionInMemory(), TransformProperties.empty())
-    val previousDatabaseAttachmentId: AttachmentId = SignalDatabase.attachments.insertAttachmentsForMessage(1, listOf(previousAttachment), emptyList()).values.first()
+    val previousDatabaseAttachmentId: AttachmentId = PirtchDatabase.attachments.insertAttachmentsForMessage(1, listOf(previousAttachment), emptyList()).values.first()
 
     val standardQualityPreUpload = createAttachment(1, blobUncompressed, TransformProperties.empty())
-    val standardDatabaseAttachment = SignalDatabase.attachments.insertAttachmentForPreUpload(standardQualityPreUpload)
+    val standardDatabaseAttachment = PirtchDatabase.attachments.insertAttachmentForPreUpload(standardQualityPreUpload)
 
     val highQualityPreUpload = createAttachment(1, blobUncompressed, transformPropertiesForSentMediaQuality(Optional.empty(), SentMediaQuality.HIGH))
-    val highDatabaseAttachment = SignalDatabase.attachments.insertAttachmentForPreUpload(highQualityPreUpload)
+    val highDatabaseAttachment = PirtchDatabase.attachments.insertAttachmentForPreUpload(highQualityPreUpload)
 
     // WHEN
-    SignalDatabase.attachments.updateAttachmentData(standardDatabaseAttachment, createMediaStream(compressedData))
+    PirtchDatabase.attachments.updateAttachmentData(standardDatabaseAttachment, createMediaStream(compressedData))
 
     // THEN
-    val previousInfo = SignalDatabase.attachments.getDataFileInfo(previousDatabaseAttachmentId)!!
-    val standardInfo = SignalDatabase.attachments.getDataFileInfo(standardDatabaseAttachment.attachmentId)!!
-    val highInfo = SignalDatabase.attachments.getDataFileInfo(highDatabaseAttachment.attachmentId)!!
+    val previousInfo = PirtchDatabase.attachments.getDataFileInfo(previousDatabaseAttachmentId)!!
+    val standardInfo = PirtchDatabase.attachments.getDataFileInfo(standardDatabaseAttachment.attachmentId)!!
+    val highInfo = PirtchDatabase.attachments.getDataFileInfo(highDatabaseAttachment.attachmentId)!!
 
     assertNotEquals(standardInfo, highInfo)
     assertThat(highInfo.file).isNotEqualTo(standardInfo.file)
@@ -192,19 +192,19 @@ class AttachmentTableTest {
     val blobUncompressed = AppDependencies.blobs.forData(uncompressData).createForSingleSessionInMemory()
 
     val standardQualityPreUpload = createAttachment(1, blobUncompressed, TransformProperties.empty())
-    val standardDatabaseAttachment = SignalDatabase.attachments.insertAttachmentForPreUpload(standardQualityPreUpload)
+    val standardDatabaseAttachment = PirtchDatabase.attachments.insertAttachmentForPreUpload(standardQualityPreUpload)
 
     // WHEN
     val highQualityPreUpload = createAttachment(1, blobUncompressed, transformPropertiesForSentMediaQuality(Optional.empty(), SentMediaQuality.HIGH))
-    val highDatabaseAttachment = SignalDatabase.attachments.insertAttachmentForPreUpload(highQualityPreUpload)
+    val highDatabaseAttachment = PirtchDatabase.attachments.insertAttachmentForPreUpload(highQualityPreUpload)
 
     val secondHighQualityPreUpload = createAttachment(1, blobUncompressed, transformPropertiesForSentMediaQuality(Optional.empty(), SentMediaQuality.HIGH))
-    val secondHighDatabaseAttachment = SignalDatabase.attachments.insertAttachmentForPreUpload(secondHighQualityPreUpload)
+    val secondHighDatabaseAttachment = PirtchDatabase.attachments.insertAttachmentForPreUpload(secondHighQualityPreUpload)
 
     // THEN
-    val standardInfo = SignalDatabase.attachments.getDataFileInfo(standardDatabaseAttachment.attachmentId)!!
-    val highInfo = SignalDatabase.attachments.getDataFileInfo(highDatabaseAttachment.attachmentId)!!
-    val secondHighInfo = SignalDatabase.attachments.getDataFileInfo(secondHighDatabaseAttachment.attachmentId)!!
+    val standardInfo = PirtchDatabase.attachments.getDataFileInfo(standardDatabaseAttachment.attachmentId)!!
+    val highInfo = PirtchDatabase.attachments.getDataFileInfo(highDatabaseAttachment.attachmentId)!!
+    val secondHighInfo = PirtchDatabase.attachments.getDataFileInfo(secondHighDatabaseAttachment.attachmentId)!!
 
     assertThat(highInfo.file).isNotEqualTo(standardInfo.file)
     assertThat(secondHighInfo.file).isEqualTo(highInfo.file)
@@ -216,13 +216,13 @@ class AttachmentTableTest {
   fun finalizeAttachmentAfterUpload_preservesAudioWaveForm() {
     val blob = AppDependencies.blobs.forData(byteArrayOf(1, 2, 3, 4, 5)).createForSingleSessionInMemory()
     val attachment = createAttachment(1, blob, TransformProperties.empty(), contentType = MediaUtil.AUDIO_AAC)
-    val attachmentId = SignalDatabase.attachments.insertAttachmentsForMessage(-1L, listOf(attachment), emptyList()).values.first()
+    val attachmentId = PirtchDatabase.attachments.insertAttachmentsForMessage(-1L, listOf(attachment), emptyList()).values.first()
 
-    SignalDatabase.attachments.writeAudioHash(attachmentId, AudioWaveFormData(durationUs = 5_000_000, waveForm = byteArrayOf(1, 2, 3).toByteString()))
+    PirtchDatabase.attachments.writeAudioHash(attachmentId, AudioWaveFormData(durationUs = 5_000_000, waveForm = byteArrayOf(1, 2, 3).toByteString()))
 
-    SignalDatabase.attachments.finalizeAttachmentAfterUpload(attachmentId, AttachmentTableTestUtil.createUploadResult(attachmentId))
+    PirtchDatabase.attachments.finalizeAttachmentAfterUpload(attachmentId, AttachmentTableTestUtil.createUploadResult(attachmentId))
 
-    val audioHash = SignalDatabase.attachments.getAttachment(attachmentId)!!.audioHash
+    val audioHash = PirtchDatabase.attachments.getAttachment(attachmentId)!!.audioHash
     assertThat(audioHash).isNotNull()
     assertThat(audioHash!!.waveFormBytes!!.toList()).isEqualTo(listOf<Byte>(1, 2, 3))
   }
@@ -231,11 +231,11 @@ class AttachmentTableTest {
   fun finalizeAttachmentAfterUpload_writesBlurHashWhenPresent() {
     val blob = AppDependencies.blobs.forData(byteArrayOf(1, 2, 3, 4, 5)).createForSingleSessionInMemory()
     val attachment = createAttachment(1, blob, TransformProperties.empty())
-    val attachmentId = SignalDatabase.attachments.insertAttachmentsForMessage(-1L, listOf(attachment), emptyList()).values.first()
+    val attachmentId = PirtchDatabase.attachments.insertAttachmentsForMessage(-1L, listOf(attachment), emptyList()).values.first()
 
-    SignalDatabase.attachments.finalizeAttachmentAfterUpload(attachmentId, AttachmentTableTestUtil.createUploadResult(attachmentId, blurHash = "LEHV6nWB2yk8pyo0adR*"))
+    PirtchDatabase.attachments.finalizeAttachmentAfterUpload(attachmentId, AttachmentTableTestUtil.createUploadResult(attachmentId, blurHash = "LEHV6nWB2yk8pyo0adR*"))
 
-    assertThat(SignalDatabase.attachments.getAttachment(attachmentId)!!.blurHash!!.hash).isEqualTo("LEHV6nWB2yk8pyo0adR*")
+    assertThat(PirtchDatabase.attachments.getAttachment(attachmentId)!!.blurHash!!.hash).isEqualTo("LEHV6nWB2yk8pyo0adR*")
   }
 
   @Test
@@ -243,18 +243,18 @@ class AttachmentTableTest {
     // Given an attachment with some plaintextHash+remoteKey
     val blob = AppDependencies.blobs.forData(byteArrayOf(1, 2, 3, 4, 5)).createForSingleSessionInMemory()
     val attachment = createAttachment(1, blob, TransformProperties.empty())
-    val attachmentId = SignalDatabase.attachments.insertAttachmentsForMessage(-1L, listOf(attachment), emptyList()).values.first()
-    SignalDatabase.attachments.finalizeAttachmentAfterUpload(attachmentId, AttachmentTableTestUtil.createUploadResult(attachmentId))
-    SignalDatabase.attachments.setArchiveTransferState(attachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
+    val attachmentId = PirtchDatabase.attachments.insertAttachmentsForMessage(-1L, listOf(attachment), emptyList()).values.first()
+    PirtchDatabase.attachments.finalizeAttachmentAfterUpload(attachmentId, AttachmentTableTestUtil.createUploadResult(attachmentId))
+    PirtchDatabase.attachments.setArchiveTransferState(attachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
 
     // Reset the transfer state by plaintextHash+remoteKey
-    val inserted = SignalDatabase.attachments.getAttachment(attachmentId)!!
-    SignalDatabase.attachments.resetArchiveTransferStateByPlaintextHashAndRemoteKeyIfNecessary(
+    val inserted = PirtchDatabase.attachments.getAttachment(attachmentId)!!
+    PirtchDatabase.attachments.resetArchiveTransferStateByPlaintextHashAndRemoteKeyIfNecessary(
       listOf(AttachmentTable.MediaNameParts(plaintextHash = inserted.dataHash!!, remoteKey = inserted.remoteKey!!))
     )
 
     // Verify it's been reset
-    assertThat(SignalDatabase.attachments.getAttachment(attachmentId)!!.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.NONE)
+    assertThat(PirtchDatabase.attachments.getAttachment(attachmentId)!!.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.NONE)
   }
 
   @Test
@@ -263,44 +263,44 @@ class AttachmentTableTest {
     val attachmentIds = listOf(byteArrayOf(1, 2, 3, 4, 5), byteArrayOf(6, 7, 8, 9, 10)).mapIndexed { index, data ->
       val blob = AppDependencies.blobs.forData(data).createForSingleSessionInMemory()
       val attachment = createAttachment(index + 1L, blob, TransformProperties.empty())
-      val attachmentId = SignalDatabase.attachments.insertAttachmentsForMessage(-1L, listOf(attachment), emptyList()).values.first()
-      SignalDatabase.attachments.finalizeAttachmentAfterUpload(attachmentId, AttachmentTableTestUtil.createUploadResult(attachmentId))
-      SignalDatabase.attachments.setArchiveTransferState(attachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
+      val attachmentId = PirtchDatabase.attachments.insertAttachmentsForMessage(-1L, listOf(attachment), emptyList()).values.first()
+      PirtchDatabase.attachments.finalizeAttachmentAfterUpload(attachmentId, AttachmentTableTestUtil.createUploadResult(attachmentId))
+      PirtchDatabase.attachments.setArchiveTransferState(attachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
       attachmentId
     }
 
     val mediaNames = attachmentIds.map { attachmentId ->
-      val attachment = SignalDatabase.attachments.getAttachment(attachmentId)!!
+      val attachment = PirtchDatabase.attachments.getAttachment(attachmentId)!!
       AttachmentTable.MediaNameParts(plaintextHash = attachment.dataHash!!, remoteKey = attachment.remoteKey!!)
     }
 
-    val results = SignalDatabase.attachments.resetArchiveTransferStateByPlaintextHashAndRemoteKeyIfNecessary(mediaNames)
+    val results = PirtchDatabase.attachments.resetArchiveTransferStateByPlaintextHashAndRemoteKeyIfNecessary(mediaNames)
 
     // Both are reported as reset, and both actually are
     assertThat(results).containsExactly(AttachmentTable.ArchiveTransferStateResetResult.RESET, AttachmentTable.ArchiveTransferStateResetResult.RESET)
     attachmentIds.forEach { attachmentId ->
-      assertThat(SignalDatabase.attachments.getAttachment(attachmentId)!!.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.NONE)
+      assertThat(PirtchDatabase.attachments.getAttachment(attachmentId)!!.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.NONE)
     }
   }
 
   @Test
   fun resetArchiveTransferStateForLocalBackupMedia_onlyResetsLocalBackupMedia() {
     // Given one archive-finished attachment restored from a local backup, and one that wasn't
-    val localBackupMessageId = SignalDatabase.messages.insertMessageInbox(createIncomingMessage(serverTime = 0.days, attachment = createArchivedAttachment(localBackupKey = Random.nextBytes(32)))).map { it.messageId }.get()
-    val localBackupAttachmentId = SignalDatabase.attachments.getAttachmentsForMessage(localBackupMessageId).first().attachmentId
+    val localBackupMessageId = PirtchDatabase.messages.insertMessageInbox(createIncomingMessage(serverTime = 0.days, attachment = createArchivedAttachment(localBackupKey = Random.nextBytes(32)))).map { it.messageId }.get()
+    val localBackupAttachmentId = PirtchDatabase.attachments.getAttachmentsForMessage(localBackupMessageId).first().attachmentId
 
-    val nonLocalBackupMessageId = SignalDatabase.messages.insertMessageInbox(createIncomingMessage(serverTime = 1.days, attachment = createArchivedAttachment())).map { it.messageId }.get()
-    val nonLocalBackupAttachmentId = SignalDatabase.attachments.getAttachmentsForMessage(nonLocalBackupMessageId).first().attachmentId
+    val nonLocalBackupMessageId = PirtchDatabase.messages.insertMessageInbox(createIncomingMessage(serverTime = 1.days, attachment = createArchivedAttachment())).map { it.messageId }.get()
+    val nonLocalBackupAttachmentId = PirtchDatabase.attachments.getAttachmentsForMessage(nonLocalBackupMessageId).first().attachmentId
 
-    SignalDatabase.attachments.setArchiveTransferState(localBackupAttachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
-    SignalDatabase.attachments.setArchiveTransferState(nonLocalBackupAttachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
+    PirtchDatabase.attachments.setArchiveTransferState(localBackupAttachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
+    PirtchDatabase.attachments.setArchiveTransferState(nonLocalBackupAttachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
 
-    val resetCount = SignalDatabase.attachments.resetArchiveTransferStateForLocalBackupMedia()
+    val resetCount = PirtchDatabase.attachments.resetArchiveTransferStateForLocalBackupMedia()
 
     // Only the local-backup attachment is reset
     assertThat(resetCount).isEqualTo(1)
-    assertThat(SignalDatabase.attachments.getAttachment(localBackupAttachmentId)!!.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.NONE)
-    assertThat(SignalDatabase.attachments.getAttachment(nonLocalBackupAttachmentId)!!.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.FINISHED)
+    assertThat(PirtchDatabase.attachments.getAttachment(localBackupAttachmentId)!!.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.NONE)
+    assertThat(PirtchDatabase.attachments.getAttachment(nonLocalBackupAttachmentId)!!.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.FINISHED)
   }
 
   @Test
@@ -320,20 +320,20 @@ class AttachmentTableTest {
     }
 
     (newMessages + oldMessages).forEach {
-      SignalDatabase.messages.insertMessageInbox(it)
+      PirtchDatabase.messages.insertMessageInbox(it)
     }
 
-    val firstAttachmentsToDownload = SignalDatabase.attachments.getLast30DaysOfRestorableAttachments(500)
-    val nextAttachmentsToDownload = SignalDatabase.attachments.getOlderRestorableAttachments(500)
+    val firstAttachmentsToDownload = PirtchDatabase.attachments.getLast30DaysOfRestorableAttachments(500)
+    val nextAttachmentsToDownload = PirtchDatabase.attachments.getOlderRestorableAttachments(500)
 
     assertThat(firstAttachmentsToDownload).hasSize(10)
-    val resultNewMessages = SignalDatabase.messages.getMessages(firstAttachmentsToDownload.map { it.mmsId })
+    val resultNewMessages = PirtchDatabase.messages.getMessages(firstAttachmentsToDownload.map { it.mmsId })
     resultNewMessages.forEach {
       assertThat(it.serverTimestamp.milliseconds >= now - 30.days).isTrue()
     }
 
     assertThat(nextAttachmentsToDownload).hasSize(10)
-    val resultOldMessages = SignalDatabase.messages.getMessages(nextAttachmentsToDownload.map { it.mmsId })
+    val resultOldMessages = PirtchDatabase.messages.getMessages(nextAttachmentsToDownload.map { it.mmsId })
     resultOldMessages.forEach {
       assertThat(it.serverTimestamp.milliseconds < now - 30.days).isTrue()
     }
@@ -346,13 +346,13 @@ class AttachmentTableTest {
     val blobUncompressed = AppDependencies.blobs.forData(uncompressData).createForSingleSessionInMemory()
     val attachment = createAttachment(1, blobUncompressed, TransformProperties.empty())
     val message = createIncomingMessage(serverTime = 0.days, attachment = attachment, expiresIn = 5.minutes)
-    val messageId = SignalDatabase.messages.insertMessageInbox(message).map { it.messageId }.get()
-    SignalDatabase.attachments.setArchiveTransferState(AttachmentId(1L), AttachmentTable.ArchiveTransferState.NONE)
-    SignalDatabase.attachments.setTransferState(messageId, AttachmentId(1L), AttachmentTable.TRANSFER_PROGRESS_DONE)
-    SignalDatabase.attachments.finalizeAttachmentAfterUpload(AttachmentId(1L), AttachmentTableTestUtil.createUploadResult(AttachmentId(1L)))
+    val messageId = PirtchDatabase.messages.insertMessageInbox(message).map { it.messageId }.get()
+    PirtchDatabase.attachments.setArchiveTransferState(AttachmentId(1L), AttachmentTable.ArchiveTransferState.NONE)
+    PirtchDatabase.attachments.setTransferState(messageId, AttachmentId(1L), AttachmentTable.TRANSFER_PROGRESS_DONE)
+    PirtchDatabase.attachments.finalizeAttachmentAfterUpload(AttachmentId(1L), AttachmentTableTestUtil.createUploadResult(AttachmentId(1L)))
 
     // WHEN
-    val attachments = SignalDatabase.attachments.getAttachmentsThatNeedArchiveUpload()
+    val attachments = PirtchDatabase.attachments.getAttachmentsThatNeedArchiveUpload()
 
     // THEN
     assertThat(attachments).isEmpty()
@@ -365,13 +365,13 @@ class AttachmentTableTest {
     val blobUncompressed = AppDependencies.blobs.forData(uncompressData).createForSingleSessionInMemory()
     val attachment = createAttachment(1, blobUncompressed, TransformProperties.empty())
     val message = createIncomingMessage(serverTime = 0.days, attachment = attachment, expiresIn = 5.days)
-    val messageId = SignalDatabase.messages.insertMessageInbox(message).map { it.messageId }.get()
-    SignalDatabase.attachments.setArchiveTransferState(AttachmentId(1L), AttachmentTable.ArchiveTransferState.NONE)
-    SignalDatabase.attachments.setTransferState(messageId, AttachmentId(1L), AttachmentTable.TRANSFER_PROGRESS_DONE)
-    SignalDatabase.attachments.finalizeAttachmentAfterUpload(AttachmentId(1L), AttachmentTableTestUtil.createUploadResult(AttachmentId(1L)))
+    val messageId = PirtchDatabase.messages.insertMessageInbox(message).map { it.messageId }.get()
+    PirtchDatabase.attachments.setArchiveTransferState(AttachmentId(1L), AttachmentTable.ArchiveTransferState.NONE)
+    PirtchDatabase.attachments.setTransferState(messageId, AttachmentId(1L), AttachmentTable.TRANSFER_PROGRESS_DONE)
+    PirtchDatabase.attachments.finalizeAttachmentAfterUpload(AttachmentId(1L), AttachmentTableTestUtil.createUploadResult(AttachmentId(1L)))
 
     // WHEN
-    val attachments = SignalDatabase.attachments.getAttachmentsThatNeedArchiveUpload()
+    val attachments = PirtchDatabase.attachments.getAttachmentsThatNeedArchiveUpload()
 
     // THEN
     assertThat(attachments).isNotEmpty()
@@ -384,14 +384,14 @@ class AttachmentTableTest {
     val blobUncompressed = AppDependencies.blobs.forData(uncompressData).createForSingleSessionInMemory()
     val attachment = createAttachment(1, blobUncompressed, TransformProperties.empty())
     val message = createIncomingMessage(serverTime = 0.days, attachment = attachment, expiresIn = 5.days)
-    val messageId = SignalDatabase.messages.insertMessageInbox(message).map { it.messageId }.get()
-    SignalDatabase.messages.markExpireStarted(messageId)
-    SignalDatabase.attachments.setArchiveTransferState(AttachmentId(1L), AttachmentTable.ArchiveTransferState.NONE)
-    SignalDatabase.attachments.setTransferState(messageId, AttachmentId(1L), AttachmentTable.TRANSFER_PROGRESS_DONE)
-    SignalDatabase.attachments.finalizeAttachmentAfterUpload(AttachmentId(1L), AttachmentTableTestUtil.createUploadResult(AttachmentId(1L)))
+    val messageId = PirtchDatabase.messages.insertMessageInbox(message).map { it.messageId }.get()
+    PirtchDatabase.messages.markExpireStarted(messageId)
+    PirtchDatabase.attachments.setArchiveTransferState(AttachmentId(1L), AttachmentTable.ArchiveTransferState.NONE)
+    PirtchDatabase.attachments.setTransferState(messageId, AttachmentId(1L), AttachmentTable.TRANSFER_PROGRESS_DONE)
+    PirtchDatabase.attachments.finalizeAttachmentAfterUpload(AttachmentId(1L), AttachmentTableTestUtil.createUploadResult(AttachmentId(1L)))
 
     // WHEN
-    val attachments = SignalDatabase.attachments.getAttachmentsThatNeedArchiveUpload()
+    val attachments = PirtchDatabase.attachments.getAttachmentsThatNeedArchiveUpload()
 
     // THEN
     assertThat(attachments).isNotEmpty()
@@ -404,13 +404,13 @@ class AttachmentTableTest {
     val blobUncompressed = AppDependencies.blobs.forData(uncompressData).createForSingleSessionInMemory()
     val attachment = createAttachment(1, blobUncompressed, TransformProperties.empty(), contentType = MediaUtil.LONG_TEXT)
     val message = createIncomingMessage(serverTime = 0.days, attachment = attachment)
-    val messageId = SignalDatabase.messages.insertMessageInbox(message).map { it.messageId }.get()
-    SignalDatabase.attachments.setArchiveTransferState(AttachmentId(1L), AttachmentTable.ArchiveTransferState.NONE)
-    SignalDatabase.attachments.setTransferState(messageId, AttachmentId(1L), AttachmentTable.TRANSFER_PROGRESS_DONE)
-    SignalDatabase.attachments.finalizeAttachmentAfterUpload(AttachmentId(1L), AttachmentTableTestUtil.createUploadResult(AttachmentId(1L)))
+    val messageId = PirtchDatabase.messages.insertMessageInbox(message).map { it.messageId }.get()
+    PirtchDatabase.attachments.setArchiveTransferState(AttachmentId(1L), AttachmentTable.ArchiveTransferState.NONE)
+    PirtchDatabase.attachments.setTransferState(messageId, AttachmentId(1L), AttachmentTable.TRANSFER_PROGRESS_DONE)
+    PirtchDatabase.attachments.finalizeAttachmentAfterUpload(AttachmentId(1L), AttachmentTableTestUtil.createUploadResult(AttachmentId(1L)))
 
     // WHEN
-    val attachments = SignalDatabase.attachments.getAttachmentsThatNeedArchiveUpload()
+    val attachments = PirtchDatabase.attachments.getAttachmentsThatNeedArchiveUpload()
 
     // THEN
     assertThat(attachments).isEmpty()
@@ -441,26 +441,26 @@ class AttachmentTableTest {
     val attachment2 = createAttachmentPointer("remote-key-2".toByteArray(), data.size)
 
     // Insert Message 1
-    val message1Result = SignalDatabase.messages.insertMessageInbox(createIncomingMessage(serverTime = 0.days, attachment = attachment1)).get()
+    val message1Result = PirtchDatabase.messages.insertMessageInbox(createIncomingMessage(serverTime = 0.days, attachment = attachment1)).get()
     val message1Id = message1Result.messageId
     val attachment1Id = message1Result.insertedAttachments!![attachment1]!!
     // AttachmentDownloadJob#onAdded
-    SignalDatabase.attachments.setTransferState(message1Id, attachment1Id, AttachmentTable.TRANSFER_PROGRESS_STARTED)
+    PirtchDatabase.attachments.setTransferState(message1Id, attachment1Id, AttachmentTable.TRANSFER_PROGRESS_STARTED)
 
     // Insert Message 2
-    val message2Result = SignalDatabase.messages.insertMessageInbox(createIncomingMessage(serverTime = 1.days, attachment = attachment2)).get()
+    val message2Result = PirtchDatabase.messages.insertMessageInbox(createIncomingMessage(serverTime = 1.days, attachment = attachment2)).get()
     val message2Id = message2Result.messageId
     val attachment2Id = message2Result.insertedAttachments!![attachment2]!!
     // AttachmentDownloadJob#onAdded
-    SignalDatabase.attachments.setTransferState(message2Id, attachment2Id, AttachmentTable.TRANSFER_PROGRESS_STARTED)
+    PirtchDatabase.attachments.setTransferState(message2Id, attachment2Id, AttachmentTable.TRANSFER_PROGRESS_STARTED)
 
     // Finalize Attachment 1 download
-    SignalDatabase.attachments.finalizeAttachmentAfterDownload(message1Id, attachment1Id, ByteArrayInputStream(data))
+    PirtchDatabase.attachments.finalizeAttachmentAfterDownload(message1Id, attachment1Id, ByteArrayInputStream(data))
     // CopyAttachmentToArchiveJob#onAdded
-    SignalDatabase.attachments.setArchiveTransferState(attachment1Id, AttachmentTable.ArchiveTransferState.COPY_PENDING)
+    PirtchDatabase.attachments.setArchiveTransferState(attachment1Id, AttachmentTable.ArchiveTransferState.COPY_PENDING)
 
     // Verify Attachment 1 data matches original Attachment 1 data from insert
-    var dbAttachment1 = SignalDatabase.attachments.getAttachment(attachment1Id)!!
+    var dbAttachment1 = PirtchDatabase.attachments.getAttachment(attachment1Id)!!
     assertThat(dbAttachment1.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.COPY_PENDING)
     assertThat(dbAttachment1.remoteKey).isEqualTo(Base64.encodeWithPadding("remote-key-1".toByteArray()))
 
@@ -468,11 +468,11 @@ class AttachmentTableTest {
     val attachment1InitialPlaintextHash = dbAttachment1.dataHash!!
 
     // Finalize Attachment 2
-    SignalDatabase.attachments.finalizeAttachmentAfterDownload(message2Id, attachment2Id, ByteArrayInputStream(data))
+    PirtchDatabase.attachments.finalizeAttachmentAfterDownload(message2Id, attachment2Id, ByteArrayInputStream(data))
 
     // Verify Attachment 1 data matches Attachment 2 data from insert and dedupe in finalize
-    dbAttachment1 = SignalDatabase.attachments.getAttachment(attachment1Id)!!
-    var dbAttachment2 = SignalDatabase.attachments.getAttachment(attachment2Id)!!
+    dbAttachment1 = PirtchDatabase.attachments.getAttachment(attachment1Id)!!
+    var dbAttachment2 = PirtchDatabase.attachments.getAttachment(attachment2Id)!!
     assertThat(dbAttachment1.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.NONE)
     assertThat(dbAttachment2.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.NONE)
     assertThat(dbAttachment1.remoteKey).isEqualTo(dbAttachment2.remoteKey)
@@ -482,20 +482,20 @@ class AttachmentTableTest {
     val attachment2InitialPlaintextHash = dbAttachment2.dataHash!!
 
     // "Finish" Copy to Archive for Attachment 1
-    SignalDatabase.attachments.setArchiveTransferState(attachment1Id, attachment1InitialRemoteKey, attachment1InitialPlaintextHash, AttachmentTable.ArchiveTransferState.FINISHED)
+    PirtchDatabase.attachments.setArchiveTransferState(attachment1Id, attachment1InitialRemoteKey, attachment1InitialPlaintextHash, AttachmentTable.ArchiveTransferState.FINISHED)
 
-    dbAttachment1 = SignalDatabase.attachments.getAttachment(attachment1Id)!!
-    dbAttachment2 = SignalDatabase.attachments.getAttachment(attachment2Id)!!
+    dbAttachment1 = PirtchDatabase.attachments.getAttachment(attachment1Id)!!
+    dbAttachment2 = PirtchDatabase.attachments.getAttachment(attachment2Id)!!
 
     // Verify Attachment 1 and 2 are not updated as FINISHED since Attachment 1's media name parts have changed
     assertThat(dbAttachment1.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.NONE)
     assertThat(dbAttachment2.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.NONE)
 
     // "Finish" Copy to Archive for Attachment 2
-    SignalDatabase.attachments.setArchiveTransferState(attachment2Id, attachment2InitialRemoteKey, attachment2InitialPlaintextHash, AttachmentTable.ArchiveTransferState.FINISHED)
+    PirtchDatabase.attachments.setArchiveTransferState(attachment2Id, attachment2InitialRemoteKey, attachment2InitialPlaintextHash, AttachmentTable.ArchiveTransferState.FINISHED)
 
-    dbAttachment1 = SignalDatabase.attachments.getAttachment(attachment1Id)!!
-    dbAttachment2 = SignalDatabase.attachments.getAttachment(attachment2Id)!!
+    dbAttachment1 = PirtchDatabase.attachments.getAttachment(attachment1Id)!!
+    dbAttachment2 = PirtchDatabase.attachments.getAttachment(attachment2Id)!!
 
     // Verify Attachment 1 and 2 are updated as FINISHED
     assertThat(dbAttachment1.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.FINISHED)
@@ -507,14 +507,14 @@ class AttachmentTableTest {
     val data = byteArrayOf(1, 2, 3, 4, 5)
     val attachment = createAttachmentPointer("remote-key-1".toByteArray(), data.size)
 
-    val messageResult = SignalDatabase.messages.insertMessageInbox(createIncomingMessage(serverTime = 0.days, attachment = attachment)).get()
+    val messageResult = PirtchDatabase.messages.insertMessageInbox(createIncomingMessage(serverTime = 0.days, attachment = attachment)).get()
     val attachmentId = messageResult.insertedAttachments!![attachment]!!
-    SignalDatabase.attachments.setTransferState(messageResult.messageId, attachmentId, AttachmentTable.TRANSFER_PROGRESS_STARTED)
+    PirtchDatabase.attachments.setTransferState(messageResult.messageId, attachmentId, AttachmentTable.TRANSFER_PROGRESS_STARTED)
 
     // Data is restored from a local backup file, not the archive CDN
-    SignalDatabase.attachments.finalizeAttachmentAfterDownload(messageResult.messageId, attachmentId, ByteArrayInputStream(data), archiveRestore = true, restoredFromArchiveCdn = false)
+    PirtchDatabase.attachments.finalizeAttachmentAfterDownload(messageResult.messageId, attachmentId, ByteArrayInputStream(data), archiveRestore = true, restoredFromArchiveCdn = false)
 
-    val result = SignalDatabase.attachments.getAttachment(attachmentId)!!
+    val result = PirtchDatabase.attachments.getAttachment(attachmentId)!!
     assertThat(result.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.NONE)
     assertThat(result.archiveCdn).isNull()
   }
@@ -524,17 +524,17 @@ class AttachmentTableTest {
     val data = byteArrayOf(1, 2, 3, 4, 5)
     val attachment = createAttachmentPointer("remote-key-1".toByteArray(), data.size)
 
-    val messageResult = SignalDatabase.messages.insertMessageInbox(createIncomingMessage(serverTime = 0.days, attachment = attachment)).get()
+    val messageResult = PirtchDatabase.messages.insertMessageInbox(createIncomingMessage(serverTime = 0.days, attachment = attachment)).get()
     val attachmentId = messageResult.insertedAttachments!![attachment]!!
-    SignalDatabase.attachments.setTransferState(messageResult.messageId, attachmentId, AttachmentTable.TRANSFER_PROGRESS_STARTED)
+    PirtchDatabase.attachments.setTransferState(messageResult.messageId, attachmentId, AttachmentTable.TRANSFER_PROGRESS_STARTED)
 
     setDataHashEnd(attachmentId, "kMDoNIQjPGiuKzZHUCcLBiIF5wsvE7dqLKvvKG1JLmc=")
-    SignalDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.PERMANENT_FAILURE)
+    PirtchDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.PERMANENT_FAILURE)
 
-    SignalDatabase.attachments.finalizeAttachmentAfterDownload(messageResult.messageId, attachmentId, ByteArrayInputStream(data), archiveRestore = true, restoredFromArchiveCdn = true)
+    PirtchDatabase.attachments.finalizeAttachmentAfterDownload(messageResult.messageId, attachmentId, ByteArrayInputStream(data), archiveRestore = true, restoredFromArchiveCdn = true)
 
     // Local bytes are back, so the thumbnail is eligible for archiving again
-    assertThat(SignalDatabase.attachments.getArchiveThumbnailTransferState(attachmentId)).isEqualTo(AttachmentTable.ArchiveTransferState.NONE)
+    assertThat(PirtchDatabase.attachments.getArchiveThumbnailTransferState(attachmentId)).isEqualTo(AttachmentTable.ArchiveTransferState.NONE)
   }
 
   @Test
@@ -542,14 +542,14 @@ class AttachmentTableTest {
     val data = byteArrayOf(1, 2, 3, 4, 5)
     val attachment = createAttachmentPointer("remote-key-1".toByteArray(), data.size)
 
-    val messageResult = SignalDatabase.messages.insertMessageInbox(createIncomingMessage(serverTime = 0.days, attachment = attachment)).get()
+    val messageResult = PirtchDatabase.messages.insertMessageInbox(createIncomingMessage(serverTime = 0.days, attachment = attachment)).get()
     val attachmentId = messageResult.insertedAttachments!![attachment]!!
-    SignalDatabase.attachments.setTransferState(messageResult.messageId, attachmentId, AttachmentTable.TRANSFER_PROGRESS_STARTED)
-    SignalDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.PERMANENT_FAILURE)
+    PirtchDatabase.attachments.setTransferState(messageResult.messageId, attachmentId, AttachmentTable.TRANSFER_PROGRESS_STARTED)
+    PirtchDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.PERMANENT_FAILURE)
 
-    SignalDatabase.attachments.finalizeAttachmentAfterDownload(messageResult.messageId, attachmentId, ByteArrayInputStream(data))
+    PirtchDatabase.attachments.finalizeAttachmentAfterDownload(messageResult.messageId, attachmentId, ByteArrayInputStream(data))
 
-    assertThat(SignalDatabase.attachments.getArchiveThumbnailTransferState(attachmentId)).isEqualTo(AttachmentTable.ArchiveTransferState.PERMANENT_FAILURE)
+    assertThat(PirtchDatabase.attachments.getArchiveThumbnailTransferState(attachmentId)).isEqualTo(AttachmentTable.ArchiveTransferState.PERMANENT_FAILURE)
   }
 
   @Test
@@ -557,15 +557,15 @@ class AttachmentTableTest {
     val data = byteArrayOf(1, 2, 3, 4, 5)
     val attachment = createAttachmentPointer("remote-key-1".toByteArray(), data.size)
 
-    val messageResult = SignalDatabase.messages.insertMessageInbox(createIncomingMessage(serverTime = 0.days, attachment = attachment)).get()
+    val messageResult = PirtchDatabase.messages.insertMessageInbox(createIncomingMessage(serverTime = 0.days, attachment = attachment)).get()
     val attachmentId = messageResult.insertedAttachments!![attachment]!!
-    SignalDatabase.attachments.setTransferState(messageResult.messageId, attachmentId, AttachmentTable.TRANSFER_PROGRESS_STARTED)
-    SignalDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
+    PirtchDatabase.attachments.setTransferState(messageResult.messageId, attachmentId, AttachmentTable.TRANSFER_PROGRESS_STARTED)
+    PirtchDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
 
-    SignalDatabase.attachments.finalizeAttachmentAfterDownload(messageResult.messageId, attachmentId, ByteArrayInputStream(data), archiveRestore = true, restoredFromArchiveCdn = true)
+    PirtchDatabase.attachments.finalizeAttachmentAfterDownload(messageResult.messageId, attachmentId, ByteArrayInputStream(data), archiveRestore = true, restoredFromArchiveCdn = true)
 
     // Only PERMANENT_FAILURE is lifted, an already-archived thumbnail keeps its state
-    assertThat(SignalDatabase.attachments.getArchiveThumbnailTransferState(attachmentId)).isEqualTo(AttachmentTable.ArchiveTransferState.FINISHED)
+    assertThat(PirtchDatabase.attachments.getArchiveThumbnailTransferState(attachmentId)).isEqualTo(AttachmentTable.ArchiveTransferState.FINISHED)
   }
 
   @Test
@@ -573,14 +573,14 @@ class AttachmentTableTest {
     val data = byteArrayOf(1, 2, 3, 4, 5)
     val attachment = createAttachmentPointer("remote-key-1".toByteArray(), data.size)
 
-    val messageResult = SignalDatabase.messages.insertMessageInbox(createIncomingMessage(serverTime = 0.days, attachment = attachment)).get()
+    val messageResult = PirtchDatabase.messages.insertMessageInbox(createIncomingMessage(serverTime = 0.days, attachment = attachment)).get()
     val attachmentId = messageResult.insertedAttachments!![attachment]!!
-    SignalDatabase.attachments.setTransferState(messageResult.messageId, attachmentId, AttachmentTable.TRANSFER_PROGRESS_STARTED)
+    PirtchDatabase.attachments.setTransferState(messageResult.messageId, attachmentId, AttachmentTable.TRANSFER_PROGRESS_STARTED)
 
     // Data is restored directly from the archive CDN
-    SignalDatabase.attachments.finalizeAttachmentAfterDownload(messageResult.messageId, attachmentId, ByteArrayInputStream(data), archiveRestore = true, restoredFromArchiveCdn = true)
+    PirtchDatabase.attachments.finalizeAttachmentAfterDownload(messageResult.messageId, attachmentId, ByteArrayInputStream(data), archiveRestore = true, restoredFromArchiveCdn = true)
 
-    val result = SignalDatabase.attachments.getAttachment(attachmentId)!!
+    val result = PirtchDatabase.attachments.getAttachment(attachmentId)!!
     assertThat(result.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.FINISHED)
   }
 
@@ -596,39 +596,39 @@ class AttachmentTableTest {
     val attachment3 = createAttachmentPointer("remote-key-3".toByteArray(), data3.size)
 
     // Insert messages with attachments
-    val message1Result = SignalDatabase.messages.insertMessageInbox(createIncomingMessage(serverTime = 0.days, attachment = attachment1)).get()
+    val message1Result = PirtchDatabase.messages.insertMessageInbox(createIncomingMessage(serverTime = 0.days, attachment = attachment1)).get()
     val attachment1Id = message1Result.insertedAttachments!![attachment1]!!
-    SignalDatabase.attachments.setTransferState(message1Result.messageId, attachment1Id, AttachmentTable.TRANSFER_PROGRESS_STARTED)
-    SignalDatabase.attachments.finalizeAttachmentAfterDownload(message1Result.messageId, attachment1Id, ByteArrayInputStream(data1))
+    PirtchDatabase.attachments.setTransferState(message1Result.messageId, attachment1Id, AttachmentTable.TRANSFER_PROGRESS_STARTED)
+    PirtchDatabase.attachments.finalizeAttachmentAfterDownload(message1Result.messageId, attachment1Id, ByteArrayInputStream(data1))
 
-    val message2Result = SignalDatabase.messages.insertMessageInbox(createIncomingMessage(serverTime = 1.days, attachment = attachment2)).get()
+    val message2Result = PirtchDatabase.messages.insertMessageInbox(createIncomingMessage(serverTime = 1.days, attachment = attachment2)).get()
     val attachment2Id = message2Result.insertedAttachments!![attachment2]!!
-    SignalDatabase.attachments.setTransferState(message2Result.messageId, attachment2Id, AttachmentTable.TRANSFER_PROGRESS_STARTED)
-    SignalDatabase.attachments.finalizeAttachmentAfterDownload(message2Result.messageId, attachment2Id, ByteArrayInputStream(data2))
+    PirtchDatabase.attachments.setTransferState(message2Result.messageId, attachment2Id, AttachmentTable.TRANSFER_PROGRESS_STARTED)
+    PirtchDatabase.attachments.finalizeAttachmentAfterDownload(message2Result.messageId, attachment2Id, ByteArrayInputStream(data2))
 
-    val message3Result = SignalDatabase.messages.insertMessageInbox(createIncomingMessage(serverTime = 2.days, attachment = attachment3)).get()
+    val message3Result = PirtchDatabase.messages.insertMessageInbox(createIncomingMessage(serverTime = 2.days, attachment = attachment3)).get()
     val attachment3Id = message3Result.insertedAttachments!![attachment3]!!
-    SignalDatabase.attachments.setTransferState(message3Result.messageId, attachment3Id, AttachmentTable.TRANSFER_PROGRESS_STARTED)
-    SignalDatabase.attachments.finalizeAttachmentAfterDownload(message3Result.messageId, attachment3Id, ByteArrayInputStream(data3))
+    PirtchDatabase.attachments.setTransferState(message3Result.messageId, attachment3Id, AttachmentTable.TRANSFER_PROGRESS_STARTED)
+    PirtchDatabase.attachments.finalizeAttachmentAfterDownload(message3Result.messageId, attachment3Id, ByteArrayInputStream(data3))
 
     // Ensure attachments are in NONE state
-    assertThat(SignalDatabase.attachments.getAttachment(attachment1Id)!!.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.NONE)
-    assertThat(SignalDatabase.attachments.getAttachment(attachment2Id)!!.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.NONE)
-    assertThat(SignalDatabase.attachments.getAttachment(attachment3Id)!!.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.NONE)
+    assertThat(PirtchDatabase.attachments.getAttachment(attachment1Id)!!.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.NONE)
+    assertThat(PirtchDatabase.attachments.getAttachment(attachment2Id)!!.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.NONE)
+    assertThat(PirtchDatabase.attachments.getAttachment(attachment3Id)!!.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.NONE)
 
     // Build media objects only for attachments 1 and 2 (not 3)
-    val dbAttachment1 = SignalDatabase.attachments.getAttachment(attachment1Id)!!
-    val dbAttachment2 = SignalDatabase.attachments.getAttachment(attachment2Id)!!
+    val dbAttachment1 = PirtchDatabase.attachments.getAttachment(attachment1Id)!!
+    val dbAttachment2 = PirtchDatabase.attachments.getAttachment(attachment2Id)!!
 
     val mediaId1 = MediaName.fromPlaintextHashAndRemoteKey(
       dbAttachment1.dataHash!!.decodeBase64OrThrow(),
       dbAttachment1.remoteKey!!.decodeBase64OrThrow()
-    ).toMediaId(SignalStore.backup.mediaRootBackupKey).encode()
+    ).toMediaId(PirtchStore.backup.mediaRootBackupKey).encode()
 
     val mediaId2 = MediaName.fromPlaintextHashAndRemoteKey(
       dbAttachment2.dataHash!!.decodeBase64OrThrow(),
       dbAttachment2.remoteKey!!.decodeBase64OrThrow()
-    ).toMediaId(SignalStore.backup.mediaRootBackupKey).encode()
+    ).toMediaId(PirtchStore.backup.mediaRootBackupKey).encode()
 
     val archivedMediaObjects = setOf(
       ArchivedMediaObject(mediaId = mediaId1, cdn = 5),
@@ -636,14 +636,14 @@ class AttachmentTableTest {
     )
 
     // WHEN
-    val updatedCount = SignalDatabase.attachments.setArchiveFinishedForMatchingMediaObjects(archivedMediaObjects)
+    val updatedCount = PirtchDatabase.attachments.setArchiveFinishedForMatchingMediaObjects(archivedMediaObjects)
 
     // THEN
     assertThat(updatedCount).isEqualTo(2)
 
-    val resultAttachment1 = SignalDatabase.attachments.getAttachment(attachment1Id)!!
-    val resultAttachment2 = SignalDatabase.attachments.getAttachment(attachment2Id)!!
-    val resultAttachment3 = SignalDatabase.attachments.getAttachment(attachment3Id)!!
+    val resultAttachment1 = PirtchDatabase.attachments.getAttachment(attachment1Id)!!
+    val resultAttachment2 = PirtchDatabase.attachments.getAttachment(attachment2Id)!!
+    val resultAttachment3 = PirtchDatabase.attachments.getAttachment(attachment3Id)!!
 
     // Attachments 1 and 2 should be FINISHED with their respective CDNs
     assertThat(resultAttachment1.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.FINISHED)
@@ -662,17 +662,17 @@ class AttachmentTableTest {
     val data = byteArrayOf(1, 2, 3, 4, 5)
     val attachment = createAttachmentPointer("remote-key-1".toByteArray(), data.size)
 
-    val messageResult = SignalDatabase.messages.insertMessageInbox(createIncomingMessage(serverTime = 0.days, attachment = attachment)).get()
+    val messageResult = PirtchDatabase.messages.insertMessageInbox(createIncomingMessage(serverTime = 0.days, attachment = attachment)).get()
     val attachmentId = messageResult.insertedAttachments!![attachment]!!
-    SignalDatabase.attachments.setTransferState(messageResult.messageId, attachmentId, AttachmentTable.TRANSFER_PROGRESS_STARTED)
-    SignalDatabase.attachments.finalizeAttachmentAfterDownload(messageResult.messageId, attachmentId, ByteArrayInputStream(data))
+    PirtchDatabase.attachments.setTransferState(messageResult.messageId, attachmentId, AttachmentTable.TRANSFER_PROGRESS_STARTED)
+    PirtchDatabase.attachments.finalizeAttachmentAfterDownload(messageResult.messageId, attachmentId, ByteArrayInputStream(data))
 
     // WHEN
-    val updatedCount = SignalDatabase.attachments.setArchiveFinishedForMatchingMediaObjects(emptySet())
+    val updatedCount = PirtchDatabase.attachments.setArchiveFinishedForMatchingMediaObjects(emptySet())
 
     // THEN
     assertThat(updatedCount).isEqualTo(0)
-    assertThat(SignalDatabase.attachments.getAttachment(attachmentId)!!.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.NONE)
+    assertThat(PirtchDatabase.attachments.getAttachment(attachmentId)!!.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.NONE)
   }
 
   @Test
@@ -681,26 +681,26 @@ class AttachmentTableTest {
     val data = byteArrayOf(1, 2, 3, 4, 5)
     val attachment = createAttachmentPointer("remote-key-1".toByteArray(), data.size)
 
-    val messageResult = SignalDatabase.messages.insertMessageInbox(createIncomingMessage(serverTime = 0.days, attachment = attachment)).get()
+    val messageResult = PirtchDatabase.messages.insertMessageInbox(createIncomingMessage(serverTime = 0.days, attachment = attachment)).get()
     val attachmentId = messageResult.insertedAttachments!![attachment]!!
-    SignalDatabase.attachments.setTransferState(messageResult.messageId, attachmentId, AttachmentTable.TRANSFER_PROGRESS_STARTED)
-    SignalDatabase.attachments.finalizeAttachmentAfterDownload(messageResult.messageId, attachmentId, ByteArrayInputStream(data))
+    PirtchDatabase.attachments.setTransferState(messageResult.messageId, attachmentId, AttachmentTable.TRANSFER_PROGRESS_STARTED)
+    PirtchDatabase.attachments.finalizeAttachmentAfterDownload(messageResult.messageId, attachmentId, ByteArrayInputStream(data))
 
     // Mark as already FINISHED
-    SignalDatabase.attachments.setArchiveTransferState(attachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
+    PirtchDatabase.attachments.setArchiveTransferState(attachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
 
-    val dbAttachment = SignalDatabase.attachments.getAttachment(attachmentId)!!
+    val dbAttachment = PirtchDatabase.attachments.getAttachment(attachmentId)!!
     val mediaId = MediaName.fromPlaintextHashAndRemoteKey(
       dbAttachment.dataHash!!.decodeBase64OrThrow(),
       dbAttachment.remoteKey!!.decodeBase64OrThrow()
-    ).toMediaId(SignalStore.backup.mediaRootBackupKey).encode()
+    ).toMediaId(PirtchStore.backup.mediaRootBackupKey).encode()
 
     val archivedMediaObjects = setOf(
       ArchivedMediaObject(mediaId = mediaId, cdn = 5)
     )
 
     // WHEN
-    val updatedCount = SignalDatabase.attachments.setArchiveFinishedForMatchingMediaObjects(archivedMediaObjects)
+    val updatedCount = PirtchDatabase.attachments.setArchiveFinishedForMatchingMediaObjects(archivedMediaObjects)
 
     // THEN - should not update since already FINISHED
     assertThat(updatedCount).isEqualTo(0)
@@ -715,9 +715,9 @@ class AttachmentTableTest {
     val attachmentId = seedOffloadCandidate()
     val snapshotVersion = commitSnapshotFor(attachmentId, markSeenOnRemote = true)
 
-    SignalDatabase.attachments.markEligibleAttachmentsAsOptimized(lastCompletedCrawlVersion = snapshotVersion, minimumAge = 30.days, now = pastTheOffloadWindow())
+    PirtchDatabase.attachments.markEligibleAttachmentsAsOptimized(lastCompletedCrawlVersion = snapshotVersion, minimumAge = 30.days, now = pastTheOffloadWindow())
 
-    assertThat(SignalDatabase.attachments.getAttachment(attachmentId)!!.transferState).isEqualTo(AttachmentTable.TRANSFER_RESTORE_OFFLOADED)
+    assertThat(PirtchDatabase.attachments.getAttachment(attachmentId)!!.transferState).isEqualTo(AttachmentTable.TRANSFER_RESTORE_OFFLOADED)
   }
 
   @Test
@@ -725,9 +725,9 @@ class AttachmentTableTest {
     val attachmentId = seedOffloadCandidate()
     val snapshotVersion = commitSnapshotFor(attachmentId, markSeenOnRemote = false)
 
-    SignalDatabase.attachments.markEligibleAttachmentsAsOptimized(lastCompletedCrawlVersion = snapshotVersion, minimumAge = 30.days, now = pastTheOffloadWindow())
+    PirtchDatabase.attachments.markEligibleAttachmentsAsOptimized(lastCompletedCrawlVersion = snapshotVersion, minimumAge = 30.days, now = pastTheOffloadWindow())
 
-    assertThat(SignalDatabase.attachments.getAttachment(attachmentId)!!.transferState).isEqualTo(AttachmentTable.TRANSFER_PROGRESS_DONE)
+    assertThat(PirtchDatabase.attachments.getAttachment(attachmentId)!!.transferState).isEqualTo(AttachmentTable.TRANSFER_PROGRESS_DONE)
   }
 
   @Test
@@ -735,9 +735,9 @@ class AttachmentTableTest {
     val attachmentId = seedOffloadCandidate()
     commitSnapshotFor(attachmentId, markSeenOnRemote = true)
 
-    SignalDatabase.attachments.markEligibleAttachmentsAsOptimized(lastCompletedCrawlVersion = -1, minimumAge = 30.days, now = pastTheOffloadWindow())
+    PirtchDatabase.attachments.markEligibleAttachmentsAsOptimized(lastCompletedCrawlVersion = -1, minimumAge = 30.days, now = pastTheOffloadWindow())
 
-    assertThat(SignalDatabase.attachments.getAttachment(attachmentId)!!.transferState).isEqualTo(AttachmentTable.TRANSFER_PROGRESS_DONE)
+    assertThat(PirtchDatabase.attachments.getAttachment(attachmentId)!!.transferState).isEqualTo(AttachmentTable.TRANSFER_PROGRESS_DONE)
   }
 
   /**
@@ -748,7 +748,7 @@ class AttachmentTableTest {
     val attachmentIds = List(TEST_PAGE_SIZE * 3) { seedOffloadCandidate() }
     val snapshotVersion = commitSnapshotForAll(attachmentIds, markSeenOnRemote = true)
 
-    SignalDatabase.attachments.markEligibleAttachmentsAsOptimized(lastCompletedCrawlVersion = snapshotVersion, minimumAge = 30.days, now = pastTheOffloadWindow(), pageSize = TEST_PAGE_SIZE)
+    PirtchDatabase.attachments.markEligibleAttachmentsAsOptimized(lastCompletedCrawlVersion = snapshotVersion, minimumAge = 30.days, now = pastTheOffloadWindow(), pageSize = TEST_PAGE_SIZE)
 
     assertThat(attachmentIds.count { isOffloaded(it) }).isEqualTo(attachmentIds.size)
   }
@@ -762,7 +762,7 @@ class AttachmentTableTest {
     val attachmentIds = List(TEST_PAGE_SIZE * 3) { seedOffloadCandidate() }
     val snapshotVersion = commitSnapshotForAll(attachmentIds, markSeenOnRemote = false)
 
-    SignalDatabase.attachments.markEligibleAttachmentsAsOptimized(lastCompletedCrawlVersion = snapshotVersion, minimumAge = 30.days, now = pastTheOffloadWindow(), pageSize = TEST_PAGE_SIZE)
+    PirtchDatabase.attachments.markEligibleAttachmentsAsOptimized(lastCompletedCrawlVersion = snapshotVersion, minimumAge = 30.days, now = pastTheOffloadWindow(), pageSize = TEST_PAGE_SIZE)
 
     assertThat(attachmentIds.count { isOffloaded(it) }).isEqualTo(0)
   }
@@ -776,7 +776,7 @@ class AttachmentTableTest {
     val snapshotVersion = commitSnapshotFor(attachmentId, markSeenOnRemote = true)
     markAsSticker(attachmentId)
 
-    SignalDatabase.attachments.markEligibleAttachmentsAsOptimized(lastCompletedCrawlVersion = snapshotVersion, minimumAge = 30.days, now = pastTheOffloadWindow())
+    PirtchDatabase.attachments.markEligibleAttachmentsAsOptimized(lastCompletedCrawlVersion = snapshotVersion, minimumAge = 30.days, now = pastTheOffloadWindow())
 
     assertThat(isOffloaded(attachmentId)).isFalse()
   }
@@ -789,7 +789,7 @@ class AttachmentTableTest {
     val attachmentId = seedOffloadCandidate(contentType = MediaUtil.IMAGE_JPEG)
     val snapshotVersion = commitSnapshotFor(attachmentId, markSeenOnRemote = true)
 
-    SignalDatabase.attachments.markEligibleAttachmentsAsOptimized(lastCompletedCrawlVersion = snapshotVersion, minimumAge = 30.days, now = pastTheOffloadWindow())
+    PirtchDatabase.attachments.markEligibleAttachmentsAsOptimized(lastCompletedCrawlVersion = snapshotVersion, minimumAge = 30.days, now = pastTheOffloadWindow())
 
     assertThat(isOffloaded(attachmentId)).isFalse()
   }
@@ -804,7 +804,7 @@ class AttachmentTableTest {
     val evaluatedAt = pastTheOffloadWindow()
     markRestoredAt(attachmentId, evaluatedAt)
 
-    SignalDatabase.attachments.markEligibleAttachmentsAsOptimized(lastCompletedCrawlVersion = snapshotVersion, minimumAge = 30.days, now = evaluatedAt)
+    PirtchDatabase.attachments.markEligibleAttachmentsAsOptimized(lastCompletedCrawlVersion = snapshotVersion, minimumAge = 30.days, now = evaluatedAt)
 
     assertThat(isOffloaded(attachmentId)).isFalse()
   }
@@ -814,7 +814,7 @@ class AttachmentTableTest {
     val attachmentId = seedOffloadCandidate()
     val snapshotVersion = commitSnapshotFor(attachmentId, markSeenOnRemote = true)
 
-    SignalDatabase.attachments.markEligibleAttachmentsAsOptimized(lastCompletedCrawlVersion = snapshotVersion, minimumAge = 30.days, now = System.currentTimeMillis())
+    PirtchDatabase.attachments.markEligibleAttachmentsAsOptimized(lastCompletedCrawlVersion = snapshotVersion, minimumAge = 30.days, now = System.currentTimeMillis())
 
     assertThat(isOffloaded(attachmentId)).isFalse()
   }
@@ -824,7 +824,7 @@ class AttachmentTableTest {
 
   /** A full locator, because a partial one makes reading the attachment back blow up on the sticker fields. */
   private fun markAsSticker(attachmentId: AttachmentId) {
-    SignalDatabase.rawDatabase
+    PirtchDatabase.rawDatabase
       .update(AttachmentTable.TABLE_NAME)
       .values(
         AttachmentTable.STICKER_ID to 7,
@@ -837,7 +837,7 @@ class AttachmentTableTest {
   }
 
   private fun markRestoredAt(attachmentId: AttachmentId, restoredAt: Long) {
-    SignalDatabase.rawDatabase
+    PirtchDatabase.rawDatabase
       .update(AttachmentTable.TABLE_NAME)
       .values(AttachmentTable.OFFLOAD_RESTORED_AT to restoredAt)
       .where("${AttachmentTable.ID} = ?", attachmentId.id)
@@ -845,7 +845,7 @@ class AttachmentTableTest {
   }
 
   private fun setDataHashEnd(attachmentId: AttachmentId, hashEnd: String) {
-    SignalDatabase.rawDatabase
+    PirtchDatabase.rawDatabase
       .update(AttachmentTable.TABLE_NAME)
       .values(AttachmentTable.DATA_HASH_END to hashEnd)
       .where("${AttachmentTable.ID} = ?", attachmentId.id)
@@ -856,12 +856,12 @@ class AttachmentTableTest {
   private fun seedOffloadCandidate(contentType: String = "application/pdf"): AttachmentId {
     val data = byteArrayOf(1, 2, 3, 4, 5)
     val attachment = createAttachmentPointer(Random.nextBytes(32), data.size, contentType = contentType)
-    val messageResult = SignalDatabase.messages.insertMessageInbox(createIncomingMessage(serverTime = System.currentTimeMillis().milliseconds, attachment = attachment)).get()
+    val messageResult = PirtchDatabase.messages.insertMessageInbox(createIncomingMessage(serverTime = System.currentTimeMillis().milliseconds, attachment = attachment)).get()
     val attachmentId = messageResult.insertedAttachments!![attachment]!!
 
-    SignalDatabase.attachments.setTransferState(messageResult.messageId, attachmentId, AttachmentTable.TRANSFER_PROGRESS_STARTED)
-    SignalDatabase.attachments.finalizeAttachmentAfterDownload(messageResult.messageId, attachmentId, ByteArrayInputStream(data))
-    SignalDatabase.attachments.setArchiveTransferState(attachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
+    PirtchDatabase.attachments.setTransferState(messageResult.messageId, attachmentId, AttachmentTable.TRANSFER_PROGRESS_STARTED)
+    PirtchDatabase.attachments.finalizeAttachmentAfterDownload(messageResult.messageId, attachmentId, ByteArrayInputStream(data))
+    PirtchDatabase.attachments.setArchiveTransferState(attachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
 
     return attachmentId
   }
@@ -875,44 +875,44 @@ class AttachmentTableTest {
     val entries: MutableList<BackupMediaSnapshotTable.MediaEntry> = mutableListOf()
 
     for (attachmentId in attachmentIds) {
-      val attachment = SignalDatabase.attachments.getAttachment(attachmentId)!!
+      val attachment = PirtchDatabase.attachments.getAttachment(attachmentId)!!
       val plaintextHash = attachment.dataHash!!.decodeBase64OrThrow()
       val remoteKey = attachment.remoteKey!!.decodeBase64OrThrow()
-      val mediaId = MediaName.fromPlaintextHashAndRemoteKey(plaintextHash, remoteKey).toMediaId(SignalStore.backup.mediaRootBackupKey).encode()
+      val mediaId = MediaName.fromPlaintextHashAndRemoteKey(plaintextHash, remoteKey).toMediaId(PirtchStore.backup.mediaRootBackupKey).encode()
 
       mediaIds += mediaId
       entries += BackupMediaSnapshotTable.MediaEntry(mediaId = mediaId, cdn = 3, plaintextHash = plaintextHash, remoteKey = remoteKey, isThumbnail = false)
     }
 
-    SignalDatabase.backupMediaSnapshots.writePendingMediaEntries(entries)
-    SignalDatabase.backupMediaSnapshots.commitPendingRows()
+    PirtchDatabase.backupMediaSnapshots.writePendingMediaEntries(entries)
+    PirtchDatabase.backupMediaSnapshots.commitPendingRows()
 
-    val snapshotVersion = SignalDatabase.backupMediaSnapshots.getCurrentSnapshotVersion()
+    val snapshotVersion = PirtchDatabase.backupMediaSnapshots.getCurrentSnapshotVersion()
     if (markSeenOnRemote) {
-      SignalDatabase.backupMediaSnapshots.markSeenOnRemote(mediaIds, snapshotVersion)
+      PirtchDatabase.backupMediaSnapshots.markSeenOnRemote(mediaIds, snapshotVersion)
     }
 
     return snapshotVersion
   }
 
   private fun isOffloaded(attachmentId: AttachmentId): Boolean {
-    return SignalDatabase.attachments.getAttachment(attachmentId)!!.transferState == AttachmentTable.TRANSFER_RESTORE_OFFLOADED
+    return PirtchDatabase.attachments.getAttachment(attachmentId)!!.transferState == AttachmentTable.TRANSFER_RESTORE_OFFLOADED
   }
 
   private fun commitSnapshotFor(attachmentId: AttachmentId, markSeenOnRemote: Boolean): Long {
-    val attachment = SignalDatabase.attachments.getAttachment(attachmentId)!!
+    val attachment = PirtchDatabase.attachments.getAttachment(attachmentId)!!
     val plaintextHash = attachment.dataHash!!.decodeBase64OrThrow()
     val remoteKey = attachment.remoteKey!!.decodeBase64OrThrow()
-    val mediaId = MediaName.fromPlaintextHashAndRemoteKey(plaintextHash, remoteKey).toMediaId(SignalStore.backup.mediaRootBackupKey).encode()
+    val mediaId = MediaName.fromPlaintextHashAndRemoteKey(plaintextHash, remoteKey).toMediaId(PirtchStore.backup.mediaRootBackupKey).encode()
 
-    SignalDatabase.backupMediaSnapshots.writePendingMediaEntries(
+    PirtchDatabase.backupMediaSnapshots.writePendingMediaEntries(
       listOf(BackupMediaSnapshotTable.MediaEntry(mediaId = mediaId, cdn = 3, plaintextHash = plaintextHash, remoteKey = remoteKey, isThumbnail = false))
     )
-    SignalDatabase.backupMediaSnapshots.commitPendingRows()
+    PirtchDatabase.backupMediaSnapshots.commitPendingRows()
 
-    val snapshotVersion = SignalDatabase.backupMediaSnapshots.getCurrentSnapshotVersion()
+    val snapshotVersion = PirtchDatabase.backupMediaSnapshots.getCurrentSnapshotVersion()
     if (markSeenOnRemote) {
-      SignalDatabase.backupMediaSnapshots.markSeenOnRemote(listOf(mediaId), snapshotVersion)
+      PirtchDatabase.backupMediaSnapshots.markSeenOnRemote(listOf(mediaId), snapshotVersion)
     }
 
     return snapshotVersion
@@ -938,9 +938,9 @@ class AttachmentTableTest {
   private fun createAttachmentPointer(key: ByteArray, size: Int, contentType: String = MediaUtil.IMAGE_JPEG): Attachment {
     return PointerAttachment.forPointer(
       pointer = Optional.of(
-        SignalServiceAttachmentPointer(
+        PirtchServiceAttachmentPointer(
           cdnNumber = 3,
-          remoteId = SignalServiceAttachmentRemoteId.V4("asdf"),
+          remoteId = PirtchServiceAttachmentRemoteId.V4("asdf"),
           contentType = contentType,
           key = key,
           size = Optional.of(size),

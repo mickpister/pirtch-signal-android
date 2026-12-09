@@ -9,7 +9,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import org.junit.Before
 import org.junit.Test
-import org.signal.core.ui.compose.Snackbars
+import org.pirtch.core.ui.compose.Snackbars
 
 class SnackbarStateConsumerRegistryTest {
 

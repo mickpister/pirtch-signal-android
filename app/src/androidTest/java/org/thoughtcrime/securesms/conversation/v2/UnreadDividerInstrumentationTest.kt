@@ -23,16 +23,16 @@ import assertk.assertions.isLessThan
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.MainActivity
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.conversation.ConversationIntents
 import org.thoughtcrime.securesms.database.MessageType
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.mms.IncomingMessage
 import org.thoughtcrime.securesms.mms.OutgoingMessage
 import org.thoughtcrime.securesms.recipients.Recipient
-import org.thoughtcrime.securesms.testing.SignalActivityRule
+import org.thoughtcrime.securesms.testing.PirtchActivityRule
 import java.util.Collections
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -51,13 +51,13 @@ import java.util.concurrent.TimeUnit
 class UnreadDividerInstrumentationTest {
 
   @get:Rule
-  val harness = SignalActivityRule(othersCount = 2)
+  val harness = PirtchActivityRule(othersCount = 2)
 
   @Test
   fun opensScrolledToOldestUnreadWithCorrectDividerState() {
     val recipientId = harness.others.first()
-    SignalDatabase.recipients.setProfileSharing(recipientId, true)
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipientId))
+    PirtchDatabase.recipients.setProfileSharing(recipientId, true)
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipientId))
 
     val totalUnread = 50
     val oldestSentTime = 1000L
@@ -70,8 +70,8 @@ class UnreadDividerInstrumentationTest {
     }
 
     // Derive expectations from the DB the same way the app does, so the test is robust to any extra system rows.
-    val expectedUnreadCount = SignalDatabase.messages.getUnreadCount(threadId)
-    val firstUnreadPosition = SignalDatabase.messages.getMessagePositionByDateReceivedTimestamp(threadId, oldestSentTime, false)
+    val expectedUnreadCount = PirtchDatabase.messages.getUnreadCount(threadId)
+    val firstUnreadPosition = PirtchDatabase.messages.getMessagePositionByDateReceivedTimestamp(threadId, oldestSentTime, false)
 
     launch(recipientId).use { launched ->
       val result = await(timeoutMs = 20_000, description = "conversation scrolled to oldest unread") {
@@ -95,16 +95,16 @@ class UnreadDividerInstrumentationTest {
   @Test
   fun fullyReadConversationOpensAtBottomWithoutDivider() {
     val recipientId = harness.others.first()
-    SignalDatabase.recipients.setProfileSharing(recipientId, true)
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipientId))
+    PirtchDatabase.recipients.setProfileSharing(recipientId, true)
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipientId))
 
     val total = 50
     for (i in 0 until total) {
       insertIncoming(threadId, recipientId, time = 1000L + i, body = "read $i")
     }
-    SignalDatabase.threads.setRead(threadId)
+    PirtchDatabase.threads.setRead(threadId)
     // Precondition: nothing is unread, so there should be no divider.
-    assertThat(SignalDatabase.messages.getUnreadCount(threadId)).isEqualTo(0)
+    assertThat(PirtchDatabase.messages.getUnreadCount(threadId)).isEqualTo(0)
 
     launch(recipientId).use { launched ->
       val result = await(timeoutMs = 20_000, description = "fully-read conversation opened at the bottom") {
@@ -126,8 +126,8 @@ class UnreadDividerInstrumentationTest {
   @Test
   fun outgoingMessageNewerThanUnreadClearsDivider() {
     val recipientId = harness.others.first()
-    SignalDatabase.recipients.setProfileSharing(recipientId, true)
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipientId))
+    PirtchDatabase.recipients.setProfileSharing(recipientId, true)
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipientId))
 
     // A few unread incoming messages, then a newer outgoing reply. Kept small so all rows load in the initial page.
     insertIncoming(threadId, recipientId, time = 1000L, body = "unread 0")
@@ -139,11 +139,11 @@ class UnreadDividerInstrumentationTest {
       expiresIn = 0,
       sentTimeMillis = 1003L
     )
-    SignalDatabase.messages.insertMessageOutbox(outgoing, threadId)
+    PirtchDatabase.messages.insertMessageOutbox(outgoing, threadId)
 
     // Precondition: the messages are still unread at the DB level, so the divider would show if it weren't for the
     // newer outgoing message clearing it.
-    assertThat(SignalDatabase.messages.getUnreadCount(threadId)).isGreaterThan(0)
+    assertThat(PirtchDatabase.messages.getUnreadCount(threadId)).isGreaterThan(0)
 
     launch(recipientId).use { launched ->
       val cleared = await(timeoutMs = 20_000, description = "divider cleared by newer outgoing message") {
@@ -162,8 +162,8 @@ class UnreadDividerInstrumentationTest {
   @Test
   fun scrollingToBottomMarksEverythingReadAndDrainsUnreadCount() {
     val recipientId = harness.others.first()
-    SignalDatabase.recipients.setProfileSharing(recipientId, true)
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipientId))
+    PirtchDatabase.recipients.setProfileSharing(recipientId, true)
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipientId))
 
     val total = 50
     for (i in 0 until total) {
@@ -177,7 +177,7 @@ class UnreadDividerInstrumentationTest {
         val recycler = launched.latestConversationFragment()?.view?.findViewById<RecyclerView>(R.id.conversation_item_recycler)
         if ((recycler?.childCount ?: 0) > 0) true else null
       }
-      assertThat(SignalDatabase.messages.getUnreadCount(threadId)).isGreaterThan(0)
+      assertThat(PirtchDatabase.messages.getUnreadCount(threadId)).isGreaterThan(0)
 
       // Jump to the newest message; revealing it marks every earlier message read (MarkReadHelper.onViewsRevealed).
       runOnMain {
@@ -186,7 +186,7 @@ class UnreadDividerInstrumentationTest {
 
       // Scrolling through the thread drains the unread count to 0.
       await(timeoutMs = 20_000, description = "unread count reaches 0 after scrolling to the bottom") {
-        if (SignalDatabase.messages.getUnreadCount(threadId) == 0) true else null
+        if (PirtchDatabase.messages.getUnreadCount(threadId) == 0) true else null
       }
     }
   }
@@ -194,8 +194,8 @@ class UnreadDividerInstrumentationTest {
   @Test
   fun scrollingPartwayLeavesExactlyTheUnreadMessagesBelowTheViewport() {
     val recipientId = harness.others.first()
-    SignalDatabase.recipients.setProfileSharing(recipientId, true)
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipientId))
+    PirtchDatabase.recipients.setProfileSharing(recipientId, true)
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipientId))
 
     val total = 50
     for (i in 0 until total) {
@@ -222,7 +222,7 @@ class UnreadDividerInstrumentationTest {
       val settledCount = await(timeoutMs = 20_000, description = "unread count to match the newest visible position") {
         val recycler = launched.latestConversationFragment()?.view?.findViewById<RecyclerView>(R.id.conversation_item_recycler)
         val newestVisiblePosition = (recycler?.layoutManager as? LinearLayoutManager)?.findFirstVisibleItemPosition() ?: return@await null
-        val unreadCount = SignalDatabase.messages.getUnreadCount(threadId)
+        val unreadCount = PirtchDatabase.messages.getUnreadCount(threadId)
         if (newestVisiblePosition >= 0 && unreadCount == newestVisiblePosition) unreadCount else null
       }
 
@@ -247,7 +247,7 @@ class UnreadDividerInstrumentationTest {
       receivedTimeMillis = time,
       body = body
     )
-    return SignalDatabase.messages.insertMessageInbox(message, threadId).get().messageId
+    return PirtchDatabase.messages.insertMessageInbox(message, threadId).get().messageId
   }
 
   private data class Observed(

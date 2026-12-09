@@ -6,8 +6,8 @@
 package org.thoughtcrime.securesms.glide.cache
 
 import com.bumptech.glide.load.Options
-import org.signal.core.util.logging.Log
-import org.signal.glide.common.io.InputStreamFactory
+import org.pirtch.core.util.logging.Log
+import org.pirtch.glide.common.io.InputStreamFactory
 
 /**
  * See [WebpSanResourceDecoder]

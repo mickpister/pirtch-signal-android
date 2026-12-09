@@ -3,19 +3,19 @@ package org.thoughtcrime.securesms.database.model
 import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
-import org.signal.core.database.SqlUtil
-import org.signal.core.util.CursorUtil
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.util.CursorUtil
 import org.thoughtcrime.securesms.avatar.Avatar
 import org.thoughtcrime.securesms.avatar.Avatars
 import org.thoughtcrime.securesms.database.DatabaseTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.databaseprotos.CustomAvatar
 import org.thoughtcrime.securesms.groups.GroupId
 
 /**
  * Database which manages the record keeping for custom created avatars.
  */
-class AvatarPickerDatabase(context: Context, databaseHelper: SignalDatabase) : DatabaseTable(context, databaseHelper) {
+class AvatarPickerDatabase(context: Context, databaseHelper: PirtchDatabase) : DatabaseTable(context, databaseHelper) {
 
   companion object {
     const val TABLE_NAME = "avatar_picker"
@@ -50,7 +50,7 @@ class AvatarPickerDatabase(context: Context, databaseHelper: SignalDatabase) : D
       throw IllegalArgumentException("Must save this avatar before trying to mark usage.")
     }
 
-    val db = databaseHelper.signalWritableDatabase
+    val db = databaseHelper.pirtchWritableDatabase
     val where = ID_WHERE
     val args = SqlUtil.buildArgs(databaseId.id)
     val values = ContentValues(1)
@@ -65,7 +65,7 @@ class AvatarPickerDatabase(context: Context, databaseHelper: SignalDatabase) : D
       throw IllegalArgumentException("Cannot update an unsaved avatar")
     }
 
-    val db = databaseHelper.signalWritableDatabase
+    val db = databaseHelper.pirtchWritableDatabase
     val where = ID_WHERE
     val values = ContentValues(1)
 
@@ -79,7 +79,7 @@ class AvatarPickerDatabase(context: Context, databaseHelper: SignalDatabase) : D
       throw IllegalArgumentException("Cannot delete an unsaved avatar.")
     }
 
-    val db = databaseHelper.signalWritableDatabase
+    val db = databaseHelper.pirtchWritableDatabase
     val where = ID_WHERE
     val args = SqlUtil.buildArgs(databaseId.id)
 
@@ -87,7 +87,7 @@ class AvatarPickerDatabase(context: Context, databaseHelper: SignalDatabase) : D
   }
 
   private fun saveAvatar(avatar: Avatar, groupId: GroupId?): Avatar {
-    val db = databaseHelper.signalWritableDatabase
+    val db = databaseHelper.pirtchWritableDatabase
     val databaseId = avatar.databaseId
 
     if (databaseId is Avatar.DatabaseId.DoNotPersist) {
@@ -119,7 +119,7 @@ class AvatarPickerDatabase(context: Context, databaseHelper: SignalDatabase) : D
   }
 
   fun getAllAvatars(): List<Avatar> {
-    val db = databaseHelper.signalReadableDatabase
+    val db = databaseHelper.pirtchReadableDatabase
     val results = mutableListOf<Avatar>()
 
     db.query(TABLE_NAME, SqlUtil.buildArgs(ID, AVATAR), null, null, null, null, null)?.use {
@@ -143,7 +143,7 @@ class AvatarPickerDatabase(context: Context, databaseHelper: SignalDatabase) : D
   }
 
   private fun getAvatars(groupId: GroupId?): List<Avatar> {
-    val db = databaseHelper.signalReadableDatabase
+    val db = databaseHelper.pirtchReadableDatabase
     val orderBy = "$LAST_USED DESC"
     val results = mutableListOf<Avatar>()
 

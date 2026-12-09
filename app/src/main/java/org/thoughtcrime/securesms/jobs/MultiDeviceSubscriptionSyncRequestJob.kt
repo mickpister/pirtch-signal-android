@@ -1,16 +1,16 @@
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.CoroutineJob
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.jobmanager.impl.SealedSenderConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.OutgoingContent
-import org.whispersystems.signalservice.internal.push.SyncMessage
+import org.whispersystems.pirtchservice.internal.push.SyncMessage
 
 /**
  * Sends a sync message to linked devices to notify them to refresh subscription status.
@@ -52,12 +52,12 @@ class MultiDeviceSubscriptionSyncRequestJob private constructor(parameters: Para
       return Result.failure()
     }
 
-    if (!SignalStore.account.isMultiDevice) {
+    if (!PirtchStore.account.isMultiDevice) {
       Log.i(TAG, "Not multi device, aborting...")
       return Result.success()
     }
 
-    val result = SignalNetwork.messageService.sendSyncMessage(
+    val result = PirtchNetwork.messageService.sendSyncMessage(
       timestamp = System.currentTimeMillis(),
       envelopeContent = OutgoingContent.syncFetchLatest(SyncMessage.FetchLatest.Type.SUBSCRIPTION_STATUS),
       urgent = false,

@@ -2,8 +2,8 @@ package org.thoughtcrime.securesms.net
 
 import okhttp3.Interceptor
 import okhttp3.Response
-import org.signal.core.util.logging.Log
-import org.signal.core.util.logging.Log.tag
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.logging.Log.tag
 import org.thoughtcrime.securesms.util.LinkUtil.isValidPreviewUrl
 import java.io.IOException
 

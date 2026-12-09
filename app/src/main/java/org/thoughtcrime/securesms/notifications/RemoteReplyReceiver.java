@@ -25,11 +25,11 @@ import android.os.Bundle;
 
 import androidx.core.app.RemoteInput;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.database.MessageTable.MarkedMessageInfo;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.model.ParentStoryId;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.mms.OutgoingMessage;
@@ -75,7 +75,7 @@ public class RemoteReplyReceiver extends BroadcastReceiver {
     if (responseText != null) {
       PendingResult finisher = goAsync();
 
-      SignalExecutors.BOUNDED.execute(() -> {
+      PirtchExecutors.BOUNDED.execute(() -> {
         try {
           long threadId;
 
@@ -98,7 +98,7 @@ public class RemoteReplyReceiver extends BroadcastReceiver {
                                                                  splitMessage.getBody(),
                                                                  parentStoryId);
 
-              threadId = MessageSender.send(context, reply, -1, MessageSender.SendType.SIGNAL, null, null);
+              threadId = MessageSender.send(context, reply, -1, MessageSender.SendType.PIRTCH, null, null);
               break;
             }
             default:
@@ -109,7 +109,7 @@ public class RemoteReplyReceiver extends BroadcastReceiver {
                          .addStickyThread(new ConversationId(threadId, groupStoryId != Long.MIN_VALUE ? groupStoryId : null),
                                                   intent.getLongExtra(EARLIEST_TIMESTAMP, System.currentTimeMillis()));
 
-          List<MarkedMessageInfo> messageIds = SignalDatabase.threads().setRead(threadId);
+          List<MarkedMessageInfo> messageIds = PirtchDatabase.threads().setRead(threadId);
 
           AppDependencies.getMessageNotifier().updateNotification(context);
           MarkReadReceiver.process(messageIds);

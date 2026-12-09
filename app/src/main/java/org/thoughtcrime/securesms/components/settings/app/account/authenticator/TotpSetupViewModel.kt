@@ -15,16 +15,16 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.appsettings.routes.navigateBack
-import org.signal.appsettings.routes.navigateTo
-import org.signal.appsettings.totpsetup.TotpSetupAction
-import org.signal.appsettings.totpsetup.TotpSetupEvent
-import org.signal.appsettings.totpsetup.TotpSetupState
-import org.signal.appsettings.totpsetup.TotpSetupState.Dialog
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.logging.Log
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.appsettings.routes.navigateTo
+import org.pirtch.appsettings.totpsetup.TotpSetupAction
+import org.pirtch.appsettings.totpsetup.TotpSetupEvent
+import org.pirtch.appsettings.totpsetup.TotpSetupState
+import org.pirtch.appsettings.totpsetup.TotpSetupState.Dialog
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.logging.Log
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 

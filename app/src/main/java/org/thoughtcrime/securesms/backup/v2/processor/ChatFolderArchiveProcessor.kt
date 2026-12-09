@@ -7,14 +7,14 @@ package org.thoughtcrime.securesms.backup.v2.processor
 
 import androidx.core.content.contentValuesOf
 import okio.ByteString.Companion.toByteString
-import org.signal.archive.proto.ChatFolder
-import org.signal.archive.proto.Frame
-import org.signal.archive.stream.BackupFrameEmitter
-import org.signal.core.database.SqlUtil
-import org.signal.core.database.insertInto
-import org.signal.core.util.Base64
-import org.signal.core.util.UuidUtil
-import org.signal.core.util.logging.Log
+import org.pirtch.archive.proto.ChatFolder
+import org.pirtch.archive.proto.Frame
+import org.pirtch.archive.stream.BackupFrameEmitter
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.database.insertInto
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.UuidUtil
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.backup.v2.ExportState
 import org.thoughtcrime.securesms.backup.v2.ImportSkips
 import org.thoughtcrime.securesms.backup.v2.ImportState
@@ -22,9 +22,9 @@ import org.thoughtcrime.securesms.components.settings.app.chats.folders.ChatFold
 import org.thoughtcrime.securesms.database.ChatFolderTables.ChatFolderMembershipTable
 import org.thoughtcrime.securesms.database.ChatFolderTables.ChatFolderTable
 import org.thoughtcrime.securesms.database.ChatFolderTables.MembershipType
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
-import org.signal.archive.proto.ChatFolder as ChatFolderProto
+import org.pirtch.archive.proto.ChatFolder as ChatFolderProto
 
 /**
  * Handles exporting and importing [ChatFolderRecord]s.
@@ -33,7 +33,7 @@ object ChatFolderArchiveProcessor {
 
   private val TAG = Log.tag(ChatFolderArchiveProcessor::class)
 
-  fun export(db: SignalDatabase, exportState: ExportState, emitter: BackupFrameEmitter) {
+  fun export(db: PirtchDatabase, exportState: ExportState, emitter: BackupFrameEmitter) {
     val folders = db
       .chatFoldersTable
       .getCurrentChatFolders()
@@ -77,7 +77,7 @@ object ChatFolderArchiveProcessor {
       return
     }
 
-    val chatFolderId = SignalDatabase
+    val chatFolderId = PirtchDatabase
       .writableDatabase
       .insertInto(ChatFolderTable.TABLE_NAME)
       .values(
@@ -100,12 +100,12 @@ object ChatFolderArchiveProcessor {
 
     val includedChatsQueries = chatFolder.includedRecipientIds.toMembershipInsertQueries(chatFolderId, importState, MembershipType.INCLUDED)
     includedChatsQueries.forEach {
-      SignalDatabase.writableDatabase.execSQL(it.where, it.whereArgs)
+      PirtchDatabase.writableDatabase.execSQL(it.where, it.whereArgs)
     }
 
     val excludedChatsQueries = chatFolder.excludedRecipientIds.toMembershipInsertQueries(chatFolderId, importState, MembershipType.EXCLUDED)
     excludedChatsQueries.forEach {
-      SignalDatabase.writableDatabase.execSQL(it.where, it.whereArgs)
+      PirtchDatabase.writableDatabase.execSQL(it.where, it.whereArgs)
     }
   }
 }
@@ -141,7 +141,7 @@ private fun ChatFolderProto.FolderType.toLocal(): ChatFolderRecord.FolderType {
 private fun List<Long>.toMembershipInsertQueries(chatFolderId: Long, importState: ImportState, membershipType: MembershipType): List<SqlUtil.Query> {
   val values = this
     .mapNotNull { importState.remoteToLocalRecipientId[it] }
-    .map { recipientId -> importState.recipientIdToLocalThreadId[recipientId] ?: SignalDatabase.threads.getOrCreateThreadIdFor(recipientId, importState.recipientIdToIsGroup[recipientId] == true) }
+    .map { recipientId -> importState.recipientIdToLocalThreadId[recipientId] ?: PirtchDatabase.threads.getOrCreateThreadIdFor(recipientId, importState.recipientIdToIsGroup[recipientId] == true) }
     .map { threadId ->
       contentValuesOf(
         ChatFolderMembershipTable.CHAT_FOLDER_ID to chatFolderId,

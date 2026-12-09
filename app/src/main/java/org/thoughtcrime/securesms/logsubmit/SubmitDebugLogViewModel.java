@@ -9,11 +9,11 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
-import org.signal.core.util.Stopwatch;
-import org.signal.core.util.logging.Log;
-import org.signal.core.util.tracing.Tracer;
-import org.signal.debuglogsviewer.DebugLogsViewer;
-import org.signal.remoteconfig.RemoteConfig;
+import org.pirtch.core.util.Stopwatch;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.core.util.tracing.Tracer;
+import org.pirtch.debuglogsviewer.DebugLogsViewer;
+import org.pirtch.remoteconfig.RemoteConfig;
 import org.thoughtcrime.securesms.database.LogDatabase;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.util.SingleLiveEvent;

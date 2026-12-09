@@ -7,7 +7,7 @@ import io.reactivex.rxjava3.schedulers.Schedulers
 import org.thoughtcrime.securesms.conversation.ConversationMessage
 import org.thoughtcrime.securesms.database.GroupReceiptTable
 import org.thoughtcrime.securesms.database.RxDatabaseObserver
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.MessageRecord
 import org.thoughtcrime.securesms.database.withAttachments
 import org.thoughtcrime.securesms.recipients.Recipient
@@ -29,7 +29,7 @@ class MyStoriesRepository(context: Context) {
       .toObservable()
       .map {
         val allRecords = mutableListOf<MessageRecord>()
-        SignalDatabase.messages.getAllOutgoingStories(true, -1).use {
+        PirtchDatabase.messages.getAllOutgoingStories(true, -1).use {
           for (messageRecord in it) {
             allRecords.add(messageRecord)
           }
@@ -52,7 +52,7 @@ class MyStoriesRepository(context: Context) {
       stories = messageRecords.map { record ->
         MyStoriesState.DistributionStory(
           message = ConversationMessage.ConversationMessageFactory.createWithUnresolvedData(context, record, recipient),
-          views = SignalDatabase.groupReceipts.getGroupReceiptInfo(record.id).count { it.status == GroupReceiptTable.STATUS_VIEWED }
+          views = PirtchDatabase.groupReceipts.getGroupReceiptInfo(record.id).count { it.status == GroupReceiptTable.STATUS_VIEWED }
         )
       }
     )

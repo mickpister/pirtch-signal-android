@@ -11,8 +11,8 @@ import androidx.lifecycle.Lifecycle;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import org.signal.core.util.concurrent.SimpleTask;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.pirtch.core.util.concurrent.SimpleTask;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.recipients.Recipient;
 
 /**
@@ -56,7 +56,7 @@ public final class BlockUnblockDialog {
     Resources           resources = context.getResources();
 
     if (recipient.isGroup()) {
-      if (SignalDatabase.groups().isMember(recipient.requireGroupId())) {
+      if (PirtchDatabase.groups().isMember(recipient.requireGroupId())) {
         builder.setTitle(resources.getString(R.string.BlockUnblockDialog_block_and_leave_s, recipient.getDisplayName(context)));
         builder.setMessage(R.string.BlockUnblockDialog_you_will_no_longer_receive_messages_or_updates);
         builder.setPositiveButton(R.string.BlockUnblockDialog_block_and_leave, ((dialog, which) -> onBlock.run()));
@@ -69,7 +69,7 @@ public final class BlockUnblockDialog {
       }
     } else if (recipient.isReleaseNotes()) {
       builder.setTitle(resources.getString(R.string.BlockUnblockDialog_block_s, recipient.getDisplayName(context)));
-      builder.setMessage(R.string.BlockUnblockDialog_block_getting_signal_updates_and_news);
+      builder.setMessage(R.string.BlockUnblockDialog_block_getting_pirtch_updates_and_news);
       builder.setPositiveButton(R.string.BlockUnblockDialog_block, ((dialog, which) -> onBlock.run()));
       builder.setNegativeButton(android.R.string.cancel, null);
     } else {
@@ -101,7 +101,7 @@ public final class BlockUnblockDialog {
     Resources           resources = context.getResources();
 
     if (recipient.isGroup()) {
-      if (SignalDatabase.groups().isMember(recipient.requireGroupId())) {
+      if (PirtchDatabase.groups().isMember(recipient.requireGroupId())) {
         builder.setTitle(resources.getString(R.string.BlockUnblockDialog_unblock_s, recipient.getDisplayName(context)));
         builder.setMessage(R.string.BlockUnblockDialog_group_members_will_be_able_to_add_you);
         builder.setPositiveButton(R.string.RecipientPreferenceActivity_unblock, ((dialog, which) -> onUnblock.run()));
@@ -114,7 +114,7 @@ public final class BlockUnblockDialog {
       }
     } else if (recipient.isReleaseNotes()) {
       builder.setTitle(resources.getString(R.string.BlockUnblockDialog_unblock_s, recipient.getDisplayName(context)));
-      builder.setMessage(R.string.BlockUnblockDialog_resume_getting_signal_updates_and_news);
+      builder.setMessage(R.string.BlockUnblockDialog_resume_getting_pirtch_updates_and_news);
 
       builder.setPositiveButton(R.string.RecipientPreferenceActivity_unblock, ((dialog, which) -> onUnblock.run()));
       builder.setNegativeButton(android.R.string.cancel, null);
@@ -149,7 +149,7 @@ public final class BlockUnblockDialog {
     }
 
     if (recipient.isGroup()) {
-      Recipient adder = SignalDatabase.groups().getGroupInviter(recipient.requireGroupId());
+      Recipient adder = PirtchDatabase.groups().getGroupInviter(recipient.requireGroupId());
       if (adder != null) {
         builder.setMessage(context.getString(R.string.BlockUnblockDialog_report_spam_group_named_adder, adder.getDisplayName(context)));
       } else {

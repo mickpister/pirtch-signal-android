@@ -13,11 +13,11 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.withStyle
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Base64
-import org.signal.core.util.Hex
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.Hex
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.database.model.RecipientRecord
 import org.thoughtcrime.securesms.groups.GroupId
@@ -70,7 +70,7 @@ data class InternalConversationSettingsState(
         },
         sealedSenderAccessMode = recipient.sealedSenderAccessMode.toString(),
         phoneNumberSharing = recipient.phoneNumberSharing.name,
-        phoneNumberDiscoverability = SignalDatabase.recipients.getPhoneNumberDiscoverability(recipient.id)?.name ?: "null",
+        phoneNumberDiscoverability = PirtchDatabase.recipients.getPhoneNumberDiscoverability(recipient.id)?.name ?: "null",
         profileSharing = recipient.isProfileSharing.toString(),
         capabilities = buildCapabilities(recipient),
         hasServiceId = recipient.hasServiceId,
@@ -100,7 +100,7 @@ data class InternalConversationSettingsState(
       return if (recipient.isGroup) {
         AnnotatedString("null")
       } else {
-        val capabilities: RecipientRecord.Capabilities? = SignalDatabase.recipients.getCapabilities(recipient.id)
+        val capabilities: RecipientRecord.Capabilities? = PirtchDatabase.recipients.getCapabilities(recipient.id)
         if (capabilities != null) {
           val named = listOf(
             "usernameSyncMessages" to capabilities.usernameSyncMessages,

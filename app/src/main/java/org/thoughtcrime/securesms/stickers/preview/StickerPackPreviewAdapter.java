@@ -13,8 +13,8 @@ import com.bumptech.glide.RequestManager;
 import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions;
 
 import org.thoughtcrime.securesms.R;
-import org.signal.glide.apng.ApngOptions;
-import org.signal.glide.decryptableuri.DecryptableUri;
+import org.pirtch.glide.apng.ApngOptions;
+import org.pirtch.glide.decryptableuri.DecryptableUri;
 import org.thoughtcrime.securesms.stickers.StickerManifest;
 import org.thoughtcrime.securesms.stickers.StickerRemoteUri;
 

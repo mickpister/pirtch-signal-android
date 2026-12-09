@@ -11,10 +11,10 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import org.signal.appsettings.profilename.EditProfileNameScreen
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.emoji.LocalEmojiTextInput
-import org.thoughtcrime.securesms.components.emoji.SignalEmojiTextInput
+import org.pirtch.appsettings.profilename.EditProfileNameScreen
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.emoji.LocalEmojiTextInput
+import org.thoughtcrime.securesms.components.emoji.PirtchEmojiTextInput
 
 /**
  * Hosts [EditProfileNameScreen]. The view model navigates by sending events to [parentEventEmitter], so this works from
@@ -25,7 +25,7 @@ fun EditProfileNameEntry(parentEventEmitter: (AppSettingsNavigationEvent) -> Uni
   val viewModel: EditProfileNameViewModel = viewModel { EditProfileNameViewModel(parentEventEmitter, createSavedStateHandle()) }
   val state by viewModel.state.collectAsStateWithLifecycle()
 
-  CompositionLocalProvider(LocalEmojiTextInput provides SignalEmojiTextInput) {
+  CompositionLocalProvider(LocalEmojiTextInput provides PirtchEmojiTextInput) {
     EditProfileNameScreen(
       state = state,
       onEvent = viewModel::onEvent

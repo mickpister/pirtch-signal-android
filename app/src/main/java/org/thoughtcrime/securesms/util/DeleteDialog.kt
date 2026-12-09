@@ -4,12 +4,12 @@ import android.content.Context
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.core.SingleEmitter
-import org.signal.core.util.concurrent.SignalExecutors
+import org.pirtch.core.util.concurrent.PirtchExecutors
 import org.thoughtcrime.securesms.R
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.MessageRecord
 import org.thoughtcrime.securesms.jobs.MultiDeviceDeleteSyncJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.ratelimit.RateLimitUtil
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.sms.MessageSender
@@ -58,7 +58,7 @@ object DeleteDialog {
       builder.setPositiveButton(positiveButton) { _, _ ->
         DeleteProgressDialogAsyncTask(context, messageRecords) {
           emitter.onSuccess(DeleteResult.DeletedForMe(threadDeleted = it))
-        }.executeOnExecutor(SignalExecutors.BOUNDED)
+        }.executeOnExecutor(PirtchExecutors.BOUNDED)
       }
 
       if (MessageConstraintsUtil.isValidRemoteDeleteSend(messageRecords, System.currentTimeMillis()) && !isNoteToSelfDelete) {
@@ -78,16 +78,16 @@ object DeleteDialog {
   }
 
   private fun handleAdminDeleteForEveryone(context: Context, messageRecords: Set<MessageRecord>, emitter: SingleEmitter<DeleteResult>) {
-    if (SignalStore.uiHints.hasSeenAdminDeleteEducationDialog()) {
+    if (PirtchStore.uiHints.hasSeenAdminDeleteEducationDialog()) {
       handleDeleteForEveryone(context = context, messageRecords = messageRecords, emitter = emitter)
     } else {
       MaterialAlertDialogBuilder(context)
         .setTitle(context.getString(R.string.ConversationFragment_delete_for_everyone_title))
         .setMessage(context.resources.getQuantityString(R.plurals.ConversationFragment_delete_for_everyone_body, messageRecords.size, messageRecords.size))
         .setPositiveButton(R.string.ConversationFragment_delete_for_everyone) { _, _ ->
-          SignalStore.uiHints.setHasSeenAdminDeleteEducationDialog()
-          SignalExecutors.BOUNDED.execute {
-            SignalDatabase.recipients.markNeedsSync(Recipient.self().id)
+          PirtchStore.uiHints.setHasSeenAdminDeleteEducationDialog()
+          PirtchExecutors.BOUNDED.execute {
+            PirtchDatabase.recipients.markNeedsSync(Recipient.self().id)
             StorageSyncHelper.scheduleSyncForDataChange()
           }
           handleDeleteForEveryone(context = context, messageRecords = messageRecords, emitter = emitter)
@@ -99,13 +99,13 @@ object DeleteDialog {
   }
 
   private fun handleDeleteForEveryone(context: Context, messageRecords: Set<MessageRecord>, emitter: SingleEmitter<DeleteResult>) {
-    if (SignalStore.uiHints.hasConfirmedDeleteForEveryoneOnce()) {
+    if (PirtchStore.uiHints.hasConfirmedDeleteForEveryoneOnce()) {
       deleteForEveryone(messageRecords, emitter)
     } else {
       MaterialAlertDialogBuilder(context)
         .setMessage(R.string.ConversationFragment_this_message_will_be_deleted_for_everyone_in_the_conversation)
         .setPositiveButton(R.string.ConversationFragment_delete_for_everyone) { _, _ ->
-          SignalStore.uiHints.markHasConfirmedDeleteForEveryoneOnce()
+          PirtchStore.uiHints.markHasConfirmedDeleteForEveryoneOnce()
           deleteForEveryone(messageRecords, emitter)
         }
         .setNegativeButton(android.R.string.cancel) { _, _ -> emitter.onSuccess(DeleteResult.Cancelled) }
@@ -115,7 +115,7 @@ object DeleteDialog {
   }
 
   private fun deleteForEveryone(messageRecords: Set<MessageRecord>, emitter: SingleEmitter<DeleteResult>) {
-    SignalExecutors.BOUNDED.execute {
+    PirtchExecutors.BOUNDED.execute {
       messageRecords.forEach { message ->
         if (MessageConstraintsUtil.isValidRemoteDeleteSend(message, System.currentTimeMillis())) {
           MessageSender.sendRemoteDelete(message.id)
@@ -147,7 +147,7 @@ object DeleteDialog {
       var threadDeleted = false
 
       messageRecords.forEach { record ->
-        if (SignalDatabase.messages.deleteMessage(record.id)) {
+        if (PirtchDatabase.messages.deleteMessage(record.id)) {
           threadDeleted = true
         }
       }

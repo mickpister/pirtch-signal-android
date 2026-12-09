@@ -7,7 +7,7 @@ package org.thoughtcrime.securesms.testing.endpoints
 
 /**
  * Canned JSON bodies for the Stripe HTTP edge (`api.stripe.com`), matching the shapes parsed by
- * [org.signal.donations.StripeApi] / `org.signal.donations.json.*`. Used by handlers registered on
+ * [org.pirtch.donations.StripeApi] / `org.pirtch.donations.json.*`. Used by handlers registered on
  * an [EndpointResponder] to model "what Stripe returns" for a scenario.
  */
 object StripeResponses {

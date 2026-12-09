@@ -6,14 +6,14 @@
 package org.thoughtcrime.securesms.jobs
 
 import androidx.annotation.VisibleForTesting
-import org.signal.core.util.DiskUtil
-import org.signal.core.util.logging.Log
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.util.DiskUtil
+import org.pirtch.core.util.logging.Log
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.backup.v2.ArchiveRestoreProgress
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.milliseconds
@@ -33,8 +33,8 @@ class OptimizeMediaJob private constructor(parameters: Parameters) : Job(paramet
     private const val EVIDENCE_AGE_INTERVAL_MULTIPLIER = 4
 
     fun enqueue() {
-      if (!SignalStore.backup.optimizeStorage || !SignalStore.backup.backsUpMedia) {
-        Log.i(TAG, "Optimize media is not enabled, skipping. backsUpMedia: ${SignalStore.backup.backsUpMedia} optimizeStorage: ${SignalStore.backup.optimizeStorage}")
+      if (!PirtchStore.backup.optimizeStorage || !PirtchStore.backup.backsUpMedia) {
+        Log.i(TAG, "Optimize media is not enabled, skipping. backsUpMedia: ${PirtchStore.backup.backsUpMedia} optimizeStorage: ${PirtchStore.backup.optimizeStorage}")
         return
       }
 
@@ -52,12 +52,12 @@ class OptimizeMediaJob private constructor(parameters: Parameters) : Job(paramet
   )
 
   override fun run(): Result {
-    if (!SignalStore.backup.optimizeStorage || !SignalStore.backup.backsUpMedia) {
-      Log.i(TAG, "Optimize media is not enabled, aborting. backsUpMedia: ${SignalStore.backup.backsUpMedia} optimizeStorage: ${SignalStore.backup.optimizeStorage}")
+    if (!PirtchStore.backup.optimizeStorage || !PirtchStore.backup.backsUpMedia) {
+      Log.i(TAG, "Optimize media is not enabled, aborting. backsUpMedia: ${PirtchStore.backup.backsUpMedia} optimizeStorage: ${PirtchStore.backup.optimizeStorage}")
       return Result.success()
     }
 
-    if (SignalStore.backup.backupDownloadNotifierState != null) {
+    if (PirtchStore.backup.backupDownloadNotifierState != null) {
       Log.i(TAG, "Backup subscription is pending cancellation, skipping media optimization.")
       return Result.success()
     }
@@ -81,7 +81,7 @@ class OptimizeMediaJob private constructor(parameters: Parameters) : Job(paramet
 
     // Reclaims files nothing references anymore, which doesn't depend on CDN confirmation, so it has to run even when offloading is gated off.
     Log.i(TAG, "Deleting abandoned attachment files")
-    val count = SignalDatabase.attachments.deleteAbandonedAttachmentFiles()
+    val count = PirtchDatabase.attachments.deleteAbandonedAttachmentFiles()
     Log.i(TAG, "Deleted $count attachments")
 
     return Result.success()
@@ -91,7 +91,7 @@ class OptimizeMediaJob private constructor(parameters: Parameters) : Job(paramet
   @VisibleForTesting
   internal fun offloadVerifiedMedia(minimumAge: Duration, reconciliationInterval: Duration) {
     val crawlInterval = reconciliationInterval.coerceAtLeast(1.days)
-    val lastCompletedCrawlVersion = SignalStore.backup.lastCompletedReconciliationSnapshotVersion
+    val lastCompletedCrawlVersion = PirtchStore.backup.lastCompletedReconciliationSnapshotVersion
 
     if (lastCompletedCrawlVersion < 0) {
       Log.w(TAG, "No archive reconciliation has completed on this device yet. Not offloading anything until our media has been verified against the archive CDN.", true)
@@ -100,12 +100,12 @@ class OptimizeMediaJob private constructor(parameters: Parameters) : Job(paramet
     }
 
     val maxEvidenceAge = crawlInterval * EVIDENCE_AGE_INTERVAL_MULTIPLIER
-    val evidenceAge = (System.currentTimeMillis() - SignalStore.backup.lastCompletedReconciliationTime).milliseconds
+    val evidenceAge = (System.currentTimeMillis() - PirtchStore.backup.lastCompletedReconciliationTime).milliseconds
 
     // Refusing alone isn't enough here: a far-future timestamp keeps reading as untrustworthy until the clock catches up to it, which could be years.
     if (evidenceAge.isNegative()) {
       Log.w(TAG, "The last completed archive reconciliation is timestamped ${-evidenceAge} in the future, likely from a clock change. Discarding our verification state so a fresh crawl has to confirm our media again.", true)
-      SignalStore.backup.clearArchiveVerificationState()
+      PirtchStore.backup.clearArchiveVerificationState()
       ArchiveAttachmentReconciliationJob.enqueueToVerifyMediaBeforeOffloading(crawlInterval)
       return
     }
@@ -117,7 +117,7 @@ class OptimizeMediaJob private constructor(parameters: Parameters) : Job(paramet
     }
 
     Log.i(TAG, "Optimizing attachments older than $minimumAge")
-    SignalDatabase.attachments.markEligibleAttachmentsAsOptimized(lastCompletedCrawlVersion, minimumAge)
+    PirtchDatabase.attachments.markEligibleAttachmentsAsOptimized(lastCompletedCrawlVersion, minimumAge)
   }
 
   override fun serialize(): ByteArray? = null

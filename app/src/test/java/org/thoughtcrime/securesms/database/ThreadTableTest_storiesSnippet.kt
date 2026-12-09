@@ -17,7 +17,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.components.settings.app.chats.folders.ChatFolderRecord
 import org.thoughtcrime.securesms.conversationlist.model.ConversationFilter
 import org.thoughtcrime.securesms.database.model.ParentStoryId
@@ -50,57 +50,57 @@ class ThreadTableTest_storiesSnippet {
   @Test
   fun `clears snippet and hides unpinned thread with a story when its last message is deleted`() {
     // GIVEN
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipient))
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipient))
     val messageId = recipients.insertOutgoingMessage(recipient, body = "disappearing message")
-    SignalDatabase.threads.update(threadId, false)
+    PirtchDatabase.threads.update(threadId, false)
     insertIncomingStory(from = recipient, sentTimeMillis = System.currentTimeMillis())
 
-    assertEquals("disappearing message", SignalDatabase.threads.getThreadRecord(threadId)!!.snippet)
-    assertEquals(1, SignalDatabase.threads.getUnarchivedConversationListCount(ConversationFilter.OFF, allChats))
+    assertEquals("disappearing message", PirtchDatabase.threads.getThreadRecord(threadId)!!.snippet)
+    assertEquals(1, PirtchDatabase.threads.getUnarchivedConversationListCount(ConversationFilter.OFF, allChats))
 
     // WHEN
-    val threadDeleted = SignalDatabase.messages.deleteMessage(messageId)
+    val threadDeleted = PirtchDatabase.messages.deleteMessage(messageId)
 
     // THEN
     assertFalse(threadDeleted)
-    val record = SignalDatabase.threads.getThreadRecord(threadId)
+    val record = PirtchDatabase.threads.getThreadRecord(threadId)
     assertNotNull(record)
     assertNull(record!!.snippet)
     assertFalse(record.meaningfulMessages)
     assertEquals(0, record.snippetMessageId)
-    assertEquals(0, SignalDatabase.threads.getUnarchivedConversationListCount(ConversationFilter.OFF, allChats))
-    assertTrue(SignalDatabase.messages.containsStories(threadId))
+    assertEquals(0, PirtchDatabase.threads.getUnarchivedConversationListCount(ConversationFilter.OFF, allChats))
+    assertTrue(PirtchDatabase.messages.containsStories(threadId))
   }
 
   @Test
   fun `deletes unpinned thread without stories when its last message is deleted`() {
     // GIVEN
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipient))
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipient))
     val messageId = recipients.insertOutgoingMessage(recipient)
 
     // WHEN
-    val threadDeleted = SignalDatabase.messages.deleteMessage(messageId)
+    val threadDeleted = PirtchDatabase.messages.deleteMessage(messageId)
 
     // THEN
     assertTrue(threadDeleted)
-    assertFalse(SignalDatabase.threads.getThreadRecord(threadId)?.active ?: false)
-    assertEquals(0, SignalDatabase.threads.getUnarchivedConversationListCount(ConversationFilter.OFF, allChats))
+    assertFalse(PirtchDatabase.threads.getThreadRecord(threadId)?.active ?: false)
+    assertEquals(0, PirtchDatabase.threads.getUnarchivedConversationListCount(ConversationFilter.OFF, allChats))
   }
 
   @Test
   fun `leaves snippet alone for thread with a story when deletion is not allowed`() {
     // GIVEN
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipient))
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipient))
     val messageId = recipients.insertOutgoingMessage(recipient, body = "disappearing message")
-    SignalDatabase.threads.update(threadId, false)
+    PirtchDatabase.threads.update(threadId, false)
     insertIncomingStory(from = recipient, sentTimeMillis = System.currentTimeMillis())
-    SignalDatabase.messages.deleteMessage(messageId, threadId, notify = false, updateThread = false)
+    PirtchDatabase.messages.deleteMessage(messageId, threadId, notify = false, updateThread = false)
 
     // WHEN
-    SignalDatabase.threads.update(threadId, unarchive = false, allowDeletion = false)
+    PirtchDatabase.threads.update(threadId, unarchive = false, allowDeletion = false)
 
     // THEN
-    assertEquals("disappearing message", SignalDatabase.threads.getThreadRecord(threadId)!!.snippet)
+    assertEquals("disappearing message", PirtchDatabase.threads.getThreadRecord(threadId)!!.snippet)
   }
 
   @Test
@@ -108,17 +108,17 @@ class ThreadTableTest_storiesSnippet {
     // GIVEN
     val group = recipients.createGroup(recipient)
     val groupRecipient = Recipient.resolved(group.recipientId)
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(groupRecipient)
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(groupRecipient)
     val storyId = insertOutgoingMessage(groupRecipient, threadId, storyType = StoryType.STORY_WITH_REPLIES)
     val replyId = insertOutgoingMessage(groupRecipient, threadId, parentStoryId = ParentStoryId.GroupReply(storyId))
 
     // WHEN
-    val threadDeleted = SignalDatabase.messages.deleteMessage(replyId)
+    val threadDeleted = PirtchDatabase.messages.deleteMessage(replyId)
 
     // THEN
     assertFalse(threadDeleted)
-    assertNotNull(SignalDatabase.threads.getThreadRecord(threadId))
-    assertTrue(SignalDatabase.messages.containsStories(threadId))
+    assertNotNull(PirtchDatabase.threads.getThreadRecord(threadId))
+    assertTrue(PirtchDatabase.messages.containsStories(threadId))
   }
 
   private fun insertOutgoingMessage(
@@ -139,7 +139,7 @@ class ThreadTableTest_storiesSnippet {
   }
 
   private fun insertIncomingStory(from: RecipientId, sentTimeMillis: Long) {
-    SignalDatabase.messages.insertMessageInbox(
+    PirtchDatabase.messages.insertMessageInbox(
       IncomingMessage(
         type = MessageType.NORMAL,
         from = from,

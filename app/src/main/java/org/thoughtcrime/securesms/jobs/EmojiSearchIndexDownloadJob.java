@@ -5,18 +5,18 @@ import androidx.annotation.Nullable;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import org.signal.core.util.logging.Log;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.pirtch.core.util.logging.Log;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.model.EmojiSearchData;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.jobmanager.Job;
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint;
-import org.signal.storage.keyvalue.EmojiValues;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.pirtch.storage.keyvalue.EmojiValues;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.s3.S3;
-import org.signal.locale.AppLocale;
-import org.signal.network.exceptions.NonSuccessfulResponseCodeException;
-import org.signal.network.util.JsonUtil;
+import org.pirtch.locale.AppLocale;
+import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException;
+import org.pirtch.network.util.JsonUtil;
 
 import java.io.IOException;
 import java.util.Arrays;
@@ -57,17 +57,17 @@ public final class EmojiSearchIndexDownloadJob extends BaseJob {
   }
 
   public static void scheduleIfNecessary() {
-    long    timeSinceCheck = System.currentTimeMillis() - SignalStore.emoji().getLastSearchIndexCheck();
+    long    timeSinceCheck = System.currentTimeMillis() - PirtchStore.emoji().getLastSearchIndexCheck();
     boolean needsCheck     = false;
 
-    if (SignalStore.emoji().hasSearchIndex() && !SignalDatabase.emojiSearch().hasSearchIndexData()) {
+    if (PirtchStore.emoji().hasSearchIndex() && !PirtchDatabase.emojiSearch().hasSearchIndexData()) {
       Log.w(TAG, "Emoji search data missing with metadata, clearing version to redownload.");
-      SignalStore.emoji().clearSearchIndexVersion();
+      PirtchStore.emoji().clearSearchIndexVersion();
       scheduleImmediately();
       return;
     }
 
-    if (SignalStore.emoji().hasSearchIndex()) {
+    if (PirtchStore.emoji().hasSearchIndex()) {
       needsCheck = timeSinceCheck > INTERVAL_WITH_INDEX;
     } else {
       needsCheck = timeSinceCheck > INTERVAL_WITHOUT_INDEX;
@@ -98,11 +98,11 @@ public final class EmojiSearchIndexDownloadJob extends BaseJob {
     Locale locale         = AppLocale.getTargetLocale();
     String remoteLanguage = findMatchingLanguage(locale, manifest.getLanguages());
 
-    if (manifest.getVersion() == SignalStore.emoji().getSearchVersion() &&
-        remoteLanguage.equals(SignalStore.emoji().getSearchLanguage()))
+    if (manifest.getVersion() == PirtchStore.emoji().getSearchVersion() &&
+        remoteLanguage.equals(PirtchStore.emoji().getSearchLanguage()))
     {
       Log.i(TAG, "Already using the latest version of " + manifest.getVersion() + " with the correct language " + remoteLanguage);
-      SignalStore.emoji().setLastSearchIndexCheck(System.currentTimeMillis());
+      PirtchStore.emoji().setLastSearchIndexCheck(System.currentTimeMillis());
       return;
     }
 
@@ -120,9 +120,9 @@ public final class EmojiSearchIndexDownloadJob extends BaseJob {
       throw new IOException("Emoji search data is empty");
     }
 
-    SignalDatabase.emojiSearch().setSearchIndex(localizedSearchIndex, englishSearchIndex);
-    SignalStore.emoji().onSearchIndexUpdated(manifest.getVersion(), remoteLanguage);
-    SignalStore.emoji().setLastSearchIndexCheck(System.currentTimeMillis());
+    PirtchDatabase.emojiSearch().setSearchIndex(localizedSearchIndex, englishSearchIndex);
+    PirtchStore.emoji().onSearchIndexUpdated(manifest.getVersion(), remoteLanguage);
+    PirtchStore.emoji().setLastSearchIndexCheck(System.currentTimeMillis());
 
     Log.i(TAG, "Success! Now at version: " + manifest.getVersion() + ", language: " + remoteLanguage);
   }

@@ -33,16 +33,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.compose.ui.unit.dp
-import org.signal.core.models.badges.Badge
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.SignalPreviewWrapper
-import org.signal.core.ui.compose.TabbedPager
-import org.signal.core.ui.compose.Texts
-import org.signal.core.ui.compose.horizontalGutters
-import org.signal.core.util.money.FiatMoney
-import org.signal.core.util.toLocalDateTime
+import org.pirtch.core.models.badges.Badge
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.PirtchPreviewWrapper
+import org.pirtch.core.ui.compose.TabbedPager
+import org.pirtch.core.ui.compose.Texts
+import org.pirtch.core.ui.compose.horizontalGutters
+import org.pirtch.core.util.money.FiatMoney
+import org.pirtch.core.util.toLocalDateTime
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.app.subscription.BadgeImageMedium
 import org.thoughtcrime.securesms.components.settings.app.subscription.receipts.labelRes
@@ -76,7 +76,7 @@ fun DonationReceiptListScreen(
   Scaffolds.Settings(
     title = stringResource(R.string.DonationReceiptListFragment__all_activity),
     onNavigationClick = { onEvent(DonationReceiptListEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = PirtchIcons.ArrowStart.imageVector,
     modifier = modifier
   ) { contentPadding ->
     TabbedPager(
@@ -212,7 +212,7 @@ private fun EmptyState() {
   }
 }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @DayNightPreviews
 @Composable
 private fun DonationReceiptListScreenPreview() {
@@ -228,7 +228,7 @@ private fun DonationReceiptListScreenPreview() {
   )
 }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @DayNightPreviews
 @Composable
 private fun DonationReceiptListScreenEmptyPreview() {

@@ -1,6 +1,6 @@
 package org.thoughtcrime.securesms.notifications.v2
 
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 
 /**
  * Suppressor for notification sounds.

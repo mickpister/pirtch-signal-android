@@ -6,7 +6,7 @@
 package org.thoughtcrime.securesms.jobs
 
 import android.annotation.SuppressLint
-import org.signal.donations.PaymentSource
+import org.pirtch.donations.PaymentSource
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository.requireSubscriberType
 import org.thoughtcrime.securesms.components.settings.app.subscription.PayPalRepository
@@ -14,7 +14,7 @@ import org.thoughtcrime.securesms.components.settings.app.subscription.Recurring
 import org.thoughtcrime.securesms.database.InAppPaymentTable
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobs.protos.InAppPaymentSetupJobData
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.net.PirtchNetwork
 
 class InAppPaymentPayPalRecurringSetupJob private constructor(data: InAppPaymentSetupJobData, parameters: Parameters) : InAppPaymentSetupJob(data, parameters) {
 
@@ -37,7 +37,7 @@ class InAppPaymentPayPalRecurringSetupJob private constructor(data: InAppPayment
     }
   }
 
-  private val payPalRepository = PayPalRepository(SignalNetwork.donationsService)
+  private val payPalRepository = PayPalRepository(PirtchNetwork.donationsService)
 
   override fun performPreUserAction(inAppPayment: InAppPaymentTable.InAppPayment): RequiredUserAction {
     info("Ensuring the subscriber id is set on the server.")

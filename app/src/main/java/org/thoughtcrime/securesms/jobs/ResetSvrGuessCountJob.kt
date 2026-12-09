@@ -4,21 +4,21 @@
  */
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.models.MasterKey
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.MasterKey
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.BuildConfig
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.Job.Result
 import org.thoughtcrime.securesms.jobmanager.JsonJobData
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.pin.Svr3Migration
 import org.thoughtcrime.securesms.pin.SvrRepository
-import org.whispersystems.signalservice.api.svr.SecureValueRecovery
-import org.whispersystems.signalservice.api.svr.SecureValueRecovery.BackupResponse
-import org.whispersystems.signalservice.api.svr.SecureValueRecovery.PinChangeSession
-import org.whispersystems.signalservice.internal.push.AuthCredentials
+import org.whispersystems.pirtchservice.api.svr.SecureValueRecovery
+import org.whispersystems.pirtchservice.api.svr.SecureValueRecovery.BackupResponse
+import org.whispersystems.pirtchservice.api.svr.SecureValueRecovery.PinChangeSession
+import org.whispersystems.pirtchservice.internal.push.AuthCredentials
 import kotlin.concurrent.withLock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.milliseconds
@@ -72,15 +72,15 @@ class ResetSvrGuessCountJob private constructor(
   override fun getFactoryKey(): String = KEY
 
   override fun run(): Result {
-    if (SignalStore.account.isLinkedDevice) {
+    if (PirtchStore.account.isLinkedDevice) {
       Log.i(TAG, "Not primary device. Skipping.")
       return Result.success()
     }
 
     SvrRepository.operationLock.withLock {
-      val pin = SignalStore.svr.pin
+      val pin = PirtchStore.svr.pin
 
-      if (SignalStore.svr.hasOptedOut()) {
+      if (PirtchStore.svr.hasOptedOut()) {
         Log.w(TAG, "Opted out of SVR! Nothing to migrate.")
         return Result.success()
       }
@@ -90,7 +90,7 @@ class ResetSvrGuessCountJob private constructor(
         return Result.success()
       }
 
-      val masterKey: MasterKey = SignalStore.svr.masterKey
+      val masterKey: MasterKey = PirtchStore.svr.masterKey
 
       val svr3Result = if (svr3Complete) {
         Log.d(TAG, "Already reset guess count on SVR3. Skipping.")
@@ -101,12 +101,12 @@ class ResetSvrGuessCountJob private constructor(
       } else {
         Log.d(TAG, "Resetting count on SVR3...")
         resetGuessCount(
-          svr = AppDependencies.signalServiceAccountManager.getSecureValueRecoveryV3(AppDependencies.libsignalNetwork),
+          svr = AppDependencies.pirtchServiceAccountManager.getSecureValueRecoveryV3(AppDependencies.libsignalNetwork),
           serializedChangeSession = serializedChangeSessionV3,
           pin = pin,
           masterKey = masterKey,
           changeSessionSaver = { serializedChangeSessionV3 = it.serialize() },
-          authTokenSaver = { SignalStore.svr.appendSvr3AuthTokenToList(it.asBasic()) }
+          authTokenSaver = { PirtchStore.svr.appendSvr3AuthTokenToList(it.asBasic()) }
         )
       }
 
@@ -123,12 +123,12 @@ class ResetSvrGuessCountJob private constructor(
       } else {
         Log.d(TAG, "Resetting count on SVR2...")
         resetGuessCount(
-          svr = AppDependencies.signalServiceAccountManager.getSecureValueRecoveryV2(BuildConfig.SVR2_MRENCLAVE),
+          svr = AppDependencies.pirtchServiceAccountManager.getSecureValueRecoveryV2(BuildConfig.SVR2_MRENCLAVE),
           serializedChangeSession = serializedChangeSessionV2,
           pin = pin,
           masterKey = masterKey,
           changeSessionSaver = { serializedChangeSessionV2 = it.serialize() },
-          authTokenSaver = { SignalStore.svr.appendSvr2AuthTokenToList(it.asBasic()) }
+          authTokenSaver = { PirtchStore.svr.appendSvr2AuthTokenToList(it.asBasic()) }
         )
       }
     }
@@ -145,7 +145,7 @@ class ResetSvrGuessCountJob private constructor(
     authTokenSaver: (AuthCredentials) -> Unit
   ): Result {
     val session: PinChangeSession = if (serializedChangeSession != null) {
-      svr.resumePinChangeSession(pin, SignalStore.svr.masterKey, serializedChangeSession)
+      svr.resumePinChangeSession(pin, PirtchStore.svr.masterKey, serializedChangeSession)
     } else {
       svr.setPin(pin, masterKey)
     }

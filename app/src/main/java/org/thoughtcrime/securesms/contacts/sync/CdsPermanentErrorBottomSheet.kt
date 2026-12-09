@@ -9,8 +9,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.FragmentManager
-import org.signal.core.ui.BottomSheetUtil
-import org.signal.core.ui.FixedRoundedCornerBottomSheetDialogFragment
+import org.pirtch.core.ui.BottomSheetUtil
+import org.pirtch.core.ui.FixedRoundedCornerBottomSheetDialogFragment
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.databinding.CdsPermanentErrorBottomSheetBinding
 import org.thoughtcrime.securesms.util.CommunicationActions

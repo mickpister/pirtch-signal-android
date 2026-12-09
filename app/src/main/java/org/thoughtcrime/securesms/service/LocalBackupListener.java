@@ -5,10 +5,10 @@ import android.content.Context;
 
 import androidx.annotation.NonNull;
 
-import org.signal.core.util.JavaTimeExtensionsKt;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.JavaTimeExtensionsKt;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.jobs.LocalBackupJob;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 
 import java.time.LocalDateTime;
 import java.util.Random;
@@ -27,42 +27,42 @@ public class LocalBackupListener extends PersistentAlarmManagerListener {
 
   @Override
   protected long getNextScheduledExecutionTime(Context context) {
-    return SignalStore.settings().getLocalBackupNextTime();
+    return PirtchStore.settings().getLocalBackupNextTime();
   }
 
   @Override
   protected long onAlarm(Context context, long scheduledTime) {
-    if (!SignalStore.account().isRegistered() || SignalStore.account().isUnauthorizedReceived()) {
+    if (!PirtchStore.account().isRegistered() || PirtchStore.account().isUnauthorizedReceived()) {
       Log.w(TAG, "Skipping scheduled local backup, not registered.");
       return setNextBackupTimeToIntervalFromNow(context);
     }
 
-    if (SignalStore.settings().isBackupEnabled()) {
+    if (PirtchStore.settings().isBackupEnabled()) {
       LocalBackupJob.enqueue(false);
     }
 
-    if (SignalStore.backup().getNewLocalBackupsEnabled()) {
-      LocalBackupJob.enqueueArchive(SignalStore.settings().isBackupEnabled());
+    if (PirtchStore.backup().getNewLocalBackupsEnabled()) {
+      LocalBackupJob.enqueueArchive(PirtchStore.settings().isBackupEnabled());
     }
 
     return setNextBackupTimeToIntervalFromNow(context);
   }
 
   public static void schedule(Context context) {
-    if (SignalStore.settings().isBackupEnabled() || SignalStore.backup().getNewLocalBackupsEnabled()) {
+    if (PirtchStore.settings().isBackupEnabled() || PirtchStore.backup().getNewLocalBackupsEnabled()) {
       new LocalBackupListener().onReceive(context, getScheduleIntent());
     }
   }
 
   public static long setNextBackupTimeToIntervalFromNow(@NonNull Context context) {
     LocalDateTime now    = LocalDateTime.now();
-    int           hour   = SignalStore.settings().getBackupHour();
-    int           minute = SignalStore.settings().getBackupMinute();
+    int           hour   = PirtchStore.settings().getBackupHour();
+    int           minute = PirtchStore.settings().getBackupMinute();
     LocalDateTime next   = MessageBackupListener.getNextDailyBackupTimeFromNowWithJitter(now, hour, minute, BACKUP_JITTER_WINDOW_SECONDS, new Random());
 
     long nextTime = JavaTimeExtensionsKt.toMillis(next);
 
-    SignalStore.settings().setLocalBackupNextTime(nextTime);
+    PirtchStore.settings().setLocalBackupNextTime(nextTime);
 
     return nextTime;
   }

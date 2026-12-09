@@ -25,11 +25,11 @@ import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
 
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.eventbus.EventBus;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.eventbus.EventBus;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.attachments.Attachment;
-import org.signal.core.models.database.AttachmentId;
+import org.pirtch.core.models.database.AttachmentId;
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment;
 import org.thoughtcrime.securesms.backup.v2.BackupRepository;
 import org.thoughtcrime.securesms.contacts.sync.ContactDiscovery;
@@ -38,7 +38,7 @@ import org.thoughtcrime.securesms.database.MessageTable;
 import org.thoughtcrime.securesms.database.MessageTable.InsertResult;
 import org.thoughtcrime.securesms.database.NoSuchMessageException;
 import org.thoughtcrime.securesms.database.RecipientTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.ThreadTable;
 import org.thoughtcrime.securesms.database.model.MessageId;
 import org.thoughtcrime.securesms.database.model.MessageRecord;
@@ -59,16 +59,16 @@ import org.thoughtcrime.securesms.jobs.PushDistributionListSendJob;
 import org.thoughtcrime.securesms.jobs.PushGroupSendJob;
 import org.thoughtcrime.securesms.jobs.ReactionSendJob;
 import org.thoughtcrime.securesms.jobs.RemoteDeleteSendJob;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
-import org.signal.core.models.media.Media;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
+import org.pirtch.core.models.media.Media;
 import org.thoughtcrime.securesms.mms.MmsException;
 import org.thoughtcrime.securesms.mms.OutgoingMessage;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.recipients.RecipientUtil;
-import org.signal.core.util.ParcelUtil;
-import org.thoughtcrime.securesms.util.SignalLocalMetrics;
-import org.whispersystems.signalservice.api.push.DistributionId;
-import org.signal.network.util.Preconditions;
+import org.pirtch.core.util.ParcelUtil;
+import org.thoughtcrime.securesms.util.PirtchLocalMetrics;
+import org.whispersystems.pirtchservice.api.push.DistributionId;
+import org.pirtch.network.util.Preconditions;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -103,8 +103,8 @@ public class MessageSender {
                                  @Nullable final MessageTable.InsertListener insertListener)
   {
     Log.i(TAG, "Sending story messages to " + messages.size() + " targets.");
-    ThreadTable  threadTable = SignalDatabase.threads();
-    MessageTable database    = SignalDatabase.messages();
+    ThreadTable  threadTable = PirtchDatabase.threads();
+    MessageTable database    = PirtchDatabase.messages();
     List<Long>   messageIds  = new ArrayList<>(messages.size());
     List<Long>   threads     = new ArrayList<>(messages.size());
     UploadDependencyGraph dependencyGraph;
@@ -120,9 +120,9 @@ public class MessageSender {
         threads.add(allocatedThreadId);
 
         if (message.getThreadRecipient().isGroup() && message.getAttachments().isEmpty() && message.getLinkPreviews().isEmpty() && message.getSharedContacts().isEmpty()) {
-          SignalLocalMetrics.GroupMessageSend.onInsertedIntoDatabase(messageId, metricId);
+          PirtchLocalMetrics.GroupMessageSend.onInsertedIntoDatabase(messageId, metricId);
         } else {
-          SignalLocalMetrics.GroupMessageSend.cancel(metricId);
+          PirtchLocalMetrics.GroupMessageSend.cancel(metricId);
         }
       }
 
@@ -132,9 +132,9 @@ public class MessageSender {
         Recipient       recipient = message.getThreadRecipient();
 
         if (recipient.isDistributionList()) {
-          DistributionId    distributionId = Objects.requireNonNull(SignalDatabase.distributionLists().getDistributionId(recipient.requireDistributionListId()));
-          List<RecipientId> members        = SignalDatabase.distributionLists().getMembers(recipient.requireDistributionListId());
-          SignalDatabase.storySends().insert(messageId, members, message.getSentTimeMillis(), message.getStoryType().isStoryWithReplies(), distributionId);
+          DistributionId    distributionId = Objects.requireNonNull(PirtchDatabase.distributionLists().getDistributionId(recipient.requireDistributionListId()));
+          List<RecipientId> members        = PirtchDatabase.distributionLists().getMembers(recipient.requireDistributionListId());
+          PirtchDatabase.storySends().insert(messageId, members, message.getSentTimeMillis(), message.getStoryType().isStoryWithReplies(), distributionId);
         }
       }
 
@@ -143,7 +143,7 @@ public class MessageSender {
           AppDependencies.getJobManager(),
           attachment -> {
             try {
-              return SignalDatabase.attachments().insertAttachmentForPreUpload(attachment);
+              return PirtchDatabase.attachments().insertAttachmentForPreUpload(attachment);
             } catch (MmsException e) {
               Log.e(TAG, e);
               throw new IllegalStateException(e);
@@ -167,9 +167,9 @@ public class MessageSender {
         }
 
         List<AttachmentId> attachmentIds = nodes.stream().map(UploadDependencyGraph.Node::getAttachmentId).collect(Collectors.toList());
-        SignalDatabase.attachments().updateMessageId(attachmentIds, messageId, true);
+        PirtchDatabase.attachments().updateMessageId(attachmentIds, messageId, true);
         for (final AttachmentId attachmentId : attachmentIds) {
-          SignalDatabase.attachments().updateAttachmentCaption(attachmentId, message.getBody());
+          PirtchDatabase.attachments().updateAttachmentCaption(attachmentId, message.getBody());
         }
       }
 
@@ -197,7 +197,7 @@ public class MessageSender {
 
       sendMessageInternal(context,
                           recipient,
-                          SendType.SIGNAL,
+                          SendType.PIRTCH,
                           messageId,
                           null,
                           jobDependencyIds
@@ -220,23 +220,23 @@ public class MessageSender {
   {
     Log.i(TAG, "Sending media message to " + message.getThreadRecipient().getId() + ", thread: " + threadId);
     try {
-      ThreadTable  threadTable = SignalDatabase.threads();
-      MessageTable database    = SignalDatabase.messages();
+      ThreadTable  threadTable = PirtchDatabase.threads();
+      MessageTable database    = PirtchDatabase.messages();
 
       long         allocatedThreadId = threadTable.getOrCreateValidThreadId(message.getThreadRecipient(), threadId, message.getDistributionType());
       Recipient    recipient         = message.getThreadRecipient();
-      InsertResult insertResult      = database.insertMessageOutbox(applyUniversalExpireTimerIfNecessary(context, recipient, message, allocatedThreadId), allocatedThreadId, sendType != SendType.SIGNAL, insertListener);
+      InsertResult insertResult      = database.insertMessageOutbox(applyUniversalExpireTimerIfNecessary(context, recipient, message, allocatedThreadId), allocatedThreadId, sendType != SendType.PIRTCH, insertListener);
       long         messageId         = insertResult.getMessageId();
 
 
       if (message.getThreadRecipient().isGroup()) {
         if (message.getAttachments().isEmpty() && message.getLinkPreviews().isEmpty() && message.getSharedContacts().isEmpty()) {
-          SignalLocalMetrics.GroupMessageSend.onInsertedIntoDatabase(messageId, metricId);
+          PirtchLocalMetrics.GroupMessageSend.onInsertedIntoDatabase(messageId, metricId);
         } else {
-          SignalLocalMetrics.GroupMessageSend.cancel(messageId);
+          PirtchLocalMetrics.GroupMessageSend.cancel(messageId);
         }
       } else {
-        SignalLocalMetrics.IndividualMessageSend.onInsertedIntoDatabase(messageId, metricId);
+        PirtchLocalMetrics.IndividualMessageSend.onInsertedIntoDatabase(messageId, metricId);
       }
 
       sendMessageInternal(context, recipient, sendType, messageId, insertResult.getQuoteAttachmentId(), Collections.emptyList());
@@ -259,19 +259,19 @@ public class MessageSender {
   {
     try {
       Recipient    recipient         = message.getThreadRecipient();
-      long         allocatedThreadId = SignalDatabase.threads().getOrCreateValidThreadId(recipient, threadId, message.getDistributionType());
-      InsertResult insertResult      = SignalDatabase.messages().insertMessageOutbox(applyUniversalExpireTimerIfNecessary(context, recipient, message, allocatedThreadId), allocatedThreadId, sendType != SendType.SIGNAL, insertListener);
+      long         allocatedThreadId = PirtchDatabase.threads().getOrCreateValidThreadId(recipient, threadId, message.getDistributionType());
+      InsertResult insertResult      = PirtchDatabase.messages().insertMessageOutbox(applyUniversalExpireTimerIfNecessary(context, recipient, message, allocatedThreadId), allocatedThreadId, sendType != SendType.PIRTCH, insertListener);
       long         messageId         = insertResult.getMessageId();
 
       if (!recipient.isPushV2Group()) {
-        SignalLocalMetrics.IndividualMessageSend.onInsertedIntoDatabase(messageId, metricId);
+        PirtchLocalMetrics.IndividualMessageSend.onInsertedIntoDatabase(messageId, metricId);
       } else {
-        SignalLocalMetrics.GroupMessageSend.onInsertedIntoDatabase(messageId, metricId);
+        PirtchLocalMetrics.GroupMessageSend.onInsertedIntoDatabase(messageId, metricId);
       }
 
       sendMessageInternal(context, recipient, sendType, messageId, insertResult.getQuoteAttachmentId(), Collections.emptyList());
       onMessageSent();
-      SignalDatabase.threads().update(allocatedThreadId, true, true);
+      PirtchDatabase.threads().update(allocatedThreadId, true, true);
 
       return allocatedThreadId;
     } catch (MmsException e) {
@@ -289,9 +289,9 @@ public class MessageSender {
     Preconditions.checkArgument(message.getAttachments().isEmpty(), "If the media is pre-uploaded, there should be no attachments on the message.");
 
     try {
-      ThreadTable     threadTable        = SignalDatabase.threads();
-      MessageTable    mmsDatabase        = SignalDatabase.messages();
-      AttachmentTable attachmentDatabase = SignalDatabase.attachments();
+      ThreadTable     threadTable        = PirtchDatabase.threads();
+      MessageTable    mmsDatabase        = PirtchDatabase.messages();
+      AttachmentTable attachmentDatabase = PirtchDatabase.attachments();
 
       Recipient recipient         = message.getThreadRecipient();
       long      allocatedThreadId = threadTable.getOrCreateValidThreadId(message.getThreadRecipient(), threadId);
@@ -311,7 +311,7 @@ public class MessageSender {
       long         messageId    = insertResult.getMessageId();
 
       for (AttachmentId attachmentId: attachmentIds) {
-        boolean wasPreuploaded = SignalDatabase.attachments().getMessageId(attachmentId) == AttachmentTable.PREUPLOAD_MESSAGE_ID;
+        boolean wasPreuploaded = PirtchDatabase.attachments().getMessageId(attachmentId) == AttachmentTable.PREUPLOAD_MESSAGE_ID;
         if (wasPreuploaded && BackupRepository.shouldCopyAttachmentToArchive(attachmentId, messageId)) {
           Log.i(TAG, "[" + attachmentId + "] Was previously preuploaded and should now be copied to the archive.");
           AppDependencies.getJobManager().add(new CopyAttachmentToArchiveJob(attachmentId));
@@ -320,7 +320,7 @@ public class MessageSender {
 
       attachmentDatabase.updateMessageId(attachmentIds, messageId, message.getStoryType().isStory());
 
-      sendMessageInternal(context, recipient, SendType.SIGNAL, messageId, insertResult.getQuoteAttachmentId(), jobIds);
+      sendMessageInternal(context, recipient, SendType.PIRTCH, messageId, insertResult.getQuoteAttachmentId(), jobIds);
       onMessageSent();
       threadTable.update(allocatedThreadId, true, true);
 
@@ -341,15 +341,15 @@ public class MessageSender {
     Preconditions.checkArgument(messages.stream().allMatch(m -> m.getAttachments().isEmpty()), "Messages can't have attachments! They should be pre-uploaded.");
 
     JobManager         jobManager                 = AppDependencies.getJobManager();
-    AttachmentTable    attachmentDatabase         = SignalDatabase.attachments();
-    MessageTable       mmsDatabase                = SignalDatabase.messages();
-    ThreadTable        threadTable                = SignalDatabase.threads();
+    AttachmentTable    attachmentDatabase         = PirtchDatabase.attachments();
+    MessageTable       mmsDatabase                = PirtchDatabase.messages();
+    ThreadTable        threadTable                = PirtchDatabase.threads();
     List<AttachmentId> preUploadAttachmentIds     = preUploadResults.stream().map(PreUploadResult::getAttachmentId).collect(Collectors.toList());
     List<String>       preUploadJobIds            = preUploadResults.stream().map(PreUploadResult::getJobIds).flatMap(x -> x.stream()).collect(Collectors.toList());
     List<Long>         messageIds                 = new ArrayList<>(messages.size());
     List<String>       messageDependsOnIds        = new ArrayList<>(preUploadJobIds);
     OutgoingMessage    primaryMessage             = messages.get(0);
-    List<AttachmentId> attachmentsWithPreuploadId = preUploadAttachmentIds.stream().filter(id -> SignalDatabase.attachments().getMessageId(id) == AttachmentTable.PREUPLOAD_MESSAGE_ID).collect(Collectors.toList());
+    List<AttachmentId> attachmentsWithPreuploadId = preUploadAttachmentIds.stream().filter(id -> PirtchDatabase.attachments().getMessageId(id) == AttachmentTable.PREUPLOAD_MESSAGE_ID).collect(Collectors.toList());
 
     mmsDatabase.beginTransaction();
     try {
@@ -417,9 +417,9 @@ public class MessageSender {
         Recipient       recipient = message.getThreadRecipient();
 
         if (recipient.isDistributionList()) {
-          List<RecipientId> members        = SignalDatabase.distributionLists().getMembers(recipient.requireDistributionListId());
-          DistributionId    distributionId = Objects.requireNonNull(SignalDatabase.distributionLists().getDistributionId(recipient.requireDistributionListId()));
-          SignalDatabase.storySends().insert(messageId, members, message.getSentTimeMillis(), message.getStoryType().isStoryWithReplies(), distributionId);
+          List<RecipientId> members        = PirtchDatabase.distributionLists().getMembers(recipient.requireDistributionListId());
+          DistributionId    distributionId = Objects.requireNonNull(PirtchDatabase.distributionLists().getDistributionId(recipient.requireDistributionListId()));
+          PirtchDatabase.storySends().insert(messageId, members, message.getSentTimeMillis(), message.getStoryType().isStoryWithReplies(), distributionId);
         }
       }
 
@@ -433,7 +433,7 @@ public class MessageSender {
     }
 
     for (AttachmentId attachmentId : attachmentsWithPreuploadId) {
-      long messageId = SignalDatabase.attachments().getMessageId(attachmentId);
+      long messageId = PirtchDatabase.attachments().getMessageId(attachmentId);
       if (BackupRepository.shouldCopyAttachmentToArchive(attachmentId, messageId)) {
         Log.i(TAG, "[" + attachmentId + "] Was previously preuploaded and should now be copied to the archive.");
         jobManager.add(new CopyAttachmentToArchiveJob(attachmentId));
@@ -462,7 +462,7 @@ public class MessageSender {
     Log.i(TAG, "Pre-uploading attachment for " + (recipient != null ? recipient.getId() : "null"));
 
     try {
-      AttachmentTable    attachmentDatabase = SignalDatabase.attachments();
+      AttachmentTable    attachmentDatabase = PirtchDatabase.attachments();
       DatabaseAttachment databaseAttachment = attachmentDatabase.insertAttachmentForPreUpload(attachment);
 
       Job compressionJob = AttachmentCompressionJob.fromAttachment(databaseAttachment, false, -1);
@@ -482,7 +482,7 @@ public class MessageSender {
 
   public static void sendNewReaction(@NonNull Context context, @NonNull MessageId messageId, @NonNull String emoji) {
     ReactionRecord reaction = new ReactionRecord(emoji, Recipient.self().getId(), System.currentTimeMillis(), System.currentTimeMillis());
-    SignalDatabase.reactions().addReaction(messageId, reaction);
+    PirtchDatabase.reactions().addReaction(messageId, reaction);
 
     try {
       AppDependencies.getJobManager().add(ReactionSendJob.create(context, messageId, reaction, false));
@@ -493,7 +493,7 @@ public class MessageSender {
   }
 
   public static void sendReactionRemoval(@NonNull Context context, @NonNull MessageId messageId, @NonNull ReactionRecord reaction) {
-    SignalDatabase.reactions().deleteReaction(messageId, reaction.getAuthor());
+    PirtchDatabase.reactions().deleteReaction(messageId, reaction.getAuthor());
 
     try {
       AppDependencies.getJobManager().add(ReactionSendJob.create(context, messageId, reaction, true));
@@ -505,7 +505,7 @@ public class MessageSender {
 
   public static void sendRemoteDelete(long messageId) {
     try {
-      MessageTable db = SignalDatabase.messages();
+      MessageTable db = PirtchDatabase.messages();
       db.markAsDeleteBySelf(messageId);
       db.markAsSending(messageId);
       RemoteDeleteSendJob.create(messageId).enqueue();
@@ -517,8 +517,8 @@ public class MessageSender {
 
   public static void sendAdminDelete(long messageId) {
     try {
-      SignalDatabase.messages().markAsDeleteBySelf(messageId);
-      SignalDatabase.messages().markAsPendingAdminDelete(messageId);
+      PirtchDatabase.messages().markAsDeleteBySelf(messageId);
+      PirtchDatabase.messages().markAsPendingAdminDelete(messageId);
       AdminDeleteSendJob job = AdminDeleteSendJob.create(messageId, Collections.emptyList());
       if (job != null) {
         AppDependencies.getJobManager().add(job);
@@ -531,7 +531,7 @@ public class MessageSender {
   }
 
   public static void resendAdminDelete(MessageRecord message, List<RecipientId> filteredRecipients) {
-    SignalDatabase.messages().markAsPendingAdminDelete(message.getId());
+    PirtchDatabase.messages().markAsPendingAdminDelete(message.getId());
     AdminDeleteSendJob job = AdminDeleteSendJob.create(message.getId(), filteredRecipients);
     if (job != null) {
       AppDependencies.getJobManager().add(job);
@@ -568,18 +568,18 @@ public class MessageSender {
     SendType sendType;
 
     if (forceSms) {
-      Recipient threadRecipient = SignalDatabase.threads().getRecipientForThreadId(messageRecord.getThreadId());
+      Recipient threadRecipient = PirtchDatabase.threads().getRecipientForThreadId(messageRecord.getThreadId());
 
-      if ((threadRecipient != null && threadRecipient.isGroup()) || SignalDatabase.attachments().getAttachmentsForMessage(messageId).size() > 0) {
+      if ((threadRecipient != null && threadRecipient.isGroup()) || PirtchDatabase.attachments().getAttachmentsForMessage(messageId).size() > 0) {
         sendType = SendType.MMS;
       } else {
         sendType = SendType.SMS;
       }
     } else {
-      sendType = SendType.SIGNAL;
+      sendType = SendType.PIRTCH;
     }
 
-    AttachmentId quoteAttachmentId = SignalDatabase.attachments()
+    AttachmentId quoteAttachmentId = PirtchDatabase.attachments()
                                                    .getAttachmentsForMessage(messageId)
                                                    .stream()
                                                    .filter(it -> it.quote)
@@ -601,7 +601,7 @@ public class MessageSender {
       Integer expireTimerVersion = RecipientUtil.setAndSendUniversalExpireTimerIfNecessary(context, recipient, threadId);
 
       if (expireTimerVersion != null) {
-        return outgoingMessage.withExpiry(TimeUnit.SECONDS.toMillis(SignalStore.settings().getUniversalExpireTimer()), expireTimerVersion);
+        return outgoingMessage.withExpiry(TimeUnit.SECONDS.toMillis(PirtchStore.settings().getUniversalExpireTimer()), expireTimerVersion);
       }
     }
     return outgoingMessage;
@@ -617,7 +617,7 @@ public class MessageSender {
   {
     Set<String> finalUploadJobIds = new HashSet<>(uploadJobIds);
 
-    if (quoteAttachmentId != null && SignalDatabase.attachments().hasData(quoteAttachmentId) && uploadJobIds.size() > 0) {
+    if (quoteAttachmentId != null && PirtchDatabase.attachments().hasData(quoteAttachmentId) && uploadJobIds.size() > 0) {
       Job uploadJob = new AttachmentUploadJob(quoteAttachmentId);
       AppDependencies.getJobManager().add(uploadJob);
       finalUploadJobIds.add(uploadJob.getId());
@@ -627,7 +627,7 @@ public class MessageSender {
       sendGroupPush(context, recipient, messageId, Collections.emptySet(), finalUploadJobIds);
     } else if (recipient.isDistributionList()) {
       sendDistributionList(context, recipient, messageId, Collections.emptySet(), finalUploadJobIds);
-    } else if (sendType == SendType.SIGNAL && isPushMediaSend(context, recipient)) {
+    } else if (sendType == SendType.PIRTCH && isPushMediaSend(context, recipient)) {
       sendMediaPush(context, recipient, messageId, finalUploadJobIds);
     } else {
       Log.w(TAG, "Unknown send type!");
@@ -671,7 +671,7 @@ public class MessageSender {
   }
 
   private static boolean isPushMediaSend(Context context, Recipient recipient) {
-    if (!SignalStore.account().isRegistered()) {
+    if (!PirtchStore.account().isRegistered()) {
       return false;
     }
 
@@ -762,6 +762,6 @@ public class MessageSender {
   }
 
   public enum SendType {
-    SIGNAL, SMS, MMS
+    PIRTCH, SMS, MMS
   }
 }

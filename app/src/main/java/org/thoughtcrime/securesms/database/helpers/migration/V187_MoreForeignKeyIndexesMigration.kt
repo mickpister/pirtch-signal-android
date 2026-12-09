@@ -1,15 +1,15 @@
 package org.thoughtcrime.securesms.database.helpers.migration
 
 import android.app.Application
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 
 /**
  * I found some other tables that didn't have the proper indexes setup to correspond with their foreign keys.
  */
 @Suppress("ClassName")
-object V187_MoreForeignKeyIndexesMigration : SignalDatabaseMigration {
+object V187_MoreForeignKeyIndexesMigration : PirtchDatabaseMigration {
 
   private val TAG = Log.tag(V187_MoreForeignKeyIndexesMigration::class.java)
 

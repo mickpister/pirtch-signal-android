@@ -7,11 +7,11 @@ import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.Observer;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.ThreadUtil;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.ThreadUtil;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.database.RecipientTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.model.RecipientRecord;
 import org.thoughtcrime.securesms.util.livedata.LiveDataUtil;
 
@@ -43,7 +43,7 @@ public final class LiveRecipient {
     this.subject                  = BehaviorSubject.createDefault(defaultRecipient);
     this.forceNotifySubject       = BehaviorSubject.createDefault(new Object());
     this.recipient                = new AtomicReference<>(defaultRecipient);
-    this.recipientTable           = SignalDatabase.recipients();
+    this.recipientTable           = PirtchDatabase.recipients();
     this.observers                = new CopyOnWriteArraySet<>();
     this.foreverObserver          = recipient -> {
       ThreadUtil.postToMain(() -> {

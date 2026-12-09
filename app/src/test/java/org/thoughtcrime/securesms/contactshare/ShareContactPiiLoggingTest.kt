@@ -11,7 +11,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.contacts.index.ContactIndexRecord
 import org.thoughtcrime.securesms.contacts.index.ContactIndexType
 import org.thoughtcrime.securesms.contactshare.screens.details.SharedContactDetailsAction
@@ -150,7 +150,7 @@ class ShareContactPiiLoggingTest {
       listOf(Contact.PostalAddress(Contact.PostalAddress.Type.HOME, SECRET_TEXT, SECRET_TEXT, null, null, null, null, null, null)),
       null,
       null,
-      Contact.SignalNickname(SECRET_TEXT, SECRET_TEXT),
+      Contact.PirtchNickname(SECRET_TEXT, SECRET_TEXT),
       SECRET_TEXT
     )
   }
@@ -176,7 +176,7 @@ class ShareContactPiiLoggingTest {
     /** Payloads whose only string is an internal identifier, so logging it verbatim is useful and safe. */
     private val LOGS_ITS_VALUE = setOf(
       ShareContactEvent.DetailToggled::class, // positional detail id, e.g. phone:0
-      ShareContactEvent.PhotoSelected::class, // address-book or signal-profile
+      ShareContactEvent.PhotoSelected::class, // address-book or pirtch-profile
       SharedContactDetailsEvent.DetailPressed::class // positional detail id
     )
   }

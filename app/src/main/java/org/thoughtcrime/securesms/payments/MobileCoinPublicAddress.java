@@ -10,7 +10,7 @@ import com.mobilecoin.lib.PublicAddress;
 import com.mobilecoin.lib.exceptions.InvalidUriException;
 import com.mobilecoin.lib.exceptions.SerializationException;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 
 public final class MobileCoinPublicAddress {
 

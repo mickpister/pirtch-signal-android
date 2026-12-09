@@ -8,15 +8,15 @@ import androidx.core.content.contentValuesOf
 import androidx.core.net.toUri
 import org.json.JSONException
 import org.json.JSONObject
-import org.signal.core.database.deleteAll
-import org.signal.core.database.select
-import org.signal.core.database.update
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToList
-import org.signal.core.util.requireInt
-import org.signal.core.util.requireLong
-import org.signal.core.util.requireNonNullString
-import org.signal.core.util.requireString
+import org.pirtch.core.database.deleteAll
+import org.pirtch.core.database.select
+import org.pirtch.core.database.update
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.requireInt
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.requireNonNullString
+import org.pirtch.core.util.requireString
 import org.thoughtcrime.securesms.BuildConfig
 import org.thoughtcrime.securesms.database.model.RemoteMegaphoneRecord
 import java.util.concurrent.TimeUnit
@@ -24,7 +24,7 @@ import java.util.concurrent.TimeUnit
 /**
  * Stores remotely configured megaphones.
  */
-class RemoteMegaphoneTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTable(context, databaseHelper) {
+class RemoteMegaphoneTable(context: Context, databaseHelper: PirtchDatabase) : DatabaseTable(context, databaseHelper) {
 
   companion object {
     private val TAG = Log.tag(RemoteMegaphoneTable::class.java)

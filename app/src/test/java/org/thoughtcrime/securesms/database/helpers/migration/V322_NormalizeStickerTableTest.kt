@@ -16,24 +16,24 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.database.SqlUtil
-import org.signal.core.database.insertInto
-import org.signal.core.database.select
-import org.signal.core.util.readToSingleInt
-import org.signal.core.util.requireBoolean
-import org.signal.core.util.requireInt
-import org.signal.core.util.requireLong
-import org.signal.core.util.requireNonNullString
-import org.thoughtcrime.securesms.testutil.SignalDatabaseMigrationRule
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.database.insertInto
+import org.pirtch.core.database.select
+import org.pirtch.core.util.readToSingleInt
+import org.pirtch.core.util.requireBoolean
+import org.pirtch.core.util.requireInt
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.requireNonNullString
+import org.thoughtcrime.securesms.testutil.PirtchDatabaseMigrationRule
 
 @Suppress("ClassName")
 @RunWith(RobolectricTestRunner::class)
 @Config(manifest = Config.NONE, application = Application::class)
 class V322_NormalizeStickerTableTest {
 
-  @get:Rule val signalDatabaseRule = SignalDatabaseMigrationRule(321)
+  @get:Rule val pirtchDatabaseRule = PirtchDatabaseMigrationRule(321)
 
-  private val db get() = signalDatabaseRule.database
+  private val db get() = pirtchDatabaseRule.database
 
   companion object {
     private const val STICKER_TABLE = "sticker"

@@ -5,8 +5,8 @@
 
 package org.thoughtcrime.securesms.notifications.profiles
 
-import org.signal.core.models.database.DatabaseId
-import org.signal.core.util.UuidUtil
+import org.pirtch.core.models.database.DatabaseId
+import org.pirtch.core.util.UuidUtil
 import java.util.UUID
 
 /**

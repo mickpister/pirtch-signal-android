@@ -5,12 +5,12 @@
 
 package org.thoughtcrime.securesms.backup.v2.importer
 
-import org.signal.archive.proto.AdHocCall
-import org.signal.core.database.insertInto
-import org.signal.core.util.logging.Log
+import org.pirtch.archive.proto.AdHocCall
+import org.pirtch.core.database.insertInto
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.backup.v2.ImportState
 import org.thoughtcrime.securesms.database.CallTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 
 /**
  * Handles the importing of [AdHocCall] models into the local database.
@@ -30,7 +30,7 @@ object AdHodCallArchiveImporter {
       return
     }
 
-    SignalDatabase.writableDatabase
+    PirtchDatabase.writableDatabase
       .insertInto(CallTable.TABLE_NAME)
       .values(
         CallTable.CALL_ID to call.callId,

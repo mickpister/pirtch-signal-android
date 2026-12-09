@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.attachments
 
-import org.signal.core.util.IntSerializer
+import org.pirtch.core.util.IntSerializer
 
 /**
  * Attachments/media can come from and go to multiple CDN locations depending on when and where

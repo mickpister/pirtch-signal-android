@@ -21,16 +21,16 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.database.MessageType
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.groups.GroupId
 import org.thoughtcrime.securesms.mms.IncomingMessage
 import org.thoughtcrime.securesms.mms.OutgoingMessage
 import org.thoughtcrime.securesms.mms.QuoteModel
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
-import org.whispersystems.signalservice.internal.push.DataMessage
+import org.whispersystems.pirtchservice.internal.push.DataMessage
 
 @Suppress("ClassName")
 @RunWith(RobolectricTestRunner::class)
@@ -58,7 +58,7 @@ class DataMessageProcessorTest_quotes {
     group = recipients.createGroup(alice, bob)
     otherGroup = recipients.createGroup(alice, bob)
 
-    SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(alice))
+    PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(alice))
   }
 
   @Test
@@ -283,7 +283,7 @@ class DataMessageProcessorTest_quotes {
   }
 
   private fun insertIncoming(from: RecipientId, threadRecipientId: RecipientId, groupId: GroupId.V2? = null) {
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(threadRecipientId))
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(threadRecipientId))
     val message = IncomingMessage(
       type = MessageType.NORMAL,
       from = from,
@@ -293,12 +293,12 @@ class DataMessageProcessorTest_quotes {
       groupId = groupId,
       body = TARGET_BODY
     )
-    SignalDatabase.messages.insertMessageInbox(message, threadId).get()
+    PirtchDatabase.messages.insertMessageInbox(message, threadId).get()
   }
 
   private fun insertOutgoing(threadRecipientId: RecipientId) {
     val threadRecipient = Recipient.resolved(threadRecipientId)
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(threadRecipient)
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(threadRecipient)
     val message = OutgoingMessage(
       recipient = threadRecipient,
       body = TARGET_BODY,
@@ -309,9 +309,9 @@ class DataMessageProcessorTest_quotes {
   }
 
   private fun leaveGroup(group: RecipientTestRule.TestGroupInfo) {
-    SignalDatabase.groups.setMember(group.groupId, false)
+    PirtchDatabase.groups.setMember(group.groupId, false)
     Recipient.live(group.recipientId).refresh()
-    assertThat(SignalDatabase.groups.isMember(group.groupId)).isFalse()
+    assertThat(PirtchDatabase.groups.isMember(group.groupId)).isFalse()
   }
 
   private fun GroupId.V2.toProto(): ByteString {

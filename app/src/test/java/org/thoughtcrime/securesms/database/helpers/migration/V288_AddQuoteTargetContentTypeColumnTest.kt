@@ -15,20 +15,20 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.database.SqlUtil
-import org.signal.core.database.insertInto
-import org.signal.core.database.select
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.database.insertInto
+import org.pirtch.core.database.select
 import org.thoughtcrime.securesms.database.AttachmentTable
-import org.thoughtcrime.securesms.testutil.SignalDatabaseMigrationRule
+import org.thoughtcrime.securesms.testutil.PirtchDatabaseMigrationRule
 
 @Suppress("ClassName")
 @RunWith(RobolectricTestRunner::class)
 @Config(manifest = Config.NONE, application = Application::class)
 class V288_AddQuoteTargetContentTypeColumnTest {
 
-  @get:Rule val signalDatabaseRule = SignalDatabaseMigrationRule(287)
+  @get:Rule val pirtchDatabaseRule = PirtchDatabaseMigrationRule(287)
 
-  private val db get() = signalDatabaseRule.database
+  private val db get() = pirtchDatabaseRule.database
 
   @Test
   fun migrate_addsQuoteTargetContentTypeColumn() {

@@ -5,11 +5,11 @@
 
 package org.thoughtcrime.securesms.components.settings.app.backups.local
 
-import org.signal.core.models.AccountEntropyPool
+import org.pirtch.core.models.AccountEntropyPool
 import org.thoughtcrime.securesms.components.settings.app.backups.remote.BackupKeySaveState
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 data class LocalBackupsKeyState(
-  val accountEntropyPool: AccountEntropyPool = SignalStore.account.accountEntropyPool,
+  val accountEntropyPool: AccountEntropyPool = PirtchStore.account.accountEntropyPool,
   val keySaveState: BackupKeySaveState? = null
 )

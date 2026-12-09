@@ -12,7 +12,7 @@ import org.thoughtcrime.securesms.conversation.ui.mentions.MentionsPickerReposit
 import org.thoughtcrime.securesms.conversation.v2.ConversationRecipientRepository
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.keyboard.emoji.search.EmojiSearchRepository
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.keyvalue.getPreferredVariation
 import org.thoughtcrime.securesms.util.adapter.mapping.AnyMappingModel
 
@@ -91,7 +91,7 @@ class InlineQueryViewModelV2(
 
   companion object {
     fun toMappingModels(emojiWithLabels: List<String>): List<AnyMappingModel> {
-      val emojiValues = SignalStore.emoji
+      val emojiValues = PirtchStore.emoji
       return emojiWithLabels
         .distinct()
         .map { emoji ->

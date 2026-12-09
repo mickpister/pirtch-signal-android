@@ -4,7 +4,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import org.thoughtcrime.securesms.jobmanager.Job;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 
 import java.util.concurrent.TimeUnit;
 
@@ -32,7 +32,7 @@ public class PinReminderMigrationJob extends MigrationJob {
 
   @Override
   void performMigration() {
-    SignalStore.pin().setNextReminderIntervalToAtMost(TimeUnit.DAYS.toMillis(3));
+    PirtchStore.pin().setNextReminderIntervalToAtMost(TimeUnit.DAYS.toMillis(3));
   }
 
   @Override

@@ -11,7 +11,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
 /**
  * Migration for new field tracking expiration timer version.
  */
-object V241_ExpireTimerVersion : SignalDatabaseMigration {
+object V241_ExpireTimerVersion : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("ALTER TABLE message ADD COLUMN expire_timer_version INTEGER DEFAULT 1 NOT NULL;")
     db.execSQL("ALTER TABLE recipient ADD COLUMN message_expiration_time_version INTEGER DEFAULT 1 NOT NULL;")

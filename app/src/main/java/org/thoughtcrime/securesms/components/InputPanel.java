@@ -38,20 +38,20 @@ import com.bumptech.glide.RequestManager;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import org.signal.core.models.database.StickerRecord;
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.ui.view.Stub;
-import org.signal.core.util.ThreadUtil;
-import org.signal.core.util.concurrent.ListenableFuture;
-import org.signal.core.util.concurrent.SettableFuture;
-import org.signal.core.util.logging.Log;
-import org.signal.glide.decryptableuri.DecryptableUri;
-import org.signal.mediakeyboard.MediaKeyboardTab;
+import org.pirtch.core.models.database.StickerRecord;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.ui.view.Stub;
+import org.pirtch.core.util.ThreadUtil;
+import org.pirtch.core.util.concurrent.ListenableFuture;
+import org.pirtch.core.util.concurrent.SettableFuture;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.glide.decryptableuri.DecryptableUri;
+import org.pirtch.mediakeyboard.MediaKeyboardTab;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.animation.AnimationCompleteListener;
 import org.thoughtcrime.securesms.animation.AnimationStartListener;
 import org.thoughtcrime.securesms.audio.AudioRecordingHandler;
-import org.signal.emoji.EmojiEventListener;
+import org.pirtch.emoji.EmojiEventListener;
 import org.thoughtcrime.securesms.components.emoji.EmojiToggle;
 import org.thoughtcrime.securesms.components.voice.VoiceNotePlaybackState;
 import org.thoughtcrime.securesms.conversation.ConversationMessage;
@@ -71,7 +71,7 @@ import org.thoughtcrime.securesms.mms.Slide;
 import org.thoughtcrime.securesms.mms.SlideDeck;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.util.MessageRecordUtil;
-import org.signal.core.ui.util.ViewUtil;
+import org.pirtch.core.ui.util.ViewUtil;
 import org.thoughtcrime.securesms.util.concurrent.AssertedSuccessListener;
 
 import java.util.Arrays;
@@ -482,20 +482,20 @@ public class InputPanel extends ConstraintLayout
     final int textHintColor;
 
     if (enabled) {
-      iconTint = getContext().getResources().getColor(org.signal.core.ui.R.color.signal_colorOnSurface);
-      textColor = getContext().getResources().getColor(org.signal.core.ui.R.color.signal_colorOnSurface);
-      textHintColor = getContext().getResources().getColor(org.signal.core.ui.R.color.signal_colorOnSurfaceVariant);
+      iconTint = getContext().getResources().getColor(org.pirtch.core.ui.R.color.pirtch_colorOnSurface);
+      textColor = getContext().getResources().getColor(org.pirtch.core.ui.R.color.pirtch_colorOnSurface);
+      textHintColor = getContext().getResources().getColor(org.pirtch.core.ui.R.color.pirtch_colorOnSurfaceVariant);
 
       setBackground(null);
       composeContainer.setBackground(Objects.requireNonNull(ContextCompat.getDrawable(getContext(), R.drawable.compose_background_wallpaper)));
       quickAudioToggle.setColorFilter(iconTint);
       quickCameraToggle.setColorFilter(iconTint);
     } else {
-      iconTint = getContext().getResources().getColor(org.signal.core.ui.R.color.signal_colorOnSurface);
-      textColor = getContext().getResources().getColor(org.signal.core.ui.R.color.signal_colorOnSurface);
-      textHintColor = getContext().getResources().getColor(org.signal.core.ui.R.color.signal_colorOnSurfaceVariant);
+      iconTint = getContext().getResources().getColor(org.pirtch.core.ui.R.color.pirtch_colorOnSurface);
+      textColor = getContext().getResources().getColor(org.pirtch.core.ui.R.color.pirtch_colorOnSurface);
+      textHintColor = getContext().getResources().getColor(org.pirtch.core.ui.R.color.pirtch_colorOnSurfaceVariant);
 
-      setBackground(new ColorDrawable(getContext().getResources().getColor(org.signal.core.ui.R.color.signal_colorSurface)));
+      setBackground(new ColorDrawable(getContext().getResources().getColor(org.pirtch.core.ui.R.color.pirtch_colorSurface)));
       composeContainer.setBackground(Objects.requireNonNull(ContextCompat.getDrawable(getContext(), R.drawable.compose_background)));
     }
 

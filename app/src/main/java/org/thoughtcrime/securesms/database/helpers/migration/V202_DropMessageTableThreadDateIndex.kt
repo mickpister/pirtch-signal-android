@@ -12,7 +12,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Drop the unnecessary thread-date index.
  */
 @Suppress("ClassName")
-object V202_DropMessageTableThreadDateIndex : SignalDatabaseMigration {
+object V202_DropMessageTableThreadDateIndex : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("DROP INDEX IF EXISTS message_thread_date_index")
   }

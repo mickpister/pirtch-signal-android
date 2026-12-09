@@ -17,11 +17,11 @@ import com.bumptech.glide.load.engine.GlideException
 import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.Target
 import com.google.android.material.imageview.ShapeableImageView
-import org.signal.core.models.media.Media
-import org.signal.core.models.media.MediaFolder
-import org.signal.core.util.DimensionUnit
-import org.signal.core.util.logging.Log
-import org.signal.glide.decryptableuri.DecryptableUri
+import org.pirtch.core.models.media.Media
+import org.pirtch.core.models.media.MediaFolder
+import org.pirtch.core.util.DimensionUnit
+import org.pirtch.core.util.logging.Log
+import org.pirtch.glide.decryptableuri.DecryptableUri
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.mms.PartAuthority
 import org.thoughtcrime.securesms.util.MediaUtil
@@ -31,7 +31,7 @@ import org.thoughtcrime.securesms.util.adapter.mapping.MappingModel
 import org.thoughtcrime.securesms.util.adapter.mapping.MappingViewHolder
 import org.thoughtcrime.securesms.util.visible
 import java.util.concurrent.TimeUnit
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 typealias OnMediaFolderClicked = (MediaFolder) -> Unit
 typealias OnMediaClicked = (Media, Boolean) -> Unit
@@ -132,7 +132,7 @@ object MediaGallerySelectableItem {
       checkView?.text = "${model.selectionOneBasedIndex}"
       (checkView?.background?.mutate() as? LayerDrawable)?.getDrawable(1)
         ?.let { backgroundDrawable ->
-          val tintColor = model.chatColor ?: ContextCompat.getColor(itemView.context, CoreUiR.color.signal_light_colorPrimary)
+          val tintColor = model.chatColor ?: ContextCompat.getColor(itemView.context, CoreUiR.color.pirtch_light_colorPrimary)
           DrawableCompat.setTint(backgroundDrawable, tintColor)
         }
 

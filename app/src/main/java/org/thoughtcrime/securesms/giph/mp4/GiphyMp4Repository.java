@@ -6,7 +6,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.WorkerThread;
 import androidx.core.util.Consumer;
 
-import org.signal.core.util.concurrent.SignalExecutors;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.giph.model.GiphyImage;
 import org.thoughtcrime.securesms.net.ContentProxySelector;
@@ -24,7 +24,7 @@ import okhttp3.Response;
  */
 final class GiphyMp4Repository {
 
-  private static final Executor EXECUTOR = SignalExecutors.BOUNDED;
+  private static final Executor EXECUTOR = PirtchExecutors.BOUNDED;
 
   private final OkHttpClient client;
 

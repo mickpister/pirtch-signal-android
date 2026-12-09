@@ -16,9 +16,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Base64
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Base64
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.attachments.Cdn
 import org.thoughtcrime.securesms.attachments.PointerAttachment
@@ -26,7 +26,7 @@ import org.thoughtcrime.securesms.database.model.MmsMessageRecord
 import org.thoughtcrime.securesms.mms.IncomingMessage
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
 import org.thoughtcrime.securesms.util.MediaUtil
-import org.whispersystems.signalservice.internal.util.Util
+import org.whispersystems.pirtchservice.internal.util.Util
 import java.util.UUID
 import kotlin.time.Duration.Companion.days
 
@@ -47,7 +47,7 @@ class MessageTableTest_incomingEditAttachments {
     every { RemoteConfig.adminDeleteThreshold } returns 1.days.inWholeSeconds
 
     senderId = recipients.createRecipient("Sender Name")
-    threadId = SignalDatabase.threads.getOrCreateThreadIdFor(senderId, false, ThreadTable.DistributionTypes.DEFAULT)
+    threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(senderId, false, ThreadTable.DistributionTypes.DEFAULT)
   }
 
   @Test
@@ -105,12 +105,12 @@ class MessageTableTest_incomingEditAttachments {
       body = "original message",
       attachments = attachments
     )
-    return SignalDatabase.messages.insertMessageInbox(message, threadId).get().messageId
+    return PirtchDatabase.messages.insertMessageInbox(message, threadId).get().messageId
   }
 
   private fun insertEdit(originalSentTimestamp: Long, editSentTimeMillis: Long, attachments: List<Attachment>): Long {
-    val targetMessage = (SignalDatabase.messages.getMessageFor(originalSentTimestamp, senderId) as MmsMessageRecord).let {
-      it.withAttachments(SignalDatabase.attachments.getAttachmentsForMessage(it.id))
+    val targetMessage = (PirtchDatabase.messages.getMessageFor(originalSentTimestamp, senderId) as MmsMessageRecord).let {
+      it.withAttachments(PirtchDatabase.attachments.getAttachmentsForMessage(it.id))
     }
 
     val editMessage = IncomingMessage(
@@ -122,11 +122,11 @@ class MessageTableTest_incomingEditAttachments {
       body = "edited at $editSentTimeMillis",
       attachments = attachments
     )
-    return SignalDatabase.messages.insertEditMessageInbox(editMessage, targetMessage).get().messageId
+    return PirtchDatabase.messages.insertEditMessageInbox(editMessage, targetMessage).get().messageId
   }
 
   private fun contentTypes(messageId: Long): List<String?> {
-    return SignalDatabase.attachments.getAttachmentsForMessage(messageId).map { it.contentType }
+    return PirtchDatabase.attachments.getAttachmentsForMessage(messageId).map { it.contentType }
   }
 
   private fun pointer(contentType: String): PointerAttachment {

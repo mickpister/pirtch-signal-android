@@ -6,7 +6,7 @@
 package org.thoughtcrime.securesms.database.helpers.migration
 
 import android.app.Application
-import org.signal.core.util.Base64
+import org.pirtch.core.util.Base64
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
 import java.util.UUID
@@ -14,7 +14,7 @@ import java.util.UUID
 /**
  * Ensures that there is a default 'All chat' within chat folders.
  */
-object V275_EnsureDefaultAllChatsFolder : SignalDatabaseMigration {
+object V275_EnsureDefaultAllChatsFolder : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL(
       """

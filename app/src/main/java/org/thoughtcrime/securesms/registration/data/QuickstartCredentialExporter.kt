@@ -9,9 +9,9 @@ import android.content.Context
 import android.util.Base64
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import java.io.File
 
@@ -26,18 +26,18 @@ object QuickstartCredentialExporter {
   private val json = Json { prettyPrint = true }
 
   fun export(context: Context): File {
-    val aci = SignalStore.account.requireAci()
-    val pni = SignalStore.account.requirePni()
-    val e164 = SignalStore.account.requireE164()
-    val servicePassword = SignalStore.account.servicePassword ?: error("No service password")
+    val aci = PirtchStore.account.requireAci()
+    val pni = PirtchStore.account.requirePni()
+    val e164 = PirtchStore.account.requireE164()
+    val servicePassword = PirtchStore.account.servicePassword ?: error("No service password")
 
-    val aciIdentityKeyPair = SignalStore.account.aciIdentityKey
-    val pniIdentityKeyPair = SignalStore.account.pniIdentityKey
+    val aciIdentityKeyPair = PirtchStore.account.aciIdentityKey
+    val pniIdentityKeyPair = PirtchStore.account.pniIdentityKey
 
-    val aciSignedPreKey = AppDependencies.protocolStore.aci().loadSignedPreKey(SignalStore.account.aciPreKeys.activeSignedPreKeyId)
-    val aciLastResortKyberPreKey = AppDependencies.protocolStore.aci().loadKyberPreKey(SignalStore.account.aciPreKeys.lastResortKyberPreKeyId)
-    val pniSignedPreKey = AppDependencies.protocolStore.pni().loadSignedPreKey(SignalStore.account.pniPreKeys.activeSignedPreKeyId)
-    val pniLastResortKyberPreKey = AppDependencies.protocolStore.pni().loadKyberPreKey(SignalStore.account.pniPreKeys.lastResortKyberPreKeyId)
+    val aciSignedPreKey = AppDependencies.protocolStore.aci().loadSignedPreKey(PirtchStore.account.aciPreKeys.activeSignedPreKeyId)
+    val aciLastResortKyberPreKey = AppDependencies.protocolStore.aci().loadKyberPreKey(PirtchStore.account.aciPreKeys.lastResortKyberPreKeyId)
+    val pniSignedPreKey = AppDependencies.protocolStore.pni().loadSignedPreKey(PirtchStore.account.pniPreKeys.activeSignedPreKeyId)
+    val pniLastResortKyberPreKey = AppDependencies.protocolStore.pni().loadKyberPreKey(PirtchStore.account.pniPreKeys.lastResortKyberPreKeyId)
 
     val self = Recipient.self()
     val profileKey = self.profileKey ?: error("No profile key")
@@ -55,11 +55,11 @@ object QuickstartCredentialExporter {
       pniSignedPreKey = Base64.encodeToString(pniSignedPreKey.serialize(), Base64.NO_WRAP),
       pniLastResortKyberPreKey = Base64.encodeToString(pniLastResortKyberPreKey.serialize(), Base64.NO_WRAP),
       profileKey = Base64.encodeToString(profileKey, Base64.NO_WRAP),
-      registrationId = SignalStore.account.registrationId,
-      pniRegistrationId = SignalStore.account.pniRegistrationId,
+      registrationId = PirtchStore.account.registrationId,
+      pniRegistrationId = PirtchStore.account.pniRegistrationId,
       profileGivenName = profileName.givenName,
       profileFamilyName = profileName.familyName,
-      accountEntropyPool = SignalStore.account.accountEntropyPool.value
+      accountEntropyPool = PirtchStore.account.accountEntropyPool.value
     )
 
     val outputDir = context.getExternalFilesDir(null) ?: error("No external files directory")

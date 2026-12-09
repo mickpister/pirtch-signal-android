@@ -15,11 +15,11 @@ import io.reactivex.rxjava3.subjects.BehaviorSubject
 import org.thoughtcrime.securesms.crash.CrashConfig
 import org.thoughtcrime.securesms.database.LogDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.notifications.DeviceSpecificNotificationConfig.ShowCondition
 import org.thoughtcrime.securesms.util.ConnectivityWarning
 import org.thoughtcrime.securesms.util.NetworkUtil
-import org.whispersystems.signalservice.api.websocket.WebSocketConnectionState
+import org.whispersystems.pirtchservice.api.websocket.WebSocketConnectionState
 import java.util.concurrent.TimeUnit
 import kotlin.time.Duration.Companion.days
 
@@ -75,10 +75,10 @@ class VitalsViewModel(private val context: Application) : AndroidViewModel(conte
         return@fromCallable State.PROMPT_DEBUGLOGS_FOR_NOTIFICATIONS
       }
 
-      val timeSinceLastConnection = System.currentTimeMillis() - SignalStore.misc.lastWebSocketConnectTime
-      val timeSinceLastConnectionWarning = System.currentTimeMillis() - SignalStore.misc.lastConnectivityWarningTime
+      val timeSinceLastConnection = System.currentTimeMillis() - PirtchStore.misc.lastWebSocketConnectTime
+      val timeSinceLastConnectionWarning = System.currentTimeMillis() - PirtchStore.misc.lastConnectivityWarningTime
       val connectedToWebSocket = AppDependencies.webSocketObserver.value == WebSocketConnectionState.CONNECTED
-      val isRegistered = SignalStore.account.isRegistered && !SignalStore.account.isUnauthorizedReceived
+      val isRegistered = PirtchStore.account.isRegistered && !PirtchStore.account.isUnauthorizedReceived
 
       if (ConnectivityWarning.isEnabled && timeSinceLastConnection > ConnectivityWarning.threshold && timeSinceLastConnectionWarning > 14.days.inWholeMilliseconds && NetworkUtil.isConnected(context) && isRegistered && !connectedToWebSocket) {
         return@fromCallable if (ConnectivityWarning.isDebugPromptEnabled) {
@@ -89,7 +89,7 @@ class VitalsViewModel(private val context: Application) : AndroidViewModel(conte
       }
 
       if (LogDatabase.getInstance(context).crashes.anyMatch(patterns = CrashConfig.patterns, promptThreshold = System.currentTimeMillis() - 14.days.inWholeMilliseconds)) {
-        val timeSinceLastPrompt = System.currentTimeMillis() - SignalStore.uiHints.lastCrashPrompt
+        val timeSinceLastPrompt = System.currentTimeMillis() - PirtchStore.uiHints.lastCrashPrompt
 
         if (timeSinceLastPrompt > 1.days.inWholeMilliseconds) {
           return@fromCallable State.PROMPT_DEBUGLOGS_FOR_CRASH

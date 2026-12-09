@@ -2,8 +2,8 @@ package org.thoughtcrime.securesms.components.settings.app.notifications.manual
 
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.viewModels
-import org.signal.core.ui.BottomSheetUtil
-import org.signal.core.util.DimensionUnit
+import org.pirtch.core.ui.BottomSheetUtil
+import org.pirtch.core.util.DimensionUnit
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.DSLConfiguration
 import org.thoughtcrime.securesms.components.settings.DSLSettingsAdapter

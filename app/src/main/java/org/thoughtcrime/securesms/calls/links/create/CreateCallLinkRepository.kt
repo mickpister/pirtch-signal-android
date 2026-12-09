@@ -7,28 +7,28 @@ package org.thoughtcrime.securesms.calls.links.create
 
 import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.schedulers.Schedulers
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.database.CallLinkTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.CallLinkUpdateSendJob
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.service.webrtc.links.CallLinkCredentials
 import org.thoughtcrime.securesms.service.webrtc.links.CreateCallLinkResult
-import org.thoughtcrime.securesms.service.webrtc.links.SignalCallLinkManager
+import org.thoughtcrime.securesms.service.webrtc.links.PirtchCallLinkManager
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
-import org.whispersystems.signalservice.internal.push.SyncMessage
+import org.whispersystems.pirtchservice.internal.push.SyncMessage
 
 /**
- * Repository for creating new call links. This will delegate to the [SignalCallLinkManager]
+ * Repository for creating new call links. This will delegate to the [PirtchCallLinkManager]
  * but will also ensure the database is updated.
  */
 class CreateCallLinkRepository(
-  private val callLinkManager: SignalCallLinkManager = AppDependencies.signalCallManager.callLinkManager
+  private val callLinkManager: PirtchCallLinkManager = AppDependencies.pirtchCallManager.callLinkManager
 ) {
   fun ensureCallLinkCreated(credentials: CallLinkCredentials): Single<EnsureCallLinkCreatedResult> {
     val callLinkRecipientId = Single.fromCallable {
-      SignalDatabase.recipients.getByCallLinkRoomId(credentials.roomId)
+      PirtchDatabase.recipients.getByCallLinkRoomId(credentials.roomId)
     }
 
     return callLinkRecipientId.flatMap { recipientId ->
@@ -38,7 +38,7 @@ class CreateCallLinkRepository(
         callLinkManager.createCallLink(credentials).map {
           when (it) {
             is CreateCallLinkResult.Success -> {
-              SignalDatabase.callLinks.insertCallLink(
+              PirtchDatabase.callLinks.insertCallLink(
                 CallLinkTable.CallLink(
                   recipientId = RecipientId.UNKNOWN,
                   roomId = it.credentials.roomId,
@@ -59,7 +59,7 @@ class CreateCallLinkRepository(
 
               EnsureCallLinkCreatedResult.Success(
                 Recipient.resolved(
-                  SignalDatabase.recipients.getByCallLinkRoomId(it.credentials.roomId).get()
+                  PirtchDatabase.recipients.getByCallLinkRoomId(it.credentials.roomId).get()
                 )
               )
             }

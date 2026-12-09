@@ -15,14 +15,14 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.thoughtcrime.securesms.database.AttachmentTable
-import org.thoughtcrime.securesms.testutil.SignalDatabaseMigrationRule
+import org.thoughtcrime.securesms.testutil.PirtchDatabaseMigrationRule
 
 @Suppress("ClassName")
 @RunWith(RobolectricTestRunner::class)
 @Config(manifest = Config.NONE, application = Application::class)
 class V298_DoNotBackupReleaseNotesTest {
 
-  @get:Rule val signalDatabaseRule = SignalDatabaseMigrationRule(297)
+  @get:Rule val pirtchDatabaseRule = PirtchDatabaseMigrationRule(297)
 
   private val releaseNoteRecipientId = 100L
   private val otherRecipientId = 200L
@@ -101,7 +101,7 @@ class V298_DoNotBackupReleaseNotesTest {
 
   private fun runMigration() {
     V298_DoNotBackupReleaseNotes.migrateWithRecipientId(
-      db = signalDatabaseRule.database,
+      db = pirtchDatabaseRule.database,
       releaseNoteRecipientId = releaseNoteRecipientId
     )
   }
@@ -115,7 +115,7 @@ class V298_DoNotBackupReleaseNotesTest {
       return recipientId
     }
 
-    val db = signalDatabaseRule.database
+    val db = pirtchDatabaseRule.database
 
     val values = ContentValues().apply {
       put("_id", recipientId)
@@ -130,7 +130,7 @@ class V298_DoNotBackupReleaseNotesTest {
   private fun insertThread(recipientId: Long): Long {
     insertedThreads[recipientId]?.let { return it }
 
-    val db = signalDatabaseRule.database
+    val db = pirtchDatabaseRule.database
 
     val values = ContentValues().apply {
       put("recipient_id", recipientId)
@@ -143,7 +143,7 @@ class V298_DoNotBackupReleaseNotesTest {
   }
 
   private fun insertMessage(fromRecipientId: Long): Long {
-    val db = signalDatabaseRule.database
+    val db = pirtchDatabaseRule.database
 
     insertRecipient(fromRecipientId)
     val threadId = insertThread(fromRecipientId)
@@ -162,7 +162,7 @@ class V298_DoNotBackupReleaseNotesTest {
   }
 
   private fun insertAttachment(messageId: Long, archiveTransferState: Int, archiveCdn: Int?): Long {
-    val db = signalDatabaseRule.database
+    val db = pirtchDatabaseRule.database
 
     val values = ContentValues().apply {
       put("message_id", messageId)
@@ -179,7 +179,7 @@ class V298_DoNotBackupReleaseNotesTest {
   }
 
   private fun assertArchiveState(attachmentId: Long, expectedState: Int) {
-    val db = signalDatabaseRule.database
+    val db = pirtchDatabaseRule.database
     val cursor = db.query(
       "attachment",
       arrayOf("archive_transfer_state"),

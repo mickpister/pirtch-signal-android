@@ -1,9 +1,9 @@
 plugins {
-  id("signal-library")
+  id("pirtch-library")
 }
 
 android {
-  namespace = "org.signal.apng"
+  namespace = "org.pirtch.apng"
 }
 
 dependencies {

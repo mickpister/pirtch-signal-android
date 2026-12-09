@@ -6,8 +6,8 @@
 package org.thoughtcrime.securesms.database.helpers.migration
 
 import android.app.Application
-import org.signal.core.database.SqlUtil
-import org.signal.core.util.logging.Log
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 
 /**
@@ -15,7 +15,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * [V334_AddHiddenAtToRecipientTable]. This adds the column for them.
  */
 @Suppress("ClassName")
-object V336_EnsureHiddenAtOnRecipientTable : SignalDatabaseMigration {
+object V336_EnsureHiddenAtOnRecipientTable : PirtchDatabaseMigration {
 
   private val TAG = Log.tag(V336_EnsureHiddenAtOnRecipientTable::class.java)
 

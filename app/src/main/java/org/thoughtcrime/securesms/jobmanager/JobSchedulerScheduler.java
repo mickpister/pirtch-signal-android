@@ -12,8 +12,8 @@ import androidx.annotation.RequiresApi;
 
 import java.util.stream.Collectors;
 
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 
 import java.util.List;
@@ -34,7 +34,7 @@ public final class JobSchedulerScheduler implements Scheduler {
   @RequiresApi(26)
   @Override
   public void schedule(long delay, @NonNull List<Constraint> constraints) {
-    SignalExecutors.BOUNDED.execute(() -> {
+    PirtchExecutors.BOUNDED.execute(() -> {
       JobScheduler jobScheduler = application.getSystemService(JobScheduler.class);
 
       String constraintNames;

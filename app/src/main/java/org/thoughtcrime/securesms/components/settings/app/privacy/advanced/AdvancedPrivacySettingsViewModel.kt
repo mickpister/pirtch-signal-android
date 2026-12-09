@@ -15,16 +15,16 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
-import org.signal.appsettings.advancedprivacy.AdvancedPrivacySettingsAction
-import org.signal.appsettings.advancedprivacy.AdvancedPrivacySettingsEvent
-import org.signal.appsettings.advancedprivacy.AdvancedPrivacySettingsState
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.navigateBack
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.logging.Log
+import org.pirtch.appsettings.advancedprivacy.AdvancedPrivacySettingsAction
+import org.pirtch.appsettings.advancedprivacy.AdvancedPrivacySettingsEvent
+import org.pirtch.appsettings.advancedprivacy.AdvancedPrivacySettingsState
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.logging.Log
 
 /**
- * Drives [org.signal.appsettings.advancedprivacy.AdvancedPrivacySettingsScreen].
+ * Drives [org.pirtch.appsettings.advancedprivacy.AdvancedPrivacySettingsScreen].
  */
 class AdvancedPrivacySettingsViewModel(
   private val parentEventEmitter: (AppSettingsNavigationEvent) -> Unit,

@@ -7,13 +7,13 @@ package org.thoughtcrime.securesms.migrations
 
 import android.content.Context
 import android.net.Uri
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.BuildConfig
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.databaseprotos.Wallpaper
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.mms.PartAuthority
 import org.thoughtcrime.securesms.util.storage.FileStorage
 import java.io.File
@@ -47,7 +47,7 @@ internal class WallpaperStorageMigrationJob(parameters: Parameters = Parameters.
 
     Log.i(TAG, "There are ${wallpaperFileNames.size} wallpapers to migrate.")
 
-    val currentDefaultWallpaperUri = SignalStore.wallpaper.currentRawWallpaper?.file_?.uri
+    val currentDefaultWallpaperUri = PirtchStore.wallpaper.currentRawWallpaper?.file_?.uri
 
     for (filename in wallpaperFileNames) {
       val legacyUri = Uri.withAppendedPath(CONTENT_URI, filename)
@@ -58,7 +58,7 @@ internal class WallpaperStorageMigrationJob(parameters: Parameters = Parameters.
         FileStorage.read(context, DIRECTORY, filename)
       } catch (e: IOException) {
         Log.w(TAG, "Failed to read $filename! Clearing references.")
-        val updatedUserCount = SignalDatabase.recipients.migrateWallpaperUri(
+        val updatedUserCount = PirtchDatabase.recipients.migrateWallpaperUri(
           legacyUri = legacyUri,
           newUri = null
         )
@@ -67,11 +67,11 @@ internal class WallpaperStorageMigrationJob(parameters: Parameters = Parameters.
         continue
       }
 
-      val wallpaperAttachmentId = SignalDatabase.attachments.insertWallpaper(inputStream)
+      val wallpaperAttachmentId = PirtchDatabase.attachments.insertWallpaper(inputStream)
 
       val newUri = PartAuthority.getAttachmentDataUri(wallpaperAttachmentId)
 
-      val updatedUserCount = SignalDatabase.recipients.migrateWallpaperUri(
+      val updatedUserCount = PirtchDatabase.recipients.migrateWallpaperUri(
         legacyUri = legacyUri,
         newUri = newUri
       )
@@ -79,7 +79,7 @@ internal class WallpaperStorageMigrationJob(parameters: Parameters = Parameters.
 
       if (currentDefaultWallpaperUri == legacyUri.toString()) {
         Log.d(TAG, "Wallpaper with name '$filename' was set as the default wallpaper. Updating.")
-        SignalStore.wallpaper.setRawWallpaperForMigration(Wallpaper(file_ = Wallpaper.File(uri = newUri.toString())))
+        PirtchStore.wallpaper.setRawWallpaperForMigration(Wallpaper(file_ = Wallpaper.File(uri = newUri.toString())))
       }
 
       val deleted = file.delete()

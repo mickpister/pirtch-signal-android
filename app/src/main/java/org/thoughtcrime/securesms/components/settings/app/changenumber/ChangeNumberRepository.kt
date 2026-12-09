@@ -11,9 +11,9 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import okio.ByteString.Companion.toByteString
-import org.signal.core.models.MasterKey
-import org.signal.core.models.ServiceId
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.MasterKey
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.util.logging.Log
 import org.signal.libsignal.protocol.IdentityKeyPair
 import org.signal.libsignal.protocol.SignalProtocolAddress
 import org.signal.libsignal.protocol.state.KyberPreKeyRecord
@@ -21,37 +21,37 @@ import org.signal.libsignal.protocol.state.SignalProtocolStore
 import org.signal.libsignal.protocol.state.SignedPreKeyRecord
 import org.signal.libsignal.protocol.util.KeyHelper
 import org.signal.libsignal.protocol.util.Medium
-import org.signal.network.NetworkResult
-import org.signal.storage.keyvalue.CertificateType
+import org.pirtch.network.NetworkResult
+import org.pirtch.storage.keyvalue.CertificateType
 import org.thoughtcrime.securesms.crypto.PreKeyUtil
 import org.thoughtcrime.securesms.database.IdentityTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.databaseprotos.PendingChangeNumberMetadata
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.impl.BackoffUtil
 import org.thoughtcrime.securesms.jobs.RefreshAttributesJob
 import org.thoughtcrime.securesms.jobs.RotateCertificateJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.pin.SvrRepository
 import org.thoughtcrime.securesms.pin.SvrWrongPinException
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.registration.viewmodel.SvrAuthCredentialSet
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
-import org.whispersystems.signalservice.api.SignalServiceAccountManager
-import org.whispersystems.signalservice.api.SignalServiceMessageSender
-import org.whispersystems.signalservice.api.SvrNoDataException
-import org.whispersystems.signalservice.api.account.ChangePhoneNumberRequest
-import org.whispersystems.signalservice.api.account.PreKeyUpload
-import org.whispersystems.signalservice.api.push.ServiceIdType
-import org.whispersystems.signalservice.api.push.SignalServiceAddress
-import org.whispersystems.signalservice.api.push.SignedPreKeyEntity
-import org.whispersystems.signalservice.internal.push.KyberPreKeyEntity
-import org.whispersystems.signalservice.internal.push.MismatchedDevices
-import org.whispersystems.signalservice.internal.push.OutgoingPushMessage
-import org.whispersystems.signalservice.internal.push.SyncMessage
-import org.whispersystems.signalservice.internal.push.VerifyAccountResponse
-import org.whispersystems.signalservice.internal.push.WhoAmIResponse
+import org.whispersystems.pirtchservice.api.PirtchServiceAccountManager
+import org.whispersystems.pirtchservice.api.PirtchServiceMessageSender
+import org.whispersystems.pirtchservice.api.SvrNoDataException
+import org.whispersystems.pirtchservice.api.account.ChangePhoneNumberRequest
+import org.whispersystems.pirtchservice.api.account.PreKeyUpload
+import org.whispersystems.pirtchservice.api.push.ServiceIdType
+import org.whispersystems.pirtchservice.api.push.PirtchServiceAddress
+import org.whispersystems.pirtchservice.api.push.SignedPreKeyEntity
+import org.whispersystems.pirtchservice.internal.push.KyberPreKeyEntity
+import org.whispersystems.pirtchservice.internal.push.MismatchedDevices
+import org.whispersystems.pirtchservice.internal.push.OutgoingPushMessage
+import org.whispersystems.pirtchservice.internal.push.SyncMessage
+import org.whispersystems.pirtchservice.internal.push.VerifyAccountResponse
+import org.whispersystems.pirtchservice.internal.push.WhoAmIResponse
 import java.io.IOException
 import java.security.SecureRandom
 import kotlin.coroutines.resume
@@ -64,8 +64,8 @@ import kotlin.time.Duration.Companion.seconds
  * @see [org.thoughtcrime.securesms.registration.data.RegistrationRepository]
  */
 class ChangeNumberRepository(
-  private val accountManager: SignalServiceAccountManager = AppDependencies.signalServiceAccountManager,
-  private val messageSender: SignalServiceMessageSender = AppDependencies.signalServiceMessageSender
+  private val accountManager: PirtchServiceAccountManager = AppDependencies.pirtchServiceAccountManager,
+  private val messageSender: PirtchServiceMessageSender = AppDependencies.pirtchServiceMessageSender
 ) {
 
   companion object {
@@ -104,7 +104,7 @@ class ChangeNumberRepository(
 
   @WorkerThread
   fun changeLocalNumber(e164: String, pni: ServiceId.PNI) {
-    val metadata: PendingChangeNumberMetadata? = SignalStore.misc.pendingChangeNumberMetadata
+    val metadata: PendingChangeNumberMetadata? = PirtchStore.misc.pendingChangeNumberMetadata
     if (metadata == null) {
       Log.w(TAG, "No change number metadata, this shouldn't happen")
       throw AssertionError("No change number metadata")
@@ -133,7 +133,7 @@ class ChangeNumberRepository(
     AppDependencies.startNetwork()
 
     val pniProtocolStore = AppDependencies.protocolStore.pni()
-    val pniMetadataStore = SignalStore.account.pniPreKeys
+    val pniMetadataStore = PirtchStore.account.pniPreKeys
 
     val oneTimeEcPreKeys = PreKeyUtil.generateAndStoreOneTimeEcPreKeys(pniProtocolStore, pniMetadataStore)
     val oneTimeKyberPreKeys = PreKeyUtil.generateAndStoreOneTimeKyberPreKeys(pniProtocolStore, pniMetadataStore)
@@ -141,7 +141,7 @@ class ChangeNumberRepository(
     Log.i(TAG, "Submitting prekeys with PNI identity key: ${pniIdentityKeyPair.publicKey.fingerprint}")
 
     retryChangeLocalNumberNetworkOperation {
-      SignalNetwork.keysApi.setPreKeysSync(
+      PirtchNetwork.keysApi.setPreKeysSync(
         PreKeyUpload(
           serviceIdType = ServiceIdType.PNI,
           signedPreKey = signedPreKey,
@@ -155,13 +155,13 @@ class ChangeNumberRepository(
     pniMetadataStore.isSignedPreKeyRegistered = true
     pniMetadataStore.lastResortKyberPreKeyId = pniLastResortKyberPreKeyId
 
-    SignalStore.misc.hasPniInitializedDevices = true
+    PirtchStore.misc.hasPniInitializedDevices = true
 
     AppDependencies.jobManager.add(RefreshAttributesJob())
 
     rotateCertificates()
 
-    SignalStore.misc.unlockChangeNumber()
+    PirtchStore.misc.unlockChangeNumber()
   }
 
   /**
@@ -181,21 +181,21 @@ class ChangeNumberRepository(
     pniLastResortKyberPreKey: KyberPreKeyRecord?,
     pniRegistrationId: Int
   ) {
-    SignalDatabase.recipients.updateSelfE164(e164, pni)
+    PirtchDatabase.recipients.updateSelfE164(e164, pni)
     AppDependencies.recipientCache.clear()
 
-    if (e164 != SignalStore.account.requireE164()) {
-      SignalDatabase.recipients.rotateStorageId(Recipient.self().fresh().id)
+    if (e164 != PirtchStore.account.requireE164()) {
+      PirtchDatabase.recipients.rotateStorageId(Recipient.self().fresh().id)
       StorageSyncHelper.scheduleSyncForDataChange()
     }
 
-    SignalStore.account.setNumberAndPniIdentity(e164, pni, pniRegistrationId, pniIdentityKeyPair)
+    PirtchStore.account.setNumberAndPniIdentity(e164, pni, pniRegistrationId, pniIdentityKeyPair)
     AppDependencies.resetProtocolStores()
 
     AppDependencies.groupsV2Authorization.clear()
 
     val pniProtocolStore = AppDependencies.protocolStore.pni()
-    val pniMetadataStore = SignalStore.account.pniPreKeys
+    val pniMetadataStore = PirtchStore.account.pniPreKeys
 
     PreKeyUtil.storeSignedPreKey(pniProtocolStore, pniMetadataStore, pniSignedPreKey)
     pniMetadataStore.activeSignedPreKeyId = pniSignedPreKey.id
@@ -222,20 +222,20 @@ class ChangeNumberRepository(
 
   @WorkerThread
   private fun rotateCertificates() {
-    val certificateTypes = SignalStore.phoneNumberPrivacy.allCertificateTypes
+    val certificateTypes = PirtchStore.phoneNumberPrivacy.allCertificateTypes
 
     Log.i(TAG, "Rotating these certificates $certificateTypes")
 
     for (certificateType in certificateTypes) {
       val certificate: ByteArray? = when (certificateType) {
-        CertificateType.ACI_AND_E164 -> retryChangeLocalNumberNetworkOperation { SignalNetwork.certificateApi.getSenderCertificate() }.successOrThrow()
-        CertificateType.ACI_ONLY -> retryChangeLocalNumberNetworkOperation { SignalNetwork.certificateApi.getSenderCertificateForPhoneNumberPrivacy() }.successOrThrow()
+        CertificateType.ACI_AND_E164 -> retryChangeLocalNumberNetworkOperation { PirtchNetwork.certificateApi.getSenderCertificate() }.successOrThrow()
+        CertificateType.ACI_ONLY -> retryChangeLocalNumberNetworkOperation { PirtchNetwork.certificateApi.getSenderCertificateForPhoneNumberPrivacy() }.successOrThrow()
         else -> throw AssertionError()
       }
 
       Log.i(TAG, "Successfully got $certificateType certificate")
 
-      SignalStore.certificate.setUnidentifiedAccessCertificate(certificateType, certificate)
+      PirtchStore.certificate.setUnidentifiedAccessCertificate(certificateType, certificate)
     }
 
     RotateCertificateJob.markRotated()
@@ -308,10 +308,10 @@ class ChangeNumberRepository(
         registrationLock = registrationLock
       )
 
-      SignalStore.misc.setPendingChangeNumberMetadata(metadata)
-      SignalStore.misc.lockChangeNumber()
+      PirtchStore.misc.setPendingChangeNumberMetadata(metadata)
+      PirtchStore.misc.lockChangeNumber()
       withContext(Dispatchers.IO) {
-        result = SignalNetwork.accountApi.changeNumber(request)
+        result = PirtchNetwork.accountApi.changeNumber(request)
       }
 
       if (result is NetworkResult.StatusCodeError && result.code == 409) {
@@ -330,7 +330,7 @@ class ChangeNumberRepository(
     }
 
     if (result is NetworkResult.StatusCodeError) {
-      SignalStore.misc.unlockChangeNumber()
+      PirtchStore.misc.unlockChangeNumber()
     }
 
     Log.i(TAG, "Returning change number network result.")
@@ -379,7 +379,7 @@ class ChangeNumberRepository(
     newE164: String,
     registrationLock: String? = null
   ): ChangeNumberRequestData {
-    val selfIdentifier: String = SignalStore.account.requireAci().toString()
+    val selfIdentifier: String = PirtchStore.account.requireAci().toString()
     val aciProtocolStore: SignalProtocolStore = AppDependencies.protocolStore.aci()
 
     val pniIdentity: IdentityKeyPair = IdentityKeyPair.generate()
@@ -387,7 +387,7 @@ class ChangeNumberRepository(
     val devicePniSignedPreKeys = mutableMapOf<Int, SignedPreKeyEntity>()
     val devicePniLastResortKyberPreKeys = mutableMapOf<Int, KyberPreKeyEntity>()
     val pniRegistrationIds = mutableMapOf<Int, Int>()
-    val primaryDeviceId: Int = SignalServiceAddress.DEFAULT_DEVICE_ID
+    val primaryDeviceId: Int = PirtchServiceAddress.DEFAULT_DEVICE_ID
 
     val devices: List<Int> = listOf(primaryDeviceId) + aciProtocolStore.getSubDeviceSessions(selfIdentifier)
 
@@ -396,7 +396,7 @@ class ChangeNumberRepository(
       .forEach { deviceId ->
         // Signed Prekeys
         val signedPreKeyRecord: SignedPreKeyRecord = if (deviceId == primaryDeviceId) {
-          PreKeyUtil.generateAndStoreSignedPreKey(AppDependencies.protocolStore.pni(), SignalStore.account.pniPreKeys, pniIdentity.privateKey)
+          PreKeyUtil.generateAndStoreSignedPreKey(AppDependencies.protocolStore.pni(), PirtchStore.account.pniPreKeys, pniIdentity.privateKey)
         } else {
           PreKeyUtil.generateSignedPreKey(SecureRandom().nextInt(Medium.MAX_VALUE), pniIdentity.privateKey)
         }
@@ -404,7 +404,7 @@ class ChangeNumberRepository(
 
         // Last-resort kyber prekeys
         val lastResortKyberPreKeyRecord: KyberPreKeyRecord = if (deviceId == primaryDeviceId) {
-          PreKeyUtil.generateAndStoreLastResortKyberPreKey(AppDependencies.protocolStore.pni(), SignalStore.account.pniPreKeys, pniIdentity.privateKey)
+          PreKeyUtil.generateAndStoreLastResortKyberPreKey(AppDependencies.protocolStore.pni(), PirtchStore.account.pniPreKeys, pniIdentity.privateKey)
         } else {
           PreKeyUtil.generateLastResortKyberPreKey(SecureRandom().nextInt(Medium.MAX_VALUE), pniIdentity.privateKey)
         }
@@ -445,12 +445,12 @@ class ChangeNumberRepository(
     )
 
     val metadata = PendingChangeNumberMetadata(
-      previousPni = SignalStore.account.pni!!.toByteString(),
+      previousPni = PirtchStore.account.pni!!.toByteString(),
       pniIdentityKeyPair = pniIdentity.serialize().toByteString(),
       pniRegistrationId = pniRegistrationIds[primaryDeviceId]!!,
       pniSignedPreKeyId = devicePniSignedPreKeys[primaryDeviceId]!!.keyId.toInt(),
       pniLastResortKyberPreKeyId = devicePniLastResortKyberPreKeys[primaryDeviceId]!!.keyId.toInt(),
-      previousE164 = SignalStore.account.requireE164(),
+      previousE164 = PirtchStore.account.requireE164(),
       newE164 = newE164
     )
 

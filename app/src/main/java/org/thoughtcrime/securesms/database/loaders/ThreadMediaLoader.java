@@ -6,7 +6,7 @@ import android.database.Cursor;
 import androidx.annotation.NonNull;
 
 import org.thoughtcrime.securesms.database.MediaTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 
 public final class ThreadMediaLoader extends MediaLoader {
 
@@ -35,7 +35,7 @@ public final class ThreadMediaLoader extends MediaLoader {
                                         @NonNull MediaType mediaType,
                                         @NonNull MediaTable.Sorting sorting,
                                         int limit) {
-    MediaTable mediaDatabase = SignalDatabase.media();
+    MediaTable mediaDatabase = PirtchDatabase.media();
 
     switch (mediaType) {
       case GALLERY : return mediaDatabase.getGalleryMediaForThread(threadId, sorting, limit);

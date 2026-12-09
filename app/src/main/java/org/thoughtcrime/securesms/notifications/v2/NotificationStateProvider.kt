@@ -1,17 +1,17 @@
 package org.thoughtcrime.securesms.notifications.v2
 
 import androidx.annotation.WorkerThread
-import org.signal.core.util.CursorUtil
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.CursorUtil
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.database.MessageTable
 import org.thoughtcrime.securesms.database.NoSuchMessageException
 import org.thoughtcrime.securesms.database.RecipientTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.MessageId
 import org.thoughtcrime.securesms.database.model.MessageRecord
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord
 import org.thoughtcrime.securesms.database.model.ReactionRecord
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.notifications.profiles.NotificationProfile
 import org.thoughtcrime.securesms.polls.PollVote
 import org.thoughtcrime.securesms.recipients.Recipient
@@ -28,7 +28,7 @@ object NotificationStateProvider {
   fun constructNotificationState(stickyThreads: Map<ConversationId, DefaultMessageNotifier.StickyThread>, notificationProfile: NotificationProfile?): NotificationState {
     val messages: MutableList<NotificationMessage> = mutableListOf()
 
-    SignalDatabase.messages.getMessagesForNotificationState(stickyThreads.values).use { unreadMessages ->
+    PirtchDatabase.messages.getMessagesForNotificationState(stickyThreads.values).use { unreadMessages ->
       if (unreadMessages.count == 0) {
         return NotificationState.EMPTY
       }
@@ -36,7 +36,7 @@ object NotificationStateProvider {
       MessageTable.mmsReaderFor(unreadMessages).use { reader ->
         var record: MessageRecord? = reader.getNext()
         while (record != null) {
-          val threadRecipient: Recipient? = SignalDatabase.threads.getRecipientForThreadId(record.threadId)
+          val threadRecipient: Recipient? = PirtchDatabase.threads.getRecipientForThreadId(record.threadId)
           if (threadRecipient != null) {
             val hasUnreadReactions = CursorUtil.requireInt(unreadMessages, MessageTable.REACTIONS_UNREAD) == 1
             val hasUnreadVotes = CursorUtil.requireInt(unreadMessages, MessageTable.VOTES_UNREAD) == 1
@@ -44,22 +44,22 @@ object NotificationStateProvider {
 
             val parentRecord = conversationId.groupStoryId?.let {
               try {
-                SignalDatabase.messages.getMessageRecord(it)
+                PirtchDatabase.messages.getMessageRecord(it)
               } catch (e: NoSuchMessageException) {
                 null
               }
             }
 
             val hasSelfRepliedToGroupStory = conversationId.groupStoryId?.let {
-              SignalDatabase.messages.hasGroupReplyOrReactionInStory(it)
+              PirtchDatabase.messages.hasGroupReplyOrReactionInStory(it)
             }
 
             if (record is MmsMessageRecord) {
-              val attachments = SignalDatabase.attachments.getAttachmentsForMessage(record.id)
+              val attachments = PirtchDatabase.attachments.getAttachmentsForMessage(record.id)
               if (attachments.isNotEmpty()) {
                 record = record.withAttachments(attachments)
               }
-              val poll = SignalDatabase.polls.getPoll(record.id)
+              val poll = PirtchDatabase.polls.getPoll(record.id)
               if (poll != null) {
                 record = record.withPoll(poll)
               }
@@ -67,8 +67,8 @@ object NotificationStateProvider {
 
             messages += NotificationMessage(
               messageRecord = record,
-              reactions = if (hasUnreadReactions) SignalDatabase.reactions.getReactions(MessageId(record.id)) else emptyList(),
-              pollVotes = if (hasUnreadVotes) SignalDatabase.polls.getAllVotes(record.id) else emptyList(),
+              reactions = if (hasUnreadReactions) PirtchDatabase.reactions.getReactions(MessageId(record.id)) else emptyList(),
+              pollVotes = if (hasUnreadVotes) PirtchDatabase.polls.getAllVotes(record.id) else emptyList(),
               threadRecipient = threadRecipient,
               thread = conversationId,
               stickyThread = stickyThreads.containsKey(conversationId),
@@ -203,7 +203,7 @@ object NotificationStateProvider {
     }
 
     fun includeReaction(reaction: ReactionRecord, notificationProfile: NotificationProfile?): MessageInclusion {
-      return if (!SignalStore.settings.reactionNotifications) {
+      return if (!PirtchStore.settings.reactionNotifications) {
         MessageInclusion.REACTIONS_DISABLED_FILTERED
       } else if (threadRecipient.isMuted) {
         MessageInclusion.MUTE_FILTERED

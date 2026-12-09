@@ -1,7 +1,7 @@
 package org.thoughtcrime.securesms.database.helpers.migration
 
 import android.app.Application
-import org.signal.core.database.update
+import org.pirtch.core.database.update
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 import java.util.concurrent.TimeUnit
 
@@ -10,7 +10,7 @@ import java.util.concurrent.TimeUnit
  * Also updates all currently-unregistered users to have an unregistered time of "now".
  */
 @Suppress("ClassName")
-object V156_RecipientUnregisteredTimestampMigration : SignalDatabaseMigration {
+object V156_RecipientUnregisteredTimestampMigration : PirtchDatabaseMigration {
 
   const val UNREGISTERED = 2
   const val GROUP_NONE = 0

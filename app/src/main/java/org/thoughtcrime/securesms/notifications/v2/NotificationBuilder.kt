@@ -16,13 +16,13 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.RemoteInput
 import androidx.core.content.LocusIdCompat
 import androidx.core.graphics.drawable.IconCompat
-import org.signal.core.util.PendingIntentFlags.mutable
+import org.pirtch.core.util.PendingIntentFlags.mutable
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.conversation.ConversationIntents
 import org.thoughtcrime.securesms.database.RecipientTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.GroupRecord
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.notifications.NotificationChannels
 import org.thoughtcrime.securesms.notifications.ReplyMethod
 import org.thoughtcrime.securesms.preferences.widgets.NotificationPrivacyPreference
@@ -34,7 +34,7 @@ import org.thoughtcrime.securesms.util.BubbleUtil
 import org.thoughtcrime.securesms.util.ConversationUtil
 import java.util.Optional
 import androidx.core.app.Person as PersonCompat
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Wraps the compat and OS versions of the Notification builders so we can more easily access native
@@ -45,7 +45,7 @@ import org.signal.core.ui.R as CoreUiR
  */
 sealed class NotificationBuilder(protected val context: Context) {
 
-  private val privacy: NotificationPrivacyPreference = SignalStore.settings.messageNotificationsPrivacy
+  private val privacy: NotificationPrivacyPreference = PirtchStore.settings.messageNotificationsPrivacy
   private val isNotLocked: Boolean = !KeyCachingService.isLocked(context)
 
   abstract fun setSmallIcon(@DrawableRes drawable: Int)
@@ -120,7 +120,7 @@ sealed class NotificationBuilder(protected val context: Context) {
   fun addReplyActions(conversation: NotificationConversation) {
     if (privacy.isDisplayMessage && isNotLocked && !conversation.recipient.isPushV1Group && RecipientUtil.isMessageRequestAccepted(conversation.recipient)) {
       if (conversation.recipient.isPushV2Group) {
-        val group: Optional<GroupRecord> = SignalDatabase.groups.getGroup(conversation.recipient.requireGroupId())
+        val group: Optional<GroupRecord> = PirtchDatabase.groups.getGroup(conversation.recipient.requireGroupId())
         if (group.isPresent && group.get().isAnnouncementGroup && !group.get().isAdmin(Recipient.self())) {
           addMarkAsReadAction(conversation)
           return
@@ -171,12 +171,12 @@ sealed class NotificationBuilder(protected val context: Context) {
   }
 
   fun setLights() {
-    val ledColor: String = SignalStore.settings.messageLedColor
+    val ledColor: String = PirtchStore.settings.messageLedColor
 
     if (ledColor != "none") {
-      var blinkPattern = SignalStore.settings.messageLedBlinkPattern
+      var blinkPattern = PirtchStore.settings.messageLedBlinkPattern
       if (blinkPattern == "custom") {
-        blinkPattern = SignalStore.settings.messageLedBlinkPatternCustom
+        blinkPattern = PirtchStore.settings.messageLedBlinkPatternCustom
       }
       val (onTime: Int, offTime: Int) = blinkPattern.parseBlinkPattern()
       setLights(Color.parseColor(ledColor), onTime, offTime)
@@ -362,8 +362,8 @@ sealed class NotificationBuilder(protected val context: Context) {
       val ringtone: Uri? = recipient?.messageRingtone
       val vibrate = recipient?.messageVibrate
 
-      val defaultRingtone: Uri = SignalStore.settings.messageNotificationSound
-      val defaultVibrate: Boolean = SignalStore.settings.isMessageVibrateEnabled
+      val defaultRingtone: Uri = PirtchStore.settings.messageNotificationSound
+      val defaultVibrate: Boolean = PirtchStore.settings.isMessageVibrateEnabled
 
       if (ringtone == null && !TextUtils.isEmpty(defaultRingtone.toString())) {
         builder.setSound(defaultRingtone)
@@ -544,6 +544,6 @@ private fun Bitmap?.toIconCompat(): IconCompat? {
 private fun ReplyMethod.toLongDescription(): Int {
   return when (this) {
     ReplyMethod.GroupMessage -> R.string.MessageNotifier_reply
-    ReplyMethod.SecureMessage -> R.string.MessageNotifier_signal_message
+    ReplyMethod.SecureMessage -> R.string.MessageNotifier_pirtch_message
   }
 }

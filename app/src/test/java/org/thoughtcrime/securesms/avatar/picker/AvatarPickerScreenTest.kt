@@ -26,15 +26,15 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.ui.CoreUiDependenciesRule
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.emoji.EmojiDependencies
+import org.pirtch.core.ui.CoreUiDependenciesRule
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.emoji.EmojiDependencies
 import org.thoughtcrime.securesms.avatar.Avatar
 import org.thoughtcrime.securesms.avatar.Avatars
 import org.thoughtcrime.securesms.conversation.colors.AvatarColor
 import org.thoughtcrime.securesms.dependencies.EmojiDependenciesProvider
 import org.thoughtcrime.securesms.keyvalue.InternalValues
-import org.thoughtcrime.securesms.testutil.MockSignalStoreRule
+import org.thoughtcrime.securesms.testutil.MockPirtchStoreRule
 
 /**
  * Tests for AvatarPickerScreen that validate event emissions and state driven visibility.
@@ -51,14 +51,14 @@ class AvatarPickerScreenTest {
   val coreUiDependenciesRule = CoreUiDependenciesRule(ApplicationProvider.getApplicationContext())
 
   @get:Rule
-  val signalStore = MockSignalStoreRule(relaxed = setOf(InternalValues::class))
+  val pirtchStore = MockPirtchStoreRule(relaxed = setOf(InternalValues::class))
 
   @Before
   fun setUp() {
     // Only the first init per Robolectric sandbox wins, so install the same provider AppDependencies
     // would, then keep it on the system emoji font so text avatars render without the emoji sheets.
     EmojiDependencies.init(ApplicationProvider.getApplicationContext(), EmojiDependenciesProvider)
-    every { signalStore.settings.isPreferSystemEmoji } returns true
+    every { pirtchStore.settings.isPreferSystemEmoji } returns true
   }
 
   @Test
@@ -181,7 +181,7 @@ class AvatarPickerScreenTest {
     val emittedEvents = mutableListOf<AvatarPickerEvents>()
 
     composeTestRule.setContent {
-      SignalTheme {
+      PirtchTheme {
         AvatarPickerScreen(
           state = state,
           onEvent = { emittedEvents += it }

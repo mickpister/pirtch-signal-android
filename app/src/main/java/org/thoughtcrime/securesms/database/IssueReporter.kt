@@ -13,14 +13,14 @@ import android.content.pm.PackageManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import org.signal.core.util.PendingIntentFlags
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.util.PendingIntentFlags
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.BuildConfig
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.database.model.IssueEntry
 import org.thoughtcrime.securesms.database.model.IssuePriority
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.logsubmit.SubmitDebugLogActivity
 import org.thoughtcrime.securesms.notifications.NotificationChannels
 import org.thoughtcrime.securesms.notifications.NotificationIds
@@ -34,7 +34,7 @@ import kotlin.time.Duration.Companion.minutes
  * Records noteworthy runtime issues to the [LogDatabase] issue table on a low-priority background thread.
  *
  * Issues are assigned an [IssuePriority]. Issues whose priority is at or above the user's configured notification
- * threshold ([SignalStore.internal] `issueNotificationPriority`) additionally raise a user notification.
+ * threshold ([PirtchStore.internal] `issueNotificationPriority`) additionally raise a user notification.
  * Lower-priority issues simply sit in the table to be reviewed later via the internal issues screen or a submitted debug log.
  *
  * To limit any potential perf overhead for external users, issues are gated to be saved at most once ever [NON_INTERNAL_DEBOUNCE_MS].
@@ -151,12 +151,12 @@ object IssueReporter {
   /** Synchronized because the cooldown is a read-modify-write of a persisted value, and this is safe to call anywhere. */
   @Synchronized
   private fun maybeNotify(name: String, priority: IssuePriority, cooldown: Duration) {
-    if (priority.value < SignalStore.internal.issueNotificationPriority.value) {
+    if (priority.value < PirtchStore.internal.issueNotificationPriority.value) {
       return
     }
 
     val now = System.currentTimeMillis()
-    val notifyTimes = SignalStore.internal.issueNotifyTimes
+    val notifyTimes = PirtchStore.internal.issueNotifyTimes
 
     if (now - (notifyTimes.lastNotifyTimeByName[name] ?: 0) < cooldown.inWholeMilliseconds) {
       return
@@ -181,7 +181,7 @@ object IssueReporter {
       .filterValues { now < it || now - it < MAX_NOTIFY_TIME_AGE.inWholeMilliseconds }
       .plus(name to now)
 
-    SignalStore.internal.issueNotifyTimes = notifyTimes.copy(
+    PirtchStore.internal.issueNotifyTimes = notifyTimes.copy(
       lastNotifyTimeByName = updatedTimes
     )
   }
@@ -209,7 +209,7 @@ object IssueReporter {
 
   private class WriteThread(
     private val requests: IssueRequests
-  ) : Thread("signal-issue-reporter") {
+  ) : Thread("pirtch-issue-reporter") {
 
     private val db: LogDatabase by lazy { LogDatabase.getInstance(AppDependencies.application) }
 

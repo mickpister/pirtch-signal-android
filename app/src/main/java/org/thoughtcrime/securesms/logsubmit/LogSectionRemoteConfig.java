@@ -4,8 +4,8 @@ import android.content.Context;
 
 import androidx.annotation.NonNull;
 
-import org.signal.core.util.Util;
-import org.signal.remoteconfig.RemoteConfig;
+import org.pirtch.core.util.Util;
+import org.pirtch.remoteconfig.RemoteConfig;
 
 import java.util.Map;
 

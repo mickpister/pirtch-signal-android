@@ -12,8 +12,8 @@ import android.widget.TextView
 import androidx.constraintlayout.widget.Group
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
-import org.signal.core.ui.fonts.SignalSymbols
-import org.signal.core.ui.util.ViewUtil
+import org.pirtch.core.ui.fonts.PirtchSymbols
+import org.pirtch.core.ui.util.ViewUtil
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.AvatarImageView
 import org.thoughtcrime.securesms.components.webrtc.v2.PendingParticipantsListener
@@ -58,10 +58,10 @@ class PendingParticipantsView @JvmOverloads constructor(
     avatar.setAvatar(firstRecipient)
     avatar.setOnClickListener { listener?.onLaunchRecipientSheet(firstRecipient) }
 
-    name.text = SignalSymbols.getSignalSymbolText(
+    name.text = PirtchSymbols.getPirtchSymbolText(
       context = context,
       text = firstRecipient.getShortDisplayName(context),
-      glyphEnd = if (ViewUtil.isLtr(context)) SignalSymbols.Glyph.CHEVRON_RIGHT else SignalSymbols.Glyph.CHEVRON_LEFT
+      glyphEnd = if (ViewUtil.isLtr(context)) PirtchSymbols.Glyph.CHEVRON_RIGHT else PirtchSymbols.Glyph.CHEVRON_LEFT
     )
     name.setOnClickListener { listener?.onLaunchRecipientSheet(firstRecipient) }
 

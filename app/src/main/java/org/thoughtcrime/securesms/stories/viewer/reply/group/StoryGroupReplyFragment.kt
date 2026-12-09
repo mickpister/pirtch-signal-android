@@ -17,13 +17,13 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.kotlin.subscribeBy
 import kotlinx.coroutines.launch
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.util.ViewUtil
-import org.signal.core.util.ServiceUtil
-import org.signal.core.util.concurrent.LifecycleDisposable
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.getParcelableCompat
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.util.ViewUtil
+import org.pirtch.core.util.ServiceUtil
+import org.pirtch.core.util.concurrent.LifecycleDisposable
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.getParcelableCompat
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.KeyboardAwareLinearLayout
 import org.thoughtcrime.securesms.components.mention.MentionAnnotation
@@ -139,7 +139,7 @@ class StoryGroupReplyFragment :
   private lateinit var inlineQueryResultsController: InlineQueryResultsController
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-    SignalExecutors.BOUNDED.execute {
+    PirtchExecutors.BOUNDED.execute {
       RetrieveProfileJob.enqueue(groupRecipientId, skipDebounce = false)
     }
 
@@ -314,7 +314,7 @@ class StoryGroupReplyFragment :
       MaterialAlertDialogBuilder(requireContext())
         .setMessage(R.string.conversation_activity__message_could_not_be_sent)
         .setNegativeButton(android.R.string.cancel, null)
-        .setPositiveButton(R.string.conversation_activity__send) { _, _ -> SignalExecutors.BOUNDED.execute { MessageSender.resend(requireContext(), messageRecord) } }
+        .setPositiveButton(R.string.conversation_activity__send) { _, _ -> PirtchExecutors.BOUNDED.execute { MessageSender.resend(requireContext(), messageRecord) } }
         .show()
     }
   }

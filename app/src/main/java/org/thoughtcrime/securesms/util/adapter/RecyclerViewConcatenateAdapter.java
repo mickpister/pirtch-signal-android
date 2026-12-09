@@ -15,7 +15,7 @@
  *
  * Original source: https://github.com/martijnvdwoude/recycler-view-merge-adapter
  *
- * This file has been modified by Signal.
+ * This file has been modified by Pirtch.
  */
 
 package org.thoughtcrime.securesms.util.adapter;

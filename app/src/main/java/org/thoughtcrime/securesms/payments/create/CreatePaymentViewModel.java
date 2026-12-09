@@ -10,10 +10,10 @@ import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
-import org.signal.core.util.logging.Log;
-import org.signal.core.util.money.FiatMoney;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.core.util.money.FiatMoney;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.payments.Balance;
 import org.thoughtcrime.securesms.payments.CreatePaymentDetails;
 import org.thoughtcrime.securesms.payments.FiatMoneyUtil;
@@ -24,8 +24,8 @@ import org.thoughtcrime.securesms.util.DefaultValueLiveData;
 import org.thoughtcrime.securesms.util.ProfileUtil;
 import org.thoughtcrime.securesms.util.livedata.LiveDataUtil;
 import org.thoughtcrime.securesms.util.livedata.Store;
-import org.whispersystems.signalservice.api.payments.FormatterOptions;
-import org.whispersystems.signalservice.api.payments.Money;
+import org.whispersystems.pirtchservice.api.payments.FormatterOptions;
+import org.whispersystems.pirtchservice.api.payments.Money;
 
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -51,11 +51,11 @@ public class CreatePaymentViewModel extends ViewModel {
 
   private CreatePaymentViewModel(@NonNull PayeeParcelable payee, @Nullable CharSequence note) {
     this.payee            = payee;
-    this.spendableBalance = Transformations.map(SignalStore.payments().liveMobileCoinBalance(), Balance::getTransferableAmount);
+    this.spendableBalance = Transformations.map(PirtchStore.payments().liveMobileCoinBalance(), Balance::getTransferableAmount);
     this.note             = new MutableLiveData<>(note);
     this.inputState       = new Store<>(new InputState());
     this.isValidAmount    = LiveDataUtil.combineLatest(spendableBalance, inputState.getStateLiveData(), (b, s) -> validateAmount(b.requireMobileCoin(), s.getMoney().requireMobileCoin()));
-    this.enclaveFailure   = LiveDataUtil.mapDistinct(SignalStore.payments().enclaveFailure(), isFailure -> isFailure);
+    this.enclaveFailure   = LiveDataUtil.mapDistinct(PirtchStore.payments().enclaveFailure(), isFailure -> isFailure);
 
     if (payee.getPayee().hasRecipientId()) {
       isPaymentsSupportedByPayee = LiveDataUtil.mapAsync(new DefaultValueLiveData<>(payee.getPayee().requireRecipientId()), r -> {
@@ -71,7 +71,7 @@ public class CreatePaymentViewModel extends ViewModel {
       isPaymentsSupportedByPayee = new DefaultValueLiveData<>(true);
     }
 
-    LiveData<Optional<CurrencyExchange.ExchangeRate>> liveExchangeRate = LiveDataUtil.mapAsync(SignalStore.payments().liveCurrentCurrency(),
+    LiveData<Optional<CurrencyExchange.ExchangeRate>> liveExchangeRate = LiveDataUtil.mapAsync(PirtchStore.payments().liveCurrentCurrency(),
                                                                                                currency -> {
                                                                                                  try {
                                                                                                    return Optional.ofNullable(AppDependencies.getPayments()
@@ -145,7 +145,7 @@ public class CreatePaymentViewModel extends ViewModel {
   private @NonNull InputState updateAmount(@NonNull Context context, @NonNull InputState inputState, @NonNull AmountKeyboardGlyph glyph) {
     switch (inputState.getInputTarget()) {
       case FIAT_MONEY:
-        return updateFiatAmount(context, inputState, glyph, SignalStore.payments().currentCurrency());
+        return updateFiatAmount(context, inputState, glyph, PirtchStore.payments().currentCurrency());
       case MONEY:
         return updateMoneyAmount(context, inputState, glyph);
       default:

@@ -14,17 +14,17 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.signal.appsettings.editprofile.EditProfileAction
-import org.signal.appsettings.editprofile.EditProfileEvent
-import org.signal.appsettings.editprofile.EditProfileState
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.appsettings.routes.navigateBack
-import org.signal.appsettings.routes.navigateTo
-import org.signal.core.models.media.Media
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.logging.Log
-import org.signal.donations.InAppPaymentType
+import org.pirtch.appsettings.editprofile.EditProfileAction
+import org.pirtch.appsettings.editprofile.EditProfileEvent
+import org.pirtch.appsettings.editprofile.EditProfileState
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.appsettings.routes.navigateTo
+import org.pirtch.core.models.media.Media
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.logging.Log
+import org.pirtch.donations.InAppPaymentType
 import org.thoughtcrime.securesms.profiles.manage.UsernameRepository.UsernameDeleteResult
 
 /**

@@ -37,11 +37,11 @@ import androidx.core.os.bundleOf
 import androidx.fragment.app.DialogFragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.parcelize.Parcelize
-import org.signal.core.ui.compose.ComposeBottomSheetDialogFragment
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.util.PlayStoreUtil
+import org.pirtch.core.ui.compose.ComposeBottomSheetDialogFragment
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.util.PlayStoreUtil
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.backup.v2.BackupRepository
 import org.thoughtcrime.securesms.billing.launchManageBackupsSubscription
@@ -50,7 +50,7 @@ import org.thoughtcrime.securesms.components.settings.app.AppSettingsActivity
 import org.thoughtcrime.securesms.jobs.BackupMessagesJob
 import org.thoughtcrime.securesms.keyvalue.protos.BackupDownloadNotifierState
 import org.thoughtcrime.securesms.util.CommunicationActions
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Notifies the user of an issue with their backup.
@@ -162,7 +162,7 @@ class BackupAlertBottomSheet : ComposeBottomSheetDialogFragment() {
       .create()
       .apply {
         setOnShowListener {
-          getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(ContextCompat.getColor(requireContext(), CoreUiR.color.signal_colorError))
+          getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(ContextCompat.getColor(requireContext(), CoreUiR.color.pirtch_colorError))
         }
       }
       .show()
@@ -237,11 +237,11 @@ private fun CouldNotRedeemBackup() {
         .width(4.dp)
         .fillMaxHeight()
         .padding(vertical = 2.dp)
-        .background(color = SignalTheme.colors.colorTransparentInverse2)
+        .background(color = PirtchTheme.colors.colorTransparentInverse2)
     )
 
     Text(
-      text = stringResource(R.string.BackupAlertBottomSheet__reregistered_your_signal_account),
+      text = stringResource(R.string.BackupAlertBottomSheet__reregistered_your_pirtch_account),
       color = MaterialTheme.colorScheme.onSurfaceVariant,
       modifier = Modifier.padding(start = 12.dp)
     )
@@ -258,7 +258,7 @@ private fun CouldNotRedeemBackup() {
         .width(4.dp)
         .fillMaxHeight()
         .padding(vertical = 2.dp)
-        .background(color = SignalTheme.colors.colorTransparentInverse2)
+        .background(color = PirtchTheme.colors.colorTransparentInverse2)
     )
 
     Text(
@@ -316,7 +316,7 @@ private fun DownloadYourBackupData(formattedSize: String) {
 @Composable
 private fun DiskFullBody(requiredSpace: String) {
   BackupAlertText(
-    text = stringResource(id = R.string.BackupAlertBottomSheet__to_finish_downloading_your_signal_backup, requiredSpace),
+    text = stringResource(id = R.string.BackupAlertBottomSheet__to_finish_downloading_your_pirtch_backup, requiredSpace),
     modifier = Modifier.padding(bottom = 24.dp)
   )
 

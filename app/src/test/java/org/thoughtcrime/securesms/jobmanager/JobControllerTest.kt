@@ -13,7 +13,7 @@ import io.mockk.verify
 import org.junit.Before
 import org.junit.Ignore
 import org.junit.Test
-import org.signal.core.util.Debouncer
+import org.pirtch.core.util.Debouncer
 import org.thoughtcrime.securesms.jobmanager.persistence.DependencySpec
 import org.thoughtcrime.securesms.jobmanager.persistence.JobSpec
 import org.thoughtcrime.securesms.jobmanager.persistence.JobStorage

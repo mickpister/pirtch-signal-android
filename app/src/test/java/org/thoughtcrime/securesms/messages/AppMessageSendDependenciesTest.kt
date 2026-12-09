@@ -19,7 +19,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.thoughtcrime.securesms.crypto.SealedSenderAccessUtil
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
 import java.util.Optional
@@ -45,8 +45,8 @@ class AppMessageSendDependenciesTest {
   @Test
   fun `toGroupSendRecipients leaves out recipients that can't be sent to`() {
     val alice = recipients.createRecipient("Alice")
-    val unregistered = recipients.createRecipient("Bob").also { SignalDatabase.recipients.markUnregistered(it) }
-    val noServiceId = SignalDatabase.recipients.getOrInsertFromE164("+15555550123")
+    val unregistered = recipients.createRecipient("Bob").also { PirtchDatabase.recipients.markUnregistered(it) }
+    val noServiceId = PirtchDatabase.recipients.getOrInsertFromE164("+15555550123")
 
     val result = AppMessageSendDependencies.toGroupSendRecipients(listOf(alice, unregistered, noServiceId).map { Recipient.resolved(it) } + Recipient.UNKNOWN)
 

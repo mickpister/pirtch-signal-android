@@ -1,13 +1,13 @@
 plugins {
-  id("signal-sample-app")
+  id("pirtch-sample-app")
   alias(libs.plugins.compose.compiler)
 }
 
 android {
-  namespace = "org.signal.spinnertest"
+  namespace = "org.pirtch.spinnertest"
 
   defaultConfig {
-    applicationId = "org.signal.spinnertest"
+    applicationId = "org.pirtch.spinnertest"
   }
 }
 
@@ -15,5 +15,5 @@ dependencies {
   implementation(project(":lib:spinner"))
 
   implementation(libs.androidx.sqlite)
-  implementation(libs.signal.android.database.sqlcipher)
+  implementation(libs.pirtch.android.database.sqlcipher)
 }

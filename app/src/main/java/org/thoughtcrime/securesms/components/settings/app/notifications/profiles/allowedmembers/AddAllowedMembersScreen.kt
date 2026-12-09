@@ -24,18 +24,18 @@ import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.compose.ui.unit.dp
-import org.signal.appsettings.AppSettingsLazyColumn
-import org.signal.appsettings.appSettingsScreen
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Rows
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.SignalPreviewWrapper
-import org.signal.core.ui.compose.Snackbars
-import org.signal.core.ui.compose.Texts
-import org.signal.core.ui.compose.horizontalGutters
+import org.pirtch.appsettings.AppSettingsLazyColumn
+import org.pirtch.appsettings.appSettingsScreen
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.PirtchPreviewWrapper
+import org.pirtch.core.ui.compose.Snackbars
+import org.pirtch.core.ui.compose.Texts
+import org.pirtch.core.ui.compose.horizontalGutters
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.app.notifications.profiles.NotificationProfileAddMembers
 import org.thoughtcrime.securesms.components.settings.app.notifications.profiles.NotificationProfileRecipient
@@ -70,7 +70,7 @@ fun AddAllowedMembersScreen(
   Scaffolds.Settings(
     title = "",
     onNavigationClick = { onEvent(AddAllowedMembersEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = PirtchIcons.ArrowStart.imageVector,
     snackbarHost = { RemovedMemberSnackbar(snackbar = state.snackbar, onEvent = onEvent) },
     modifier = modifier
   ) { contentPadding ->
@@ -137,7 +137,7 @@ fun AddAllowedMembersScreen(
             Rows.ToggleRow(
               checked = profile.allowAllCalls,
               text = stringResource(R.string.AddAllowedMembers__allow_all_calls),
-              icon = SignalIcons.Phone.imageVector,
+              icon = PirtchIcons.Phone.imageVector,
               onCheckChanged = { onEvent(AddAllowedMembersEvent.AllowAllCallsToggled(it)) },
               modifier = Modifier.testTag(AddAllowedMembersTestTags.ROW_ALLOW_ALL_CALLS)
             )
@@ -147,7 +147,7 @@ fun AddAllowedMembersScreen(
             Rows.ToggleRow(
               checked = profile.allowAllMentions,
               text = stringResource(R.string.AddAllowedMembers__notify_for_all_mentions),
-              icon = SignalIcons.At.imageVector,
+              icon = PirtchIcons.At.imageVector,
               onCheckChanged = { onEvent(AddAllowedMembersEvent.NotifyForAllMentionsToggled(it)) },
               modifier = Modifier.testTag(AddAllowedMembersTestTags.ROW_NOTIFY_FOR_ALL_MENTIONS)
             )
@@ -189,7 +189,7 @@ private fun RemovedMemberSnackbar(
   )
 }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @DayNightPreviews
 @Composable
 private fun AddAllowedMembersScreenPreview() {

@@ -8,7 +8,7 @@ package org.thoughtcrime.securesms.testing
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.test.TestDispatcher
 import org.junit.rules.ExternalResource
-import org.signal.core.util.concurrent.SignalDispatchers
+import org.pirtch.core.util.concurrent.PirtchDispatchers
 
 /**
  * Rule that allows for injection of test dispatchers when operating with ViewModels.
@@ -28,11 +28,11 @@ class CoroutineDispatcherRule(
   )
 
   override fun before() {
-    SignalDispatchers.setDispatcherProvider(testDispatcherProvider)
+    PirtchDispatchers.setDispatcherProvider(testDispatcherProvider)
   }
 
   override fun after() {
-    SignalDispatchers.setDispatcherProvider()
+    PirtchDispatchers.setDispatcherProvider()
   }
 
   private class TestDispatcherProvider(
@@ -40,5 +40,5 @@ class CoroutineDispatcherRule(
     override val io: CoroutineDispatcher,
     override val default: CoroutineDispatcher,
     override val unconfined: CoroutineDispatcher
-  ) : SignalDispatchers.DispatcherProvider
+  ) : PirtchDispatchers.DispatcherProvider
 }

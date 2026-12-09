@@ -7,9 +7,9 @@ import android.os.Looper;
 import androidx.annotation.MainThread;
 import androidx.annotation.NonNull;
 
-import org.signal.core.util.Stopwatch;
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.Stopwatch;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.logging.Log;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -97,7 +97,7 @@ public final class AppStartup {
     if (outstandingCriticalRenderEvents == 0 && postRender.size() > 0) {
       Log.i(TAG, "Received first critical render event.");
       renderStartTime = System.currentTimeMillis();
-      SignalLocalMetrics.ColdStart.onRenderStart();
+      PirtchLocalMetrics.ColdStart.onRenderStart();
 
       postRenderHandler.removeCallbacksAndMessages(null);
       postRenderHandler.postDelayed(() -> {
@@ -123,7 +123,7 @@ public final class AppStartup {
 
     if (outstandingCriticalRenderEvents == 0 && postRender.size() > 0) {
       renderEndTime = System.currentTimeMillis();
-      SignalLocalMetrics.ColdStart.onRenderFinished();
+      PirtchLocalMetrics.ColdStart.onRenderFinished();
 
       Log.i(TAG, "First render has finished. " +
                  "Cold Start: " + (renderEndTime - applicationStartTime) + " ms, " +
@@ -148,7 +148,7 @@ public final class AppStartup {
     blocking.clear();
 
     for (Task task : nonBlocking) {
-      SignalExecutors.BOUNDED.execute(task.getRunnable());
+      PirtchExecutors.BOUNDED.execute(task.getRunnable());
     }
     nonBlocking.clear();
 
@@ -163,7 +163,7 @@ public final class AppStartup {
 
   private void executePostRender() {
     for (Task task : postRender) {
-      SignalExecutors.BOUNDED.execute(task.getRunnable());
+      PirtchExecutors.BOUNDED.execute(task.getRunnable());
     }
     postRender.clear();
   }

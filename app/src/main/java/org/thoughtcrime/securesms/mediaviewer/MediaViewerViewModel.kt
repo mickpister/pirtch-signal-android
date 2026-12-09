@@ -25,21 +25,21 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.logging.Log
 import org.signal.libsignal.protocol.incrementalmac.InvalidMacException
-import org.signal.mediaviewer.MediaViewerAction
-import org.signal.mediaviewer.MediaViewerEvent
-import org.signal.mediaviewer.MediaViewerItem
-import org.signal.mediaviewer.MediaViewerScreen
-import org.signal.mediaviewer.MediaViewerState
-import org.signal.mediaviewer.ScrollRequest
-import org.signal.paging.PagedData
-import org.signal.paging.PagingConfig
-import org.signal.paging.ProxyPagingController
-import org.signal.paging.StateFlowPagedData
+import org.pirtch.mediaviewer.MediaViewerAction
+import org.pirtch.mediaviewer.MediaViewerEvent
+import org.pirtch.mediaviewer.MediaViewerItem
+import org.pirtch.mediaviewer.MediaViewerScreen
+import org.pirtch.mediaviewer.MediaViewerState
+import org.pirtch.mediaviewer.ScrollRequest
+import org.pirtch.paging.PagedData
+import org.pirtch.paging.PagingConfig
+import org.pirtch.paging.ProxyPagingController
+import org.pirtch.paging.StateFlowPagedData
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.conversation.toStyledString
 import org.thoughtcrime.securesms.database.DatabaseObserver
@@ -385,7 +385,7 @@ class MediaViewerViewModel(
     val currentId = _state.value.currentItem?.attachmentId
     val position = _state.value.position
     viewModelScope.launch {
-      if (currentId == null || withContext(SignalDispatchers.Default) { source.isStillViewable(currentId) }) {
+      if (currentId == null || withContext(PirtchDispatchers.Default) { source.isStillViewable(currentId) }) {
         proxyController.onDataInvalidated()
         if (hasAppliedPagedData) {
           proxyController.onDataNeededAroundIndex(position)
@@ -539,7 +539,7 @@ class MediaViewerViewModel(
 
     viewModelScope.launch {
       val source = dataSourceFactory()
-      val displayIndex = withContext(SignalDispatchers.Default) { source.findDisplayIndex(startingId) }
+      val displayIndex = withContext(PirtchDispatchers.Default) { source.findDisplayIndex(startingId) }
       if (displayIndex < 0) {
         initialItemJob.join()
         onEvent(MediaViewerEvent.GalleryAnchorMissing)

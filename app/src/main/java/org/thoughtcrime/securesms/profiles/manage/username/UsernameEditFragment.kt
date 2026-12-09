@@ -6,8 +6,8 @@
 package org.thoughtcrime.securesms.profiles.manage.username
 
 import androidx.compose.runtime.Composable
-import org.signal.appsettings.routes.UsernameEditMode
-import org.signal.core.ui.compose.ComposeFragment
+import org.pirtch.appsettings.routes.UsernameEditMode
+import org.pirtch.core.ui.compose.ComposeFragment
 import org.thoughtcrime.securesms.components.settings.app.appSettingsRouter
 
 /**

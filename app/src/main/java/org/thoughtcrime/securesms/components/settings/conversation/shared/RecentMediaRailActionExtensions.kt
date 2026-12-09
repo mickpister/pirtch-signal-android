@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.components.settings.conversation.shared
 
-import org.signal.uicomponents.recentmediarail.RecentMediaRailAction
+import org.pirtch.uicomponents.recentmediarail.RecentMediaRailAction
 import org.thoughtcrime.securesms.components.settings.conversation.ConversationSettingsAction
 
 /**

@@ -12,7 +12,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * New field migration.
  */
 @Suppress("ClassName")
-object V198_AddMacDigestColumn : SignalDatabaseMigration {
+object V198_AddMacDigestColumn : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("ALTER TABLE part ADD COLUMN incremental_mac_digest BLOB")
   }

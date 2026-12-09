@@ -5,17 +5,17 @@
 
 package org.thoughtcrime.securesms.backup.v2.processor
 
-import org.signal.archive.proto.Chat
-import org.signal.archive.proto.Frame
-import org.signal.archive.stream.BackupFrameEmitter
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
+import org.pirtch.archive.proto.Chat
+import org.pirtch.archive.proto.Frame
+import org.pirtch.archive.stream.BackupFrameEmitter
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.backup.v2.ExportState
 import org.thoughtcrime.securesms.backup.v2.ImportSkips
 import org.thoughtcrime.securesms.backup.v2.ImportState
 import org.thoughtcrime.securesms.backup.v2.database.getThreadsForBackup
 import org.thoughtcrime.securesms.backup.v2.importer.ChatArchiveImporter
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 
 /**
  * Handles importing/exporting [Chat] frames for an archive.
@@ -23,7 +23,7 @@ import org.thoughtcrime.securesms.database.SignalDatabase
 object ChatArchiveProcessor {
   val TAG = Log.tag(ChatArchiveProcessor::class.java)
 
-  fun export(db: SignalDatabase, exportState: ExportState, emitter: BackupFrameEmitter) {
+  fun export(db: PirtchDatabase, exportState: ExportState, emitter: BackupFrameEmitter) {
     db.threadTable.getThreadsForBackup(db, exportState, includeImageWallpapers = true).use { reader ->
       for (chat in reader) {
         if (exportState.recipientIds.contains(chat.recipientId)) {

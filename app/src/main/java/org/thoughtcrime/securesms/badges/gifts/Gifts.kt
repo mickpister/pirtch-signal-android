@@ -1,7 +1,7 @@
 package org.thoughtcrime.securesms.badges.gifts
 
 import android.content.Context
-import org.signal.core.util.Base64
+import org.pirtch.core.util.Base64
 import org.signal.libsignal.zkgroup.InvalidInputException
 import org.signal.libsignal.zkgroup.receipts.ReceiptCredentialPresentation
 import org.thoughtcrime.securesms.R

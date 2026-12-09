@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.rx3.asFlow
-import org.signal.core.util.concurrent.SignalDispatchers
+import org.pirtch.core.util.concurrent.PirtchDispatchers
 import org.thoughtcrime.securesms.components.settings.app.notifications.profiles.NotificationProfilesRepository
 import org.thoughtcrime.securesms.notifications.profiles.NotificationProfile
 import org.thoughtcrime.securesms.recipients.Recipient
@@ -27,7 +27,7 @@ object AddAllowedMembersRepository {
       .getProfile(profileId)
       .asFlow()
       .map { profile -> ProfileAndMembers(profile, profile.allowedMembers.map { Recipient.resolved(it) }) }
-      .flowOn(SignalDispatchers.Default)
+      .flowOn(PirtchDispatchers.Default)
   }
 
   data class ProfileAndMembers(

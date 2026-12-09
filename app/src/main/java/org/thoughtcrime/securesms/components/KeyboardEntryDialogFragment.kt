@@ -8,7 +8,7 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import androidx.annotation.LayoutRes
 import androidx.fragment.app.DialogFragment
-import org.signal.core.ui.enableEdgeToEdge
+import org.pirtch.core.ui.enableEdgeToEdge
 import org.thoughtcrime.securesms.R
 
 /**
@@ -23,7 +23,7 @@ abstract class KeyboardEntryDialogFragment(@LayoutRes contentLayoutId: Int) :
 
   protected open val withDim: Boolean = false
 
-  protected open val themeResId: Int = R.style.Theme_Signal_RoundedBottomSheet
+  protected open val themeResId: Int = R.style.Theme_Pirtch_RoundedBottomSheet
 
   override fun onCreate(savedInstanceState: Bundle?) {
     setStyle(STYLE_NORMAL, themeResId)

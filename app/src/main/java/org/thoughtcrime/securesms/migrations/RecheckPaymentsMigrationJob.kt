@@ -1,7 +1,7 @@
 package org.thoughtcrime.securesms.migrations
 
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobs.PaymentLedgerUpdateJob
@@ -26,7 +26,7 @@ internal class RecheckPaymentsMigrationJob(
 
   @Suppress("UsePropertyAccessSyntax")
   override fun performMigration() {
-    val jobs: MutableList<Job> = SignalDatabase
+    val jobs: MutableList<Job> = PirtchDatabase
       .payments
       .getSubmittedIncomingPayments()
       .filterNotNull()

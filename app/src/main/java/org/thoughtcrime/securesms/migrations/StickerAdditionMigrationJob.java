@@ -6,7 +6,7 @@ import androidx.annotation.Nullable;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.jobmanager.JsonJobData;
 import org.thoughtcrime.securesms.jobmanager.Job;

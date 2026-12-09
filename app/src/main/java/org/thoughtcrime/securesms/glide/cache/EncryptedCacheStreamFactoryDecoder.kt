@@ -8,8 +8,8 @@ package org.thoughtcrime.securesms.glide.cache
 import com.bumptech.glide.load.Options
 import com.bumptech.glide.load.ResourceDecoder
 import com.bumptech.glide.load.engine.Resource
-import org.signal.core.util.logging.Log
-import org.signal.glide.common.io.InputStreamFactory
+import org.pirtch.core.util.logging.Log
+import org.pirtch.glide.common.io.InputStreamFactory
 import java.io.File
 import java.io.IOException
 import java.io.InputStream

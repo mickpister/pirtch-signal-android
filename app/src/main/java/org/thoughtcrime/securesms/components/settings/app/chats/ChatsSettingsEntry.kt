@@ -9,8 +9,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import org.signal.appsettings.chats.ChatsSettingsScreen
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.chats.ChatsSettingsScreen
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
 
 /**
  * Hosts [ChatsSettingsScreen]. The view model navigates by sending events to [parentEventEmitter], so this works from

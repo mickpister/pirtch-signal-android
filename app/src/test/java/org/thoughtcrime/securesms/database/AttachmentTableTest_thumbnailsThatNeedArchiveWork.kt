@@ -18,9 +18,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.database.update
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.util.logging.Log
+import org.pirtch.core.database.update
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.attachments.ArchivedAttachment
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.database.AttachmentTable.ArchiveTransferState
@@ -54,37 +54,37 @@ class AttachmentTableTest_thumbnailsThatNeedArchiveWork {
   fun givenAnArchivedThumbnailWithNoLocalFile_whenIQuery_thenIExpectItSelected() {
     val attachmentId = insertAttachment(thumbnailState = ArchiveTransferState.FINISHED, hasLocalThumbnail = false)
 
-    assertThat(SignalDatabase.attachments.getThumbnailsThatNeedArchiveUpload()).containsExactly(attachmentId)
-    assertThat(SignalDatabase.attachments.doAnyThumbnailsNeedArchiveUpload()).isTrue()
+    assertThat(PirtchDatabase.attachments.getThumbnailsThatNeedArchiveUpload()).containsExactly(attachmentId)
+    assertThat(PirtchDatabase.attachments.doAnyThumbnailsNeedArchiveUpload()).isTrue()
   }
 
   @Test
   fun givenAnArchivedThumbnailWithALocalFile_whenIQuery_thenIExpectItSkipped() {
     insertAttachment(thumbnailState = ArchiveTransferState.FINISHED, hasLocalThumbnail = true)
 
-    assertThat(SignalDatabase.attachments.getThumbnailsThatNeedArchiveUpload()).isEmpty()
-    assertThat(SignalDatabase.attachments.doAnyThumbnailsNeedArchiveUpload()).isFalse()
+    assertThat(PirtchDatabase.attachments.getThumbnailsThatNeedArchiveUpload()).isEmpty()
+    assertThat(PirtchDatabase.attachments.doAnyThumbnailsNeedArchiveUpload()).isFalse()
   }
 
   @Test
   fun givenAnUnarchivedThumbnailWithALocalFile_whenIQuery_thenIExpectItSelected() {
     val attachmentId = insertAttachment(thumbnailState = ArchiveTransferState.NONE, hasLocalThumbnail = true)
 
-    assertThat(SignalDatabase.attachments.getThumbnailsThatNeedArchiveUpload()).containsExactly(attachmentId)
+    assertThat(PirtchDatabase.attachments.getThumbnailsThatNeedArchiveUpload()).containsExactly(attachmentId)
   }
 
   @Test
   fun givenAnUnarchivedThumbnailWithNoLocalFile_whenIQuery_thenIExpectItSelected() {
     val attachmentId = insertAttachment(thumbnailState = ArchiveTransferState.NONE, hasLocalThumbnail = false)
 
-    assertThat(SignalDatabase.attachments.getThumbnailsThatNeedArchiveUpload()).containsExactly(attachmentId)
+    assertThat(PirtchDatabase.attachments.getThumbnailsThatNeedArchiveUpload()).containsExactly(attachmentId)
   }
 
   @Test
   fun givenATemporarilyFailedThumbnail_whenIQuery_thenIExpectItSelected() {
     val attachmentId = insertAttachment(thumbnailState = ArchiveTransferState.TEMPORARY_FAILURE, hasLocalThumbnail = true)
 
-    assertThat(SignalDatabase.attachments.getThumbnailsThatNeedArchiveUpload()).containsExactly(attachmentId)
+    assertThat(PirtchDatabase.attachments.getThumbnailsThatNeedArchiveUpload()).containsExactly(attachmentId)
   }
 
   /**
@@ -95,15 +95,15 @@ class AttachmentTableTest_thumbnailsThatNeedArchiveWork {
   fun givenAnInFlightUploadWithNoLocalFile_whenIQuery_thenIExpectItSkipped() {
     insertAttachment(thumbnailState = ArchiveTransferState.UPLOAD_IN_PROGRESS, hasLocalThumbnail = false)
 
-    assertThat(SignalDatabase.attachments.getThumbnailsThatNeedArchiveUpload()).isEmpty()
-    assertThat(SignalDatabase.attachments.doAnyThumbnailsNeedArchiveUpload()).isFalse()
+    assertThat(PirtchDatabase.attachments.getThumbnailsThatNeedArchiveUpload()).isEmpty()
+    assertThat(PirtchDatabase.attachments.doAnyThumbnailsNeedArchiveUpload()).isFalse()
   }
 
   @Test
   fun givenACopyPendingThumbnailWithNoLocalFile_whenIQuery_thenIExpectItSkipped() {
     insertAttachment(thumbnailState = ArchiveTransferState.COPY_PENDING, hasLocalThumbnail = false)
 
-    assertThat(SignalDatabase.attachments.getThumbnailsThatNeedArchiveUpload()).isEmpty()
+    assertThat(PirtchDatabase.attachments.getThumbnailsThatNeedArchiveUpload()).isEmpty()
   }
 
   /**
@@ -112,32 +112,32 @@ class AttachmentTableTest_thumbnailsThatNeedArchiveWork {
   @Test
   fun givenAnArchivedThumbnailWeCannotRestoreLocally_whenIQuery_thenIExpectItSkipped() {
     val attachmentId = insertAttachment(thumbnailState = ArchiveTransferState.FINISHED, hasLocalThumbnail = false)
-    SignalDatabase.attachments.setThumbnailRestoreState(attachmentId, AttachmentTable.ThumbnailRestoreState.PERMANENT_FAILURE)
+    PirtchDatabase.attachments.setThumbnailRestoreState(attachmentId, AttachmentTable.ThumbnailRestoreState.PERMANENT_FAILURE)
 
-    assertThat(SignalDatabase.attachments.getThumbnailsThatNeedArchiveUpload()).isEmpty()
-    assertThat(SignalDatabase.attachments.doAnyThumbnailsNeedArchiveUpload()).isFalse()
+    assertThat(PirtchDatabase.attachments.getThumbnailsThatNeedArchiveUpload()).isEmpty()
+    assertThat(PirtchDatabase.attachments.doAnyThumbnailsNeedArchiveUpload()).isFalse()
   }
 
   @Test
   fun givenAPermanentlyFailedThumbnailWithNoLocalFile_whenIQuery_thenIExpectItSkipped() {
     insertAttachment(thumbnailState = ArchiveTransferState.PERMANENT_FAILURE, hasLocalThumbnail = false)
 
-    assertThat(SignalDatabase.attachments.getThumbnailsThatNeedArchiveUpload()).isEmpty()
-    assertThat(SignalDatabase.attachments.doAnyThumbnailsNeedArchiveUpload()).isFalse()
+    assertThat(PirtchDatabase.attachments.getThumbnailsThatNeedArchiveUpload()).isEmpty()
+    assertThat(PirtchDatabase.attachments.doAnyThumbnailsNeedArchiveUpload()).isFalse()
   }
 
   @Test
   fun givenNoLocalDataFile_whenIQuery_thenIExpectItSkipped() {
     insertAttachment(thumbnailState = ArchiveTransferState.FINISHED, hasLocalThumbnail = false, hasLocalData = false)
 
-    assertThat(SignalDatabase.attachments.getThumbnailsThatNeedArchiveUpload()).isEmpty()
+    assertThat(PirtchDatabase.attachments.getThumbnailsThatNeedArchiveUpload()).isEmpty()
   }
 
   @Test
   fun givenNonVisualMedia_whenIQuery_thenIExpectItSkipped() {
     insertAttachment(thumbnailState = ArchiveTransferState.FINISHED, hasLocalThumbnail = false, contentType = "application/pdf")
 
-    assertThat(SignalDatabase.attachments.getThumbnailsThatNeedArchiveUpload()).isEmpty()
+    assertThat(PirtchDatabase.attachments.getThumbnailsThatNeedArchiveUpload()).isEmpty()
   }
 
   @Test
@@ -147,21 +147,21 @@ class AttachmentTableTest_thumbnailsThatNeedArchiveWork {
     insertAttachment(thumbnailState = ArchiveTransferState.FINISHED, hasLocalThumbnail = true)
     insertAttachment(thumbnailState = ArchiveTransferState.PERMANENT_FAILURE, hasLocalThumbnail = false)
 
-    assertThat(SignalDatabase.attachments.getThumbnailsThatNeedArchiveUpload()).containsExactly(archivedWithNoFile, unarchived)
+    assertThat(PirtchDatabase.attachments.getThumbnailsThatNeedArchiveUpload()).containsExactly(archivedWithNoFile, unarchived)
   }
 
   @Test
   fun givenALocalThumbnailFile_whenIAskIfItHasOne_thenIExpectTrue() {
     val attachmentId = insertAttachment(thumbnailState = ArchiveTransferState.FINISHED, hasLocalThumbnail = true)
 
-    assertThat(SignalDatabase.attachments.hasThumbnailFile(attachmentId)).isTrue()
+    assertThat(PirtchDatabase.attachments.hasThumbnailFile(attachmentId)).isTrue()
   }
 
   @Test
   fun givenNoLocalThumbnailFile_whenIAskIfItHasOne_thenIExpectFalse() {
     val attachmentId = insertAttachment(thumbnailState = ArchiveTransferState.FINISHED, hasLocalThumbnail = false)
 
-    assertThat(SignalDatabase.attachments.hasThumbnailFile(attachmentId)).isFalse()
+    assertThat(PirtchDatabase.attachments.hasThumbnailFile(attachmentId)).isFalse()
   }
 
   /**
@@ -171,9 +171,9 @@ class AttachmentTableTest_thumbnailsThatNeedArchiveWork {
   @Test
   fun givenARestoreIsPending_whenIMarkItUnrestorable_thenIExpectTheRestoreStateUntouched() {
     val attachmentId = insertAttachment(thumbnailState = ArchiveTransferState.FINISHED, hasLocalThumbnail = false)
-    SignalDatabase.attachments.setThumbnailRestoreState(attachmentId, AttachmentTable.ThumbnailRestoreState.NEEDS_RESTORE)
+    PirtchDatabase.attachments.setThumbnailRestoreState(attachmentId, AttachmentTable.ThumbnailRestoreState.NEEDS_RESTORE)
 
-    SignalDatabase.attachments.markThumbnailPermanentlyFailedIfUnrestorable(attachmentId)
+    PirtchDatabase.attachments.markThumbnailPermanentlyFailedIfUnrestorable(attachmentId)
 
     assertThat(restoreStateOf(attachmentId)).isEqualTo(AttachmentTable.ThumbnailRestoreState.NEEDS_RESTORE)
   }
@@ -181,9 +181,9 @@ class AttachmentTableTest_thumbnailsThatNeedArchiveWork {
   @Test
   fun givenARestoreAlreadyFinished_whenIMarkItUnrestorable_thenIExpectTheRestoreStateUntouched() {
     val attachmentId = insertAttachment(thumbnailState = ArchiveTransferState.FINISHED, hasLocalThumbnail = false)
-    SignalDatabase.attachments.setThumbnailRestoreState(attachmentId, AttachmentTable.ThumbnailRestoreState.FINISHED)
+    PirtchDatabase.attachments.setThumbnailRestoreState(attachmentId, AttachmentTable.ThumbnailRestoreState.FINISHED)
 
-    SignalDatabase.attachments.markThumbnailPermanentlyFailedIfUnrestorable(attachmentId)
+    PirtchDatabase.attachments.markThumbnailPermanentlyFailedIfUnrestorable(attachmentId)
 
     assertThat(restoreStateOf(attachmentId)).isEqualTo(AttachmentTable.ThumbnailRestoreState.FINISHED)
   }
@@ -191,16 +191,16 @@ class AttachmentTableTest_thumbnailsThatNeedArchiveWork {
   @Test
   fun givenNoRestoreIsPossible_whenIMarkItUnrestorable_thenIExpectItTombstonedAndSkipped() {
     val attachmentId = insertAttachment(thumbnailState = ArchiveTransferState.FINISHED, hasLocalThumbnail = false)
-    SignalDatabase.attachments.setThumbnailRestoreState(attachmentId, AttachmentTable.ThumbnailRestoreState.NONE)
+    PirtchDatabase.attachments.setThumbnailRestoreState(attachmentId, AttachmentTable.ThumbnailRestoreState.NONE)
 
-    SignalDatabase.attachments.markThumbnailPermanentlyFailedIfUnrestorable(attachmentId)
+    PirtchDatabase.attachments.markThumbnailPermanentlyFailedIfUnrestorable(attachmentId)
 
     assertThat(restoreStateOf(attachmentId)).isEqualTo(AttachmentTable.ThumbnailRestoreState.PERMANENT_FAILURE)
-    assertThat(SignalDatabase.attachments.getThumbnailsThatNeedArchiveUpload()).isEmpty()
+    assertThat(PirtchDatabase.attachments.getThumbnailsThatNeedArchiveUpload()).isEmpty()
   }
 
   private fun restoreStateOf(attachmentId: AttachmentId): AttachmentTable.ThumbnailRestoreState {
-    return SignalDatabase.attachments.getAttachment(attachmentId)!!.thumbnailRestoreState
+    return PirtchDatabase.attachments.getAttachment(attachmentId)!!.thumbnailRestoreState
   }
 
   private fun insertAttachment(
@@ -211,7 +211,7 @@ class AttachmentTableTest_thumbnailsThatNeedArchiveWork {
   ): AttachmentId {
     val attachmentId = insertArchivedAttachment(contentType)
 
-    SignalDatabase.attachments.writableDatabase
+    PirtchDatabase.attachments.writableDatabase
       .update(AttachmentTable.TABLE_NAME)
       .values(
         AttachmentTable.DATA_FILE to if (hasLocalData) "/fake/path/data-${attachmentId.id}" else null,
@@ -229,7 +229,7 @@ class AttachmentTableTest_thumbnailsThatNeedArchiveWork {
 
   private fun insertArchivedAttachment(contentType: String): AttachmentId {
     val from = recipients.createRecipient("Some Contact")
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(from))
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(from))
 
     val message = IncomingMessage(
       type = MessageType.NORMAL,
@@ -241,8 +241,8 @@ class AttachmentTableTest_thumbnailsThatNeedArchiveWork {
       attachments = listOf(createArchivedAttachment(contentType))
     )
 
-    val messageId = SignalDatabase.messages.insertMessageInbox(message, threadId).get().messageId
-    return SignalDatabase.attachments.getAttachmentsForMessage(messageId).first().attachmentId
+    val messageId = PirtchDatabase.messages.insertMessageInbox(message, threadId).get().messageId
+    return PirtchDatabase.attachments.getAttachmentsForMessage(messageId).first().attachmentId
   }
 
   private fun createArchivedAttachment(contentType: String): Attachment {

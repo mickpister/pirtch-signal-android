@@ -6,17 +6,17 @@ import androidx.annotation.VisibleForTesting;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import org.signal.core.util.Util;
-import org.signal.core.util.logging.Log;
-import org.signal.remoteconfig.RemoteConfig;
+import org.pirtch.core.util.Util;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.remoteconfig.RemoteConfig;
 import org.thoughtcrime.securesms.BuildConfig;
 
 import java.io.IOException;
 import java.util.Comparator;
 import java.util.Objects;
 import java.util.stream.Stream;
-import org.signal.core.util.JsonUtils;
-import org.signal.core.util.SemanticVersion;
+import org.pirtch.core.util.JsonUtils;
+import org.pirtch.core.util.SemanticVersion;
 
 public final class RemoteDeprecation {
 

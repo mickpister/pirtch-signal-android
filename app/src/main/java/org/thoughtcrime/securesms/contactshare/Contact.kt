@@ -12,9 +12,9 @@ import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonIgnore
 import com.fasterxml.jackson.annotation.JsonProperty
 import kotlinx.parcelize.Parcelize
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.util.JsonUtils
-import org.signal.core.util.readParcelableCompat
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.util.JsonUtils
+import org.pirtch.core.util.readParcelableCompat
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.attachments.UriAttachment
 import org.thoughtcrime.securesms.database.AttachmentTable
@@ -36,14 +36,14 @@ class Contact @JsonCreator constructor(
   @JsonProperty("postalAddresses") postalAddresses: List<PostalAddress>,
   @JsonProperty("avatar") val avatar: Avatar?,
   /**
-   * The ACI of the person on the card, when the sharer knew they were on Signal. A canonical UUID
-   * string rather than an [org.signal.core.models.ServiceId.ACI] so that it survives JSON without a
+   * The ACI of the person on the card, when the sharer knew they were on Pirtch. A canonical UUID
+   * string rather than an [org.pirtch.core.models.ServiceId.ACI] so that it survives JSON without a
    * converter; the mappers parse it at the wire boundary and drop it if it is not valid.
    */
   @JsonProperty("aci") val aci: String? = null,
-  /** The sharer's own Signal nickname for this contact, which is not the vcard nickname on [Name]. */
-  @JsonProperty("nickname") val nickname: SignalNickname? = null,
-  /** The sharer's own Signal note about this contact. */
+  /** The sharer's own Pirtch nickname for this contact, which is not the vcard nickname on [Name]. */
+  @JsonProperty("nickname") val nickname: PirtchNickname? = null,
+  /** The sharer's own Pirtch note about this contact. */
   @JsonProperty("note") val note: String? = null
 ) : Parcelable {
 
@@ -80,7 +80,7 @@ class Contact @JsonCreator constructor(
     parcel.readParcelableListCompat(PostalAddress::class.java),
     parcel.readParcelableCompat(Avatar::class.java),
     parcel.readString(),
-    parcel.readParcelableCompat(SignalNickname::class.java),
+    parcel.readParcelableCompat(PirtchNickname::class.java),
     parcel.readString()
   )
 
@@ -147,11 +147,11 @@ class Contact @JsonCreator constructor(
   }
 
   /**
-   * The sharer's Signal nickname for the contact. Absent when both halves are empty, since a
+   * The sharer's Pirtch nickname for the contact. Absent when both halves are empty, since a
    * nickname with nothing in it says nothing.
    */
   @Parcelize
-  class SignalNickname @JsonCreator constructor(
+  class PirtchNickname @JsonCreator constructor(
     @JsonProperty("given") val given: String?,
     @JsonProperty("family") val family: String?
   ) : Parcelable {

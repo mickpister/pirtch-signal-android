@@ -8,10 +8,10 @@ package org.thoughtcrime.securesms.components.webrtc.v2
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.NightPreview
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.permissions.Permissions
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.NightPreview
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.permissions.Permissions
 import org.thoughtcrime.securesms.R
 
 /**
@@ -66,7 +66,7 @@ private fun BackgroundRestrictedDialog(onDialogDismissed: () -> Unit = {}) {
 private fun MicrophoneSilencedInBackgroundDialog(onDialogDismissed: () -> Unit = {}) {
   OpenAppSettingsDialog(
     title = stringResource(R.string.WebRtcCallActivity__others_couldnt_hear_you),
-    body = stringResource(R.string.WebRtcCallActivity__your_microphone_was_muted_while_signal_was_in_the_background),
+    body = stringResource(R.string.WebRtcCallActivity__your_microphone_was_muted_while_pirtch_was_in_the_background),
     onDialogDismissed = onDialogDismissed
   )
 }

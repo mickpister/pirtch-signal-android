@@ -2,13 +2,13 @@ package org.thoughtcrime.securesms
 
 import android.content.ContentValues
 import android.os.Build
-import org.signal.core.util.logging.AndroidLogger
-import org.signal.core.util.logging.Log
-import org.signal.remoteconfig.RemoteConfig
-import org.signal.spinner.Spinner
-import org.signal.spinner.Spinner.DatabaseConfig
-import org.signal.spinner.SpinnerLogger
-import org.signal.storage.keyvalue.KeyValueDatabase
+import org.pirtch.core.util.logging.AndroidLogger
+import org.pirtch.core.util.logging.Log
+import org.pirtch.remoteconfig.RemoteConfig
+import org.pirtch.spinner.Spinner
+import org.pirtch.spinner.Spinner.DatabaseConfig
+import org.pirtch.spinner.SpinnerLogger
+import org.pirtch.storage.keyvalue.KeyValueDatabase
 import org.thoughtcrime.securesms.database.AttachmentTransformer
 import org.thoughtcrime.securesms.database.CollapsedStateTransformer
 import org.thoughtcrime.securesms.database.DatabaseMonitor
@@ -27,10 +27,10 @@ import org.thoughtcrime.securesms.database.PollTransformer
 import org.thoughtcrime.securesms.database.ProfileKeyCredentialTransformer
 import org.thoughtcrime.securesms.database.QueryMonitor
 import org.thoughtcrime.securesms.database.RecipientTransformer
-import org.thoughtcrime.securesms.database.SignalDatabase
-import org.thoughtcrime.securesms.database.SignalStoreTransformer
+import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.database.PirtchStoreTransformer
 import org.thoughtcrime.securesms.database.TimestampTransformer
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.logging.PersistentLogger
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.AppSignatureUtil
@@ -54,15 +54,15 @@ class SpinnerApplicationContext : ApplicationContext() {
         "Device" to { "${Build.MODEL} (Android ${Build.VERSION.RELEASE}, API ${Build.VERSION.SDK_INT})" },
         "Package" to { "$packageName (${AppSignatureUtil.getAppSignature(this)})" },
         "App Version" to { "${BuildConfig.VERSION_NAME} (${BuildConfig.CANONICAL_VERSION_CODE}, ${BuildConfig.GIT_HASH})" },
-        "Profile Name" to { (if (SignalStore.account.isRegistered) Recipient.self().profileName.toString() else "none") },
-        "E164" to { SignalStore.account.e164 ?: "none" },
-        "ACI" to { SignalStore.account.aci?.toString() ?: "none" },
-        "PNI" to { SignalStore.account.pni?.toString() ?: "none" },
+        "Profile Name" to { (if (PirtchStore.account.isRegistered) Recipient.self().profileName.toString() else "none") },
+        "E164" to { PirtchStore.account.e164 ?: "none" },
+        "ACI" to { PirtchStore.account.aci?.toString() ?: "none" },
+        "PNI" to { PirtchStore.account.pni?.toString() ?: "none" },
         Spinner.KEY_ENVIRONMENT to { BuildConfig.FLAVOR_environment.uppercase(Locale.US) }
       ),
       linkedMapOf(
-        "signal" to DatabaseConfig(
-          db = { SignalDatabase.rawDatabase },
+        "pirtch" to DatabaseConfig(
+          db = { PirtchDatabase.rawDatabase },
           columnTransformers = listOf(
             MessageBitmaskColumnTransformer,
             GV2Transformer,
@@ -80,7 +80,7 @@ class SpinnerApplicationContext : ApplicationContext() {
           )
         ),
         "jobmanager" to DatabaseConfig(db = { JobDatabase.getInstance(this).sqlCipherDatabase }, columnTransformers = listOf(TimestampTransformer)),
-        "keyvalue" to DatabaseConfig(db = { KeyValueDatabase.getInstance(this).sqlCipherDatabase }, columnTransformers = listOf(SignalStoreTransformer)),
+        "keyvalue" to DatabaseConfig(db = { KeyValueDatabase.getInstance(this).sqlCipherDatabase }, columnTransformers = listOf(PirtchStoreTransformer)),
         "megaphones" to DatabaseConfig(db = { MegaphoneDatabase.getInstance(this).sqlCipherDatabase }),
         "localmetrics" to DatabaseConfig(db = { LocalMetricsDatabase.getInstance(this).sqlCipherDatabase }),
         "logs" to DatabaseConfig(
@@ -100,19 +100,19 @@ class SpinnerApplicationContext : ApplicationContext() {
 
     DatabaseMonitor.initialize(object : QueryMonitor {
       override fun onSql(sql: String, args: Array<Any>?) {
-        Spinner.onSql("signal", sql, args)
+        Spinner.onSql("pirtch", sql, args)
       }
 
       override fun onQuery(distinct: Boolean, table: String, projection: Array<String>?, selection: String?, args: Array<Any>?, groupBy: String?, having: String?, orderBy: String?, limit: String?) {
-        Spinner.onQuery("signal", distinct, table, projection, selection, args, groupBy, having, orderBy, limit)
+        Spinner.onQuery("pirtch", distinct, table, projection, selection, args, groupBy, having, orderBy, limit)
       }
 
       override fun onDelete(table: String, selection: String?, args: Array<Any>?) {
-        Spinner.onDelete("signal", table, selection, args)
+        Spinner.onDelete("pirtch", table, selection, args)
       }
 
       override fun onUpdate(table: String, values: ContentValues, selection: String?, args: Array<Any>?) {
-        Spinner.onUpdate("signal", table, values, selection, args)
+        Spinner.onUpdate("pirtch", table, values, selection, args)
       }
     })
   }

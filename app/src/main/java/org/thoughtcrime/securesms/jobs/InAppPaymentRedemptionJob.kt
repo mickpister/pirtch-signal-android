@@ -5,14 +5,14 @@
 
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.util.logging.Log
-import org.signal.donations.InAppPaymentType
+import org.pirtch.core.util.logging.Log
+import org.pirtch.donations.InAppPaymentType
 import org.signal.libsignal.zkgroup.receipts.ReceiptCredentialPresentation
 import org.thoughtcrime.securesms.backup.v2.BackupRepository
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository.requireSubscriberType
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.MessageId
 import org.thoughtcrime.securesms.database.model.databaseprotos.GiftBadge
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
@@ -20,10 +20,10 @@ import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.jobs.protos.InAppPaymentRedemptionJobData
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.util.hasGiftBadge
 import org.thoughtcrime.securesms.util.requireGiftBadge
-import org.whispersystems.signalservice.internal.ServiceResponse
+import org.whispersystems.pirtchservice.internal.ServiceResponse
 import java.io.IOException
 import kotlin.concurrent.withLock
 
@@ -111,20 +111,20 @@ class InAppPaymentRedemptionJob private constructor(
   override fun onAdded() {
     if (jobData.giftMessageId != null) {
       Log.d(TAG, "GiftMessage with ID ${jobData.giftMessageId} will be marked as started")
-      SignalDatabase.messages.markGiftRedemptionStarted(jobData.giftMessageId)
+      PirtchDatabase.messages.markGiftRedemptionStarted(jobData.giftMessageId)
     }
   }
 
   override fun onFailure() {
     if (jobData.giftMessageId != null) {
       Log.d(TAG, "GiftMessage with ID ${jobData.giftMessageId} will be marked as a failure")
-      SignalDatabase.messages.markGiftRedemptionFailed(jobData.giftMessageId)
+      PirtchDatabase.messages.markGiftRedemptionFailed(jobData.giftMessageId)
     }
 
     if (jobData.inAppPaymentId != null) {
       Log.w(TAG, "A permanent failure occurred.")
 
-      val inAppPayment = SignalDatabase.inAppPayments.getById(InAppPaymentTable.InAppPaymentId(jobData.inAppPaymentId))
+      val inAppPayment = PirtchDatabase.inAppPayments.getById(InAppPaymentTable.InAppPaymentId(jobData.inAppPaymentId))
       val isRedeemed = inAppPayment?.state == InAppPaymentTable.State.END && inAppPayment.data.redemption?.stage == InAppPaymentData.RedemptionState.Stage.REDEEMED
       if (isRedeemed) {
         Log.i(TAG, "InAppPayment with ID ${jobData.inAppPaymentId} was already redeemed. Exiting quietly.", true)
@@ -132,7 +132,7 @@ class InAppPaymentRedemptionJob private constructor(
       }
 
       if (inAppPayment != null && inAppPayment.data.error == null) {
-        SignalDatabase.inAppPayments.update(
+        PirtchDatabase.inAppPayments.update(
           inAppPayment.copy(
             notified = false,
             state = InAppPaymentTable.State.END,
@@ -148,7 +148,7 @@ class InAppPaymentRedemptionJob private constructor(
   }
 
   override fun onRun() {
-    if (!SignalStore.account.isRegistered) {
+    if (!PirtchStore.account.isRegistered) {
       Log.w(TAG, "User is not registered. Failing.")
       throw Exception("Unregistered users cannot perform this job.")
     }
@@ -161,7 +161,7 @@ class InAppPaymentRedemptionJob private constructor(
   }
 
   private fun onRunForGiftMessageId(messageId: Long) {
-    val giftBadge = SignalDatabase.messages.getMessageRecord(messageId)
+    val giftBadge = PirtchDatabase.messages.getMessageRecord(messageId)
     if (!giftBadge.hasGiftBadge()) {
       Log.w(TAG, "GiftMessage with ID $messageId not found. Failing.", true)
       return
@@ -179,18 +179,18 @@ class InAppPaymentRedemptionJob private constructor(
       .donationsService
       .redeemDonationReceipt(
         receiptCredentialPresentation,
-        SignalStore.inAppPayments.getDisplayBadgesOnProfile(),
+        PirtchStore.inAppPayments.getDisplayBadgesOnProfile(),
         jobData.makePrimary
       )
 
     verifyServiceResponse(serviceResponse)
 
     Log.d(TAG, "GiftMessage with ID $messageId has been redeemed.")
-    SignalDatabase.messages.markGiftRedemptionCompleted(messageId)
+    PirtchDatabase.messages.markGiftRedemptionCompleted(messageId)
   }
 
   private fun onRunForInAppPayment(inAppPaymentId: InAppPaymentTable.InAppPaymentId) {
-    val inAppPayment = SignalDatabase.inAppPayments.getById(inAppPaymentId)
+    val inAppPayment = PirtchDatabase.inAppPayments.getById(inAppPaymentId)
     if (inAppPayment == null) {
       Log.w(TAG, "InAppPayment with ID $inAppPaymentId not found. Failing.", true)
       return
@@ -238,7 +238,7 @@ class InAppPaymentRedemptionJob private constructor(
         .donationsService
         .redeemDonationReceipt(
           receiptCredentialPresentation,
-          SignalStore.inAppPayments.getDisplayBadgesOnProfile(),
+          PirtchStore.inAppPayments.getDisplayBadgesOnProfile(),
           jobData.makePrimary
         )
     }
@@ -249,7 +249,7 @@ class InAppPaymentRedemptionJob private constructor(
         data_ = serviceResponse.status.toString()
       )
 
-      SignalDatabase.inAppPayments.update(
+      PirtchDatabase.inAppPayments.update(
         inAppPayment = inAppPayment.copy(
           state = InAppPaymentTable.State.END,
           data = inAppPayment.data.copy(
@@ -261,7 +261,7 @@ class InAppPaymentRedemptionJob private constructor(
 
     Log.i(TAG, "InAppPayment with ID $inAppPaymentId was successfully redeemed. Response code: ${serviceResponse.status}, Will notify: ${jobData.isFromAuthCheck}", true)
 
-    SignalDatabase.inAppPayments.update(
+    PirtchDatabase.inAppPayments.update(
       inAppPayment = inAppPayment.copy(
         notified = !jobData.isFromAuthCheck,
         state = InAppPaymentTable.State.END,

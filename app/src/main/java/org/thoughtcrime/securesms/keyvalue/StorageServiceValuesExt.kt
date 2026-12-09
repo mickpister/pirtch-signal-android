@@ -5,11 +5,11 @@
 
 package org.thoughtcrime.securesms.keyvalue
 
-import org.signal.storage.keyvalue.StorageServiceValues
-import org.whispersystems.signalservice.api.storage.SignalStorageManifest
+import org.pirtch.storage.keyvalue.StorageServiceValues
+import org.whispersystems.pirtchservice.api.storage.PirtchStorageManifest
 
-var StorageServiceValues.manifest: SignalStorageManifest
-  get() = manifestBytes?.let { SignalStorageManifest.deserialize(it) } ?: SignalStorageManifest.EMPTY
+var StorageServiceValues.manifest: PirtchStorageManifest
+  get() = manifestBytes?.let { PirtchStorageManifest.deserialize(it) } ?: PirtchStorageManifest.EMPTY
   set(value) {
     manifestBytes = value.serialize()
   }

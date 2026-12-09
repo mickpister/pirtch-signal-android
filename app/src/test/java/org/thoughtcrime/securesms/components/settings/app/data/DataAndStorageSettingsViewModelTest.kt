@@ -29,15 +29,15 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.signal.appsettings.dataandstorage.AutoDownloadMediaType
-import org.signal.appsettings.dataandstorage.AutoDownloadNetwork
-import org.signal.appsettings.dataandstorage.DataAndStorageSettingsEvent
-import org.signal.appsettings.dataandstorage.DataAndStorageSettingsState
-import org.signal.appsettings.dataandstorage.DataAndStorageSettingsState.Dialog
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.core.models.calls.CallDataMode
-import org.signal.core.models.media.SentMediaQuality
+import org.pirtch.appsettings.dataandstorage.AutoDownloadMediaType
+import org.pirtch.appsettings.dataandstorage.AutoDownloadNetwork
+import org.pirtch.appsettings.dataandstorage.DataAndStorageSettingsEvent
+import org.pirtch.appsettings.dataandstorage.DataAndStorageSettingsState
+import org.pirtch.appsettings.dataandstorage.DataAndStorageSettingsState.Dialog
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.core.models.calls.CallDataMode
+import org.pirtch.core.models.media.SentMediaQuality
 import org.thoughtcrime.securesms.testing.CoroutineDispatcherRule
 
 @OptIn(ExperimentalCoroutinesApi::class)

@@ -9,6 +9,6 @@
     android:gravity="center_vertical"
     android:minHeight="36dp"
     android:singleLine="true"
-    android:textAppearance="@style/Signal.Text.LabelLarge"
-    android:textColor="@color/signal_colorOnSurfaceVariant"
+    android:textAppearance="@style/Pirtch.Text.LabelLarge"
+    android:textColor="@color/pirtch_colorOnSurfaceVariant"
     tools:text="@string/ReactWithAnyEmojiBottomSheetDialogFragment__activities" />

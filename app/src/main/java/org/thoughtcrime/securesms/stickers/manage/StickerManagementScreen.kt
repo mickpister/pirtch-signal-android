@@ -73,33 +73,33 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import androidx.window.core.layout.WindowSizeClass
 import kotlinx.coroutines.launch
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.Dividers
-import org.signal.core.ui.compose.DropdownMenus
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.Snackbars
-import org.signal.core.ui.compose.TabbedPager
-import org.signal.core.ui.compose.TextFields
-import org.signal.core.ui.compose.horizontalGutters
-import org.signal.core.ui.compose.list.ReorderListEvent
-import org.signal.core.ui.compose.list.ReorderableItem
-import org.signal.core.ui.compose.list.rememberReorderableListState
-import org.signal.core.ui.compose.list.reorderableList
-import org.signal.core.ui.compose.showSnackbar
-import org.signal.core.ui.getWindowSizeClass
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.Dividers
+import org.pirtch.core.ui.compose.DropdownMenus
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Snackbars
+import org.pirtch.core.ui.compose.TabbedPager
+import org.pirtch.core.ui.compose.TextFields
+import org.pirtch.core.ui.compose.horizontalGutters
+import org.pirtch.core.ui.compose.list.ReorderListEvent
+import org.pirtch.core.ui.compose.list.ReorderableItem
+import org.pirtch.core.ui.compose.list.rememberReorderableListState
+import org.pirtch.core.ui.compose.list.reorderableList
+import org.pirtch.core.ui.compose.showSnackbar
+import org.pirtch.core.ui.getWindowSizeClass
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.menu.ActionItem
-import org.thoughtcrime.securesms.components.menu.SignalBottomActionBar
+import org.thoughtcrime.securesms.components.menu.PirtchBottomActionBar
 import org.thoughtcrime.securesms.database.model.StickerPackId
 import org.thoughtcrime.securesms.stickers.StickerPreviewDataFactory
 import org.thoughtcrime.securesms.stickers.manage.StickerManagementScreen.MAX_PREVIEW_STICKERS
 import org.thoughtcrime.securesms.stickers.manage.StickerPack.DownloadStatus
 import java.text.NumberFormat
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 object StickerManagementScreen {
 
@@ -332,7 +332,7 @@ private fun TopAppBar(
           modifier = Modifier.padding(end = 16.dp)
         ) {
           Icon(
-            imageVector = SignalIcons.ArrowStart.imageVector,
+            imageVector = PirtchIcons.ArrowStart.imageVector,
             contentDescription = stringResource(CoreUiR.string.DefaultTopAppBar__navigate_up_content_description)
           )
         }
@@ -346,7 +346,7 @@ private fun TopAppBar(
         modifier = Modifier.padding(horizontal = if (showMenuButton) 0.dp else 8.dp)
       ) {
         Icon(
-          imageVector = SignalIcons.Search.imageVector,
+          imageVector = PirtchIcons.Search.imageVector,
           contentDescription = stringResource(R.string.StickerManagement_search)
         )
       }
@@ -390,7 +390,7 @@ private fun MultiSelectTopAppBar(
   Scaffolds.DefaultTopAppBar(
     title = pluralStringResource(R.plurals.StickerManagement_title_n_selected, selectedItemCount, NumberFormat.getInstance().format(selectedItemCount)),
     titleContent = { _, title -> Text(text = title, style = MaterialTheme.typography.titleLarge) },
-    navigationIcon = SignalIcons.X.imageVector,
+    navigationIcon = PirtchIcons.X.imageVector,
     navigationContentDescription = stringResource(R.string.StickerManagement_accessibility_exit_multi_select_mode),
     onNavigationClick = onExitClick
   )
@@ -418,7 +418,7 @@ private fun SearchTopAppBar(
       leadingIcon = {
         IconButton(onClick = onCloseClick) {
           Icon(
-            imageVector = SignalIcons.ArrowStart.imageVector,
+            imageVector = PirtchIcons.ArrowStart.imageVector,
             contentDescription = stringResource(R.string.StickerManagement_accessibility_close_search)
           )
         }
@@ -427,7 +427,7 @@ private fun SearchTopAppBar(
         if (query.isNotEmpty()) {
           IconButton(onClick = { onQueryChange("") }) {
             Icon(
-              imageVector = SignalIcons.X.imageVector,
+              imageVector = PirtchIcons.X.imageVector,
               contentDescription = stringResource(R.string.StickerManagement_accessibility_clear_search)
             )
           }
@@ -475,7 +475,7 @@ private fun AllStickersContent(
       if (blessedPacks.isNotEmpty()) {
         item(key = "blessed_section_header") {
           StickerPackSectionHeader(
-            text = stringResource(R.string.StickerManagement_signal_artist_series_header),
+            text = stringResource(R.string.StickerManagement_pirtch_artist_series_header),
             modifier = Modifier.animateItem()
           )
         }
@@ -680,7 +680,7 @@ private fun InstalledStickersContent(
         }
       }
 
-      SignalBottomActionBar(
+      PirtchBottomActionBar(
         visible = multiSelectEnabled,
         items = listOf(
           ActionItem(

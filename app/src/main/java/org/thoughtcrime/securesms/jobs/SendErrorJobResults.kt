@@ -3,13 +3,13 @@ package org.thoughtcrime.securesms.jobs
 import arrow.core.Either
 import arrow.core.left
 import arrow.core.right
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.signal.libsignal.net.ChallengeOption
 import org.signal.libsignal.net.RequestResult
 import org.signal.libsignal.protocol.InvalidSessionException
 import org.signal.libsignal.protocol.NoSessionException
-import org.signal.network.api.CdnApi
-import org.signal.network.service.MessageService
+import org.pirtch.network.api.CdnApi
+import org.pirtch.network.service.MessageService
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.ratelimit.ProofRequiredExceptionHandler
 

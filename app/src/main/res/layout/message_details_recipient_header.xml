@@ -23,7 +23,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="start"
-            android:textAppearance="@style/Signal.Text.TitleSmall"
+            android:textAppearance="@style/Pirtch.Text.TitleSmall"
             tools:text="Read by" />
 
         <org.thoughtcrime.securesms.components.DeliveryStatusView
@@ -31,7 +31,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="end|center_vertical"
-            app:iconColor="@color/signal_inverse_primary" />
+            app:iconColor="@color/pirtch_inverse_primary" />
 
     </FrameLayout>
 </com.google.android.material.card.MaterialCardView>

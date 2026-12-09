@@ -35,21 +35,21 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.database.SqlUtil
-import org.signal.core.database.exists
-import org.signal.core.database.select
-import org.signal.core.database.withinTransaction
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.ServiceId.PNI
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Base64
-import org.signal.core.util.groups.GroupChangeFailedException
-import org.signal.core.util.readToSingleObject
-import org.signal.core.util.requireNonNullString
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroup
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroupChange
-import org.signal.storageservice.storage.protos.groups.local.DecryptedMember
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.database.exists
+import org.pirtch.core.database.select
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.ServiceId.PNI
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.groups.GroupChangeFailedException
+import org.pirtch.core.util.readToSingleObject
+import org.pirtch.core.util.requireNonNullString
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroupChange
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedMember
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.contacts.management.ContactsManagementRepository.DeleteEligibility
 import org.thoughtcrime.securesms.contacts.management.ContactsManagementRepository.DeleteResult
@@ -68,7 +68,7 @@ import org.thoughtcrime.securesms.database.RecipientIdentifiers
 import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.database.SenderKeyTable
 import org.thoughtcrime.securesms.database.SessionTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.ThreadTable
 import org.thoughtcrime.securesms.database.model.GroupCallUpdateDetailsUtil
 import org.thoughtcrime.securesms.database.model.Mention
@@ -85,14 +85,14 @@ import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobs.ContactDeleteJob
 import org.thoughtcrime.securesms.jobs.MultiDeviceDeleteContactSyncJob
 import org.thoughtcrime.securesms.jobs.protos.ContactDeleteJobData
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.keyvalue.WallpaperValues
 import org.thoughtcrime.securesms.mms.IncomingMessage
 import org.thoughtcrime.securesms.mms.PartAuthority
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.recipients.RecipientIds
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
-import org.whispersystems.signalservice.internal.push.SyncMessage
+import org.whispersystems.pirtchservice.internal.push.SyncMessage
 import java.io.IOException
 import java.security.SecureRandom
 import java.util.UUID
@@ -139,7 +139,7 @@ class ContactsManagementRepositoryTest {
 
   @Test
   fun `someone we only know by phone number cannot be deleted`() {
-    val e164Only = SignalDatabase.recipients.getOrInsertFromE164("+15555550199")
+    val e164Only = PirtchDatabase.recipients.getOrInsertFromE164("+15555550199")
 
     assertThat(eligibility(e164Only)).isEqualTo(DeleteEligibility.NoServiceId)
     assertThat(beginDelete(e164Only)).isEqualTo(DeleteResult.NotEligible(DeleteEligibility.NoServiceId))
@@ -148,14 +148,14 @@ class ContactsManagementRepositoryTest {
 
   @Test
   fun `someone we only know by pni can be deleted`() {
-    val pniOnly = SignalDatabase.recipients.getOrInsertFromServiceId(PNI.from(UUID.randomUUID()))
+    val pniOnly = PirtchDatabase.recipients.getOrInsertFromServiceId(PNI.from(UUID.randomUUID()))
 
     assertThat(eligibility(pniOnly)).isEqualTo(DeleteEligibility.Eligible)
   }
 
   @Test
   fun `a system contact has to be removed from the address book first`() {
-    SignalDatabase.writableDatabase.update(
+    PirtchDatabase.writableDatabase.update(
       RecipientTable.TABLE_NAME,
       contentValuesOf(RecipientTable.SYSTEM_CONTACT_URI to "content://contacts/1"),
       "${RecipientTable.ID} = ?",
@@ -164,7 +164,7 @@ class ContactsManagementRepositoryTest {
 
     assertThat(eligibility(target)).isEqualTo(DeleteEligibility.SystemContact)
     assertThat(delete(target)).isEqualTo(DeleteResult.NotEligible(DeleteEligibility.SystemContact))
-    assertThat(SignalDatabase.recipients.getRecord(target).aci).isNotNull()
+    assertThat(PirtchDatabase.recipients.getRecord(target).aci).isNotNull()
   }
 
   @Test
@@ -177,22 +177,22 @@ class ContactsManagementRepositoryTest {
     assertThat(result).isInstanceOf<DeleteEligibility.SharedGroups>()
     assertThat((result as DeleteEligibility.SharedGroups).groups.map { it.id }).isEqualTo(listOf<GroupId>(group.groupId))
     assertThat(delete(target)).isInstanceOf<DeleteResult.NotEligible>()
-    assertThat(SignalDatabase.recipients.getRecord(target).aci).isNotNull()
-    assertThat(SignalDatabase.threads.getThreadIdFor(target)).isNotNull()
+    assertThat(PirtchDatabase.recipients.getRecord(target).aci).isNotNull()
+    assertThat(PirtchDatabase.threads.getThreadIdFor(target)).isNotNull()
     assertThat(messageCount("${MessageTable.FROM_RECIPIENT_ID} = ${target.toLong()}")).isEqualTo(1)
   }
 
   @Test
   fun `a failure partway through rolls back the whole delete`() {
     recipients.insertIncomingMessage(target)
-    SignalDatabase.writableDatabase.execSQL("CREATE TRIGGER fail_clear BEFORE UPDATE OF ${RecipientTable.ACI_COLUMN} ON ${RecipientTable.TABLE_NAME} BEGIN SELECT RAISE(ABORT, 'fail'); END")
+    PirtchDatabase.writableDatabase.execSQL("CREATE TRIGGER fail_clear BEFORE UPDATE OF ${RecipientTable.ACI_COLUMN} ON ${RecipientTable.TABLE_NAME} BEGIN SELECT RAISE(ABORT, 'fail'); END")
 
     assertFailure { delete(target) }
-    SignalDatabase.writableDatabase.execSQL("DROP TRIGGER fail_clear")
+    PirtchDatabase.writableDatabase.execSQL("DROP TRIGGER fail_clear")
     finishPendingDeletes()
 
-    assertThat(SignalDatabase.recipients.getRecord(target).aci).isNotNull()
-    assertThat(SignalDatabase.threads.getThreadIdFor(target)).isNotNull()
+    assertThat(PirtchDatabase.recipients.getRecord(target).aci).isNotNull()
+    assertThat(PirtchDatabase.threads.getThreadIdFor(target)).isNotNull()
     assertThat(messageCount("${MessageTable.FROM_RECIPIENT_ID} = ${target.toLong()}")).isEqualTo(1)
   }
 
@@ -207,19 +207,19 @@ class ContactsManagementRepositoryTest {
   @Test
   fun `an old v1 group does not stand in the way and loses them on delete`() {
     val groupId = GroupId.createV1(SecureRandom())
-    SignalDatabase.groups.create(groupId, "Old group", listOf(target, other), null)
+    PirtchDatabase.groups.create(groupId, "Old group", listOf(target, other), null)
 
     assertThat(eligibility(target)).isEqualTo(DeleteEligibility.Eligible)
     assertThat(delete(target)).isInstanceOf<DeleteResult.Success>()
 
-    assertThat(SignalDatabase.groups.getGroup(groupId).get().members).isEqualTo(listOf(other))
+    assertThat(PirtchDatabase.groups.getGroup(groupId).get().members).isEqualTo(listOf(other))
   }
 
   @Test
   fun `deleting removes them from unmigrated v1 members`() {
     val group = recipients.createGroup(other)
     val similarId = RecipientId.from("${target.toLong()}1")
-    SignalDatabase.writableDatabase.update(
+    PirtchDatabase.writableDatabase.update(
       GroupTable.TABLE_NAME,
       contentValuesOf(GroupTable.UNMIGRATED_V1_MEMBERS to RecipientId.toSerializedList(listOf(similarId, target, other))),
       "${GroupTable.GROUP_ID} = ?",
@@ -228,7 +228,7 @@ class ContactsManagementRepositoryTest {
 
     assertThat(delete(target)).isInstanceOf<DeleteResult.Success>()
 
-    val unmigrated = SignalDatabase.readableDatabase
+    val unmigrated = PirtchDatabase.readableDatabase
       .select(GroupTable.UNMIGRATED_V1_MEMBERS)
       .from(GroupTable.TABLE_NAME)
       .where("${GroupTable.GROUP_ID} = ?", group.groupId)
@@ -239,15 +239,15 @@ class ContactsManagementRepositoryTest {
 
   @Test
   fun `deleting remaps them to the shared deleted contact`() {
-    val aci = SignalDatabase.recipients.getRecord(target).aci!!
+    val aci = PirtchDatabase.recipients.getRecord(target).aci!!
 
     assertThat(delete(target)).isInstanceOf<DeleteResult.Success>()
 
-    val deletedContactId = SignalDatabase.recipients.getOrCreateDeletedContactId()
-    val record = SignalDatabase.recipients.getRecord(target)
+    val deletedContactId = PirtchDatabase.recipients.getOrCreateDeletedContactId()
+    val record = PirtchDatabase.recipients.getRecord(target)
     assertThat(record.id).isEqualTo(deletedContactId)
     assertThat(record.recipientType).isEqualTo(RecipientTable.RecipientType.DELETED_CONTACT)
-    assertThat(SignalDatabase.recipients.getByAci(aci).isPresent).isFalse()
+    assertThat(PirtchDatabase.recipients.getByAci(aci).isPresent).isFalse()
 
     val recipient = Recipient.resolved(target)
     assertThat(recipient.isDeletedContact).isTrue()
@@ -259,28 +259,28 @@ class ContactsManagementRepositoryTest {
     delete(target)
     delete(other)
 
-    assertThat(SignalDatabase.recipients.getRecord(target).id).isEqualTo(SignalDatabase.recipients.getRecord(other).id)
+    assertThat(PirtchDatabase.recipients.getRecord(target).id).isEqualTo(PirtchDatabase.recipients.getRecord(other).id)
   }
 
   @Test
   fun `the deleted contact itself cannot be deleted`() {
-    assertThat(eligibility(SignalDatabase.recipients.getOrCreateDeletedContactId())).isEqualTo(DeleteEligibility.NotAContact)
+    assertThat(eligibility(PirtchDatabase.recipients.getOrCreateDeletedContactId())).isEqualTo(DeleteEligibility.NotAContact)
   }
 
   @Test
   fun `deleting makes them unreachable right away and leaves their messages for the job`() {
-    val aci = SignalDatabase.recipients.getRecord(target).aci!!
+    val aci = PirtchDatabase.recipients.getRecord(target).aci!!
     val e164 = "+15555550123"
-    SignalDatabase.writableDatabase.update(RecipientTable.TABLE_NAME, contentValuesOf(RecipientTable.E164 to e164), "${RecipientTable.ID} = ?", SqlUtil.buildArgs(target))
+    PirtchDatabase.writableDatabase.update(RecipientTable.TABLE_NAME, contentValuesOf(RecipientTable.E164 to e164), "${RecipientTable.ID} = ?", SqlUtil.buildArgs(target))
     recipients.insertIncomingMessage(target)
-    val threadId = SignalDatabase.threads.getThreadIdFor(target)!!
+    val threadId = PirtchDatabase.threads.getThreadIdFor(target)!!
     val maxMessageId = latestMessageId()
 
     val result = beginDelete(target)
 
-    assertThat(SignalDatabase.recipients.getByAci(aci).isPresent).isFalse()
-    assertThat(SignalDatabase.recipients.getByE164(e164).isPresent).isFalse()
-    assertThat(SignalDatabase.recipients.isClearedContact(target)).isTrue()
+    assertThat(PirtchDatabase.recipients.getByAci(aci).isPresent).isFalse()
+    assertThat(PirtchDatabase.recipients.getByE164(e164).isPresent).isFalse()
+    assertThat(PirtchDatabase.recipients.isClearedContact(target)).isTrue()
     assertThat(count(ThreadTable.TABLE_NAME, "${ThreadTable.ID} = $threadId AND ${ThreadTable.ACTIVE} = 0")).isEqualTo(1)
     assertThat(messageCount("${MessageTable.THREAD_ID} = $threadId")).isEqualTo(1)
 
@@ -297,20 +297,20 @@ class ContactsManagementRepositoryTest {
 
     finishPendingDeletes()
 
-    assertThat(SignalDatabase.recipients.getRecord(target).id).isEqualTo(deletedContactId())
+    assertThat(PirtchDatabase.recipients.getRecord(target).id).isEqualTo(deletedContactId())
     assertThat(messageCount("${MessageTable.THREAD_ID} = $threadId")).isEqualTo(0)
     assertThat(count(ThreadTable.TABLE_NAME, "${ThreadTable.ID} = $threadId")).isEqualTo(0)
   }
 
   @Test
   fun `the job is enqueued inside the transaction before their identifiers are cleared`() {
-    val aci = SignalDatabase.recipients.getRecord(target).aci!!
+    val aci = PirtchDatabase.recipients.getRecord(target).aci!!
     var aciPresentAtEnqueue = false
     var inTransactionAtEnqueue = false
     every { AppDependencies.jobManager.add(any()) } answers {
       if (firstArg<Job>() is ContactDeleteJob) {
-        aciPresentAtEnqueue = SignalDatabase.recipients.getByAci(aci).isPresent
-        inTransactionAtEnqueue = SignalDatabase.writableDatabase.inTransaction()
+        aciPresentAtEnqueue = PirtchDatabase.recipients.getByAci(aci).isPresent
+        inTransactionAtEnqueue = PirtchDatabase.writableDatabase.inTransaction()
       }
     }
 
@@ -318,7 +318,7 @@ class ContactsManagementRepositoryTest {
 
     assertThat(aciPresentAtEnqueue).isTrue()
     assertThat(inTransactionAtEnqueue).isTrue()
-    assertThat(SignalDatabase.recipients.getByAci(aci).isPresent).isFalse()
+    assertThat(PirtchDatabase.recipients.getByAci(aci).isPresent).isFalse()
   }
 
   @Test
@@ -337,23 +337,23 @@ class ContactsManagementRepositoryTest {
 
     runBlocking(Dispatchers.Default) { repository.finishContactDelete(target, identifiersOf(target), latestMessageId()) }
 
-    assertThat(SignalDatabase.recipients.getRecord(target).aci).isNotNull()
+    assertThat(PirtchDatabase.recipients.getRecord(target).aci).isNotNull()
     assertThat(messageCount("${MessageTable.FROM_RECIPIENT_ID} = ${target.toLong()}")).isEqualTo(1)
   }
 
   @Test
   fun `the batched deletes stop at the newest message that existed when the delete began`() {
     val group = recipients.createGroup(target, other)
-    val groupThreadId = SignalDatabase.threads.getOrCreateThreadIdFor(group.recipientId, true)
+    val groupThreadId = PirtchDatabase.threads.getOrCreateThreadIdFor(group.recipientId, true)
     recipients.insertIncomingMessage(target)
     insertGroupMessage(from = target, groupId = group.groupId, threadId = groupThreadId, sentTimeMillis = 100)
-    val threadId = SignalDatabase.threads.getThreadIdFor(target)!!
+    val threadId = PirtchDatabase.threads.getThreadIdFor(target)!!
     val maxMessageId = latestMessageId()
     recipients.insertOutgoingMessage(target)
     insertGroupMessage(from = target, groupId = group.groupId, threadId = groupThreadId, sentTimeMillis = 200)
 
-    SignalDatabase.messages.deleteMessagesInThreadUpToId(threadId, maxMessageId)
-    val affected = SignalDatabase.messages.deleteMessagesFromRecipient(target, maxMessageId)
+    PirtchDatabase.messages.deleteMessagesInThreadUpToId(threadId, maxMessageId)
+    val affected = PirtchDatabase.messages.deleteMessagesFromRecipient(target, maxMessageId)
 
     assertThat(affected).isEqualTo(setOf(groupThreadId))
     assertThat(messageCount("${MessageTable.THREAD_ID} = $threadId")).isEqualTo(1)
@@ -364,29 +364,29 @@ class ContactsManagementRepositoryTest {
   @Test
   fun `deleting marks our own record for a storage sync so a pinned chat gets unpinned remotely`() {
     val self = Recipient.self().id
-    val before = SignalDatabase.recipients.getRecord(self).storageId
+    val before = PirtchDatabase.recipients.getRecord(self).storageId
 
     beginDelete(target)
 
-    assertThat(SignalDatabase.recipients.getRecord(self).storageId.contentEquals(before)).isFalse()
+    assertThat(PirtchDatabase.recipients.getRecord(self).storageId.contentEquals(before)).isFalse()
   }
 
   @Test
   fun `a delete from a linked device goes ahead even if we still share a group or have them in the address book`() {
     recipients.createGroup(target)
-    SignalDatabase.writableDatabase.update(RecipientTable.TABLE_NAME, contentValuesOf(RecipientTable.SYSTEM_CONTACT_URI to "content://contacts/1"), "${RecipientTable.ID} = ?", SqlUtil.buildArgs(target))
+    PirtchDatabase.writableDatabase.update(RecipientTable.TABLE_NAME, contentValuesOf(RecipientTable.SYSTEM_CONTACT_URI to "content://contacts/1"), "${RecipientTable.ID} = ?", SqlUtil.buildArgs(target))
 
-    val result = SignalDatabase.writableDatabase.withinTransaction { repository.beginContactDeleteFromSyncMessage(target) }
+    val result = PirtchDatabase.writableDatabase.withinTransaction { repository.beginContactDeleteFromSyncMessage(target) }
 
     assertThat(result).isEqualTo(DeleteResult.Success)
-    assertThat(SignalDatabase.recipients.isClearedContact(target)).isTrue()
+    assertThat(PirtchDatabase.recipients.isClearedContact(target)).isTrue()
   }
 
   @Test
   fun `a delete from a linked device never deletes ourselves`() {
     val self = Recipient.self().id
 
-    val result = SignalDatabase.writableDatabase.withinTransaction { repository.beginContactDeleteFromSyncMessage(self) }
+    val result = PirtchDatabase.writableDatabase.withinTransaction { repository.beginContactDeleteFromSyncMessage(self) }
 
     assertThat(result).isEqualTo(DeleteResult.NotEligible(DeleteEligibility.NotAContact))
   }
@@ -400,7 +400,7 @@ class ContactsManagementRepositoryTest {
 
     delete(target)
 
-    assertThat(SignalDatabase.threads.getThreadIdFor(target)).isNull()
+    assertThat(PirtchDatabase.threads.getThreadIdFor(target)).isNull()
     assertThat(messageCount("${MessageTable.FROM_RECIPIENT_ID} IN (${targetOrDeleted()}) OR ${MessageTable.TO_RECIPIENT_ID} IN (${targetOrDeleted()})")).isEqualTo(0)
     assertThat(messageCount("${MessageTable.FROM_RECIPIENT_ID} = ${other.toLong()}")).isEqualTo(1)
   }
@@ -408,7 +408,7 @@ class ContactsManagementRepositoryTest {
   @Test
   fun `deleting removes what they sent to groups and leaves everyone else's messages`() {
     val group = recipients.createGroup(target, other)
-    val groupThreadId = SignalDatabase.threads.getOrCreateThreadIdFor(group.recipientId, true)
+    val groupThreadId = PirtchDatabase.threads.getOrCreateThreadIdFor(group.recipientId, true)
     insertGroupMessage(from = target, groupId = group.groupId, threadId = groupThreadId, sentTimeMillis = 100)
     insertGroupMessage(from = other, groupId = group.groupId, threadId = groupThreadId, sentTimeMillis = 200)
     leave(group.groupId)
@@ -417,17 +417,17 @@ class ContactsManagementRepositoryTest {
 
     assertThat(messageCount("${MessageTable.FROM_RECIPIENT_ID} IN (${targetOrDeleted()})")).isEqualTo(0)
     assertThat(messageCount("${MessageTable.THREAD_ID} = $groupThreadId AND ${MessageTable.FROM_RECIPIENT_ID} = ${other.toLong()}")).isEqualTo(1)
-    assertThat(SignalDatabase.groups.getGroup(group.groupId).get().members.contains(target)).isFalse()
-    assertThat(SignalDatabase.groups.getGroup(group.groupId).get().members.contains(deletedContactId())).isFalse()
+    assertThat(PirtchDatabase.groups.getGroup(group.groupId).get().members.contains(target)).isFalse()
+    assertThat(PirtchDatabase.groups.getGroup(group.groupId).get().members.contains(deletedContactId())).isFalse()
   }
 
   @Test
   fun `deleting rebuilds the summary of a chat whose latest message was theirs`() {
     val group = recipients.createGroup(target, other)
-    val groupThreadId = SignalDatabase.threads.getOrCreateThreadIdFor(group.recipientId, true)
+    val groupThreadId = PirtchDatabase.threads.getOrCreateThreadIdFor(group.recipientId, true)
     insertGroupMessage(from = other, groupId = group.groupId, threadId = groupThreadId, sentTimeMillis = 100, body = "from other")
     insertGroupMessage(from = target, groupId = group.groupId, threadId = groupThreadId, sentTimeMillis = 200, body = "from target")
-    SignalDatabase.threads.update(groupThreadId, unarchive = false)
+    PirtchDatabase.threads.update(groupThreadId, unarchive = false)
     leave(group.groupId)
     assertThat(snippet(groupThreadId)).isEqualTo("from target")
 
@@ -438,12 +438,12 @@ class ContactsManagementRepositoryTest {
 
   @Test
   fun `deleting removes our sessions, identity, sender keys and cds entry for them`() {
-    val aci = SignalDatabase.recipients.getRecord(target).aci!!.toString()
+    val aci = PirtchDatabase.recipients.getRecord(target).aci!!.toString()
     val e164 = "+15555550123"
-    SignalDatabase.writableDatabase.update(RecipientTable.TABLE_NAME, contentValuesOf(RecipientTable.E164 to e164), "${RecipientTable.ID} = ?", SqlUtil.buildArgs(target))
+    PirtchDatabase.writableDatabase.update(RecipientTable.TABLE_NAME, contentValuesOf(RecipientTable.E164 to e164), "${RecipientTable.ID} = ?", SqlUtil.buildArgs(target))
 
     val identities = AppDependencies.protocolStore.aci().identities()
-    val db = SignalDatabase.writableDatabase
+    val db = PirtchDatabase.writableDatabase
     db.insert(SessionTable.TABLE_NAME, null, contentValuesOf(SessionTable.ACCOUNT_ID to recipients.selfAci.toString(), SessionTable.ADDRESS to aci, SessionTable.DEVICE to 1, SessionTable.RECORD to byteArrayOf(1)))
     db.insert(SenderKeyTable.TABLE_NAME, null, contentValuesOf(SenderKeyTable.ADDRESS to aci, SenderKeyTable.DEVICE to 1, SenderKeyTable.DISTRIBUTION_ID to "dist", SenderKeyTable.RECORD to byteArrayOf(1), SenderKeyTable.CREATED_AT to 1))
     db.insert(CdsTable.TABLE_NAME, null, contentValuesOf(CdsTable.E164 to e164))
@@ -463,10 +463,10 @@ class ContactsManagementRepositoryTest {
   fun `deleting also removes what we hold under other forms of their phone number`() {
     val e164 = "+525512345678"
     val variant = "+5215512345678"
-    SignalDatabase.writableDatabase.update(RecipientTable.TABLE_NAME, contentValuesOf(RecipientTable.E164 to e164), "${RecipientTable.ID} = ?", SqlUtil.buildArgs(target))
+    PirtchDatabase.writableDatabase.update(RecipientTable.TABLE_NAME, contentValuesOf(RecipientTable.E164 to e164), "${RecipientTable.ID} = ?", SqlUtil.buildArgs(target))
 
     val identities = AppDependencies.protocolStore.aci().identities()
-    val db = SignalDatabase.writableDatabase
+    val db = PirtchDatabase.writableDatabase
     db.insert(SessionTable.TABLE_NAME, null, contentValuesOf(SessionTable.ACCOUNT_ID to recipients.selfAci.toString(), SessionTable.ADDRESS to variant, SessionTable.DEVICE to 1, SessionTable.RECORD to byteArrayOf(1)))
     db.insert(CdsTable.TABLE_NAME, null, contentValuesOf(CdsTable.E164 to variant))
 
@@ -541,10 +541,10 @@ class ContactsManagementRepositoryTest {
 
   @Test
   fun `deleting removes their chat wallpaper`() {
-    every { SignalStore.wallpaper } returns mockk<WallpaperValues> { every { wallpaperUri } returns null }
+    every { PirtchStore.wallpaper } returns mockk<WallpaperValues> { every { wallpaperUri } returns null }
     val attachmentId = insert("attachment", "message_id" to AttachmentTable.WALLPAPER_MESSAGE_ID, "content_type" to "image/png")
     val uri = PartAuthority.getAttachmentDataUri(AttachmentId(attachmentId)).toString()
-    SignalDatabase.writableDatabase.update(
+    PirtchDatabase.writableDatabase.update(
       RecipientTable.TABLE_NAME,
       contentValuesOf(RecipientTable.WALLPAPER to Wallpaper(file_ = Wallpaper.File(uri = uri)).encode(), RecipientTable.WALLPAPER_URI to uri),
       "${RecipientTable.ID} = ?",
@@ -553,14 +553,14 @@ class ContactsManagementRepositoryTest {
 
     delete(target)
 
-    assertThat(SignalDatabase.attachments.getAllWallpapers()).isEmpty()
+    assertThat(PirtchDatabase.attachments.getAllWallpapers()).isEmpty()
   }
 
   @Test
   fun `deleting keeps quotes of them, now attributed to the deleted contact`() {
     recipients.insertIncomingMessage(other)
     val messageId = latestMessageId()
-    SignalDatabase.writableDatabase.update(
+    PirtchDatabase.writableDatabase.update(
       MessageTable.TABLE_NAME,
       contentValuesOf(MessageTable.QUOTE_ID to 1L, MessageTable.QUOTE_AUTHOR to target.toLong(), MessageTable.QUOTE_BODY to "quoted"),
       "${MessageTable.ID} = ?",
@@ -569,7 +569,7 @@ class ContactsManagementRepositoryTest {
 
     delete(target)
 
-    val deletedContactId = SignalDatabase.recipients.getOrCreateDeletedContactId().toLong()
+    val deletedContactId = PirtchDatabase.recipients.getOrCreateDeletedContactId().toLong()
     assertThat(messageCount("${MessageTable.ID} = $messageId AND ${MessageTable.QUOTE_AUTHOR} = $deletedContactId AND ${MessageTable.QUOTE_BODY} = 'quoted'")).isEqualTo(1)
   }
 
@@ -577,7 +577,7 @@ class ContactsManagementRepositoryTest {
   fun `deleting keeps messages they deleted as an admin, now attributed to the deleted contact`() {
     recipients.insertIncomingMessage(other)
     val messageId = latestMessageId()
-    SignalDatabase.writableDatabase.update(
+    PirtchDatabase.writableDatabase.update(
       MessageTable.TABLE_NAME,
       contentValuesOf(MessageTable.DELETED_BY to target.toLong()),
       "${MessageTable.ID} = ?",
@@ -586,7 +586,7 @@ class ContactsManagementRepositoryTest {
 
     delete(target)
 
-    val deletedContactId = SignalDatabase.recipients.getOrCreateDeletedContactId().toLong()
+    val deletedContactId = PirtchDatabase.recipients.getOrCreateDeletedContactId().toLong()
     assertThat(messageCount("${MessageTable.ID} = $messageId AND ${MessageTable.DELETED_BY} = $deletedContactId")).isEqualTo(1)
   }
 
@@ -594,7 +594,7 @@ class ContactsManagementRepositoryTest {
   fun `deleting keeps mentions of them, now attributed to the deleted contact`() {
     recipients.insertIncomingMessage(other)
     val messageId = latestMessageId()
-    val threadId = SignalDatabase.threads.getThreadIdFor(other)!!
+    val threadId = PirtchDatabase.threads.getThreadIdFor(other)!!
     insert(MentionTable.TABLE_NAME, MentionTable.THREAD_ID to threadId, MentionTable.MESSAGE_ID to messageId, MentionTable.RECIPIENT_ID to target.toLong(), MentionTable.RANGE_START to 0, MentionTable.RANGE_LENGTH to 1)
 
     delete(target)
@@ -604,11 +604,11 @@ class ContactsManagementRepositoryTest {
 
   @Test
   fun `deleting tells linked devices who was deleted`() {
-    every { recipients.signalStore.account.isMultiDevice } returns true
-    val aci = SignalDatabase.recipients.getRecord(target).aci!!
+    every { recipients.pirtchStore.account.isMultiDevice } returns true
+    val aci = PirtchDatabase.recipients.getRecord(target).aci!!
     val pni = PNI.from(UUID.randomUUID())
     val e164 = "+15555550123"
-    SignalDatabase.writableDatabase.update(RecipientTable.TABLE_NAME, contentValuesOf(RecipientTable.E164 to e164, RecipientTable.PNI_COLUMN to pni.toString()), "${RecipientTable.ID} = ?", SqlUtil.buildArgs(target))
+    PirtchDatabase.writableDatabase.update(RecipientTable.TABLE_NAME, contentValuesOf(RecipientTable.E164 to e164, RecipientTable.PNI_COLUMN to pni.toString()), "${RecipientTable.ID} = ?", SqlUtil.buildArgs(target))
 
     delete(target)
 
@@ -620,9 +620,9 @@ class ContactsManagementRepositoryTest {
 
   @Test
   fun `deleting someone we only know by pni tells linked devices their pni`() {
-    every { recipients.signalStore.account.isMultiDevice } returns true
+    every { recipients.pirtchStore.account.isMultiDevice } returns true
     val pni = PNI.from(UUID.randomUUID())
-    val pniOnly = SignalDatabase.recipients.getOrInsertFromServiceId(pni)
+    val pniOnly = PirtchDatabase.recipients.getOrInsertFromServiceId(pni)
 
     delete(pniOnly)
 
@@ -641,13 +641,13 @@ class ContactsManagementRepositoryTest {
 
   @Test
   fun `a delete from a linked device is not synced back`() {
-    every { recipients.signalStore.account.isMultiDevice } returns true
+    every { recipients.pirtchStore.account.isMultiDevice } returns true
 
-    val result = SignalDatabase.writableDatabase.withinTransaction { repository.beginContactDeleteFromSyncMessage(target) }
+    val result = PirtchDatabase.writableDatabase.withinTransaction { repository.beginContactDeleteFromSyncMessage(target) }
     finishPendingDeletes()
 
     assertThat(result).isInstanceOf<DeleteResult.Success>()
-    assertThat(SignalDatabase.recipients.getRecord(target).id).isEqualTo(deletedContactId())
+    assertThat(PirtchDatabase.recipients.getRecord(target).id).isEqualTo(deletedContactId())
     assertThat(addedJobs.filterIsInstance<MultiDeviceDeleteContactSyncJob>()).isEmpty()
   }
 
@@ -660,7 +660,7 @@ class ContactsManagementRepositoryTest {
 
     delete(target)
 
-    val decryptedGroup = SignalDatabase.groups.getGroup(group.groupId).get().requireV2GroupProperties().decryptedGroup.encode()
+    val decryptedGroup = PirtchDatabase.groups.getGroup(group.groupId).get().requireV2GroupProperties().decryptedGroup.encode()
     assertThat(decryptedGroup.mentions(identifiers)).isFalse()
     assertThat(decryptedGroup.mentions(otherIdentifiers)).isTrue()
   }
@@ -669,14 +669,14 @@ class ContactsManagementRepositoryTest {
   fun `deleting clears the stored state of a group we left when they are in a field we cannot scrub`() {
     val group = recipients.createGroup(other)
     val identifiers = identifiersOf(target)
-    val original = SignalDatabase.groups.getGroup(group.groupId).get().requireV2GroupProperties().decryptedGroup
+    val original = PirtchDatabase.groups.getGroup(group.groupId).get().requireV2GroupProperties().decryptedGroup
     val withTarget = original.copy(inviteLinkPassword = identifiers.serviceIdBytes.first().toByteString())
-    SignalDatabase.writableDatabase.update(GroupTable.TABLE_NAME, contentValuesOf(GroupTable.V2_DECRYPTED_GROUP to withTarget.encode()), "${GroupTable.GROUP_ID} = ?", SqlUtil.buildArgs(group.groupId))
+    PirtchDatabase.writableDatabase.update(GroupTable.TABLE_NAME, contentValuesOf(GroupTable.V2_DECRYPTED_GROUP to withTarget.encode()), "${GroupTable.GROUP_ID} = ?", SqlUtil.buildArgs(group.groupId))
     leave(group.groupId)
 
     delete(target)
 
-    val decryptedGroup = SignalDatabase.groups.getGroup(group.groupId).get().requireV2GroupProperties().decryptedGroup
+    val decryptedGroup = PirtchDatabase.groups.getGroup(group.groupId).get().requireV2GroupProperties().decryptedGroup
     assertThat(decryptedGroup.encode().mentions(identifiers)).isFalse()
     assertThat(decryptedGroup.title).isEqualTo(original.title)
     assertThat(decryptedGroup.revision).isEqualTo(original.revision)
@@ -686,7 +686,7 @@ class ContactsManagementRepositoryTest {
   @Test
   fun `deleting removes group updates that name them and keeps the ones that do not`() {
     val group = recipients.createGroup(target, other)
-    val groupThreadId = SignalDatabase.threads.getOrCreateThreadIdFor(group.recipientId, true)
+    val groupThreadId = PirtchDatabase.threads.getOrCreateThreadIdFor(group.recipientId, true)
     val aboutTarget = insertGroupUpdate(from = other, about = target, groupId = group.groupId, threadId = groupThreadId, sentTimeMillis = 100, inBody = false)
     val legacyAboutTarget = insertGroupUpdate(from = other, about = target, groupId = group.groupId, threadId = groupThreadId, sentTimeMillis = 200, inBody = true)
     val aboutOther = insertGroupUpdate(from = other, about = other, groupId = group.groupId, threadId = groupThreadId, sentTimeMillis = 300, inBody = false)
@@ -702,7 +702,7 @@ class ContactsManagementRepositoryTest {
   @Test
   fun `deleting keeps group updates that only list them in a group snapshot and takes them out of it`() {
     val group = recipients.createGroup(target, other)
-    val groupThreadId = SignalDatabase.threads.getOrCreateThreadIdFor(group.recipientId, true)
+    val groupThreadId = PirtchDatabase.threads.getOrCreateThreadIdFor(group.recipientId, true)
     val identifiers = identifiersOf(target)
     val otherIdentifiers = identifiersOf(other)
     val update = insertGroupUpdate(from = other, about = other, groupId = group.groupId, threadId = groupThreadId, sentTimeMillis = 100, inBody = false, snapshotMembers = listOf(target, other))
@@ -723,24 +723,24 @@ class ContactsManagementRepositoryTest {
   @Test
   fun `deleting updates thread snippets that name them as the one who deleted the message`() {
     val group = recipients.createGroup(target, other)
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(group.recipientId, true)
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(group.recipientId, true)
     insertGroupMessage(from = other, groupId = group.groupId, threadId = threadId, sentTimeMillis = 100)
-    SignalDatabase.messages.markAsRemoteDelete(SignalDatabase.messages.getMessageRecord(latestMessageId()), target)
+    PirtchDatabase.messages.markAsRemoteDelete(PirtchDatabase.messages.getMessageRecord(latestMessageId()), target)
     leave(group.groupId)
-    assertThat(SignalDatabase.threads.getThreadRecord(threadId)!!.snippetExtras?.deletedBy).isEqualTo(target.serialize())
+    assertThat(PirtchDatabase.threads.getThreadRecord(threadId)!!.snippetExtras?.deletedBy).isEqualTo(target.serialize())
 
     delete(target)
 
-    assertThat(SignalDatabase.threads.getThreadRecord(threadId)!!.snippetExtras?.deletedBy).isEqualTo(deletedContactId().serialize())
+    assertThat(PirtchDatabase.threads.getThreadRecord(threadId)!!.snippetExtras?.deletedBy).isEqualTo(deletedContactId().serialize())
   }
 
   @Test
   fun `deleting clears thread snippet extras that name them in a field we cannot scrub`() {
     val group = recipients.createGroup(target, other)
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(group.recipientId, true)
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(group.recipientId, true)
     insertGroupMessage(from = other, groupId = group.groupId, threadId = threadId, sentTimeMillis = 100)
     leave(group.groupId)
-    SignalDatabase.writableDatabase.update(
+    PirtchDatabase.writableDatabase.update(
       ThreadTable.TABLE_NAME,
       contentValuesOf(ThreadTable.SNIPPET_EXTRAS to """{"stickerEmoji":"${target.serialize()}","individualRecipientId":"${other.serialize()}"}"""),
       "${ThreadTable.ID} = ?",
@@ -749,15 +749,15 @@ class ContactsManagementRepositoryTest {
 
     delete(target)
 
-    assertThat(SignalDatabase.threads.getThreadRecord(threadId)!!.snippetExtras?.stickerEmoji).isNull()
+    assertThat(PirtchDatabase.threads.getThreadRecord(threadId)!!.snippetExtras?.stickerEmoji).isNull()
   }
 
   @Test
   fun `deleting takes them out of group call participant lists`() {
     val group = recipients.createGroup(target, other)
-    val targetUuid = SignalDatabase.recipients.getRecord(target).aci!!.rawUuid
-    val otherUuid = SignalDatabase.recipients.getRecord(other).aci!!.rawUuid
-    val callMessageId = SignalDatabase.messages.insertGroupCall(
+    val targetUuid = PirtchDatabase.recipients.getRecord(target).aci!!.rawUuid
+    val otherUuid = PirtchDatabase.recipients.getRecord(other).aci!!.rawUuid
+    val callMessageId = PirtchDatabase.messages.insertGroupCall(
       groupRecipientId = group.recipientId,
       sender = other,
       timestamp = 100,
@@ -770,7 +770,7 @@ class ContactsManagementRepositoryTest {
 
     delete(target)
 
-    val body = SignalDatabase.readableDatabase.query("SELECT ${MessageTable.BODY} FROM ${MessageTable.TABLE_NAME} WHERE ${MessageTable.ID} = ${callMessageId.id}").use {
+    val body = PirtchDatabase.readableDatabase.query("SELECT ${MessageTable.BODY} FROM ${MessageTable.TABLE_NAME} WHERE ${MessageTable.ID} = ${callMessageId.id}").use {
       it.moveToFirst()
       it.getString(0)
     }
@@ -780,9 +780,9 @@ class ContactsManagementRepositoryTest {
   @Test
   fun `deleting removes a group call that names them in a field we cannot scrub`() {
     val group = recipients.createGroup(target, other)
-    val targetUuid = SignalDatabase.recipients.getRecord(target).aci!!.rawUuid
-    val otherUuid = SignalDatabase.recipients.getRecord(other).aci!!.rawUuid
-    val callMessageId = SignalDatabase.messages.insertGroupCall(
+    val targetUuid = PirtchDatabase.recipients.getRecord(target).aci!!.rawUuid
+    val otherUuid = PirtchDatabase.recipients.getRecord(other).aci!!.rawUuid
+    val callMessageId = PirtchDatabase.messages.insertGroupCall(
       groupRecipientId = group.recipientId,
       sender = other,
       timestamp = 100,
@@ -802,8 +802,8 @@ class ContactsManagementRepositoryTest {
   fun `deleting points mentions of them inside quotes at the deleted contact`() {
     recipients.insertIncomingMessage(other)
     val messageId = latestMessageId()
-    val targetAci = SignalDatabase.recipients.getRecord(target).aci!!.toString()
-    val otherAci = SignalDatabase.recipients.getRecord(other).aci!!.toString()
+    val targetAci = PirtchDatabase.recipients.getRecord(target).aci!!.toString()
+    val otherAci = PirtchDatabase.recipients.getRecord(other).aci!!.toString()
     val ranges = BodyRangeList(
       ranges = listOf(
         BodyRangeList.BodyRange(start = 0, length = 3, style = BodyRangeList.BodyRange.Style.BOLD),
@@ -811,7 +811,7 @@ class ContactsManagementRepositoryTest {
         BodyRangeList.BodyRange(start = 2, length = 1, mentionUuid = otherAci)
       )
     )
-    SignalDatabase.writableDatabase.update(
+    PirtchDatabase.writableDatabase.update(
       MessageTable.TABLE_NAME,
       contentValuesOf(MessageTable.QUOTE_ID to 1L, MessageTable.QUOTE_AUTHOR to other.toLong(), MessageTable.QUOTE_BODY to "\uFFFC \uFFFC", MessageTable.QUOTE_BODY_RANGES to ranges.encode()),
       "${MessageTable.ID} = ?",
@@ -820,7 +820,7 @@ class ContactsManagementRepositoryTest {
 
     delete(target)
 
-    val (body, scrubbed) = SignalDatabase.readableDatabase.query("SELECT ${MessageTable.QUOTE_BODY}, ${MessageTable.QUOTE_BODY_RANGES} FROM ${MessageTable.TABLE_NAME} WHERE ${MessageTable.ID} = $messageId").use {
+    val (body, scrubbed) = PirtchDatabase.readableDatabase.query("SELECT ${MessageTable.QUOTE_BODY}, ${MessageTable.QUOTE_BODY_RANGES} FROM ${MessageTable.TABLE_NAME} WHERE ${MessageTable.ID} = $messageId").use {
       it.moveToFirst()
       it.getString(0) to BodyRangeList.ADAPTER.decode(it.getBlob(1))
     }
@@ -838,16 +838,16 @@ class ContactsManagementRepositoryTest {
         Mention(other, 2, 1)
       )
     )
-    assertThat(SignalDatabase.recipients.getByAci(ACI.DELETED_CONTACT).get()).isEqualTo(deletedContactId())
+    assertThat(PirtchDatabase.recipients.getByAci(ACI.DELETED_CONTACT).get()).isEqualTo(deletedContactId())
   }
 
   @Test
   fun `deleting removes a message whose quote names them in a field we cannot scrub`() {
     recipients.insertIncomingMessage(other)
     val messageId = latestMessageId()
-    val targetAci = SignalDatabase.recipients.getRecord(target).aci!!.toString()
+    val targetAci = PirtchDatabase.recipients.getRecord(target).aci!!.toString()
     val ranges = BodyRangeList(ranges = listOf(BodyRangeList.BodyRange(start = 0, length = 1, link = targetAci)))
-    SignalDatabase.writableDatabase.update(
+    PirtchDatabase.writableDatabase.update(
       MessageTable.TABLE_NAME,
       contentValuesOf(MessageTable.QUOTE_ID to 1L, MessageTable.QUOTE_AUTHOR to other.toLong(), MessageTable.QUOTE_BODY to "link", MessageTable.QUOTE_BODY_RANGES to ranges.encode()),
       "${MessageTable.ID} = ?",
@@ -861,16 +861,16 @@ class ContactsManagementRepositoryTest {
 
   @Test
   fun `deleting points mentions of them inside drafts at the deleted contact`() {
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(other))
-    val targetAci = SignalDatabase.recipients.getRecord(target).aci!!.toString()
-    val otherAci = SignalDatabase.recipients.getRecord(other).aci!!.toString()
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(other))
+    val targetAci = PirtchDatabase.recipients.getRecord(target).aci!!.toString()
+    val otherAci = PirtchDatabase.recipients.getRecord(other).aci!!.toString()
     val ranges = BodyRangeList(
       ranges = listOf(
         BodyRangeList.BodyRange(start = 0, length = 1, mentionUuid = targetAci),
         BodyRangeList.BodyRange(start = 2, length = 1, mentionUuid = otherAci)
       )
     )
-    SignalDatabase.drafts.replaceDrafts(
+    PirtchDatabase.drafts.replaceDrafts(
       threadId,
       listOf(
         DraftTable.Draft(DraftTable.Draft.TEXT, "\uFFFC \uFFFC"),
@@ -880,7 +880,7 @@ class ContactsManagementRepositoryTest {
 
     delete(target)
 
-    val drafts = SignalDatabase.drafts.getDrafts(threadId)
+    val drafts = PirtchDatabase.drafts.getDrafts(threadId)
     val scrubbed = BodyRangeList.ADAPTER.decode(Base64.decodeOrThrow(drafts.getDraftOfType(DraftTable.Draft.BODY_RANGES)!!.value))
     assertThat(scrubbed.ranges.map { it.mentionUuid }).isEqualTo(listOf(ACI.DELETED_CONTACT.toString(), otherAci))
     assertThat(drafts.getDraftOfType(DraftTable.Draft.TEXT)?.value).isEqualTo("\uFFFC \uFFFC")
@@ -888,10 +888,10 @@ class ContactsManagementRepositoryTest {
 
   @Test
   fun `deleting clears drafts that name them in a field we cannot scrub`() {
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(other))
-    val targetAci = SignalDatabase.recipients.getRecord(target).aci!!.toString()
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(other))
+    val targetAci = PirtchDatabase.recipients.getRecord(target).aci!!.toString()
     val ranges = BodyRangeList(ranges = listOf(BodyRangeList.BodyRange(start = 0, length = 1, link = targetAci)))
-    SignalDatabase.drafts.replaceDrafts(
+    PirtchDatabase.drafts.replaceDrafts(
       threadId,
       listOf(
         DraftTable.Draft(DraftTable.Draft.TEXT, "link"),
@@ -901,29 +901,29 @@ class ContactsManagementRepositoryTest {
 
     delete(target)
 
-    assertThat(SignalDatabase.drafts.getDrafts(threadId)).isEmpty()
+    assertThat(PirtchDatabase.drafts.getDrafts(threadId)).isEmpty()
   }
 
   @Test
   fun `the reserved aci resolves to the deleted contact even after a restore dropped its row`() {
-    SignalDatabase.writableDatabase.delete(RecipientTable.TABLE_NAME, "${RecipientTable.TYPE} = ?", SqlUtil.buildArgs(RecipientTable.RecipientType.DELETED_CONTACT.id))
+    PirtchDatabase.writableDatabase.delete(RecipientTable.TABLE_NAME, "${RecipientTable.TYPE} = ?", SqlUtil.buildArgs(RecipientTable.RecipientType.DELETED_CONTACT.id))
 
     val resolved = RecipientIds.from(ACI.DELETED_CONTACT)
 
-    assertThat(SignalDatabase.recipients.getRecord(resolved).recipientType).isEqualTo(RecipientTable.RecipientType.DELETED_CONTACT)
-    assertThat(SignalDatabase.recipients.getByAci(ACI.DELETED_CONTACT).get()).isEqualTo(resolved)
+    assertThat(PirtchDatabase.recipients.getRecord(resolved).recipientType).isEqualTo(RecipientTable.RecipientType.DELETED_CONTACT)
+    assertThat(PirtchDatabase.recipients.getByAci(ACI.DELETED_CONTACT).get()).isEqualTo(resolved)
   }
 
   @Test
   fun `deleting leaves no trace of their identifiers anywhere in the database`() {
     val e164 = "+525512345678"
     val variant = "+5215512345678"
-    SignalDatabase.writableDatabase.update(RecipientTable.TABLE_NAME, contentValuesOf(RecipientTable.E164 to e164), "${RecipientTable.ID} = ?", SqlUtil.buildArgs(target))
+    PirtchDatabase.writableDatabase.update(RecipientTable.TABLE_NAME, contentValuesOf(RecipientTable.E164 to e164), "${RecipientTable.ID} = ?", SqlUtil.buildArgs(target))
     val identifiers = identifiersOf(target)
-    val aci = SignalDatabase.recipients.getRecord(target).aci!!
+    val aci = PirtchDatabase.recipients.getRecord(target).aci!!
 
     val group = recipients.createGroup(target, other)
-    val groupThreadId = SignalDatabase.threads.getOrCreateThreadIdFor(group.recipientId, true)
+    val groupThreadId = PirtchDatabase.threads.getOrCreateThreadIdFor(group.recipientId, true)
     recipients.insertIncomingMessage(target)
     recipients.insertOutgoingMessage(target)
     insertGroupMessage(from = target, groupId = group.groupId, threadId = groupThreadId, sentTimeMillis = 100)
@@ -931,9 +931,9 @@ class ContactsManagementRepositoryTest {
     insertGroupUpdate(from = other, about = target, groupId = group.groupId, threadId = groupThreadId, sentTimeMillis = 300, inBody = true)
     insertGroupUpdate(from = other, about = other, groupId = group.groupId, threadId = groupThreadId, sentTimeMillis = 310, inBody = false, snapshotMembers = listOf(target, other))
     insertGroupUpdate(from = other, about = other, groupId = group.groupId, threadId = groupThreadId, sentTimeMillis = 320, inBody = true, snapshotMembers = listOf(target, other))
-    SignalDatabase.messages.insertGroupCall(group.recipientId, other, 400, "era", listOf(aci.rawUuid), false, false)
+    PirtchDatabase.messages.insertGroupCall(group.recipientId, other, 400, "era", listOf(aci.rawUuid), false, false)
 
-    val db = SignalDatabase.writableDatabase
+    val db = PirtchDatabase.writableDatabase
     db.insert(SessionTable.TABLE_NAME, null, contentValuesOf(SessionTable.ACCOUNT_ID to recipients.selfAci.toString(), SessionTable.ADDRESS to aci.toString(), SessionTable.DEVICE to 1, SessionTable.RECORD to byteArrayOf(1)))
     db.insert(SenderKeyTable.TABLE_NAME, null, contentValuesOf(SenderKeyTable.ADDRESS to aci.toString(), SenderKeyTable.DEVICE to 1, SenderKeyTable.DISTRIBUTION_ID to "dist", SenderKeyTable.RECORD to byteArrayOf(1), SenderKeyTable.CREATED_AT to 1))
     db.insert(CdsTable.TABLE_NAME, null, contentValuesOf(CdsTable.E164 to e164))
@@ -1021,11 +1021,11 @@ class ContactsManagementRepositoryTest {
   }
 
   private fun leave(groupId: GroupId) {
-    SignalDatabase.groups.setMember(groupId, false)
+    PirtchDatabase.groups.setMember(groupId, false)
   }
 
   private fun deletedContactId(): RecipientId {
-    return SignalDatabase.recipients.getOrCreateDeletedContactId()
+    return PirtchDatabase.recipients.getOrCreateDeletedContactId()
   }
 
   private fun targetOrDeleted(): String {
@@ -1033,25 +1033,25 @@ class ContactsManagementRepositoryTest {
   }
 
   private fun insert(table: String, vararg values: Pair<String, Any?>): Long {
-    return SignalDatabase.writableDatabase.insert(table, null, contentValuesOf(*values))
+    return PirtchDatabase.writableDatabase.insert(table, null, contentValuesOf(*values))
   }
 
   private fun count(table: String, where: String): Int {
-    return SignalDatabase.readableDatabase.query("SELECT COUNT(*) FROM $table WHERE $where").use {
+    return PirtchDatabase.readableDatabase.query("SELECT COUNT(*) FROM $table WHERE $where").use {
       it.moveToFirst()
       it.getInt(0)
     }
   }
 
   private fun snippet(threadId: Long): String? {
-    return SignalDatabase.readableDatabase.query("SELECT ${ThreadTable.SNIPPET} FROM ${ThreadTable.TABLE_NAME} WHERE ${ThreadTable.ID} = $threadId").use {
+    return PirtchDatabase.readableDatabase.query("SELECT ${ThreadTable.SNIPPET} FROM ${ThreadTable.TABLE_NAME} WHERE ${ThreadTable.ID} = $threadId").use {
       it.moveToFirst()
       it.getString(0)
     }
   }
 
   private fun insertStory(from: RecipientId) {
-    SignalDatabase.messages.insertMessageInbox(
+    PirtchDatabase.messages.insertMessageInbox(
       IncomingMessage(
         type = MessageType.NORMAL,
         from = from,
@@ -1063,12 +1063,12 @@ class ContactsManagementRepositoryTest {
         isUnidentified = true,
         storyType = StoryType.STORY_WITH_REPLIES
       ),
-      SignalDatabase.threads.getOrCreateThreadIdFor(from, false)
+      PirtchDatabase.threads.getOrCreateThreadIdFor(from, false)
     )
   }
 
   private fun insertGroupMessage(from: RecipientId, groupId: GroupId.V2, threadId: Long, sentTimeMillis: Long, body: String = "hi") {
-    SignalDatabase.messages.insertMessageInbox(
+    PirtchDatabase.messages.insertMessageInbox(
       IncomingMessage(
         type = MessageType.NORMAL,
         from = from,
@@ -1084,7 +1084,7 @@ class ContactsManagementRepositoryTest {
   }
 
   private fun identifiersOf(id: RecipientId): RecipientIdentifiers {
-    val record = SignalDatabase.recipients.getRecord(id)
+    val record = PirtchDatabase.recipients.getRecord(id)
     return RecipientIdentifiers(record.aci, record.pni, setOfNotNull(record.e164) + record.e164?.let { FuzzyPhoneNumberHelper.getVariants(it) }.orEmpty())
   }
 
@@ -1099,7 +1099,7 @@ class ContactsManagementRepositoryTest {
    * @return The `table.column`s they were found in.
    */
   private fun findTraces(identifiers: RecipientIdentifiers): Set<String> {
-    val db = SignalDatabase.readableDatabase
+    val db = PirtchDatabase.readableDatabase
     val tables = db.query("SELECT name FROM sqlite_master WHERE type = 'table'").use { cursor ->
       buildList {
         while (cursor.moveToNext()) {
@@ -1145,9 +1145,9 @@ class ContactsManagementRepositoryTest {
     insertGroupMessage(from, groupId, threadId, sentTimeMillis)
     val messageId = latestMessageId()
 
-    val snapshot = DecryptedGroup(members = snapshotMembers.map { DecryptedMember(aciBytes = SignalDatabase.recipients.getRecord(it).aci!!.toByteString()) })
+    val snapshot = DecryptedGroup(members = snapshotMembers.map { DecryptedMember(aciBytes = PirtchDatabase.recipients.getRecord(it).aci!!.toByteString()) })
     val context = DecryptedGroupV2Context(
-      change = DecryptedGroupChange(newMembers = listOf(DecryptedMember(aciBytes = SignalDatabase.recipients.getRecord(about).aci!!.toByteString()))),
+      change = DecryptedGroupChange(newMembers = listOf(DecryptedMember(aciBytes = PirtchDatabase.recipients.getRecord(about).aci!!.toByteString()))),
       groupState = snapshot.takeIf { snapshotMembers.isNotEmpty() },
       previousGroupState = snapshot.takeIf { snapshotMembers.isNotEmpty() }
     )
@@ -1161,26 +1161,26 @@ class ContactsManagementRepositoryTest {
     }
     values.put(MessageTable.TYPE, MessageTypes.GROUP_V2_BIT or MessageTypes.GROUP_UPDATE_BIT or MessageTypes.BASE_INBOX_TYPE)
 
-    SignalDatabase.writableDatabase.update(MessageTable.TABLE_NAME, values, "${MessageTable.ID} = ?", SqlUtil.buildArgs(messageId))
+    PirtchDatabase.writableDatabase.update(MessageTable.TABLE_NAME, values, "${MessageTable.ID} = ?", SqlUtil.buildArgs(messageId))
     return messageId
   }
 
   private fun messageBytes(messageId: Long, column: String): ByteArray {
-    return SignalDatabase.readableDatabase.query("SELECT CAST($column AS BLOB) FROM ${MessageTable.TABLE_NAME} WHERE ${MessageTable.ID} = $messageId").use {
+    return PirtchDatabase.readableDatabase.query("SELECT CAST($column AS BLOB) FROM ${MessageTable.TABLE_NAME} WHERE ${MessageTable.ID} = $messageId").use {
       assertThat(it.moveToFirst()).isTrue()
       it.getBlob(0)
     }
   }
 
   private fun latestMessageId(): Long {
-    return SignalDatabase.readableDatabase.query("SELECT MAX(${MessageTable.ID}) FROM ${MessageTable.TABLE_NAME}").use {
+    return PirtchDatabase.readableDatabase.query("SELECT MAX(${MessageTable.ID}) FROM ${MessageTable.TABLE_NAME}").use {
       it.moveToFirst()
       it.getLong(0)
     }
   }
 
   private fun messageCount(where: String): Int {
-    return SignalDatabase.readableDatabase.query("SELECT COUNT(*) FROM ${MessageTable.TABLE_NAME} WHERE $where").use {
+    return PirtchDatabase.readableDatabase.query("SELECT COUNT(*) FROM ${MessageTable.TABLE_NAME} WHERE $where").use {
       it.moveToFirst()
       it.getInt(0)
     }

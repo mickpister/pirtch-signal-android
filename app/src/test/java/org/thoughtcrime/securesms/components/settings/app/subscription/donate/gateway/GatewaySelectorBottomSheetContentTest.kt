@@ -19,9 +19,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.ui.CoreUiDependenciesRule
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.donations.InAppPaymentType
+import org.pirtch.core.ui.CoreUiDependenciesRule
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.donations.InAppPaymentType
 
 /**
  * Tests for GatewaySelectorBottomSheetContent that validate event emissions.
@@ -44,7 +44,7 @@ class GatewaySelectorBottomSheetContentTest {
     var emittedEvent: GatewaySelectorBottomSheetEvent? = null
 
     composeTestRule.setContent {
-      SignalTheme {
+      PirtchTheme {
         GatewaySelectorBottomSheetContent(
           state = rememberGatewaySelectorBottomSheetContentPreviewState(InAppPaymentType.ONE_TIME_GIFT),
           onEvent = { event ->
@@ -69,7 +69,7 @@ class GatewaySelectorBottomSheetContentTest {
     var emittedEvent: GatewaySelectorBottomSheetEvent? = null
 
     composeTestRule.setContent {
-      SignalTheme {
+      PirtchTheme {
         GatewaySelectorBottomSheetContent(
           state = rememberGatewaySelectorBottomSheetContentPreviewState(InAppPaymentType.ONE_TIME_GIFT),
           onEvent = { event ->
@@ -94,7 +94,7 @@ class GatewaySelectorBottomSheetContentTest {
     var emittedEvent: GatewaySelectorBottomSheetEvent? = null
 
     composeTestRule.setContent {
-      SignalTheme {
+      PirtchTheme {
         GatewaySelectorBottomSheetContent(
           state = rememberGatewaySelectorBottomSheetContentPreviewState(InAppPaymentType.ONE_TIME_GIFT),
           onEvent = { event ->
@@ -119,7 +119,7 @@ class GatewaySelectorBottomSheetContentTest {
     var emittedEvent: GatewaySelectorBottomSheetEvent? = null
 
     composeTestRule.setContent {
-      SignalTheme {
+      PirtchTheme {
         GatewaySelectorBottomSheetContent(
           state = rememberGatewaySelectorBottomSheetContentPreviewState(InAppPaymentType.ONE_TIME_GIFT),
           onEvent = { event ->
@@ -144,7 +144,7 @@ class GatewaySelectorBottomSheetContentTest {
     var emittedEvent: GatewaySelectorBottomSheetEvent? = null
 
     composeTestRule.setContent {
-      SignalTheme {
+      PirtchTheme {
         GatewaySelectorBottomSheetContent(
           state = rememberGatewaySelectorBottomSheetContentPreviewState(InAppPaymentType.ONE_TIME_GIFT),
           onEvent = { event ->

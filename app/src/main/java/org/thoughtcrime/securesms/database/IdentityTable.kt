@@ -18,24 +18,24 @@ package org.thoughtcrime.securesms.database
 
 import android.content.Context
 import androidx.core.content.contentValuesOf
-import org.signal.core.database.delete
-import org.signal.core.database.exists
-import org.signal.core.database.select
-import org.signal.core.database.update
-import org.signal.core.models.ServiceId
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Base64
-import org.signal.core.util.UuidUtil
-import org.signal.core.util.eventbus.EventBus
-import org.signal.core.util.firstOrNull
-import org.signal.core.util.logging.Log
-import org.signal.core.util.requireBoolean
-import org.signal.core.util.requireInt
-import org.signal.core.util.requireLong
-import org.signal.core.util.requireNonNullString
-import org.signal.core.util.toOptional
+import org.pirtch.core.database.delete
+import org.pirtch.core.database.exists
+import org.pirtch.core.database.select
+import org.pirtch.core.database.update
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.UuidUtil
+import org.pirtch.core.util.eventbus.EventBus
+import org.pirtch.core.util.firstOrNull
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.requireBoolean
+import org.pirtch.core.util.requireInt
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.requireNonNullString
+import org.pirtch.core.util.toOptional
 import org.signal.libsignal.protocol.IdentityKey
-import org.thoughtcrime.securesms.database.SignalDatabase.Companion.recipients
+import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.recipients
 import org.thoughtcrime.securesms.database.model.IdentityRecord
 import org.thoughtcrime.securesms.database.model.IdentityStoreRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
@@ -46,7 +46,7 @@ import org.thoughtcrime.securesms.util.IdentityUtil
 import java.lang.AssertionError
 import java.util.Optional
 
-class IdentityTable internal constructor(context: Context?, databaseHelper: SignalDatabase?) : DatabaseTable(context, databaseHelper) {
+class IdentityTable internal constructor(context: Context?, databaseHelper: PirtchDatabase?) : DatabaseTable(context, databaseHelper) {
 
   companion object {
     private val TAG = Log.tag(IdentityTable::class.java)

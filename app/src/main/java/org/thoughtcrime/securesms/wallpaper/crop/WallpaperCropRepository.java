@@ -6,11 +6,11 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.logging.Log;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.logging.Log;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.wallpaper.ChatWallpaper;
 import org.thoughtcrime.securesms.wallpaper.WallpaperStorage;
 
@@ -37,10 +37,10 @@ final class WallpaperCropRepository {
 
       if (recipientId != null) {
         Log.i(TAG, "Setting image wallpaper for " + recipientId);
-        SignalDatabase.recipients().setWallpaper(recipientId, wallpaper, true);
+        PirtchDatabase.recipients().setWallpaper(recipientId, wallpaper, true);
       } else {
         Log.i(TAG, "Setting image wallpaper for default");
-        SignalStore.wallpaper().setWallpaper(wallpaper);
+        PirtchStore.wallpaper().setWallpaper(wallpaper);
       }
 
       return wallpaper;

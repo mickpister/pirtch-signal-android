@@ -8,7 +8,7 @@ import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
 import androidx.core.widget.TextViewCompat
 import com.bumptech.glide.Glide
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.database.CallTable
 import org.thoughtcrime.securesms.database.MessageTypes
@@ -27,7 +27,7 @@ import org.thoughtcrime.securesms.util.adapter.mapping.PagingMappingAdapter
 import org.thoughtcrime.securesms.util.setRelativeDrawables
 import org.thoughtcrime.securesms.util.visible
 import java.util.Locale
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * RecyclerView Adapter for the Call Log screen
@@ -252,11 +252,11 @@ class CallLogAdapter(
       binding.callRecipientAvatar.setAvatar(model.callLink.recipient)
 
       val callLinkName = model.callLink.record.state.name.takeIf { it.isNotEmpty() }
-        ?: context.getString(R.string.WebRtcCallView__signal_call)
+        ?: context.getString(R.string.WebRtcCallView__pirtch_call)
 
       binding.callRecipientName.text = SearchUtil.getHighlightedSpan(
         Locale.getDefault(),
-        { arrayOf(TextAppearanceSpan(context, CoreUiR.style.Signal_Text_TitleSmall)) },
+        { arrayOf(TextAppearanceSpan(context, CoreUiR.style.Pirtch_Text_TitleSmall)) },
         callLinkName,
         model.callLink.searchQuery,
         SearchUtil.MATCH_ALL
@@ -268,7 +268,7 @@ class CallLogAdapter(
       TextViewCompat.setCompoundDrawableTintList(
         binding.callInfo,
         ColorStateList.valueOf(
-          ContextCompat.getColor(context, CoreUiR.color.signal_colorOnSurfaceVariant)
+          ContextCompat.getColor(context, CoreUiR.color.pirtch_colorOnSurfaceVariant)
         )
       )
 
@@ -339,7 +339,7 @@ class CallLogAdapter(
       binding.callRecipientName.text = if (!searchQuery.isNullOrEmpty()) {
         SearchUtil.getHighlightedSpan(
           Locale.getDefault(),
-          { arrayOf(TextAppearanceSpan(context, CoreUiR.style.Signal_Text_TitleSmall)) },
+          { arrayOf(TextAppearanceSpan(context, CoreUiR.style.Pirtch_Text_TitleSmall)) },
           recipient.getDisplayName(context),
           searchQuery,
           SearchUtil.MATCH_ALL
@@ -379,9 +379,9 @@ class CallLogAdapter(
       val color = ContextCompat.getColor(
         context,
         if (call.record.isDisplayedAsMissedCallInUi) {
-          CoreUiR.color.signal_colorError
+          CoreUiR.color.pirtch_colorError
         } else {
-          CoreUiR.color.signal_colorOnSurfaceVariant
+          CoreUiR.color.pirtch_colorOnSurfaceVariant
         }
       )
 

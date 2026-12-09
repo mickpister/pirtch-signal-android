@@ -1,11 +1,11 @@
 package org.thoughtcrime.securesms.database
 
 import android.database.Cursor
-import org.signal.core.util.requireLong
-import org.signal.core.util.toLocalDateTime
-import org.signal.core.util.toMillis
-import org.signal.spinner.ColumnTransformer
-import org.signal.spinner.DefaultColumnTransformer
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.toLocalDateTime
+import org.pirtch.core.util.toMillis
+import org.pirtch.spinner.ColumnTransformer
+import org.pirtch.spinner.DefaultColumnTransformer
 import java.time.LocalDateTime
 
 object TimestampTransformer : ColumnTransformer {

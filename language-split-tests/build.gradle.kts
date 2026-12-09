@@ -13,12 +13,12 @@ plugins {
 }
 
 /**
- * Drives Signal from outside its process, the way adb would: installs the app and its language splits with `pm`,
+ * Drives Pirtch from outside its process, the way adb would: installs the app and its language splits with `pm`,
  * restarts it, and reads the screen. Runs in its own process (self-instrumenting), so it survives the app being killed
- * and does not need to share the app's signing key. See [org.signal.languagesplittests.LanguageSplitDevice].
+ * and does not need to share the app's signing key. See [org.pirtch.languagesplittests.LanguageSplitDevice].
  */
 android {
-  namespace = "org.signal.languagesplittests"
+  namespace = "org.pirtch.languagesplittests"
 
   compileSdk {
     version = release(libs.versions.compileSdk.get().toInt())
@@ -40,7 +40,7 @@ android {
     missingDimensionStrategy("distribution", "play")
   }
 
-  targetProjectPath = ":Signal-Android"
+  targetProjectPath = ":Pirtch-Android"
   experimentalProperties["android.experimental.self-instrumenting"] = true
 }
 

@@ -2,11 +2,11 @@ package org.thoughtcrime.securesms.components.settings.app.internal
 
 import android.content.Context
 import org.json.JSONObject
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.donations.InAppPaymentType
-import org.signal.emoji.EmojiFiles
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.donations.InAppPaymentType
+import org.pirtch.emoji.EmojiFiles
 import org.thoughtcrime.securesms.database.MessageTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.RemoteMegaphoneRecord
 import org.thoughtcrime.securesms.database.model.addButton
 import org.thoughtcrime.securesms.database.model.addLink
@@ -17,7 +17,7 @@ import org.thoughtcrime.securesms.jobs.AttachmentDownloadJob
 import org.thoughtcrime.securesms.jobs.CreateReleaseChannelJob
 import org.thoughtcrime.securesms.jobs.FetchRemoteMegaphoneImageJob
 import org.thoughtcrime.securesms.jobs.InAppPaymentRecurringContextJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.notifications.v2.ConversationId
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.releasechannel.ReleaseChannel
@@ -29,14 +29,14 @@ class InternalSettingsRepository(context: Context) {
   private val context = context.applicationContext
 
   fun getEmojiVersionInfo(consumer: (EmojiFiles.Version?) -> Unit) {
-    SignalExecutors.BOUNDED.execute {
+    PirtchExecutors.BOUNDED.execute {
       consumer(EmojiFiles.Version.readVersion(context))
     }
   }
 
   fun enqueueSubscriptionRedemption() {
-    SignalExecutors.BOUNDED.execute {
-      val latest = SignalDatabase.inAppPayments.getByLatestEndOfPeriod(InAppPaymentType.RECURRING_DONATION)
+    PirtchExecutors.BOUNDED.execute {
+      val latest = PirtchDatabase.inAppPayments.getByLatestEndOfPeriod(InAppPaymentType.RECURRING_DONATION)
       if (latest != null) {
         InAppPaymentRecurringContextJob.createJobChain(latest).enqueue()
       }
@@ -44,7 +44,7 @@ class InternalSettingsRepository(context: Context) {
   }
 
   fun addSampleReleaseNote(callToAction: String) {
-    SignalExecutors.UNBOUNDED.execute {
+    PirtchExecutors.UNBOUNDED.execute {
       AppDependencies.jobManager.runSynchronously(CreateReleaseChannelJob.create(), 5000)
 
       val title = "Release Note Title"
@@ -58,23 +58,23 @@ class InternalSettingsRepository(context: Context) {
 
       bodyRangeList.addButton("Call to Action Text", callToAction, body.lastIndex, 0)
 
-      val recipientId = SignalStore.releaseChannel.releaseChannelRecipientId!!
-      val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipientId))
+      val recipientId = PirtchStore.releaseChannel.releaseChannelRecipientId!!
+      val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipientId))
 
       val insertResult: MessageTable.InsertResult? = ReleaseChannel.insertReleaseChannelMessage(
         recipientId = recipientId,
         body = body,
         threadId = threadId,
         messageRanges = bodyRangeList.build(),
-        media = "/static/release-notes/signal.png",
+        media = "/static/release-notes/pirtch.png",
         mediaWidth = 1800,
         mediaHeight = 720
       )
 
-      SignalDatabase.messages.insertBoostRequestMessage(recipientId, threadId)
+      PirtchDatabase.messages.insertBoostRequestMessage(recipientId, threadId)
 
       if (insertResult != null) {
-        SignalDatabase.attachments.getAttachmentsForMessage(insertResult.messageId)
+        PirtchDatabase.attachments.getAttachmentsForMessage(insertResult.messageId)
           .forEach { AppDependencies.jobManager.add(AttachmentDownloadJob(insertResult.messageId, it.attachmentId, false)) }
 
         AppDependencies.messageNotifier.updateNotification(context, ConversationId.forConversation(insertResult.threadId))
@@ -83,7 +83,7 @@ class InternalSettingsRepository(context: Context) {
   }
 
   fun addRemoteMegaphone(actionId: RemoteMegaphoneRecord.ActionId) {
-    SignalExecutors.UNBOUNDED.execute {
+    PirtchExecutors.UNBOUNDED.execute {
       val record = RemoteMegaphoneRecord(
         uuid = UUID.randomUUID().toString(),
         priority = 100,
@@ -104,7 +104,7 @@ class InternalSettingsRepository(context: Context) {
         secondaryActionData = JSONObject("{ \"snoozeDurationDays\": [5, 7, 100] }")
       )
 
-      SignalDatabase.remoteMegaphones.insert(record)
+      PirtchDatabase.remoteMegaphones.insert(record)
 
       if (record.imageUrl != null) {
         AppDependencies.jobManager.add(FetchRemoteMegaphoneImageJob(record.uuid, record.imageUrl))

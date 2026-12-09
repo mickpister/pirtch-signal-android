@@ -20,18 +20,18 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.PreviewWrapper
-import org.signal.appsettings.AppSettingsLazyColumn
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.Dividers
-import org.signal.core.ui.compose.Rows
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.SignalPreviewWrapper
-import org.signal.core.ui.compose.Snackbars
-import org.signal.core.ui.compose.Texts
-import org.signal.core.util.orderOfDaysInWeek
+import org.pirtch.appsettings.AppSettingsLazyColumn
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.Dividers
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.PirtchPreviewWrapper
+import org.pirtch.core.ui.compose.Snackbars
+import org.pirtch.core.ui.compose.Texts
+import org.pirtch.core.util.orderOfDaysInWeek
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.app.notifications.profiles.NotificationProfileAddMembers
 import org.thoughtcrime.securesms.components.settings.app.notifications.profiles.NotificationProfileCircleIconRow
@@ -77,7 +77,7 @@ fun NotificationProfileDetailsScreen(
   Scaffolds.Settings(
     title = state.profile?.name.orEmpty(),
     onNavigationClick = { onEvent(NotificationProfileDetailsEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = PirtchIcons.ArrowStart.imageVector,
     snackbarHost = { RemovedMemberSnackbar(snackbar = state.snackbar, onEvent = onEvent) },
     actions = {
       if (state.profile != null) {
@@ -86,7 +86,7 @@ fun NotificationProfileDetailsScreen(
           modifier = Modifier.testTag(NotificationProfileDetailsTestTags.BUTTON_EDIT)
         ) {
           Icon(
-            imageVector = SignalIcons.Edit.imageVector,
+            imageVector = PirtchIcons.Edit.imageVector,
             contentDescription = stringResource(R.string.NotificationProfileDetails__edit_notification_profile)
           )
         }
@@ -157,7 +157,7 @@ fun NotificationProfileDetailsScreen(
         Rows.TextRow(
           text = describeSchedule(profile.schedule),
           label = stringResource(if (profile.schedule.enabled) R.string.NotificationProfileDetails__on else R.string.NotificationProfileDetails__off),
-          icon = SignalIcons.Recent.imageVector,
+          icon = PirtchIcons.Recent.imageVector,
           onClick = { onEvent(NotificationProfileDetailsEvent.ScheduleClicked) },
           modifier = Modifier
             .animateItem()
@@ -175,7 +175,7 @@ fun NotificationProfileDetailsScreen(
         Rows.ToggleRow(
           checked = profile.allowAllCalls,
           text = stringResource(R.string.NotificationProfileDetails__allow_all_calls),
-          icon = SignalIcons.Phone.imageVector,
+          icon = PirtchIcons.Phone.imageVector,
           onCheckChanged = { onEvent(NotificationProfileDetailsEvent.AllowAllCallsToggled(it)) },
           modifier = Modifier
             .animateItem()
@@ -187,7 +187,7 @@ fun NotificationProfileDetailsScreen(
         Rows.ToggleRow(
           checked = profile.allowAllMentions,
           text = stringResource(R.string.NotificationProfileDetails__notify_for_all_mentions),
-          icon = SignalIcons.At.imageVector,
+          icon = PirtchIcons.At.imageVector,
           onCheckChanged = { onEvent(NotificationProfileDetailsEvent.NotifyForAllMentionsToggled(it)) },
           modifier = Modifier
             .animateItem()
@@ -200,7 +200,7 @@ fun NotificationProfileDetailsScreen(
       item(key = "delete") {
         Rows.TextRow(
           text = stringResource(R.string.NotificationProfileDetails__delete_profile),
-          icon = SignalIcons.Trash.imageVector,
+          icon = PirtchIcons.Trash.imageVector,
           foregroundTint = MaterialTheme.colorScheme.error,
           onClick = { onEvent(NotificationProfileDetailsEvent.DeleteClicked) },
           modifier = Modifier
@@ -270,7 +270,7 @@ private fun RemovedMemberSnackbar(
   )
 }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @DayNightPreviews
 @Composable
 private fun NotificationProfileDetailsScreenPreview() {
@@ -280,7 +280,7 @@ private fun NotificationProfileDetailsScreenPreview() {
   )
 }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @DayNightPreviews
 @Composable
 private fun NotificationProfileDetailsScreenConfirmDeletePreview() {

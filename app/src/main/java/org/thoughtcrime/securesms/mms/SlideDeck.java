@@ -21,7 +21,7 @@ import androidx.annotation.Nullable;
 
 import java.util.stream.Collectors;
 
-import org.signal.core.util.Util;
+import org.pirtch.core.util.Util;
 import org.thoughtcrime.securesms.attachments.Attachment;
 import org.thoughtcrime.securesms.util.MediaUtil;
 

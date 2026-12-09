@@ -1,13 +1,13 @@
 plugins {
-  id("signal-sample-app")
+  id("pirtch-sample-app")
   alias(libs.plugins.compose.compiler)
 }
 
 android {
-  namespace = "org.signal.devicetransfer.app"
+  namespace = "org.pirtch.devicetransfer.app"
 
   defaultConfig {
-    applicationId = "org.signal.devicetransfer.app"
+    applicationId = "org.pirtch.devicetransfer.app"
 
     ndk {
       abiFilters += setOf("arm64-v8a", "x86_64")

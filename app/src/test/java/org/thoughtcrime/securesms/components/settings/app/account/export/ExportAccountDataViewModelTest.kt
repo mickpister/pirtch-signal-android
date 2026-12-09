@@ -27,12 +27,12 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
-import org.signal.appsettings.exportaccountdata.ExportAccountDataAction
-import org.signal.appsettings.exportaccountdata.ExportAccountDataEvent
-import org.signal.appsettings.exportaccountdata.ExportAccountDataFormat
-import org.signal.appsettings.exportaccountdata.ExportAccountDataState
-import org.signal.appsettings.exportaccountdata.ExportAccountDataState.Dialog
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.exportaccountdata.ExportAccountDataAction
+import org.pirtch.appsettings.exportaccountdata.ExportAccountDataEvent
+import org.pirtch.appsettings.exportaccountdata.ExportAccountDataFormat
+import org.pirtch.appsettings.exportaccountdata.ExportAccountDataState
+import org.pirtch.appsettings.exportaccountdata.ExportAccountDataState.Dialog
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
 import org.thoughtcrime.securesms.components.settings.app.account.export.ExportAccountDataRepository.GenerateReportResult
 
 @OptIn(ExperimentalCoroutinesApi::class)

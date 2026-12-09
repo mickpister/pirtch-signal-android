@@ -1,22 +1,22 @@
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.util.logging.Log
-import org.signal.network.exceptions.PushNetworkException
-import org.signal.network.service.StorageServiceService
-import org.signal.network.service.StorageServiceService.ManifestResult
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.exceptions.PushNetworkException
+import org.pirtch.network.service.StorageServiceService
+import org.pirtch.network.service.StorageServiceService.ManifestResult
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.keyvalue.manifest
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.profiles.manage.UsernameRepository.reclaimUsernameIfNecessary
 import org.thoughtcrime.securesms.recipients.Recipient.Companion.self
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
-import org.whispersystems.signalservice.api.storage.SignalAccountRecord
-import org.whispersystems.signalservice.api.storage.SignalStorageManifest
-import org.whispersystems.signalservice.api.storage.SignalStorageRecord
+import org.whispersystems.pirtchservice.api.storage.PirtchAccountRecord
+import org.whispersystems.pirtchservice.api.storage.PirtchStorageManifest
+import org.whispersystems.pirtchservice.api.storage.PirtchStorageRecord
 import java.util.concurrent.TimeUnit
 
 /**
@@ -49,18 +49,18 @@ class StorageAccountRestoreJob private constructor(parameters: Parameters) : Bas
 
   @Throws(Exception::class)
   override fun onRun() {
-    val storageServiceKey = SignalStore.storageService.storageKeyForInitialDataRestore?.let {
+    val storageServiceKey = PirtchStore.storageService.storageKeyForInitialDataRestore?.let {
       Log.i(TAG, "Using temporary storage key.")
       it
     } ?: run {
       Log.i(TAG, "Using normal storage key.")
-      SignalStore.storageService.storageKey
+      PirtchStore.storageService.storageKey
     }
 
-    val repository = SignalNetwork.storageService
+    val repository = PirtchNetwork.storageService
 
     Log.i(TAG, "Retrieving manifest...")
-    val manifest: SignalStorageManifest? = when (val result = repository.getStorageManifest(storageServiceKey)) {
+    val manifest: PirtchStorageManifest? = when (val result = repository.getStorageManifest(storageServiceKey)) {
       is ManifestResult.Success -> result.manifest
       is ManifestResult.DecryptionError -> null
       is ManifestResult.NotFoundError -> null
@@ -75,7 +75,7 @@ class StorageAccountRestoreJob private constructor(parameters: Parameters) : Bas
     }
 
     Log.i(TAG, "Resetting the local manifest to an empty state so that it will sync later.")
-    SignalStore.storageService.manifest = SignalStorageManifest.EMPTY
+    PirtchStore.storageService.manifest = PirtchStorageManifest.EMPTY
 
     val accountId = manifest.accountStorageId
 
@@ -85,7 +85,7 @@ class StorageAccountRestoreJob private constructor(parameters: Parameters) : Bas
     }
 
     Log.i(TAG, "Retrieving account record...")
-    val records: List<SignalStorageRecord> = when (val result = repository.readStorageRecords(storageServiceKey, manifest.recordIkm, listOf(accountId.get()))) {
+    val records: List<PirtchStorageRecord> = when (val result = repository.readStorageRecords(storageServiceKey, manifest.recordIkm, listOf(accountId.get()))) {
       is StorageServiceService.StorageRecordResult.Success -> result.records
       is StorageServiceService.StorageRecordResult.DecryptionError -> {
         Log.w(TAG, "Account record was undecryptable. Not restoring. Force-pushing.")
@@ -108,20 +108,20 @@ class StorageAccountRestoreJob private constructor(parameters: Parameters) : Bas
       return
     }
 
-    val accountRecord = SignalAccountRecord(record.id, record.proto.account!!)
+    val accountRecord = PirtchAccountRecord(record.id, record.proto.account!!)
 
     Log.i(TAG, "Applying changes locally...")
-    SignalDatabase.writableDatabase.beginTransaction()
+    PirtchDatabase.writableDatabase.beginTransaction()
     try {
       StorageSyncHelper.applyAccountStorageSyncUpdates(self().fresh(), accountRecord, false)
-      SignalDatabase.writableDatabase.setTransactionSuccessful()
+      PirtchDatabase.writableDatabase.setTransactionSuccessful()
     } finally {
-      SignalDatabase.writableDatabase.endTransaction()
+      PirtchDatabase.writableDatabase.endTransaction()
     }
 
     // We will try to reclaim the username here, as early as possible, but the registration flow also enqueues a username restore job,
     // so failing here isn't a huge deal
-    if (SignalStore.account.username != null) {
+    if (PirtchStore.account.username != null) {
       Log.i(TAG, "Attempting to reclaim username...")
       val result = reclaimUsernameIfNecessary()
       Log.i(TAG, "Username reclaim result: " + result.name)

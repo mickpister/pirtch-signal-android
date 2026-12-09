@@ -1,72 +1,72 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Core colors for Material3 -->
-    <color name="signal_colorPrimary">@color/signal_light_colorPrimary</color>
-    <color name="signal_colorPrimaryContainer">@color/signal_light_colorPrimaryContainer</color>
-    <color name="signal_colorSecondary">@color/signal_light_colorSecondary</color>
-    <color name="signal_colorSecondaryContainer">@color/signal_light_colorSecondaryContainer</color>
-    <color name="signal_colorSurface">@color/signal_light_colorSurface</color>
-    <color name="signal_colorSurfaceVariant">@color/signal_light_colorSurfaceVariant</color>
-    <color name="signal_colorSurfaceVariantFill">@color/signal_light_colorSurfaceVariantFill</color>
-    <color name="signal_colorBackground">@color/signal_light_colorBackground</color>
-    <color name="signal_colorError">@color/signal_light_colorError</color>
-    <color name="signal_colorErrorContainer">@color/signal_light_colorErrorContainer</color>
-    <color name="signal_colorOnPrimary">@color/signal_light_colorOnPrimary</color>
-    <color name="signal_colorOnPrimaryContainer">@color/signal_light_colorOnPrimaryContainer</color>
-    <color name="signal_colorOnSecondary">@color/signal_light_colorOnSecondary</color>
-    <color name="signal_colorOnSecondaryContainer">@color/signal_light_colorOnSecondaryContainer</color>
-    <color name="signal_colorOnSurface">@color/signal_light_colorOnSurface</color>
-    <color name="signal_colorOnSurfaceVariant">@color/signal_light_colorOnSurfaceVariant</color>
-    <color name="signal_colorOnSurfaceVariant1">@color/signal_light_colorOnSurfaceVariant1</color>
-    <color name="signal_colorOnBackground">@color/signal_light_colorOnBackground</color>
-    <color name="signal_colorOutline">@color/signal_light_colorOutline</color>
-    <color name="signal_neutralSurface">@color/signal_light_neutralSurface</color>
-    <color name="signal_neutralFill">@color/signal_dark_neutralFill</color>
-    <color name="signal_colorOnCustom">@color/signal_light_colorOnCustom</color>
-    <color name="signal_colorOnCustomVariant">@color/signal_light_colorOnCustomVariant</color>
+    <color name="pirtch_colorPrimary">@color/pirtch_light_colorPrimary</color>
+    <color name="pirtch_colorPrimaryContainer">@color/pirtch_light_colorPrimaryContainer</color>
+    <color name="pirtch_colorSecondary">@color/pirtch_light_colorSecondary</color>
+    <color name="pirtch_colorSecondaryContainer">@color/pirtch_light_colorSecondaryContainer</color>
+    <color name="pirtch_colorSurface">@color/pirtch_light_colorSurface</color>
+    <color name="pirtch_colorSurfaceVariant">@color/pirtch_light_colorSurfaceVariant</color>
+    <color name="pirtch_colorSurfaceVariantFill">@color/pirtch_light_colorSurfaceVariantFill</color>
+    <color name="pirtch_colorBackground">@color/pirtch_light_colorBackground</color>
+    <color name="pirtch_colorError">@color/pirtch_light_colorError</color>
+    <color name="pirtch_colorErrorContainer">@color/pirtch_light_colorErrorContainer</color>
+    <color name="pirtch_colorOnPrimary">@color/pirtch_light_colorOnPrimary</color>
+    <color name="pirtch_colorOnPrimaryContainer">@color/pirtch_light_colorOnPrimaryContainer</color>
+    <color name="pirtch_colorOnSecondary">@color/pirtch_light_colorOnSecondary</color>
+    <color name="pirtch_colorOnSecondaryContainer">@color/pirtch_light_colorOnSecondaryContainer</color>
+    <color name="pirtch_colorOnSurface">@color/pirtch_light_colorOnSurface</color>
+    <color name="pirtch_colorOnSurfaceVariant">@color/pirtch_light_colorOnSurfaceVariant</color>
+    <color name="pirtch_colorOnSurfaceVariant1">@color/pirtch_light_colorOnSurfaceVariant1</color>
+    <color name="pirtch_colorOnBackground">@color/pirtch_light_colorOnBackground</color>
+    <color name="pirtch_colorOutline">@color/pirtch_light_colorOutline</color>
+    <color name="pirtch_neutralSurface">@color/pirtch_light_neutralSurface</color>
+    <color name="pirtch_neutralFill">@color/pirtch_dark_neutralFill</color>
+    <color name="pirtch_colorOnCustom">@color/pirtch_light_colorOnCustom</color>
+    <color name="pirtch_colorOnCustomVariant">@color/pirtch_light_colorOnCustomVariant</color>
 
-    <color name="signal_colorSurface1">@color/signal_light_colorSurface1</color>
-    <color name="signal_colorSurface2">@color/signal_light_colorSurface2</color>
-    <color name="signal_colorSurface3">@color/signal_light_colorSurface3</color>
-    <color name="signal_colorSurface4">@color/signal_light_colorSurface4</color>
-    <color name="signal_colorSurface5">@color/signal_light_colorSurface5</color>
+    <color name="pirtch_colorSurface1">@color/pirtch_light_colorSurface1</color>
+    <color name="pirtch_colorSurface2">@color/pirtch_light_colorSurface2</color>
+    <color name="pirtch_colorSurface3">@color/pirtch_light_colorSurface3</color>
+    <color name="pirtch_colorSurface4">@color/pirtch_light_colorSurface4</color>
+    <color name="pirtch_colorSurface5">@color/pirtch_light_colorSurface5</color>
     
-    <color name="signal_colorTransparent1">@color/signal_light_colorTransparent1</color>
-    <color name="signal_colorTransparent2">@color/signal_light_colorTransparent2</color>
-    <color name="signal_colorTransparent3">@color/signal_light_colorTransparent3</color>
-    <color name="signal_colorTransparent4">@color/signal_light_colorTransparent4</color>
-    <color name="signal_colorTransparent5">@color/signal_light_colorTransparent5</color>
-    <color name="signal_colorNeutral">@color/signal_light_colorNeutral</color>
-    <color name="signal_colorNeutralVariant">@color/signal_light_colorNeutralVariant</color>
-    <color name="signal_colorTransparentInverse1">@color/signal_light_colorTransparentInverse1</color>
-    <color name="signal_colorTransparentInverse2">@color/signal_light_colorTransparentInverse2</color>
-    <color name="signal_colorTransparentInverse3">@color/signal_light_colorTransparentInverse3</color>
-    <color name="signal_colorTransparentInverse4">@color/signal_light_colorTransparentInverse4</color>
-    <color name="signal_colorTransparentInverse5">@color/signal_light_colorTransparentInverse5</color>
-    <color name="signal_colorNeutralInverse">@color/signal_light_colorNeutralInverse</color>
-    <color name="signal_colorNeutralVariantInverse">@color/signal_light_colorNeutralVariantInverse</color>
+    <color name="pirtch_colorTransparent1">@color/pirtch_light_colorTransparent1</color>
+    <color name="pirtch_colorTransparent2">@color/pirtch_light_colorTransparent2</color>
+    <color name="pirtch_colorTransparent3">@color/pirtch_light_colorTransparent3</color>
+    <color name="pirtch_colorTransparent4">@color/pirtch_light_colorTransparent4</color>
+    <color name="pirtch_colorTransparent5">@color/pirtch_light_colorTransparent5</color>
+    <color name="pirtch_colorNeutral">@color/pirtch_light_colorNeutral</color>
+    <color name="pirtch_colorNeutralVariant">@color/pirtch_light_colorNeutralVariant</color>
+    <color name="pirtch_colorTransparentInverse1">@color/pirtch_light_colorTransparentInverse1</color>
+    <color name="pirtch_colorTransparentInverse2">@color/pirtch_light_colorTransparentInverse2</color>
+    <color name="pirtch_colorTransparentInverse3">@color/pirtch_light_colorTransparentInverse3</color>
+    <color name="pirtch_colorTransparentInverse4">@color/pirtch_light_colorTransparentInverse4</color>
+    <color name="pirtch_colorTransparentInverse5">@color/pirtch_light_colorTransparentInverse5</color>
+    <color name="pirtch_colorNeutralInverse">@color/pirtch_light_colorNeutralInverse</color>
+    <color name="pirtch_colorNeutralVariantInverse">@color/pirtch_light_colorNeutralVariantInverse</color>
 
     <!-- Inverses -->
-    <color name="signal_colorOnSurfaceInverse">@color/signal_dark_colorOnSurface</color>
-    <color name="signal_colorErrorInverse">@color/signal_dark_colorError</color>
-    <color name="signal_colorErrorContainerInverse">@color/signal_dark_colorErrorContainer</color>
+    <color name="pirtch_colorOnSurfaceInverse">@color/pirtch_dark_colorOnSurface</color>
+    <color name="pirtch_colorErrorInverse">@color/pirtch_dark_colorError</color>
+    <color name="pirtch_colorErrorContainerInverse">@color/pirtch_dark_colorErrorContainer</color>
 
     <!-- Core color alpha variants -->
-    <color name="signal_colorSecondaryContainer_12">#1FDCE5F9</color>
-    <color name="signal_colorSurface_60">#99FBFCFF</color>
-    <color name="signal_colorSurfaceVariant_38">#61E7EBF3</color>
-    <color name="signal_colorSurfaceVariant_64">#A3E7EBF3</color>
-    <color name="signal_colorOnSurface_8">#141B1B1D</color>
-    <color name="signal_colorOnSurface_12">#1F1B1B1D</color>
-    <color name="signal_colorOnSurface_50">#801B1B1D</color>
-    <color name="signal_colorOnSurfaceVariant_60">#99545863</color>
-    <color name="signal_colorOnBackground_60">#991B1D1D</color>
-    <color name="signal_colorOutline_38">#61808389</color>
-    <color name="signal_colorBackground_0">#00FBFCFF</color>
+    <color name="pirtch_colorSecondaryContainer_12">#1FDCE5F9</color>
+    <color name="pirtch_colorSurface_60">#99FBFCFF</color>
+    <color name="pirtch_colorSurfaceVariant_38">#61E7EBF3</color>
+    <color name="pirtch_colorSurfaceVariant_64">#A3E7EBF3</color>
+    <color name="pirtch_colorOnSurface_8">#141B1B1D</color>
+    <color name="pirtch_colorOnSurface_12">#1F1B1B1D</color>
+    <color name="pirtch_colorOnSurface_50">#801B1B1D</color>
+    <color name="pirtch_colorOnSurfaceVariant_60">#99545863</color>
+    <color name="pirtch_colorOnBackground_60">#991B1D1D</color>
+    <color name="pirtch_colorOutline_38">#61808389</color>
+    <color name="pirtch_colorBackground_0">#00FBFCFF</color>
 
     <!-- Core color alpha variants without alpha channel -->
-    <color name="signal_colorSurfaceVariant_16_no_alpha">#D5D8DE</color>
-    <color name="signal_colorSurfaceVariant_32_no_alpha">#B8BCC5</color>
+    <color name="pirtch_colorSurfaceVariant_16_no_alpha">#D5D8DE</color>
+    <color name="pirtch_colorSurfaceVariant_32_no_alpha">#B8BCC5</color>
 
     <color name="reminder_background">#faf0dc</color>
 </resources>

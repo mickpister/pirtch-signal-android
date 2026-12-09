@@ -6,12 +6,12 @@
 package org.thoughtcrime.securesms.backup.v2.importer
 
 import androidx.core.content.contentValuesOf
-import org.signal.archive.proto.Chat
-import org.signal.core.database.SqlUtil
-import org.signal.core.database.insertInto
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.toInt
+import org.pirtch.archive.proto.Chat
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.database.insertInto
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.toInt
 import org.thoughtcrime.securesms.backup.v2.ImportState
 import org.thoughtcrime.securesms.backup.v2.database.restoreWallpaperAttachment
 import org.thoughtcrime.securesms.backup.v2.util.parseChatWallpaper
@@ -19,7 +19,7 @@ import org.thoughtcrime.securesms.backup.v2.util.toLocal
 import org.thoughtcrime.securesms.backup.v2.util.toLocalAttachment
 import org.thoughtcrime.securesms.conversation.colors.ChatColors
 import org.thoughtcrime.securesms.database.RecipientTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.ThreadTable
 import org.thoughtcrime.securesms.wallpaper.UriChatWallpaper
 import kotlin.time.Duration.Companion.milliseconds
@@ -34,13 +34,13 @@ object ChatArchiveImporter {
 
     val wallpaperAttachmentId: AttachmentId? = chat.style?.wallpaperPhoto?.let { filePointer ->
       filePointer.toLocalAttachment()?.let {
-        SignalDatabase.attachments.restoreWallpaperAttachment(it)
+        PirtchDatabase.attachments.restoreWallpaperAttachment(it)
       }
     }
 
     val chatWallpaper = chat.style?.parseChatWallpaper(wallpaperAttachmentId)
 
-    val threadId = SignalDatabase.writableDatabase
+    val threadId = PirtchDatabase.writableDatabase
       .insertInto(ThreadTable.TABLE_NAME)
       .values(
         ThreadTable.RECIPIENT_ID to recipientId.serialize(),
@@ -56,7 +56,7 @@ object ChatArchiveImporter {
       return null
     }
 
-    SignalDatabase.writableDatabase
+    PirtchDatabase.writableDatabase
       .update(
         RecipientTable.TABLE_NAME,
         contentValuesOf(

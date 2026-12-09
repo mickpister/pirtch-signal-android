@@ -35,20 +35,20 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 
-import org.signal.core.util.StreamUtil;
-import org.signal.core.util.ThreadUtil;
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.contentproviders.BaseContentProvider;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.StreamUtil;
+import org.pirtch.core.util.ThreadUtil;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.contentproviders.BaseContentProvider;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.BuildConfig;
-import org.signal.core.models.database.AttachmentId;
+import org.pirtch.core.models.database.AttachmentId;
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment;
 import org.thoughtcrime.securesms.database.AttachmentTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.mms.PartUriParser;
 import org.thoughtcrime.securesms.service.KeyCachingService;
-import org.signal.core.util.MemoryFileUtil;
-import org.signal.core.util.Util;
+import org.pirtch.core.util.MemoryFileUtil;
+import org.pirtch.core.util.Util;
 
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -91,8 +91,8 @@ public final class PartProvider extends BaseContentProvider {
       return null;
     }
 
-    if (SignalDatabase.getInstance() == null) {
-      Log.w(TAG, "SignalDatabase unavailable");
+    if (PirtchDatabase.getInstance() == null) {
+      Log.w(TAG, "PirtchDatabase unavailable");
       return null;
     }
 
@@ -124,14 +124,14 @@ public final class PartProvider extends BaseContentProvider {
   public String getType(@NonNull Uri uri) {
     Log.i(TAG, "getType() called: " + uri);
 
-    if (SignalDatabase.getInstance() == null) {
-      Log.w(TAG, "SignalDatabase unavailable");
+    if (PirtchDatabase.getInstance() == null) {
+      Log.w(TAG, "PirtchDatabase unavailable");
       return null;
     }
 
     if (uriMatcher.match(uri) == SINGLE_ROW) {
       PartUriParser      partUriParser = new PartUriParser(uri);
-      DatabaseAttachment attachment    = SignalDatabase.attachments().getAttachment(partUriParser.getPartId());
+      DatabaseAttachment attachment    = PirtchDatabase.attachments().getAttachment(partUriParser.getPartId());
 
       if (attachment != null) {
         Log.i(TAG, "getType() called: " + uri + " It's " + attachment.contentType);
@@ -152,14 +152,14 @@ public final class PartProvider extends BaseContentProvider {
   public Cursor query(@NonNull Uri url, @Nullable String[] projection, String selection, String[] selectionArgs, String sortOrder) {
     Log.i(TAG, "query() called: " + url);
 
-    if (SignalDatabase.getInstance() == null) {
-      Log.w(TAG, "SignalDatabase unavailable");
+    if (PirtchDatabase.getInstance() == null) {
+      Log.w(TAG, "PirtchDatabase unavailable");
       return null;
     }
 
     if (uriMatcher.match(url) == SINGLE_ROW) {
       PartUriParser      partUri    = new PartUriParser(url);
-      DatabaseAttachment attachment = SignalDatabase.attachments().getAttachment(partUri.getPartId());
+      DatabaseAttachment attachment = PirtchDatabase.attachments().getAttachment(partUri.getPartId());
 
       if (attachment == null) return null;
 
@@ -187,13 +187,13 @@ public final class PartProvider extends BaseContentProvider {
 
   private ParcelFileDescriptor getParcelStreamForAttachment(AttachmentId attachmentId) throws IOException {
     long plaintextLength;
-    try (InputStream in = SignalDatabase.attachments().getAttachmentStream(attachmentId, 0)) {
+    try (InputStream in = PirtchDatabase.attachments().getAttachmentStream(attachmentId, 0)) {
       plaintextLength = StreamUtil.getStreamLength(in);
     }
 
     MemoryFile memoryFile = new MemoryFile(attachmentId.toString(), Util.toIntExact(plaintextLength));
 
-    InputStream  in  = SignalDatabase.attachments().getAttachmentStream(attachmentId, 0);
+    InputStream  in  = PirtchDatabase.attachments().getAttachmentStream(attachmentId, 0);
     OutputStream out = memoryFile.getOutputStream();
 
     StreamUtil.copy(in, out);
@@ -206,11 +206,11 @@ public final class PartProvider extends BaseContentProvider {
   @RequiresApi(26)
   private ParcelFileDescriptor getParcelStreamProxyForAttachment(AttachmentId attachmentId) throws IOException {
     StorageManager storageManager = Objects.requireNonNull(getContext().getSystemService(StorageManager.class));
-    HandlerThread  thread         = SignalExecutors.getAndStartHandlerThread("storageservice-proxy", ThreadUtil.PRIORITY_IMPORTANT_BACKGROUND_THREAD);
+    HandlerThread  thread         = PirtchExecutors.getAndStartHandlerThread("storageservice-proxy", ThreadUtil.PRIORITY_IMPORTANT_BACKGROUND_THREAD);
     Handler        handler        = new Handler(thread.getLooper());
 
     ParcelFileDescriptor parcelFileDescriptor = storageManager.openProxyFileDescriptor(ParcelFileDescriptor.MODE_READ_ONLY,
-                                                                                       new ProxyCallback(SignalDatabase.attachments(), attachmentId, thread),
+                                                                                       new ProxyCallback(PirtchDatabase.attachments(), attachmentId, thread),
                                                                                        handler);
 
     Log.i(TAG, attachmentId + ":createdProxy");

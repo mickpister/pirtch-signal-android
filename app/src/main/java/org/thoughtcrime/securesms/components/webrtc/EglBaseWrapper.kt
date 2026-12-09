@@ -1,7 +1,7 @@
 package org.thoughtcrime.securesms.components.webrtc
 
 import android.opengl.EGL14
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.components.webrtc.EglBaseWrapper.Companion.acquireEglBase
 import org.thoughtcrime.securesms.components.webrtc.EglBaseWrapper.Companion.pinRootEglBase
 import org.thoughtcrime.securesms.components.webrtc.EglBaseWrapper.Companion.releaseEglBase

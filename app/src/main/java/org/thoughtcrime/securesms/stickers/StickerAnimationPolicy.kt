@@ -5,8 +5,8 @@
 
 package org.thoughtcrime.securesms.stickers
 
-import org.signal.apng.ApngDrawable
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.pirtch.apng.ApngDrawable
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.util.AnimationPlaybackPolicy
 
 /**
@@ -15,7 +15,7 @@ import org.thoughtcrime.securesms.util.AnimationPlaybackPolicy
 object StickerAnimationPolicy {
 
   @JvmStatic
-  fun allowAnimation(): Boolean = SignalStore.settings.isAutoplayStickersAndGifsEnabled
+  fun allowAnimation(): Boolean = PirtchStore.settings.isAutoplayStickersAndGifsEnabled
 
   /**
    * Puts a sticker that has come into view in a conversation back into the state it starts in: looping indefinitely

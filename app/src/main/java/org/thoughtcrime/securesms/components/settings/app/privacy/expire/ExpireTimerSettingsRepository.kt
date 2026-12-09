@@ -12,15 +12,15 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.rx3.asFlow
 import kotlinx.coroutines.withContext
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.groups.GroupChangeException
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.groups.GroupChangeException
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.groups.GroupManager
 import org.thoughtcrime.securesms.groups.ui.GroupChangeFailureReason
 import org.thoughtcrime.securesms.groups.ui.GroupErrors
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.mms.OutgoingMessage
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.sms.MessageSender
@@ -35,7 +35,7 @@ object ExpireTimerSettingsRepository {
   private val TAG = Log.tag(ExpireTimerSettingsRepository::class)
 
   /** The default timer, in seconds, for new chats the user starts. */
-  fun getUniversalExpireTimer(): Int = SignalStore.settings.universalExpireTimer
+  fun getUniversalExpireTimer(): Int = PirtchStore.settings.universalExpireTimer
 
   /** The timer, in seconds, for [recipientId]'s chat, emitting again whenever it changes. */
   fun observeExpiration(recipientId: RecipientId): Flow<Int> {
@@ -45,8 +45,8 @@ object ExpireTimerSettingsRepository {
   }
 
   suspend fun setUniversalExpireTimer(seconds: Int) = withContext(Dispatchers.Default) {
-    SignalStore.settings.universalExpireTimer = seconds
-    SignalDatabase.recipients.markNeedsSync(Recipient.self().id)
+    PirtchStore.settings.universalExpireTimer = seconds
+    PirtchDatabase.recipients.markNeedsSync(Recipient.self().id)
     StorageSyncHelper.scheduleSyncForDataChange()
   }
 
@@ -65,10 +65,10 @@ object ExpireTimerSettingsRepository {
         SetExpirationResult.Failure(GroupErrors.getUserDisplayMessage(GroupChangeFailureReason.fromException(e)))
       }
     } else {
-      val expireTimerVersion = SignalDatabase.recipients.setExpireMessagesAndIncrementVersion(recipientId, seconds)
+      val expireTimerVersion = PirtchDatabase.recipients.setExpireMessagesAndIncrementVersion(recipientId, seconds)
       val outgoingMessage = OutgoingMessage.expirationUpdateMessage(Recipient.resolved(recipientId), System.currentTimeMillis(), seconds * 1000L, expireTimerVersion)
-      val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipientId))
-      MessageSender.send(AppDependencies.application, outgoingMessage, threadId, MessageSender.SendType.SIGNAL, null, null)
+      val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipientId))
+      MessageSender.send(AppDependencies.application, outgoingMessage, threadId, MessageSender.SendType.PIRTCH, null, null)
       SetExpirationResult.Success
     }
   }

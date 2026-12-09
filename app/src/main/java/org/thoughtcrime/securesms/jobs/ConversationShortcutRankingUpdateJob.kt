@@ -1,12 +1,12 @@
 package org.thoughtcrime.securesms.jobs
 
 import android.os.Build
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.JsonJobData
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.transport.RetryLaterException
 import org.thoughtcrime.securesms.util.ConversationUtil
@@ -28,7 +28,7 @@ class ConversationShortcutRankingUpdateJob private constructor(
     const val KEY = "ConversationShortcutRankingUpdateJob"
 
     private const val KEY_RECIPIENT = "recipient"
-    private const val KEY_REPORTED_SIGNAL = "reported_signal"
+    private const val KEY_REPORTED_PIRTCH = "reported_pirtch"
 
     @JvmStatic
     fun enqueueForOutgoingIfNecessary(recipient: Recipient) {
@@ -58,7 +58,7 @@ class ConversationShortcutRankingUpdateJob private constructor(
   override fun serialize(): ByteArray? {
     return JsonJobData.Builder()
       .putString(KEY_RECIPIENT, recipient.id.serialize())
-      .putInt(KEY_REPORTED_SIGNAL, direction.serialize())
+      .putInt(KEY_REPORTED_PIRTCH, direction.serialize())
       .serialize()
   }
 
@@ -70,7 +70,7 @@ class ConversationShortcutRankingUpdateJob private constructor(
       return
     }
 
-    if (SignalStore.settings.screenLockEnabled) {
+    if (PirtchStore.settings.screenLockEnabled) {
       Log.i(TAG, "Screen lock enabled. Clearing shortcuts.")
       ConversationUtil.clearAllShortcuts(context)
       return
@@ -98,7 +98,7 @@ class ConversationShortcutRankingUpdateJob private constructor(
     override fun create(parameters: Parameters, serializedData: ByteArray?): ConversationShortcutRankingUpdateJob {
       val data = JsonJobData.deserialize(serializedData)
       val recipient: Recipient = Recipient.resolved(RecipientId.from(data.getString(KEY_RECIPIENT)))
-      val direction: Direction = Direction.deserialize(data.getInt(KEY_REPORTED_SIGNAL))
+      val direction: Direction = Direction.deserialize(data.getInt(KEY_REPORTED_PIRTCH))
 
       return ConversationShortcutRankingUpdateJob(parameters, recipient, direction)
     }

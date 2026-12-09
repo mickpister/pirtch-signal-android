@@ -22,7 +22,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.ui.compose.theme.SignalTheme
+import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.thoughtcrime.securesms.avatar.Avatar
 import org.thoughtcrime.securesms.avatar.Avatars
 import org.thoughtcrime.securesms.avatar.compose.AvatarColorGridTestTags
@@ -68,7 +68,7 @@ class VectorAvatarCreationScreenTest {
   private fun setContent(): List<VectorAvatarCreationEvent> {
     val events = mutableListOf<VectorAvatarCreationEvent>()
     composeTestRule.setContent {
-      SignalTheme(incognitoKeyboardEnabled = false) {
+      PirtchTheme(incognitoKeyboardEnabled = false) {
         VectorAvatarCreationScreen(
           state = VectorAvatarCreationState(avatar),
           onEvent = { events += it }

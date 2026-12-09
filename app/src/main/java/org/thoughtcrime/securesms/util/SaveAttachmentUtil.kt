@@ -19,10 +19,10 @@ import android.webkit.MimeTypeMap
 import androidx.core.content.contentValuesOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.signal.core.ui.util.StorageUtil
-import org.signal.core.util.StreamUtil
-import org.signal.core.util.logging.Log
-import org.signal.core.util.logging.logI
+import org.pirtch.core.ui.util.StorageUtil
+import org.pirtch.core.util.StreamUtil
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.logging.logI
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.mms.PartAuthority
@@ -122,7 +122,7 @@ object SaveAttachmentUtil {
     val mimeTypeMap = MimeTypeMap.getSingleton()
     val extension = mimeTypeMap.getExtensionFromMimeType(contentType) ?: "attach"
     val dateFormatter = SimpleDateFormat("yyyy-MM-dd-HH-mm-ss-SSS")
-    val base = "signal-${dateFormatter.format(timestamp)}"
+    val base = "pirtch-${dateFormatter.format(timestamp)}"
 
     return "$base.$extension"
   }
@@ -160,10 +160,10 @@ object SaveAttachmentUtil {
 
     if (Build.VERSION.SDK_INT > 28) {
       val relativePath = when {
-        contentType.startsWith("image/") -> Environment.DIRECTORY_PICTURES + "/Signal"
-        contentType.startsWith("video/") -> Environment.DIRECTORY_MOVIES + "/Signal"
-        contentType.startsWith("audio/") -> Environment.DIRECTORY_MUSIC + "/Signal"
-        else -> Environment.DIRECTORY_DOWNLOADS + "/Signal"
+        contentType.startsWith("image/") -> Environment.DIRECTORY_PICTURES + "/Pirtch"
+        contentType.startsWith("video/") -> Environment.DIRECTORY_MOVIES + "/Pirtch"
+        contentType.startsWith("audio/") -> Environment.DIRECTORY_MUSIC + "/Pirtch"
+        else -> Environment.DIRECTORY_DOWNLOADS + "/Pirtch"
       }
       contentValues.put(MediaStore.MediaColumns.RELATIVE_PATH, relativePath)
     }
@@ -217,7 +217,7 @@ object SaveAttachmentUtil {
       if (e is IllegalArgumentException || e.cause is IllegalArgumentException) {
         Log.w(TAG, "Unable to create uri in $outputUri with mimeType [$mimeType]")
         if (Build.VERSION.SDK_INT > 28) {
-          contentValues.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Signal")
+          contentValues.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Pirtch")
         }
         CreateMediaUriResult(StorageUtil.getDownloadUri(), AppDependencies.application.contentResolver.insert(StorageUtil.getDownloadUri(), contentValues))
       } else {
@@ -228,10 +228,10 @@ object SaveAttachmentUtil {
 
   private fun getExternalPathForType(contentType: String): String? {
     val storage: File? = when {
-      contentType.startsWith("video/") -> File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "Signal")
-      contentType.startsWith("audio/") -> File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC), "Signal")
-      contentType.startsWith("image/") -> File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Signal")
-      else -> File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), "Signal")
+      contentType.startsWith("video/") -> File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "Pirtch")
+      contentType.startsWith("audio/") -> File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC), "Pirtch")
+      contentType.startsWith("image/") -> File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Pirtch")
+      else -> File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), "Pirtch")
     }
 
     return storage?.let { ensureExternalPath(storage) }?.absolutePath

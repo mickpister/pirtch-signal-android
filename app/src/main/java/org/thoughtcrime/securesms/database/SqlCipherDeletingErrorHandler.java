@@ -8,9 +8,9 @@ import androidx.annotation.NonNull;
 import net.zetetic.database.DatabaseErrorHandler;
 import net.zetetic.database.sqlcipher.SQLiteDatabase;
 
-import org.signal.core.util.CursorUtil;
-import org.signal.core.util.logging.Log;
-import org.signal.storage.database.SqlCipherErrorHandler;
+import org.pirtch.core.util.CursorUtil;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.storage.database.SqlCipherErrorHandler;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 
 /**

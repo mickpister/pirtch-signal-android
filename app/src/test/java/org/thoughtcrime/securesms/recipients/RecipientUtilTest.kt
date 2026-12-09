@@ -11,11 +11,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Ignore
 import org.junit.Test
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.database.GroupTable
 import org.thoughtcrime.securesms.database.MessageTable
 import org.thoughtcrime.securesms.database.RecipientTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.ThreadTable
 import org.thoughtcrime.securesms.database.model.GroupRecord
 
@@ -32,8 +32,8 @@ class RecipientUtilTest {
 
   @Before
   fun setUp() {
-    mockkObject(SignalDatabase.Companion)
-    every { SignalDatabase.instance } returns mockk {
+    mockkObject(PirtchDatabase.Companion)
+    every { PirtchDatabase.instance } returns mockk {
       every { threadTable } returns mockThreadTable
       every { messageTable } returns mockMessageTable
       every { recipientTable } returns mockRecipientTable
@@ -57,7 +57,7 @@ class RecipientUtilTest {
   @After
   fun cleanup() {
     unmockkObject(Recipient)
-    unmockkObject(SignalDatabase.Companion)
+    unmockkObject(PirtchDatabase.Companion)
   }
 
   @Test

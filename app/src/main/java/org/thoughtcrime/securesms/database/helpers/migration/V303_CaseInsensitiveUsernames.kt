@@ -1,8 +1,8 @@
 package org.thoughtcrime.securesms.database.helpers.migration
 
 import android.app.Application
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 
 /**
@@ -10,7 +10,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Cleans up any existing case-insensitive duplicates before creating the index.
  */
 @Suppress("ClassName")
-object V303_CaseInsensitiveUsernames : SignalDatabaseMigration {
+object V303_CaseInsensitiveUsernames : PirtchDatabaseMigration {
 
   private val TAG = Log.tag(V303_CaseInsensitiveUsernames::class.java)
 

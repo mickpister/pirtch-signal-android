@@ -15,16 +15,16 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.rx3.await
 import kotlinx.coroutines.withContext
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
-import org.signal.network.NetworkResult
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.NetworkResult
 import org.thoughtcrime.securesms.contacts.management.ContactsManagementRepository
 import org.thoughtcrime.securesms.contacts.management.ContactsManagementRepository.DeleteEligibility
 import org.thoughtcrime.securesms.contacts.sync.ContactDiscovery
 import org.thoughtcrime.securesms.conversation.NewConversationUiState.UserMessage.Info
 import org.thoughtcrime.securesms.conversation.NewConversationUiState.UserMessage.Prompt
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.PhoneNumber
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.recipients.RecipientRepository
@@ -37,9 +37,9 @@ class NewConversationViewModel : ViewModel() {
 
   private val internalUiState = MutableStateFlow(
     NewConversationUiState(
-      showSetUpUsernameBanner = SignalStore.account.isPhoneNumberless &&
-        SignalStore.account.username == null &&
-        !SignalStore.uiHints.hasDismissedSetUpUsernameBanner()
+      showSetUpUsernameBanner = PirtchStore.account.isPhoneNumberless &&
+        PirtchStore.account.username == null &&
+        !PirtchStore.uiHints.hasDismissedSetUpUsernameBanner()
     )
   )
   val uiState: StateFlow<NewConversationUiState> = internalUiState.asStateFlow()
@@ -59,7 +59,7 @@ class NewConversationViewModel : ViewModel() {
       is RecipientSelection.WithId -> openConversation(recipientId = selection.id)
       is RecipientSelection.WithIdAndPhone -> openConversation(recipientId = selection.id)
       is RecipientSelection.WithPhone -> {
-        if (SignalStore.account.isRegistered) {
+        if (PirtchStore.account.isRegistered) {
           Log.d(TAG, "[openConversation] Missing recipientId: attempting to look up.")
           resolveAndOpenConversation(selection.phone)
         } else {
@@ -214,7 +214,7 @@ class NewConversationViewModel : ViewModel() {
   }
 
   fun dismissSetUpUsernameBanner() {
-    SignalStore.uiHints.markHasDismissedSetUpUsernameBanner()
+    PirtchStore.uiHints.markHasDismissedSetUpUsernameBanner()
     internalUiState.update { it.copy(showSetUpUsernameBanner = false) }
   }
 }

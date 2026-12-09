@@ -7,7 +7,7 @@
 
 package org.thoughtcrime.securesms.util
 
-import org.signal.network.exceptions.NonSuccessfulResponseCodeException
+import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException
 import java.io.IOException
 
 /**

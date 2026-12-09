@@ -45,7 +45,7 @@
         <ProgressBar
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:indeterminateTint="@color/signal_background_primary" />
+            android:indeterminateTint="@color/pirtch_background_primary" />
 
     </FrameLayout>
 
@@ -65,7 +65,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
-        android:textColor="@color/signal_text_primary"
+        android:textColor="@color/pirtch_text_primary"
         app:layout_constraintBottom_toTopOf="@id/payments_home_payment_item_date"
         app:layout_constraintEnd_toStartOf="@id/payments_home_payment_item_amount"
         app:layout_constraintHorizontal_chainStyle="spread_inside"
@@ -78,7 +78,7 @@
         android:id="@+id/payments_home_payment_item_date"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textColor="@color/signal_text_secondary"
+        android:textColor="@color/pirtch_text_secondary"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@id/payments_home_payment_item_amount"
         app:layout_constraintHorizontal_bias="0"
@@ -91,7 +91,7 @@
         android:id="@+id/payments_home_payment_item_amount"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textColor="@color/signal_text_primary"
+        android:textColor="@color/pirtch_text_primary"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_chainStyle="spread_inside"

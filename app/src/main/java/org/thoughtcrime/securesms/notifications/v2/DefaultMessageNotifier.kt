@@ -12,13 +12,13 @@ import androidx.annotation.WorkerThread
 import androidx.appcompat.view.ContextThemeWrapper
 import androidx.core.content.ContextCompat
 import me.leolin.shortcutbadger.ShortcutBadger
-import org.signal.core.util.PendingIntentFlags
-import org.signal.core.util.ServiceUtil
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.PendingIntentFlags
+import org.pirtch.core.util.ServiceUtil
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.R
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.notifications.MessageNotifier
 import org.thoughtcrime.securesms.notifications.MessageNotifier.ReminderReceiver
 import org.thoughtcrime.securesms.notifications.NotificationCancellationHelper
@@ -30,7 +30,7 @@ import org.thoughtcrime.securesms.preferences.widgets.NotificationPrivacyPrefere
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.service.KeyCachingService
 import org.thoughtcrime.securesms.util.BubbleUtil.BubbleState
-import org.whispersystems.signalservice.internal.util.Util
+import org.whispersystems.pirtchservice.internal.util.Util
 import java.util.Optional
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executor
@@ -57,7 +57,7 @@ class DefaultMessageNotifier(context: Application) : MessageNotifier {
 
   @Volatile private var previousLockedStatus: Boolean = KeyCachingService.isLocked(context)
 
-  @Volatile private var previousPrivacyPreference: NotificationPrivacyPreference = SignalStore.settings.messageNotificationsPrivacy
+  @Volatile private var previousPrivacyPreference: NotificationPrivacyPreference = PirtchStore.settings.messageNotificationsPrivacy
 
   @Volatile private var previousState: NotificationState = NotificationState.EMPTY
 
@@ -130,7 +130,7 @@ class DefaultMessageNotifier(context: Application) : MessageNotifier {
 
   @WorkerThread
   override fun updateNotification(context: Context, conversationId: ConversationId) {
-    if (System.currentTimeMillis() - SignalStore.misc.lastSyncMessageSeenTimeMs < DESKTOP_ACTIVITY_PERIOD) {
+    if (System.currentTimeMillis() - PirtchStore.misc.lastSyncMessageSeenTimeMs < DESKTOP_ACTIVITY_PERIOD) {
       Log.i(TAG, "Scheduling delayed notification...")
       executor.enqueue(context, conversationId)
     } else {
@@ -157,7 +157,7 @@ class DefaultMessageNotifier(context: Application) : MessageNotifier {
     }
 
     val currentLockStatus: Boolean = KeyCachingService.isLocked(context)
-    val currentPrivacyPreference: NotificationPrivacyPreference = SignalStore.settings.messageNotificationsPrivacy
+    val currentPrivacyPreference: NotificationPrivacyPreference = PirtchStore.settings.messageNotificationsPrivacy
     val notificationConfigurationChanged: Boolean = currentLockStatus != previousLockedStatus || currentPrivacyPreference != previousPrivacyPreference
     previousLockedStatus = currentLockStatus
     previousPrivacyPreference = currentPrivacyPreference
@@ -166,29 +166,29 @@ class DefaultMessageNotifier(context: Application) : MessageNotifier {
       stickyThreads.clear()
     }
 
-    val notificationProfile: NotificationProfile? = NotificationProfiles.getActiveProfile(SignalDatabase.notificationProfiles.getProfiles())
+    val notificationProfile: NotificationProfile? = NotificationProfiles.getActiveProfile(PirtchDatabase.notificationProfiles.getProfiles())
 
     Log.internal().i(TAG, "sticky thread: $stickyThreads active profile: ${notificationProfile?.id ?: "none" }")
     val state: NotificationState = NotificationStateProvider.constructNotificationState(stickyThreads, notificationProfile)
 
     if (state.muteFilteredMessages.isNotEmpty()) {
       Log.i(TAG, "Marking ${state.muteFilteredMessages.size} muted messages as notified to skip notification")
-      SignalDatabase.messages.markAsNotified(state.muteFilteredMessages.map { it.id })
+      PirtchDatabase.messages.markAsNotified(state.muteFilteredMessages.map { it.id })
     }
 
     if (state.profileFilteredMessages.isNotEmpty()) {
       Log.i(TAG, "Marking ${state.profileFilteredMessages.size} profile filtered messages as notified to skip notification")
-      SignalDatabase.messages.markAsNotified(state.profileFilteredMessages.map { it.id })
+      PirtchDatabase.messages.markAsNotified(state.profileFilteredMessages.map { it.id })
     }
 
     if (state.reactionsDisabledFilteredMessages.isNotEmpty()) {
       Log.i(TAG, "Marking ${state.reactionsDisabledFilteredMessages.size} reactions as notified to skip notification")
-      SignalDatabase.messages.markAsNotified(state.reactionsDisabledFilteredMessages.map { it.id })
+      PirtchDatabase.messages.markAsNotified(state.reactionsDisabledFilteredMessages.map { it.id })
     }
 
-    if (!SignalStore.settings.isMessageNotificationsEnabled) {
+    if (!PirtchStore.settings.isMessageNotificationsEnabled) {
       Log.i(TAG, "Marking ${state.conversations.size} conversations as notified to skip notification")
-      SignalDatabase.messages.markConversationsAsNotified(state.conversations.map { it.thread }, state.notificationItems.maxOfOrNull { it.id } ?: 0L)
+      PirtchDatabase.messages.markConversationsAsNotified(state.conversations.map { it.thread }, state.notificationItems.maxOfOrNull { it.id } ?: 0L)
       return
     }
 
@@ -229,7 +229,7 @@ class DefaultMessageNotifier(context: Application) : MessageNotifier {
     updateBadge(context, state.messageCount)
 
     val messageIds: List<Long> = state.notificationItems.map { it.id }
-    SignalDatabase.messages.setNotifiedTimestamp(System.currentTimeMillis(), messageIds)
+    PirtchDatabase.messages.setNotifiedTimestamp(System.currentTimeMillis(), messageIds)
 
     Log.i(TAG, "threads: ${state.threadCount} messages: ${state.messageCount}")
 
@@ -251,7 +251,7 @@ class DefaultMessageNotifier(context: Application) : MessageNotifier {
   }
 
   private fun updateReminderTimestamps(context: Context, alertOverrides: Set<ConversationId>, threadsThatAlerted: Set<ConversationId>) {
-    if (SignalStore.settings.messageNotificationsRepeatAlerts == 0) {
+    if (PirtchStore.settings.messageNotificationsRepeatAlerts == 0) {
       return
     }
 
@@ -261,7 +261,7 @@ class DefaultMessageNotifier(context: Application) : MessageNotifier {
       val (id: ConversationId, reminder: Reminder) = entry
       if (alertOverrides.contains(id)) {
         val notifyCount: Int = reminder.count + 1
-        if (notifyCount >= SignalStore.settings.messageNotificationsRepeatAlerts) {
+        if (notifyCount >= PirtchStore.settings.messageNotificationsRepeatAlerts) {
           iterator.remove()
         } else {
           entry.setValue(Reminder(lastAudibleNotification, notifyCount))

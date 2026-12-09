@@ -2,8 +2,8 @@ package org.thoughtcrime.securesms.megaphone;
 
 import androidx.annotation.VisibleForTesting;
 
-import org.signal.core.util.logging.Log;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.pirtch.core.util.logging.Log;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
@@ -41,19 +41,19 @@ class PinsForAllSchedule implements MegaphoneSchedule {
   }
 
   private static boolean isEnabled() {
-    if (SignalStore.svr().hasOptedOut()) {
+    if (PirtchStore.svr().hasOptedOut()) {
       return false;
     }
 
-    if (SignalStore.svr().hasPin()) {
+    if (PirtchStore.svr().hasPin()) {
       return false;
     }
 
-    if (SignalStore.account().isLinkedDevice()) {
+    if (PirtchStore.account().isLinkedDevice()) {
       return false;
     }
 
-    if (SignalStore.account().isPhoneNumberless()) {
+    if (PirtchStore.account().isPhoneNumberless()) {
       return false;
     }
 
@@ -61,7 +61,7 @@ class PinsForAllSchedule implements MegaphoneSchedule {
       return true;
     }
 
-    if (SignalStore.registration().pinWasRequiredAtRegistration()) {
+    if (PirtchStore.registration().pinWasRequiredAtRegistration()) {
       return false;
     }
 
@@ -69,7 +69,7 @@ class PinsForAllSchedule implements MegaphoneSchedule {
   }
 
   private static boolean pinCreationFailedDuringRegistration() {
-    return SignalStore.registration().pinWasRequiredAtRegistration() &&
-           !SignalStore.svr().hasPin();
+    return PirtchStore.registration().pinWasRequiredAtRegistration() &&
+           !PirtchStore.svr().hasPin();
   }
 }

@@ -6,12 +6,12 @@
 package org.thoughtcrime.securesms.components.settings.app.account
 
 import kotlinx.coroutines.withContext
-import org.signal.core.models.MasterKey
-import org.signal.core.util.PinHashUtil
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.logging.Log
-import org.signal.remoteconfig.RemoteConfig
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.pirtch.core.models.MasterKey
+import org.pirtch.core.util.PinHashUtil
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.logging.Log
+import org.pirtch.remoteconfig.RemoteConfig
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.keyvalue.keyboardType
 import org.thoughtcrime.securesms.lock.v2.PinKeyboardType
 import org.thoughtcrime.securesms.megaphone.TwoFactorReminderSchedule
@@ -22,32 +22,32 @@ import java.io.IOException
  * All of the storage and network access behind [AccountSettingsViewModel].
  */
 class AccountSettingsRepository(
-  private val masterKeyProvider: () -> MasterKey = { SignalStore.svr.masterKey }
+  private val masterKeyProvider: () -> MasterKey = { PirtchStore.svr.masterKey }
 ) {
 
   companion object {
     private val TAG = Log.tag(AccountSettingsRepository::class)
   }
 
-  fun hasPin(): Boolean = SignalStore.svr.hasPin() && !SignalStore.svr.hasOptedOut()
+  fun hasPin(): Boolean = PirtchStore.svr.hasPin() && !PirtchStore.svr.hasOptedOut()
 
-  fun hasRestoredAep(): Boolean = SignalStore.account.restoredAccountEntropyPool
+  fun hasRestoredAep(): Boolean = PirtchStore.account.restoredAccountEntropyPool
 
-  fun arePinRemindersEnabled(): Boolean = SignalStore.pin.pinRemindersEnabled && SignalStore.svr.hasPin()
+  fun arePinRemindersEnabled(): Boolean = PirtchStore.pin.pinRemindersEnabled && PirtchStore.svr.hasPin()
 
   fun setPinRemindersEnabled(enabled: Boolean) {
-    SignalStore.pin.pinRemindersEnabled = enabled
+    PirtchStore.pin.pinRemindersEnabled = enabled
   }
 
-  fun isRegistrationLockEnabled(): Boolean = SignalStore.svr.isRegistrationLockEnabled
+  fun isRegistrationLockEnabled(): Boolean = PirtchStore.svr.isRegistrationLockEnabled
 
-  fun isUserUnregistered(): Boolean = SignalStore.account.isUnauthorizedReceived
+  fun isUserUnregistered(): Boolean = PirtchStore.account.isUnauthorizedReceived
 
-  fun isClientDeprecated(): Boolean = SignalStore.misc.isClientDeprecated
+  fun isClientDeprecated(): Boolean = PirtchStore.misc.isClientDeprecated
 
-  fun getPinKeyboardType(): PinKeyboardType = SignalStore.pin.keyboardType
+  fun getPinKeyboardType(): PinKeyboardType = PirtchStore.pin.keyboardType
 
-  fun isPhoneNumberless(): Boolean = SignalStore.account.isPhoneNumberless
+  fun isPhoneNumberless(): Boolean = PirtchStore.account.isPhoneNumberless
 
   fun getMaxTotpApps(): Int = RemoteConfig.maxTotpApps
 
@@ -60,7 +60,7 @@ class AccountSettingsRepository(
   }
 
   fun verifyLocalPin(pin: String): Boolean {
-    val localPinHash = SignalStore.svr.localPinHash
+    val localPinHash = PirtchStore.svr.localPinHash
     if (localPinHash == null) {
       Log.w(TAG, "No local PIN hash to verify against!")
       return false
@@ -72,7 +72,7 @@ class AccountSettingsRepository(
   /**
    * Turns registration lock on or off on the service, returning whether it worked.
    */
-  suspend fun setRegistrationLockEnabled(enabled: Boolean): Boolean = withContext(SignalDispatchers.IO) {
+  suspend fun setRegistrationLockEnabled(enabled: Boolean): Boolean = withContext(PirtchDispatchers.IO) {
     try {
       if (enabled) {
         SvrRepository.enableRegistrationLockForUserWithPin()

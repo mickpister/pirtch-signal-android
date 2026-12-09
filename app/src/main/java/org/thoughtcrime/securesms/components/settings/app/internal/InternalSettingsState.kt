@@ -1,6 +1,6 @@
 package org.thoughtcrime.securesms.components.settings.app.internal
 
-import org.signal.emoji.EmojiFiles
+import org.pirtch.emoji.EmojiFiles
 import org.signal.ringrtc.CallManager
 
 data class InternalSettingsState(

@@ -33,8 +33,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.collections.immutable.persistentHashMapOf
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.horizontalGutters
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.horizontalGutters
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.contacts.paged.ContactSearch
 import org.thoughtcrime.securesms.contacts.paged.ContactSearchAdapter
@@ -88,7 +88,7 @@ fun MultiselectForwardScreen(
                 }
               ) {
                 Icon(
-                  imageVector = SignalIcons.ArrowStart.imageVector,
+                  imageVector = PirtchIcons.ArrowStart.imageVector,
                   contentDescription = stringResource(R.string.DSLSettingsToolbar__navigate_up)
                 )
               }

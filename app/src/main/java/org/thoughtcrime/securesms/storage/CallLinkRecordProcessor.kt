@@ -6,29 +6,29 @@
 package org.thoughtcrime.securesms.storage
 
 import okio.ByteString.Companion.toByteString
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.isNotEmpty
-import org.signal.core.util.logging.Log
-import org.signal.core.util.toOptional
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.isNotEmpty
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.toOptional
 import org.signal.ringrtc.CallLinkRootKey
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.service.webrtc.links.CallLinkRoomId
-import org.whispersystems.signalservice.api.storage.SignalCallLinkRecord
-import org.whispersystems.signalservice.api.storage.StorageId
-import org.whispersystems.signalservice.api.storage.toSignalCallLinkRecord
+import org.whispersystems.pirtchservice.api.storage.PirtchCallLinkRecord
+import org.whispersystems.pirtchservice.api.storage.StorageId
+import org.whispersystems.pirtchservice.api.storage.toPirtchCallLinkRecord
 import java.util.Optional
 
 /**
- * Record processor for [SignalCallLinkRecord].
+ * Record processor for [PirtchCallLinkRecord].
  * Handles merging and updating our local store when processing remote call link storage records.
  */
-class CallLinkRecordProcessor : DefaultStorageRecordProcessor<SignalCallLinkRecord>() {
+class CallLinkRecordProcessor : DefaultStorageRecordProcessor<PirtchCallLinkRecord>() {
 
   companion object {
     private val TAG = Log.tag(CallLinkRecordProcessor::class)
   }
 
-  override fun compare(o1: SignalCallLinkRecord?, o2: SignalCallLinkRecord?): Int {
+  override fun compare(o1: PirtchCallLinkRecord?, o2: PirtchCallLinkRecord?): Int {
     return if (o1?.proto?.rootKey == o2?.proto?.rootKey) {
       0
     } else {
@@ -36,36 +36,36 @@ class CallLinkRecordProcessor : DefaultStorageRecordProcessor<SignalCallLinkReco
     }
   }
 
-  override fun isInvalid(remote: SignalCallLinkRecord): Boolean {
+  override fun isInvalid(remote: PirtchCallLinkRecord): Boolean {
     return remote.proto.adminPasskey.isNotEmpty() && remote.proto.deletedAtTimestampMs > 0L
   }
 
-  override fun getMatching(remote: SignalCallLinkRecord, keyGenerator: StorageKeyGenerator): Optional<SignalCallLinkRecord> {
+  override fun getMatching(remote: PirtchCallLinkRecord, keyGenerator: StorageKeyGenerator): Optional<PirtchCallLinkRecord> {
     Log.d(TAG, "Attempting to get matching record...")
     val callRootKey = CallLinkRootKey(remote.proto.rootKey.toByteArray())
     val roomId = CallLinkRoomId.fromCallLinkRootKey(callRootKey)
-    val callLink = SignalDatabase.callLinks.getCallLinkByRoomId(roomId)
+    val callLink = PirtchDatabase.callLinks.getCallLinkByRoomId(roomId)
 
     if (callLink != null && callLink.credentials?.adminPassBytes != null) {
-      return SignalCallLinkRecord.newBuilder(null).apply {
+      return PirtchCallLinkRecord.newBuilder(null).apply {
         rootKey = callRootKey.keyBytes.toByteString()
         adminPasskey = callLink.credentials.adminPassBytes.toByteString()
         deletedAtTimestampMs = callLink.deletionTimestamp
-      }.build().toSignalCallLinkRecord(localStorageId(callLink.recipientId, keyGenerator)).toOptional()
+      }.build().toPirtchCallLinkRecord(localStorageId(callLink.recipientId, keyGenerator)).toOptional()
     } else {
-      return Optional.empty<SignalCallLinkRecord>()
+      return Optional.empty<PirtchCallLinkRecord>()
     }
   }
 
   /**
-   * The storageId of a call link lives on its recipient. Returning the real one matters: [SignalCallLinkRecord] compares by id, so handing back a
+   * The storageId of a call link lives on its recipient. Returning the real one matters: [PirtchCallLinkRecord] compares by id, so handing back a
    * generated id would make every processed record look changed and trigger a pointless local update.
    *
    * Generating one is defensive only, and in particular is not how an aged-off tombstone recovers. Deleting a call link clears its admin key, so
    * [getMatching] returns empty for that case and [insertLocal] restores the id from the remote record instead.
    */
   private fun localStorageId(recipientId: RecipientId, keyGenerator: StorageKeyGenerator): StorageId {
-    val existing = SignalDatabase.recipients.getRecordForSync(recipientId)?.storageId
+    val existing = PirtchDatabase.recipients.getRecordForSync(recipientId)?.storageId
 
     if (existing != null) {
       return StorageId.forCallLink(existing)
@@ -73,7 +73,7 @@ class CallLinkRecordProcessor : DefaultStorageRecordProcessor<SignalCallLinkReco
 
     Log.w(TAG, "Call link was missing a storageId, generating one.")
     val generated = keyGenerator.generate()
-    SignalDatabase.recipients.updateStorageId(recipientId, generated)
+    PirtchDatabase.recipients.updateStorageId(recipientId, generated)
 
     return StorageId.forCallLink(generated)
   }
@@ -83,7 +83,7 @@ class CallLinkRecordProcessor : DefaultStorageRecordProcessor<SignalCallLinkReco
    * An earlier deletion takes precedence over a later deletion
    * Other fields should not change, except for the clearing of the admin passkey on deletion
    */
-  override fun merge(remote: SignalCallLinkRecord, local: SignalCallLinkRecord, keyGenerator: StorageKeyGenerator): SignalCallLinkRecord {
+  override fun merge(remote: PirtchCallLinkRecord, local: PirtchCallLinkRecord, keyGenerator: StorageKeyGenerator): PirtchCallLinkRecord {
     return if (remote.proto.deletedAtTimestampMs > 0 && local.proto.deletedAtTimestampMs > 0) {
       if (remote.proto.deletedAtTimestampMs < local.proto.deletedAtTimestampMs) {
         remote
@@ -99,18 +99,18 @@ class CallLinkRecordProcessor : DefaultStorageRecordProcessor<SignalCallLinkReco
     }
   }
 
-  override fun insertLocal(record: SignalCallLinkRecord) {
+  override fun insertLocal(record: PirtchCallLinkRecord) {
     insertOrUpdateRecord(record)
   }
 
-  override fun updateLocal(update: StorageRecordUpdate<SignalCallLinkRecord>) {
+  override fun updateLocal(update: StorageRecordUpdate<PirtchCallLinkRecord>) {
     insertOrUpdateRecord(update.new)
   }
 
-  private fun insertOrUpdateRecord(record: SignalCallLinkRecord) {
+  private fun insertOrUpdateRecord(record: PirtchCallLinkRecord) {
     val rootKey = CallLinkRootKey(record.proto.rootKey.toByteArray())
 
-    SignalDatabase.callLinks.insertOrUpdateCallLinkByRootKey(
+    PirtchDatabase.callLinks.insertOrUpdateCallLinkByRootKey(
       callLinkRootKey = rootKey,
       adminPassKey = record.proto.adminPasskey.toByteArray(),
       deletionTimestamp = record.proto.deletedAtTimestampMs,

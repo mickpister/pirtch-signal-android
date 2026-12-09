@@ -21,7 +21,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.thoughtcrime.securesms.database.MessageTable
 import org.thoughtcrime.securesms.database.MessageTypes
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.TestMms
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.JobUpdater
@@ -30,7 +30,7 @@ import org.thoughtcrime.securesms.jobs.IndividualSendJobV2
 import org.thoughtcrime.securesms.jobs.MinimalJobSpec
 import org.thoughtcrime.securesms.jobs.protos.IndividualSendJobV2Data
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
-import org.thoughtcrime.securesms.testutil.SignalDatabaseRule
+import org.thoughtcrime.securesms.testutil.PirtchDatabaseRule
 import java.util.function.Predicate
 
 @RunWith(RobolectricTestRunner::class)
@@ -41,7 +41,7 @@ class RateLimitUtilTest {
   val appDependencies = MockAppDependenciesRule()
 
   @get:Rule
-  val signalDatabaseRule = SignalDatabaseRule()
+  val pirtchDatabaseRule = PirtchDatabaseRule()
 
   private val updater = slot<JobUpdater>()
   private var enqueuedJobs: List<JobSpec> = emptyList()
@@ -60,7 +60,7 @@ class RateLimitUtilTest {
 
     RateLimitUtil.retryAllRateLimitedMessages()
 
-    assertThat(SignalDatabase.messages.getAllRateLimitedMessageIds()).isEmpty()
+    assertThat(PirtchDatabase.messages.getAllRateLimitedMessageIds()).isEmpty()
     assertThat(updater.captured.update(sendJob(messageId)).nextBackoffInterval).isEqualTo(0L)
   }
 
@@ -86,7 +86,7 @@ class RateLimitUtilTest {
 
     assertThat(updater.captured.update(sendJob(deletedId)).nextBackoffInterval).isEqualTo(0L)
     assertThat(updater.captured.update(sendJob(existingId)).nextBackoffInterval).isEqualTo(BACKOFF)
-    assertThat(SignalDatabase.messages.getAllRateLimitedMessageIds()).isEqualTo(setOf(existingId))
+    assertThat(PirtchDatabase.messages.getAllRateLimitedMessageIds()).isEqualTo(setOf(existingId))
   }
 
   @Test
@@ -124,13 +124,13 @@ class RateLimitUtilTest {
   private fun insertOutgoing(rateLimited: Boolean): Long {
     val type = MessageTypes.BASE_SENDING_TYPE or MessageTypes.SECURE_MESSAGE_BIT or MessageTypes.PUSH_MESSAGE_BIT
     return TestMms.insert(
-      db = signalDatabaseRule.writeableDatabase,
+      db = pirtchDatabaseRule.writeableDatabase,
       type = if (rateLimited) type or MessageTypes.MESSAGE_RATE_LIMITED_BIT else type
     )
   }
 
   private fun deleteRow(messageId: Long) {
-    signalDatabaseRule.writeableDatabase.delete(MessageTable.TABLE_NAME, "${MessageTable.ID} = ?", arrayOf(messageId.toString()))
+    pirtchDatabaseRule.writeableDatabase.delete(MessageTable.TABLE_NAME, "${MessageTable.ID} = ?", arrayOf(messageId.toString()))
   }
 
   private fun sendJob(messageId: Long): JobSpec {

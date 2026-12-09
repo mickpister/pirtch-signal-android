@@ -4,7 +4,7 @@ import android.app.Application;
 
 import androidx.annotation.NonNull;
 
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.jobmanager.Constraint;
 import org.thoughtcrime.securesms.jobmanager.ConstraintObserver;
 import org.thoughtcrime.securesms.jobmanager.Job;
@@ -64,7 +64,7 @@ import org.thoughtcrime.securesms.migrations.CachedAttachmentsMigrationJob;
 import org.thoughtcrime.securesms.migrations.ClearGlideCacheMigrationJob;
 import org.thoughtcrime.securesms.migrations.ClearZkCredentialsMigrationJob;
 import org.thoughtcrime.securesms.migrations.ContactLinkRebuildMigrationJob;
-import org.thoughtcrime.securesms.migrations.CopyUsernameToSignalStoreMigrationJob;
+import org.thoughtcrime.securesms.migrations.CopyUsernameToPirtchStoreMigrationJob;
 import org.thoughtcrime.securesms.migrations.DatabaseMigrationJob;
 import org.thoughtcrime.securesms.migrations.DeleteDeprecatedLogsMigrationJob;
 import org.thoughtcrime.securesms.migrations.DirectoryRefreshMigrationJob;
@@ -103,7 +103,7 @@ import org.thoughtcrime.securesms.migrations.ReleaseChannelRecipientFixMigration
 import org.thoughtcrime.securesms.migrations.ResetArchiveTierMigrationJob;
 import org.thoughtcrime.securesms.migrations.ResetKeyTransparencyMigrationJob;
 import org.thoughtcrime.securesms.migrations.SelfRegisteredStateMigrationJob;
-import org.thoughtcrime.securesms.migrations.SignalLoginReminderMigrationJob;
+import org.thoughtcrime.securesms.migrations.PirtchLoginReminderMigrationJob;
 import org.thoughtcrime.securesms.migrations.StickerAdditionMigrationJob;
 import org.thoughtcrime.securesms.migrations.StickerDayByDayMigrationJob;
 import org.thoughtcrime.securesms.migrations.StickerLaunchMigrationJob;
@@ -351,7 +351,7 @@ public final class JobManagerFactories {
       put(ClearGlideCacheMigrationJob.KEY,                new ClearGlideCacheMigrationJob.Factory());
       put(ClearZkCredentialsMigrationJob.KEY,             new ClearZkCredentialsMigrationJob.Factory());
       put(ContactLinkRebuildMigrationJob.KEY,             new ContactLinkRebuildMigrationJob.Factory());
-      put(CopyUsernameToSignalStoreMigrationJob.KEY,      new CopyUsernameToSignalStoreMigrationJob.Factory());
+      put(CopyUsernameToPirtchStoreMigrationJob.KEY,      new CopyUsernameToPirtchStoreMigrationJob.Factory());
       put(DatabaseMigrationJob.KEY,                       new DatabaseMigrationJob.Factory());
       put(DeleteDeprecatedLogsMigrationJob.KEY,           new DeleteDeprecatedLogsMigrationJob.Factory());
       put(DirectoryRefreshMigrationJob.KEY,               new DirectoryRefreshMigrationJob.Factory());
@@ -390,7 +390,7 @@ public final class JobManagerFactories {
       put(ResetKeyTransparencyMigrationJob.KEY,           new ResetKeyTransparencyMigrationJob.Factory());
       put(SelfRegisteredStateMigrationJob.KEY,            new SelfRegisteredStateMigrationJob.Factory());
       put(StickerLaunchMigrationJob.KEY,                  new StickerLaunchMigrationJob.Factory());
-      put(SignalLoginReminderMigrationJob.KEY,            new SignalLoginReminderMigrationJob.Factory());
+      put(PirtchLoginReminderMigrationJob.KEY,            new PirtchLoginReminderMigrationJob.Factory());
       put(StickerAdditionMigrationJob.KEY,                new StickerAdditionMigrationJob.Factory());
       put(StickerDayByDayMigrationJob.KEY,                new StickerDayByDayMigrationJob.Factory());
       put(StickerMyDailyLifeMigrationJob.KEY,             new StickerMyDailyLifeMigrationJob.Factory());
@@ -518,7 +518,7 @@ public final class JobManagerFactories {
     return Arrays.asList(new DeprecatedJobMigration(2),
                          new DeprecatedJobMigration(3),
                          new DeprecatedJobMigration(4),
-                         new SendReadReceiptsJobMigration(SignalDatabase.messages()),
+                         new SendReadReceiptsJobMigration(PirtchDatabase.messages()),
                          new DeprecatedJobMigration(6),
                          new RetrieveProfileJobMigration(),
                          new PushDecryptMessageJobEnvelopeMigration(),

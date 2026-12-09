@@ -9,7 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
-import org.signal.mediakeyboard.data.KeyboardSticker
+import org.pirtch.mediakeyboard.data.KeyboardSticker
 
 /**
  * Holds the sticker waiting on the user to confirm it.

@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.jobs
 
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
@@ -41,11 +41,11 @@ class GroupRingCleanupJob private constructor(parameters: Parameters) : BaseJob(
   override fun onFailure() = Unit
 
   override fun onRun() {
-    SignalDatabase.calls.getLatestRingingCalls().forEach {
-      AppDependencies.signalCallManager.peekGroupCall(it.peer)
+    PirtchDatabase.calls.getLatestRingingCalls().forEach {
+      AppDependencies.pirtchCallManager.peekGroupCall(it.peer)
     }
 
-    SignalDatabase.calls.markRingingCallsAsMissed()
+    PirtchDatabase.calls.markRingingCallsAsMissed()
   }
 
   override fun onShouldRetry(e: Exception): Boolean = false

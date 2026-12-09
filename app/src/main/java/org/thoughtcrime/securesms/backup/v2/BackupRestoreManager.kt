@@ -5,8 +5,8 @@
 
 package org.thoughtcrime.securesms.backup.v2
 
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.util.concurrent.SignalExecutors
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.util.concurrent.PirtchExecutors
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment
 import org.thoughtcrime.securesms.database.AttachmentTable
 import org.thoughtcrime.securesms.database.model.MessageRecord
@@ -27,7 +27,7 @@ object BackupRestoreManager {
    * This is so we can make certain attachments get downloaded more quickly
    */
   fun prioritizeAttachmentsIfNeeded(messageRecords: List<MessageRecord>) {
-    SignalExecutors.BOUNDED.execute {
+    PirtchExecutors.BOUNDED.execute {
       synchronized(this) {
         val restoringAttachments = messageRecords
           .asSequence()

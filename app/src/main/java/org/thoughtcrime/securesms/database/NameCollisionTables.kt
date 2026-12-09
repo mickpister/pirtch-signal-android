@@ -8,27 +8,27 @@ package org.thoughtcrime.securesms.database
 import android.content.Context
 import androidx.annotation.WorkerThread
 import androidx.core.content.contentValuesOf
-import org.signal.core.database.SqlUtil
-import org.signal.core.database.delete
-import org.signal.core.database.exists
-import org.signal.core.database.insertInto
-import org.signal.core.database.select
-import org.signal.core.database.update
-import org.signal.core.database.withinTransaction
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Base64
-import org.signal.core.util.Hex
-import org.signal.core.util.logging.Log
-import org.signal.core.util.orNull
-import org.signal.core.util.readToList
-import org.signal.core.util.readToSet
-import org.signal.core.util.readToSingleLong
-import org.signal.core.util.readToSingleObject
-import org.signal.core.util.requireBlob
-import org.signal.core.util.requireBoolean
-import org.signal.core.util.requireLong
-import org.signal.core.util.requireString
-import org.signal.core.util.toInt
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.database.delete
+import org.pirtch.core.database.exists
+import org.pirtch.core.database.insertInto
+import org.pirtch.core.database.select
+import org.pirtch.core.database.update
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.Hex
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.orNull
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.readToSet
+import org.pirtch.core.util.readToSingleLong
+import org.pirtch.core.util.readToSingleObject
+import org.pirtch.core.util.requireBlob
+import org.pirtch.core.util.requireBoolean
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.requireString
+import org.pirtch.core.util.toInt
 import org.thoughtcrime.securesms.database.model.MessageRecord
 import org.thoughtcrime.securesms.database.model.databaseprotos.ProfileChangeDetails
 import org.thoughtcrime.securesms.groups.GroupId
@@ -46,7 +46,7 @@ import kotlin.time.Duration.Companion.days
  */
 class NameCollisionTables(
   context: Context,
-  database: SignalDatabase
+  database: PirtchDatabase
 ) : DatabaseTable(context, database), RecipientIdDatabaseReference {
 
   companion object {
@@ -155,7 +155,7 @@ class NameCollisionTables(
   @WorkerThread
   fun markCollisionsForThreadRecipientDismissed(threadRecipientId: RecipientId) {
     writableDatabase.withinTransaction { db ->
-      val threadId = SignalDatabase.threads.getThreadIdFor(threadRecipientId) ?: return@withinTransaction
+      val threadId = PirtchDatabase.threads.getThreadIdFor(threadRecipientId) ?: return@withinTransaction
 
       db.update(NameCollisionThreadTable.TABLE_NAME)
         .values(NameCollisionThreadTable.DISMISSED to 1)
@@ -169,7 +169,7 @@ class NameCollisionTables(
    */
   @WorkerThread
   fun getCollisionsForThreadRecipientId(recipientId: RecipientId): List<ReviewRecipient> {
-    val threadId = SignalDatabase.threads.getThreadIdFor(recipientId) ?: return emptyList()
+    val threadId = PirtchDatabase.threads.getThreadIdFor(recipientId) ?: return emptyList()
     val collisionId = readableDatabase
       .select(NameCollisionThreadTable.COLLISION_ID)
       .from(NameCollisionThreadTable.TABLE_NAME)
@@ -193,7 +193,7 @@ class NameCollisionTables(
         )
       }.toSet()
 
-    val groupMembers: Optional<List<RecipientId>> = SignalDatabase.groups.getGroup(recipientId).map { it.members }
+    val groupMembers: Optional<List<RecipientId>> = PirtchDatabase.groups.getGroup(recipientId).map { it.members }
     val invalidCollisions: Set<ReviewRecipient> = collisions.filter {
       if (groupMembers.isPresent) {
         val notAMember = it.recipient.id !in groupMembers.get()
@@ -233,7 +233,7 @@ class NameCollisionTables(
   @WorkerThread
   fun handleIndividualNameCollision(recipientId: RecipientId) {
     writableDatabase.withinTransaction { db ->
-      val similarRecipients = SignalDatabase.recipients.getSimilarRecipientIds(Recipient.resolved(recipientId))
+      val similarRecipients = PirtchDatabase.recipients.getSimilarRecipientIds(Recipient.resolved(recipientId))
       val affectedCollisionIds: MutableSet<Long> = getCollisionIdsForRecipient(recipientId).toMutableSet()
 
       db.delete(NameCollisionMembershipTable.TABLE_NAME)
@@ -241,7 +241,7 @@ class NameCollisionTables(
         .run()
 
       if (similarRecipients.size == 1) {
-        val threadId = SignalDatabase.threads.getThreadIdFor(recipientId) ?: -1
+        val threadId = PirtchDatabase.threads.getThreadIdFor(recipientId) ?: -1
         if (threadId > 0L) {
           db.delete(NameCollisionThreadTable.TABLE_NAME)
             .where("${NameCollisionThreadTable.THREAD_ID} = ?", threadId)
@@ -270,7 +270,7 @@ class NameCollisionTables(
   @WorkerThread
   fun handleGroupNameCollisions(groupId: GroupId.V2, changed: Set<RecipientId>) {
     writableDatabase.withinTransaction {
-      val threadRecipientId = SignalDatabase.recipients.getByGroupId(groupId).orNull() ?: return@withinTransaction
+      val threadRecipientId = PirtchDatabase.recipients.getByGroupId(groupId).orNull() ?: return@withinTransaction
       val collisionId = handleNameCollisions(
         threadRecipientId = threadRecipientId,
         getCollisionRecipients = { getDuplicatedGroupRecipients(groupId, changed).toSet() }
@@ -350,7 +350,7 @@ class NameCollisionTables(
   }
 
   private fun collisionExists(threadRecipientId: RecipientId): Boolean {
-    val threadId = SignalDatabase.threads.getThreadIdFor(threadRecipientId) ?: return false
+    val threadId = PirtchDatabase.threads.getThreadIdFor(threadRecipientId) ?: return false
     return writableDatabase
       .exists(NameCollisionThreadTable.TABLE_NAME)
       .where("${NameCollisionThreadTable.THREAD_ID} = ?", threadId)
@@ -359,7 +359,7 @@ class NameCollisionTables(
 
   private fun getOrCreateCollision(threadRecipient: Recipient): NameCollision {
     check(writableDatabase.inTransaction())
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(threadRecipient)
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(threadRecipient)
 
     val threadLink = writableDatabase
       .select(NameCollisionThreadTable.COLLISION_ID, NameCollisionThreadTable.DISMISSED)
@@ -523,7 +523,7 @@ class NameCollisionTables(
     }
 
     val profileChangeRecords: Map<RecipientId, MessageRecord> = getProfileChangeRecordsForGroup(groupId).associateBy { it.fromRecipient.id }
-    val members: MutableList<Recipient> = SignalDatabase.groups.getGroupMembers(groupId, GroupTable.MemberSet.FULL_MEMBERS_INCLUDING_SELF).toMutableList()
+    val members: MutableList<Recipient> = PirtchDatabase.groups.getGroupMembers(groupId, GroupTable.MemberSet.FULL_MEMBERS_INCLUDING_SELF).toMutableList()
     val changed: List<ReviewRecipient> = Recipient.resolvedList(toCheck)
       .map { recipient -> ReviewRecipient(recipient.resolve(), profileChangeRecords[recipient.id]?.let { getProfileChangeDetails(it) }) }
       .filter { !it.recipient.isSystemContact && it.recipient.nickname.isEmpty }
@@ -554,13 +554,13 @@ class NameCollisionTables(
   }
 
   private fun getProfileChangeRecordsForGroup(groupId: V2): List<MessageRecord> {
-    val groupRecipientId = SignalDatabase.recipients.getByGroupId(groupId).get()
-    val groupThreadId = SignalDatabase.threads.getThreadIdFor(groupRecipientId)
+    val groupRecipientId = PirtchDatabase.recipients.getByGroupId(groupId).get()
+    val groupThreadId = PirtchDatabase.threads.getThreadIdFor(groupRecipientId)
 
     return if (groupThreadId == null) {
       emptyList()
     } else {
-      SignalDatabase.messages.getProfileChangeDetailsRecords(
+      PirtchDatabase.messages.getProfileChangeDetailsRecords(
         groupThreadId,
         System.currentTimeMillis() - PROFILE_CHANGE_TIMEOUT.inWholeMilliseconds
       )

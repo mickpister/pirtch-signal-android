@@ -16,10 +16,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.database.select
-import org.signal.core.util.logging.Log
+import org.pirtch.core.database.select
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
-import org.thoughtcrime.securesms.testutil.SignalDatabaseRule
+import org.thoughtcrime.securesms.testutil.PirtchDatabaseRule
 import org.thoughtcrime.securesms.testutil.SystemOutLogger
 
 @Suppress("ClassName")
@@ -28,7 +28,7 @@ import org.thoughtcrime.securesms.testutil.SystemOutLogger
 class AttachmentTableTest_deleteAttachmentsForMessage {
 
   @get:Rule
-  val signalDatabaseRule = SignalDatabaseRule()
+  val pirtchDatabaseRule = PirtchDatabaseRule()
 
   @get:Rule
   val appDependencies = MockAppDependenciesRule()
@@ -49,7 +49,7 @@ class AttachmentTableTest_deleteAttachmentsForMessage {
     insertAttachment(messageId = messageId, metadataId = metadataId)
 
     // WHEN
-    SignalDatabase.attachments.deleteAttachmentsForMessage(messageId)
+    PirtchDatabase.attachments.deleteAttachmentsForMessage(messageId)
 
     // THEN
     assertThat(metadataExists(metadataId)).isFalse()
@@ -62,7 +62,7 @@ class AttachmentTableTest_deleteAttachmentsForMessage {
     insertAttachment(messageId = messageId, metadataId = null)
 
     // WHEN
-    SignalDatabase.attachments.deleteAttachmentsForMessage(messageId)
+    PirtchDatabase.attachments.deleteAttachmentsForMessage(messageId)
 
     // THEN — no assertion needed, just verifying no crash
   }
@@ -77,7 +77,7 @@ class AttachmentTableTest_deleteAttachmentsForMessage {
     insertAttachment(messageId = messageId2, metadataId = metadataId)
 
     // WHEN
-    SignalDatabase.attachments.deleteAttachmentsForMessage(messageId1)
+    PirtchDatabase.attachments.deleteAttachmentsForMessage(messageId1)
 
     // THEN
     assertThat(metadataExists(metadataId)).isTrue()
@@ -93,8 +93,8 @@ class AttachmentTableTest_deleteAttachmentsForMessage {
     insertAttachment(messageId = messageId2, metadataId = metadataId)
 
     // WHEN
-    SignalDatabase.attachments.deleteAttachmentsForMessage(messageId1)
-    SignalDatabase.attachments.deleteAttachmentsForMessage(messageId2)
+    PirtchDatabase.attachments.deleteAttachmentsForMessage(messageId1)
+    PirtchDatabase.attachments.deleteAttachmentsForMessage(messageId2)
 
     // THEN
     assertThat(metadataExists(metadataId)).isFalse()
@@ -103,15 +103,15 @@ class AttachmentTableTest_deleteAttachmentsForMessage {
   // region helpers
 
   private fun insertMetadata(plaintextHash: String): Long {
-    return SignalDatabase.attachmentMetadata.insert(plaintextHash, ByteArray(64) { it.toByte() })
+    return PirtchDatabase.attachmentMetadata.insert(plaintextHash, ByteArray(64) { it.toByte() })
   }
 
   private fun insertMessage(): Long {
-    return TestSms.insert(signalDatabaseRule.writeableDatabase)
+    return TestSms.insert(pirtchDatabaseRule.writeableDatabase)
   }
 
   private fun insertAttachment(messageId: Long, metadataId: Long?): Long {
-    return SignalDatabase.writableDatabase.insert(
+    return PirtchDatabase.writableDatabase.insert(
       AttachmentTable.TABLE_NAME,
       null,
       ContentValues().apply {
@@ -124,7 +124,7 @@ class AttachmentTableTest_deleteAttachmentsForMessage {
   }
 
   private fun metadataExists(metadataId: Long): Boolean {
-    return SignalDatabase.writableDatabase.select(AttachmentMetadataTable.ID)
+    return PirtchDatabase.writableDatabase.select(AttachmentMetadataTable.ID)
       .from(AttachmentMetadataTable.TABLE_NAME)
       .where("${AttachmentMetadataTable.ID} = ?", metadataId)
       .run()

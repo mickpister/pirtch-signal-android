@@ -8,11 +8,11 @@ package org.thoughtcrime.securesms.calls.links
 import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.schedulers.Schedulers
 import org.signal.ringrtc.CallLinkState
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.CallLinkUpdateSendJob
 import org.thoughtcrime.securesms.service.webrtc.links.CallLinkCredentials
-import org.thoughtcrime.securesms.service.webrtc.links.SignalCallLinkManager
+import org.thoughtcrime.securesms.service.webrtc.links.PirtchCallLinkManager
 import org.thoughtcrime.securesms.service.webrtc.links.UpdateCallLinkResult
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
 
@@ -24,10 +24,10 @@ import org.thoughtcrime.securesms.storage.StorageSyncHelper
  *   <li>Revoke link</li>
  * </ul>
  *
- * All of these will delegate to the [SignalCallLinkManager] but will additionally update the database state.
+ * All of these will delegate to the [PirtchCallLinkManager] but will additionally update the database state.
  */
 class UpdateCallLinkRepository(
-  private val callLinkManager: SignalCallLinkManager = AppDependencies.signalCallManager.callLinkManager
+  private val callLinkManager: PirtchCallLinkManager = AppDependencies.pirtchCallManager.callLinkManager
 ) {
   fun setCallName(credentials: CallLinkCredentials, name: String): Single<UpdateCallLinkResult> {
     return callLinkManager
@@ -60,11 +60,11 @@ class UpdateCallLinkRepository(
     return { result ->
       when (result) {
         is UpdateCallLinkResult.Update -> {
-          SignalDatabase.callLinks.updateCallLinkState(credentials.roomId, result.state)
+          PirtchDatabase.callLinks.updateCallLinkState(credentials.roomId, result.state)
           AppDependencies.jobManager.add(CallLinkUpdateSendJob(credentials.roomId))
         }
         is UpdateCallLinkResult.Delete -> {
-          SignalDatabase.callLinks.markRevoked(credentials.roomId)
+          PirtchDatabase.callLinks.markRevoked(credentials.roomId)
           AppDependencies.jobManager.add(CallLinkUpdateSendJob(credentials.roomId))
           StorageSyncHelper.scheduleSyncForDataChange()
         }

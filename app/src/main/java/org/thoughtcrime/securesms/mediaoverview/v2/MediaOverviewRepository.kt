@@ -19,24 +19,24 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.rx3.asFlow
 import kotlinx.coroutines.withContext
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.DimensionUnit
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.readToList
-import org.signal.mediaoverview.MediaOverviewAction
-import org.signal.mediaoverview.MediaOverviewItem
-import org.signal.mediaoverview.MediaOverviewState
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.DimensionUnit
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.readToList
+import org.pirtch.mediaoverview.MediaOverviewAction
+import org.pirtch.mediaoverview.MediaOverviewItem
+import org.pirtch.mediaoverview.MediaOverviewState
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment
 import org.thoughtcrime.securesms.conversation.ConversationIntents
 import org.thoughtcrime.securesms.database.AttachmentTable
 import org.thoughtcrime.securesms.database.DatabaseObserver
 import org.thoughtcrime.securesms.database.MediaTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.AttachmentDownloadJob
 import org.thoughtcrime.securesms.jobs.MultiDeviceDeleteSyncJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.mediapreview.MediaIntentFactory
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.AttachmentUtil
@@ -54,14 +54,14 @@ class MediaOverviewRepository(
 
   fun observeTitle(threadId: Long): Flow<String> {
     return flow {
-      val recipientId = SignalDatabase.threads.getRecipientForThreadId(threadId)?.id
+      val recipientId = PirtchDatabase.threads.getRecipientForThreadId(threadId)?.id
       if (recipientId != null) {
         emitAll(Recipient.live(recipientId).observable().asFlow())
       }
     }
       .map { it.getDisplayName(context) }
       .distinctUntilChanged()
-      .flowOn(SignalDispatchers.Default)
+      .flowOn(PirtchDispatchers.Default)
   }
 
   /**
@@ -81,8 +81,8 @@ class MediaOverviewRepository(
   }
 
   suspend fun getCount(threadId: Long, tab: MediaOverviewState.Tab): Int {
-    return withContext(SignalDispatchers.Default) {
-      val media = SignalDatabase.media
+    return withContext(PirtchDispatchers.Default) {
+      val media = PirtchDatabase.media
       when (tab) {
         MediaOverviewState.Tab.MEDIA -> media.getGalleryMediaCountForThread(threadId)
         MediaOverviewState.Tab.FILES -> media.getDocumentMediaCountForThread(threadId)
@@ -94,41 +94,41 @@ class MediaOverviewRepository(
   }
 
   suspend fun getPageRecords(threadId: Long, tab: MediaOverviewState.Tab, sorting: MediaOverviewState.Sorting, offset: Int, limit: Int): List<MediaTable.MediaRecord> {
-    return withContext(SignalDispatchers.Default) {
+    return withContext(PirtchDispatchers.Default) {
       query(threadId, tab, sorting, limit, offset).readToList { MediaTable.MediaRecord.from(it) }
     }
   }
 
   /** Every sender and conversation recipient [records] mention, resolved once each. */
   suspend fun resolveRecipients(records: List<MediaTable.MediaRecord>): Map<RecipientId, Recipient> {
-    return withContext(SignalDispatchers.Default) {
+    return withContext(PirtchDispatchers.Default) {
       val ids = records.flatMap { record -> listOfNotNull(record.recipientId.takeUnless { record.isOutgoing }, record.threadRecipientId) }.toSet()
       ids.associateWith { Recipient.resolved(it) }
     }
   }
 
   suspend fun toItems(records: List<MediaTable.MediaRecord>, recipients: Map<RecipientId, Recipient>): List<MediaOverviewItem> {
-    return withContext(SignalDispatchers.Default) {
-      val showArchiveHint = SignalStore.internal.showArchiveStateHint
+    return withContext(PirtchDispatchers.Default) {
+      val showArchiveHint = PirtchStore.internal.showArchiveStateHint
       records.map { toItem(it, recipients, showArchiveHint) }
     }
   }
 
   /** The current state of the items for [keys]. Keys that no longer exist are skipped. */
   suspend fun getItems(keys: Collection<MediaOverviewItem.Key>): List<MediaOverviewItem> {
-    return withContext(SignalDispatchers.Default) {
+    return withContext(PirtchDispatchers.Default) {
       val records = getRecords(keys)
       toItems(records, resolveRecipients(records))
     }
   }
 
   suspend fun getExistingKeys(keys: Collection<MediaOverviewItem.Key>): Set<MediaOverviewItem.Key> {
-    return withContext(SignalDispatchers.Default) { getRecords(keys).map { it.toKey() }.toSet() }
+    return withContext(PirtchDispatchers.Default) { getRecords(keys).map { it.toKey() }.toSet() }
   }
 
   /** Every item in [tab], mapped to its size, without loading the full records. */
   suspend fun getAllKeysWithSizes(threadId: Long, tab: MediaOverviewState.Tab, sorting: MediaOverviewState.Sorting): Map<MediaOverviewItem.Key, Long> {
-    return withContext(SignalDispatchers.Default) {
+    return withContext(PirtchDispatchers.Default) {
       query(threadId, tab, sorting, limit = 0, offset = 0).use { cursor ->
         val idColumn = cursor.getColumnIndexOrThrow(AttachmentTable.ID)
         val sizeColumn = cursor.getColumnIndexOrThrow(AttachmentTable.DATA_SIZE)
@@ -148,17 +148,17 @@ class MediaOverviewRepository(
     }
   }
 
-  fun isOptimizeStorageEnabled(): Boolean = SignalStore.backup.optimizeStorage
+  fun isOptimizeStorageEnabled(): Boolean = PirtchStore.backup.optimizeStorage
 
   suspend fun download(key: MediaOverviewItem.Key) {
-    withContext(SignalDispatchers.IO) {
+    withContext(PirtchDispatchers.IO) {
       getRecords(listOf(key)).firstOrNull()?.attachment?.let { AttachmentDownloadJob.downloadAttachmentIfNeeded(it) }
     }
   }
 
   /** Deletes the media for [keys], reporting how many have been processed as it goes. */
   suspend fun delete(keys: Collection<MediaOverviewItem.Key>, onProgress: (Int) -> Unit) {
-    withContext(SignalDispatchers.IO) {
+    withContext(PirtchDispatchers.IO) {
       val deletedMessageRecords = AttachmentUtil.deleteAttachments(getRecords(keys), onProgress)
       if (deletedMessageRecords.isNotEmpty()) {
         MultiDeviceDeleteSyncJob.enqueueMessageDeletes(deletedMessageRecords)
@@ -167,7 +167,7 @@ class MediaOverviewRepository(
   }
 
   suspend fun createPreviewIntent(key: MediaOverviewItem.Key, sorting: MediaOverviewState.Sorting, isAllThreads: Boolean): Intent? {
-    val record = withContext(SignalDispatchers.Default) { getRecords(listOf(key)).firstOrNull() } ?: return null
+    val record = withContext(PirtchDispatchers.Default) { getRecords(listOf(key)).firstOrNull() } ?: return null
     val attachment = record.attachment ?: return null
     val displayUri = attachment.displayUri ?: return null
 
@@ -204,10 +204,10 @@ class MediaOverviewRepository(
 
   /** An intent that opens the item's conversation scrolled to its message. */
   suspend fun createConversationIntent(key: MediaOverviewItem.Key): Intent? {
-    return withContext(SignalDispatchers.Default) {
+    return withContext(PirtchDispatchers.Default) {
       val record = getRecords(listOf(key)).firstOrNull() ?: return@withContext null
-      val dateReceived = SignalDatabase.messages.getMessageRecordOrNull(record.messageId)?.dateReceived ?: record.date
-      val position = SignalDatabase.messages.getMessagePositionInConversation(record.threadId, dateReceived)
+      val dateReceived = PirtchDatabase.messages.getMessageRecordOrNull(record.messageId)?.dateReceived ?: record.date
+      val position = PirtchDatabase.messages.getMessagePositionInConversation(record.threadId, dateReceived)
 
       ConversationIntents.createBuilderSync(context, record.threadRecipientId, record.threadId)
         .withStartingPosition(maxOf(0, position))
@@ -216,7 +216,7 @@ class MediaOverviewRepository(
   }
 
   suspend fun getSaveableMedia(keys: Collection<MediaOverviewItem.Key>): List<MediaOverviewAction.SaveableMedia> {
-    return withContext(SignalDispatchers.Default) {
+    return withContext(PirtchDispatchers.Default) {
       getRecords(keys).mapNotNull { record ->
         val uri = record.attachment?.uri ?: return@mapNotNull null
         val contentType = record.contentType ?: return@mapNotNull null
@@ -226,7 +226,7 @@ class MediaOverviewRepository(
   }
 
   private fun query(threadId: Long, tab: MediaOverviewState.Tab, sorting: MediaOverviewState.Sorting, limit: Int, offset: Int): Cursor {
-    val media = SignalDatabase.media
+    val media = PirtchDatabase.media
     val mediaTableSorting = sorting.toMediaTableSorting()
 
     return when (tab) {
@@ -241,7 +241,7 @@ class MediaOverviewRepository(
   private fun getRecords(keys: Collection<MediaOverviewItem.Key>): List<MediaTable.MediaRecord> {
     val attachmentIds = keys.filterIsInstance<MediaOverviewItem.Key.Attachment>().map { it.attachmentId }
     val messageIds = keys.filterIsInstance<MediaOverviewItem.Key.Message>().map { it.messageId }
-    return SignalDatabase.media.getMediaRecords(attachmentIds, messageIds).distinctBy { it.toKey() }
+    return PirtchDatabase.media.getMediaRecords(attachmentIds, messageIds).distinctBy { it.toKey() }
   }
 
   private fun toItem(record: MediaTable.MediaRecord, recipients: Map<RecipientId, Recipient>, showArchiveHint: Boolean): MediaOverviewItem {

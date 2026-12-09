@@ -25,21 +25,21 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.util.bytes
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.bytes
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.backup.RestoreState
 import org.thoughtcrime.securesms.backup.v2.ArchiveRestoreProgressState.RestoreStatus
 import org.thoughtcrime.securesms.database.AttachmentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.impl.BatteryNotLowConstraint
 import org.thoughtcrime.securesms.jobmanager.impl.DiskSpaceNotLowConstraint
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.jobmanager.impl.WifiConstraint
 import org.thoughtcrime.securesms.jobs.CheckRestoreMediaLeftJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
-import org.thoughtcrime.securesms.testutil.SignalStoreRule
+import org.thoughtcrime.securesms.testutil.PirtchStoreRule
 import org.thoughtcrime.securesms.testutil.SystemOutLogger
 
 @RunWith(RobolectricTestRunner::class)
@@ -47,7 +47,7 @@ import org.thoughtcrime.securesms.testutil.SystemOutLogger
 class ArchiveRestoreProgressTest {
 
   @get:Rule
-  val signalStore = SignalStoreRule()
+  val pirtchStore = PirtchStoreRule()
 
   @get:Rule
   val appDependencies = MockAppDependenciesRule()
@@ -70,10 +70,10 @@ class ArchiveRestoreProgressTest {
 
   @Before
   fun setUp() {
-    val signalDatabase = mockk<SignalDatabase>(relaxed = true)
-    mockkObject(SignalDatabase)
-    every { SignalDatabase.instance } returns signalDatabase
-    every { signalDatabase.attachmentTable } returns attachments
+    val pirtchDatabase = mockk<PirtchDatabase>(relaxed = true)
+    mockkObject(PirtchDatabase)
+    every { PirtchDatabase.instance } returns pirtchDatabase
+    every { pirtchDatabase.attachmentTable } returns attachments
     every { attachments.getRemainingRestorableAttachmentSize() } answers { remainingRestorableBytes }
 
     mockkObject(WifiConstraint.Companion)
@@ -93,33 +93,33 @@ class ArchiveRestoreProgressTest {
 
   @After
   fun tearDown() {
-    unmockkObject(SignalDatabase, WifiConstraint.Companion, BatteryNotLowConstraint.Companion, DiskSpaceNotLowConstraint)
+    unmockkObject(PirtchDatabase, WifiConstraint.Companion, BatteryNotLowConstraint.Companion, DiskSpaceNotLowConstraint)
     unmockkStatic(NetworkConstraint::class)
   }
 
   @Test
   fun `startup - clears a stale PENDING state`() {
-    SignalStore.backup.restoreState = RestoreState.PENDING
+    PirtchStore.backup.restoreState = RestoreState.PENDING
 
     ArchiveRestoreProgress.resetForTesting()
 
     assertThat(ArchiveRestoreProgress.state.restoreState).isEqualTo(RestoreState.NONE)
-    assertThat(SignalStore.backup.restoreState).isEqualTo(RestoreState.NONE)
+    assertThat(PirtchStore.backup.restoreState).isEqualTo(RestoreState.NONE)
   }
 
   @Test
   fun `startup - clears a stale RESTORING_DB state`() {
-    SignalStore.backup.restoreState = RestoreState.RESTORING_DB
+    PirtchStore.backup.restoreState = RestoreState.RESTORING_DB
 
     ArchiveRestoreProgress.resetForTesting()
 
     assertThat(ArchiveRestoreProgress.state.restoreState).isEqualTo(RestoreState.NONE)
-    assertThat(SignalStore.backup.restoreState).isEqualTo(RestoreState.NONE)
+    assertThat(PirtchStore.backup.restoreState).isEqualTo(RestoreState.NONE)
   }
 
   @Test
   fun `startup - a stale RESTORING_DB state no longer reports an active restore`() {
-    SignalStore.backup.restoreState = RestoreState.RESTORING_DB
+    PirtchStore.backup.restoreState = RestoreState.RESTORING_DB
 
     ArchiveRestoreProgress.resetForTesting()
 
@@ -131,12 +131,12 @@ class ArchiveRestoreProgressTest {
     givenMediaToRestore(bytes = 100)
 
     for (state in listOf(RestoreState.CALCULATING_MEDIA, RestoreState.RESTORING_MEDIA, RestoreState.CANCELING_MEDIA)) {
-      SignalStore.backup.restoreState = state
+      PirtchStore.backup.restoreState = state
 
       ArchiveRestoreProgress.resetForTesting()
 
       assertThat(ArchiveRestoreProgress.state.restoreState).isEqualTo(state)
-      assertThat(SignalStore.backup.restoreState).isEqualTo(state)
+      assertThat(PirtchStore.backup.restoreState).isEqualTo(state)
     }
   }
 
@@ -151,7 +151,7 @@ class ArchiveRestoreProgressTest {
   @Test
   fun `startup - seeds sizes from the persisted total`() {
     givenMediaToRestore(bytes = 100)
-    SignalStore.backup.restoreState = RestoreState.RESTORING_MEDIA
+    PirtchStore.backup.restoreState = RestoreState.RESTORING_MEDIA
 
     ArchiveRestoreProgress.resetForTesting()
 
@@ -165,7 +165,7 @@ class ArchiveRestoreProgressTest {
   fun `onRestorePending - persists PENDING and reports an active restore`() {
     ArchiveRestoreProgress.onRestorePending()
 
-    assertThat(SignalStore.backup.restoreState).isEqualTo(RestoreState.PENDING)
+    assertThat(PirtchStore.backup.restoreState).isEqualTo(RestoreState.PENDING)
     assertThat(ArchiveRestoreProgress.state.restoreState).isEqualTo(RestoreState.PENDING)
     assertThat(ArchiveRestoreProgress.state.activelyRestoring()).isTrue()
   }
@@ -175,7 +175,7 @@ class ArchiveRestoreProgressTest {
     ArchiveRestoreProgress.onRestorePending()
     ArchiveRestoreProgress.onRestoringDb()
 
-    assertThat(SignalStore.backup.restoreState).isEqualTo(RestoreState.RESTORING_DB)
+    assertThat(PirtchStore.backup.restoreState).isEqualTo(RestoreState.RESTORING_DB)
     assertThat(ArchiveRestoreProgress.state.restoreState).isEqualTo(RestoreState.RESTORING_DB)
     assertThat(ArchiveRestoreProgress.state.restoreStatus).isEqualTo(RestoreStatus.RESTORING)
   }
@@ -187,7 +187,7 @@ class ArchiveRestoreProgressTest {
 
     ArchiveRestoreProgress.onRestoreFailed()
 
-    assertThat(SignalStore.backup.restoreState).isEqualTo(RestoreState.NONE)
+    assertThat(PirtchStore.backup.restoreState).isEqualTo(RestoreState.NONE)
     assertThat(ArchiveRestoreProgress.state.activelyRestoring()).isFalse()
   }
 
@@ -197,7 +197,7 @@ class ArchiveRestoreProgressTest {
 
     ArchiveRestoreProgress.onRestoreCanceled()
 
-    assertThat(SignalStore.backup.restoreState).isEqualTo(RestoreState.NONE)
+    assertThat(PirtchStore.backup.restoreState).isEqualTo(RestoreState.NONE)
     assertThat(ArchiveRestoreProgress.state.restoreState).isEqualTo(RestoreState.NONE)
   }
 
@@ -208,7 +208,7 @@ class ArchiveRestoreProgressTest {
 
     ArchiveRestoreProgress.onRestoreCanceled()
 
-    assertThat(SignalStore.backup.restoreState).isEqualTo(RestoreState.NONE)
+    assertThat(PirtchStore.backup.restoreState).isEqualTo(RestoreState.NONE)
     assertThat(ArchiveRestoreProgress.state.restoreState).isEqualTo(RestoreState.NONE)
   }
 
@@ -219,7 +219,7 @@ class ArchiveRestoreProgressTest {
 
     ArchiveRestoreProgress.onRestoreCanceled()
 
-    assertThat(SignalStore.backup.restoreState).isEqualTo(RestoreState.CALCULATING_MEDIA)
+    assertThat(PirtchStore.backup.restoreState).isEqualTo(RestoreState.CALCULATING_MEDIA)
     assertThat(ArchiveRestoreProgress.state.restoreState).isEqualTo(RestoreState.CALCULATING_MEDIA)
   }
 
@@ -229,8 +229,8 @@ class ArchiveRestoreProgressTest {
 
     ArchiveRestoreProgress.onStartMediaRestore()
 
-    assertThat(SignalStore.backup.restoreState).isEqualTo(RestoreState.CALCULATING_MEDIA)
-    assertThat(SignalStore.backup.totalRestorableAttachmentSize).isEqualTo(100L)
+    assertThat(PirtchStore.backup.restoreState).isEqualTo(RestoreState.CALCULATING_MEDIA)
+    assertThat(PirtchStore.backup.totalRestorableAttachmentSize).isEqualTo(100L)
 
     val state = ArchiveRestoreProgress.state
     assertThat(state.restoreState).isEqualTo(RestoreState.CALCULATING_MEDIA)
@@ -247,7 +247,7 @@ class ArchiveRestoreProgressTest {
     ArchiveRestoreProgress.onRestoringMedia()
 
     val state = ArchiveRestoreProgress.state
-    assertThat(SignalStore.backup.restoreState).isEqualTo(RestoreState.RESTORING_MEDIA)
+    assertThat(PirtchStore.backup.restoreState).isEqualTo(RestoreState.RESTORING_MEDIA)
     assertThat(state.restoreState).isEqualTo(RestoreState.RESTORING_MEDIA)
     assertThat(state.restoreStatus).isEqualTo(RestoreStatus.RESTORING)
     assertThat(state.needRestoreMediaService()).isTrue()
@@ -260,7 +260,7 @@ class ArchiveRestoreProgressTest {
 
     ArchiveRestoreProgress.onCancelMediaRestore()
 
-    assertThat(SignalStore.backup.restoreState).isEqualTo(RestoreState.CANCELING_MEDIA)
+    assertThat(PirtchStore.backup.restoreState).isEqualTo(RestoreState.CANCELING_MEDIA)
     assertThat(ArchiveRestoreProgress.state.restoreState).isEqualTo(RestoreState.CANCELING_MEDIA)
   }
 
@@ -273,8 +273,8 @@ class ArchiveRestoreProgressTest {
     ArchiveRestoreProgress.allMediaRestored()
 
     val state = ArchiveRestoreProgress.state
-    assertThat(SignalStore.backup.restoreState).isEqualTo(RestoreState.NONE)
-    assertThat(SignalStore.backup.totalRestorableAttachmentSize).isEqualTo(0L)
+    assertThat(PirtchStore.backup.restoreState).isEqualTo(RestoreState.NONE)
+    assertThat(PirtchStore.backup.totalRestorableAttachmentSize).isEqualTo(0L)
     assertThat(state.restoreState).isEqualTo(RestoreState.NONE)
     assertThat(state.restoreStatus).isEqualTo(RestoreStatus.FINISHED)
   }
@@ -288,7 +288,7 @@ class ArchiveRestoreProgressTest {
     ArchiveRestoreProgress.allMediaRestored()
 
     val state = ArchiveRestoreProgress.state
-    assertThat(SignalStore.backup.restoreState).isEqualTo(RestoreState.NONE)
+    assertThat(PirtchStore.backup.restoreState).isEqualTo(RestoreState.NONE)
     assertThat(state.restoreStatus).isEqualTo(RestoreStatus.NONE)
     assertThat(state.hasActivelyRestoredThisRun).isFalse()
     assertThat(state.totalToRestoreThisRun).isEqualTo(0.bytes)
@@ -296,12 +296,12 @@ class ArchiveRestoreProgressTest {
 
   @Test
   fun `allMediaRestored - does nothing when no restore is running`() {
-    SignalStore.backup.totalRestorableAttachmentSize = 100
+    PirtchStore.backup.totalRestorableAttachmentSize = 100
 
     ArchiveRestoreProgress.allMediaRestored()
 
-    assertThat(SignalStore.backup.restoreState).isEqualTo(RestoreState.NONE)
-    assertThat(SignalStore.backup.totalRestorableAttachmentSize).isEqualTo(100L)
+    assertThat(PirtchStore.backup.restoreState).isEqualTo(RestoreState.NONE)
+    assertThat(PirtchStore.backup.totalRestorableAttachmentSize).isEqualTo(100L)
   }
 
   @Test
@@ -321,11 +321,11 @@ class ArchiveRestoreProgressTest {
 
   @Test
   fun `update - clears a media restore with nothing left to restore`() {
-    SignalStore.backup.restoreState = RestoreState.RESTORING_MEDIA
+    PirtchStore.backup.restoreState = RestoreState.RESTORING_MEDIA
 
     ArchiveRestoreProgress.forceUpdate()
 
-    assertThat(SignalStore.backup.restoreState).isEqualTo(RestoreState.NONE)
+    assertThat(PirtchStore.backup.restoreState).isEqualTo(RestoreState.NONE)
     assertThat(ArchiveRestoreProgress.state.restoreState).isEqualTo(RestoreState.NONE)
   }
 
@@ -336,7 +336,7 @@ class ArchiveRestoreProgressTest {
 
     ArchiveRestoreProgress.forceUpdate()
 
-    assertThat(SignalStore.backup.restoreState).isEqualTo(RestoreState.RESTORING_DB)
+    assertThat(PirtchStore.backup.restoreState).isEqualTo(RestoreState.RESTORING_DB)
   }
 
   @Test
@@ -386,7 +386,7 @@ class ArchiveRestoreProgressTest {
   @Test
   fun `update - reports not enough disk space when the remaining media will not fit`() {
     givenMediaToRestore(bytes = 100)
-    SignalStore.backup.spaceAvailableOnDiskBytes = 50
+    PirtchStore.backup.spaceAvailableOnDiskBytes = 50
     ArchiveRestoreProgress.onRestoringMedia()
 
     assertThat(ArchiveRestoreProgress.state.restoreStatus).isEqualTo(RestoreStatus.NOT_ENOUGH_DISK_SPACE)
@@ -394,7 +394,7 @@ class ArchiveRestoreProgressTest {
 
   @Test
   fun `update - reports a local restore directory error`() {
-    SignalStore.backup.localRestoreDirectoryError = true
+    PirtchStore.backup.localRestoreDirectoryError = true
 
     ArchiveRestoreProgress.forceUpdate()
 
@@ -403,19 +403,19 @@ class ArchiveRestoreProgressTest {
 
   @Test
   fun `clearLocalRestoreDirectoryError - clears the error status`() {
-    SignalStore.backup.localRestoreDirectoryError = true
+    PirtchStore.backup.localRestoreDirectoryError = true
     ArchiveRestoreProgress.forceUpdate()
 
     ArchiveRestoreProgress.clearLocalRestoreDirectoryError()
 
-    assertThat(SignalStore.backup.localRestoreDirectoryError).isFalse()
+    assertThat(PirtchStore.backup.localRestoreDirectoryError).isFalse()
     assertThat(ArchiveRestoreProgress.state.restoreStatus).isEqualTo(RestoreStatus.NONE)
   }
 
   @Test
   fun `checkForStalledRestore - enqueues a recovery check when media remains but no jobs are running`() {
     givenMediaToRestore(bytes = 100)
-    SignalStore.backup.restoreState = RestoreState.RESTORING_MEDIA
+    PirtchStore.backup.restoreState = RestoreState.RESTORING_MEDIA
     every { AppDependencies.jobManager.areFactoriesEmpty(any()) } returns true
 
     ArchiveRestoreProgress.checkForStalledRestore()
@@ -426,7 +426,7 @@ class ArchiveRestoreProgressTest {
   @Test
   fun `checkForStalledRestore - does nothing while restore jobs are still running`() {
     givenMediaToRestore(bytes = 100)
-    SignalStore.backup.restoreState = RestoreState.RESTORING_MEDIA
+    PirtchStore.backup.restoreState = RestoreState.RESTORING_MEDIA
     every { AppDependencies.jobManager.areFactoriesEmpty(any()) } returns false
 
     ArchiveRestoreProgress.checkForStalledRestore()
@@ -437,6 +437,6 @@ class ArchiveRestoreProgressTest {
 
   private fun givenMediaToRestore(bytes: Long) {
     remainingRestorableBytes = bytes
-    SignalStore.backup.totalRestorableAttachmentSize = bytes
+    PirtchStore.backup.totalRestorableAttachmentSize = bytes
   }
 }

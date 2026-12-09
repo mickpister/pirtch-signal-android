@@ -2,21 +2,21 @@ package org.thoughtcrime.securesms.database
 
 import android.content.Context
 import android.database.Cursor
-import org.signal.core.database.SqlUtil
-import org.signal.core.database.delete
-import org.signal.core.database.deleteAll
-import org.signal.core.database.insertInto
-import org.signal.core.database.select
-import org.signal.core.database.update
-import org.signal.core.database.withinTransaction
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToList
-import org.signal.core.util.requireInt
-import org.signal.core.util.requireLong
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.database.delete
+import org.pirtch.core.database.deleteAll
+import org.pirtch.core.database.insertInto
+import org.pirtch.core.database.select
+import org.pirtch.core.database.update
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.requireInt
+import org.pirtch.core.util.requireLong
 import org.thoughtcrime.securesms.database.model.Mention
 
-class MentionTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTable(context, databaseHelper), RecipientIdDatabaseReference, ThreadIdDatabaseReference {
+class MentionTable(context: Context, databaseHelper: PirtchDatabase) : DatabaseTable(context, databaseHelper), RecipientIdDatabaseReference, ThreadIdDatabaseReference {
 
   companion object {
     private val TAG = Log.tag(MentionTable::class)

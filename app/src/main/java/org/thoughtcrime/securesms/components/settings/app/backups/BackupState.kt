@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.components.settings.app.backups
 
-import org.signal.core.util.money.FiatMoney
+import org.pirtch.core.util.money.FiatMoney
 import org.thoughtcrime.securesms.backup.v2.MessageBackupTier
 import org.thoughtcrime.securesms.backup.v2.ui.subscription.MessageBackupsType
 import kotlin.time.Duration
@@ -85,7 +85,7 @@ sealed interface BackupState {
   ) : WithTypeAndRenewalTime
 
   /**
-   * Subscription mismatch detected: we have a Signal subscription with no corresponding Google Play purchase.
+   * Subscription mismatch detected: we have a Pirtch subscription with no corresponding Google Play purchase.
    *
    * @param isBilledThroughOtherStore The subscription is billed through another platform's store, so Google Play will
    *                                  never report a purchase for it.

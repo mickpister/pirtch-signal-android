@@ -3,25 +3,25 @@ package org.thoughtcrime.securesms.crypto.storage;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.logging.Log;
 import org.signal.libsignal.protocol.NoSessionException;
 import org.signal.libsignal.protocol.SignalProtocolAddress;
 import org.signal.libsignal.protocol.state.SessionRecord;
 import org.thoughtcrime.securesms.crypto.ReentrantSessionLock;
 import org.thoughtcrime.securesms.database.SessionTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.recipients.Recipient;
-import org.whispersystems.signalservice.api.SignalServiceSessionStore;
-import org.whispersystems.signalservice.api.SignalSessionLock;
-import org.signal.core.models.ServiceId;
+import org.whispersystems.pirtchservice.api.PirtchServiceSessionStore;
+import org.whispersystems.pirtchservice.api.PirtchSessionLock;
+import org.pirtch.core.models.ServiceId;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-public class TextSecureSessionStore implements SignalServiceSessionStore {
+public class TextSecureSessionStore implements PirtchServiceSessionStore {
 
   private static final String TAG = Log.tag(TextSecureSessionStore.class);
 
@@ -33,8 +33,8 @@ public class TextSecureSessionStore implements SignalServiceSessionStore {
 
   @Override
   public SessionRecord loadSession(@NonNull SignalProtocolAddress address) {
-    try (SignalSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
-      SessionRecord sessionRecord = SignalDatabase.sessions().load(accountId, address);
+    try (PirtchSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
+      SessionRecord sessionRecord = PirtchDatabase.sessions().load(accountId, address);
 
       if (sessionRecord == null) {
         Log.w(TAG, "No existing session information found for " + address);
@@ -47,8 +47,8 @@ public class TextSecureSessionStore implements SignalServiceSessionStore {
 
   @Override
   public List<SessionRecord> loadExistingSessions(List<SignalProtocolAddress> addresses) throws NoSessionException {
-    try (SignalSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
-      List<SessionRecord> sessionRecords = SignalDatabase.sessions().load(accountId, addresses);
+    try (PirtchSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
+      List<SessionRecord> sessionRecords = PirtchDatabase.sessions().load(accountId, addresses);
 
       if (sessionRecords.size() != addresses.size()) {
         String message = "Mismatch! Asked for " + addresses.size() + " sessions, but only found " + sessionRecords.size() + "!";
@@ -66,15 +66,15 @@ public class TextSecureSessionStore implements SignalServiceSessionStore {
 
   @Override
   public void storeSession(@NonNull SignalProtocolAddress address, @NonNull SessionRecord record) {
-    try (SignalSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
-      SignalDatabase.sessions().store(accountId, address, record);
+    try (PirtchSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
+      PirtchDatabase.sessions().store(accountId, address, record);
     }
   }
 
   @Override
   public boolean containsSession(SignalProtocolAddress address) {
-    try (SignalSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
-      SessionRecord sessionRecord = SignalDatabase.sessions().load(accountId, address);
+    try (PirtchSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
+      SessionRecord sessionRecord = PirtchDatabase.sessions().load(accountId, address);
 
       return sessionRecord != null && sessionRecord.hasSenderChain();
     }
@@ -82,31 +82,31 @@ public class TextSecureSessionStore implements SignalServiceSessionStore {
 
   @Override
   public void deleteSession(SignalProtocolAddress address) {
-    try (SignalSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
+    try (PirtchSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
       Log.w(TAG, "Deleting session for " + address);
-      SignalDatabase.sessions().delete(accountId, address);
+      PirtchDatabase.sessions().delete(accountId, address);
     }
   }
 
   @Override
   public void deleteAllSessions(String name) {
-    try (SignalSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
+    try (PirtchSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
       Log.w(TAG, "Deleting all sessions for " + name);
-      SignalDatabase.sessions().deleteAllFor(accountId, name);
+      PirtchDatabase.sessions().deleteAllFor(accountId, name);
     }
   }
 
   @Override
   public List<Integer> getSubDeviceSessions(String name) {
-    try (SignalSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
-      return SignalDatabase.sessions().getSubDevices(accountId, name);
+    try (PirtchSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
+      return PirtchDatabase.sessions().getSubDevices(accountId, name);
     }
   }
 
   @Override
   public Map<SignalProtocolAddress, SessionRecord> getAllAddressesWithActiveSessions(List<String> addressNames) {
-    try (SignalSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
-      return SignalDatabase.sessions()
+    try (PirtchSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
+      return PirtchDatabase.sessions()
                            .getAllFor(accountId, addressNames)
                            .stream()
                            .filter(row -> isActive(row.getRecord()))
@@ -116,23 +116,23 @@ public class TextSecureSessionStore implements SignalServiceSessionStore {
 
   @Override
   public void archiveSession(SignalProtocolAddress address) {
-    try (SignalSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
-      SessionRecord session = SignalDatabase.sessions().load(accountId, address);
+    try (PirtchSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
+      SessionRecord session = PirtchDatabase.sessions().load(accountId, address);
       if (session != null) {
         session.archiveCurrentState();
-        SignalDatabase.sessions().store(accountId, address, session);
+        PirtchDatabase.sessions().store(accountId, address, session);
       }
     }
   }
   
   public void archiveSession(@NonNull ServiceId serviceId, int deviceId) {
-    try (SignalSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
+    try (PirtchSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
       archiveSession(new SignalProtocolAddress(serviceId.toString(), deviceId));
     }
   }
 
   public void archiveSessions(@NonNull RecipientId recipientId, int deviceId) {
-    try (SignalSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
+    try (PirtchSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
       Recipient recipient = Recipient.resolved(recipientId);
 
       if (recipient.getHasAci()) {
@@ -146,7 +146,7 @@ public class TextSecureSessionStore implements SignalServiceSessionStore {
   }
 
   public void archiveSessions(@NonNull RecipientId recipientId) {
-    try (SignalSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
+    try (PirtchSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
       Recipient recipient = Recipient.resolved(recipientId);
 
       if (recipient.getHasAci()) {
@@ -164,8 +164,8 @@ public class TextSecureSessionStore implements SignalServiceSessionStore {
   }
 
   public void archiveSiblingSessions(@NonNull SignalProtocolAddress address) {
-    try (SignalSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
-      List<SessionTable.SessionRow> sessions = SignalDatabase.sessions().getAllFor(accountId, address.getName());
+    try (PirtchSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
+      List<SessionTable.SessionRow> sessions = PirtchDatabase.sessions().getAllFor(accountId, address.getName());
 
       for (SessionTable.SessionRow row : sessions) {
         if (row.getDeviceId() != address.getDeviceId()) {
@@ -177,8 +177,8 @@ public class TextSecureSessionStore implements SignalServiceSessionStore {
   }
 
   public void archiveAllSessions() {
-    try (SignalSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
-      List<SessionTable.SessionRow> sessions = SignalDatabase.sessions().getAll(accountId);
+    try (PirtchSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
+      List<SessionTable.SessionRow> sessions = PirtchDatabase.sessions().getAll(accountId);
 
       for (SessionTable.SessionRow row : sessions) {
         row.getRecord().archiveCurrentState();

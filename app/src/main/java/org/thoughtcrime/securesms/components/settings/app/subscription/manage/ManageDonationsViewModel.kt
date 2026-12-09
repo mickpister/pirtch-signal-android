@@ -17,12 +17,12 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.reactive.asFlow
 import kotlinx.coroutines.rx3.asFlow
-import org.signal.core.util.logging.Log
-import org.signal.donations.InAppPaymentType
+import org.pirtch.core.util.logging.Log
+import org.pirtch.donations.InAppPaymentType
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository
 import org.thoughtcrime.securesms.components.settings.app.subscription.RecurringInAppPaymentRepository
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.database.model.databaseprotos.DonationErrorValue
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
@@ -60,7 +60,7 @@ class ManageDonationsViewModel : ViewModel() {
       InAppPaymentsRepository.observeInAppPaymentRedemption(InAppPaymentType.RECURRING_DONATION)
         .asFlow()
         .flatMapLatest { redemptionStatus ->
-          val latestPayment = SignalDatabase.inAppPayments.getLatestInAppPaymentByType(InAppPaymentType.RECURRING_DONATION)
+          val latestPayment = PirtchDatabase.inAppPayments.getLatestInAppPaymentByType(InAppPaymentType.RECURRING_DONATION)
           if (latestPayment == null) {
             flowOf(redemptionStatus to null)
           } else {
@@ -87,7 +87,7 @@ class ManageDonationsViewModel : ViewModel() {
             is DonationRedemptionJobStatus.PendingExternalVerification -> redemptionStatus.pendingOneTimeDonation
             is DonationRedemptionJobStatus.PendingReceiptRedemption,
             is DonationRedemptionJobStatus.PendingReceiptRequest -> {
-              val latestPayment = SignalDatabase.inAppPayments.getLatestInAppPaymentByType(InAppPaymentType.ONE_TIME_DONATION)
+              val latestPayment = PirtchDatabase.inAppPayments.getLatestInAppPaymentByType(InAppPaymentType.ONE_TIME_DONATION)
               latestPayment?.toPendingOneTimeDonation()
             }
             else -> null
@@ -138,7 +138,7 @@ class ManageDonationsViewModel : ViewModel() {
       }
     }
 
-    disposables += Single.fromCallable { SignalDatabase.donationReceipts.hasReceipts() }.subscribeOn(Schedulers.io()).subscribe { hasReceipts ->
+    disposables += Single.fromCallable { PirtchDatabase.donationReceipts.hasReceipts() }.subscribeOn(Schedulers.io()).subscribe { hasReceipts ->
       store.update { it.copy(hasReceipts = hasReceipts) }
     }
 

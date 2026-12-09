@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.backup.v2.ui.warning
 
-import org.signal.core.models.AccountEntropyPool
+import org.pirtch.core.models.AccountEntropyPool
 
 /**
  * Detects whether a block of text contains the user's own [AccountEntropyPool] (recovery key).

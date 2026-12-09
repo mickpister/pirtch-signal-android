@@ -8,12 +8,12 @@ package org.thoughtcrime.securesms.database.helpers.migration
 import android.app.Application
 import androidx.core.content.contentValuesOf
 import okio.IOException
-import org.signal.archive.proto.GroupMemberAddedUpdate
-import org.signal.core.models.ServiceId
-import org.signal.core.util.forEach
-import org.signal.core.util.logging.Log
-import org.signal.core.util.requireBlob
-import org.signal.core.util.requireLong
+import org.pirtch.archive.proto.GroupMemberAddedUpdate
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.util.forEach
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.requireBlob
+import org.pirtch.core.util.requireLong
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 import org.thoughtcrime.securesms.database.model.databaseprotos.MessageExtras
 
@@ -21,7 +21,7 @@ import org.thoughtcrime.securesms.database.model.databaseprotos.MessageExtras
  * Ensure we store ACIs only in the ACI fields for [GroupMemberAddedUpdate.updaterAci] in [GroupMemberAddedUpdate].
  */
 @Suppress("ClassName")
-object V264_FixGroupAddMemberUpdate : SignalDatabaseMigration {
+object V264_FixGroupAddMemberUpdate : PirtchDatabaseMigration {
 
   private val TAG = Log.tag(V264_FixGroupAddMemberUpdate::class)
 

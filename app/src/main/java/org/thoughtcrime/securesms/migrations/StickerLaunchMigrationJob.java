@@ -5,14 +5,14 @@ import android.content.Context;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.StickerTables;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.jobmanager.Job;
 import org.thoughtcrime.securesms.jobmanager.JobManager;
 import org.thoughtcrime.securesms.jobs.MultiDeviceStickerPackOperationJob;
 import org.thoughtcrime.securesms.jobs.StickerPackDownloadJob;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.stickers.BlessedPacks;
 
 public class StickerLaunchMigrationJob extends MigrationJob {
@@ -50,7 +50,7 @@ public class StickerLaunchMigrationJob extends MigrationJob {
 
   private static void installPack(@NonNull Context context, @NonNull BlessedPacks.Pack pack) {
     JobManager    jobManager      = AppDependencies.getJobManager();
-    StickerTables stickerDatabase = SignalDatabase.stickers();
+    StickerTables stickerDatabase = PirtchDatabase.stickers();
 
     if (stickerDatabase.isPackAvailableAsReference(pack.getPackId())) {
       stickerDatabase.markPackAsInstalled(pack.getPackId(), false);
@@ -58,7 +58,7 @@ public class StickerLaunchMigrationJob extends MigrationJob {
 
     jobManager.add(StickerPackDownloadJob.forInstall(pack.getPackId(), pack.getPackKey(), false));
 
-    if (SignalStore.account().isMultiDevice()) {
+    if (PirtchStore.account().isMultiDevice()) {
       jobManager.add(new MultiDeviceStickerPackOperationJob(pack.getPackId(), pack.getPackKey(), MultiDeviceStickerPackOperationJob.Type.INSTALL));
     }
   }

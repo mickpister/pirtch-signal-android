@@ -13,7 +13,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Specifically, we add a CHECK constraint to the `pni` column to ensure that we only put serialized PNI's in there.
  */
 @Suppress("ClassName")
-object V201_RecipientTableValidations : SignalDatabaseMigration {
+object V201_RecipientTableValidations : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL(
       """
@@ -98,10 +98,10 @@ object V201_RecipientTableValidations : SignalDatabaseMigration {
           profile_key, 
           profile_key_credential, 
           profile_sharing, 
-          signal_profile_name, 
+          pirtch_profile_name, 
           profile_family_name, 
           profile_joined_name, 
-          signal_profile_avatar, 
+          pirtch_profile_avatar, 
           last_profile_fetch, 
           system_given_name, 
           system_family_name, 

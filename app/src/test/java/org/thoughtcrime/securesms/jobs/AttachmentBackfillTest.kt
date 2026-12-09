@@ -28,14 +28,14 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.attachments.Cdn
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment
 import org.thoughtcrime.securesms.contactshare.Contact
 import org.thoughtcrime.securesms.database.AttachmentTable
 import org.thoughtcrime.securesms.database.MessageTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.MessageRecord
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord
 import org.thoughtcrime.securesms.database.model.StoryType
@@ -43,7 +43,7 @@ import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.JobManager
 import org.thoughtcrime.securesms.linkpreview.LinkPreview
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
-import org.thoughtcrime.securesms.testutil.MockSignalStoreRule
+import org.thoughtcrime.securesms.testutil.MockPirtchStoreRule
 import org.thoughtcrime.securesms.testutil.SystemOutLogger
 
 @RunWith(RobolectricTestRunner::class)
@@ -55,7 +55,7 @@ class AttachmentBackfillTest {
   }
 
   @get:Rule
-  val mockSignalStore = MockSignalStoreRule()
+  val mockPirtchStore = MockPirtchStoreRule()
 
   @get:Rule
   val appDependencies = MockAppDependenciesRule()
@@ -68,14 +68,14 @@ class AttachmentBackfillTest {
   fun setUp() {
     Log.initialize(SystemOutLogger())
 
-    every { mockSignalStore.account.isLinkedDevice } returns true
-    every { mockSignalStore.account.isPrimaryDevice } returns false
+    every { mockPirtchStore.account.isLinkedDevice } returns true
+    every { mockPirtchStore.account.isPrimaryDevice } returns false
 
     jobManager = AppDependencies.jobManager
 
     messages = mockk(relaxed = true)
-    mockkObject(SignalDatabase.Companion)
-    every { SignalDatabase.messages } returns messages
+    mockkObject(PirtchDatabase.Companion)
+    every { PirtchDatabase.messages } returns messages
 
     record = mockk(relaxed = true)
     every { record.isOutgoing } returns false
@@ -86,7 +86,7 @@ class AttachmentBackfillTest {
   fun tearDown() {
     // Restore the production scope so a test-scheduler scope can't leak into the next test.
     AttachmentBackfill.timeoutScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
-    unmockkObject(SignalDatabase.Companion)
+    unmockkObject(PirtchDatabase.Companion)
   }
 
   /**
@@ -152,7 +152,7 @@ class AttachmentBackfillTest {
 
   @Test
   fun `skips when primary device`() {
-    every { mockSignalStore.account.isPrimaryDevice } returns true
+    every { mockPirtchStore.account.isPrimaryDevice } returns true
     val messageId = nextMessageId()
 
     AttachmentBackfill.maybeRequest(messageId, attachmentFor(messageId))
@@ -297,7 +297,7 @@ class AttachmentBackfillTest {
     every { messages.getMessageRecordOrNull(any()) } returns mmsRecord
 
     val attachmentsTable = mockk<AttachmentTable>()
-    every { SignalDatabase.attachments } returns attachmentsTable
+    every { PirtchDatabase.attachments } returns attachmentsTable
     // Deliberately out of display order to prove the contract sorts.
     every { attachmentsTable.getAttachmentsForMessage(messageId) } returns listOf(body2, longText, quote, body1, preview, contact)
 

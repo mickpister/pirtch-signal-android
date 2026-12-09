@@ -16,7 +16,7 @@ import java.io.IOException
 /**
  * OkHttp interceptor that short-circuits requests to [matchHosts] (Stripe) with responses from the
  * shared [EndpointResponder], leaving all other requests untouched. Because it sits below
- * [org.signal.donations.StripeApi], the real request building and response/error parsing
+ * [org.pirtch.donations.StripeApi], the real request building and response/error parsing
  * (`checkResponseForErrors`, `getNextAction`) run against the canned bodies — so decline, failure,
  * and 3DS `next_action` payloads flow through production code exactly as they would live.
  */

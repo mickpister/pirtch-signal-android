@@ -17,15 +17,15 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
 import org.thoughtcrime.securesms.transport.UndeliverableMessageException
-import org.whispersystems.signalservice.api.messages.SignalServiceDataMessage
-import org.whispersystems.signalservice.internal.push.Content
-import org.whispersystems.signalservice.internal.push.DataMessage
-import org.whispersystems.signalservice.internal.push.EditMessage
-import org.whispersystems.signalservice.internal.push.GroupContextV2
-import org.whispersystems.signalservice.internal.push.SyncMessage
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceDataMessage
+import org.whispersystems.pirtchservice.internal.push.Content
+import org.whispersystems.pirtchservice.internal.push.DataMessage
+import org.whispersystems.pirtchservice.internal.push.EditMessage
+import org.whispersystems.pirtchservice.internal.push.GroupContextV2
+import org.whispersystems.pirtchservice.internal.push.SyncMessage
 
 @RunWith(RobolectricTestRunner::class)
 @Config(manifest = Config.NONE, application = Application::class)
@@ -37,7 +37,7 @@ class GroupUtilTest {
   @Test
   fun setDataMessageGroupContext_attachesContextForHealthyGroup() {
     val group = recipients.createGroup(recipients.createRecipient("Member One"))
-    val builder = SignalServiceDataMessage.newBuilder().withTimestamp(1L)
+    val builder = PirtchServiceDataMessage.newBuilder().withTimestamp(1L)
 
     GroupUtil.setDataMessageGroupContext(ApplicationProvider.getApplicationContext(), builder, group.groupId.requirePush())
 
@@ -49,11 +49,11 @@ class GroupUtilTest {
     val group = recipients.createGroup(recipients.createRecipient("Member One"))
 
     // Multi-device keeps the group stub but strips its V2 properties once left and deleted.
-    every { recipients.signalStore.account.isMultiDevice } returns true
-    SignalDatabase.groups.setMember(group.groupId, false)
-    SignalDatabase.groups.clearGroupIfLeftAndDeleted(group.groupId)
+    every { recipients.pirtchStore.account.isMultiDevice } returns true
+    PirtchDatabase.groups.setMember(group.groupId, false)
+    PirtchDatabase.groups.clearGroupIfLeftAndDeleted(group.groupId)
 
-    val builder = SignalServiceDataMessage.newBuilder().withTimestamp(1L)
+    val builder = PirtchServiceDataMessage.newBuilder().withTimestamp(1L)
     GroupUtil.setDataMessageGroupContext(ApplicationProvider.getApplicationContext(), builder, group.groupId.requirePush())
   }
 

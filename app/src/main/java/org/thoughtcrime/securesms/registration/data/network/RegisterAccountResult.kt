@@ -5,18 +5,18 @@
 
 package org.thoughtcrime.securesms.registration.data.network
 
-import org.signal.network.NetworkResult
-import org.signal.network.exceptions.MalformedRequestException
+import org.pirtch.network.NetworkResult
+import org.pirtch.network.exceptions.MalformedRequestException
 import org.thoughtcrime.securesms.pin.SvrWrongPinException
 import org.thoughtcrime.securesms.registration.data.AccountRegistrationResult
-import org.whispersystems.signalservice.api.SvrNoDataException
-import org.whispersystems.signalservice.api.push.exceptions.AuthorizationFailedException
-import org.whispersystems.signalservice.api.push.exceptions.IncorrectRegistrationRecoveryPasswordException
-import org.whispersystems.signalservice.api.push.exceptions.RateLimitException
-import org.whispersystems.signalservice.api.svr.Svr3Credentials
-import org.whispersystems.signalservice.internal.push.AuthCredentials
-import org.whispersystems.signalservice.internal.push.LockedException
-import org.whispersystems.signalservice.internal.push.VerifyAccountResponse
+import org.whispersystems.pirtchservice.api.SvrNoDataException
+import org.whispersystems.pirtchservice.api.push.exceptions.AuthorizationFailedException
+import org.whispersystems.pirtchservice.api.push.exceptions.IncorrectRegistrationRecoveryPasswordException
+import org.whispersystems.pirtchservice.api.push.exceptions.RateLimitException
+import org.whispersystems.pirtchservice.api.svr.Svr3Credentials
+import org.whispersystems.pirtchservice.internal.push.AuthCredentials
+import org.whispersystems.pirtchservice.internal.push.LockedException
+import org.whispersystems.pirtchservice.internal.push.VerifyAccountResponse
 
 /**
  * This is a processor to map a [VerifyAccountResponse] to all the known outcomes.

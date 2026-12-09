@@ -5,8 +5,8 @@ import android.os.Build;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.DeviceProperties;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.DeviceProperties;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.components.webrtc.BroadcastVideoSink;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.events.WebRtcViewModel;
@@ -15,7 +15,7 @@ import org.thoughtcrime.securesms.ringrtc.RemotePeer;
 import org.thoughtcrime.securesms.events.CallParticipant;
 import org.thoughtcrime.securesms.service.webrtc.state.WebRtcServiceState;
 import org.thoughtcrime.securesms.webrtc.audio.AudioDeviceMapping;
-import org.thoughtcrime.securesms.webrtc.audio.SignalAudioManager;
+import org.thoughtcrime.securesms.webrtc.audio.PirtchAudioManager;
 
 import java.util.Set;
 
@@ -31,7 +31,7 @@ public abstract class DeviceAwareActionProcessor extends WebRtcActionProcessor {
   }
 
   @Override
-  protected @NonNull WebRtcServiceState handleAudioDeviceChanged(@NonNull WebRtcServiceState currentState, @NonNull SignalAudioManager.AudioDevice activeDevice, @NonNull Set<SignalAudioManager.AudioDevice> availableDevices) {
+  protected @NonNull WebRtcServiceState handleAudioDeviceChanged(@NonNull WebRtcServiceState currentState, @NonNull PirtchAudioManager.AudioDevice activeDevice, @NonNull Set<PirtchAudioManager.AudioDevice> availableDevices) {
     Log.i(tag, "handleAudioDeviceChanged(): active: " + activeDevice + " available: " + availableDevices);
 
     if (currentState.getCallInfoState().getCallState() == WebRtcViewModel.State.CALL_CONNECTED) {
@@ -51,7 +51,7 @@ public abstract class DeviceAwareActionProcessor extends WebRtcActionProcessor {
   }
 
   @Override
-  protected @NonNull WebRtcServiceState handleSetUserAudioDevice(@NonNull WebRtcServiceState currentState, @NonNull SignalAudioManager.ChosenAudioDeviceIdentifier userDevice) {
+  protected @NonNull WebRtcServiceState handleSetUserAudioDevice(@NonNull WebRtcServiceState currentState, @NonNull PirtchAudioManager.ChosenAudioDeviceIdentifier userDevice) {
     Log.i(tag, "handleSetUserAudioDevice(): userDevice: " + userDevice);
 
     RemotePeer activePeer = currentState.getCallInfoState().getActivePeer();
@@ -64,7 +64,7 @@ public abstract class DeviceAwareActionProcessor extends WebRtcActionProcessor {
                        .build();
   }
 
-  private static @Nullable SignalAudioManager.AudioDevice toAudioDevice(@NonNull SignalAudioManager.ChosenAudioDeviceIdentifier userDevice) {
+  private static @Nullable PirtchAudioManager.AudioDevice toAudioDevice(@NonNull PirtchAudioManager.ChosenAudioDeviceIdentifier userDevice) {
     if (userDevice.isLegacy()) {
       return userDevice.getDesiredAudioDeviceLegacy();
     }

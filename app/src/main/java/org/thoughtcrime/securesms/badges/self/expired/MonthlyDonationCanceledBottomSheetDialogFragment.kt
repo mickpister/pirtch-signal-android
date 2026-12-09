@@ -29,24 +29,24 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.os.bundleOf
 import androidx.fragment.app.FragmentManager
-import org.signal.core.models.badges.Badge
-import org.signal.core.ui.BottomSheetUtil
-import org.signal.core.ui.compose.BottomSheets
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.ComposeBottomSheetDialogFragment
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.Texts
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.ui.util.SpanUtil
-import org.signal.core.ui.viewModel
-import org.signal.core.util.getParcelableCompat
+import org.pirtch.core.models.badges.Badge
+import org.pirtch.core.ui.BottomSheetUtil
+import org.pirtch.core.ui.compose.BottomSheets
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.ComposeBottomSheetDialogFragment
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Texts
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.ui.util.SpanUtil
+import org.pirtch.core.ui.viewModel
+import org.pirtch.core.util.getParcelableCompat
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.app.AppSettingsActivity
 import org.thoughtcrime.securesms.components.settings.app.subscription.BadgeImage112
 import org.thoughtcrime.securesms.components.settings.app.subscription.manage.ManageDonationsFragment
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.util.CommunicationActions
 
 class MonthlyDonationCanceledBottomSheetDialogFragment : ComposeBottomSheetDialogFragment() {
@@ -96,7 +96,7 @@ class MonthlyDonationCanceledBottomSheetDialogFragment : ComposeBottomSheetDialo
         dismissAllowingStateLoss()
       },
       onNotNowClicked = {
-        SignalStore.inAppPayments.showMonthlyDonationCanceledDialog = false
+        PirtchStore.inAppPayments.showMonthlyDonationCanceledDialog = false
         dismissAllowingStateLoss()
       }
     )
@@ -113,7 +113,7 @@ fun MonthlyDonationCanceledPreview() {
         badge = Badge(
           id = "",
           category = Badge.Category.Donor,
-          name = "Signal Star",
+          name = "Pirtch Star",
           description = "",
           imageUrl = Uri.EMPTY,
           imageDensity = "",
@@ -151,7 +151,7 @@ private fun MonthlyDonationCanceled(
         )
 
         Image(
-          imageVector = SignalIcons.ErrorCircle.imageVector,
+          imageVector = PirtchIcons.ErrorCircle.imageVector,
           contentScale = ContentScale.Inside,
           contentDescription = null,
           colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
@@ -159,7 +159,7 @@ private fun MonthlyDonationCanceled(
             .size(24.dp)
             .align(Alignment.TopEnd)
             .background(
-              color = SignalTheme.colors.colorSurface1,
+              color = PirtchTheme.colors.colorSurface1,
               shape = CircleShape
             )
         )

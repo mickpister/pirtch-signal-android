@@ -5,9 +5,9 @@
 
 package org.thoughtcrime.securesms.mediasend.v3
 
-import org.signal.core.models.media.SentMediaQuality
-import org.signal.imageeditor.core.Renderer
-import org.signal.mediasend.StorySendRequirements
+import org.pirtch.core.models.media.SentMediaQuality
+import org.pirtch.imageeditor.core.Renderer
+import org.pirtch.mediasend.StorySendRequirements
 import org.thoughtcrime.securesms.mms.PushMediaConstraints
 import org.thoughtcrime.securesms.scribbles.StickerSelectResult
 import org.thoughtcrime.securesms.scribbles.toRenderer

@@ -22,7 +22,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import org.signal.blurhash.BlurHash
+import org.pirtch.blurhash.BlurHash
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.util.visible
 
@@ -30,7 +30,7 @@ import org.thoughtcrime.securesms.util.visible
 @Config(application = Application::class)
 class StoryFirstTimeNavigationViewTest {
   private val testSubject =
-    StoryFirstTimeNavigationView(ContextThemeWrapper(getApplicationContext(), R.style.Signal_DayNight))
+    StoryFirstTimeNavigationView(ContextThemeWrapper(getApplicationContext(), R.style.Pirtch_DayNight))
 
   private val requestBuilder = mockk<RequestBuilder<Drawable>>(relaxed = true) {
     every { addListener(any()) } returns this@mockk

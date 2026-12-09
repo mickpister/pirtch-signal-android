@@ -61,25 +61,25 @@
   <!-- Accessibility description for the button that leaves media selection and opens the camera. -->
   <string name="MediaSelectScreen__go_to_camera">Anar a la càmera</string>
   <!-- Message shown in place of the gallery when the user has not granted permission to read their photos and videos. -->
-  <string name="MediaSelectScreen__signal_needs_permission_to_show_your_photos_and_videos">Signal necessita permís per mostrar les teves fotografies i vídeos</string>
+  <string name="MediaSelectScreen__pirtch_needs_permission_to_show_your_photos_and_videos">Pirtch necessita permís per mostrar les teves fotografies i vídeos</string>
   <!-- Label for the button that asks the system for permission to read the user\'s photos and videos. -->
   <string name="MediaSelectScreen__allow_access">Permet l\'accés</string>
-  <!-- Message shown in place of the gallery when the user only shared selected photos with Signal and none of them can be shown. -->
-  <string name="MediaSelectScreen__no_photos_or_videos_found">No s\'han trobat fotos o vídeos. Signal només té accés a les fotos i vídeos que hagis seleccionat.</string>
-  <!-- Reminder shown above the gallery when the user only shared selected photos with Signal. -->
-  <string name="MediaSelectScreen__signal_has_limited_access">Signal té accés limitat a les teves fotos o vídeos</string>
-  <!-- Label for the button that opens the menu for changing which photos and videos Signal can see. -->
+  <!-- Message shown in place of the gallery when the user only shared selected photos with Pirtch and none of them can be shown. -->
+  <string name="MediaSelectScreen__no_photos_or_videos_found">No s\'han trobat fotos o vídeos. Pirtch només té accés a les fotos i vídeos que hagis seleccionat.</string>
+  <!-- Reminder shown above the gallery when the user only shared selected photos with Pirtch. -->
+  <string name="MediaSelectScreen__pirtch_has_limited_access">Pirtch té accés limitat a les teves fotos o vídeos</string>
+  <!-- Label for the button that opens the menu for changing which photos and videos Pirtch can see. -->
   <string name="MediaSelectScreen__manage">Administrar</string>
-  <!-- Menu option that re-opens the system picker so the user can share more photos and videos with Signal. -->
+  <!-- Menu option that re-opens the system picker so the user can share more photos and videos with Pirtch. -->
   <string name="MediaSelectScreen__select_more_photos">Selecciona més fotos</string>
-  <!-- Menu option that opens Signal\'s permission settings in the system settings app. -->
+  <!-- Menu option that opens Pirtch\'s permission settings in the system settings app. -->
   <string name="MediaSelectScreen__go_to_settings">Ves a la configuració</string>
   <!-- Title of the sheet shown when the permission to read photos and videos has been permanently denied, directing the user to app settings. -->
   <string name="MediaSelectScreen__allow_access_to_storage">Permet accés a l\'emmagatzematge</string>
   <!-- Subtitle of the sheet shown when the permission to read photos and videos has been permanently denied, introducing the steps that follow. -->
   <string name="MediaSelectScreen__to_show_photos_and_videos">Per mostrar fotos i vídeos:</string>
   <!-- Snackbar shown when the user denies the permission to read their photos and videos. -->
-  <string name="MediaSelectScreen__signal_needs_access_to_show_your_photos_and_videos">Signal necessita accés per mostrar les teves fotos i vídeos.</string>
+  <string name="MediaSelectScreen__pirtch_needs_access_to_show_your_photos_and_videos">Pirtch necessita accés per mostrar les teves fotos i vídeos.</string>
 
   <!-- Label for the button that switches the capture screen to taking a photo. -->
   <string name="MediaCaptureScreen__photo">Foto</string>
@@ -137,27 +137,27 @@
   <string name="CameraXFragment_allow_access_camera">Permet l\'accés a la teva càmera</string>
   <!-- Dialog title asking users for microphone permission -->
   <string name="CameraXFragment_allow_access_microphone">Permet l\'accés al micròfon</string>
-  <!-- Text explaining why Signal needs camera access in order to take photos and videos -->
-  <string name="CameraXFragment_to_capture_photos_and_video_allow_camera">Per captar fotografies i vídeos, permeteu que el Signal tingui accés a la càmera.</string>
-  <!-- Text explaining why Signal needs camera and microphone access in order to take photos and videos -->
-  <string name="CameraXFragment_to_capture_photos_and_video_allow_camera_microphone">Per capturar fotos i vídeos, permet que Signal accedeixi a la càmera i al micròfon.</string>
-  <!-- Text explaining why Signal needs microphone access to take videos -->
-  <string name="CameraXFragment_to_capture_videos_with_sound">Per gravar vídeos amb so, permet que Signal accedeixi al teu micròfon.</string>
-  <!-- Text explaining why Signal needs camera access to scan QR codes -->
-  <string name="CameraXFragment_to_scan_qr_code_allow_camera">Per escanejar un codi QR, permet que Signal accedeixi a la càmera.</string>
-  <!-- Toast dialog explaining why Signal needs camera permissions when capturing photos -->
-  <string name="CameraXFragment_signal_needs_camera_access_capture_photos">Signal necessita accedir a la càmera per fer fotos</string>
-  <!-- Toast dialog explaining why Signal needs camera permissions when scanning QR codes -->
-  <string name="CameraXFragment_signal_needs_camera_access_scan_qr_code">Signal necessita accedir a la càmera per escanejar codis QR</string>
-  <!-- Toast dialog explaining why Signal needs microphone permissions -->
-  <string name="CameraXFragment_signal_needs_microphone_access_video">Signal necessita accedir al micròfon per gravar vídeos</string>
+  <!-- Text explaining why Pirtch needs camera access in order to take photos and videos -->
+  <string name="CameraXFragment_to_capture_photos_and_video_allow_camera">Per captar fotografies i vídeos, permeteu que el Pirtch tingui accés a la càmera.</string>
+  <!-- Text explaining why Pirtch needs camera and microphone access in order to take photos and videos -->
+  <string name="CameraXFragment_to_capture_photos_and_video_allow_camera_microphone">Per capturar fotos i vídeos, permet que Pirtch accedeixi a la càmera i al micròfon.</string>
+  <!-- Text explaining why Pirtch needs microphone access to take videos -->
+  <string name="CameraXFragment_to_capture_videos_with_sound">Per gravar vídeos amb so, permet que Pirtch accedeixi al teu micròfon.</string>
+  <!-- Text explaining why Pirtch needs camera access to scan QR codes -->
+  <string name="CameraXFragment_to_scan_qr_code_allow_camera">Per escanejar un codi QR, permet que Pirtch accedeixi a la càmera.</string>
+  <!-- Toast dialog explaining why Pirtch needs camera permissions when capturing photos -->
+  <string name="CameraXFragment_pirtch_needs_camera_access_capture_photos">Pirtch necessita accedir a la càmera per fer fotos</string>
+  <!-- Toast dialog explaining why Pirtch needs camera permissions when scanning QR codes -->
+  <string name="CameraXFragment_pirtch_needs_camera_access_scan_qr_code">Pirtch necessita accedir a la càmera per escanejar codis QR</string>
+  <!-- Toast dialog explaining why Pirtch needs microphone permissions -->
+  <string name="CameraXFragment_pirtch_needs_microphone_access_video">Pirtch necessita accedir al micròfon per gravar vídeos</string>
   <!-- Dialog description that explains the steps needed to give camera permission -->
-  <string name="CameraXFragment_to_capture_photos">Per capturar fotos a Signal:</string>
+  <string name="CameraXFragment_to_capture_photos">Per capturar fotos a Pirtch:</string>
   <!-- Dialog description that explains the steps needed to give camera and microphone permission -->
-  <string name="CameraXFragment_to_capture_photos_videos">Per capturar fotos i vídeos a Signal:</string>
+  <string name="CameraXFragment_to_capture_photos_videos">Per capturar fotos i vídeos a Pirtch:</string>
   <!-- Dialog description that explains the steps needed to give microphone permission -->
   <string name="CameraXFragment_to_capture_videos">Per gravar vídeos amb so:</string>
-  <!-- Dialog description that explains the steps needed to give Signal camera permissions -->
+  <!-- Dialog description that explains the steps needed to give Pirtch camera permissions -->
   <string name="CameraXFragment_to_scan_qr_codes">Per escanejar codis QR:</string>
   <!-- Error message shown when we try to take a photo, but fail -->
   <string name="CameraXFragment_photo_capture_failed">No s\'ha pogut fer la foto. Torna-ho a provar.</string>
@@ -168,7 +168,7 @@
   <!-- Accessibility label for the camera toggle that keeps the camera open after each capture so several photos or videos can be taken in a row -->
   <string name="CameraXFragment_multi_capture">Multicaptura</string>
   <!-- Displayed in a permissions dialog when the user has denied access to hardware for image and video capture. -->
-  <string name="CameraXFragment_signal_needs_the_recording_permissions_to_capture_video">El Signal necessita el permís del micròfon per gravar vídeos, però s\'han denegat. Si us plau, continueu cap al menú de configuració de l\'aplicació, seleccioneu Permisos i activeu-hi el micròfon i la càmera.</string>
+  <string name="CameraXFragment_pirtch_needs_the_recording_permissions_to_capture_video">El Pirtch necessita el permís del micròfon per gravar vídeos, però s\'han denegat. Si us plau, continueu cap al menú de configuració de l\'aplicació, seleccioneu Permisos i activeu-hi el micròfon i la càmera.</string>
 
   <!-- Displayed when there is an error capturing video -->
   <string name="MediaSendViewModel__error_recording_video">Error en gravar vídeo</string>
@@ -211,7 +211,7 @@
         <item quantity="other">%1$d elements configurats en qualitat estàndard</item>
     </plurals>
   <!-- Message shown when saving the media being edited requires the storage permission, but that permission has been permanently denied by the user. -->
-  <string name="MediaSendViewModel__signal_needs_the_storage_permission">El Signal necessita el permís de l\'emmagatzematge per tal de desar en un emmagatzematge extern, però s\'ha denegat permanentment. Si us plau, continueu cap al menú de configuració de l\'aplicació, seleccioneu Permisos i activeu-hi l\'emmagatzematge.</string>
+  <string name="MediaSendViewModel__pirtch_needs_the_storage_permission">El Pirtch necessita el permís de l\'emmagatzematge per tal de desar en un emmagatzematge extern, però s\'ha denegat permanentment. Si us plau, continueu cap al menú de configuració de l\'aplicació, seleccioneu Permisos i activeu-hi l\'emmagatzematge.</string>
   <!-- Message shown when the user disables audio on a video -->
   <string name="MediaSendViewModel__video_will_be_sent_without_audio">El vídeo s\'enviarà sense àudio</string>
 
@@ -222,17 +222,17 @@
   <!-- The label of a dialog asking the user if they would like to start a chat with a specific user. -->
   <string name="UsernameScannedDialog__username_dialog_go_to_chat_button">Ves al xat</string>
 
-  <!-- The title of a dialog notifying that the user scanned a QR code that could be used to link a Signal device. -->
+  <!-- The title of a dialog notifying that the user scanned a QR code that could be used to link a Pirtch device. -->
   <string name="LinkedDeviceScannedDialog__device_link_dialog_title">Enllaçar un dispositiu?</string>
-  <!-- The body of a dialog notifying that the user scanned a QR code that could be used to link a Signal device. -->
-  <string name="LinkedDeviceScannedDialog__it_looks_like_youre_trying">Sembla que estàs intentant enllaçar un dispositiu a Signal. Toca \"Continuar\", selecciona \"Vincular un nou dispositiu\" i torna a escanejar el codi QR.</string>
+  <!-- The body of a dialog notifying that the user scanned a QR code that could be used to link a Pirtch device. -->
+  <string name="LinkedDeviceScannedDialog__it_looks_like_youre_trying">Sembla que estàs intentant enllaçar un dispositiu a Pirtch. Toca \"Continuar\", selecciona \"Vincular un nou dispositiu\" i torna a escanejar el codi QR.</string>
   <!-- The label of a dialog asking the user if they would like to continue to the linked device settings screen. -->
   <string name="LinkedDeviceScannedDialog__device_link_dialog_continue">Continua</string>
 
   <!-- The title of a dialog shown when the user scanned a transfer QR code from a device that is too old to accept their account. -->
   <string name="ReRegistrationScannedDialog__transfer_failed_title">No es pot transferir el compte</string>
   <!-- The body of a dialog shown when the user scanned a transfer QR code from a device that is too old to accept their account. -->
-  <string name="ReRegistrationScannedDialog__the_device_you_are_transferring_to_is_out_of_date">El dispositiu al que estàs transferint no està actualitzat. Actualitza Signal al dispositiu i torna-ho a provar.</string>
+  <string name="ReRegistrationScannedDialog__the_device_you_are_transferring_to_is_out_of_date">El dispositiu al que estàs transferint no està actualitzat. Actualitza Pirtch al dispositiu i torna-ho a provar.</string>
 
     <!-- Gif label displayed in a pill in the editor specifying the type of media being sent. -->
     <plurals name="MediaEditScreen__gif">

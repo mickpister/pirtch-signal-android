@@ -1,12 +1,12 @@
 package org.thoughtcrime.securesms.testing
 
 import android.database.Cursor
-import org.signal.core.database.select
-import org.signal.core.util.Hex
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToList
+import org.pirtch.core.database.select
+import org.pirtch.core.util.Hex
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToList
 import org.thoughtcrime.securesms.database.MessageTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.util.MessageTableTestUtils
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -39,7 +39,7 @@ fun dumpTableToLogs(tag: String = "TestUtils", table: String, columns: Set<Strin
 }
 
 fun dumpTable(table: String, columns: Set<String>?): List<List<Pair<String, String?>>> {
-  return SignalDatabase.rawDatabase
+  return PirtchDatabase.rawDatabase
     .select()
     .from(table)
     .run()

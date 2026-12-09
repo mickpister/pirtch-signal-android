@@ -12,8 +12,8 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.animation.ArgbEvaluatorCompat
 import com.google.android.material.appbar.AppBarLayout
-import org.signal.core.ui.view.Stub
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.view.Stub
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Sets the view's isActivated state when the content of the attached recycler can scroll up.
@@ -40,12 +40,12 @@ open class Material3OnScrollHelper(
   }
 
   open val activeColorSet: ColorSet = ColorSet(
-    toolbarColorRes = CoreUiR.color.signal_colorSurface2,
-    chatFolderColorRes = CoreUiR.color.signal_colorBackground
+    toolbarColorRes = CoreUiR.color.pirtch_colorSurface2,
+    chatFolderColorRes = CoreUiR.color.pirtch_colorBackground
   )
   open val inactiveColorSet: ColorSet = ColorSet(
-    toolbarColorRes = CoreUiR.color.signal_colorBackground,
-    chatFolderColorRes = CoreUiR.color.signal_colorSurface2
+    toolbarColorRes = CoreUiR.color.pirtch_colorBackground,
+    chatFolderColorRes = CoreUiR.color.pirtch_colorSurface2
   )
 
   private var animator: ValueAnimator? = null

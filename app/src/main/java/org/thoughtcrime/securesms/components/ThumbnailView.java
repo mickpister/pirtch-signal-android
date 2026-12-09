@@ -38,16 +38,16 @@ import com.bumptech.glide.request.RequestListener;
 import com.bumptech.glide.request.RequestOptions;
 import com.bumptech.glide.request.transition.Transition;
 
-import org.signal.core.models.media.TransformProperties;
-import org.signal.core.util.concurrent.ListenableFuture;
-import org.signal.core.util.concurrent.SettableFuture;
-import org.signal.core.util.logging.Log;
-import org.signal.blurhash.BlurHash;
-import org.signal.core.ui.view.Stub;
-import org.signal.apng.ApngDrawable;
-import org.signal.glide.apng.ApngOptions;
-import org.signal.glide.decryptableuri.DecryptableUri;
-import org.signal.glide.load.SignalDownsampleStrategy;
+import org.pirtch.core.models.media.TransformProperties;
+import org.pirtch.core.util.concurrent.ListenableFuture;
+import org.pirtch.core.util.concurrent.SettableFuture;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.blurhash.BlurHash;
+import org.pirtch.core.ui.view.Stub;
+import org.pirtch.apng.ApngDrawable;
+import org.pirtch.glide.apng.ApngOptions;
+import org.pirtch.glide.decryptableuri.DecryptableUri;
+import org.pirtch.glide.load.PirtchDownsampleStrategy;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.attachments.Attachment;
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment;
@@ -57,7 +57,7 @@ import org.thoughtcrime.securesms.database.AttachmentTable;
 import org.thoughtcrime.securesms.giph.mp4.GiphyMp4PlaybackPolicy;
 import org.thoughtcrime.securesms.glide.targets.GlideBitmapListeningTarget;
 import org.thoughtcrime.securesms.glide.targets.GlideDrawableListeningTarget;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.mms.ImageSlide;
 import org.thoughtcrime.securesms.mms.PartAuthority;
 import org.thoughtcrime.securesms.mms.Slide;
@@ -68,7 +68,7 @@ import org.thoughtcrime.securesms.mms.VideoSlide;
 import org.thoughtcrime.securesms.stories.StoryTextPostModel;
 import org.thoughtcrime.securesms.util.AttachmentUtil;
 import org.thoughtcrime.securesms.util.MediaUtil;
-import org.signal.core.util.Util;
+import org.pirtch.core.util.Util;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -475,7 +475,7 @@ public class ThumbnailView extends FrameLayout {
       DatabaseAttachment dbAttachment = (DatabaseAttachment) slideAttachment;
       id = dbAttachment.attachmentId.serialize();
 
-      if (SignalStore.internal().getShowArchiveStateHint()) {
+      if (PirtchStore.internal().getShowArchiveStateHint()) {
         View mediaArchive = findViewById(R.id.thumbnail_media_archive);
         mediaArchive.setVisibility(View.VISIBLE);
         switch (dbAttachment.archiveTransferState) {
@@ -576,7 +576,7 @@ public class ThumbnailView extends FrameLayout {
 
     RequestBuilder<Drawable> request = requestManager.load(glideModel)
                                                   .diskCacheStrategy(DiskCacheStrategy.NONE)
-                                                  .downsample(SignalDownsampleStrategy.CENTER_OUTSIDE_NO_UPSCALE)
+                                                  .downsample(PirtchDownsampleStrategy.CENTER_OUTSIDE_NO_UPSCALE)
                                                   .listener(listener);
 
     if (animate) {
@@ -609,7 +609,7 @@ public class ThumbnailView extends FrameLayout {
     RequestBuilder<Drawable> request = requestManager.load(model)
                                                   .diskCacheStrategy(DiskCacheStrategy.NONE)
                                                   .placeholder(model.getPlaceholder())
-                                                  .downsample(SignalDownsampleStrategy.CENTER_OUTSIDE_NO_UPSCALE)
+                                                  .downsample(PirtchDownsampleStrategy.CENTER_OUTSIDE_NO_UPSCALE)
                                                   .transition(withCrossFade());
 
     request = override(request, width, height);
@@ -726,7 +726,7 @@ public class ThumbnailView extends FrameLayout {
     String                   contentType    = slide.getUri() != null ? slide.getContentType() : null;
     RequestBuilder<Drawable> requestBuilder = applySizing(requestManager.load(new DecryptableUri(Objects.requireNonNull(slide.getDisplayUri()), videoTrimStartTimeUs, contentType))
                                                               .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
-                                                              .downsample(SignalDownsampleStrategy.CENTER_OUTSIDE_NO_UPSCALE)
+                                                              .downsample(PirtchDownsampleStrategy.CENTER_OUTSIDE_NO_UPSCALE)
                                                               .transition(withCrossFade()));
 
     if (slide.hasSticker()) {

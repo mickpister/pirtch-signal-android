@@ -5,11 +5,11 @@ import android.content.Context;
 import androidx.annotation.NonNull;
 import androidx.annotation.WorkerThread;
 
-import org.signal.core.util.StreamUtil;
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.StreamUtil;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.database.MessageTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.ThreadTable;
 import org.thoughtcrime.securesms.database.model.GroupRecord;
 import org.thoughtcrime.securesms.database.model.MessageId;
@@ -17,13 +17,13 @@ import org.thoughtcrime.securesms.database.model.MessageRecord;
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.jobs.MultiDeviceViewedUpdateJob;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.mms.PartAuthority;
 import org.thoughtcrime.securesms.mms.TextSlide;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.recipients.RecipientUtil;
 import org.thoughtcrime.securesms.util.MessageRecordUtil;
-import org.signal.core.models.ServiceId;
+import org.pirtch.core.models.ServiceId;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -48,9 +48,9 @@ public class ConversationRepository {
 
   @WorkerThread
   public @NonNull ConversationData getConversationData(long threadId, @NonNull Recipient conversationRecipient, int jumpToPosition) {
-    ThreadTable.ConversationMetadata    metadata                       = SignalDatabase.threads().getConversationMetadata(threadId);
-    int                                 threadSize                     = SignalDatabase.messages().getMessageCountForThread(threadId);
-    MessageTable.OldestUnread           oldestUnread                   = metadata.getUnreadCount() > 0 ? SignalDatabase.messages().getOldestUnread(threadId) : null;
+    ThreadTable.ConversationMetadata    metadata                       = PirtchDatabase.threads().getConversationMetadata(threadId);
+    int                                 threadSize                     = PirtchDatabase.messages().getMessageCountForThread(threadId);
+    MessageTable.OldestUnread           oldestUnread                   = metadata.getUnreadCount() > 0 ? PirtchDatabase.messages().getOldestUnread(threadId) : null;
     long                                firstUnreadId                  = oldestUnread != null ? oldestUnread.getId() : -1;
     long                                firstUnreadDateReceived        = oldestUnread != null ? oldestUnread.getDateReceived() : 0;
     int                                 firstUnreadPosition            = 0;
@@ -62,21 +62,21 @@ public class ConversationRepository {
     boolean                             showUniversalExpireTimerUpdate = false;
 
     if (firstUnreadDateReceived > 0) {
-      firstUnreadPosition = SignalDatabase.messages().getMessagePositionByDateReceivedTimestamp(threadId, firstUnreadDateReceived, false);
+      firstUnreadPosition = PirtchDatabase.messages().getMessagePositionByDateReceivedTimestamp(threadId, firstUnreadDateReceived, false);
     }
 
     // A position of 0 means the oldest unread message is the newest message in the thread (e.g. a single unread). That
     // is a valid divider anchor, so we keep firstUnreadId; it just means we don't scroll up to reach it.
 
     if (firstUnreadDateReceived == 0 && lastScrolled > 0) {
-      lastScrolledPosition = SignalDatabase.messages().getMessagePositionByDateReceivedTimestamp(threadId, lastScrolled, true);
+      lastScrolledPosition = PirtchDatabase.messages().getMessagePositionByDateReceivedTimestamp(threadId, lastScrolled, true);
     }
 
     if (!isMessageRequestAccepted) {
       boolean isGroup                             = false;
       boolean recipientIsKnownOrHasGroupsInCommon = false;
       if (conversationRecipient.isGroup()) {
-        Optional<GroupRecord> group = SignalDatabase.groups().getGroup(conversationRecipient.getId());
+        Optional<GroupRecord> group = PirtchDatabase.groups().getGroup(conversationRecipient.getId());
         if (group.isPresent()) {
           List<Recipient> recipients = Recipient.resolvedList(group.get().getMembers());
           for (Recipient recipient : recipients) {
@@ -100,11 +100,11 @@ public class ConversationRepository {
       groupMemberAcis = Collections.emptyList();
     }
 
-    if (SignalStore.settings().getUniversalExpireTimer() != 0 &&
+    if (PirtchStore.settings().getUniversalExpireTimer() != 0 &&
         conversationRecipient.getExpiresInSeconds() == 0 &&
         !conversationRecipient.isGroup() &&
         conversationRecipient.isRegistered() &&
-        SignalDatabase.messages().canSetUniversalTimer(threadId))
+        PirtchDatabase.messages().canSetUniversalTimer(threadId))
     {
       showUniversalExpireTimerUpdate = true;
     }
@@ -113,8 +113,8 @@ public class ConversationRepository {
   }
 
   public void markGiftBadgeRevealed(long messageId) {
-    SignalExecutors.BOUNDED_IO.execute(() -> {
-      List<MessageTable.MarkedMessageInfo> markedMessageInfo = SignalDatabase.messages().setOutgoingGiftsRevealed(Collections.singletonList(messageId));
+    PirtchExecutors.BOUNDED_IO.execute(() -> {
+      List<MessageTable.MarkedMessageInfo> markedMessageInfo = PirtchDatabase.messages().setOutgoingGiftsRevealed(Collections.singletonList(messageId));
       if (!markedMessageInfo.isEmpty()) {
         Log.d(TAG, "Marked gift badge revealed. Sending view sync message.");
         MultiDeviceViewedUpdateJob.enqueue(
@@ -133,7 +133,7 @@ public class ConversationRepository {
 
                    MessageId latestRevisionId = messageRecord.isMms() ? ((MmsMessageRecord) messageRecord).getLatestRevisionId() : null;
                    if (latestRevisionId != null) {
-                     MessageRecord latestRecord = SignalDatabase.messages().getMessageRecordOrNull(latestRevisionId.getId());
+                     MessageRecord latestRecord = PirtchDatabase.messages().getMessageRecordOrNull(latestRevisionId.getId());
                      if (latestRecord != null) {
                        Log.e(TAG, "Resolving edit to latest revision: " + latestRevisionId.getId() + " (was: " + messageRecord.getId() + ")");
                        messageRecord = latestRecord;

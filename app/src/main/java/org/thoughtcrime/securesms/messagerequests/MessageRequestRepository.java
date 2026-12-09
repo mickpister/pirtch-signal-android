@@ -5,16 +5,16 @@ import android.content.Context;
 import androidx.annotation.NonNull;
 import androidx.annotation.WorkerThread;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.Result;
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.groups.GroupChangeException;
-import org.signal.core.util.logging.Log;
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroup;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.Result;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.groups.GroupChangeException;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup;
 import org.thoughtcrime.securesms.database.GroupTable;
 import org.thoughtcrime.securesms.database.MessageTable;
 import org.thoughtcrime.securesms.database.RecipientTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.ThreadTable;
 import org.thoughtcrime.securesms.database.model.GroupRecord;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
@@ -26,14 +26,14 @@ import org.thoughtcrime.securesms.jobs.GroupV2UpdateSelfProfileKeyJob;
 import org.thoughtcrime.securesms.jobs.MultiDeviceMessageRequestResponseJob;
 import org.thoughtcrime.securesms.jobs.ReportSpamJob;
 import org.thoughtcrime.securesms.jobs.SendViewedReceiptJob;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.mms.MmsException;
 import org.thoughtcrime.securesms.mms.OutgoingMessage;
 import org.thoughtcrime.securesms.notifications.MarkReadReceiver;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.recipients.RecipientUtil;
 import org.thoughtcrime.securesms.sms.MessageSender;
-import org.whispersystems.signalservice.internal.push.exceptions.GroupPatchNotAcceptedException;
+import org.whispersystems.pirtchservice.internal.push.exceptions.GroupPatchNotAcceptedException;
 
 import java.io.IOException;
 import java.util.Arrays;
@@ -59,13 +59,13 @@ public final class MessageRequestRepository {
 
   public MessageRequestRepository(@NonNull Context context) {
     this.context  = context.getApplicationContext();
-    this.executor = SignalExecutors.BOUNDED;
+    this.executor = PirtchExecutors.BOUNDED;
   }
 
   @WorkerThread
   public @NonNull MessageRequestRecipientInfo getRecipientInfo(@NonNull RecipientId recipientId, long threadId) {
-    List<String>          sharedGroups = SignalDatabase.groups().getPushGroupNamesContainingMember(recipientId);
-    Optional<GroupRecord> groupRecord  = SignalDatabase.groups().getGroup(recipientId);
+    List<String>          sharedGroups = PirtchDatabase.groups().getPushGroupNamesContainingMember(recipientId);
+    Optional<GroupRecord> groupRecord  = PirtchDatabase.groups().getGroup(recipientId);
     GroupInfo             groupInfo    = GroupInfo.ZERO;
 
     if (groupRecord.isPresent()) {
@@ -74,7 +74,7 @@ public final class MessageRequestRepository {
       List<Recipient>   membersPreview = memberIds.stream().filter(id -> !id.equals(selfId)).limit(MAX_MEMBER_NAMES).map(Recipient::resolved).collect(Collectors.toList());
 
       if (groupRecord.get().getHasV2GroupProperties()) {
-        boolean         groupHasExistingContacts = SignalDatabase.recipients().hasAnyProfileSharingOrSystemContact(memberIds);
+        boolean         groupHasExistingContacts = PirtchDatabase.recipients().hasAnyProfileSharingOrSystemContact(memberIds);
         DecryptedGroup  decryptedGroup           = groupRecord.get().requireV2GroupProperties().getDecryptedGroup();
         boolean         nameVerified             = groupRecord.get().getVerifiedNameHash() != null && Arrays.equals(GroupTable.computeVerifiedNameHash(groupRecord.get().getTitle()), groupRecord.get().getVerifiedNameHash());
 
@@ -87,7 +87,7 @@ public final class MessageRequestRepository {
     Recipient recipient = Recipient.resolved(recipientId);
 
     if (sharedGroups.isEmpty() && recipient.getHasGroupsInCommon()) {
-      SignalDatabase.recipients().clearHasGroupsInCommon(recipient.getId());
+      PirtchDatabase.recipients().clearHasGroupsInCommon(recipient.getId());
     }
 
     return new MessageRequestRecipientInfo(
@@ -159,12 +159,12 @@ public final class MessageRequestRepository {
   }
 
   public boolean threadContainsSms(long threadId) {
-    return SignalDatabase.messages().threadContainsSms(threadId);
+    return PirtchDatabase.messages().threadContainsSms(threadId);
   }
 
   private boolean reportedAsSpam(long threadId) {
-    return SignalDatabase.messages().hasReportSpamMessage(threadId) ||
-           SignalDatabase.messages().getOutgoingSecureMessageCount(threadId) > 0;
+    return PirtchDatabase.messages().hasReportSpamMessage(threadId) ||
+           PirtchDatabase.messages().getOutgoingSecureMessageCount(threadId) > 0;
   }
 
   @SuppressWarnings("unchecked")
@@ -194,7 +194,7 @@ public final class MessageRequestRepository {
           Log.i(TAG, "GV2 accepting invite");
           GroupManager.acceptInvite(context, groupId);
 
-          RecipientTable recipientTable = SignalDatabase.recipients();
+          RecipientTable recipientTable = PirtchDatabase.recipients();
           recipientTable.setProfileSharing(recipientId, true);
 
           Log.i(TAG, "Ensuring our profile key is up to date in the accepted group");
@@ -207,20 +207,20 @@ public final class MessageRequestRepository {
           error.onError(GroupChangeFailureReason.fromException(e));
         }
       } else {
-        RecipientTable recipientTable = SignalDatabase.recipients();
+        RecipientTable recipientTable = PirtchDatabase.recipients();
         recipientTable.setProfileSharing(recipientId, true);
 
         MessageSender.sendProfileKey(threadId);
 
-        List<MessageTable.MarkedMessageInfo> messageIds = SignalDatabase.threads().setEntireThreadRead(threadId);
+        List<MessageTable.MarkedMessageInfo> messageIds = PirtchDatabase.threads().setEntireThreadRead(threadId);
         AppDependencies.getMessageNotifier().updateNotification(context);
         MarkReadReceiver.process(messageIds);
 
-        List<MessageTable.MarkedMessageInfo> viewedInfos = SignalDatabase.messages().getViewedIncomingMessages(threadId);
+        List<MessageTable.MarkedMessageInfo> viewedInfos = PirtchDatabase.messages().getViewedIncomingMessages(threadId);
 
         SendViewedReceiptJob.enqueue(threadId, recipientId, viewedInfos);
 
-        if (SignalStore.account().isMultiDevice()) {
+        if (PirtchStore.account().isMultiDevice()) {
           AppDependencies.getJobManager().add(MultiDeviceMessageRequestResponseJob.forAccept(recipientId));
         }
 
@@ -232,7 +232,7 @@ public final class MessageRequestRepository {
 
   private void insertMessageRequestAccept(Recipient recipient, long threadId) {
     try {
-      SignalDatabase.messages().insertMessageOutbox(
+      PirtchDatabase.messages().insertMessageOutbox(
           OutgoingMessage.messageRequestAcceptMessage(recipient, System.currentTimeMillis(), TimeUnit.SECONDS.toMillis(recipient.getExpiresInSeconds())),
           threadId,
           false,
@@ -268,7 +268,7 @@ public final class MessageRequestRepository {
         try {
           GroupManager.leaveGroupFromBlockOrMessageRequest(context, resolved.requireGroupId().requirePush());
         } catch (GroupChangeException | GroupPatchNotAcceptedException e) {
-          if (SignalDatabase.groups().isCurrentMember(resolved.requireGroupId().requirePush(), Recipient.self().getId())) {
+          if (PirtchDatabase.groups().isCurrentMember(resolved.requireGroupId().requirePush(), Recipient.self().getId())) {
             Log.w(TAG, "Failed to leave group, and we're still a member.", e);
             error.onError(GroupChangeFailureReason.fromException(e));
             return;
@@ -282,11 +282,11 @@ public final class MessageRequestRepository {
         }
       }
 
-      if (SignalStore.account().isMultiDevice()) {
+      if (PirtchStore.account().isMultiDevice()) {
         AppDependencies.getJobManager().add(MultiDeviceMessageRequestResponseJob.forDelete(recipientId));
       }
 
-      ThreadTable threadTable = SignalDatabase.threads();
+      ThreadTable threadTable = PirtchDatabase.threads();
       threadTable.deleteConversation(threadId);
 
       onMessageRequestDeleted.run();
@@ -320,7 +320,7 @@ public final class MessageRequestRepository {
       }
       Recipient.live(recipientId).refresh();
 
-      if (SignalStore.account().isMultiDevice()) {
+      if (PirtchStore.account().isMultiDevice()) {
         AppDependencies.getJobManager().add(MultiDeviceMessageRequestResponseJob.forBlock(recipientId));
       }
 
@@ -362,7 +362,7 @@ public final class MessageRequestRepository {
       Recipient recipient = Recipient.resolved(recipientId);
       try {
         RecipientUtil.block(context, recipient);
-        SignalDatabase.messages().insertMessageOutbox(
+        PirtchDatabase.messages().insertMessageOutbox(
             OutgoingMessage.reportSpamMessage(recipient, System.currentTimeMillis(), TimeUnit.SECONDS.toMillis(recipient.getExpiresInSeconds())),
             threadId,
             false,
@@ -380,7 +380,7 @@ public final class MessageRequestRepository {
 
       AppDependencies.getJobManager().add(new ReportSpamJob(threadId, System.currentTimeMillis()));
 
-      if (SignalStore.account().isMultiDevice()) {
+      if (PirtchStore.account().isMultiDevice()) {
         AppDependencies.getJobManager().add(MultiDeviceMessageRequestResponseJob.forBlockAndReportSpam(recipientId));
       }
 
@@ -395,7 +395,7 @@ public final class MessageRequestRepository {
     executor.execute(() -> {
       try {
         Recipient recipient = Recipient.resolved(recipientId);
-        SignalDatabase.messages().insertMessageOutbox(
+        PirtchDatabase.messages().insertMessageOutbox(
             OutgoingMessage.reportSpamMessage(recipient, System.currentTimeMillis(), TimeUnit.SECONDS.toMillis(recipient.getExpiresInSeconds())),
             threadId,
             false,
@@ -407,7 +407,7 @@ public final class MessageRequestRepository {
 
       AppDependencies.getJobManager().add(new ReportSpamJob(threadId, System.currentTimeMillis()));
 
-      if (SignalStore.account().isMultiDevice()) {
+      if (PirtchStore.account().isMultiDevice()) {
         AppDependencies.getJobManager().add(MultiDeviceMessageRequestResponseJob.forReportSpam(recipientId));
       }
 
@@ -432,7 +432,7 @@ public final class MessageRequestRepository {
 
       RecipientUtil.unblock(recipient);
 
-      if (SignalStore.account().isMultiDevice()) {
+      if (PirtchStore.account().isMultiDevice()) {
         AppDependencies.getJobManager().add(MultiDeviceMessageRequestResponseJob.forAccept(recipientId));
       }
 
@@ -441,7 +441,7 @@ public final class MessageRequestRepository {
   }
 
   private GroupTable.MemberLevel getGroupMemberLevel(@NonNull RecipientId recipientId) {
-    return SignalDatabase.groups()
+    return PirtchDatabase.groups()
                          .getGroup(recipientId)
                          .map(g -> g.memberLevel(Recipient.self()))
                          .orElse(GroupTable.MemberLevel.NOT_A_MEMBER);
@@ -450,7 +450,7 @@ public final class MessageRequestRepository {
 
   @WorkerThread
   private boolean isLegacyThread(@NonNull Recipient recipient) {
-    Long threadId = SignalDatabase.threads().getThreadIdFor(recipient.getId());
+    Long threadId = PirtchDatabase.threads().getThreadIdFor(recipient.getId());
 
     return threadId != null && RecipientUtil.hasSentMessageInThread(threadId);
   }

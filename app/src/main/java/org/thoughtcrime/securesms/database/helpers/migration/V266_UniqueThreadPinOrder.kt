@@ -7,11 +7,11 @@ package org.thoughtcrime.securesms.database.helpers.migration
 
 import android.app.Application
 import androidx.core.content.contentValuesOf
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToList
-import org.signal.core.util.requireInt
-import org.signal.core.util.requireLong
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.requireInt
+import org.pirtch.core.util.requireLong
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 
 /**
@@ -24,7 +24,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * While we're at it, we'll also change the column to pinned_order, since it's an order and not a boolean.
  */
 @Suppress("ClassName")
-object V266_UniqueThreadPinOrder : SignalDatabaseMigration {
+object V266_UniqueThreadPinOrder : PirtchDatabaseMigration {
   private val TAG = Log.tag(V266_UniqueThreadPinOrder::class)
 
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {

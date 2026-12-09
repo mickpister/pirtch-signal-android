@@ -6,21 +6,21 @@
 package org.thoughtcrime.securesms.jobs
 
 import okio.ByteString.Companion.toByteString
-import org.signal.core.util.logging.Log
-import org.signal.core.util.orNull
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.orNull
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.jobmanager.CoroutineJob
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.jobmanager.impl.SealedSenderConstraint
 import org.thoughtcrime.securesms.jobs.protos.MultiDeviceAttachmentBackfillRequestJobData
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.OutgoingContent
-import org.whispersystems.signalservice.internal.push.AddressableMessage
-import org.whispersystems.signalservice.internal.push.ConversationIdentifier
-import org.whispersystems.signalservice.internal.push.SyncMessage
+import org.whispersystems.pirtchservice.internal.push.AddressableMessage
+import org.whispersystems.pirtchservice.internal.push.ConversationIdentifier
+import org.whispersystems.pirtchservice.internal.push.SyncMessage
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -55,12 +55,12 @@ class MultiDeviceAttachmentBackfillRequestJob private constructor(
   }
 
   override suspend fun doRun(): Result {
-    if (SignalStore.account.isPrimaryDevice) {
+    if (PirtchStore.account.isPrimaryDevice) {
       Log.w(TAG, "Primary device should never request attachment backfill. Dropping.")
       return Result.failure()
     }
 
-    val record = SignalDatabase.messages.getMessageRecordOrNull(messageId)
+    val record = PirtchDatabase.messages.getMessageRecordOrNull(messageId)
     if (record == null) {
       Log.w(TAG, "[$messageId] No message record; cannot build backfill request.")
       return Result.failure()
@@ -73,7 +73,7 @@ class MultiDeviceAttachmentBackfillRequestJob private constructor(
       return Result.failure()
     }
 
-    val threadRecipient = SignalDatabase.threads.getRecipientForThreadId(record.threadId)
+    val threadRecipient = PirtchDatabase.threads.getRecipientForThreadId(record.threadId)
     if (threadRecipient == null) {
       Log.w(TAG, "[$messageId] No thread recipient for thread ${record.threadId}; cannot build backfill request.")
       return Result.failure()
@@ -93,7 +93,7 @@ class MultiDeviceAttachmentBackfillRequestJob private constructor(
       targetConversation = conversation
     )
 
-    val result = SignalNetwork.messageService.sendSyncMessage(
+    val result = PirtchNetwork.messageService.sendSyncMessage(
       timestamp = System.currentTimeMillis(),
       envelopeContent = OutgoingContent.syncAttachmentBackfillRequest(request),
       urgent = true,

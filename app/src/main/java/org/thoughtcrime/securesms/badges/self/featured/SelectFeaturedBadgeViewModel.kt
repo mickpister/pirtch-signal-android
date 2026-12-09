@@ -13,13 +13,13 @@ import kotlinx.coroutines.flow.filterNot
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.rx3.asFlow
-import org.signal.appsettings.badges.SelectFeaturedBadgeEvent
-import org.signal.appsettings.badges.SelectFeaturedBadgeState
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.navigateBack
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.logging.Log
-import org.signal.network.NetworkResult
+import org.pirtch.appsettings.badges.SelectFeaturedBadgeEvent
+import org.pirtch.appsettings.badges.SelectFeaturedBadgeState
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.NetworkResult
 import org.thoughtcrime.securesms.badges.BadgeRepository
 import org.thoughtcrime.securesms.recipients.Recipient
 

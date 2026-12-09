@@ -21,7 +21,7 @@ import androidx.interpolator.view.animation.FastOutSlowInInterpolator;
 
 import com.bumptech.glide.RequestManager;
 
-import org.signal.core.ui.view.Stub;
+import org.pirtch.core.ui.view.Stub;
 import org.signal.ringrtc.CallLinkRootKey;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.avatar.fallback.FallbackAvatar;
@@ -35,8 +35,8 @@ import org.thoughtcrime.securesms.linkpreview.LinkPreviewUtil;
 import org.thoughtcrime.securesms.mms.ImageSlide;
 import org.thoughtcrime.securesms.mms.SlidesClickedListener;
 import org.thoughtcrime.securesms.stickers.StickerUrl;
-import org.signal.core.util.Util;
-import org.signal.core.ui.util.ViewUtil;
+import org.pirtch.core.util.Util;
+import org.pirtch.core.ui.util.ViewUtil;
 
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
@@ -273,7 +273,7 @@ public class LinkPreviewView extends FrameLayout {
       title.setText(linkPreview.getTitle());
       title.setVisibility(VISIBLE);
     } else if (callLinkRootKey != null) {
-      title.setText(R.string.Recipient_signal_call);
+      title.setText(R.string.Recipient_pirtch_call);
       title.setVisibility(VISIBLE);
     } else {
       title.setVisibility(GONE);
@@ -284,7 +284,7 @@ public class LinkPreviewView extends FrameLayout {
       description.setVisibility(VISIBLE);
       description.scrollTo(0, 0);
     } else if (callLinkRootKey != null) {
-      description.setText(R.string.LinkPreviewView__use_this_link_to_join_a_signal_call);
+      description.setText(R.string.LinkPreviewView__use_this_link_to_join_a_pirtch_call);
       description.setVisibility(VISIBLE);
     } else {
       description.setVisibility(GONE);

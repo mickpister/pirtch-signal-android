@@ -37,33 +37,33 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.navigateBack
-import org.signal.core.models.MasterKey
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.ComposeFragment
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Dividers
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Rows
-import org.signal.core.ui.compose.Rows.TextAndLabel
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.util.Hex
-import org.signal.core.util.Util
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.core.models.MasterKey
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.ComposeFragment
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Dividers
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.Rows.TextAndLabel
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.util.Hex
+import org.pirtch.core.util.Util
 import org.thoughtcrime.securesms.components.settings.app.appSettingsRouter
 import org.thoughtcrime.securesms.components.settings.app.internal.storage.InternalStorageServicePlaygroundViewModel.OneOffEvent
 import org.thoughtcrime.securesms.components.settings.app.internal.storage.InternalStorageServicePlaygroundViewModel.StorageInsights
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.StorageForcePushJob
 import org.thoughtcrime.securesms.jobs.StorageSyncJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.keyvalue.manifest
-import org.whispersystems.signalservice.api.storage.RecordIkm
-import org.whispersystems.signalservice.api.storage.SignalStorageManifest
-import org.whispersystems.signalservice.api.storage.SignalStorageRecord
-import org.whispersystems.signalservice.api.storage.StorageId
-import org.whispersystems.signalservice.internal.storage.protos.ContactRecord
-import org.whispersystems.signalservice.internal.storage.protos.StorageRecord
+import org.whispersystems.pirtchservice.api.storage.RecordIkm
+import org.whispersystems.pirtchservice.api.storage.PirtchStorageManifest
+import org.whispersystems.pirtchservice.api.storage.PirtchStorageRecord
+import org.whispersystems.pirtchservice.api.storage.StorageId
+import org.whispersystems.pirtchservice.internal.storage.protos.ContactRecord
+import org.whispersystems.pirtchservice.internal.storage.protos.StorageRecord
 
 class InternalStorageServicePlaygroundFragment : ComposeFragment() {
 
@@ -99,8 +99,8 @@ fun InternalStorageServicePlaygroundEntry(parentEventEmitter: (AppSettingsNaviga
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Screen(
-  manifest: SignalStorageManifest,
-  storageRecords: List<SignalStorageRecord>,
+  manifest: PirtchStorageManifest,
+  storageRecords: List<PirtchStorageRecord>,
   storageInsights: StorageInsights,
   oneOffEvent: OneOffEvent,
   onViewTabSelected: () -> Unit = {},
@@ -117,7 +117,7 @@ fun Screen(
           navigationIcon = {
             IconButton(onClick = onBackPressed) {
               Icon(
-                painter = SignalIcons.ArrowStart.painter,
+                painter = PirtchIcons.ArrowStart.painter,
                 tint = MaterialTheme.colorScheme.onSurface,
                 contentDescription = null
               )
@@ -170,23 +170,23 @@ fun ToolScreen() {
     }
 
     ActionRow("Reset local manifest", "Makes us think we're not at the latest version (and erases RecordIkm).") {
-      SignalStore.storageService.manifest = SignalStorageManifest.EMPTY
+      PirtchStore.storageService.manifest = PirtchStorageManifest.EMPTY
     }
 
     ActionRow("Set initial master key", "Initializes it to something random. Will cause a decryption failure.") {
-      SignalStore.svr.masterKeyForInitialDataRestore = MasterKey(Util.getSecretBytes(32))
+      PirtchStore.svr.masterKeyForInitialDataRestore = MasterKey(Util.getSecretBytes(32))
     }
 
     ActionRow("Clear initial master key", "Sets it to null.") {
-      SignalStore.svr.masterKeyForInitialDataRestore = null
+      PirtchStore.svr.masterKeyForInitialDataRestore = null
     }
   }
 }
 
 @Composable
 fun ViewScreen(
-  manifest: SignalStorageManifest,
-  storageRecords: List<SignalStorageRecord>,
+  manifest: PirtchStorageManifest,
+  storageRecords: List<PirtchStorageRecord>,
   storageInsights: StorageInsights,
   oneOffEvent: OneOffEvent
 ) {
@@ -228,7 +228,7 @@ fun ViewScreen(
 }
 
 @Composable
-private fun ManifestRow(manifest: SignalStorageManifest) {
+private fun ManifestRow(manifest: PirtchStorageManifest) {
   Column {
     ManifestItemRow("Version", manifest.versionString)
     ManifestItemRow("RecordIkm", manifest.recordIkm?.value?.let { Hex.toStringCondensed(it) } ?: "null")
@@ -285,7 +285,7 @@ private fun ManifestItemRow(title: String, value: String) {
 }
 
 @Composable
-private fun StorageRecordRow(record: SignalStorageRecord) {
+private fun StorageRecordRow(record: PirtchStorageRecord) {
   Row(modifier = Modifier.fillMaxWidth()) {
     when {
       record.proto.account != null -> {
@@ -389,7 +389,7 @@ private fun RunButton(onClick: () -> Unit) {
 fun ScreenPreview() {
   Previews.Preview {
     Screen(
-      manifest = SignalStorageManifest.EMPTY,
+      manifest = PirtchStorageManifest.EMPTY,
       storageRecords = emptyList(),
       storageInsights = StorageInsights(),
       oneOffEvent = OneOffEvent.None
@@ -401,13 +401,13 @@ fun ScreenPreview() {
 @Composable
 fun ViewScreenPreview() {
   val storageRecords = listOf(
-    SignalStorageRecord(
+    PirtchStorageRecord(
       id = StorageId.forContact(byteArrayOf(1)),
       proto = StorageRecord(
         contact = ContactRecord()
       )
     ),
-    SignalStorageRecord(
+    PirtchStorageRecord(
       id = StorageId.forContact(byteArrayOf(2)),
       proto = StorageRecord(
         contact = ContactRecord()
@@ -417,7 +417,7 @@ fun ViewScreenPreview() {
 
   Previews.Preview {
     ViewScreen(
-      manifest = SignalStorageManifest(
+      manifest = PirtchStorageManifest(
         version = 43,
         sourceDeviceId = 2,
         recordIkm = RecordIkm(ByteArray(32) { 1 }),

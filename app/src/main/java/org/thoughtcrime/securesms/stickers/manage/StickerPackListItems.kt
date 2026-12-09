@@ -31,22 +31,22 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.DropdownMenus
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.util.nullIfBlank
-import org.signal.glide.compose.GlideImage
-import org.signal.glide.decryptableuri.DecryptableUri
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.DropdownMenus
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.util.nullIfBlank
+import org.pirtch.glide.compose.GlideImage
+import org.pirtch.glide.decryptableuri.DecryptableUri
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.compose.RoundCheckbox
 import org.thoughtcrime.securesms.components.transfercontrols.TransferProgressIndicator
 import org.thoughtcrime.securesms.components.transfercontrols.TransferProgressState
 import org.thoughtcrime.securesms.stickers.StickerPreviewDataFactory
 import org.thoughtcrime.securesms.stickers.manage.StickerPack.DownloadStatus
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 @Composable
 fun StickerPackSectionHeader(
@@ -138,10 +138,10 @@ fun StickerPackRow(
       controller = menuController,
       offsetX = 0.dp,
       offsetY = 12.dp,
-      modifier = modifier.background(SignalTheme.colors.colorSurface2)
+      modifier = modifier.background(PirtchTheme.colors.colorSurface2)
     ) {
       MenuItem(
-        icon = SignalIcons.Forward.imageVector,
+        icon = PirtchIcons.Forward.imageVector,
         text = stringResource(R.string.StickerManagement_menu_send_pack),
         onClick = {
           onForwardClick(pack)
@@ -150,7 +150,7 @@ fun StickerPackRow(
       )
 
       MenuItem(
-        icon = SignalIcons.Link.imageVector,
+        icon = PirtchIcons.Link.imageVector,
         text = stringResource(R.string.StickerManagement_menu_copy_pack),
         onClick = {
           onCopyClick(pack)
@@ -182,7 +182,7 @@ fun StickerPackRow(
 
       if (pack.isInstalled) {
         MenuItem(
-          icon = SignalIcons.Trash.imageVector,
+          icon = PirtchIcons.Trash.imageVector,
           text = stringResource(R.string.StickerManagement_menu_remove_pack),
           onClick = {
             onRemoveClick(pack)
@@ -212,7 +212,7 @@ fun InstalledStickerPackRow(
     modifier = modifier
       .padding(horizontal = 16.dp)
       .background(
-        color = if (selected) SignalTheme.colors.colorSurface2 else MaterialTheme.colorScheme.surface,
+        color = if (selected) PirtchTheme.colors.colorSurface2 else MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(18.dp)
       )
       .padding(horizontal = 4.dp, vertical = 10.dp)
@@ -252,10 +252,10 @@ fun InstalledStickerPackRow(
       controller = menuController,
       offsetX = 0.dp,
       offsetY = 12.dp,
-      modifier = modifier.background(SignalTheme.colors.colorSurface2)
+      modifier = modifier.background(PirtchTheme.colors.colorSurface2)
     ) {
       MenuItem(
-        icon = SignalIcons.Forward.imageVector,
+        icon = PirtchIcons.Forward.imageVector,
         text = stringResource(R.string.StickerManagement_menu_send_pack),
         onClick = {
           onForwardClick(pack)
@@ -264,7 +264,7 @@ fun InstalledStickerPackRow(
       )
 
       MenuItem(
-        icon = SignalIcons.Link.imageVector,
+        icon = PirtchIcons.Link.imageVector,
         text = stringResource(R.string.StickerManagement_menu_copy_pack),
         onClick = {
           onCopyClick(pack)
@@ -273,7 +273,7 @@ fun InstalledStickerPackRow(
       )
 
       MenuItem(
-        icon = SignalIcons.CheckCircle.imageVector,
+        icon = PirtchIcons.CheckCircle.imageVector,
         text = stringResource(R.string.StickerManagement_menu_select_pack),
         onClick = {
           onSelectionToggle(pack)
@@ -282,7 +282,7 @@ fun InstalledStickerPackRow(
       )
 
       MenuItem(
-        icon = SignalIcons.Trash.imageVector,
+        icon = PirtchIcons.Trash.imageVector,
         text = stringResource(R.string.StickerManagement_menu_remove_pack),
         onClick = {
           onRemoveClick(pack)
@@ -348,7 +348,7 @@ private fun StickerPackInfo(
 @Composable
 private fun StickerPackSectionHeaderPreview() = Previews.Preview {
   StickerPackSectionHeader(
-    text = "Signal artist series"
+    text = "Pirtch artist series"
   )
 }
 
@@ -468,7 +468,7 @@ private fun MenuItem(
 @Composable
 private fun MenuItemPreview() = Previews.Preview {
   MenuItem(
-    icon = SignalIcons.Forward.imageVector,
+    icon = PirtchIcons.Forward.imageVector,
     text = "Forward",
     onClick = { }
   )

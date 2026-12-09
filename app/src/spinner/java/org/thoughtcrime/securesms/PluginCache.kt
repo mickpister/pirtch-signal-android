@@ -8,7 +8,7 @@ package org.thoughtcrime.securesms
 import android.net.Uri
 import org.thoughtcrime.securesms.backup.v2.local.ArchiveFileSystem
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 object PluginCache {
   private var archiveFileSystem: ArchiveFileSystem? = null
@@ -16,7 +16,7 @@ object PluginCache {
 
   fun getArchiveFileSystem(): ArchiveFileSystem? {
     if (archiveFileSystem == null) {
-      val backupDirectoryUri = SignalStore.backup.newLocalBackupsDirectory?.let { Uri.parse(it) }
+      val backupDirectoryUri = PirtchStore.backup.newLocalBackupsDirectory?.let { Uri.parse(it) }
       if (backupDirectoryUri == null || backupDirectoryUri.path == null) {
         return null
       }

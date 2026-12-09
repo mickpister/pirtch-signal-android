@@ -1,10 +1,10 @@
 package org.thoughtcrime.securesms.service
 
 import android.content.Context
-import org.signal.core.util.toMillis
+import org.pirtch.core.util.toMillis
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.AnalyzeDatabaseJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import java.security.SecureRandom
 import java.time.LocalDateTime
 
@@ -24,11 +24,11 @@ class AnalyzeDatabaseAlarmListener : PersistentAlarmManagerListener() {
   }
 
   override fun getNextScheduledExecutionTime(context: Context): Long {
-    var nextTime = SignalStore.misc.nextDatabaseAnalysisTime
+    var nextTime = PirtchStore.misc.nextDatabaseAnalysisTime
 
     if (nextTime == 0L) {
       nextTime = getNextTime()
-      SignalStore.misc.nextDatabaseAnalysisTime = nextTime
+      PirtchStore.misc.nextDatabaseAnalysisTime = nextTime
     }
 
     return nextTime
@@ -38,7 +38,7 @@ class AnalyzeDatabaseAlarmListener : PersistentAlarmManagerListener() {
     AppDependencies.jobManager.add(AnalyzeDatabaseJob())
 
     val nextTime = getNextTime()
-    SignalStore.misc.nextDatabaseAnalysisTime = nextTime
+    PirtchStore.misc.nextDatabaseAnalysisTime = nextTime
 
     return nextTime
   }

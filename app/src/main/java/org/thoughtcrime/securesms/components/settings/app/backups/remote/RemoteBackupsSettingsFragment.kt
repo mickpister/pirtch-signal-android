@@ -65,29 +65,29 @@ import androidx.compose.ui.unit.dp
 import androidx.fragment.app.setFragmentResultListener
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.core.ui.biometrics.BiometricsAuthentication
-import org.signal.core.ui.biometrics.rememberBiometricsAuthentication
-import org.signal.core.ui.compose.BottomSheets
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.ComposeFragment
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.Dividers
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Rows
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.Snackbars
-import org.signal.core.ui.compose.Texts
-import org.signal.core.ui.compose.horizontalGutters
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.ui.navigation.LocalResultEventBus
-import org.signal.core.ui.navigation.ResultEventBus
-import org.signal.core.util.bytes
-import org.signal.core.util.gibiBytes
-import org.signal.core.util.mebiBytes
-import org.signal.core.util.money.FiatMoney
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.core.ui.biometrics.BiometricsAuthentication
+import org.pirtch.core.ui.biometrics.rememberBiometricsAuthentication
+import org.pirtch.core.ui.compose.BottomSheets
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.ComposeFragment
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.Dividers
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Snackbars
+import org.pirtch.core.ui.compose.Texts
+import org.pirtch.core.ui.compose.horizontalGutters
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.ui.navigation.LocalResultEventBus
+import org.pirtch.core.ui.navigation.ResultEventBus
+import org.pirtch.core.util.bytes
+import org.pirtch.core.util.gibiBytes
+import org.pirtch.core.util.mebiBytes
+import org.pirtch.core.util.money.FiatMoney
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.backup.DeletionState
 import org.thoughtcrime.securesms.backup.RestoreState
@@ -111,7 +111,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Remote backups settings, under the legacy nav graph.
@@ -147,7 +147,7 @@ class RemoteBackupsSettingsFragment : ComposeFragment() {
 
   private fun navigateToScreen(route: AppSettingsRoute) {
     when (route) {
-      AppSettingsRoute.AccountRoute.SignalLoginDetails -> findNavController().safeNavigate(R.id.action_remoteBackupsSettingsFragment_to_settingsSignalLoginDetailsFragment)
+      AppSettingsRoute.AccountRoute.PirtchLoginDetails -> findNavController().safeNavigate(R.id.action_remoteBackupsSettingsFragment_to_settingsPirtchLoginDetailsFragment)
       is AppSettingsRoute.BackupsRoute.DisplayKey -> findNavController().safeNavigate(R.id.action_remoteBackupsSettingsFragment_to_backupKeyDisplayFragment)
       else -> error("Unexpected route: ${route.javaClass.name}")
     }
@@ -234,7 +234,7 @@ internal fun RemoteBackupsSettingsContent(
           Text(text = title, style = MaterialTheme.typography.titleLarge)
         },
         onNavigationClick = contentCallbacks::onNavigationClick,
-        navigationIcon = SignalIcons.ArrowStart.imageVector,
+        navigationIcon = PirtchIcons.ArrowStart.imageVector,
         navigationContentDescription = stringResource(CoreUiR.string.DefaultTopAppBar__navigate_up_content_description),
         scrollBehavior = scrollBehavior
       )
@@ -560,7 +560,7 @@ private fun LazyListScope.appendBackupDeletionItems(
           modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 12.dp)
-            .background(color = SignalTheme.colors.colorSurface2, shape = RoundedCornerShape(12.dp))
+            .background(color = PirtchTheme.colors.colorSurface2, shape = RoundedCornerShape(12.dp))
             .padding(24.dp)
         ) {
           Text(
@@ -619,7 +619,7 @@ private fun LazyListScope.appendBackupDeletionItems(
           modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 12.dp)
-            .background(color = SignalTheme.colors.colorSurface2, shape = RoundedCornerShape(12.dp))
+            .background(color = PirtchTheme.colors.colorSurface2, shape = RoundedCornerShape(12.dp))
             .padding(24.dp)
         ) {
           LinearProgressIndicator(
@@ -883,7 +883,7 @@ private fun BackupCard(
     modifier = Modifier
       .fillMaxWidth()
       .padding(horizontal = 16.dp, vertical = 12.dp)
-      .background(color = SignalTheme.colors.colorSurface2, shape = RoundedCornerShape(12.dp))
+      .background(color = PirtchTheme.colors.colorSurface2, shape = RoundedCornerShape(12.dp))
       .padding(24.dp)
   ) {
     Row(modifier = Modifier.fillMaxWidth()) {
@@ -960,7 +960,7 @@ private fun BackupCard(
       Spacer(modifier = Modifier.weight(1f))
 
       Image(
-        painter = painterResource(R.drawable.image_signal_backups),
+        painter = painterResource(R.drawable.image_pirtch_backups),
         contentDescription = null,
         modifier = Modifier.size(64.dp)
       )
@@ -1011,8 +1011,8 @@ private fun CallToActionButton(
     onClick = onClick,
     enabled = enabled,
     colors = ButtonDefaults.filledTonalButtonColors().copy(
-      containerColor = SignalTheme.colors.colorTransparent5,
-      contentColor = colorResource(CoreUiR.color.signal_light_colorOnSurface)
+      containerColor = PirtchTheme.colors.colorTransparent5,
+      contentColor = colorResource(CoreUiR.color.pirtch_light_colorOnSurface)
     ),
     modifier = Modifier.padding(top = 12.dp)
   ) {
@@ -1035,7 +1035,7 @@ private fun OutOfStorageSpaceBlock(
       .padding(vertical = 12.dp)
   ) {
     Icon(
-      imageVector = SignalIcons.ErrorCircle.imageVector,
+      imageVector = PirtchIcons.ErrorCircle.imageVector,
       tint = MaterialTheme.colorScheme.error,
       contentDescription = null,
       modifier = Modifier
@@ -1069,7 +1069,7 @@ private fun RedemptionErrorAlert(
       .padding(top = 8.dp, bottom = 4.dp)
       .border(
         width = 1.dp,
-        color = colorResource(CoreUiR.color.signal_colorOutline_38),
+        color = colorResource(CoreUiR.color.pirtch_colorOutline_38),
         shape = RoundedCornerShape(12.dp)
       )
       .padding(vertical = 16.dp)
@@ -1104,7 +1104,7 @@ private fun BoxCard(content: @Composable () -> Unit) {
       .fillMaxWidth()
       .defaultMinSize(minHeight = 150.dp)
       .padding(horizontal = 16.dp, vertical = 12.dp)
-      .background(color = SignalTheme.colors.colorSurface2, shape = RoundedCornerShape(12.dp))
+      .background(color = PirtchTheme.colors.colorSurface2, shape = RoundedCornerShape(12.dp))
       .padding(24.dp)
   ) {
     content()
@@ -1143,7 +1143,7 @@ private fun PendingCard(
     modifier = Modifier
       .fillMaxWidth()
       .padding(horizontal = 16.dp, vertical = 12.dp)
-      .background(color = SignalTheme.colors.colorSurface2, shape = RoundedCornerShape(12.dp))
+      .background(color = PirtchTheme.colors.colorSurface2, shape = RoundedCornerShape(12.dp))
       .padding(24.dp)
   ) {
     Text(
@@ -1188,7 +1188,7 @@ private fun SubscriptionNotFoundCard(
     modifier = Modifier
       .fillMaxWidth()
       .padding(horizontal = 16.dp, vertical = 12.dp)
-      .background(color = SignalTheme.colors.colorSurface2, shape = RoundedCornerShape(12.dp))
+      .background(color = PirtchTheme.colors.colorSurface2, shape = RoundedCornerShape(12.dp))
       .padding(24.dp)
   ) {
     Row {
@@ -1201,7 +1201,7 @@ private fun SubscriptionNotFoundCard(
 
       Box {
         Image(
-          painter = painterResource(R.drawable.image_signal_backups),
+          painter = painterResource(R.drawable.image_pirtch_backups),
           contentDescription = null,
           modifier = Modifier.size(64.dp)
         )
@@ -1213,7 +1213,7 @@ private fun SubscriptionNotFoundCard(
               color = Color(0xFFFFCC00),
               shape = CircleShape
             )
-            .border(5.dp, color = SignalTheme.colors.colorSurface2, shape = CircleShape)
+            .border(5.dp, color = PirtchTheme.colors.colorSurface2, shape = CircleShape)
             .align(Alignment.TopEnd)
         )
       }
@@ -1234,8 +1234,8 @@ private fun SubscriptionNotFoundCard(
           onClick = onRenewClick,
           enabled = isRenewEnabled,
           colors = ButtonDefaults.filledTonalButtonColors().copy(
-            containerColor = SignalTheme.colors.colorTransparent5,
-            contentColor = colorResource(CoreUiR.color.signal_light_colorOnSurface)
+            containerColor = PirtchTheme.colors.colorTransparent5,
+            contentColor = colorResource(CoreUiR.color.pirtch_light_colorOnSurface)
           ),
           modifier = Modifier
             .padding(top = 24.dp)
@@ -1249,8 +1249,8 @@ private fun SubscriptionNotFoundCard(
         Buttons.MediumTonal(
           onClick = onLearnMoreClick,
           colors = ButtonDefaults.filledTonalButtonColors().copy(
-            containerColor = SignalTheme.colors.colorTransparent5,
-            contentColor = colorResource(CoreUiR.color.signal_light_colorOnSurface)
+            containerColor = PirtchTheme.colors.colorTransparent5,
+            contentColor = colorResource(CoreUiR.color.pirtch_light_colorOnSurface)
           ),
           modifier = Modifier
             .padding(top = 24.dp)
@@ -1360,7 +1360,7 @@ private fun ArchiveProgressIndicator(
     if (isCancelable) {
       IconButton(onClick = cancel) {
         Icon(
-          imageVector = SignalIcons.X.imageVector,
+          imageVector = PirtchIcons.X.imageVector,
           contentDescription = stringResource(R.string.RemoteBackupsSettingsFragment__cancel_upload)
         )
       }

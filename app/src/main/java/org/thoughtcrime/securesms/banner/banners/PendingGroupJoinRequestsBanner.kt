@@ -33,12 +33,12 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.SignalIcons
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.PirtchIcons
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.banner.Banner
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Shows the number of pending requests to join the group.
@@ -74,7 +74,7 @@ private fun Banner(contentPadding: PaddingValues, suggestionsSize: Int, onViewCl
     modifier = Modifier
       .padding(horizontal = 12.dp, vertical = 8.dp)
       .clip(RoundedCornerShape(24.dp))
-      .background(color = colorResource(CoreUiR.color.signal_colorSurface2))
+      .background(color = colorResource(CoreUiR.color.pirtch_colorSurface2))
       .padding(horizontal = 16.dp)
   ) {
     Icon(
@@ -100,7 +100,7 @@ private fun Banner(contentPadding: PaddingValues, suggestionsSize: Int, onViewCl
     TextButton(
       onClick = onViewClicked,
       colors = ButtonDefaults.textButtonColors(
-        containerColor = colorResource(CoreUiR.color.signal_colorSurface5),
+        containerColor = colorResource(CoreUiR.color.pirtch_colorSurface5),
         contentColor = MaterialTheme.colorScheme.onSurface
       ),
       modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -118,7 +118,7 @@ private fun Banner(contentPadding: PaddingValues, suggestionsSize: Int, onViewCl
 
     ) {
       Icon(
-        imageVector = SignalIcons.X.imageVector,
+        imageVector = PirtchIcons.X.imageVector,
         contentDescription = stringResource(id = R.string.DefaultBanner__cancel),
         tint = MaterialTheme.colorScheme.onSurfaceVariant
       )

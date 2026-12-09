@@ -11,8 +11,8 @@ import org.thoughtcrime.securesms.crypto.ReentrantSessionLock;
 import org.thoughtcrime.securesms.database.IdentityTable;
 import org.thoughtcrime.securesms.database.model.IdentityRecord;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
-import org.signal.core.util.concurrent.SimpleTask;
-import org.whispersystems.signalservice.api.SignalSessionLock;
+import org.pirtch.core.util.concurrent.SimpleTask;
+import org.whispersystems.pirtchservice.api.PirtchSessionLock;
 
 import java.util.List;
 
@@ -40,7 +40,7 @@ public class UnverifiedSendDialog extends AlertDialog.Builder implements DialogI
   @Override
   public void onClick(DialogInterface dialog, int which) {
     SimpleTask.run(() -> {
-      try(SignalSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
+      try(PirtchSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
         for (IdentityRecord identityRecord : untrustedRecords) {
           AppDependencies.getProtocolStore().aci().identities().setVerified(identityRecord.getRecipientId(),
                                                                             identityRecord.getIdentityKey(),

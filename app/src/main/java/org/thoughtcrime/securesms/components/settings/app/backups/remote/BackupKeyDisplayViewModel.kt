@@ -13,12 +13,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.signal.core.models.AccountEntropyPool
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.AccountEntropyPool
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.backup.v2.BackupRepository
 import org.thoughtcrime.securesms.backup.v2.StagedBackupKeyRotations
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 class BackupKeyDisplayViewModel : ViewModel(), BackupKeyCredentialManagerHandler {
 
@@ -49,7 +49,7 @@ class BackupKeyDisplayViewModel : ViewModel(), BackupKeyCredentialManagerHandler
       }
 
       val canRotateKey = BackupRepository.canRotateBackupKey()
-      val isOptimizedStorageEnabled = SignalStore.backup.optimizeStorage
+      val isOptimizedStorageEnabled = PirtchStore.backup.optimizeStorage
 
       if (!canRotateKey || isOptimizedStorageEnabled) {
         Log.w(TAG, "Refusing to rotate the backup key. canRotateKey: $canRotateKey, isOptimizedStorageEnabled: $isOptimizedStorageEnabled")
@@ -65,7 +65,7 @@ class BackupKeyDisplayViewModel : ViewModel(), BackupKeyCredentialManagerHandler
 
       internalUiState.update { it.copy(rotationState = BackupKeyRotationState.GENERATING_KEY) }
 
-      val stagedKeyRotations = withContext(SignalDispatchers.Default) {
+      val stagedKeyRotations = withContext(PirtchDispatchers.Default) {
         BackupRepository.stageBackupKeyRotations()
       }
 
@@ -85,7 +85,7 @@ class BackupKeyDisplayViewModel : ViewModel(), BackupKeyCredentialManagerHandler
 
       val keyRotations = internalUiState.value.stagedKeyRotations ?: error("No key rotations to commit!")
 
-      withContext(SignalDispatchers.IO) {
+      withContext(PirtchDispatchers.IO) {
         BackupRepository.commitAEPKeyRotation(keyRotations)
       }
 
@@ -112,13 +112,13 @@ class BackupKeyDisplayViewModel : ViewModel(), BackupKeyCredentialManagerHandler
 }
 
 data class BackupKeyDisplayUiState(
-  val accountEntropyPool: AccountEntropyPool = SignalStore.account.accountEntropyPool,
+  val accountEntropyPool: AccountEntropyPool = PirtchStore.account.accountEntropyPool,
   val keySaveState: BackupKeySaveState? = null,
-  val isOptimizedStorageEnabled: Boolean = SignalStore.backup.optimizeStorage,
+  val isOptimizedStorageEnabled: Boolean = PirtchStore.backup.optimizeStorage,
   val rotationState: BackupKeyRotationState = BackupKeyRotationState.NOT_STARTED,
   val stagedKeyRotations: StagedBackupKeyRotations? = null,
   val canRotateKey: Boolean = true,
-  val areBackupsEnabled: Boolean = SignalStore.backup.areBackupsEnabled
+  val areBackupsEnabled: Boolean = PirtchStore.backup.areBackupsEnabled
 )
 
 enum class BackupKeyRotationState {

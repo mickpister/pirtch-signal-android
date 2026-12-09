@@ -1,19 +1,19 @@
 package org.thoughtcrime.securesms.storage
 
-import org.signal.core.util.Hex
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.Hex
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.StickerPackId
-import org.whispersystems.signalservice.api.storage.SignalInstalledStickerPackRecord
-import org.whispersystems.signalservice.api.storage.StorageId
-import org.whispersystems.signalservice.api.util.OptionalUtil.asOptional
+import org.whispersystems.pirtchservice.api.storage.PirtchInstalledStickerPackRecord
+import org.whispersystems.pirtchservice.api.storage.StorageId
+import org.whispersystems.pirtchservice.api.util.OptionalUtil.asOptional
 import java.util.Optional
 
 /**
- * Record processor for [SignalInstalledStickerPackRecord].
+ * Record processor for [PirtchInstalledStickerPackRecord].
  * Handles merging and updating our local store when processing remote sticker pack storage records.
  */
-class InstalledStickerPackRecordProcessor : DefaultStorageRecordProcessor<SignalInstalledStickerPackRecord>() {
+class InstalledStickerPackRecordProcessor : DefaultStorageRecordProcessor<PirtchInstalledStickerPackRecord>() {
 
   companion object {
     private val TAG = Log.tag(InstalledStickerPackRecordProcessor::class)
@@ -22,7 +22,7 @@ class InstalledStickerPackRecordProcessor : DefaultStorageRecordProcessor<Signal
     private const val PACK_KEY_LENGTH = 32
   }
 
-  override fun compare(o1: SignalInstalledStickerPackRecord, o2: SignalInstalledStickerPackRecord): Int {
+  override fun compare(o1: PirtchInstalledStickerPackRecord, o2: PirtchInstalledStickerPackRecord): Int {
     return if (o1.proto.packId == o2.proto.packId) {
       0
     } else {
@@ -34,24 +34,24 @@ class InstalledStickerPackRecordProcessor : DefaultStorageRecordProcessor<Signal
    * Sticker packs must have a 16-byte pack id.
    * Packs that are not deleted must have a 32-byte pack key.
    */
-  override fun isInvalid(remote: SignalInstalledStickerPackRecord): Boolean {
+  override fun isInvalid(remote: PirtchInstalledStickerPackRecord): Boolean {
     return remote.proto.packId.size != PACK_ID_LENGTH ||
       (remote.proto.deletedAtTimestamp == 0L && remote.proto.packKey.size != PACK_KEY_LENGTH)
   }
 
-  override fun getMatching(remote: SignalInstalledStickerPackRecord, keyGenerator: StorageKeyGenerator): Optional<SignalInstalledStickerPackRecord> {
+  override fun getMatching(remote: PirtchInstalledStickerPackRecord, keyGenerator: StorageKeyGenerator): Optional<PirtchInstalledStickerPackRecord> {
     val packId = StickerPackId(Hex.toStringCondensed(remote.proto.packId.toByteArray()))
-    val local = SignalDatabase.stickers.getInstalledPackForStorageSync(packId)
+    val local = PirtchDatabase.stickers.getInstalledPackForStorageSync(packId)
 
     return if (local == null || (!local.installed && local.deletedTimestampMs == 0L)) {
       Log.d(TAG, "Could not find a matching record. Returning an empty.")
-      Optional.empty<SignalInstalledStickerPackRecord>()
+      Optional.empty<PirtchInstalledStickerPackRecord>()
     } else if (local.storageServiceId != null) {
       StorageSyncModels.localToRemoteInstalledStickerPack(local, local.storageServiceId.raw).asOptional()
     } else {
       Log.d(TAG, "Pack was missing a storage service id, generating one")
       val storageId = StorageId.forStickerPack(keyGenerator.generate())
-      SignalDatabase.stickers.applyStorageIdUpdate(packId, storageId)
+      PirtchDatabase.stickers.applyStorageIdUpdate(packId, storageId)
       StorageSyncModels.localToRemoteInstalledStickerPack(local, storageId.raw).asOptional()
     }
   }
@@ -59,7 +59,7 @@ class InstalledStickerPackRecordProcessor : DefaultStorageRecordProcessor<Signal
   /**
    * Note that we don't allow deleted packs to "always win" like we do in other records, because sticker packs can be reinstalled.
    */
-  override fun merge(remote: SignalInstalledStickerPackRecord, local: SignalInstalledStickerPackRecord, keyGenerator: StorageKeyGenerator): SignalInstalledStickerPackRecord {
+  override fun merge(remote: PirtchInstalledStickerPackRecord, local: PirtchInstalledStickerPackRecord, keyGenerator: StorageKeyGenerator): PirtchInstalledStickerPackRecord {
     val isRemoteDeleted = remote.proto.deletedAtTimestamp > 0
     val isLocalDeleted = local.proto.deletedAtTimestamp > 0
 
@@ -70,11 +70,11 @@ class InstalledStickerPackRecordProcessor : DefaultStorageRecordProcessor<Signal
     }
   }
 
-  override fun insertLocal(record: SignalInstalledStickerPackRecord) {
-    SignalDatabase.stickers.insertInstalledStickerPackFromStorageSync(record)
+  override fun insertLocal(record: PirtchInstalledStickerPackRecord) {
+    PirtchDatabase.stickers.insertInstalledStickerPackFromStorageSync(record)
   }
 
-  override fun updateLocal(update: StorageRecordUpdate<SignalInstalledStickerPackRecord>) {
-    SignalDatabase.stickers.updateInstalledStickerPackFromStorageSync(update.new)
+  override fun updateLocal(update: StorageRecordUpdate<PirtchInstalledStickerPackRecord>) {
+    PirtchDatabase.stickers.updateInstalledStickerPackFromStorageSync(update.new)
   }
 }

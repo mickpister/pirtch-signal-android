@@ -3,17 +3,17 @@ package org.thoughtcrime.securesms.migrations;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.database.RecipientTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.model.RecipientRecord;
 import org.thoughtcrime.securesms.jobmanager.Job;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.storage.StorageSyncHelper;
-import org.whispersystems.signalservice.api.storage.SignalAccountRecord;
-import org.whispersystems.signalservice.api.storage.StorageId;
-import org.whispersystems.signalservice.internal.storage.protos.AccountRecord;
+import org.whispersystems.pirtchservice.api.storage.PirtchAccountRecord;
+import org.whispersystems.pirtchservice.api.storage.StorageId;
+import org.whispersystems.pirtchservice.internal.storage.protos.AccountRecord;
 
 import java.io.IOException;
 
@@ -46,7 +46,7 @@ public class ApplyUnknownFieldsToSelfMigrationJob extends MigrationJob {
 
   @Override
   public void performMigration() {
-    if (!SignalStore.account().isRegistered() || SignalStore.account().getAci() == null) {
+    if (!PirtchStore.account().isRegistered() || PirtchStore.account().getAci() == null) {
       Log.w(TAG, "Not registered!");
       return;
     }
@@ -56,7 +56,7 @@ public class ApplyUnknownFieldsToSelfMigrationJob extends MigrationJob {
 
     try {
       self     = Recipient.self();
-      settings = SignalDatabase.recipients().getRecordForSync(self.getId());
+      settings = PirtchDatabase.recipients().getRecordForSync(self.getId());
     } catch (RecipientTable.MissingRecipientException e) {
       Log.w(TAG, "Unable to find self");
       return;
@@ -70,10 +70,10 @@ public class ApplyUnknownFieldsToSelfMigrationJob extends MigrationJob {
     try {
       StorageId           storageId           = StorageId.forAccount(self.getStorageId());
       AccountRecord       accountRecord       = AccountRecord.ADAPTER.decode(settings.getSyncExtras().getStorageProto());
-      SignalAccountRecord signalAccountRecord = new SignalAccountRecord(storageId, accountRecord);
+      PirtchAccountRecord pirtchAccountRecord = new PirtchAccountRecord(storageId, accountRecord);
 
       Log.d(TAG, "Applying potentially now known unknowns");
-      StorageSyncHelper.applyAccountStorageSyncUpdates(self, signalAccountRecord, false);
+      StorageSyncHelper.applyAccountStorageSyncUpdates(self, pirtchAccountRecord, false);
     } catch (IOException e) {
       Log.w(TAG, e);
     }

@@ -14,9 +14,9 @@ import androidx.sqlite.db.SupportSQLiteQuery;
 import net.zetetic.database.sqlcipher.SQLiteStatement;
 import net.zetetic.database.sqlcipher.SQLiteTransactionListener;
 
-import org.signal.core.util.ThreadUtil;
-import org.signal.core.util.logging.Log;
-import org.signal.core.util.tracing.Tracer;
+import org.pirtch.core.util.ThreadUtil;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.core.util.tracing.Tracer;
 
 import java.io.IOException;
 import java.util.HashMap;

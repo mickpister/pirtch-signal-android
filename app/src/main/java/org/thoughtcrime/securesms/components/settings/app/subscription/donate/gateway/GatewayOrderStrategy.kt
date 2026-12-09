@@ -7,7 +7,7 @@ package org.thoughtcrime.securesms.components.settings.app.subscription.donate.g
 
 import androidx.annotation.VisibleForTesting
 import com.google.i18n.phonenumbers.PhoneNumberUtil
-import org.signal.core.util.orNull
+import org.pirtch.core.util.orNull
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppDonations
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
 import org.thoughtcrime.securesms.recipients.Recipient

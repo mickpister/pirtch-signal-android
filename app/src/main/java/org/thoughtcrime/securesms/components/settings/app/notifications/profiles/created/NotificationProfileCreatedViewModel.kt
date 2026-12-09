@@ -11,15 +11,15 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.signal.appsettings.notificationprofilecreated.NotificationProfileCreatedEvent
-import org.signal.appsettings.notificationprofilecreated.NotificationProfileCreatedScreen
-import org.signal.appsettings.notificationprofilecreated.NotificationProfileCreatedState
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.appsettings.routes.PopUpTo
-import org.signal.appsettings.routes.navigateTo
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.logging.Log
+import org.pirtch.appsettings.notificationprofilecreated.NotificationProfileCreatedEvent
+import org.pirtch.appsettings.notificationprofilecreated.NotificationProfileCreatedScreen
+import org.pirtch.appsettings.notificationprofilecreated.NotificationProfileCreatedState
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.appsettings.routes.PopUpTo
+import org.pirtch.appsettings.routes.navigateTo
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.logging.Log
 
 /**
  * Drives [NotificationProfileCreatedScreen].

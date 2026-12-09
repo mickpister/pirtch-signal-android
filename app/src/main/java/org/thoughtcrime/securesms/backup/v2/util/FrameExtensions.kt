@@ -6,12 +6,12 @@
 package org.thoughtcrime.securesms.backup.v2.util
 
 import okio.ByteString
-import org.signal.archive.proto.AccountData
-import org.signal.archive.proto.Chat
-import org.signal.archive.proto.ChatItem
-import org.signal.archive.proto.FilePointer
-import org.signal.archive.proto.Frame
-import org.signal.core.models.backup.MediaName
+import org.pirtch.archive.proto.AccountData
+import org.pirtch.archive.proto.Chat
+import org.pirtch.archive.proto.ChatItem
+import org.pirtch.archive.proto.FilePointer
+import org.pirtch.archive.proto.Frame
+import org.pirtch.core.models.backup.MediaName
 import org.thoughtcrime.securesms.attachments.Cdn
 
 fun Frame.getAllReferencedArchiveAttachmentInfos(): Set<ArchiveAttachmentInfo> {

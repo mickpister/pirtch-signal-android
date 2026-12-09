@@ -2,9 +2,9 @@ package org.thoughtcrime.securesms.payments.create;
 
 import androidx.annotation.NonNull;
 
-import org.signal.core.util.money.FiatMoney;
+import org.pirtch.core.util.money.FiatMoney;
 import org.thoughtcrime.securesms.payments.currency.CurrencyExchange;
-import org.whispersystems.signalservice.api.payments.Money;
+import org.whispersystems.pirtchservice.api.payments.Money;
 
 import java.util.Optional;
 

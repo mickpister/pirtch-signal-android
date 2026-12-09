@@ -1,7 +1,7 @@
 package org.thoughtcrime.securesms.badges.gifts.flow
 
-import org.signal.core.models.badges.Badge
-import org.signal.core.util.money.FiatMoney
+import org.pirtch.core.models.badges.Badge
+import org.pirtch.core.util.money.FiatMoney
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.databinding.SubscriptionPreferenceBinding
 import org.thoughtcrime.securesms.payments.FiatMoneyUtil

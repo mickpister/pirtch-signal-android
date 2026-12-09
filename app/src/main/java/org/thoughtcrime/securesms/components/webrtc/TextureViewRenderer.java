@@ -14,8 +14,8 @@ import androidx.lifecycle.DefaultLifecycleObserver;
 import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LifecycleOwner;
 
-import org.signal.core.util.logging.Log;
-import org.signal.core.ui.util.ViewUtil;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.core.ui.util.ViewUtil;
 import org.webrtc.EglBase;
 import org.webrtc.EglRenderer;
 import org.webrtc.GlRectDrawer;

@@ -20,7 +20,7 @@ import androidx.core.content.ContextCompat;
 
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.util.CommunicationActions;
-import org.signal.core.ui.util.ThemeUtil;
+import org.pirtch.core.ui.util.ThemeUtil;
 
 /**
  * Appends an optional "Learn more" link to a given piece of text.
@@ -45,8 +45,8 @@ public class LearnMoreTextView extends AppCompatTextView {
 
   private void init() {
     setMovementMethod(LinkMovementMethod.getInstance());
-    setLinkTextInternal(org.signal.core.ui.R.string.LearnMoreTextView_learn_more);
-    setLinkColor(ContextCompat.getColor(getContext(), org.signal.core.ui.R.color.signal_colorOnSurface));
+    setLinkTextInternal(org.pirtch.core.ui.R.string.LearnMoreTextView_learn_more);
+    setLinkColor(ContextCompat.getColor(getContext(), org.pirtch.core.ui.R.color.pirtch_colorOnSurface));
     visible = true;
   }
 

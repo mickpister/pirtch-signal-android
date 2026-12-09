@@ -5,15 +5,15 @@
 
 package org.thoughtcrime.securesms.components.settings.app.changenumber
 
-import org.signal.network.NetworkResult
-import org.signal.network.exceptions.NonSuccessfulResponseCodeException
+import org.pirtch.network.NetworkResult
+import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException
 import org.thoughtcrime.securesms.pin.SvrWrongPinException
 import org.thoughtcrime.securesms.registration.data.network.RegistrationResult
-import org.whispersystems.signalservice.api.SvrNoDataException
-import org.whispersystems.signalservice.api.svr.Svr3Credentials
-import org.whispersystems.signalservice.internal.push.AuthCredentials
-import org.whispersystems.signalservice.internal.push.RegistrationLockFailure
-import org.whispersystems.signalservice.internal.push.VerifyAccountResponse
+import org.whispersystems.pirtchservice.api.SvrNoDataException
+import org.whispersystems.pirtchservice.api.svr.Svr3Credentials
+import org.whispersystems.pirtchservice.internal.push.AuthCredentials
+import org.whispersystems.pirtchservice.internal.push.RegistrationLockFailure
+import org.whispersystems.pirtchservice.internal.push.VerifyAccountResponse
 
 /**
  * This is a processor to map a [VerifyAccountResponse] to all the known outcomes.

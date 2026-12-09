@@ -5,8 +5,8 @@
 
 package org.thoughtcrime.securesms.components.settings.app.labs
 
-import org.signal.appsettings.labs.LabsSettingsState
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.pirtch.appsettings.labs.LabsSettingsState
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 /**
  * Reads and writes the labs feature flags behind [LabsSettingsViewModel].
@@ -15,36 +15,36 @@ object LabsSettingsRepository {
 
   fun getState(): LabsSettingsState {
     return LabsSettingsState(
-      individualChatPlaintextExport = SignalStore.labs.individualChatPlaintextExport,
-      storyArchive = SignalStore.labs.storyArchive,
-      incognito = SignalStore.labs.incognito,
-      betterSearch = SignalStore.labs.betterSearch,
-      starredMessages = SignalStore.labs.starredMessages,
-      improvedMessageDeletion = SignalStore.labs.improvedMessageDeletion
+      individualChatPlaintextExport = PirtchStore.labs.individualChatPlaintextExport,
+      storyArchive = PirtchStore.labs.storyArchive,
+      incognito = PirtchStore.labs.incognito,
+      betterSearch = PirtchStore.labs.betterSearch,
+      starredMessages = PirtchStore.labs.starredMessages,
+      improvedMessageDeletion = PirtchStore.labs.improvedMessageDeletion
     )
   }
 
   fun setIndividualChatPlaintextExport(enabled: Boolean) {
-    SignalStore.labs.individualChatPlaintextExport = enabled
+    PirtchStore.labs.individualChatPlaintextExport = enabled
   }
 
   fun setStoryArchive(enabled: Boolean) {
-    SignalStore.labs.storyArchive = enabled
+    PirtchStore.labs.storyArchive = enabled
   }
 
   fun setIncognito(enabled: Boolean) {
-    SignalStore.labs.incognito = enabled
+    PirtchStore.labs.incognito = enabled
   }
 
   fun setBetterSearch(enabled: Boolean) {
-    SignalStore.labs.betterSearch = enabled
+    PirtchStore.labs.betterSearch = enabled
   }
 
   fun setStarredMessages(enabled: Boolean) {
-    SignalStore.labs.starredMessages = enabled
+    PirtchStore.labs.starredMessages = enabled
   }
 
   fun setImprovedMessageDeletion(enabled: Boolean) {
-    SignalStore.labs.improvedMessageDeletion = enabled
+    PirtchStore.labs.improvedMessageDeletion = enabled
   }
 }

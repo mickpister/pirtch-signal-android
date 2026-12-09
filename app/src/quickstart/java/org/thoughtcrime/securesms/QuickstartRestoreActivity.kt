@@ -29,18 +29,18 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.util.eventbus.EventBus
-import org.signal.core.util.eventbus.RestartableSubscription
-import org.signal.core.util.eventbus.ThreadMode
-import org.signal.core.util.logging.Log
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.util.eventbus.EventBus
+import org.pirtch.core.util.eventbus.RestartableSubscription
+import org.pirtch.core.util.eventbus.ThreadMode
+import org.pirtch.core.util.logging.Log
 import org.signal.libsignal.zkgroup.profiles.ProfileKey
 import org.thoughtcrime.securesms.backup.v2.BackupRepository
 import org.thoughtcrime.securesms.backup.v2.ImportResult
 import org.thoughtcrime.securesms.backup.v2.RestoreV2Event
 import org.thoughtcrime.securesms.backup.v2.local.ArchiveFileSystem
 import org.thoughtcrime.securesms.jobs.RestoreLocalAttachmentJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.registration.ui.shared.RegistrationScreen
 import java.io.File
@@ -89,7 +89,7 @@ class QuickstartRestoreActivity : BaseActivity() {
     super.onCreate(savedInstanceState)
 
     setContent {
-      SignalTheme {
+      PirtchTheme {
         Surface {
           RegistrationScreen(
             title = "Quickstart Restore",
@@ -140,12 +140,12 @@ class QuickstartRestoreActivity : BaseActivity() {
         val backupDir = QuickstartInitializer.pendingBackupDir!!
 
         // Find snapshot directory using raw File API
-        val signalBackupsDir = File(backupDir, "SignalBackups")
-        val snapshotDir = signalBackupsDir.listFiles()
-          ?.filter { it.isDirectory && it.name.startsWith("signal-backup") }
+        val pirtchBackupsDir = File(backupDir, "PirtchBackups")
+        val snapshotDir = pirtchBackupsDir.listFiles()
+          ?.filter { it.isDirectory && it.name.startsWith("pirtch-backup") }
           ?.sortedByDescending { it.name }
           ?.firstOrNull()
-          ?: error("No snapshot directory found in ${signalBackupsDir.absolutePath}")
+          ?: error("No snapshot directory found in ${pirtchBackupsDir.absolutePath}")
 
         Log.i(TAG, "Snapshot directory: ${snapshotDir.absolutePath}")
         Log.i(TAG, "Snapshot contents: ${snapshotDir.listFiles()?.joinToString { "${it.name} (${if (it.isDirectory) "dir" else "${it.length()}b"})" }}")
@@ -158,7 +158,7 @@ class QuickstartRestoreActivity : BaseActivity() {
 
         // Import directly via BackupRepository, bypassing SnapshotFileSystem/LocalArchiver
         // to avoid DocumentFile.findFile name-matching issues
-        val backupKey = SignalStore.backup.messageBackupKey
+        val backupKey = PirtchStore.backup.messageBackupKey
         val backupId = backupKey.deriveBackupId(selfData.aci)
 
         val importResult = BackupRepository.importLocal(
@@ -177,7 +177,7 @@ class QuickstartRestoreActivity : BaseActivity() {
 
         withContext(Dispatchers.Main) { restoreStatus = "Restoring attachments..." }
 
-        val mediaNameToFileInfo = ArchiveFileSystem.fromFile(this@QuickstartRestoreActivity, signalBackupsDir).filesFileSystem.allFiles()
+        val mediaNameToFileInfo = ArchiveFileSystem.fromFile(this@QuickstartRestoreActivity, pirtchBackupsDir).filesFileSystem.allFiles()
         RestoreLocalAttachmentJob.enqueueRestoreLocalAttachmentsJobs(mediaNameToFileInfo)
 
         QuickstartInitializer.pendingBackupDir = null

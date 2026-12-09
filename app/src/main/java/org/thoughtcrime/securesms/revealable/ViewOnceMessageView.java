@@ -15,18 +15,18 @@ import androidx.appcompat.widget.AppCompatImageView;
 
 import com.pnikosis.materialishprogress.ProgressWheel;
 
-import org.signal.core.util.ContextUtil;
-import org.signal.core.util.ByteSize;
-import org.signal.core.util.eventbus.EventBus;
-import org.signal.core.util.eventbus.RestartableSubscription;
-import org.signal.core.util.eventbus.ThreadMode;
+import org.pirtch.core.util.ContextUtil;
+import org.pirtch.core.util.ByteSize;
+import org.pirtch.core.util.eventbus.EventBus;
+import org.pirtch.core.util.eventbus.RestartableSubscription;
+import org.pirtch.core.util.eventbus.ThreadMode;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.attachments.Attachment;
 import org.thoughtcrime.securesms.database.AttachmentTable;
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord;
 import org.thoughtcrime.securesms.events.PartProgressEvent;
 import org.thoughtcrime.securesms.mms.Slide;
-import org.signal.core.util.DrawableUtil;
+import org.pirtch.core.util.DrawableUtil;
 import org.thoughtcrime.securesms.util.MediaUtil;
 import org.thoughtcrime.securesms.util.MessageRecordUtil;
 
@@ -123,12 +123,12 @@ public class ViewOnceMessageView extends LinearLayout {
       } else {
         iconColor = unopenedIconColor;
         text.setText(R.string.RevealableMessageView_media);
-        icon.setImageResource(org.signal.core.ui.R.drawable.symbol_view_once_24);
+        icon.setImageResource(org.pirtch.core.ui.R.drawable.symbol_view_once_24);
       }
     } else if (ViewOnceUtil.isViewable(messageRecord)) {
       iconColor = unopenedIconColor;
       text.setText(getDescriptionId(messageRecord));
-      icon.setImageResource(org.signal.core.ui.R.drawable.symbol_view_once_24);
+      icon.setImageResource(org.pirtch.core.ui.R.drawable.symbol_view_once_24);
     } else if (networkInProgress(messageRecord)) {
       iconColor = unopenedIconColor;
       text.setText("");

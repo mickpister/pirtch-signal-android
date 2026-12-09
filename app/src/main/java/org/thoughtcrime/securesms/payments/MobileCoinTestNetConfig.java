@@ -7,11 +7,11 @@ import androidx.annotation.NonNull;
 import com.mobilecoin.lib.ClientConfig;
 import com.mobilecoin.lib.exceptions.AttestationException;
 
-import org.signal.core.util.Base64;
+import org.pirtch.core.util.Base64;
 import org.thoughtcrime.securesms.R;
-import org.whispersystems.signalservice.api.NetworkResultUtil;
-import org.signal.network.api.PaymentsApi;
-import org.whispersystems.signalservice.internal.push.AuthCredentials;
+import org.whispersystems.pirtchservice.api.NetworkResultUtil;
+import org.pirtch.network.api.PaymentsApi;
+import org.whispersystems.pirtchservice.internal.push.AuthCredentials;
 
 import java.io.IOException;
 import java.security.cert.X509Certificate;
@@ -57,7 +57,7 @@ final class MobileCoinTestNetConfig extends MobileCoinConfig {
   @Override
   @NonNull ClientConfig getConfig() {
     try {
-      Set<X509Certificate> trustRoots = getTrustRoots(R.raw.signal_mobilecoin_authority);
+      Set<X509Certificate> trustRoots = getTrustRoots(R.raw.pirtch_mobilecoin_authority);
       ClientConfig         config     = new ClientConfig();
       VerifierFactory verifierFactory = new VerifierFactory(// ~May 9, 2024
                                                             new ServiceConfig(

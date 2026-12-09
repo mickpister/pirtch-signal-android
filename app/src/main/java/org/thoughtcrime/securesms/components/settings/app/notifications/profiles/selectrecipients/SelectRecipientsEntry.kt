@@ -13,11 +13,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.selectrecipients.SelectRecipientsEvent
-import org.signal.appsettings.selectrecipients.SelectRecipientsScreen
-import org.signal.core.models.recipients.RecipientId
-import org.signal.remoteconfig.SelectionLimits
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.selectrecipients.SelectRecipientsEvent
+import org.pirtch.appsettings.selectrecipients.SelectRecipientsScreen
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.remoteconfig.SelectionLimits
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.contacts.paged.ContactSearchConfiguration
 import org.thoughtcrime.securesms.contacts.paged.ContactSearchKey
@@ -82,7 +82,7 @@ fun SelectRecipientsEntry(
   )
 }
 
-/** Recent chats while nothing is searched for, then Signal contacts, then active groups. */
+/** Recent chats while nothing is searched for, then Pirtch contacts, then active groups. */
 private fun mapStateToConfiguration(state: ContactSearchState): ContactSearchConfiguration {
   val hasQuery = !state.query.isNullOrEmpty()
 

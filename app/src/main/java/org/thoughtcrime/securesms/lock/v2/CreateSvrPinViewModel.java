@@ -7,8 +7,8 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import org.thoughtcrime.securesms.util.SingleLiveEvent;
-import org.signal.network.pin.PinValidityChecker;
-import org.signal.network.util.Preconditions;
+import org.pirtch.network.pin.PinValidityChecker;
+import org.pirtch.network.util.Preconditions;
 
 public final class CreateSvrPinViewModel extends ViewModel implements BaseSvrPinViewModel {
 

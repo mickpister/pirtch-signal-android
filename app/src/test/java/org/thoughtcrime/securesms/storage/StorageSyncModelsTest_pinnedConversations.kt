@@ -13,9 +13,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.database.delete
+import org.pirtch.core.database.delete
 import org.thoughtcrime.securesms.database.GroupTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
 
 @Suppress("ClassName")
@@ -31,7 +31,7 @@ class StorageSyncModelsTest_pinnedConversations {
     // GIVEN
     val alice = recipients.createRecipient("Alice Android")
     val group = recipients.createGroup(alice)
-    val record = SignalDatabase.recipients.getRecordForSync(group.recipientId)!!
+    val record = PirtchDatabase.recipients.getRecordForSync(group.recipientId)!!
 
     // WHEN
     val pins = StorageSyncModels.localToRemotePinnedConversations(listOf(record))
@@ -45,13 +45,13 @@ class StorageSyncModelsTest_pinnedConversations {
     // GIVEN
     val alice = recipients.createRecipient("Alice Android")
     val group = recipients.createGroup(alice)
-    SignalDatabase.groups.writableDatabase
+    PirtchDatabase.groups.writableDatabase
       .delete(GroupTable.TABLE_NAME)
       .where("${GroupTable.GROUP_ID} = ?", group.groupId.toString())
       .run()
 
-    val aliceRecord = SignalDatabase.recipients.getRecordForSync(alice)!!
-    val groupRecord = SignalDatabase.recipients.getRecordForSync(group.recipientId)!!
+    val aliceRecord = PirtchDatabase.recipients.getRecordForSync(alice)!!
+    val groupRecord = PirtchDatabase.recipients.getRecordForSync(group.recipientId)!!
 
     // WHEN
     val pins = StorageSyncModels.localToRemotePinnedConversations(listOf(aliceRecord, groupRecord))

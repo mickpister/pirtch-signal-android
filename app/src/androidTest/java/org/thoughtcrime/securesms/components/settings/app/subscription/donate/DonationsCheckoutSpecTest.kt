@@ -18,13 +18,13 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.Parameterized
-import org.signal.core.database.deleteAll
-import org.signal.donations.InAppPaymentType
+import org.pirtch.core.database.deleteAll
+import org.pirtch.donations.InAppPaymentType
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.app.subscription.permits.DonationPermits
 import org.thoughtcrime.securesms.database.DonationReceiptTable
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InAppPaymentReceiptRecord
 import org.thoughtcrime.securesms.testing.DisableAnimationsRule
 import org.thoughtcrime.securesms.testing.GooglePayTestRule
@@ -32,7 +32,7 @@ import org.thoughtcrime.securesms.testing.InAppPaymentsRule
 import org.thoughtcrime.securesms.testing.RawFlag
 import org.thoughtcrime.securesms.testing.RemoteConfigForTest
 import org.thoughtcrime.securesms.testing.RxTestSchedulerRule
-import org.thoughtcrime.securesms.testing.SignalActivityRule
+import org.thoughtcrime.securesms.testing.PirtchActivityRule
 import org.thoughtcrime.securesms.testing.flushUntil
 import org.thoughtcrime.securesms.testing.launchAndFlush
 
@@ -56,7 +56,7 @@ import org.thoughtcrime.securesms.testing.launchAndFlush
 class DonationsCheckoutSpecTest(private val spec: DonationsCheckoutTestSpec) {
 
   @get:Rule
-  val harness = SignalActivityRule(othersCount = 10)
+  val harness = PirtchActivityRule(othersCount = 10)
 
   @get:Rule
   val iapRule = InAppPaymentsRule()
@@ -75,8 +75,8 @@ class DonationsCheckoutSpecTest(private val spec: DonationsCheckoutTestSpec) {
 
   @Before
   fun setUp() {
-    SignalDatabase.inAppPayments.writableDatabase.deleteAll(InAppPaymentTable.TABLE_NAME)
-    SignalDatabase.donationReceipts.writableDatabase.deleteAll(DonationReceiptTable.TABLE_NAME)
+    PirtchDatabase.inAppPayments.writableDatabase.deleteAll(InAppPaymentTable.TABLE_NAME)
+    PirtchDatabase.donationReceipts.writableDatabase.deleteAll(DonationReceiptTable.TABLE_NAME)
     startJobLoopForTests()
     spec.world.apply()
   }
@@ -117,7 +117,7 @@ class DonationsCheckoutSpecTest(private val spec: DonationsCheckoutTestSpec) {
 
   /** The latest payment once it has moved past CREATED with no error, or null if not yet there. */
   private fun submittedPayment(): InAppPaymentTable.InAppPayment? {
-    return SignalDatabase.inAppPayments.getLatestInAppPaymentByType(spec.inAppPaymentType)
+    return PirtchDatabase.inAppPayments.getLatestInAppPaymentByType(spec.inAppPaymentType)
       ?.takeIf { it.state != InAppPaymentTable.State.CREATED && it.data.error == null }
   }
 
@@ -127,7 +127,7 @@ class DonationsCheckoutSpecTest(private val spec: DonationsCheckoutTestSpec) {
     } else {
       InAppPaymentReceiptRecord.Type.RECURRING_DONATION
     }
-    return SignalDatabase.donationReceipts.getReceipts(type)
+    return PirtchDatabase.donationReceipts.getReceipts(type)
   }
 
   companion object {
@@ -172,10 +172,10 @@ object DonationsCheckoutSpecs {
       expected = paymentErrorDialog
     ),
     DonationsCheckoutTestSpec(
-      name = "googlePay_oneTime_signalCreateIntent402_showsError",
+      name = "googlePay_oneTime_pirtchCreateIntent402_showsError",
       inAppPaymentType = InAppPaymentType.ONE_TIME_DONATION,
       paymentMethod = TestPaymentMethod.GOOGLE_PAY,
-      world = WorldState(signalCreatePaymentStatus = 402),
+      world = WorldState(pirtchCreatePaymentStatus = 402),
       expected = paymentErrorDialog
     ),
     DonationsCheckoutTestSpec(
@@ -276,10 +276,10 @@ object DonationsCheckoutSpecs {
       expected = paymentErrorDialog
     ),
     DonationsCheckoutTestSpec(
-      name = "googlePay_recurring_signalCreatePaymentMethod402_showsError",
+      name = "googlePay_recurring_pirtchCreatePaymentMethod402_showsError",
       inAppPaymentType = InAppPaymentType.RECURRING_DONATION,
       paymentMethod = TestPaymentMethod.GOOGLE_PAY,
-      world = WorldState(signalCreatePaymentStatus = 402),
+      world = WorldState(pirtchCreatePaymentStatus = 402),
       expected = paymentErrorDialog
     )
   )

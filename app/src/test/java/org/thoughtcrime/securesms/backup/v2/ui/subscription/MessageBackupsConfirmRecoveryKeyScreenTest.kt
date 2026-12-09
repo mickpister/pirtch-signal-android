@@ -25,14 +25,14 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.AccountEntropyPool
-import org.signal.core.models.ServiceId
-import org.signal.core.ui.CoreUiDependenciesRule
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.passwordmanager.SignalCredentialManager
-import org.signal.passwordmanager.UsernamePasswordCredential
-import org.signal.signallogin.SignalLoginTestTags
+import org.pirtch.core.models.AccountEntropyPool
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.ui.CoreUiDependenciesRule
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.passwordmanager.PirtchCredentialManager
+import org.pirtch.passwordmanager.UsernamePasswordCredential
+import org.pirtch.pirtchlogin.PirtchLoginTestTags
 import java.util.UUID
 
 /**
@@ -126,7 +126,7 @@ class MessageBackupsConfirmRecoveryKeyScreenTest {
   fun `view details on the card opens the full login`() {
     setContent()
 
-    composeTestRule.onNodeWithTag(SignalLoginTestTags.CARD_VIEW_DETAILS_BUTTON).performScrollTo().performClick()
+    composeTestRule.onNodeWithTag(PirtchLoginTestTags.CARD_VIEW_DETAILS_BUTTON).performScrollTo().performClick()
 
     assertThat(viewedDetails).isTrue()
   }
@@ -139,19 +139,19 @@ class MessageBackupsConfirmRecoveryKeyScreenTest {
     composeTestRule.onNodeWithTag(MessageBackupsConfirmRecoveryKeyTestTags.CONFIRM_BUTTON).performClick()
     composeTestRule.waitForIdle()
 
-    coVerify { SignalCredentialManager.getCredential(any(), ACI.toString().uppercase()) }
+    coVerify { PirtchCredentialManager.getCredential(any(), ACI.toString().uppercase()) }
   }
 
   private fun stubCredentialManager(password: String?) {
-    mockkObject(SignalCredentialManager)
-    coEvery { SignalCredentialManager.getCredential(any(), any()) } returns password?.let {
+    mockkObject(PirtchCredentialManager)
+    coEvery { PirtchCredentialManager.getCredential(any(), any()) } returns password?.let {
       UsernamePasswordCredential(username = ACI.toString().uppercase(), password = it)
     }
   }
 
   private fun setContent() {
     composeTestRule.setContent {
-      SignalTheme {
+      PirtchTheme {
         MessageBackupsConfirmRecoveryKeyScreen(
           aci = ACI,
           aep = AEP,

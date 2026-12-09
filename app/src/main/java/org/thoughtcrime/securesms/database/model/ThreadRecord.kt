@@ -5,7 +5,7 @@
 package org.thoughtcrime.securesms.database.model
 
 import android.net.Uri
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.database.ThreadTable
 import org.thoughtcrime.securesms.database.model.databaseprotos.MessageExtras
 

@@ -22,8 +22,8 @@ import com.google.android.material.button.MaterialButton;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.animation.AnimationCompleteListener;
 import org.thoughtcrime.securesms.components.InputAwareLayout;
-import org.signal.core.models.media.Media;
-import org.signal.core.ui.util.StorageUtil;
+import org.pirtch.core.models.media.Media;
+import org.pirtch.core.ui.util.StorageUtil;
 
 import java.util.Arrays;
 import java.util.List;
@@ -150,7 +150,7 @@ public class AttachmentKeyboard extends FrameLayout implements InputAwareLayout.
       permissionButton.setVisibility(VISIBLE);
       permissionButton.setText(getContext().getString(R.string.AttachmentKeyboard_allow_access));
       permissionText.setVisibility(VISIBLE);
-      permissionText.setText(getContext().getString(R.string.AttachmentKeyboard_Signal_needs_permission_to_show_your_photos_and_videos));
+      permissionText.setText(getContext().getString(R.string.AttachmentKeyboard_Pirtch_needs_permission_to_show_your_photos_and_videos));
       permissionButton.setOnClickListener(v -> {
         if (callback != null) {
           callback.onAttachmentPermissionsRequested();
@@ -163,7 +163,7 @@ public class AttachmentKeyboard extends FrameLayout implements InputAwareLayout.
     if (wallpaperEnabled) {
       container.setBackgroundColor(ContextCompat.getColor(getContext(), R.color.wallpaper_compose_background));
     } else {
-      container.setBackgroundColor(ContextCompat.getColor(getContext(), R.color.signal_background_primary));
+      container.setBackgroundColor(ContextCompat.getColor(getContext(), R.color.pirtch_background_primary));
     }
     buttonAdapter.setWallpaperEnabled(wallpaperEnabled);
   }

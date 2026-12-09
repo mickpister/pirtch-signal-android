@@ -9,8 +9,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import org.signal.appsettings.notificationprofilecreated.NotificationProfileCreatedScreen
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.notificationprofilecreated.NotificationProfileCreatedScreen
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
 
 /**
  * The end of the create flow for notification profile [profileId], wired to its view model.

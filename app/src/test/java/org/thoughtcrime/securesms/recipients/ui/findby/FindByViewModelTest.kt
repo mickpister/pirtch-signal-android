@@ -18,8 +18,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import org.signal.core.models.ServiceId
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.profiles.manage.UsernameRepository
 import org.thoughtcrime.securesms.recipients.LiveRecipientCache

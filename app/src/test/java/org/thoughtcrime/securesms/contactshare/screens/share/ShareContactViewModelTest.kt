@@ -59,7 +59,7 @@ class ShareContactViewModelTest {
 
   private val photoOptions = listOf(
     ShareContactState.PhotoOption("address-book", addressBookPhoto),
-    ShareContactState.PhotoOption("signal-profile", profilePhoto),
+    ShareContactState.PhotoOption("pirtch-profile", profilePhoto),
     ShareContactState.PhotoOption("none", null)
   )
 
@@ -249,7 +249,7 @@ class ShareContactViewModelTest {
     val viewModel = createViewModel()
 
     viewModel.onEvent(ShareContactEvent.EditPhotoClicked)
-    viewModel.onEvent(ShareContactEvent.PhotoSelected("signal-profile"))
+    viewModel.onEvent(ShareContactEvent.PhotoSelected("pirtch-profile"))
     viewModel.onEvent(ShareContactEvent.PhotoPickerConfirmed)
 
     assertThat(viewModel.state.value.avatar?.photo).isEqualTo(profilePhoto)
@@ -261,7 +261,7 @@ class ShareContactViewModelTest {
     val viewModel = createViewModel()
 
     viewModel.onEvent(ShareContactEvent.EditPhotoClicked)
-    viewModel.onEvent(ShareContactEvent.PhotoSelected("signal-profile"))
+    viewModel.onEvent(ShareContactEvent.PhotoSelected("pirtch-profile"))
     viewModel.onEvent(ShareContactEvent.PhotoPickerDismissed)
 
     assertThat(viewModel.state.value.avatar?.photo).isEqualTo(addressBookPhoto)
@@ -272,7 +272,7 @@ class ShareContactViewModelTest {
   fun `editing the name updates the row and the outgoing selection`() = runTest(testDispatcher) {
     val viewModel = createViewModel()
     val events = viewModel.collectActions(this)
-    val edited = ContactNameParts(givenName = "Paige", organization = "Signal Messenger")
+    val edited = ContactNameParts(givenName = "Paige", organization = "Pirtch Messenger")
 
     viewModel.onEvent(ShareContactEvent.NameEdited(edited))
     viewModel.onEvent(ShareContactEvent.SendClicked)
@@ -285,10 +285,10 @@ class ShareContactViewModelTest {
   fun `editing the name down to only a company marks it as an organization`() = runTest(testDispatcher) {
     val viewModel = createViewModel()
 
-    viewModel.onEvent(ShareContactEvent.NameEdited(ContactNameParts(organization = "Signal Messenger")))
+    viewModel.onEvent(ShareContactEvent.NameEdited(ContactNameParts(organization = "Pirtch Messenger")))
     assertThat(viewModel.state.value.name?.isOrgOnly).isEqualTo(true)
 
-    viewModel.onEvent(ShareContactEvent.NameEdited(ContactNameParts(givenName = "Paige", organization = "Signal Messenger")))
+    viewModel.onEvent(ShareContactEvent.NameEdited(ContactNameParts(givenName = "Paige", organization = "Pirtch Messenger")))
     assertThat(viewModel.state.value.name?.isOrgOnly).isEqualTo(false)
   }
 
@@ -375,7 +375,7 @@ class ShareContactViewModelTest {
           isToggleable = nameToggleable
         ),
         details = listOf(
-          ShareContactState.DetailSelection("organization", listOf("Signal Messenger"), ShareContactState.DetailLabel.Text("Company"), isSelected = false),
+          ShareContactState.DetailSelection("organization", listOf("Pirtch Messenger"), ShareContactState.DetailLabel.Text("Company"), isSelected = false),
           ShareContactState.DetailSelection("phone:0", listOf("+1 510-123-4567"), ShareContactState.DetailLabel.Text("Phone"), isSelected = true),
           ShareContactState.DetailSelection("email:0", listOf("paigehall@example.com"), ShareContactState.DetailLabel.Text("Home"), isSelected = false),
           ShareContactState.DetailSelection("address:0", listOf("123 Beach Drive"), ShareContactState.DetailLabel.Text("Home"), isSelected = false)

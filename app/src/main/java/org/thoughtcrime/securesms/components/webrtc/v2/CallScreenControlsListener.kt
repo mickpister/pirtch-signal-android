@@ -11,7 +11,7 @@ import org.thoughtcrime.securesms.components.webrtc.WebRtcAudioDevice
 import org.thoughtcrime.securesms.components.webrtc.WebRtcAudioOutput
 
 /**
- * Mediator callbacks for call screen signals.
+ * Mediator callbacks for call screen pirtchs.
  */
 interface CallScreenControlsListener {
   fun onStartCall(isVideoCall: Boolean)

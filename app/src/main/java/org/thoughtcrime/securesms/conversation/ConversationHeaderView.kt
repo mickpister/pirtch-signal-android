@@ -62,16 +62,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import kotlinx.coroutines.delay
-import org.signal.core.models.badges.Badge
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.ui.fonts.SignalSymbols
-import org.signal.core.ui.fonts.SignalSymbols.buildSignalSymbolAnnotatedString
-import org.signal.core.ui.fonts.SignalSymbols.signalSymbolText
-import org.signal.core.util.BidiUtil
+import org.pirtch.core.models.badges.Badge
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.ui.fonts.PirtchSymbols
+import org.pirtch.core.ui.fonts.PirtchSymbols.buildPirtchSymbolAnnotatedString
+import org.pirtch.core.ui.fonts.PirtchSymbols.pirtchSymbolText
+import org.pirtch.core.util.BidiUtil
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.avatar.AvatarImage
 import org.thoughtcrime.securesms.components.emoji.EmojiTextView
@@ -83,8 +83,8 @@ import org.thoughtcrime.securesms.messagerequests.GroupInfo
 import org.thoughtcrime.securesms.messagerequests.MessageRequestRecipientInfo
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.LongClickMovementMethod
-import org.thoughtcrime.securesms.util.SignalE164Util
-import org.signal.core.ui.R as CoreUiR
+import org.thoughtcrime.securesms.util.PirtchE164Util
+import org.pirtch.core.ui.R as CoreUiR
 
 private val AvatarSize = 74.dp
 private val AvatarOverlapAbove = 16.dp
@@ -125,12 +125,12 @@ class ConversationHeaderView : AbstractComposeView {
 
     val displayName = if (isSelf) BidiUtil.isolateBidi(context.getString(R.string.note_to_self)) else recipient.getDisplayName(context)
     val phoneNumber = if (!recipient.isGroup && !isOfficialAccount && recipient.shouldShowE164) {
-      recipient.e164.map { SignalE164Util.prettyPrint(it) }.orElse(null)?.takeIf { it != displayName }
+      recipient.e164.map { PirtchE164Util.prettyPrint(it) }.orElse(null)?.takeIf { it != displayName }
     } else {
       null
     }
 
-    SignalTheme {
+    PirtchTheme {
       ConversationHeaderContent(
         recipientId = recipient.id,
         displayName = displayName,
@@ -222,9 +222,9 @@ private fun ConversationHeaderContent(
           } else if (hasWallpaper) {
             Modifier
               .clip(BorderShape)
-              .background(if (isSystemInDarkTheme()) SignalTheme.colors.colorTransparentInverse5 else SignalTheme.colors.colorTransparent5)
+              .background(if (isSystemInDarkTheme()) PirtchTheme.colors.colorTransparentInverse5 else PirtchTheme.colors.colorTransparent5)
           } else {
-            Modifier.border(width = 2.5.dp, color = SignalTheme.colors.colorSurface3, shape = BorderShape)
+            Modifier.border(width = 2.5.dp, color = PirtchTheme.colors.colorSurface3, shape = BorderShape)
           }
         )
         .padding(top = AvatarOverlapBelow + 12.dp, bottom = 24.dp, start = 24.dp, end = 24.dp)
@@ -268,9 +268,9 @@ private fun ConversationHeaderContent(
 
       if (phoneNumber != null) {
         Text(
-          text = signalSymbolText(
+          text = pirtchSymbolText(
             text = phoneNumber,
-            glyphStart = SignalSymbols.Glyph.PHONE
+            glyphStart = PirtchSymbols.Glyph.PHONE
           ),
           style = MaterialTheme.typography.bodyMedium,
           color = MaterialTheme.colorScheme.onSurface,
@@ -432,19 +432,19 @@ private fun UnverifiedNamePill(
   modifier: Modifier = Modifier
 ) {
   Text(
-    text = signalSymbolText(
+    text = pirtchSymbolText(
       text = stringResource(R.string.ConversationFragment_name_not_verified),
-      glyphStart = SignalSymbols.Glyph.PERSON_QUESTION,
-      glyphStartWeight = SignalSymbols.Weight.BOLD,
+      glyphStart = PirtchSymbols.Glyph.PERSON_QUESTION,
+      glyphStartWeight = PirtchSymbols.Weight.BOLD,
       glyphStartSize = 14.sp
     ),
     style = MaterialTheme.typography.bodyMedium,
     fontWeight = FontWeight.Medium,
-    color = SignalTheme.colors.colorOnWarning,
+    color = PirtchTheme.colors.colorOnWarning,
     modifier = modifier
       .clip(RoundedCornerShape(26.dp))
       .clickable(onClick = onClick)
-      .background(SignalTheme.colors.colorWarning)
+      .background(PirtchTheme.colors.colorWarning)
       .padding(horizontal = 12.dp, vertical = 4.dp)
   )
 }
@@ -471,9 +471,9 @@ private fun SharedGroupsDescription(
   }
 
   Text(
-    text = signalSymbolText(
+    text = pirtchSymbolText(
       text = description,
-      glyphStart = SignalSymbols.Glyph.GROUP
+      glyphStart = PirtchSymbols.Glyph.GROUP
     ),
     style = MaterialTheme.typography.bodyMedium,
     color = MaterialTheme.colorScheme.onSurface,
@@ -503,7 +503,7 @@ private fun GroupMemberSubtitle(
       else -> stringResource(R.string.MessageRequestProfileView_group_members_other, names[0], names[1], names[2], othersText ?: "")
     }
 
-    buildSignalSymbolAnnotatedString(glyphStart = SignalSymbols.Glyph.GROUP) {
+    buildPirtchSymbolAnnotatedString(glyphStart = PirtchSymbols.Glyph.GROUP) {
       if (othersText != null) {
         val othersStart = fullText.indexOf(othersText)
         if (othersStart >= 0) {
@@ -522,7 +522,7 @@ private fun GroupMemberSubtitle(
       }
     }
   } else {
-    buildSignalSymbolAnnotatedString(glyphStart = SignalSymbols.Glyph.GROUP) {
+    buildPirtchSymbolAnnotatedString(glyphStart = PirtchSymbols.Glyph.GROUP) {
       withLink(LinkAnnotation.Clickable(tag = "group_settings", styles = TextLinkStyles(style = SpanStyle(color = MaterialTheme.colorScheme.onSurface))) { onGroupSettingsClicked() }) {
         withStyle(SpanStyle(textDecoration = TextDecoration.Underline)) {
           append(pluralStringResource(R.plurals.ConversationFragment_group_member_count, memberCount, memberCount))
@@ -554,7 +554,7 @@ private fun GroupDescription(
           android.view.ViewGroup.LayoutParams.MATCH_PARENT,
           android.view.ViewGroup.LayoutParams.WRAP_CONTENT
         )
-        setTextAppearance(CoreUiR.style.Signal_Text_BodyMedium)
+        setTextAppearance(CoreUiR.style.Pirtch_Text_BodyMedium)
         gravity = Gravity.CENTER
         movementMethod = LongClickMovementMethod.getInstance(context)
       }
@@ -573,10 +573,10 @@ private fun OfficialChatPill() {
   val pillShape = RoundedCornerShape(26.dp)
 
   Text(
-    text = signalSymbolText(
+    text = pirtchSymbolText(
       text = stringResource(R.string.ConversationFragment_official_chat),
-      glyphStart = SignalSymbols.Glyph.OFFICIAL_BADGE,
-      glyphStartWeight = SignalSymbols.Weight.BOLD
+      glyphStart = PirtchSymbols.Glyph.OFFICIAL_BADGE,
+      glyphStartWeight = PirtchSymbols.Weight.BOLD
     ),
     style = MaterialTheme.typography.labelLarge,
     fontWeight = FontWeight.Medium,

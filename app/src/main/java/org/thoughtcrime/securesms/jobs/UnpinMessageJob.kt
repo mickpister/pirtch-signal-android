@@ -1,9 +1,9 @@
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.database.GroupTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.MessageId
 import org.thoughtcrime.securesms.database.model.RecipientRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
@@ -12,15 +12,15 @@ import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.jobmanager.impl.SealedSenderConstraint
 import org.thoughtcrime.securesms.jobs.protos.UnpinJobData
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.messages.GroupSendUtil
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.recipients.Recipient.Companion.self
 import org.thoughtcrime.securesms.recipients.RecipientUtil
 import org.thoughtcrime.securesms.util.GroupUtil
-import org.whispersystems.signalservice.api.crypto.ContentHint
-import org.whispersystems.signalservice.api.messages.SignalServiceDataMessage
-import org.whispersystems.signalservice.api.messages.SignalServiceDataMessage.Companion.newBuilder
+import org.whispersystems.pirtchservice.api.crypto.ContentHint
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceDataMessage
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceDataMessage.Companion.newBuilder
 import kotlin.time.Duration.Companion.days
 
 /**
@@ -41,25 +41,25 @@ class UnpinMessageJob(
      * If [initialRecipientIds] is set, the message will only be sent to those recipients. Otherwise, it is sent to everyone who is eligible.
      */
     fun create(messageId: Long, initialRecipientIds: Set<RecipientId> = emptySet()): UnpinMessageJob? {
-      val message = SignalDatabase.messages.getMessageRecordOrNull(messageId)
+      val message = PirtchDatabase.messages.getMessageRecordOrNull(messageId)
       if (message == null) {
         Log.w(TAG, "Unable to find corresponding message")
         return null
       }
 
-      val conversationRecipientId = SignalDatabase.threads.getRecipientIdForThreadId(message.threadId)
+      val conversationRecipientId = PirtchDatabase.threads.getRecipientIdForThreadId(message.threadId)
       if (conversationRecipientId == null) {
         Log.w(TAG, "We have a message, but couldn't find the thread!")
         return null
       }
 
-      val conversationRecipient = SignalDatabase.recipients.getRecord(conversationRecipientId)
+      val conversationRecipient = PirtchDatabase.recipients.getRecord(conversationRecipientId)
       val groupId = conversationRecipient.groupId
 
       val recipients = if (initialRecipientIds.isNotEmpty()) {
         initialRecipientIds.map { it.toLong() }
       } else if (groupId != null) {
-        SignalDatabase.groups.getGroupMemberIds(groupId, GroupTable.MemberSet.FULL_MEMBERS_EXCLUDING_SELF).map { it.toLong() }
+        PirtchDatabase.groups.getGroupMemberIds(groupId, GroupTable.MemberSet.FULL_MEMBERS_EXCLUDING_SELF).map { it.toLong() }
       } else {
         listOf(conversationRecipient.id.toLong())
       }
@@ -88,24 +88,24 @@ class UnpinMessageJob(
   }
 
   override fun run(): Result {
-    if (!SignalStore.account.isRegistered) {
+    if (!PirtchStore.account.isRegistered) {
       Log.w(TAG, "Not registered. Skipping.")
       return Result.failure()
     }
 
-    val message = SignalDatabase.messages.getMessageRecordOrNull(messageId)
+    val message = PirtchDatabase.messages.getMessageRecordOrNull(messageId)
     if (message == null) {
       Log.w(TAG, "Unable to find corresponding message")
       return Result.failure()
     }
 
-    val conversationRecipientId = SignalDatabase.threads.getRecipientIdForThreadId(message.threadId)
+    val conversationRecipientId = PirtchDatabase.threads.getRecipientIdForThreadId(message.threadId)
     if (conversationRecipientId == null) {
       Log.w(TAG, "We have a message, but couldn't find the thread!")
       return Result.failure()
     }
 
-    val conversationRecipient = SignalDatabase.recipients.getRecord(conversationRecipientId)
+    val conversationRecipient = PirtchDatabase.recipients.getRecord(conversationRecipientId)
 
     val targetAuthor = message.fromRecipient
     if (targetAuthor == null || !targetAuthor.hasServiceId) {
@@ -115,7 +115,7 @@ class UnpinMessageJob(
 
     val groupId = conversationRecipient.groupId
     if (groupId != null && groupId.isV2) {
-      val groupRecord = SignalDatabase.groups.getGroup(conversationRecipient.id)
+      val groupRecord = PirtchDatabase.groups.getGroup(conversationRecipient.id)
       if (groupRecord.isPresent && groupRecord.get().isTerminated) {
         Log.w(TAG, "Cannot send unpin messages to terminated group.")
         return Result.failure()
@@ -150,7 +150,7 @@ class UnpinMessageJob(
     val dataMessageBuilder = newBuilder()
       .withTimestamp(System.currentTimeMillis())
       .withUnpinnedMessage(
-        SignalServiceDataMessage.UnpinnedMessage(
+        PirtchServiceDataMessage.UnpinnedMessage(
           targetAuthor = targetAuthor.requireServiceId(),
           targetSentTimestamp = targetSentTimestamp
         )
@@ -182,17 +182,17 @@ class UnpinMessageJob(
     )
 
     if (includeSelf) {
-      results.add(AppDependencies.signalServiceMessageSender.sendSyncMessage(dataMessage))
+      results.add(AppDependencies.pirtchServiceMessageSender.sendSyncMessage(dataMessage))
     }
 
     val result = GroupSendJobHelper.getCompletedSends(destinations, results)
 
     for (unregistered in result.unregistered) {
-      SignalDatabase.recipients.markUnregistered(unregistered)
+      PirtchDatabase.recipients.markUnregistered(unregistered)
     }
 
     if (result.completed.isNotEmpty() || destinations.isEmpty()) {
-      SignalDatabase.messages.unpinMessage(
+      PirtchDatabase.messages.unpinMessage(
         messageId = messageId,
         threadId = threadId
       )

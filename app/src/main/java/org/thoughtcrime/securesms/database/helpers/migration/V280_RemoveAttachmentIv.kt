@@ -14,7 +14,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  *
  * Also, because we're changing the mediaName calculation, we need to reset all of the archive status's.
  */
-object V280_RemoveAttachmentIv : SignalDatabaseMigration {
+object V280_RemoveAttachmentIv : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("ALTER TABLE attachment DROP COLUMN remote_iv")
     db.execSQL("DROP INDEX attachment_data_hash_end_index")

@@ -11,7 +11,7 @@ import androidx.annotation.Nullable;
 
 import org.thoughtcrime.securesms.components.Outliner;
 import org.thoughtcrime.securesms.util.Projection;
-import org.signal.core.util.Util;
+import org.pirtch.core.util.Util;
 
 import java.util.Collections;
 import java.util.List;

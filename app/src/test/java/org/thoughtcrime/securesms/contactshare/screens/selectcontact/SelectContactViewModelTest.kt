@@ -35,7 +35,7 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.contacts.index.ContactIndexBuildResult
 import org.thoughtcrime.securesms.contacts.index.ContactIndexRecord
 import org.thoughtcrime.securesms.contacts.index.ContactIndexType
@@ -107,10 +107,10 @@ class SelectContactViewModelTest {
   }
 
   @Test
-  fun `building without contacts permission still shows signal contacts`() = runTest(testDispatcher) {
+  fun `building without contacts permission still shows pirtch contacts`() = runTest(testDispatcher) {
     val viewModel = SelectContactViewModel(
       fakeSource(
-        buildResult = ContactIndexBuildResult.SignalOnly(1),
+        buildResult = ContactIndexBuildResult.PirtchOnly(1),
         contacts = contacts("Anna Morris")
       )
     )
@@ -123,7 +123,7 @@ class SelectContactViewModelTest {
   @Test
   fun `no permission and nothing to show gets the full screen prompt`() = runTest(testDispatcher) {
     val viewModel = SelectContactViewModel(
-      fakeSource(buildResult = ContactIndexBuildResult.SignalOnly(0), contacts = emptyList())
+      fakeSource(buildResult = ContactIndexBuildResult.PirtchOnly(0), contacts = emptyList())
     )
 
     assertThat(viewModel.state.value.showFullScreenPermissionPrompt).isTrue()
@@ -133,7 +133,7 @@ class SelectContactViewModelTest {
   @Test
   fun `dismissing the prompt stops offering it`() = runTest(testDispatcher) {
     val viewModel = SelectContactViewModel(
-      fakeSource(buildResult = ContactIndexBuildResult.SignalOnly(1), contacts = contacts("Anna Morris"))
+      fakeSource(buildResult = ContactIndexBuildResult.PirtchOnly(1), contacts = contacts("Anna Morris"))
     )
 
     viewModel.onEvent(SelectContactEvent.DismissContactsAccessClicked)
@@ -145,7 +145,7 @@ class SelectContactViewModelTest {
   @Test
   fun `dismissing the prompt offers the system picker and the settings note`() = runTest(testDispatcher) {
     val viewModel = SelectContactViewModel(
-      fakeSource(buildResult = ContactIndexBuildResult.SignalOnly(1), contacts = contacts("Anna Morris"))
+      fakeSource(buildResult = ContactIndexBuildResult.PirtchOnly(1), contacts = contacts("Anna Morris"))
     )
 
     viewModel.onEvent(SelectContactEvent.DismissContactsAccessClicked)
@@ -165,7 +165,7 @@ class SelectContactViewModelTest {
   @Test
   fun `a dismissed prompt survives the view model being rebuilt`() = runTest(testDispatcher) {
     val savedState = SavedStateHandle()
-    val buildResult = ContactIndexBuildResult.SignalOnly(1)
+    val buildResult = ContactIndexBuildResult.PirtchOnly(1)
 
     SelectContactViewModel(fakeSource(buildResult = buildResult), savedState)
       .onEvent(SelectContactEvent.DismissContactsAccessClicked)
@@ -181,7 +181,7 @@ class SelectContactViewModelTest {
   fun `granting access while away clears a dismissed prompt`() = runTest(testDispatcher) {
     val savedState = SavedStateHandle()
 
-    SelectContactViewModel(fakeSource(buildResult = ContactIndexBuildResult.SignalOnly(1)), savedState)
+    SelectContactViewModel(fakeSource(buildResult = ContactIndexBuildResult.PirtchOnly(1)), savedState)
       .onEvent(SelectContactEvent.DismissContactsAccessClicked)
 
     val rebuilt = SelectContactViewModel(fakeSource(buildResult = ContactIndexBuildResult.Success(4)), savedState)
@@ -219,7 +219,7 @@ class SelectContactViewModelTest {
 
   @Test
   fun `asking for the system picker hands off to the host`() = runTest(testDispatcher) {
-    val viewModel = SelectContactViewModel(fakeSource(buildResult = ContactIndexBuildResult.SignalOnly(1)))
+    val viewModel = SelectContactViewModel(fakeSource(buildResult = ContactIndexBuildResult.PirtchOnly(1)))
     val actions = viewModel.collectActions(this)
 
     viewModel.onEvent(SelectContactEvent.OpenSystemContactPickerClicked)
@@ -230,7 +230,7 @@ class SelectContactViewModelTest {
   @Test
   fun `a number picked from the system picker is handed on as a system phone source`() = runTest(testDispatcher) {
     val uri = mockk<Uri>()
-    val viewModel = SelectContactViewModel(fakeSource(buildResult = ContactIndexBuildResult.SignalOnly(1)))
+    val viewModel = SelectContactViewModel(fakeSource(buildResult = ContactIndexBuildResult.PirtchOnly(1)))
     val actions = viewModel.collectActions(this)
 
     viewModel.onEvent(SelectContactEvent.SystemContactPicked(uri))
@@ -240,7 +240,7 @@ class SelectContactViewModelTest {
 
   @Test
   fun `backing out of the system picker does nothing`() = runTest(testDispatcher) {
-    val viewModel = SelectContactViewModel(fakeSource(buildResult = ContactIndexBuildResult.SignalOnly(1)))
+    val viewModel = SelectContactViewModel(fakeSource(buildResult = ContactIndexBuildResult.PirtchOnly(1)))
     val actions = viewModel.collectActions(this)
 
     viewModel.onEvent(SelectContactEvent.SystemContactPicked(null))
@@ -250,7 +250,7 @@ class SelectContactViewModelTest {
 
   @Test
   fun `learn more opens the settings sheet and dismissing closes it`() = runTest(testDispatcher) {
-    val viewModel = SelectContactViewModel(fakeSource(buildResult = ContactIndexBuildResult.SignalOnly(1)))
+    val viewModel = SelectContactViewModel(fakeSource(buildResult = ContactIndexBuildResult.PirtchOnly(1)))
 
     viewModel.onEvent(SelectContactEvent.LearnMoreClicked)
     assertThat(viewModel.state.value.showPermissionDeniedSheet).isTrue()
@@ -261,7 +261,7 @@ class SelectContactViewModelTest {
 
   @Test
   fun `a search does not turn the permission prompt into a full screen one`() = runTest(testDispatcher) {
-    val viewModel = SelectContactViewModel(fakeSource(buildResult = ContactIndexBuildResult.SignalOnly(1)))
+    val viewModel = SelectContactViewModel(fakeSource(buildResult = ContactIndexBuildResult.PirtchOnly(1)))
 
     viewModel.onEvent(SelectContactEvent.QueryChanged("zzz"))
 
@@ -292,7 +292,7 @@ class SelectContactViewModelTest {
 
   @Test
   fun `selecting a contact resolves it before handing it to the host`() = runTest(testDispatcher) {
-    val resolved = SharedContactSource.SignalContact(RecipientId.from(7))
+    val resolved = SharedContactSource.PirtchContact(RecipientId.from(7))
     val source = fakeSource(contacts = contacts("Andrew Bell"), resolvesTo = resolved)
     val viewModel = SelectContactViewModel(source)
     val actions = viewModel.collectActions(this)
@@ -377,7 +377,7 @@ class SelectContactViewModelTest {
   private fun fakeSource(
     buildResult: ContactIndexBuildResult = ContactIndexBuildResult.Success(0),
     contacts: List<ContactIndexRecord> = emptyList(),
-    resolvesTo: SharedContactSource? = SharedContactSource.SignalContact(RecipientId.from(1)),
+    resolvesTo: SharedContactSource? = SharedContactSource.PirtchContact(RecipientId.from(1)),
     preferSystemContactPhotos: Boolean = false
   ): ContactIndexSource {
     val source: ContactIndexSource = mockk(relaxUnitFun = true)

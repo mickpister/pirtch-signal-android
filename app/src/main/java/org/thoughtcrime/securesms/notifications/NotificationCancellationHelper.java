@@ -10,14 +10,14 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.logging.Log;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.logging.Log;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.notifications.v2.ConversationId;
 import org.thoughtcrime.securesms.notifications.v2.DefaultMessageNotifier;
 import org.thoughtcrime.securesms.util.ConversationUtil;
-import org.signal.core.util.ServiceUtil;
+import org.pirtch.core.util.ServiceUtil;
 
 import java.util.Collections;
 import java.util.Objects;
@@ -176,7 +176,7 @@ public final class NotificationCancellationHelper {
       return true;
     }
 
-    Long threadId = SignalDatabase.threads().getThreadIdFor(recipientId);
+    Long threadId = PirtchDatabase.threads().getThreadIdFor(recipientId);
 
     if (isThread(AppDependencies.getMessageNotifier().getVisibleThread().orElse(null), threadId)) {
       Log.d(TAG, "isCancellable: user entered full screen thread.");

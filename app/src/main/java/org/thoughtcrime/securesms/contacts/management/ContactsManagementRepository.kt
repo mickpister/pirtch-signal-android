@@ -7,17 +7,17 @@ import com.bumptech.glide.Glide
 import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.schedulers.Schedulers
 import kotlinx.coroutines.withContext
-import org.signal.core.database.withinTransaction
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.groups.GroupChangeException
-import org.signal.core.util.logging.Log
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.groups.GroupChangeException
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.contacts.sync.FuzzyPhoneNumberHelper
 import org.thoughtcrime.securesms.crypto.ReentrantSessionLock
 import org.thoughtcrime.securesms.database.RecipientIdentifiers
 import org.thoughtcrime.securesms.database.RecipientTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.GroupRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.groups.GroupId
@@ -60,7 +60,7 @@ class ContactsManagementRepository(context: Context) {
       }
 
       val rotateProfileKey = !recipient.hasGroupsInCommon
-      SignalDatabase.recipients.markHidden(recipient.id, rotateProfileKey, false)
+      PirtchDatabase.recipients.markHidden(recipient.id, rotateProfileKey, false)
       if (rotateProfileKey) {
         AppDependencies.jobManager.add(RotateProfileKeyJob())
       }
@@ -68,13 +68,13 @@ class ContactsManagementRepository(context: Context) {
   }
 
   suspend fun getDisplayName(recipientId: RecipientId): String {
-    return withContext(SignalDispatchers.Default) {
+    return withContext(PirtchDispatchers.Default) {
       Recipient.resolved(recipientId).getDisplayName(context)
     }
   }
 
   suspend fun getDeleteEligibility(recipientId: RecipientId): DeleteEligibility {
-    return withContext(SignalDispatchers.Default) {
+    return withContext(PirtchDispatchers.Default) {
       getDeleteEligibilityBlocking(recipientId)
     }
   }
@@ -83,11 +83,11 @@ class ContactsManagementRepository(context: Context) {
    * Leaves all of the specified groups. Will attempt to leave all of them, with some retries in the case of network errors.
    */
   suspend fun leaveGroups(groupRecipientIds: List<RecipientId>): LeaveGroupsResult {
-    return withContext(SignalDispatchers.IO) {
+    return withContext(PirtchDispatchers.IO) {
       var allLeft = true
 
       for (groupRecipientId in groupRecipientIds) {
-        val groupId = SignalDatabase.groups.getGroup(groupRecipientId).getOrNull()?.id ?: continue
+        val groupId = PirtchDatabase.groups.getGroup(groupRecipientId).getOrNull()?.id ?: continue
 
         if (!leaveGroupBlocking(groupId.requirePush())) {
           allLeft = false
@@ -117,7 +117,7 @@ class ContactsManagementRepository(context: Context) {
    *     "Unknown" -> "Deleted contact".
    */
   suspend fun beginContactDelete(recipientId: RecipientId): DeleteResult {
-    return withContext(SignalDispatchers.Default) {
+    return withContext(PirtchDispatchers.Default) {
       beginContactDeleteBlocking(recipientId, fromSyncMessage = false)
     }
   }
@@ -143,8 +143,8 @@ class ContactsManagementRepository(context: Context) {
   fun finishContactDelete(recipientId: RecipientId, identifiers: RecipientIdentifiers, maxMessageId: Long) {
     // We're basically using the database as the locking layer, since this is called from a job that is enqueued before [beginContactDeletion] finishes.
     // Acquiring the lock here just keeps the proper sequencing for the two halves of the delete.
-    val isPending = SignalDatabase.writableDatabase.withinTransaction {
-      SignalDatabase.recipients.isClearedContact(recipientId)
+    val isPending = PirtchDatabase.writableDatabase.withinTransaction {
+      PirtchDatabase.recipients.isClearedContact(recipientId)
     }
 
     if (!isPending) {
@@ -154,34 +154,34 @@ class ContactsManagementRepository(context: Context) {
 
     val stopwatch = Stopwatch("finish-contact-delete")
 
-    SignalDatabase.messages.deleteStoriesForRecipient(recipientId, maxMessageId)
+    PirtchDatabase.messages.deleteStoriesForRecipient(recipientId, maxMessageId)
     stopwatch.split("stories")
 
-    val threadId = SignalDatabase.threads.getThreadIdFor(recipientId)
+    val threadId = PirtchDatabase.threads.getThreadIdFor(recipientId)
     if (threadId != null) {
-      SignalDatabase.messages.deleteMessagesInThreadUpToId(threadId, maxMessageId)
+      PirtchDatabase.messages.deleteMessagesInThreadUpToId(threadId, maxMessageId)
     }
     stopwatch.split("1:1-chat")
 
-    val affectedThreadIds = SignalDatabase.messages.deleteMessagesFromRecipient(recipientId, maxMessageId)
+    val affectedThreadIds = PirtchDatabase.messages.deleteMessagesFromRecipient(recipientId, maxMessageId)
     stopwatch.split("group-messages")
 
-    val scrubbedThreadIds = SignalDatabase.messages.scrubSerializedReferences(identifiers, maxMessageId)
+    val scrubbedThreadIds = PirtchDatabase.messages.scrubSerializedReferences(identifiers, maxMessageId)
     stopwatch.split("serialized-messages")
 
-    SignalDatabase.groups.scrubFromInactiveGroups(identifiers)
+    PirtchDatabase.groups.scrubFromInactiveGroups(identifiers)
     stopwatch.split("serialized-groups")
 
-    SignalDatabase.drafts.scrubMentions(identifiers)
+    PirtchDatabase.drafts.scrubMentions(identifiers)
     stopwatch.split("serialized-drafts")
 
-    SignalDatabase.writableDatabase.withinTransaction {
-      SignalDatabase.threads.deleteThread(recipientId)
-      val snippetThreadIds = SignalDatabase.threads.scrubSnippetsReferencing(recipientId)
-      SignalDatabase.recipients.remapToDeletedContact(recipientId)
+    PirtchDatabase.writableDatabase.withinTransaction {
+      PirtchDatabase.threads.deleteThread(recipientId)
+      val snippetThreadIds = PirtchDatabase.threads.scrubSnippetsReferencing(recipientId)
+      PirtchDatabase.recipients.remapToDeletedContact(recipientId)
 
       for (threadId in affectedThreadIds + scrubbedThreadIds + snippetThreadIds) {
-        SignalDatabase.threads.update(threadId, unarchive = false, allowDeletion = false, syncThreadDelete = false)
+        PirtchDatabase.threads.update(threadId, unarchive = false, allowDeletion = false, syncThreadDelete = false)
       }
     }
     stopwatch.split("recipient")
@@ -222,7 +222,7 @@ class ContactsManagementRepository(context: Context) {
 
   @WorkerThread
   private fun getDeleteEligibilityBlocking(recipientId: RecipientId): DeleteEligibility {
-    val record = SignalDatabase.recipients.getRecord(recipientId)
+    val record = PirtchDatabase.recipients.getRecord(recipientId)
 
     if (record.recipientType != RecipientTable.RecipientType.INDIVIDUAL || recipientId == Recipient.self().id) {
       return DeleteEligibility.NotAContact
@@ -236,7 +236,7 @@ class ContactsManagementRepository(context: Context) {
       return DeleteEligibility.SystemContact
     }
 
-    val sharedGroups = SignalDatabase.groups.getPushGroupsContainingMember(recipientId).filter { it.isActive && it.isV2Group }
+    val sharedGroups = PirtchDatabase.groups.getPushGroupsContainingMember(recipientId).filter { it.isActive && it.isV2Group }
     if (sharedGroups.isNotEmpty()) {
       return DeleteEligibility.SharedGroups(sharedGroups)
     }
@@ -247,7 +247,7 @@ class ContactsManagementRepository(context: Context) {
   @WorkerThread
   private fun beginContactDeleteBlocking(recipientId: RecipientId, fromSyncMessage: Boolean): DeleteResult {
     return ReentrantSessionLock.INSTANCE.acquire().use {
-      SignalDatabase.writableDatabase.withinTransaction {
+      PirtchDatabase.writableDatabase.withinTransaction {
         val eligibility = getDeleteEligibilityBlocking(recipientId)
         val canDelete = eligibility == DeleteEligibility.Eligible || (fromSyncMessage && (eligibility is DeleteEligibility.SharedGroups || eligibility == DeleteEligibility.SystemContact))
         if (!canDelete) {
@@ -256,36 +256,36 @@ class ContactsManagementRepository(context: Context) {
         }
 
         Log.i(TAG, "Deleting $recipientId")
-        val recipientRecord = SignalDatabase.recipients.getRecord(recipientId)
+        val recipientRecord = PirtchDatabase.recipients.getRecord(recipientId)
 
         ContactDeleteJob.enqueue(
           recipientId = recipientId,
           aci = recipientRecord.aci,
           pni = recipientRecord.pni,
           e164 = recipientRecord.e164,
-          maxMessageId = SignalDatabase.messages.getMaxId()
+          maxMessageId = PirtchDatabase.messages.getMaxId()
         )
 
-        SignalDatabase.threads.getThreadIdFor(recipientId)?.let { threadId ->
-          SignalDatabase.threads.deactivateThread(threadId)
+        PirtchDatabase.threads.getThreadIdFor(recipientId)?.let { threadId ->
+          PirtchDatabase.threads.deactivateThread(threadId)
         }
 
-        SignalDatabase.recipients.setWallpaper(recipientId, chatWallpaper = null, notifyDeselected = true)
+        PirtchDatabase.recipients.setWallpaper(recipientId, chatWallpaper = null, notifyDeselected = true)
 
-        SignalDatabase.senderKeyShared.deleteAllFor(recipientId)
+        PirtchDatabase.senderKeyShared.deleteAllFor(recipientId)
         val e164s: Set<String> = recipientRecord.e164?.let { FuzzyPhoneNumberHelper.getVariants(it) + it }.orEmpty()
         for (addressName in listOfNotNull(recipientRecord.aci?.toString(), recipientRecord.pni?.toString()) + e164s) {
-          SignalDatabase.sessions.deleteAllFor(addressName)
-          SignalDatabase.senderKeys.deleteAllFor(addressName)
+          PirtchDatabase.sessions.deleteAllFor(addressName)
+          PirtchDatabase.senderKeys.deleteAllFor(addressName)
           AppDependencies.protocolStore.aci().identities().delete(addressName)
         }
 
-        e164s.forEach { SignalDatabase.cds.delete(it) }
+        e164s.forEach { PirtchDatabase.cds.delete(it) }
 
-        SignalDatabase.recipients.clearContactRecipient(recipientId)
-        SignalDatabase.recipients.markNeedsSync(Recipient.self().id)
+        PirtchDatabase.recipients.clearContactRecipient(recipientId)
+        PirtchDatabase.recipients.markNeedsSync(Recipient.self().id)
 
-        SignalDatabase.runPostSuccessfulTransaction {
+        PirtchDatabase.runPostSuccessfulTransaction {
           AppDependencies.recipientCache.clear()
           RecipientIds.clearCache()
           StorageSyncHelper.scheduleSyncForDataChange()

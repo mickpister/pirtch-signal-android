@@ -8,7 +8,7 @@ package org.thoughtcrime.securesms.util.views
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewStub
-import org.signal.core.ui.view.Stub
+import org.pirtch.core.ui.view.Stub
 import org.thoughtcrime.securesms.util.CachedInflater
 
 /**

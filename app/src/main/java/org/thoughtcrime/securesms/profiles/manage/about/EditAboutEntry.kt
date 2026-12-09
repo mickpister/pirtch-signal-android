@@ -11,11 +11,11 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import org.signal.appsettings.about.EditAboutScreen
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.emoji.LocalEmojiTextInput
-import org.thoughtcrime.securesms.components.emoji.SignalEmojiTextInput
-import org.thoughtcrime.securesms.mediakeyboard.SignalEmojiPicker
+import org.pirtch.appsettings.about.EditAboutScreen
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.emoji.LocalEmojiTextInput
+import org.thoughtcrime.securesms.components.emoji.PirtchEmojiTextInput
+import org.thoughtcrime.securesms.mediakeyboard.PirtchEmojiPicker
 
 /**
  * Hosts [EditAboutScreen]. The view model navigates by sending events to [parentEventEmitter], so this works from
@@ -26,11 +26,11 @@ fun EditAboutEntry(parentEventEmitter: (AppSettingsNavigationEvent) -> Unit) {
   val viewModel: EditAboutViewModel = viewModel { EditAboutViewModel(parentEventEmitter, createSavedStateHandle()) }
   val state by viewModel.state.collectAsStateWithLifecycle()
 
-  CompositionLocalProvider(LocalEmojiTextInput provides SignalEmojiTextInput) {
+  CompositionLocalProvider(LocalEmojiTextInput provides PirtchEmojiTextInput) {
     EditAboutScreen(
       state = state,
       onEvent = viewModel::onEvent,
-      emojiPicker = { onEmojiSelected -> SignalEmojiPicker(onEmojiSelected) }
+      emojiPicker = { onEmojiSelected -> PirtchEmojiPicker(onEmojiSelected) }
     )
   }
 }

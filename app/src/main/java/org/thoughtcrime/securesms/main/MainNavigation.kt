@@ -15,8 +15,8 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
-import org.signal.core.ui.compose.split.listEntry
-import org.signal.core.ui.compose.split.rememberCurrentDecoratedNavEntries
+import org.pirtch.core.ui.compose.split.listEntry
+import org.pirtch.core.ui.compose.split.rememberCurrentDecoratedNavEntries
 import org.thoughtcrime.securesms.calls.CallsListPane
 import org.thoughtcrime.securesms.calls.registerCallsTabDetailRoutes
 import org.thoughtcrime.securesms.chats.ArchiveListPane

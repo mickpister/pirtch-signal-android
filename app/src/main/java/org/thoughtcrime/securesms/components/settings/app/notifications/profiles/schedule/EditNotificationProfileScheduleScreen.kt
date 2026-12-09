@@ -47,19 +47,19 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.signal.appsettings.appSettingsScreen
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.CircularProgressWrapper
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.Rows
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.SignalPreviewWrapper
-import org.signal.core.ui.compose.Snackbars
-import org.signal.core.ui.compose.horizontalGutters
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.util.orderOfDaysInWeek
+import org.pirtch.appsettings.appSettingsScreen
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.CircularProgressWrapper
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.PirtchPreviewWrapper
+import org.pirtch.core.ui.compose.Snackbars
+import org.pirtch.core.ui.compose.horizontalGutters
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.util.orderOfDaysInWeek
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.notifications.profiles.NotificationProfileSchedule
 import org.thoughtcrime.securesms.util.formatHours
@@ -93,7 +93,7 @@ fun EditNotificationProfileScheduleScreen(
   Scaffolds.Settings(
     title = if (state.createMode) "" else stringResource(R.string.EditNotificationProfileSchedule__schedule),
     onNavigationClick = { onEvent(EditNotificationProfileScheduleEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = PirtchIcons.ArrowStart.imageVector,
     snackbarHost = { NoDaysSnackbar(snackbar = state.snackbar, onEvent = onEvent) },
     modifier = modifier
   ) { contentPadding ->
@@ -303,7 +303,7 @@ private fun DayToggle(
 ) {
   val background = when {
     checked && enabled -> MaterialTheme.colorScheme.primary
-    !enabled && !checked -> SignalTheme.colors.colorSurface1
+    !enabled && !checked -> PirtchTheme.colors.colorSurface1
     else -> MaterialTheme.colorScheme.outlineVariant
   }
   val textColor = if (checked && enabled) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
@@ -356,7 +356,7 @@ private fun NoDaysSnackbar(
   )
 }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @DayNightPreviews
 @Composable
 private fun EditNotificationProfileScheduleScreenCreatePreview() {
@@ -369,7 +369,7 @@ private fun EditNotificationProfileScheduleScreenCreatePreview() {
   )
 }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @DayNightPreviews
 @Composable
 private fun EditNotificationProfileScheduleScreenEditPreview() {

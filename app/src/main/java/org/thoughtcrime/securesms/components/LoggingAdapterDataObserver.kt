@@ -6,7 +6,7 @@
 package org.thoughtcrime.securesms.components
 
 import androidx.recyclerview.widget.RecyclerView.AdapterDataObserver
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 
 class LoggingAdapterDataObserver(
   private val tag: String

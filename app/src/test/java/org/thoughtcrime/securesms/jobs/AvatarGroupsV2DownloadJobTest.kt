@@ -14,10 +14,10 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.signal.libsignal.zkgroup.groups.GroupMasterKey
-import org.signal.storageservice.storage.protos.groups.Member
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroup
-import org.signal.storageservice.storage.protos.groups.local.DecryptedMember
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.storageservice.storage.protos.groups.Member
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedMember
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.groups.GroupId
 import org.thoughtcrime.securesms.recipients.Recipient
@@ -39,7 +39,7 @@ class AvatarGroupsV2DownloadJobTest {
 
     runJob(AvatarGroupsV2DownloadJob(groupId, "old-key"))
 
-    val receiver = AppDependencies.signalServiceMessageReceiver
+    val receiver = AppDependencies.pirtchServiceMessageReceiver
     verify(exactly = 0) { receiver.retrieveGroupsV2ProfileAvatar(any(), any(), any()) }
   }
 
@@ -49,7 +49,7 @@ class AvatarGroupsV2DownloadJobTest {
 
     runJob(AvatarGroupsV2DownloadJob(groupId, "old-key", true))
 
-    val receiver = AppDependencies.signalServiceMessageReceiver
+    val receiver = AppDependencies.pirtchServiceMessageReceiver
     verify(exactly = 0) { receiver.retrieveGroupsV2ProfileAvatar(any(), any(), any()) }
   }
 
@@ -59,7 +59,7 @@ class AvatarGroupsV2DownloadJobTest {
 
     runJob(AvatarGroupsV2DownloadJob(groupId, "current-key"))
 
-    val receiver = AppDependencies.signalServiceMessageReceiver
+    val receiver = AppDependencies.pirtchServiceMessageReceiver
     verify(exactly = 1) { receiver.retrieveGroupsV2ProfileAvatar("current-key", any(), any()) }
   }
 
@@ -76,9 +76,9 @@ class AvatarGroupsV2DownloadJobTest {
       .revision(0)
       .build()
 
-    val groupId = SignalDatabase.groups.create(GroupMasterKey(Random.nextBytes(GroupMasterKey.SIZE)), decryptedGroup, null)!!
-    val recipientId = SignalDatabase.recipients.getOrInsertFromGroupId(groupId)
-    SignalDatabase.recipients.setProfileSharing(recipientId, true)
+    val groupId = PirtchDatabase.groups.create(GroupMasterKey(Random.nextBytes(GroupMasterKey.SIZE)), decryptedGroup, null)!!
+    val recipientId = PirtchDatabase.recipients.getOrInsertFromGroupId(groupId)
+    PirtchDatabase.recipients.setProfileSharing(recipientId, true)
     Recipient.live(recipientId).refresh()
     return groupId
   }

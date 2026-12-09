@@ -14,12 +14,12 @@ import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 import androidx.annotation.WorkerThread;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.DimensionUnit;
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.DimensionUnit;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.notifications.NotificationIds;
 import org.thoughtcrime.securesms.notifications.v2.NotificationFactory;
 import org.thoughtcrime.securesms.notifications.v2.ConversationId;
@@ -29,7 +29,7 @@ import org.thoughtcrime.securesms.recipients.Recipient;
 import java.util.stream.Stream;
 
 import static org.thoughtcrime.securesms.util.ConversationUtil.CONVERSATION_SUPPORT_VERSION;
-import org.signal.core.util.ServiceUtil;
+import org.pirtch.core.util.ServiceUtil;
 
 /**
  * Bubble-related utility methods.
@@ -65,7 +65,7 @@ public final class BubbleUtil {
       return false;
     }
 
-    NotificationPrivacyPreference privacyPreference = SignalStore.settings().getMessageNotificationsPrivacy();
+    NotificationPrivacyPreference privacyPreference = PirtchStore.settings().getMessageNotificationsPrivacy();
     if (!privacyPreference.isDisplayContact()) {
       Log.d(TAG, "Bubbles are not available when notification privacy settings are enabled.");
       return false;
@@ -114,7 +114,7 @@ public final class BubbleUtil {
   public static void displayAsBubble(@NonNull Context context, @NonNull RecipientId recipientId, long threadId) {
     if (Build.VERSION.SDK_INT >= CONVERSATION_SUPPORT_VERSION) {
       ConversationId conversationId = ConversationId.forConversation(threadId);
-      SignalExecutors.BOUNDED.execute(() -> {
+      PirtchExecutors.BOUNDED.execute(() -> {
         if (canBubble(context, recipientId, threadId)) {
           Recipient recipient = Recipient.resolved(recipientId);
           ConversationUtil.ensureShortcutForRecipientSync(context, recipient);

@@ -1,12 +1,12 @@
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.jobmanager.CoroutineJob
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.jobmanager.impl.SealedSenderConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.OutgoingContent
 
@@ -38,21 +38,21 @@ class MultiDeviceKeysUpdateJob private constructor(parameters: Parameters) : Cor
       return Result.failure()
     }
 
-    if (!SignalStore.account.isMultiDevice) {
+    if (!PirtchStore.account.isMultiDevice) {
       Log.i(TAG, "Not multi device, aborting...")
       return Result.success()
     }
 
-    if (SignalStore.account.isLinkedDevice) {
+    if (PirtchStore.account.isLinkedDevice) {
       Log.i(TAG, "Not primary device, aborting...")
       return Result.success()
     }
 
-    val result = SignalNetwork.messageService.sendSyncMessage(
+    val result = PirtchNetwork.messageService.sendSyncMessage(
       timestamp = System.currentTimeMillis(),
       envelopeContent = OutgoingContent.syncKeys(
-        accountEntropyPool = SignalStore.account.accountEntropyPool,
-        mediaRootBackupKey = SignalStore.backup.mediaRootBackupKey
+        accountEntropyPool = PirtchStore.account.accountEntropyPool,
+        mediaRootBackupKey = PirtchStore.backup.mediaRootBackupKey
       ),
       urgent = false,
       onEncrypted = null

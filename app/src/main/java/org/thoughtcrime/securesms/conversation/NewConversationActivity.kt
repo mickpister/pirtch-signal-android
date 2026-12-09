@@ -44,14 +44,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.rx3.await
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.AllDevicePreviews
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.DropdownMenus
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.AllDevicePreviews
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.DropdownMenus
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.BlockUnblockDialog
 import org.thoughtcrime.securesms.PassphraseRequiredActivity
 import org.thoughtcrime.securesms.R
@@ -91,7 +91,7 @@ class NewConversationActivity : PassphraseRequiredActivity() {
     val navigateBack = onBackPressedDispatcher::onBackPressed
 
     setContent {
-      SignalTheme {
+      PirtchTheme {
         NewConversationScreen(
           activityIntent = intent,
           closeScreen = navigateBack
@@ -167,7 +167,7 @@ private fun NewConversationScreen(
         coroutineScope.launch { viewModel.blockRecipient(recipient) }
       }
 
-      override fun onInviteToSignal() = context.startActivity(AppSettingsActivity.invite(context))
+      override fun onInviteToPirtch() = context.startActivity(AppSettingsActivity.invite(context))
       override fun onSetUpUsername() = context.startActivity(EditProfileActivity.getIntentForUsernameEdit(context))
       override fun onSetUpUsernameBannerDismissed() = viewModel.dismissSetUpUsernameBanner()
       override fun onRefresh() = viewModel.refresh()
@@ -286,7 +286,7 @@ private fun TopAppBarActions(callbacks: NewConversationUiCallbacks) {
     DropdownMenus.Item(
       text = { Text(text = stringResource(R.string.text_secure_normal__invite_friends)) },
       onClick = {
-        callbacks.onInviteToSignal()
+        callbacks.onInviteToPirtch()
         menuController.hide()
       }
     )
@@ -323,7 +323,7 @@ private interface NewConversationUiCallbacks :
     override fun onDelete(recipient: Recipient) = Unit
     override fun onBlock(recipient: Recipient) = Unit
     override fun onBlockConfirmed(recipient: Recipient) = Unit
-    override fun onInviteToSignal() = Unit
+    override fun onInviteToPirtch() = Unit
     override fun onRefresh() = Unit
     override fun onContactsListReset() = Unit
     override fun onUserMessageDismissed(userMessage: UserMessage) = Unit

@@ -16,22 +16,22 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
-import org.signal.core.models.ServiceId
-import org.signal.core.util.AppForegroundObserver
-import org.signal.core.util.SafeForegroundService
-import org.signal.core.util.SleepTimer
-import org.signal.core.util.UptimeSleepTimer
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.logging.Log
-import org.signal.network.config.ProxyConfig
-import org.signal.network.config.SignalServiceConfiguration
-import org.signal.storage.keyvalue.isDecisionPending
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroup
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.util.AppForegroundObserver
+import org.pirtch.core.util.SafeForegroundService
+import org.pirtch.core.util.SleepTimer
+import org.pirtch.core.util.UptimeSleepTimer
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.config.ProxyConfig
+import org.pirtch.network.config.PirtchServiceConfiguration
+import org.pirtch.storage.keyvalue.isDecisionPending
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup
 import org.thoughtcrime.securesms.BuildConfig
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.clockskew.ClockSkewDetector
 import org.thoughtcrime.securesms.crypto.ReentrantSessionLock
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.groups.GroupsV2ProcessingLock
 import org.thoughtcrime.securesms.groups.v2.processing.GroupsV2StateProcessor
@@ -40,7 +40,7 @@ import org.thoughtcrime.securesms.jobmanager.impl.BackoffUtil
 import org.thoughtcrime.securesms.jobs.PushProcessMessageErrorJob
 import org.thoughtcrime.securesms.jobs.PushProcessMessageJob
 import org.thoughtcrime.securesms.jobs.RequestGroupV2InfoJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.messages.MessageDecryptor.FollowUpOperation
 import org.thoughtcrime.securesms.messages.protocol.BufferedProtocolStore
 import org.thoughtcrime.securesms.net.ConnectivityState
@@ -50,14 +50,14 @@ import org.thoughtcrime.securesms.notifications.NotificationIds
 import org.thoughtcrime.securesms.recipients.RecipientIds
 import org.thoughtcrime.securesms.util.AlarmSleepTimer
 import org.thoughtcrime.securesms.util.Environment
-import org.thoughtcrime.securesms.util.SignalLocalMetrics
-import org.thoughtcrime.securesms.util.SignalTrace
+import org.thoughtcrime.securesms.util.PirtchLocalMetrics
+import org.thoughtcrime.securesms.util.PirtchTrace
 import org.thoughtcrime.securesms.util.asChain
-import org.whispersystems.signalservice.api.messages.EnvelopeResponse
-import org.whispersystems.signalservice.api.websocket.SignalWebSocket
-import org.whispersystems.signalservice.api.websocket.WebSocketConnectionState
-import org.whispersystems.signalservice.api.websocket.WebSocketUnavailableException
-import org.whispersystems.signalservice.internal.push.Envelope
+import org.whispersystems.pirtchservice.api.messages.EnvelopeResponse
+import org.whispersystems.pirtchservice.api.websocket.PirtchWebSocket
+import org.whispersystems.pirtchservice.api.websocket.WebSocketConnectionState
+import org.whispersystems.pirtchservice.api.websocket.WebSocketUnavailableException
+import org.whispersystems.pirtchservice.internal.push.Envelope
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
@@ -77,8 +77,8 @@ import kotlin.time.Duration.Companion.seconds
  */
 class IncomingMessageObserver(
   private val context: Application,
-  private val authWebSocket: SignalWebSocket.AuthenticatedWebSocket,
-  private val unauthWebSocket: SignalWebSocket.UnauthenticatedWebSocket
+  private val authWebSocket: PirtchWebSocket.AuthenticatedWebSocket,
+  private val unauthWebSocket: PirtchWebSocket.UnauthenticatedWebSocket
 ) {
 
   companion object {
@@ -99,10 +99,10 @@ class IncomingMessageObserver(
     private val INSTANCE_COUNT = AtomicInteger(0)
 
     private val censored: Boolean
-      get() = AppDependencies.signalServiceNetworkAccess.isCensored()
+      get() = AppDependencies.pirtchServiceNetworkAccess.isCensored()
 
-    private val networkConfiguration: SignalServiceConfiguration
-      get() = AppDependencies.signalServiceNetworkAccess.getConfiguration()
+    private val networkConfiguration: PirtchServiceConfiguration
+      get() = AppDependencies.pirtchServiceNetworkAccess.getConfiguration()
 
     /**
      * Stops the foreground service for websocket users.
@@ -132,7 +132,7 @@ class IncomingMessageObserver(
       if (state.isAssumedOnline) {
         // Staying online through a transport swap only resets backoff; we rely on the OS to tear down sockets on the interface that went away.
         AppDependencies.libsignalNetwork.onNetworkChange()
-        AppDependencies.signalServiceNetworkAccess.onNetworkChange()
+        AppDependencies.pirtchServiceNetworkAccess.onNetworkChange()
       } else {
         Log.w(TAG, "Lost network connection. Resetting the drained state.")
         decryptionDrained = false
@@ -145,7 +145,7 @@ class IncomingMessageObserver(
     onProxyChanged = {
       // Building the network seeds networkProxyState, so its placeholder can't read as a change.
       AppDependencies.libsignalNetwork
-      val proxyConfig = ProxyConfig.resolve(networkConfiguration, BuildConfig.SIGNAL_URL)
+      val proxyConfig = ProxyConfig.resolve(networkConfiguration, BuildConfig.PIRTCH_URL)
       if (AppDependencies.networkProxyState.currentConfig != proxyConfig) {
         Log.i(TAG, "Proxy config changed, resetting network...")
         AppDependencies.resetNetwork()
@@ -170,16 +170,16 @@ class IncomingMessageObserver(
 
   private val appForegroundListener = object : AppForegroundObserver.Listener {
     override fun onForeground() {
-      SignalExecutors.BOUNDED.execute { onAppForegrounded() }
+      PirtchExecutors.BOUNDED.execute { onAppForegrounded() }
     }
 
     override fun onBackground() {
-      SignalExecutors.BOUNDED.execute { onAppBackgrounded() }
+      PirtchExecutors.BOUNDED.execute { onAppBackgrounded() }
     }
   }
 
   private val keepAliveChangeListener: () -> Unit = {
-    SignalExecutors.BOUNDED.execute { notifyConnectionConditionsChanged() }
+    PirtchExecutors.BOUNDED.execute { notifyConnectionConditionsChanged() }
   }
 
   init {
@@ -189,9 +189,9 @@ class IncomingMessageObserver(
 
     MessageRetrievalThread().start()
 
-    val registered = SignalStore.account.isRegistered && !SignalStore.account.isUnauthorizedReceived
-    if (registered && SignalStore.settings.shouldStayConnectedInBackground()) {
-      SignalExecutors.UNBOUNDED.execute {
+    val registered = PirtchStore.account.isRegistered && !PirtchStore.account.isUnauthorizedReceived
+    if (registered && PirtchStore.settings.shouldStayConnectedInBackground()) {
+      PirtchExecutors.UNBOUNDED.execute {
         if (!SafeForegroundService.start(context, ForegroundService::class.java)) {
           Log.w(TAG, "Unable to start foreground service for websocket!")
         }
@@ -263,12 +263,12 @@ class IncomingMessageObserver(
     val lastInteractionTime = appStateSnapshot.lastInteractionTime
     val timeIdle = if (isForeground) 0 else System.currentTimeMillis() - lastInteractionTime
 
-    val registered = SignalStore.account.isRegistered
-    val unauthorizedReceived = SignalStore.account.isUnauthorizedReceived
-    val fcmEnabled = SignalStore.account.fcmEnabled
+    val registered = PirtchStore.account.isRegistered
+    val unauthorizedReceived = PirtchStore.account.isUnauthorizedReceived
+    val fcmEnabled = PirtchStore.account.fcmEnabled
     val hasNetwork = internetConnection.isAssumedOnline
-    val hasProxy = SignalStore.proxy.isProxyEnabled
-    val stayConnected = SignalStore.settings.shouldStayConnectedInBackground()
+    val hasProxy = PirtchStore.proxy.isProxyEnabled
+    val stayConnected = PirtchStore.settings.shouldStayConnectedInBackground()
     val websocketAlreadyOpen = isConnectionAvailable()
     val clockSkewDetected = ClockSkewDetector.isDetected
     val clockSkew = ClockSkewDetector.skew
@@ -291,7 +291,7 @@ class IncomingMessageObserver(
 
   private fun isConnectionAvailable(): Boolean {
     val hasNetwork = internetConnection.isAssumedOnline
-    return !SignalStore.account.isUnauthorizedReceived && SignalStore.account.isRegistered && (authWebSocket.stateSnapshot == WebSocketConnectionState.CONNECTED || (authWebSocket.hasKeepAliveTokens() && hasNetwork))
+    return !PirtchStore.account.isUnauthorizedReceived && PirtchStore.account.isRegistered && (authWebSocket.stateSnapshot == WebSocketConnectionState.CONNECTED || (authWebSocket.hasKeepAliveTokens() && hasNetwork))
   }
 
   /** Conditions are evaluated outside of [connectionLock] so notifiers never block on them. We only park if nothing signaled since the version we evaluated against. */
@@ -349,9 +349,9 @@ class IncomingMessageObserver(
       Envelope.Type.DOUBLE_RATCHET,
       Envelope.Type.UNIDENTIFIED_SENDER,
       Envelope.Type.PLAINTEXT_CONTENT -> {
-        SignalTrace.beginSection("IncomingMessageObserver#processMessage")
+        PirtchTrace.beginSection("IncomingMessageObserver#processMessage")
         val result = processMessage(bufferedProtocolStore, envelope, serverDeliveredTimestamp, batchCache)
-        SignalTrace.endSection()
+        PirtchTrace.endSection()
         result
       }
 
@@ -363,15 +363,15 @@ class IncomingMessageObserver(
   }
 
   private fun processMessage(bufferedProtocolStore: BufferedProtocolStore, envelope: Envelope, serverDeliveredTimestamp: Long, batchCache: BatchCache): ProcessingResult {
-    val localReceiveMetric = SignalLocalMetrics.MessageReceive.start()
-    SignalTrace.beginSection("IncomingMessageObserver#decryptMessage")
+    val localReceiveMetric = PirtchLocalMetrics.MessageReceive.start()
+    PirtchTrace.beginSection("IncomingMessageObserver#decryptMessage")
     val result = MessageDecryptor.decrypt(context, bufferedProtocolStore, envelope, serverDeliveredTimestamp)
-    SignalTrace.endSection()
+    PirtchTrace.endSection()
     localReceiveMetric.onEnvelopeDecrypted()
 
     var isNetworkResetRequired = false
 
-    SignalLocalMetrics.MessageLatency.onMessageReceived(envelope.serverTimestamp!!, serverDeliveredTimestamp, envelope.urgent!!)
+    PirtchLocalMetrics.MessageLatency.onMessageReceived(envelope.serverTimestamp!!, serverDeliveredTimestamp, envelope.urgent!!)
     when (result) {
       is MessageDecryptor.Result.Success -> {
         val job = PushProcessMessageJob.processOrDefer(messageContentProcessor, result, localReceiveMetric, batchCache)
@@ -391,9 +391,9 @@ class IncomingMessageObserver(
 
             if (result.errorMetadata.groupMasterKey != null) {
               val groupId = result.errorMetadata.groupId!!
-              if (!SignalDatabase.groups.getGroup(groupId).isPresent) {
+              if (!PirtchDatabase.groups.getGroup(groupId).isPresent) {
                 Log.w(TAG, "Decryption error in group, but group not found. Creating placeholder for groupId: $groupId")
-                SignalDatabase.groups.create(
+                PirtchDatabase.groups.create(
                   groupMasterKey = result.errorMetadata.groupMasterKey!!,
                   groupState = DecryptedGroup(revision = GroupsV2StateProcessor.RESTORE_PLACEHOLDER_REVISION),
                   groupSendEndorsements = null
@@ -434,7 +434,7 @@ class IncomingMessageObserver(
    * redelivered envelope finds the PNI already applied and won't re-trigger a websocket reset.
    */
   private fun isNetworkResetRequired(result: MessageDecryptor.Result.Success, pniAtBatchStart: ServiceId.PNI?): Boolean {
-    return result.content.syncMessage?.pniChangeNumber != null && SignalStore.account.pni != pniAtBatchStart
+    return result.content.syncMessage?.pniChangeNumber != null && PirtchStore.account.pni != pniAtBatchStart
   }
 
   private fun processReceipt(envelope: Envelope) {
@@ -447,8 +447,8 @@ class IncomingMessageObserver(
     val senderId = RecipientIds.from(serviceId)
 
     Log.i(TAG, "Received server receipt. Sender: $senderId, Device: ${envelope.sourceDeviceId}, Timestamp: ${envelope.clientTimestamp}")
-    SignalDatabase.messages.incrementDeliveryReceiptCount(envelope.clientTimestamp!!, senderId, System.currentTimeMillis())
-    SignalDatabase.messageLog.deleteEntryForRecipient(envelope.clientTimestamp!!, senderId, envelope.sourceDeviceId!!)
+    PirtchDatabase.messages.incrementDeliveryReceiptCount(envelope.clientTimestamp!!, senderId, System.currentTimeMillis())
+    PirtchDatabase.messageLog.deleteEntryForRecipient(envelope.clientTimestamp!!, senderId, envelope.sourceDeviceId!!)
   }
 
   private fun MessageDecryptor.Result.toMessageState(): MessageState {
@@ -479,9 +479,9 @@ class IncomingMessageObserver(
       Log.i(TAG, "Initializing! (${this.hashCode()})")
       uncaughtExceptionHandler = this
 
-      sleepTimer = if (SignalStore.settings.shouldStayConnectedInBackground()) AlarmSleepTimer(context) else UptimeSleepTimer()
+      sleepTimer = if (PirtchStore.settings.shouldStayConnectedInBackground()) AlarmSleepTimer(context) else UptimeSleepTimer()
 
-      canProcessMessages = !SignalStore.registration.restoreDecisionState.isDecisionPending
+      canProcessMessages = !PirtchStore.registration.restoreDecisionState.isDecisionPending
     }
 
     override fun run() {
@@ -511,7 +511,7 @@ class IncomingMessageObserver(
           }
 
           if (state == WebSocketConnectionState.CONNECTED) {
-            SignalStore.misc.lastWebSocketConnectTime = System.currentTimeMillis()
+            PirtchStore.misc.lastWebSocketConnectTime = System.currentTimeMillis()
           }
         }
 
@@ -548,11 +548,11 @@ class IncomingMessageObserver(
                   Log.d(TAG, "Decrypted ${batch.size} envelopes in $duration ms (~${round(timePerMessage * 100) / 100} ms per message)")
                 }
                 attempts = 0
-                SignalLocalMetrics.PushWebsocketFetch.onProcessedBatch()
+                PirtchLocalMetrics.PushWebsocketFetch.onProcessedBatch()
 
                 if (!hasMore && !decryptionDrained) {
                   if (Environment.IS_BENCHMARK) {
-                    SignalTrace.endSection()
+                    PirtchTrace.endSection()
                   }
                   Log.i(TAG, "Decryptions newly-drained.")
                   decryptionDrained = true
@@ -616,9 +616,9 @@ class IncomingMessageObserver(
       var processedCount = 0
       var networkResetRequired = false
 
-      val committed = SignalDatabase.tryRunInTransaction {
+      val committed = PirtchDatabase.tryRunInTransaction {
         for (response in batch) {
-          SignalTrace.beginSection("IncomingMessageObserver#perMessageTransaction")
+          PirtchTrace.beginSection("IncomingMessageObserver#perMessageTransaction")
           val result = when (response) {
             is EnvelopeResponse.Parsed -> {
               processEnvelope(bufferedStore, response.envelope, response.serverDeliveredTimestamp, batchCache)
@@ -629,7 +629,7 @@ class IncomingMessageObserver(
             }
           }
           bufferedStore.flushToDisk()
-          SignalTrace.endSection()
+          PirtchTrace.endSection()
 
           if (result?.followUpOperations?.isNotEmpty() == true) {
             allFollowUpOperations += result.followUpOperations
@@ -675,9 +675,9 @@ class IncomingMessageObserver(
       val batchCache = ReusedBatchCache()
 
       for ((index, response) in batch.withIndex()) {
-        SignalTrace.beginSection("IncomingMessageObserver#perMessageTransaction")
+        PirtchTrace.beginSection("IncomingMessageObserver#perMessageTransaction")
         val results = when (response) {
-          is EnvelopeResponse.Parsed -> SignalDatabase.runInTransaction {
+          is EnvelopeResponse.Parsed -> PirtchDatabase.runInTransaction {
             val result = processEnvelope(bufferedStore, response.envelope, response.serverDeliveredTimestamp, batchCache)
             bufferedStore.flushToDisk()
             result
@@ -687,7 +687,7 @@ class IncomingMessageObserver(
             null
           }
         }
-        SignalTrace.endSection()
+        PirtchTrace.endSection()
 
         if (results?.followUpOperations?.isNotEmpty() == true) {
           val jobs = results.followUpOperations.mapNotNull { it.run() }
@@ -735,11 +735,11 @@ class IncomingMessageObserver(
 
     override fun getForegroundNotification(intent: Intent): Notification {
       return NotificationCompat.Builder(applicationContext, NotificationChannels.getInstance().BACKGROUND)
-        .setContentTitle(applicationContext.getString(R.string.MessageRetrievalService_signal))
+        .setContentTitle(applicationContext.getString(R.string.MessageRetrievalService_pirtch))
         .setContentText(applicationContext.getString(R.string.MessageRetrievalService_background_connection_enabled))
         .setPriority(NotificationCompat.PRIORITY_MIN)
         .setWhen(0)
-        .setSmallIcon(R.drawable.ic_signal_background_connection)
+        .setSmallIcon(R.drawable.ic_pirtch_background_connection)
         .build()
     }
   }

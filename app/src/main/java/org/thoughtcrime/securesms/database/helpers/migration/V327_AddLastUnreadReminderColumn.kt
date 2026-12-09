@@ -7,7 +7,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Adds a column to track when a thread last had an unread reminder sent.
  */
 @Suppress("ClassName")
-object V327_AddLastUnreadReminderColumn : SignalDatabaseMigration {
+object V327_AddLastUnreadReminderColumn : PirtchDatabaseMigration {
 
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("ALTER TABLE thread ADD COLUMN last_unread_reminder INTEGER DEFAULT 0")

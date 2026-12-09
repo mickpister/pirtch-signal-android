@@ -21,10 +21,10 @@ import androidx.appcompat.widget.Toolbar;
 
 import com.google.android.material.button.MaterialButton;
 
-import org.signal.core.ui.logging.LoggingFragment;
+import org.pirtch.core.ui.logging.LoggingFragment;
 import org.thoughtcrime.securesms.PassphraseRequiredActivity;
 import org.thoughtcrime.securesms.R;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.pin.PinOptOutDialog;
 import org.thoughtcrime.securesms.registration.util.RegistrationUtil;
 import org.thoughtcrime.securesms.util.CommunicationActions;
@@ -101,9 +101,9 @@ public abstract class BaseSvrPinFragment<ViewModel extends BaseSvrPinViewModel> 
 
   @Override
   public void onPrepareOptionsMenu(@NonNull Menu menu) {
-    if (SignalStore.svr().isRegistrationLockEnabled() ||
-        SignalStore.svr().hasPin() ||
-        SignalStore.svr().hasOptedOut())
+    if (PirtchStore.svr().isRegistrationLockEnabled() ||
+        PirtchStore.svr().hasPin() ||
+        PirtchStore.svr().hasOptedOut())
     {
       menu.clear();
     }

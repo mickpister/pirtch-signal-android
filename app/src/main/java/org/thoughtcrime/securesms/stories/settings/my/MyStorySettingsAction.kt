@@ -16,8 +16,8 @@ sealed interface MyStorySettingsAction {
   /** Leave the screen. */
   data object NavigateBack : MyStorySettingsAction
 
-  /** Show everyone counted as a Signal connection. */
-  data object ShowAllSignalConnections : MyStorySettingsAction
+  /** Show everyone counted as a Pirtch connection. */
+  data object ShowAllPirtchConnections : MyStorySettingsAction
 
   /** Open the picker for who to hide the story from. */
   data object NavigateToAllExcept : MyStorySettingsAction
@@ -25,6 +25,6 @@ sealed interface MyStorySettingsAction {
   /** Open the picker for who to share the story with. */
   data object NavigateToOnlyShareWith : MyStorySettingsAction
 
-  /** Explain what a Signal connection is. */
-  data object ShowSignalConnectionsEducation : MyStorySettingsAction
+  /** Explain what a Pirtch connection is. */
+  data object ShowPirtchConnectionsEducation : MyStorySettingsAction
 }

@@ -17,19 +17,19 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.concurrent.SimpleTask;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.concurrent.SimpleTask;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.BuildConfig;
 import org.thoughtcrime.securesms.PassphraseRequiredActivity;
 import org.thoughtcrime.securesms.R;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
-import org.thoughtcrime.securesms.net.SignalNetwork;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
+import org.thoughtcrime.securesms.net.PirtchNetwork;
 import org.thoughtcrime.securesms.util.DynamicTheme;
 import org.thoughtcrime.securesms.util.ExceptionHelper;
-import org.signal.core.util.Util;
+import org.pirtch.core.util.Util;
 import org.thoughtcrime.securesms.util.views.SimpleProgressDialog;
-import org.whispersystems.signalservice.api.NetworkResultUtil;
+import org.whispersystems.pirtchservice.api.NetworkResultUtil;
 
 import java.io.IOException;
 
@@ -80,7 +80,7 @@ public class RecaptchaProofActivity extends PassphraseRequiredActivity {
       }
     });
 
-    SignalStore.misc().setCaptchaLastViewedAt(System.currentTimeMillis());
+    PirtchStore.misc().setCaptchaLastViewedAt(System.currentTimeMillis());
     webView.loadUrl(BuildConfig.RECAPTCHA_PROOF_URL);
   }
 
@@ -102,7 +102,7 @@ public class RecaptchaProofActivity extends PassphraseRequiredActivity {
   private void handleToken(@NonNull String token) {
     SimpleProgressDialog.DismissibleDialog dialog = SimpleProgressDialog.showDelayed(this, 1000, 500);
     SimpleTask.run(() -> {
-      String challenge = SignalStore.rateLimit().getChallenge();
+      String challenge = PirtchStore.rateLimit().getChallenge();
       if (Util.isEmpty(challenge)) {
         Log.w(TAG, "No challenge available?");
         return new TokenResult(true, false);
@@ -111,7 +111,7 @@ public class RecaptchaProofActivity extends PassphraseRequiredActivity {
       try {
         for (int i = 0; i < 3; i++) {
           try {
-            NetworkResultUtil.toBasicLegacy(SignalNetwork.rateLimitChallengeApi().submitCaptchaChallenge(challenge, token));
+            NetworkResultUtil.toBasicLegacy(PirtchNetwork.rateLimitChallengeApi().submitCaptchaChallenge(challenge, token));
             Log.i(TAG, "Successfully completed reCAPTCHA.");
             return new TokenResult(true, true);
           } catch (IOException e) {
@@ -133,8 +133,8 @@ public class RecaptchaProofActivity extends PassphraseRequiredActivity {
 
       if (result.clearState) {
         Log.i(TAG, "Considering the response sufficient to clear the slate.");
-        SignalStore.rateLimit().onProofAccepted();
-        SignalExecutors.BOUNDED.execute(RateLimitUtil::retryAllRateLimitedMessages);
+        PirtchStore.rateLimit().onProofAccepted();
+        PirtchExecutors.BOUNDED.execute(RateLimitUtil::retryAllRateLimitedMessages);
         setResult(RESULT_OK);
       }
 

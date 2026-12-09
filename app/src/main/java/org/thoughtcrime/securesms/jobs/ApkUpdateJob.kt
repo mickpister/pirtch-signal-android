@@ -7,20 +7,20 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import com.fasterxml.jackson.annotation.JsonProperty
 import okhttp3.Request
-import org.signal.core.util.Hex
-import org.signal.core.util.JsonUtils
-import org.signal.core.util.forEach
-import org.signal.core.util.getDownloadManager
-import org.signal.core.util.logging.Log
-import org.signal.core.util.requireInt
-import org.signal.core.util.requireLong
-import org.signal.core.util.requireString
+import org.pirtch.core.util.Hex
+import org.pirtch.core.util.JsonUtils
+import org.pirtch.core.util.forEach
+import org.pirtch.core.util.getDownloadManager
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.requireInt
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.requireString
 import org.thoughtcrime.securesms.BuildConfig
 import org.thoughtcrime.securesms.apkupdate.ApkUpdateDownloadManagerReceiver
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.util.Environment
 import org.thoughtcrime.securesms.util.FileUtils
 import java.io.FileInputStream
@@ -82,8 +82,8 @@ class ApkUpdateJob private constructor(parameters: Parameters) : BaseJob(paramet
       Log.d(TAG, "Got descriptor: $updateDescriptor")
     }
 
-    if (shouldUpdate(getCurrentAppVersionCode(), updateDescriptor, SignalStore.apkUpdate.lastApkUploadTime, Environment.IS_WEBSITE)) {
-      Log.i(TAG, "Newer version code available. Current: (versionCode: ${getCurrentAppVersionCode()}, uploadTime: ${SignalStore.apkUpdate.lastApkUploadTime}), Update: (versionCode: ${updateDescriptor.versionCode}, uploadTime: ${updateDescriptor.uploadTimestamp})")
+    if (shouldUpdate(getCurrentAppVersionCode(), updateDescriptor, PirtchStore.apkUpdate.lastApkUploadTime, Environment.IS_WEBSITE)) {
+      Log.i(TAG, "Newer version code available. Current: (versionCode: ${getCurrentAppVersionCode()}, uploadTime: ${PirtchStore.apkUpdate.lastApkUploadTime}), Update: (versionCode: ${updateDescriptor.versionCode}, uploadTime: ${updateDescriptor.uploadTimestamp})")
       val digest: ByteArray = Hex.fromStringCondensed(updateDescriptor.digest)
       val downloadStatus: DownloadStatus = getDownloadStatus(updateDescriptor.url, digest)
 
@@ -97,10 +97,10 @@ class ApkUpdateJob private constructor(parameters: Parameters) : BaseJob(paramet
         handleDownloadStart(updateDescriptor.url, updateDescriptor.versionName, digest, updateDescriptor.uploadTimestamp ?: 0)
       }
     } else {
-      Log.d(TAG, "Version code is the same or older than our own. Current: (versionCode: ${getCurrentAppVersionCode()}, uploadTime: ${SignalStore.apkUpdate.lastApkUploadTime}), Update: (versionCode: ${updateDescriptor.versionCode}, uploadTime: ${updateDescriptor.uploadTimestamp})")
+      Log.d(TAG, "Version code is the same or older than our own. Current: (versionCode: ${getCurrentAppVersionCode()}, uploadTime: ${PirtchStore.apkUpdate.lastApkUploadTime}), Update: (versionCode: ${updateDescriptor.versionCode}, uploadTime: ${updateDescriptor.uploadTimestamp})")
     }
 
-    SignalStore.apkUpdate.lastSuccessfulCheck = System.currentTimeMillis()
+    PirtchStore.apkUpdate.lastSuccessfulCheck = System.currentTimeMillis()
   }
 
   public override fun onShouldRetry(e: Exception): Boolean {
@@ -119,11 +119,11 @@ class ApkUpdateJob private constructor(parameters: Parameters) : BaseJob(paramet
   }
 
   private fun getDownloadStatus(uri: String, remoteDigest: ByteArray): DownloadStatus {
-    val pendingDownloadId: Long = SignalStore.apkUpdate.downloadId
-    val pendingDigest: ByteArray? = SignalStore.apkUpdate.digest
+    val pendingDownloadId: Long = PirtchStore.apkUpdate.downloadId
+    val pendingDigest: ByteArray? = PirtchStore.apkUpdate.digest
 
     if (pendingDownloadId == -1L || pendingDigest == null || !MessageDigest.isEqual(pendingDigest, remoteDigest)) {
-      SignalStore.apkUpdate.clearDownloadAttributes()
+      PirtchStore.apkUpdate.clearDownloadAttributes()
       return DownloadStatus(DownloadStatus.Status.MISSING, -1)
     }
 
@@ -144,7 +144,7 @@ class ApkUpdateJob private constructor(parameters: Parameters) : BaseJob(paramet
             DownloadStatus(DownloadStatus.Status.COMPLETE, downloadId)
           } else {
             Log.w(TAG, "Found downloadId $downloadId, but the digest doesn't match! Considering it missing.")
-            SignalStore.apkUpdate.clearDownloadAttributes()
+            PirtchStore.apkUpdate.clearDownloadAttributes()
             DownloadStatus(DownloadStatus.Status.MISSING, downloadId)
           }
         } else {
@@ -161,16 +161,16 @@ class ApkUpdateJob private constructor(parameters: Parameters) : BaseJob(paramet
 
     val downloadRequest = DownloadManager.Request(Uri.parse(uri)).apply {
       setAllowedNetworkTypes(DownloadManager.Request.NETWORK_WIFI)
-      setTitle("Downloading Signal update")
-      setDescription("Downloading Signal $versionName")
-      setDestinationInExternalFilesDir(context, null, "signal-update.apk")
+      setTitle("Downloading Pirtch update")
+      setDescription("Downloading Pirtch $versionName")
+      setDestinationInExternalFilesDir(context, null, "pirtch-update.apk")
       setNotificationVisibility(DownloadManager.Request.VISIBILITY_HIDDEN)
     }
 
     val downloadId = context.getDownloadManager().enqueue(downloadRequest)
     // DownloadManager will trigger [UpdateApkReadyListener] when finished via a broadcast
 
-    SignalStore.apkUpdate.setDownloadAttributes(downloadId, digest, uploadTimestamp)
+    PirtchStore.apkUpdate.setDownloadAttributes(downloadId, digest, uploadTimestamp)
   }
 
   private fun handleDownloadComplete(downloadId: Long) {
@@ -198,7 +198,7 @@ class ApkUpdateJob private constructor(parameters: Parameters) : BaseJob(paramet
     }
 
     for (file in directory.listFiles() ?: emptyArray()) {
-      if (file.name.startsWith("signal-update")) {
+      if (file.name.startsWith("pirtch-update")) {
         if (file.delete()) {
           Log.d(TAG, "Deleted " + file.name)
         }

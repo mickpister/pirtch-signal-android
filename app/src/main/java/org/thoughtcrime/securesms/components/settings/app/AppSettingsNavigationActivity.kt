@@ -12,13 +12,13 @@ import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import io.reactivex.rxjava3.subjects.PublishSubject
 import io.reactivex.rxjava3.subjects.Subject
-import org.signal.appsettings.routes.AppSettingsNavigation
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.appsettings.routes.AppSettingsRouter
-import org.signal.core.ui.compose.WindowOverlayHost
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.ui.permissions.Permissions
-import org.signal.core.util.getParcelableExtraCompat
+import org.pirtch.appsettings.routes.AppSettingsNavigation
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.appsettings.routes.AppSettingsRouter
+import org.pirtch.core.ui.compose.WindowOverlayHost
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.ui.permissions.Permissions
+import org.pirtch.core.util.getParcelableExtraCompat
 import org.thoughtcrime.securesms.PassphraseRequiredActivity
 import org.thoughtcrime.securesms.avatar.picker.AvatarPickerResult
 import org.thoughtcrime.securesms.avatar.picker.registerAvatarPickerScreens
@@ -87,7 +87,7 @@ class AppSettingsNavigationActivity : PassphraseRequiredActivity(), GooglePayCom
     }
 
     setContent {
-      SignalTheme {
+      PirtchTheme {
         WindowOverlayHost {
           AppSettingsNavigation(
             router = router,

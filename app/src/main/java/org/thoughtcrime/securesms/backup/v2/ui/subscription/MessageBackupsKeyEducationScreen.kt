@@ -40,16 +40,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.biometrics.rememberBiometricsAuthentication
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.horizontalGutters
-import org.signal.core.ui.compose.theme.SignalTheme
+import org.pirtch.core.ui.biometrics.rememberBiometricsAuthentication
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.horizontalGutters
+import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.thoughtcrime.securesms.R
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 enum class MessageBackupsKeyEducationScreenMode {
   /**
@@ -94,7 +94,7 @@ fun MessageBackupsKeyEducationScreen(
 
   Scaffolds.Settings(
     title = "",
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = PirtchIcons.ArrowStart.imageVector,
     onNavigationClick = onNavigationClick
   ) {
     Column(
@@ -106,7 +106,7 @@ fun MessageBackupsKeyEducationScreen(
       horizontalAlignment = Alignment.CenterHorizontally
     ) {
       Image(
-        painter = painterResource(R.drawable.image_signal_backups_key),
+        painter = painterResource(R.drawable.image_pirtch_backups_key),
         contentDescription = null,
         modifier = Modifier
           .padding(top = 24.dp)
@@ -191,7 +191,7 @@ private fun LocalBackupUpgradeInfo() {
 
     UseThisKeyToRow(
       icon = ImageVector.vectorResource(CoreUiR.drawable.symbol_backup_24),
-      text = stringResource(R.string.MessageBackupsKeyEducationScreen__restore_a_signal_secure_backup)
+      text = stringResource(R.string.MessageBackupsKeyEducationScreen__restore_a_pirtch_secure_backup)
     )
   }
 }
@@ -216,7 +216,7 @@ private fun LocalBackupWithRemoteEnabledInfo() {
 
     UseThisKeyToRow(
       icon = ImageVector.vectorResource(CoreUiR.drawable.symbol_backup_24),
-      text = stringResource(R.string.MessageBackupsKeyEducationScreen__restore_your_signal_secure_backup)
+      text = stringResource(R.string.MessageBackupsKeyEducationScreen__restore_your_pirtch_secure_backup)
     )
   }
 }
@@ -234,7 +234,7 @@ private fun RemoteBackupWithLocalEnabledInfo() {
   UseThisKeyToContainer {
     UseThisKeyToRow(
       icon = ImageVector.vectorResource(CoreUiR.drawable.symbol_backup_24),
-      text = stringResource(R.string.MessageBackupsKeyEducationScreen__restore_your_signal_secure_backup)
+      text = stringResource(R.string.MessageBackupsKeyEducationScreen__restore_your_pirtch_secure_backup)
     )
 
     Spacer(modifier = Modifier.padding(vertical = 16.dp))
@@ -276,7 +276,7 @@ private fun UseThisKeyToContainer(
       .padding(top = 28.dp)
       .horizontalGutters()
       .fillMaxWidth()
-      .background(color = SignalTheme.colors.colorSurface1, shape = RoundedCornerShape(10.dp))
+      .background(color = PirtchTheme.colors.colorSurface1, shape = RoundedCornerShape(10.dp))
       .padding(24.dp)
   ) {
     Text(

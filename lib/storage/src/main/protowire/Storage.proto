@@ -4,11 +4,11 @@
  */
 syntax = "proto3";
 
-package signal;
+package pirtch;
 
-option java_package = "org.signal.storage.protos";
+option java_package = "org.pirtch.storage.protos";
 
-message SignalStoreList {
+message PirtchStoreList {
     repeated string contents = 1;
 }
 

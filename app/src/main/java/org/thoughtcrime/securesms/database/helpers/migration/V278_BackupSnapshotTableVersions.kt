@@ -12,7 +12,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
 /**
  * We want to switch [BackupMediaSnapshotTable] to use versions instead of timestamps.
  */
-object V278_BackupSnapshotTableVersions : SignalDatabaseMigration {
+object V278_BackupSnapshotTableVersions : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("DROP TABLE backup_media_snapshot")
     db.execSQL(

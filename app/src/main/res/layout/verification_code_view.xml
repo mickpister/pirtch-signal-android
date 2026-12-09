@@ -10,7 +10,7 @@
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/container_zero"
-        style="@style/Widget.Signal.TextInputLayout"
+        style="@style/Widget.Pirtch.TextInputLayout"
         android:layout_width="0dp"
         android:layout_height="0dp"
         app:errorEnabled="false"
@@ -20,7 +20,7 @@
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:materialThemeOverlay="@style/Signal.ThemeOverlay.TextInputLayout">
+        app:materialThemeOverlay="@style/Pirtch.ThemeOverlay.TextInputLayout">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/code_zero"
@@ -32,7 +32,7 @@
             android:importantForAccessibility="yes"
             android:inputType="none"
             android:padding="0dp"
-            android:textAppearance="@style/Signal.Text.BodyLarge"
+            android:textAppearance="@style/Pirtch.Text.BodyLarge"
             android:textColor="?attr/colorOnSurface"
             tools:text="0" />
 
@@ -40,7 +40,7 @@
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/container_one"
-        style="@style/Widget.Signal.TextInputLayout"
+        style="@style/Widget.Pirtch.TextInputLayout"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_marginStart="4dp"
@@ -51,7 +51,7 @@
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toEndOf="@+id/container_zero"
         app:layout_constraintTop_toTopOf="parent"
-        app:materialThemeOverlay="@style/Signal.ThemeOverlay.TextInputLayout">
+        app:materialThemeOverlay="@style/Pirtch.ThemeOverlay.TextInputLayout">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/code_one"
@@ -63,7 +63,7 @@
             android:importantForAccessibility="yes"
             android:inputType="none"
             android:padding="0dp"
-            android:textAppearance="@style/Signal.Text.BodyLarge"
+            android:textAppearance="@style/Pirtch.Text.BodyLarge"
             android:textColor="?attr/colorOnSurface"
             tools:text="1" />
 
@@ -71,7 +71,7 @@
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/container_two"
-        style="@style/Widget.Signal.TextInputLayout"
+        style="@style/Widget.Pirtch.TextInputLayout"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_marginStart="4dp"
@@ -82,7 +82,7 @@
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toEndOf="@+id/container_one"
         app:layout_constraintTop_toTopOf="parent"
-        app:materialThemeOverlay="@style/Signal.ThemeOverlay.TextInputLayout">
+        app:materialThemeOverlay="@style/Pirtch.ThemeOverlay.TextInputLayout">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/code_two"
@@ -94,7 +94,7 @@
             android:importantForAccessibility="yes"
             android:inputType="none"
             android:padding="0dp"
-            android:textAppearance="@style/Signal.Text.BodyLarge"
+            android:textAppearance="@style/Pirtch.Text.BodyLarge"
             android:textColor="?attr/colorOnSurface"
             tools:text="2" />
 
@@ -114,12 +114,12 @@
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toEndOf="@+id/container_two"
         app:layout_constraintTop_toTopOf="parent"
-        app:materialThemeOverlay="@style/Signal.ThemeOverlay.TextInputLayout"
+        app:materialThemeOverlay="@style/Pirtch.ThemeOverlay.TextInputLayout"
         tools:ignore="HardcodedText" />
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/container_three"
-        style="@style/Widget.Signal.TextInputLayout"
+        style="@style/Widget.Pirtch.TextInputLayout"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_marginStart="4dp"
@@ -130,7 +130,7 @@
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toEndOf="@+id/separator"
         app:layout_constraintTop_toTopOf="parent"
-        app:materialThemeOverlay="@style/Signal.ThemeOverlay.TextInputLayout">
+        app:materialThemeOverlay="@style/Pirtch.ThemeOverlay.TextInputLayout">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/code_three"
@@ -142,7 +142,7 @@
             android:importantForAccessibility="yes"
             android:inputType="none"
             android:padding="0dp"
-            android:textAppearance="@style/Signal.Text.BodyLarge"
+            android:textAppearance="@style/Pirtch.Text.BodyLarge"
             android:textColor="?attr/colorOnSurface"
             tools:text="3" />
 
@@ -150,7 +150,7 @@
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/container_four"
-        style="@style/Widget.Signal.TextInputLayout"
+        style="@style/Widget.Pirtch.TextInputLayout"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_marginStart="4dp"
@@ -161,7 +161,7 @@
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toEndOf="@+id/container_three"
         app:layout_constraintTop_toTopOf="parent"
-        app:materialThemeOverlay="@style/Signal.ThemeOverlay.TextInputLayout">
+        app:materialThemeOverlay="@style/Pirtch.ThemeOverlay.TextInputLayout">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/code_four"
@@ -173,7 +173,7 @@
             android:importantForAccessibility="yes"
             android:inputType="none"
             android:padding="0dp"
-            android:textAppearance="@style/Signal.Text.BodyLarge"
+            android:textAppearance="@style/Pirtch.Text.BodyLarge"
             android:textColor="?attr/colorOnSurface"
             tools:text="4" />
 
@@ -181,7 +181,7 @@
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/container_five"
-        style="@style/Widget.Signal.TextInputLayout"
+        style="@style/Widget.Pirtch.TextInputLayout"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_marginStart="4dp"
@@ -192,7 +192,7 @@
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toEndOf="@+id/container_four"
         app:layout_constraintTop_toTopOf="parent"
-        app:materialThemeOverlay="@style/Signal.ThemeOverlay.TextInputLayout">
+        app:materialThemeOverlay="@style/Pirtch.ThemeOverlay.TextInputLayout">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/code_five"
@@ -204,7 +204,7 @@
             android:importantForAccessibility="yes"
             android:inputType="none"
             android:padding="0dp"
-            android:textAppearance="@style/Signal.Text.BodyLarge"
+            android:textAppearance="@style/Pirtch.Text.BodyLarge"
             android:textColor="?attr/colorOnSurface"
             tools:text="5" />
 

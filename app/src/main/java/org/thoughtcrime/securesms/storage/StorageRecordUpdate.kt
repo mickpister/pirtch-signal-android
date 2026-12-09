@@ -1,11 +1,11 @@
 package org.thoughtcrime.securesms.storage
 
-import org.whispersystems.signalservice.api.storage.SignalRecord
+import org.whispersystems.pirtchservice.api.storage.PirtchRecord
 
 /**
  * Represents a pair of records: one old, and one new. The new record should replace the old.
  */
-class StorageRecordUpdate<E : SignalRecord<*>>(val old: E, val new: E) {
+class StorageRecordUpdate<E : PirtchRecord<*>>(val old: E, val new: E) {
 
   override fun equals(other: Any?): Boolean {
     if (this === other) return true

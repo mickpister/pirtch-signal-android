@@ -5,8 +5,8 @@
 
 package org.thoughtcrime.securesms.registration.data
 
-import org.signal.core.models.MasterKey
-import org.whispersystems.signalservice.api.account.PreKeyCollection
+import org.pirtch.core.models.MasterKey
+import org.whispersystems.pirtchservice.api.account.PreKeyCollection
 
 data class AccountRegistrationResult(
   val uuid: String,

@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.main
 
-import org.signal.core.ui.compose.split.ListDetailEvents
+import org.pirtch.core.ui.compose.split.ListDetailEvents
 import org.thoughtcrime.securesms.megaphone.Megaphone
 import org.thoughtcrime.securesms.megaphone.Megaphones
 

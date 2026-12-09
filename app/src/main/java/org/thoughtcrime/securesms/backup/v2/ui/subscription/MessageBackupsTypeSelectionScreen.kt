@@ -45,27 +45,27 @@ import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.persistentListOf
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.ui.fonts.SignalSymbols
-import org.signal.core.ui.fonts.SignalSymbols.signalSymbolText
-import org.signal.core.util.ByteSize
-import org.signal.core.util.ByteUnit
-import org.signal.core.util.billing.BillingResponseCode
-import org.signal.core.util.bytes
-import org.signal.core.util.money.FiatMoney
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.ui.fonts.PirtchSymbols
+import org.pirtch.core.ui.fonts.PirtchSymbols.pirtchSymbolText
+import org.pirtch.core.util.ByteSize
+import org.pirtch.core.util.ByteUnit
+import org.pirtch.core.util.billing.BillingResponseCode
+import org.pirtch.core.util.bytes
+import org.pirtch.core.util.money.FiatMoney
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.backup.v2.MessageBackupTier
 import org.thoughtcrime.securesms.payments.FiatMoneyUtil
 import java.math.BigDecimal
 import java.util.Currency
 import kotlin.time.Duration.Companion.days
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Screen which allows the user to select their preferred backup type.
@@ -91,7 +91,7 @@ fun MessageBackupsTypeSelectionScreen(
   Scaffolds.Settings(
     title = "",
     onNavigationClick = onNavigationClick,
-    navigationIcon = SignalIcons.ArrowStart.imageVector
+    navigationIcon = PirtchIcons.ArrowStart.imageVector
   ) { paddingValues ->
     Column(
       modifier = Modifier
@@ -108,7 +108,7 @@ fun MessageBackupsTypeSelectionScreen(
       ) {
         item {
           Image(
-            painter = painterResource(id = R.drawable.image_signal_backups_plans),
+            painter = painterResource(id = R.drawable.image_pirtch_backups_plans),
             contentDescription = null,
             modifier = Modifier.size(96.dp)
           )
@@ -268,7 +268,7 @@ private fun UserNotSignedInDialog(
 ) {
   Dialogs.SimpleAlertDialog(
     title = stringResource(R.string.GooglePlayServicesAvailability__service_disabled_title),
-    body = "To subscribe to Signal Secure Backups, please sign into the Google Play store.",
+    body = "To subscribe to Pirtch Secure Backups, please sign into the Google Play store.",
     onConfirm = onOpenPlayStore,
     onDismiss = onDismissRequest,
     onDismissRequest = onDismissRequest,
@@ -352,23 +352,23 @@ fun MessageBackupsTypeBlock(
       )
       .testTag("message-backups-type-block-${messageBackupsType.tier.name.lowercase()}")
       .fillMaxWidth()
-      .background(color = SignalTheme.colors.colorSurface2, shape = RoundedCornerShape(18.dp))
+      .background(color = PirtchTheme.colors.colorSurface2, shape = RoundedCornerShape(18.dp))
       .border(width = 3.5.dp, color = borderColor, shape = RoundedCornerShape(18.dp))
       .clip(shape = RoundedCornerShape(18.dp))
       .padding(vertical = 16.dp, horizontal = 20.dp)
   ) {
     if (isCurrent) {
       Text(
-        text = signalSymbolText(
+        text = pirtchSymbolText(
           text = stringResource(R.string.MessageBackupsTypeSelectionScreen__current_plan),
-          glyphStart = SignalSymbols.Glyph.CHECK
+          glyphStart = PirtchSymbols.Glyph.CHECK
         ),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier
           .padding(bottom = 12.dp)
           .background(
-            color = SignalTheme.colors.colorTransparentInverse2,
+            color = PirtchTheme.colors.colorTransparentInverse2,
             shape = RoundedCornerShape(14.dp)
           )
           .padding(vertical = 4.dp, horizontal = 12.dp)
@@ -464,7 +464,7 @@ private fun getFeatures(messageBackupsType: MessageBackupsType): List<MessageBac
         ),
         MessageBackupsTypeFeature(
           iconResourceId = R.drawable.symbol_heart_compact_bold_16,
-          label = stringResource(id = R.string.MessageBackupsTypeSelectionScreen__thanks_for_supporting_signal)
+          label = stringResource(id = R.string.MessageBackupsTypeSelectionScreen__thanks_for_supporting_pirtch)
         )
       )
     }

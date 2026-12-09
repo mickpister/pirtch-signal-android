@@ -7,10 +7,10 @@ package org.thoughtcrime.securesms.database.helpers.migration
 
 import android.app.Application
 import androidx.core.content.contentValuesOf
-import org.signal.core.util.forEach
-import org.signal.core.util.logging.Log
-import org.signal.core.util.requireLong
-import org.signal.core.util.requireNonNullBlob
+import org.pirtch.core.util.forEach
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.requireNonNullBlob
 import org.thoughtcrime.securesms.database.InAppPaymentTable
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
@@ -19,7 +19,7 @@ import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
  * Ensure consistent [InAppPaymentTable.State] and [InAppPaymentData.Error] state across the database.
  */
 @Suppress("ClassName")
-object V268_FixInAppPaymentsErrorStateConsistency : SignalDatabaseMigration {
+object V268_FixInAppPaymentsErrorStateConsistency : PirtchDatabaseMigration {
   private const val KEEP_ALIVE = "keep-alive"
   private const val STATE_PENDING = 2L
   private const val STATE_END = 3L

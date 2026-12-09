@@ -8,7 +8,7 @@ package org.thoughtcrime.securesms.components.settings.conversation.shared
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import org.signal.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.Dialogs
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.conversation.preferences.Utils.formatMutedUntil
 import org.thoughtcrime.securesms.recipients.Recipient

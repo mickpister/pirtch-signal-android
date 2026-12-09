@@ -16,10 +16,10 @@ import androidx.appcompat.widget.AppCompatEditText
 import androidx.core.animation.doOnEnd
 import androidx.core.text.isDigitsOnly
 import com.google.android.material.button.MaterialButton
-import org.signal.core.models.badges.Badge
-import org.signal.core.ui.util.ViewUtil
-import org.signal.core.util.BidiUtil
-import org.signal.core.util.money.FiatMoney
+import org.pirtch.core.models.badges.Badge
+import org.pirtch.core.ui.util.ViewUtil
+import org.pirtch.core.util.BidiUtil
+import org.pirtch.core.util.money.FiatMoney
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.badges.BadgeImageView
 import org.thoughtcrime.securesms.components.settings.PreferenceModel
@@ -36,7 +36,7 @@ import java.util.Locale
 import java.util.regex.Pattern
 
 /**
- * A Signal Boost is a one-time ephemeral show of support. Each boost level
+ * A Pirtch Boost is a one-time ephemeral show of support. Each boost level
  * can unlock a corresponding badge for a time determined by the server.
  */
 data class Boost(

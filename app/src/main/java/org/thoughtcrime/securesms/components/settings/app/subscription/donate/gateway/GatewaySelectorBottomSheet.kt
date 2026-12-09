@@ -12,10 +12,10 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import org.signal.core.ui.compose.ComposeBottomSheetDialogFragment
-import org.signal.core.ui.viewModel
-import org.signal.core.util.dp
-import org.signal.donations.InAppPaymentType
+import org.pirtch.core.ui.compose.ComposeBottomSheetDialogFragment
+import org.pirtch.core.ui.viewModel
+import org.pirtch.core.util.dp
+import org.pirtch.donations.InAppPaymentType
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.DSLConfiguration
 import org.thoughtcrime.securesms.components.settings.DSLSettingsText
@@ -25,7 +25,7 @@ import org.thoughtcrime.securesms.database.InAppPaymentTable
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
 import org.thoughtcrime.securesms.payments.FiatMoneyUtil
 import org.thoughtcrime.securesms.util.fragments.requireListener
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Entry point to capturing the necessary payment token to pay for a donation
@@ -101,7 +101,7 @@ class GatewaySelectorBottomSheet : ComposeBottomSheetDialogFragment() {
     private fun DSLConfiguration.presentMonthlyText(context: Context, inAppPayment: InAppPaymentTable.InAppPayment) {
       noPadTextPref(
         title = DSLSettingsText.from(
-          context.getString(R.string.GatewaySelectorBottomSheet__donate_s_month_to_signal, FiatMoneyUtil.format(context.resources, inAppPayment.data.amount!!.toFiatMoney())),
+          context.getString(R.string.GatewaySelectorBottomSheet__donate_s_month_to_pirtch, FiatMoneyUtil.format(context.resources, inAppPayment.data.amount!!.toFiatMoney())),
           DSLSettingsText.CenterModifier,
           DSLSettingsText.TitleLargeModifier
         )
@@ -112,7 +112,7 @@ class GatewaySelectorBottomSheet : ComposeBottomSheetDialogFragment() {
           context.getString(R.string.GatewaySelectorBottomSheet__get_a_s_badge, inAppPayment.data.badge!!.name),
           DSLSettingsText.CenterModifier,
           DSLSettingsText.BodyLargeModifier,
-          DSLSettingsText.ColorModifier(ContextCompat.getColor(context, CoreUiR.color.signal_colorOnSurfaceVariant))
+          DSLSettingsText.ColorModifier(ContextCompat.getColor(context, CoreUiR.color.pirtch_colorOnSurfaceVariant))
         )
       )
     }
@@ -120,7 +120,7 @@ class GatewaySelectorBottomSheet : ComposeBottomSheetDialogFragment() {
     private fun DSLConfiguration.presentOneTimeText(context: Context, inAppPayment: InAppPaymentTable.InAppPayment) {
       noPadTextPref(
         title = DSLSettingsText.from(
-          context.getString(R.string.GatewaySelectorBottomSheet__donate_s_to_signal, FiatMoneyUtil.format(context.resources, inAppPayment.data.amount!!.toFiatMoney())),
+          context.getString(R.string.GatewaySelectorBottomSheet__donate_s_to_pirtch, FiatMoneyUtil.format(context.resources, inAppPayment.data.amount!!.toFiatMoney())),
           DSLSettingsText.CenterModifier,
           DSLSettingsText.TitleLargeModifier
         )
@@ -131,7 +131,7 @@ class GatewaySelectorBottomSheet : ComposeBottomSheetDialogFragment() {
           context.resources.getQuantityString(R.plurals.GatewaySelectorBottomSheet__get_a_s_badge_for_d_days, 30, inAppPayment.data.badge!!.name, 30),
           DSLSettingsText.CenterModifier,
           DSLSettingsText.BodyLargeModifier,
-          DSLSettingsText.ColorModifier(ContextCompat.getColor(context, CoreUiR.color.signal_colorOnSurfaceVariant))
+          DSLSettingsText.ColorModifier(ContextCompat.getColor(context, CoreUiR.color.pirtch_colorOnSurfaceVariant))
         )
       )
     }
@@ -139,7 +139,7 @@ class GatewaySelectorBottomSheet : ComposeBottomSheetDialogFragment() {
     private fun DSLConfiguration.presentGiftText(context: Context, inAppPayment: InAppPaymentTable.InAppPayment) {
       noPadTextPref(
         title = DSLSettingsText.from(
-          context.getString(R.string.GatewaySelectorBottomSheet__donate_s_to_signal, FiatMoneyUtil.format(context.resources, inAppPayment.data.amount!!.toFiatMoney())),
+          context.getString(R.string.GatewaySelectorBottomSheet__donate_s_to_pirtch, FiatMoneyUtil.format(context.resources, inAppPayment.data.amount!!.toFiatMoney())),
           DSLSettingsText.CenterModifier,
           DSLSettingsText.TitleLargeModifier
         )
@@ -150,7 +150,7 @@ class GatewaySelectorBottomSheet : ComposeBottomSheetDialogFragment() {
           R.string.GatewaySelectorBottomSheet__donate_for_a_friend,
           DSLSettingsText.CenterModifier,
           DSLSettingsText.BodyLargeModifier,
-          DSLSettingsText.ColorModifier(ContextCompat.getColor(context, CoreUiR.color.signal_colorOnSurfaceVariant))
+          DSLSettingsText.ColorModifier(ContextCompat.getColor(context, CoreUiR.color.pirtch_colorOnSurfaceVariant))
         )
       )
     }

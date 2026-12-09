@@ -15,26 +15,26 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.BottomSheetUtil
-import org.signal.core.ui.BottomSheetUtil.requireCoordinatorLayout
-import org.signal.core.ui.FixedRoundedCornerBottomSheetDialogFragment
-import org.signal.core.util.StreamUtil
-import org.signal.core.util.Util
-import org.signal.core.util.concurrent.LifecycleDisposable
-import org.signal.core.util.concurrent.SimpleTask
-import org.signal.core.util.dp
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.BottomSheetUtil
+import org.pirtch.core.ui.BottomSheetUtil.requireCoordinatorLayout
+import org.pirtch.core.ui.FixedRoundedCornerBottomSheetDialogFragment
+import org.pirtch.core.util.StreamUtil
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.concurrent.LifecycleDisposable
+import org.pirtch.core.util.concurrent.SimpleTask
+import org.pirtch.core.util.dp
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.R
-import org.thoughtcrime.securesms.components.SignalProgressDialog
+import org.thoughtcrime.securesms.components.PirtchProgressDialog
 import org.thoughtcrime.securesms.components.menu.ActionItem
-import org.thoughtcrime.securesms.components.menu.SignalContextMenu
+import org.thoughtcrime.securesms.components.menu.PirtchContextMenu
 import org.thoughtcrime.securesms.components.recyclerview.SmoothScrollingLinearLayoutManager
 import org.thoughtcrime.securesms.conversation.colors.ColorizerV1
 import org.thoughtcrime.securesms.conversation.colors.RecyclerViewColorizer
 import org.thoughtcrime.securesms.conversation.mutiselect.MultiselectPart
 import org.thoughtcrime.securesms.conversation.mutiselect.MultiselectPart.Attachments
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.MessageRecord
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord
 import org.thoughtcrime.securesms.groups.GroupId
@@ -48,7 +48,7 @@ import org.thoughtcrime.securesms.util.requireTextSlide
 import org.thoughtcrime.securesms.video.inline.InlineVideoController
 import java.io.IOException
 import java.util.Locale
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Bottom sheet dialog to view all scheduled messages within a given thread.
@@ -56,7 +56,7 @@ import org.signal.core.ui.R as CoreUiR
 class ScheduledMessagesBottomSheet : FixedRoundedCornerBottomSheetDialogFragment(), ScheduleMessageTimePickerBottomSheet.RescheduleCallback {
 
   override val peekHeightPercentage: Float = 0.66f
-  override val themeResId: Int = R.style.Widget_Signal_FixedRoundedCorners_Messages
+  override val themeResId: Int = R.style.Widget_Pirtch_FixedRoundedCorners_Messages
 
   private var firstRender: Boolean = true
   private var deleteDialog: AlertDialog? = null
@@ -136,10 +136,10 @@ class ScheduledMessagesBottomSheet : FixedRoundedCornerBottomSheetDialogFragment
   }
 
   private fun showScheduledMessageContextMenu(view: View, conversationMessage: ConversationMessage) {
-    SignalContextMenu.Builder(view, requireCoordinatorLayout())
+    PirtchContextMenu.Builder(view, requireCoordinatorLayout())
       .offsetX(12.dp)
       .offsetY(12.dp)
-      .preferredVerticalPosition(SignalContextMenu.VerticalPosition.ABOVE)
+      .preferredVerticalPosition(PirtchContextMenu.VerticalPosition.ABOVE)
       .show(getMenuActionItems(conversationMessage))
   }
 
@@ -213,13 +213,13 @@ class ScheduledMessagesBottomSheet : FixedRoundedCornerBottomSheetDialogFragment
 
   private fun deleteMessage(messageId: Long) {
     context?.let { context ->
-      val progressDialog = SignalProgressDialog.show(
+      val progressDialog = PirtchProgressDialog.show(
         context = context,
         message = resources.getString(R.string.ScheduledMessagesBottomSheet_deleting_progress_message),
         indeterminate = true
       )
       SimpleTask.run({
-        SignalDatabase.messages.deleteScheduledMessage(messageId)
+        PirtchDatabase.messages.deleteScheduledMessage(messageId)
       }, {
         progressDialog.dismiss()
       })

@@ -17,7 +17,7 @@
             android:layout_height="wrap_content"
             android:gravity="center_horizontal"
             android:text="@string/ChangeNumberPinDiffersFragment__pins_do_not_match"
-            android:textAppearance="@style/TextAppearance.Signal.Title1"
+            android:textAppearance="@style/TextAppearance.Pirtch.Title1"
             app:layout_constraintBottom_toTopOf="@id/change_number_pin_differs_keep_old_pin"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintVertical_bias="0.20" />
@@ -38,7 +38,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/change_number_pin_differs_keep_old_pin"
-            style="@style/Signal.Widget.Button.Large.Secondary"
+            style="@style/Pirtch.Widget.Button.Large.Secondary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/ChangeNumberPinDiffersFragment__keep_old_pin"

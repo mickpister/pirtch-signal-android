@@ -10,10 +10,10 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.database.MessageTable;
 import org.thoughtcrime.securesms.database.PendingRetryReceiptCache;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.model.PendingRetryReceiptModel;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 
@@ -36,7 +36,7 @@ public final class PendingRetryReceiptManager extends TimedEventManager<PendingR
     super(application, "PendingRetryReceiptManager");
 
     this.pendingCache    = AppDependencies.getPendingRetryReceiptCache();
-    this.messageDatabase = SignalDatabase.messages();
+    this.messageDatabase = PirtchDatabase.messages();
 
     scheduleIfNecessary();
   }
@@ -58,11 +58,11 @@ public final class PendingRetryReceiptManager extends TimedEventManager<PendingR
   @WorkerThread
   @Override
   protected void executeEvent(@NonNull PendingRetryReceiptModel event) {
-    if (SignalDatabase.messages().messageExists(event.getSentTimestamp(), event.getAuthor())) {
+    if (PirtchDatabase.messages().messageExists(event.getSentTimestamp(), event.getAuthor())) {
       Log.w(TAG, "[" + event.getSentTimestamp() + "] We have since received the target message! No longer need to insert an error.");
-    } else if (!SignalDatabase.threads().containsId(event.getThreadId())) {
+    } else if (!PirtchDatabase.threads().containsId(event.getThreadId())) {
       Log.w(TAG, "[" + event.getSentTimestamp() + "] Would normally show an error, but the thread has since been deleted! ThreadId: " + event.getThreadId());
-    } else if (!SignalDatabase.recipients().containsId(event.getAuthor())) {
+    } else if (!PirtchDatabase.recipients().containsId(event.getAuthor())) {
       Log.w(TAG, "[" + event.getSentTimestamp() + "] Would normally show an error, but the recipient has since been deleted! RecipientId: " + event.getAuthor());
     } else {
       Log.w(TAG, "[" + event.getSentTimestamp() + "] It's been " + (System.currentTimeMillis() - event.getReceivedTimestamp()) + " ms since this retry receipt was received. Showing an error.");

@@ -14,26 +14,26 @@ import io.mockk.runs
 import io.mockk.unmockkObject
 import io.mockk.unmockkStatic
 import org.junit.rules.ExternalResource
-import org.signal.core.util.money.FiatMoney
-import org.signal.donations.InAppPaymentType
-import org.signal.donations.PaymentSourceType
+import org.pirtch.core.util.money.FiatMoney
+import org.pirtch.donations.InAppPaymentType
+import org.pirtch.donations.PaymentSourceType
 import org.signal.libsignal.zkgroup.receipts.ReceiptCredentialResponse
-import org.signal.network.exceptions.NonSuccessfulResponseCodeException
-import org.signal.network.util.JsonUtil
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException
+import org.pirtch.network.util.JsonUtil
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.components.settings.app.subscription.DonationSerializationHelper.toFiatValue
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository.toPaymentMethodType
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository.toPaymentSourceType
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.whispersystems.signalservice.api.subscriptions.ActiveSubscription
-import org.whispersystems.signalservice.api.subscriptions.ActiveSubscription.ChargeFailure
-import org.whispersystems.signalservice.internal.ServiceResponse
-import org.whispersystems.signalservice.internal.push.SubscriptionsConfiguration
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.whispersystems.pirtchservice.api.subscriptions.ActiveSubscription
+import org.whispersystems.pirtchservice.api.subscriptions.ActiveSubscription.ChargeFailure
+import org.whispersystems.pirtchservice.internal.ServiceResponse
+import org.whispersystems.pirtchservice.internal.push.SubscriptionsConfiguration
 import java.math.BigDecimal
 import java.util.Currency
 import java.util.concurrent.atomic.AtomicReference
@@ -70,13 +70,13 @@ class InAppPaymentsTestRule : ExternalResource() {
     every { InAppDonations.isCreditCardAvailable() } returns true
     every { InAppDonations.isIDEALAvailable(any()) } returns true
 
-    mockkObject(SignalDatabase.Companion)
-    every { SignalDatabase.Companion.donationReceipts } returns mockk {
-      every { SignalDatabase.Companion.donationReceipts.addReceipt(any()) } returns Unit
+    mockkObject(PirtchDatabase.Companion)
+    every { PirtchDatabase.Companion.donationReceipts } returns mockk {
+      every { PirtchDatabase.Companion.donationReceipts.addReceipt(any()) } returns Unit
     }
 
-    every { SignalDatabase.Companion.inAppPayments } returns mockk {
-      every { SignalDatabase.Companion.inAppPayments.insert(any(), any(), any(), any(), any()) } answers {
+    every { PirtchDatabase.Companion.inAppPayments } returns mockk {
+      every { PirtchDatabase.Companion.inAppPayments.insert(any(), any(), any(), any(), any()) } answers {
         val inAppPaymentData: InAppPaymentData = arg(4)
         val iap = createInAppPayment(firstArg(), inAppPaymentData.paymentMethodType.toPaymentSourceType())
         val id = InAppPaymentTable.InAppPaymentId(nextId)
@@ -93,29 +93,29 @@ class InAppPaymentsTestRule : ExternalResource() {
         id
       }
 
-      every { SignalDatabase.Companion.inAppPayments.update(any()) } answers {
+      every { PirtchDatabase.Companion.inAppPayments.update(any()) } answers {
         val inAppPayment = firstArg<InAppPaymentTable.InAppPayment>()
         inAppPaymentCache[inAppPayment.id] = inAppPayment
       }
 
-      every { SignalDatabase.Companion.inAppPayments.getById(any()) } answers {
+      every { PirtchDatabase.Companion.inAppPayments.getById(any()) } answers {
         val inAppPaymentId = firstArg<InAppPaymentTable.InAppPaymentId>()
         inAppPaymentCache[inAppPaymentId]
       }
     }
 
-    mockkObject(SignalStore.Companion)
-    every { SignalStore.Companion.inAppPayments } returns mockk {
+    mockkObject(PirtchStore.Companion)
+    every { PirtchStore.Companion.inAppPayments } returns mockk {
       every { setLastEndOfPeriod(any()) } returns Unit
     }
-    every { SignalStore.Companion.backup } returns mockk {
+    every { PirtchStore.Companion.backup } returns mockk {
       every { hasBackupAlreadyRedeemedError = any() } returns Unit
     }
   }
 
   override fun after() {
     unmockkStatic(RemoteConfig::class, InAppPaymentsRepository::class)
-    unmockkObject(InAppDonations, SignalDatabase.Companion, SignalStore.Companion)
+    unmockkObject(InAppDonations, PirtchDatabase.Companion, PirtchStore.Companion)
   }
 
   /**
@@ -192,10 +192,10 @@ class InAppPaymentsTestRule : ExternalResource() {
       val ref = AtomicReference(initialSubscriber)
       every { InAppPaymentsRepository.getSubscriber(any()) } answers { ref.get() }
       every { InAppPaymentsRepository.setSubscriber(any()) } answers { ref.set(firstArg()) }
-      every { SignalDatabase.inAppPaymentSubscribers.getBySubscriberId(any()) } answers {
+      every { PirtchDatabase.inAppPaymentSubscribers.getBySubscriberId(any()) } answers {
         ref.get()
       }
-      every { SignalDatabase.inAppPaymentSubscribers.insertOrReplace(any()) } answers {
+      every { PirtchDatabase.inAppPaymentSubscribers.insertOrReplace(any()) } answers {
         ref.set(firstArg())
       }
 

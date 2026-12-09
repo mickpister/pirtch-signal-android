@@ -9,11 +9,11 @@ import androidx.appcompat.app.AlertDialog;
 
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.crypto.ReentrantSessionLock;
-import org.thoughtcrime.securesms.crypto.storage.SignalIdentityKeyStore;
+import org.thoughtcrime.securesms.crypto.storage.PirtchIdentityKeyStore;
 import org.thoughtcrime.securesms.database.model.IdentityRecord;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
-import org.signal.core.util.concurrent.SimpleTask;
-import org.whispersystems.signalservice.api.SignalSessionLock;
+import org.pirtch.core.util.concurrent.SimpleTask;
+import org.whispersystems.pirtchservice.api.PirtchSessionLock;
 
 import java.util.List;
 
@@ -40,10 +40,10 @@ public class UntrustedSendDialog extends AlertDialog.Builder implements DialogIn
 
   @Override
   public void onClick(DialogInterface dialog, int which) {
-    final SignalIdentityKeyStore identityStore = AppDependencies.getProtocolStore().aci().identities();
+    final PirtchIdentityKeyStore identityStore = AppDependencies.getProtocolStore().aci().identities();
 
     SimpleTask.run(() -> {
-      try(SignalSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
+      try(PirtchSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
         for (IdentityRecord identityRecord : untrustedRecords) {
           identityStore.setApproval(identityRecord.getRecipientId(), true);
         }

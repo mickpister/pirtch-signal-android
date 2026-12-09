@@ -11,8 +11,8 @@ import androidx.activity.result.contract.ActivityResultContract
 import androidx.core.content.IntentCompat
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
-import org.signal.core.util.getParcelableExtraCompat
-import org.signal.donations.InAppPaymentType
+import org.pirtch.core.util.getParcelableExtraCompat
+import org.pirtch.donations.InAppPaymentType
 import org.thoughtcrime.securesms.backup.v2.MessageBackupTier
 import org.thoughtcrime.securesms.components.FragmentWrapperActivity
 import org.thoughtcrime.securesms.components.settings.app.subscription.donate.CheckoutFlowActivity.Result

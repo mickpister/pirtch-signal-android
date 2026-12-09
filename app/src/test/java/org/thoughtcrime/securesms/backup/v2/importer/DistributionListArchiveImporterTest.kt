@@ -15,17 +15,17 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.archive.proto.DistributionList
-import org.signal.archive.proto.DistributionListItem
-import org.signal.core.models.backup.MediaRootBackupKey
-import org.signal.core.util.UuidUtil
+import org.pirtch.archive.proto.DistributionList
+import org.pirtch.archive.proto.DistributionListItem
+import org.pirtch.core.models.backup.MediaRootBackupKey
+import org.pirtch.core.util.UuidUtil
 import org.thoughtcrime.securesms.backup.v2.BackupMode
 import org.thoughtcrime.securesms.backup.v2.ImportState
 import org.thoughtcrime.securesms.database.DistributionListTables
 import org.thoughtcrime.securesms.database.RecipientTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
-import org.whispersystems.signalservice.api.push.DistributionId
+import org.whispersystems.pirtchservice.api.push.DistributionId
 import java.util.UUID
 
 @RunWith(RobolectricTestRunner::class)
@@ -40,15 +40,15 @@ class DistributionListArchiveImporterTest {
   @Before
   fun setUp() {
     // Backup import drops every table before any frame is read.
-    SignalDatabase.writableDatabase.execSQL("DELETE FROM ${DistributionListTables.ListTable.TABLE_NAME}")
-    SignalDatabase.writableDatabase.execSQL("DELETE FROM ${RecipientTable.TABLE_NAME} WHERE ${RecipientTable.TYPE} = ${RecipientTable.RecipientType.DISTRIBUTION_LIST.id}")
+    PirtchDatabase.writableDatabase.execSQL("DELETE FROM ${DistributionListTables.ListTable.TABLE_NAME}")
+    PirtchDatabase.writableDatabase.execSQL("DELETE FROM ${RecipientTable.TABLE_NAME} WHERE ${RecipientTable.TYPE} = ${RecipientTable.RecipientType.DISTRIBUTION_LIST.id}")
   }
 
   @Test
   fun `My Story is stored with its distribution id as the name`() {
     val recipientId = DistributionListArchiveImporter.import(item(DistributionId.MY_STORY, name = ""), importState)!!
 
-    val list = SignalDatabase.distributionLists.getList(recipientId)!!
+    val list = PirtchDatabase.distributionLists.getList(recipientId)!!
     assertThat(list.name).isEqualTo(DistributionId.MY_STORY.toString())
   }
 
@@ -58,7 +58,7 @@ class DistributionListArchiveImporterTest {
 
     val recipientId = DistributionListArchiveImporter.import(item(distributionId, name = "Close friends"), importState)!!
 
-    val list = SignalDatabase.distributionLists.getList(recipientId)!!
+    val list = PirtchDatabase.distributionLists.getList(recipientId)!!
     assertThat(list.name).isEqualTo("Close friends")
   }
 

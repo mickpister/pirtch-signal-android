@@ -5,11 +5,11 @@
 
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.AutoDownloadEmojiConstraint
 import org.thoughtcrime.securesms.jobmanager.impl.BackoffUtil
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.service.webrtc.CallingAssets
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
@@ -39,7 +39,7 @@ class CallingAssetsDownloadJob private constructor(parameters: Parameters) : Job
 
   override fun run(): Result {
     var succeeded = true
-    if (SignalStore.misc.callingAssetsVersion != CallingAssets.CURRENT_VERSION) {
+    if (PirtchStore.misc.callingAssetsVersion != CallingAssets.CURRENT_VERSION) {
       succeeded = CallingAssets.downloadMissingAssets()
     }
 
@@ -49,7 +49,7 @@ class CallingAssetsDownloadJob private constructor(parameters: Parameters) : Job
       Log.w(TAG, "Failed to download some calling assets")
       return Result.retry(BackoffUtil.exponentialBackoff(runAttempt + 1, 1.hours.inWholeMilliseconds))
     }
-    SignalStore.misc.callingAssetsVersion = CallingAssets.CURRENT_VERSION
+    PirtchStore.misc.callingAssetsVersion = CallingAssets.CURRENT_VERSION
     return Result.success()
   }
 

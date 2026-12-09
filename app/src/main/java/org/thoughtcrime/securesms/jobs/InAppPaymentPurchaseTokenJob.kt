@@ -7,22 +7,22 @@ package org.thoughtcrime.securesms.jobs
 
 import kotlinx.coroutines.runBlocking
 import okio.IOException
-import org.signal.core.util.billing.BillingPurchaseResult
-import org.signal.core.util.billing.BillingPurchaseState
-import org.signal.core.util.logging.Log
-import org.signal.donations.InAppPaymentType
+import org.pirtch.core.util.billing.BillingPurchaseResult
+import org.pirtch.core.util.billing.BillingPurchaseState
+import org.pirtch.core.util.logging.Log
+import org.pirtch.donations.InAppPaymentType
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository
 import org.thoughtcrime.securesms.components.settings.app.subscription.RecurringInAppPaymentRepository
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.JobManager.Chain
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
-import org.thoughtcrime.securesms.net.SignalNetwork
-import org.whispersystems.signalservice.api.storage.IAPSubscriptionId
+import org.thoughtcrime.securesms.net.PirtchNetwork
+import org.whispersystems.pirtchservice.api.storage.IAPSubscriptionId
 import kotlin.concurrent.withLock
 import kotlin.time.Duration.Companion.days
 
@@ -66,9 +66,9 @@ class InAppPaymentPurchaseTokenJob private constructor(
   override fun onFailure() {
     warning("A permanent failure occurred.")
 
-    val inAppPayment = SignalDatabase.inAppPayments.getById(inAppPaymentId)
+    val inAppPayment = PirtchDatabase.inAppPayments.getById(inAppPaymentId)
     if (inAppPayment != null && inAppPayment.data.error == null) {
-      SignalDatabase.inAppPayments.update(
+      PirtchDatabase.inAppPayments.update(
         inAppPayment.copy(
           notified = false,
           state = InAppPaymentTable.State.END,
@@ -114,7 +114,7 @@ class InAppPaymentPurchaseTokenJob private constructor(
     info("Attempting to link purchase token for purchase")
     info("$purchase")
 
-    val response = SignalNetwork.donationsService.linkGooglePlayBillingPurchaseTokenToSubscriberId(
+    val response = PirtchNetwork.donationsService.linkGooglePlayBillingPurchaseTokenToSubscriberId(
       inAppPayment.subscriberId!!,
       purchase.purchaseToken,
       InAppPaymentSubscriberRecord.Type.BACKUP.lock
@@ -132,7 +132,7 @@ class InAppPaymentPurchaseTokenJob private constructor(
   }
 
   private fun getAndValidateInAppPayment(): InAppPaymentTable.InAppPayment {
-    val inAppPayment = SignalDatabase.inAppPayments.getById(inAppPaymentId)
+    val inAppPayment = PirtchDatabase.inAppPayments.getById(inAppPaymentId)
     if (inAppPayment == null) {
       warning("Not found")
       throw IOException("InAppPayment for given ID not found.")
@@ -195,8 +195,8 @@ class InAppPaymentPurchaseTokenJob private constructor(
           )
 
           info("Writing the new subscriber id to the InAppPayment.")
-          val latest = SignalDatabase.inAppPayments.getById(inAppPaymentId)!!
-          SignalDatabase.inAppPayments.update(
+          val latest = PirtchDatabase.inAppPayments.getById(inAppPaymentId)!!
+          PirtchDatabase.inAppPayments.update(
             latest.copy(subscriberId = InAppPaymentsRepository.requireSubscriber(InAppPaymentSubscriberRecord.Type.BACKUP).subscriberId)
           )
 

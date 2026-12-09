@@ -10,7 +10,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.thoughtcrime.securesms.database.model.StoryType
 import org.thoughtcrime.securesms.recipients.Recipient
-import org.thoughtcrime.securesms.testing.SignalActivityRule
+import org.thoughtcrime.securesms.testing.PirtchActivityRule
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
@@ -19,13 +19,13 @@ import java.time.ZoneId
 class MessageTableTest_getDaysWithMessages {
 
   @get:Rule
-  val harness = SignalActivityRule()
+  val harness = PirtchActivityRule()
 
   private var threadId: Long = 0
 
   @Before
   fun setup() {
-    threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(harness.others.first()))
+    threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(harness.others.first()))
   }
 
   private fun insertAt(zone: ZoneId, date: LocalDate, time: LocalTime, storyType: StoryType = StoryType.NONE) {
@@ -38,7 +38,7 @@ class MessageTableTest_getDaysWithMessages {
   }
 
   private fun daysIn(zone: ZoneId): Set<LocalDate> {
-    return SignalDatabase.messages.getDaysWithMessages(threadId, zone).map { LocalDate.ofEpochDay(it) }.toSet()
+    return PirtchDatabase.messages.getDaysWithMessages(threadId, zone).map { LocalDate.ofEpochDay(it) }.toSet()
   }
 
   @Test
@@ -98,7 +98,7 @@ class MessageTableTest_getDaysWithMessages {
   @Test
   fun givenAnotherThreadsMessages_whenIGetDays_thenTheyAreIgnored() {
     val zone = ZoneId.of("UTC")
-    val otherThreadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(harness.others[1]))
+    val otherThreadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(harness.others[1]))
 
     insertAt(zone, LocalDate.of(2024, 6, 1), LocalTime.of(12, 0))
     MmsHelper.insert(

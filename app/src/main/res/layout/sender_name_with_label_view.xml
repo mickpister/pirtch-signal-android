@@ -5,12 +5,12 @@
 
     <org.thoughtcrime.securesms.components.emoji.EmojiTextView
         android:id="@+id/member_name"
-        style="@style/TextAppearance.Signal.Subtitle"
+        style="@style/TextAppearance.Pirtch.Subtitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:ellipsize="end"
         android:maxLines="1"
-        android:textColor="@color/signal_text_primary"
+        android:textColor="@color/pirtch_text_primary"
         android:textStyle="bold"
         tools:text="Peter Parker" />
 
@@ -34,7 +34,7 @@
             android:layout_height="wrap_content"
             android:layout_marginEnd="2dp"
             android:maxLines="1"
-            android:textAppearance="@style/Signal.Text.BodySmall"
+            android:textAppearance="@style/Pirtch.Text.BodySmall"
             tools:text="🧠" />
 
         <org.thoughtcrime.securesms.components.emoji.EmojiTextView
@@ -43,7 +43,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textAppearance="@style/Signal.Text.BodySmall"
+            android:textAppearance="@style/Pirtch.Text.BodySmall"
             tools:text="Vet Coordinator" />
 
     </LinearLayout>

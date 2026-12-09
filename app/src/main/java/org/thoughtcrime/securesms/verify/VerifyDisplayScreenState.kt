@@ -5,13 +5,13 @@
 
 package org.thoughtcrime.securesms.verify
 
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 
 data class VerifyDisplayScreenState(
   val isSafetyNumberVerified: Boolean,
-  val isAutomaticVerificationVisible: Boolean = SignalStore.settings.automaticVerificationEnabled,
-  val shouldDisplayVerifyAutomaticallyEducationSheet: Boolean = SignalStore.settings.automaticVerificationEnabled && !SignalStore.uiHints.hasSeenVerifyAutomaticallySheet(),
+  val isAutomaticVerificationVisible: Boolean = PirtchStore.settings.automaticVerificationEnabled,
+  val shouldDisplayVerifyAutomaticallyEducationSheet: Boolean = PirtchStore.settings.automaticVerificationEnabled && !PirtchStore.uiHints.hasSeenVerifyAutomaticallySheet(),
   val recipient: Recipient? = null,
   val fingerprintHolder: FingerprintHolder = FingerprintHolder.Uninitialised,
   val automaticVerificationStatus: AutomaticVerificationStatus = AutomaticVerificationStatus.NONE,

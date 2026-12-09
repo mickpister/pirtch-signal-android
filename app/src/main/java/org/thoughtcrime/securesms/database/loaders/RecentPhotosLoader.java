@@ -10,7 +10,7 @@ import android.provider.MediaStore;
 
 import androidx.loader.content.CursorLoader;
 
-import org.signal.core.ui.permissions.Permissions;
+import org.pirtch.core.ui.permissions.Permissions;
 
 public class RecentPhotosLoader extends CursorLoader {
 

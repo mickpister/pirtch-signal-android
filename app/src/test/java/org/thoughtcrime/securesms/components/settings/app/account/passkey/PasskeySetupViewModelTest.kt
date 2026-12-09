@@ -27,15 +27,15 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.signal.appsettings.account.TwoFactorMethod
-import org.signal.appsettings.passkeysetup.PasskeyCreationParameters
-import org.signal.appsettings.passkeysetup.PasskeySetupAction
-import org.signal.appsettings.passkeysetup.PasskeySetupEvent
-import org.signal.appsettings.passkeysetup.PasskeySetupState.Dialog
-import org.signal.appsettings.passkeysetup.PasskeySetupState.Snackbar
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.passwordmanager.PasskeyCreationResult
+import org.pirtch.appsettings.account.TwoFactorMethod
+import org.pirtch.appsettings.passkeysetup.PasskeyCreationParameters
+import org.pirtch.appsettings.passkeysetup.PasskeySetupAction
+import org.pirtch.appsettings.passkeysetup.PasskeySetupEvent
+import org.pirtch.appsettings.passkeysetup.PasskeySetupState.Dialog
+import org.pirtch.appsettings.passkeysetup.PasskeySetupState.Snackbar
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.passwordmanager.PasskeyCreationResult
 import org.thoughtcrime.securesms.components.settings.app.account.passkey.PasskeySetupRepository.FinishPasskeyRegistrationResult
 import org.thoughtcrime.securesms.components.settings.app.account.passkey.PasskeySetupRepository.StartPasskeyRegistrationResult
 import org.thoughtcrime.securesms.testing.CoroutineDispatcherRule
@@ -51,7 +51,7 @@ class PasskeySetupViewModelTest {
 
     private val CREATION_PARAMETERS = PasskeyCreationParameters(
       relyingPartyId = "login.signal.org",
-      relyingPartyName = "Signal",
+      relyingPartyName = "Pirtch",
       userHandle = byteArrayOf(1, 2, 3),
       userName = "2026-09-22",
       allowedAlgorithms = listOf(-7),

@@ -5,27 +5,27 @@ import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.provider.ContactsContract
 import arrow.core.Either
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.permissions.Permissions
-import org.signal.core.util.AppForegroundObserver
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.permissions.Permissions
+import org.pirtch.core.util.AppForegroundObserver
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.database.RecipientTable.RegisteredState
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.CoroutineJob
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.JsonJobData
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.jobmanager.impl.SealedSenderConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.OutgoingContent
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachment
-import org.whispersystems.signalservice.api.messages.multidevice.DeviceContact
-import org.whispersystems.signalservice.api.messages.multidevice.DeviceContactAvatar
-import org.whispersystems.signalservice.api.messages.multidevice.DeviceContactsWriter
-import org.whispersystems.signalservice.internal.push.SyncMessage
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachment
+import org.whispersystems.pirtchservice.api.messages.multidevice.DeviceContact
+import org.whispersystems.pirtchservice.api.messages.multidevice.DeviceContactAvatar
+import org.whispersystems.pirtchservice.api.messages.multidevice.DeviceContactsWriter
+import org.whispersystems.pirtchservice.internal.push.SyncMessage
 import java.io.ByteArrayInputStream
 import java.io.IOException
 import java.io.InputStream
@@ -85,12 +85,12 @@ class MultiDeviceContactUpdateJob private constructor(
       return Result.failure()
     }
 
-    if (!SignalStore.account.isMultiDevice) {
+    if (!PirtchStore.account.isMultiDevice) {
       Log.i(TAG, "Not multi device, aborting...")
       return Result.success()
     }
 
-    if (SignalStore.account.isLinkedDevice) {
+    if (PirtchStore.account.isLinkedDevice) {
       Log.i(TAG, "Not primary device, aborting...")
       return Result.success()
     }
@@ -120,7 +120,7 @@ class MultiDeviceContactUpdateJob private constructor(
         return Result.success()
       }
 
-      val inboxPositions = SignalDatabase.threads.getInboxPositions()
+      val inboxPositions = PirtchDatabase.threads.getInboxPositions()
 
       out.write(
         DeviceContact(
@@ -152,26 +152,26 @@ class MultiDeviceContactUpdateJob private constructor(
 
   private suspend fun generateFullContactUpdate(): Result {
     val isAppVisible = AppForegroundObserver.isForegrounded()
-    val timeSinceLastSync = System.currentTimeMillis() - SignalStore.misc.lastFullContactSyncTime
+    val timeSinceLastSync = System.currentTimeMillis() - PirtchStore.misc.lastFullContactSyncTime
 
     Log.d(TAG, "Requesting a full contact sync. forced = $forceSync, appVisible = $isAppVisible, timeSinceLastSync = $timeSinceLastSync ms")
 
     if (!forceSync && !isAppVisible && timeSinceLastSync < FULL_SYNC_TIME) {
       Log.i(TAG, "App is backgrounded and the last contact sync was too soon ($timeSinceLastSync ms ago). Marking that we need a sync. Skipping multi-device contact update...")
-      SignalStore.misc.needsFullContactSync = true
+      PirtchStore.misc.needsFullContactSync = true
       return Result.success()
     }
 
-    SignalStore.misc.lastFullContactSyncTime = System.currentTimeMillis()
-    SignalStore.misc.needsFullContactSync = false
+    PirtchStore.misc.lastFullContactSyncTime = System.currentTimeMillis()
+    PirtchStore.misc.needsFullContactSync = false
 
     val writeDetails = createTempFile()
 
     var updateUri: Uri? = null
     try {
       val out = DeviceContactsWriter(writeDetails.outputStream)
-      val recipients = SignalDatabase.recipients.getRecipientsForMultiDeviceSync()
-      val inboxPositions = SignalDatabase.threads.getInboxPositions()
+      val recipients = PirtchDatabase.recipients.getRecipientsForMultiDeviceSync()
+      val inboxPositions = PirtchDatabase.threads.getInboxPositions()
 
       for (recipient in recipients) {
         if (!recipient.hasE164 && !recipient.hasAci) {
@@ -231,18 +231,18 @@ class MultiDeviceContactUpdateJob private constructor(
       return Result.success()
     }
 
-    val attachmentStream = SignalServiceAttachment.newStreamBuilder()
+    val attachmentStream = PirtchServiceAttachment.newStreamBuilder()
       .withStream(stream)
       .withContentType(CONTENT_TYPE)
       .withLength(length)
       .build()
 
-    val blob = when (val upload = SignalNetwork.cdnService.uploadAttachment(attachmentStream).toEither(TAG, defaultBackoff())) {
+    val blob = when (val upload = PirtchNetwork.cdnService.uploadAttachment(attachmentStream).toEither(TAG, defaultBackoff())) {
       is Either.Right -> upload.value.toAttachmentPointer(CONTENT_TYPE)
       is Either.Left -> return upload.value
     }
 
-    val result = SignalNetwork.messageService.sendSyncMessage(
+    val result = PirtchNetwork.messageService.sendSyncMessage(
       timestamp = System.currentTimeMillis(),
       envelopeContent = OutgoingContent.syncContacts(SyncMessage.Contacts(blob = blob, complete = complete)),
       urgent = false,

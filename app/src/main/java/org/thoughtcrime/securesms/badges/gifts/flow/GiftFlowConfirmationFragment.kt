@@ -12,13 +12,13 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.subjects.PublishSubject
-import org.signal.core.ui.activityViewModel
-import org.signal.core.util.Debouncer
-import org.signal.core.util.concurrent.LifecycleDisposable
-import org.signal.core.util.getParcelableCompat
-import org.signal.core.util.money.FiatMoney
-import org.signal.donations.InAppPaymentType
-import org.signal.emoji.EmojiEventListener
+import org.pirtch.core.ui.activityViewModel
+import org.pirtch.core.util.Debouncer
+import org.pirtch.core.util.concurrent.LifecycleDisposable
+import org.pirtch.core.util.getParcelableCompat
+import org.pirtch.core.util.money.FiatMoney
+import org.pirtch.donations.InAppPaymentType
+import org.pirtch.emoji.EmojiEventListener
 import org.thoughtcrime.securesms.MainActivity
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.InputAwareLayout
@@ -233,8 +233,8 @@ class GiftFlowConfirmationFragment :
   private fun showSepaEuroMaximumDialog(sepaEuroMaximum: FiatMoney) {
     val max = FiatMoneyUtil.format(resources, sepaEuroMaximum, FiatMoneyUtil.formatOptions().trimZerosAfterDecimal())
     MaterialAlertDialogBuilder(requireContext())
-      .setTitle(R.string.DonateToSignal__donation_amount_too_high)
-      .setMessage(getString(R.string.DonateToSignalFragment__you_can_send_up_to_s_via_bank_transfer, max))
+      .setTitle(R.string.DonateToPirtch__donation_amount_too_high)
+      .setMessage(getString(R.string.DonateToPirtchFragment__you_can_send_up_to_s_via_bank_transfer, max))
       .setPositiveButton(android.R.string.ok, null)
       .show()
   }

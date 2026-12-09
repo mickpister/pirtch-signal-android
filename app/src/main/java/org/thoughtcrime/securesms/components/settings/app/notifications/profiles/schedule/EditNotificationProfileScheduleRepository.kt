@@ -7,9 +7,9 @@ package org.thoughtcrime.securesms.components.settings.app.notifications.profile
 
 import kotlinx.coroutines.rx3.await
 import kotlinx.coroutines.withContext
-import org.signal.core.util.concurrent.SignalDispatchers
+import org.pirtch.core.util.concurrent.PirtchDispatchers
 import org.thoughtcrime.securesms.components.settings.app.notifications.profiles.NotificationProfilesRepository
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.notifications.profiles.NotificationProfileSchedule
 
 /**
@@ -21,8 +21,8 @@ object EditNotificationProfileScheduleRepository {
    * Profile [profileId]'s schedule, or null if the profile doesn't exist.
    */
   suspend fun getSchedule(profileId: Long): NotificationProfileSchedule? {
-    return withContext(SignalDispatchers.Default) {
-      SignalDatabase.notificationProfiles.getProfile(profileId)?.schedule
+    return withContext(PirtchDispatchers.Default) {
+      PirtchDatabase.notificationProfiles.getProfile(profileId)?.schedule
     }
   }
 
@@ -33,7 +33,7 @@ object EditNotificationProfileScheduleRepository {
     val repository = NotificationProfilesRepository()
     repository.updateSchedule(schedule).await()
 
-    withContext(SignalDispatchers.Default) {
+    withContext(PirtchDispatchers.Default) {
       repository.scheduleNotificationProfileSync(profileId)
     }
 

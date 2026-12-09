@@ -5,7 +5,7 @@
   -->
 
 <resources>
-    <dimen name="signal_m3_toolbar_height">64dp</dimen>
+    <dimen name="pirtch_m3_toolbar_height">64dp</dimen>
 
     <dimen name="min_keyboard_size">60dp</dimen>
     <dimen name="default_custom_keyboard_size">260dp</dimen>
@@ -197,7 +197,7 @@
 
     <dimen name="verify_identity_vertical_margin">26dp</dimen>
 
-    <dimen name="signal_context_menu_corner_radius">18dp</dimen>
+    <dimen name="pirtch_context_menu_corner_radius">18dp</dimen>
 
     <dimen name="webrtc_button_size">48dp</dimen>
     <dimen name="webrtc_audio_indicator_margin">8dp</dimen>

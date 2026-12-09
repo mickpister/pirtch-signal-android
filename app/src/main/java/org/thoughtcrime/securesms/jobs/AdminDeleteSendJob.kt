@@ -1,11 +1,11 @@
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.models.ServiceId
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
-import org.signal.core.util.logging.Log.tag
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.logging.Log.tag
 import org.thoughtcrime.securesms.database.GroupTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.documents.NetworkFailure
 import org.thoughtcrime.securesms.database.model.MessageId
 import org.thoughtcrime.securesms.database.model.RecipientRecord
@@ -14,14 +14,14 @@ import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.jobmanager.impl.SealedSenderConstraint
 import org.thoughtcrime.securesms.jobs.protos.AdminDeleteJobData
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.messages.GroupSendUtil
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.recipients.RecipientUtil
 import org.thoughtcrime.securesms.util.GroupUtil
-import org.whispersystems.signalservice.api.crypto.ContentHint
-import org.whispersystems.signalservice.api.messages.SignalServiceDataMessage
-import org.whispersystems.signalservice.api.messages.SignalServiceDataMessage.Companion.newBuilder
+import org.whispersystems.pirtchservice.api.crypto.ContentHint
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceDataMessage
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceDataMessage.Companion.newBuilder
 import kotlin.time.Duration.Companion.days
 
 /**
@@ -41,20 +41,20 @@ class AdminDeleteSendJob private constructor(
 
     @JvmStatic
     fun create(messageId: Long, filterRecipients: List<RecipientId>): AdminDeleteSendJob? {
-      val message = SignalDatabase.messages.getMessageRecordOrNull(messageId)
+      val message = PirtchDatabase.messages.getMessageRecordOrNull(messageId)
       if (message == null) {
         return null
       }
 
-      val conversationRecipientId = SignalDatabase.threads.getRecipientIdForThreadId(message.threadId)
+      val conversationRecipientId = PirtchDatabase.threads.getRecipientIdForThreadId(message.threadId)
 
       if (conversationRecipientId == null) {
         return null
       }
 
-      val conversationRecipient = SignalDatabase.recipients.getRecord(conversationRecipientId)
+      val conversationRecipient = PirtchDatabase.recipients.getRecord(conversationRecipientId)
       val groupId = conversationRecipient.groupId
-      val members = if (groupId != null) SignalDatabase.groups.getGroupMemberIds(groupId, GroupTable.MemberSet.FULL_MEMBERS_INCLUDING_SELF) else emptyList()
+      val members = if (groupId != null) PirtchDatabase.groups.getGroupMemberIds(groupId, GroupTable.MemberSet.FULL_MEMBERS_INCLUDING_SELF) else emptyList()
 
       val recipientIds = filterRecipients.ifEmpty { members }.map { it.toLong() }.toMutableList()
 
@@ -82,12 +82,12 @@ class AdminDeleteSendJob private constructor(
   }
 
   override fun run(): Result {
-    if (!SignalStore.account.isRegistered) {
+    if (!PirtchStore.account.isRegistered) {
       Log.w(TAG, "Not registered. Skipping.")
       return Result.failure()
     }
 
-    val message = SignalDatabase.messages.getMessageRecord(messageId)
+    val message = PirtchDatabase.messages.getMessageRecord(messageId)
     if (!message.fromRecipient.hasServiceId) {
       Log.w(TAG, "Missing service id for the target author.")
       return Result.failure()
@@ -101,13 +101,13 @@ class AdminDeleteSendJob private constructor(
     val targetSentTimestamp = message.dateSent
     val targetAuthor = message.fromRecipient.requireServiceId()
 
-    val conversationRecipientId = SignalDatabase.threads.getRecipientIdForThreadId(message.threadId)
+    val conversationRecipientId = PirtchDatabase.threads.getRecipientIdForThreadId(message.threadId)
     if (conversationRecipientId == null) {
       Log.w(TAG, "We have a message, but couldn't find the thread!")
       return Result.failure()
     }
 
-    val conversationRecipient = SignalDatabase.recipients.getRecord(conversationRecipientId)
+    val conversationRecipient = PirtchDatabase.recipients.getRecord(conversationRecipientId)
     val groupId = conversationRecipient.groupId
 
     if (groupId == null || !groupId.isV2) {
@@ -115,7 +115,7 @@ class AdminDeleteSendJob private constructor(
       return Result.failure()
     }
 
-    val groupRecord = SignalDatabase.groups.getGroup(groupId)
+    val groupRecord = PirtchDatabase.groups.getGroup(groupId)
     if (groupRecord.isPresent && groupRecord.get().isTerminated) {
       Log.w(TAG, "Cannot admin delete in a terminated group.")
       return Result.failure()
@@ -140,15 +140,15 @@ class AdminDeleteSendJob private constructor(
 
     existingIdentityMismatches.addAll(sendResult.identityMismatch)
 
-    SignalDatabase.messages.setNetworkFailures(messageId, existingNetworkFailures)
-    SignalDatabase.messages.setMismatchedIdentities(messageId, existingIdentityMismatches)
+    PirtchDatabase.messages.setNetworkFailures(messageId, existingNetworkFailures)
+    PirtchDatabase.messages.setMismatchedIdentities(messageId, existingIdentityMismatches)
 
     for (completion in sendResult.completed) {
       recipientIds.remove(completion.id.toLong())
     }
 
     for (unregistered in sendResult.unregistered) {
-      SignalDatabase.recipients.markUnregistered(unregistered)
+      PirtchDatabase.recipients.markUnregistered(unregistered)
     }
 
     for (recipient in ineligibleRecipients) {
@@ -158,7 +158,7 @@ class AdminDeleteSendJob private constructor(
     Log.i(TAG, "Completed now: ${sendResult.completed.size} Skipped: ${ineligibleRecipients.size + sendResult.skipped.size} Remaining: ${recipientIds.size}")
 
     if (existingNetworkFailures.isEmpty() && existingIdentityMismatches.isEmpty() && recipientIds.isEmpty()) {
-      SignalDatabase.messages.markAsSentAdminDelete(messageId)
+      PirtchDatabase.messages.markAsSentAdminDelete(messageId)
       return Result.success()
     } else if (existingIdentityMismatches.isNotEmpty()) {
       Log.w(TAG, "Failing because there were ${existingIdentityMismatches.size} identity mismatches.")
@@ -171,14 +171,14 @@ class AdminDeleteSendJob private constructor(
 
   override fun onFailure() {
     Log.w(TAG, "Failed to send admin delete to all recipients! ${initialRecipientCount - recipientIds.size} /  $initialRecipientCount. Marking remaining non-identity mismatched failures as network failure.")
-    val message = SignalDatabase.messages.getMessageRecordOrNull(messageId)
+    val message = PirtchDatabase.messages.getMessageRecordOrNull(messageId)
     if (message == null) {
       Log.w(TAG, "Message no longer exists, ignoring.")
     } else {
       val existingIdentityMismatches = message.identityKeyMismatches.map { it.recipientId.toLong() }
       recipientIds.removeAll { existingIdentityMismatches.contains(it) }
-      SignalDatabase.messages.setNetworkFailures(messageId, recipientIds.map { NetworkFailure(RecipientId.from(it)) }.toSet())
-      SignalDatabase.messages.markAsFailedAdminDelete(messageId)
+      PirtchDatabase.messages.setNetworkFailures(messageId, recipientIds.map { NetworkFailure(RecipientId.from(it)) }.toSet())
+      PirtchDatabase.messages.markAsFailedAdminDelete(messageId)
     }
   }
 
@@ -190,7 +190,7 @@ class AdminDeleteSendJob private constructor(
   ): GroupSendJobHelper.SendResult {
     val dataMessageBuilder = newBuilder()
       .withTimestamp(System.currentTimeMillis())
-      .withAdminDelete(SignalServiceDataMessage.AdminDelete(targetAuthor, targetSentTimestamp))
+      .withAdminDelete(PirtchServiceDataMessage.AdminDelete(targetAuthor, targetSentTimestamp))
 
     val groupId = conversationRecipient.groupId!!
     GroupUtil.setDataMessageGroupContext(context, dataMessageBuilder, groupId.requirePush())
@@ -216,7 +216,7 @@ class AdminDeleteSendJob private constructor(
     ).toMutableList()
 
     if (includeSelf) {
-      results.add(AppDependencies.signalServiceMessageSender.sendSyncMessage(dataMessage))
+      results.add(AppDependencies.pirtchServiceMessageSender.sendSyncMessage(dataMessage))
     }
 
     return GroupSendJobHelper.getCompletedSends(destinations, results)

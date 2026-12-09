@@ -9,8 +9,8 @@ import android.os.ParcelFileDescriptor
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
-import org.signal.locale.AppLocale
-import org.signal.locale.LanguageAvailability
+import org.pirtch.locale.AppLocale
+import org.pirtch.locale.LanguageAvailability
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 
 /**

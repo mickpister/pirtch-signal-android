@@ -1,15 +1,15 @@
 package org.thoughtcrime.securesms.migrations
 
-import org.signal.core.database.delete
-import org.signal.core.database.select
-import org.signal.core.database.update
-import org.signal.core.database.withinTransaction
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToMap
-import org.signal.core.util.requireLong
-import org.signal.core.util.requireNonNullString
+import org.pirtch.core.database.delete
+import org.pirtch.core.database.select
+import org.pirtch.core.database.update
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToMap
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.requireNonNullString
 import org.thoughtcrime.securesms.database.MessageTable
 import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.database.RecipientTable.Companion.ACI_COLUMN
@@ -17,7 +17,7 @@ import org.thoughtcrime.securesms.database.RecipientTable.Companion.E164
 import org.thoughtcrime.securesms.database.RecipientTable.Companion.ID
 import org.thoughtcrime.securesms.database.RecipientTable.Companion.PNI_COLUMN
 import org.thoughtcrime.securesms.database.RecipientTable.Companion.TABLE_NAME
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.jobmanager.Job
 
 /**
@@ -48,7 +48,7 @@ internal class DuplicateE164MigrationJob(
   override fun performMigration() {
     val stopwatch = Stopwatch("dupe-e164")
 
-    val e164sByRecipientId = SignalDatabase.recipients.getAllE164sByRecipientId()
+    val e164sByRecipientId = PirtchDatabase.recipients.getAllE164sByRecipientId()
     val entriesByUint: MutableMap<Long, MutableList<E164Entry>> = mutableMapOf()
     val invalidE164s: MutableList<E164Entry> = mutableListOf()
     stopwatch.split("fetch")
@@ -99,11 +99,11 @@ internal class DuplicateE164MigrationJob(
       }
 
       Log.w(TAG, "Was not able to resolve all conflicts. We must merge the contacts together.")
-      SignalDatabase.writableDatabase.withinTransaction {
+      PirtchDatabase.writableDatabase.withinTransaction {
         val first = resolved.first()
         for (entry in resolved.drop(1)) {
           Log.w(TAG, "Merging ${first.id} with ${entry.id}")
-          SignalDatabase.recipients.mergeForMigration(first.id, entry.id)
+          PirtchDatabase.recipients.mergeForMigration(first.id, entry.id)
         }
       }
     }
@@ -130,14 +130,14 @@ internal class DuplicateE164MigrationJob(
     val out: MutableList<E164Entry> = entries.toMutableList()
 
     for (invalidPrefix in entries) {
-      if (SignalDatabase.recipients.removeE164IfAnotherIdentifierIsPresent(invalidPrefix.id)) {
+      if (PirtchDatabase.recipients.removeE164IfAnotherIdentifierIsPresent(invalidPrefix.id)) {
         Log.w(TAG, "[${invalidPrefix.id}] Successfully removed a conflicting e164 on a recipient that has other identifiers.")
         out.remove(invalidPrefix)
         continue
       }
       Log.w(TAG, "[${invalidPrefix.id}] Unable to remove a conflicting e164 on a recipient because it has no other identifiers. Attempting to remove the recipient entirely.")
 
-      if (SignalDatabase.recipients.deleteRecipientIfItHasNoMessages(invalidPrefix.id)) {
+      if (PirtchDatabase.recipients.deleteRecipientIfItHasNoMessages(invalidPrefix.id)) {
         Log.w(TAG, "[${invalidPrefix.id}] Successfully deleted a recipient with a conflicting e164 because it had no messages.")
         out.remove(invalidPrefix)
         continue

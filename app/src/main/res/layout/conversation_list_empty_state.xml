@@ -9,7 +9,7 @@
     tools:viewBindingIgnore="true">
 
     <TextView
-        style="@style/Signal.Text.Body"
+        style="@style/Pirtch.Text.Body"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="32dp"

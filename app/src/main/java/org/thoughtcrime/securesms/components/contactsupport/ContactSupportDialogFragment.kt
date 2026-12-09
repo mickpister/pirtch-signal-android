@@ -10,8 +10,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.core.os.bundleOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.signal.core.ui.compose.ComposeDialogFragment
-import org.signal.core.ui.viewModel
+import org.pirtch.core.ui.compose.ComposeDialogFragment
+import org.pirtch.core.ui.viewModel
 
 /**
  * Three-option contact support dialog fragment.

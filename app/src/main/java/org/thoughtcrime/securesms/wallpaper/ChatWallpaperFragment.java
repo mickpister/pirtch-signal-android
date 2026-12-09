@@ -28,15 +28,15 @@ import androidx.navigation.Navigation;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import org.signal.core.models.recipients.RecipientId;
+import org.pirtch.core.models.recipients.RecipientId;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.components.AvatarImageView;
 import org.thoughtcrime.securesms.conversation.colors.ColorizerView;
-import org.signal.core.util.DisplayMetricsUtil;
+import org.pirtch.core.util.DisplayMetricsUtil;
 import org.thoughtcrime.securesms.util.Projection;
-import org.signal.core.ui.util.ThemeUtil;
+import org.pirtch.core.ui.util.ThemeUtil;
 import org.thoughtcrime.securesms.util.SystemWindowInsetsSetter;
-import org.signal.core.ui.util.ViewUtil;
+import org.pirtch.core.ui.util.ViewUtil;
 import org.thoughtcrime.securesms.util.navigation.SafeNavigation;
 
 import java.util.Collections;
@@ -91,7 +91,7 @@ public class ChatWallpaperFragment extends Fragment {
     scrollView.setClipToPadding(false);
     SystemWindowInsetsSetter.attach(scrollView, getViewLifecycleOwner(), WindowInsetsCompat.Type.navigationBars());
 
-    toolbar.setTitle(org.signal.appsettings.R.string.preferences__chat_color_and_wallpaper);
+    toolbar.setTitle(org.pirtch.appsettings.R.string.preferences__chat_color_and_wallpaper);
     toolbar.setNavigationOnClickListener(nav -> {
       if (!Navigation.findNavController(nav).popBackStack()) {
         requireActivity().finish();
@@ -109,7 +109,7 @@ public class ChatWallpaperFragment extends Fragment {
         ImageViewCompat.setImageTintList(recvBubble, ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.conversation_item_recv_bubble_color_wallpaper)));
       } else {
         chatWallpaperPreview.setImageDrawable(null);
-        ImageViewCompat.setImageTintList(recvBubble, ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.signal_background_secondary)));
+        ImageViewCompat.setImageTintList(recvBubble, ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.pirtch_background_secondary)));
       }
     });
 

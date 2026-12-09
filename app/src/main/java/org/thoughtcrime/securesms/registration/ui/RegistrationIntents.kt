@@ -7,8 +7,8 @@ package org.thoughtcrime.securesms.registration.ui
 
 import android.content.Context
 import android.content.Intent
-import org.signal.registration.RegistrationActivity
-import org.signal.registration.RegistrationRoute
+import org.pirtch.registration.RegistrationActivity
+import org.pirtch.registration.RegistrationRoute
 import org.thoughtcrime.securesms.MainActivity
 
 /**

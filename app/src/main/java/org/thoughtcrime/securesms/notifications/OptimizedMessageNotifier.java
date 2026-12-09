@@ -8,10 +8,10 @@ import androidx.annotation.MainThread;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.ExceptionUtil;
-import org.signal.core.util.ThreadUtil;
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.pirtch.core.util.ExceptionUtil;
+import org.pirtch.core.util.ThreadUtil;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.notifications.v2.DefaultMessageNotifier;
 import org.thoughtcrime.securesms.notifications.v2.ConversationId;
@@ -36,7 +36,7 @@ public class OptimizedMessageNotifier implements MessageNotifier {
 
   @MainThread
   public OptimizedMessageNotifier(@NonNull Application context) {
-    this.limiter                = new LeakyBucketLimiter(3, OptimizedMessageNotifier::dripInterval, new Handler(SignalExecutors.getAndStartHandlerThread("signal-notifier", ThreadUtil.PRIORITY_IMPORTANT_BACKGROUND_THREAD).getLooper()));
+    this.limiter                = new LeakyBucketLimiter(3, OptimizedMessageNotifier::dripInterval, new Handler(PirtchExecutors.getAndStartHandlerThread("pirtch-notifier", ThreadUtil.PRIORITY_IMPORTANT_BACKGROUND_THREAD).getLooper()));
     this.defaultMessageNotifier = new DefaultMessageNotifier(context);
   }
 
@@ -87,21 +87,21 @@ public class OptimizedMessageNotifier implements MessageNotifier {
 
   @Override
   public void notifyMessageDeliveryFailed(@NonNull Context context, @NonNull Recipient recipient, @NonNull ConversationId conversationId) {
-    SignalDatabase.runPostSuccessfulTransaction(() -> {
+    PirtchDatabase.runPostSuccessfulTransaction(() -> {
       getNotifier().notifyMessageDeliveryFailed(context, recipient, conversationId);
     });
   }
 
   @Override
   public void notifyStoryDeliveryFailed(@NonNull Context context, @NonNull Recipient recipient, @NonNull ConversationId conversationId) {
-    SignalDatabase.runPostSuccessfulTransaction(() -> {
+    PirtchDatabase.runPostSuccessfulTransaction(() -> {
       getNotifier().notifyStoryDeliveryFailed(context, recipient, conversationId);
     });
   }
 
   @Override
   public void notifyProofRequired(@NonNull Context context, @NonNull Recipient recipient, @NonNull ConversationId conversationId) {
-    SignalDatabase.runPostSuccessfulTransaction(() -> {
+    PirtchDatabase.runPostSuccessfulTransaction(() -> {
       getNotifier().notifyProofRequired(context, recipient, conversationId);
     });
   }
@@ -113,35 +113,35 @@ public class OptimizedMessageNotifier implements MessageNotifier {
 
   @Override
   public void updateNotification(@NonNull Context context) {
-    SignalDatabase.runPostSuccessfulTransaction(DEDUPE_KEY_GENERAL, () -> {
+    PirtchDatabase.runPostSuccessfulTransaction(DEDUPE_KEY_GENERAL, () -> {
       runOnLimiter(() -> getNotifier().updateNotification(context));
     });
   }
 
   @Override
   public void updateNotification(@NonNull Context context, @NonNull ConversationId conversationId) {
-    SignalDatabase.runPostSuccessfulTransaction(DEDUPE_KEY_CHAT + conversationId.getThreadId(), () -> {
+    PirtchDatabase.runPostSuccessfulTransaction(DEDUPE_KEY_CHAT + conversationId.getThreadId(), () -> {
       runOnLimiter(() -> getNotifier().updateNotification(context, conversationId));
     });
   }
 
   @Override
   public void forceBubbleNotification(@NonNull Context context, @NonNull ConversationId conversationId) {
-    SignalDatabase.runPostSuccessfulTransaction(() -> {
+    PirtchDatabase.runPostSuccessfulTransaction(() -> {
       runWithoutLimit(() -> getNotifier().forceBubbleNotification(context, conversationId));
     });
   }
 
   @Override
   public void addStickyThread(@NonNull ConversationId conversationId, long earliestTimestamp) {
-    SignalDatabase.runPostSuccessfulTransaction(() -> {
+    PirtchDatabase.runPostSuccessfulTransaction(() -> {
       getNotifier().addStickyThread(conversationId, earliestTimestamp);
     });
   }
 
   @Override
   public void removeStickyThread(@NonNull ConversationId conversationId) {
-    SignalDatabase.runPostSuccessfulTransaction(() -> {
+    PirtchDatabase.runPostSuccessfulTransaction(() -> {
       getNotifier().removeStickyThread(conversationId);
     });
   }

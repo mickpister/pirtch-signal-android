@@ -8,13 +8,13 @@ import android.content.Intent;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.models.storage.KeepMessagesDuration;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.storage.KeepMessagesDuration;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.database.MessageTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.ThreadTable;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 
 public class TrimThreadsByDateManager extends TimedEventManager<TrimThreadsByDateManager.TrimEvent> {
 
@@ -26,15 +26,15 @@ public class TrimThreadsByDateManager extends TimedEventManager<TrimThreadsByDat
   public TrimThreadsByDateManager(@NonNull Application application) {
     super(application, "TrimThreadsByDateManager");
 
-    threadTable  = SignalDatabase.threads();
-    messageTable = SignalDatabase.messages();
+    threadTable  = PirtchDatabase.threads();
+    messageTable = PirtchDatabase.messages();
 
     scheduleIfNecessary();
   }
 
   @Override
   protected @Nullable TrimEvent getNextClosestEvent() {
-    KeepMessagesDuration keepMessagesDuration = SignalStore.settings().getKeepMessagesDuration();
+    KeepMessagesDuration keepMessagesDuration = PirtchStore.settings().getKeepMessagesDuration();
     if (keepMessagesDuration == KeepMessagesDuration.FOREVER) {
       return null;
     }
@@ -57,9 +57,9 @@ public class TrimThreadsByDateManager extends TimedEventManager<TrimThreadsByDat
 
   @Override
   protected void executeEvent(@NonNull TrimEvent event) {
-    KeepMessagesDuration keepMessagesDuration = SignalStore.settings().getKeepMessagesDuration();
+    KeepMessagesDuration keepMessagesDuration = PirtchStore.settings().getKeepMessagesDuration();
 
-    int trimLength = SignalStore.settings().isTrimByLengthEnabled() ? SignalStore.settings().getThreadTrimLength()
+    int trimLength = PirtchStore.settings().isTrimByLengthEnabled() ? PirtchStore.settings().getThreadTrimLength()
                                                                     : ThreadTable.NO_TRIM_MESSAGE_COUNT_SET;
 
     long trimBeforeDate = keepMessagesDuration != KeepMessagesDuration.FOREVER ? System.currentTimeMillis() - keepMessagesDuration.getDuration()

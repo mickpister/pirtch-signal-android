@@ -6,15 +6,15 @@
 package org.thoughtcrime.securesms.backup.v2.processor
 
 import okio.ByteString.Companion.toByteString
-import org.signal.archive.proto.Frame
-import org.signal.archive.proto.StickerPack
-import org.signal.archive.stream.BackupFrameEmitter
-import org.signal.core.util.Hex
-import org.signal.core.util.forEach
-import org.signal.core.util.logging.Log
-import org.signal.core.util.requireNonNullString
+import org.pirtch.archive.proto.Frame
+import org.pirtch.archive.proto.StickerPack
+import org.pirtch.archive.stream.BackupFrameEmitter
+import org.pirtch.core.util.Hex
+import org.pirtch.core.util.forEach
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.requireNonNullString
 import org.thoughtcrime.securesms.backup.v2.ExportSkips
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.StickerTables
 import java.io.IOException
 
@@ -24,7 +24,7 @@ private val TAG = Log.tag(HiddenStickerPackArchiveProcessor::class)
  * Handles importing/exporting hidden [StickerPack] frames for an archive. For installed packs, see [InstalledStickerPackArchiveProcessor].
  */
 object HiddenStickerPackArchiveProcessor {
-  fun export(db: SignalDatabase, emitter: BackupFrameEmitter) {
+  fun export(db: PirtchDatabase, emitter: BackupFrameEmitter) {
     db.stickerTables.getAllHiddenStickerPacks().forEach { cursor ->
       val frame = toBackupFrame(
         packId = cursor.requireNonNullString(StickerTables.Pack.PACK_ID),
@@ -35,7 +35,7 @@ object HiddenStickerPackArchiveProcessor {
   }
 
   fun import(stickerPack: StickerPack) {
-    SignalDatabase.stickers.insertHiddenPack(
+    PirtchDatabase.stickers.insertHiddenPack(
       packId = Hex.toStringCondensed(stickerPack.packId.toByteArray()),
       packKey = Hex.toStringCondensed(stickerPack.packKey.toByteArray())
     )

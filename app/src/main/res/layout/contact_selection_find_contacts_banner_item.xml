@@ -28,7 +28,7 @@
         android:gravity="center"
         android:layout_marginTop="20dp"
         android:text="@string/contact_selection_activity__find_people_you_know"
-        android:textAppearance="@style/Signal.Text.BodyLarge"
+        android:textAppearance="@style/Pirtch.Text.BodyLarge"
         app:layout_constraintTop_toBottomOf="@id/image"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
@@ -39,8 +39,8 @@
         android:layout_height="wrap_content"
         android:gravity="center"
         android:text="@string/ContactSelectionListFragment__allow_access_to_your_contacts_encrypted"
-        android:textAppearance="@style/Signal.Text.BodyMedium"
-        android:textColor="@color/signal_colorOnSurfaceVariant"
+        android:textAppearance="@style/Pirtch.Text.BodyMedium"
+        android:textColor="@color/pirtch_colorOnSurfaceVariant"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
@@ -59,7 +59,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/no_thanks_button"
-            style="@style/Signal.Widget.Button.Medium.Tonal"
+            style="@style/Pirtch.Widget.Button.Medium.Tonal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
@@ -70,7 +70,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/allow_contacts_button"
-            style="@style/Signal.Widget.Button.Medium.Tonal"
+            style="@style/Pirtch.Widget.Button.Medium.Tonal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"

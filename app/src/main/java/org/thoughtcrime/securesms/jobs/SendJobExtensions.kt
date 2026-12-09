@@ -7,16 +7,16 @@
 
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.util.logging.Log
-import org.signal.network.exceptions.NonSuccessfulResponseCodeException
-import org.signal.remoteconfig.RemoteConfig.serverErrorMaxBackoff
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException
+import org.pirtch.remoteconfig.RemoteConfig.serverErrorMaxBackoff
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.JobLogger
 import org.thoughtcrime.securesms.jobmanager.impl.BackoffUtil
 import org.thoughtcrime.securesms.transport.RetryLaterException
-import org.whispersystems.signalservice.api.push.exceptions.ProofRequiredException
-import org.whispersystems.signalservice.api.push.exceptions.RateLimitException
-import org.whispersystems.signalservice.api.push.exceptions.RetryNetworkException
+import org.whispersystems.pirtchservice.api.push.exceptions.ProofRequiredException
+import org.whispersystems.pirtchservice.api.push.exceptions.RateLimitException
+import org.whispersystems.pirtchservice.api.push.exceptions.RetryNetworkException
 import java.util.concurrent.TimeUnit
 import org.signal.libsignal.net.RetryLaterException as LibSignalRetryLaterException
 

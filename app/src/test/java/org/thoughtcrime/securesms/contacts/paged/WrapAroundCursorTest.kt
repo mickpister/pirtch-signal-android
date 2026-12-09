@@ -9,7 +9,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.util.readToList
+import org.pirtch.core.util.readToList
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)

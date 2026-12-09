@@ -12,7 +12,7 @@
 
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/footer_audio_duration"
-        style="@style/Signal.Text.Caption.MessageSent"
+        style="@style/Pirtch.Text.Caption.MessageSent"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="8dp"
@@ -49,7 +49,7 @@
         android:minHeight="20dp"
         android:paddingStart="4dp"
         android:paddingEnd="4dp"
-        android:textAppearance="@style/TextAppearance.Signal.Subtitle"
+        android:textAppearance="@style/TextAppearance.Pirtch.Subtitle"
         android:textColor="@color/core_white"
         android:visibility="gone"
         app:backgroundTint="@color/transparent_white_20"
@@ -86,7 +86,7 @@
 
     <TextView
         android:id="@+id/footer_date"
-        style="@style/Signal.Text.Caption.MessageSent"
+        style="@style/Pirtch.Text.Caption.MessageSent"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginEnd="4dp"
@@ -94,7 +94,7 @@
         android:ellipsize="end"
         android:linksClickable="false"
         android:maxLines="1"
-        android:textColor="@color/signal_text_secondary"
+        android:textColor="@color/pirtch_text_secondary"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@id/footer_expiration_timer"
         app:layout_constraintTop_toTopOf="parent"
@@ -114,7 +114,7 @@
 
     <TextView
         android:id="@+id/footer_sim_info"
-        style="@style/Signal.Text.Caption.MessageSent"
+        style="@style/Pirtch.Text.Caption.MessageSent"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center_vertical"

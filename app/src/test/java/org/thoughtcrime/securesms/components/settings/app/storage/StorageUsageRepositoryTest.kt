@@ -26,10 +26,10 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.util.ReflectionHelpers
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.StickerTables
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
-import org.thoughtcrime.securesms.testutil.SignalDatabaseRule
+import org.thoughtcrime.securesms.testutil.PirtchDatabaseRule
 import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
@@ -40,7 +40,7 @@ class StorageUsageRepositoryTest {
   val appDependencies = MockAppDependenciesRule()
 
   @get:Rule
-  val signalDatabaseRule = SignalDatabaseRule()
+  val pirtchDatabaseRule = PirtchDatabaseRule()
 
   private val context: Context = ApplicationProvider.getApplicationContext()
 
@@ -54,9 +54,9 @@ class StorageUsageRepositoryTest {
 
   @Test
   fun `buckets main database, stickers, and other files`() = runTest {
-    val databaseDirectory = context.getDatabasePath(SignalDatabase.DATABASE_NAME).parentFile!!.apply { mkdirs() }
-    writeFile(File(databaseDirectory, SignalDatabase.DATABASE_NAME), 100)
-    writeFile(File(databaseDirectory, "${SignalDatabase.DATABASE_NAME}-wal"), 20)
+    val databaseDirectory = context.getDatabasePath(PirtchDatabase.DATABASE_NAME).parentFile!!.apply { mkdirs() }
+    writeFile(File(databaseDirectory, PirtchDatabase.DATABASE_NAME), 100)
+    writeFile(File(databaseDirectory, "${PirtchDatabase.DATABASE_NAME}-wal"), 20)
     writeFile(File(databaseDirectory, "other-1.db"), 30)
     writeFile(File(databaseDirectory, "other-2.db"), 10)
 
@@ -82,8 +82,8 @@ class StorageUsageRepositoryTest {
 
   @Test
   fun `uses system storage stats for the total when available`() = runTest {
-    val databaseDirectory = context.getDatabasePath(SignalDatabase.DATABASE_NAME).parentFile!!.apply { mkdirs() }
-    writeFile(File(databaseDirectory, SignalDatabase.DATABASE_NAME), 100)
+    val databaseDirectory = context.getDatabasePath(PirtchDatabase.DATABASE_NAME).parentFile!!.apply { mkdirs() }
+    writeFile(File(databaseDirectory, PirtchDatabase.DATABASE_NAME), 100)
     writeFile(File(context.getDir(StickerTables.DIRECTORY, Context.MODE_PRIVATE), "sticker-1"), 40)
 
     val stats = ReflectionHelpers.callConstructor(StorageStats::class.java)

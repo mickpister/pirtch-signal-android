@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.backup.v2
 
-import org.signal.core.util.toByteArray
+import org.pirtch.core.util.toByteArray
 import org.thoughtcrime.securesms.crypto.ProfileKeyUtil
 import java.util.UUID
 import kotlin.random.Random

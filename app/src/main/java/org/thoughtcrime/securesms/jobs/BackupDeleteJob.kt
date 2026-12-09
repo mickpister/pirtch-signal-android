@@ -6,14 +6,14 @@
 package org.thoughtcrime.securesms.jobs
 
 import arrow.core.Either
-import org.signal.core.util.logging.Log
-import org.signal.network.service.ArchiveError
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.service.ArchiveError
 import org.thoughtcrime.securesms.backup.DeletionState
 import org.thoughtcrime.securesms.backup.v2.BackupRepository
 import org.thoughtcrime.securesms.backup.v2.MessageBackupTier
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository
 import org.thoughtcrime.securesms.components.settings.app.subscription.RecurringInAppPaymentRepository
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.CoroutineJob
@@ -21,8 +21,8 @@ import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.DeletionNotAwaitingMediaDownloadConstraint
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.jobs.protos.BackupDeleteJobData
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
 import kotlin.time.Duration.Companion.seconds
@@ -55,18 +55,18 @@ class BackupDeleteJob private constructor(
   override fun getFactoryKey(): String = KEY
 
   override suspend fun doRun(): Result {
-    if (!SignalStore.account.isRegistered) {
+    if (!PirtchStore.account.isRegistered) {
       Log.w(TAG, "User not registered. Exiting without local cleanup.")
       return Result.failure()
     }
 
-    if (SignalStore.account.isLinkedDevice) {
+    if (PirtchStore.account.isLinkedDevice) {
       Log.w(TAG, "User is on a linked device. Exiting without local cleanup.")
       return Result.failure()
     }
 
-    if (SignalStore.backup.deletionState.isIdle()) {
-      Log.w(TAG, "Invalid state ${SignalStore.backup.deletionState}. Exiting without local cleanup.")
+    if (PirtchStore.backup.deletionState.isIdle()) {
+      Log.w(TAG, "Invalid state ${PirtchStore.backup.deletionState}. Exiting without local cleanup.")
       return Result.failure()
     }
 
@@ -81,12 +81,12 @@ class BackupDeleteJob private constructor(
   }
 
   private suspend fun runStages(): Result {
-    if (SignalStore.backup.deletionState == DeletionState.AWAITING_MEDIA_DOWNLOAD) {
+    if (PirtchStore.backup.deletionState == DeletionState.AWAITING_MEDIA_DOWNLOAD) {
       Log.i(TAG, "Awaiting media download. Scheduling retry.")
       return Result.retry(5.seconds.inWholeMilliseconds)
     }
 
-    val clearLocalStateResult = if (SignalStore.backup.deletionState == DeletionState.CLEAR_LOCAL_STATE) {
+    val clearLocalStateResult = if (PirtchStore.backup.deletionState == DeletionState.CLEAR_LOCAL_STATE) {
       val results = listOf(
         deleteLocalState(),
         cancelActiveSubscription()
@@ -104,7 +104,7 @@ class BackupDeleteJob private constructor(
 
     if (isMediaRestoreRequired()) {
       Log.i(TAG, "Moving to AWAITING_MEDIA_DOWNLOAD state and scheduling retry.")
-      SignalStore.backup.deletionState = DeletionState.AWAITING_MEDIA_DOWNLOAD
+      PirtchStore.backup.deletionState = DeletionState.AWAITING_MEDIA_DOWNLOAD
       AppDependencies.jobManager
         .startChain(BackupRestoreMediaJob())
         .then(RestoreOptimizedMediaJob())
@@ -114,7 +114,7 @@ class BackupDeleteJob private constructor(
     }
 
     Log.i(TAG, "Moving to DELETE_BACKUPS state")
-    SignalStore.backup.deletionState = DeletionState.DELETE_BACKUPS
+    PirtchStore.backup.deletionState = DeletionState.DELETE_BACKUPS
 
     val results = listOf(
       deleteMessageBackup(),
@@ -125,19 +125,19 @@ class BackupDeleteJob private constructor(
     if (result.isSuccess) {
       Log.i(TAG, "Backup deletion was successful.")
       BackupRepository.resetInitializedStateAndAuthCredentials()
-      SignalStore.backup.deletionState = DeletionState.COMPLETE
+      PirtchStore.backup.deletionState = DeletionState.COMPLETE
     }
 
     return result
   }
 
   override fun onFailure() {
-    if (SignalStore.backup.deletionState.isIdle()) {
+    if (PirtchStore.backup.deletionState.isIdle()) {
       Log.w(TAG, "Backup is idle. Not marking a deletion.")
-    } else if (SignalStore.backup.deletionState == DeletionState.AWAITING_MEDIA_DOWNLOAD) {
+    } else if (PirtchStore.backup.deletionState == DeletionState.AWAITING_MEDIA_DOWNLOAD) {
       Log.w(TAG, "BackupDeleteFailure occurred while awaiting media download, ignoring.")
     } else {
-      SignalStore.backup.deletionState = DeletionState.FAILED
+      PirtchStore.backup.deletionState = DeletionState.FAILED
     }
   }
 
@@ -167,10 +167,10 @@ class BackupDeleteJob private constructor(
       return false
     }
 
-    val requiresMediaRestore = SignalDatabase.attachments.getRemainingRestorableAttachmentSize() > 0L
-    val hasOffloadedMedia = SignalDatabase.attachments.getOptimizedMediaAttachmentSize() > 0L
+    val requiresMediaRestore = PirtchDatabase.attachments.getRemainingRestorableAttachmentSize() > 0L
+    val hasOffloadedMedia = PirtchDatabase.attachments.getOptimizedMediaAttachmentSize() > 0L
 
-    if ((requiresMediaRestore || hasOffloadedMedia) && !SignalStore.backup.userManuallySkippedMediaRestore) {
+    if ((requiresMediaRestore || hasOffloadedMedia) && !PirtchStore.backup.userManuallySkippedMediaRestore) {
       Log.i(TAG, "User has undownloaded media. Enqueuing download now.")
       return true
     } else {
@@ -210,7 +210,7 @@ class BackupDeleteJob private constructor(
       return Result.success()
     }
 
-    when (val result = SignalNetwork.archiveService.deleteMessageBackup()) {
+    when (val result = PirtchNetwork.archiveService.deleteMessageBackup()) {
       is Either.Right -> Log.d(TAG, "Deleted message backup.")
       is Either.Left -> {
         Log.w(TAG, "Failed to delete message backup", result.value.cause)
@@ -229,7 +229,7 @@ class BackupDeleteJob private constructor(
     }
 
     if (backupDeleteJobData.tier == BackupDeleteJobData.Tier.PAID) {
-      when (val result = SignalNetwork.archiveService.deleteMediaBackup()) {
+      when (val result = PirtchNetwork.archiveService.deleteMediaBackup()) {
         is Either.Right -> Log.d(TAG, "Deleted media backup.")
         is Either.Left -> {
           Log.w(TAG, "Failed to delete media backup", result.value.cause)
@@ -278,11 +278,11 @@ class BackupDeleteJob private constructor(
   }
 
   private fun clearLocalBackupState() {
-    SignalStore.backup.disableBackups()
-    SignalDatabase.recipients.markNeedsSync(Recipient.self().id)
+    PirtchStore.backup.disableBackups()
+    PirtchDatabase.recipients.markNeedsSync(Recipient.self().id)
     StorageSyncHelper.scheduleSyncForDataChange()
-    SignalDatabase.attachments.clearAllArchiveData()
-    SignalStore.backup.optimizeStorage = false
+    PirtchDatabase.attachments.clearAllArchiveData()
+    PirtchStore.backup.optimizeStorage = false
   }
 
   private fun addStageToCompletions(stage: BackupDeleteJobData.Stage) {

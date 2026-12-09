@@ -29,17 +29,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.compose.BottomSheets
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.horizontalGutters
-import org.signal.core.ui.compose.theme.SignalTheme
+import org.pirtch.core.ui.compose.BottomSheets
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.horizontalGutters
+import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.thoughtcrime.securesms.R
 
 /**
  * Displayed after user taps "Learn more" when being notified that their subscription
- * could not be found. This state is entered when a user has a Signal service backups
+ * could not be found. This state is entered when a user has a Pirtch service backups
  * subscription that is active but no on-device (Google Play Billing) subscription.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -151,7 +151,7 @@ private fun SubscriptionNotFoundReason(text: String) {
         .padding(vertical = 2.dp)
         .width(4.dp)
         .background(
-          color = SignalTheme.colors.colorTransparentInverse2,
+          color = PirtchTheme.colors.colorTransparentInverse2,
           shape = RoundedCornerShape(2.dp)
         )
     )

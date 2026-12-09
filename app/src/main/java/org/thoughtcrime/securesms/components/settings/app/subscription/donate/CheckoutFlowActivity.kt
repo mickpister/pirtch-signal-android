@@ -14,9 +14,9 @@ import androidx.fragment.app.Fragment
 import io.reactivex.rxjava3.subjects.PublishSubject
 import io.reactivex.rxjava3.subjects.Subject
 import kotlinx.parcelize.Parcelize
-import org.signal.core.util.getParcelableExtraCompat
-import org.signal.core.util.getSerializableCompat
-import org.signal.donations.InAppPaymentType
+import org.pirtch.core.util.getParcelableExtraCompat
+import org.pirtch.core.util.getSerializableCompat
+import org.pirtch.donations.InAppPaymentType
 import org.thoughtcrime.securesms.components.FragmentWrapperActivity
 import org.thoughtcrime.securesms.components.settings.app.subscription.GooglePayComponent
 import org.thoughtcrime.securesms.components.settings.app.subscription.GooglePayRepository

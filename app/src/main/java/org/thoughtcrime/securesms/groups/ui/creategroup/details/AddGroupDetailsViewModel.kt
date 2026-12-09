@@ -20,13 +20,13 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.signal.core.models.media.Media
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.BreakIteratorCompat
-import org.signal.core.util.logging.Log
-import org.signal.remoteconfig.RemoteConfig
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.pirtch.core.models.media.Media
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.BreakIteratorCompat
+import org.pirtch.core.util.logging.Log
+import org.pirtch.remoteconfig.RemoteConfig
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 /**
  * Drives [AddGroupDetailsScreen].
@@ -41,7 +41,7 @@ class AddGroupDetailsViewModel(
     private val TAG = Log.tag(AddGroupDetailsViewModel::class)
   }
 
-  private val _state = MutableStateFlow(AddGroupDetailsState(disappearingMessagesTimer = SignalStore.settings.universalExpireTimer))
+  private val _state = MutableStateFlow(AddGroupDetailsState(disappearingMessagesTimer = PirtchStore.settings.universalExpireTimer))
   private val _actions = Channel<AddGroupDetailsAction>(Channel.BUFFERED)
 
   val state: StateFlow<AddGroupDetailsState> = _state.asStateFlow()

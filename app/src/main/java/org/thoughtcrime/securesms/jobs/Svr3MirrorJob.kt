@@ -4,18 +4,18 @@
  */
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.util.logging.Log
-import org.signal.network.exceptions.NonSuccessfulResponseCodeException
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.jobs.protos.Svr3MirrorJobData
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.pin.Svr3Migration
 import org.thoughtcrime.securesms.pin.SvrRepository
-import org.whispersystems.signalservice.api.svr.SecureValueRecovery.BackupResponse
-import org.whispersystems.signalservice.api.svr.SecureValueRecovery.PinChangeSession
-import org.whispersystems.signalservice.api.svr.SecureValueRecoveryV3
+import org.whispersystems.pirtchservice.api.svr.SecureValueRecovery.BackupResponse
+import org.whispersystems.pirtchservice.api.svr.SecureValueRecovery.PinChangeSession
+import org.whispersystems.pirtchservice.api.svr.SecureValueRecoveryV3
 import kotlin.concurrent.withLock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.milliseconds
@@ -52,7 +52,7 @@ class Svr3MirrorJob private constructor(parameters: Parameters, private var seri
   override fun getFactoryKey(): String = KEY
 
   override fun run(): Result {
-    if (SignalStore.account.isLinkedDevice) {
+    if (PirtchStore.account.isLinkedDevice) {
       Log.i(TAG, "Not primary device. Skipping.")
       return Result.success()
     }
@@ -63,9 +63,9 @@ class Svr3MirrorJob private constructor(parameters: Parameters, private var seri
     }
 
     SvrRepository.operationLock.withLock {
-      val pin = SignalStore.svr.pin
+      val pin = PirtchStore.svr.pin
 
-      if (SignalStore.svr.hasOptedOut()) {
+      if (PirtchStore.svr.hasOptedOut()) {
         Log.w(TAG, "Opted out of SVR! Nothing to migrate.")
         return Result.success()
       }
@@ -75,18 +75,18 @@ class Svr3MirrorJob private constructor(parameters: Parameters, private var seri
         return Result.success()
       }
 
-      val svr3: SecureValueRecoveryV3 = AppDependencies.signalServiceAccountManager.getSecureValueRecoveryV3(AppDependencies.libsignalNetwork)
+      val svr3: SecureValueRecoveryV3 = AppDependencies.pirtchServiceAccountManager.getSecureValueRecoveryV3(AppDependencies.libsignalNetwork)
 
       val session: PinChangeSession = serializedChangeSession?.let { session ->
-        svr3.resumePinChangeSession(pin, SignalStore.svr.masterKey, session)
-      } ?: svr3.setPin(pin, SignalStore.svr.masterKey)
+        svr3.resumePinChangeSession(pin, PirtchStore.svr.masterKey, session)
+      } ?: svr3.setPin(pin, PirtchStore.svr.masterKey)
 
       serializedChangeSession = session.serialize()
 
       return when (val response: BackupResponse = session.execute()) {
         is BackupResponse.Success -> {
           Log.i(TAG, "Successfully migrated to SVR3! $svr3")
-          SignalStore.svr.appendSvr3AuthTokenToList(response.authorization.asBasic())
+          PirtchStore.svr.appendSvr3AuthTokenToList(response.authorization.asBasic())
           AppDependencies.jobManager.add(RefreshAttributesJob())
           Result.success()
         }

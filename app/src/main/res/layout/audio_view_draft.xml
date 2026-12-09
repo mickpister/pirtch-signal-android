@@ -31,8 +31,8 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center_vertical"
             android:layout_marginStart="12dp"
-            android:textAppearance="@style/TextAppearance.Signal.Body2"
-            android:textColor="@color/signal_text_hint"
+            android:textAppearance="@style/TextAppearance.Pirtch.Body2"
+            android:textColor="@color/pirtch_text_hint"
             android:visibility="gone"
             tools:text="00:30"
             tools:visibility="visible" />

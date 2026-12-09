@@ -1,10 +1,10 @@
 package org.thoughtcrime.securesms.migrations
 
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobs.AccountConsistencyWorkerJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 /**
  * Migration to help address some account consistency issues that resulted under very specific situation post-device-transfer.
@@ -24,12 +24,12 @@ internal class AccountConsistencyMigrationJob(
   override fun isUiBlocking(): Boolean = false
 
   override fun performMigration() {
-    if (!SignalStore.account.hasAciIdentityKey()) {
+    if (!PirtchStore.account.hasAciIdentityKey()) {
       Log.i(TAG, "No identity set yet, skipping.")
       return
     }
 
-    if (!SignalStore.account.isRegistered || SignalStore.account.aci == null) {
+    if (!PirtchStore.account.isRegistered || PirtchStore.account.aci == null) {
       Log.i(TAG, "Not yet registered, skipping.")
       return
     }

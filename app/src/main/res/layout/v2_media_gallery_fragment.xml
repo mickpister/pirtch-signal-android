@@ -15,13 +15,13 @@
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/media_gallery_toolbar"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/signal_m3_toolbar_height"
-        android:minHeight="@dimen/signal_m3_toolbar_height"
+        android:layout_height="@dimen/pirtch_m3_toolbar_height"
+        android:minHeight="@dimen/pirtch_m3_toolbar_height"
         app:layout_constraintTop_toTopOf="parent"
         app:menu="@menu/v2_media_gallery_fragment_toolbar_menu"
         app:navigationIcon="@drawable/symbol_arrow_start_24"
         app:title="@string/AttachmentKeyboard_gallery"
-        app:titleTextAppearance="@style/Signal.Text.TitleLarge" />
+        app:titleTextAppearance="@style/Pirtch.Text.TitleLarge" />
 
     <LinearLayout
         android:id="@+id/media_gallery_manage_container"
@@ -37,13 +37,13 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            style="@style/Signal.Text.BodyMedium"
+            style="@style/Pirtch.Text.BodyMedium"
             android:layout_marginEnd="16dp"
-            android:text="@string/AttachmentKeyboard_signal_has_limited_access" />
+            android:text="@string/AttachmentKeyboard_pirtch_has_limited_access" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/media_gallery_manage_button"
-            style="@style/Signal.Widget.Button.Base.Tonal"
+            style="@style/Pirtch.Widget.Button.Base.Tonal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:minHeight="32dp"
@@ -84,8 +84,8 @@
             android:id="@+id/media_gallery_permission_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/AttachmentKeyboard_Signal_needs_permission_to_show_your_photos_and_videos"
-            android:textAppearance="@style/Signal.Text.BodyLarge"
+            android:text="@string/AttachmentKeyboard_Pirtch_needs_permission_to_show_your_photos_and_videos"
+            android:textAppearance="@style/Pirtch.Text.BodyLarge"
             android:gravity="center"
             android:layout_marginTop="20dp"
             android:layout_marginHorizontal="30dp" />
@@ -94,9 +94,9 @@
             android:id="@+id/media_gallery_allow_access"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            style="@style/Signal.Widget.Button.Large.Primary"
-            app:backgroundTint="@color/signal_colorPrimaryContainer"
-            android:textColor="@color/signal_colorOnPrimaryContainer"
+            style="@style/Pirtch.Widget.Button.Large.Primary"
+            app:backgroundTint="@color/pirtch_colorPrimaryContainer"
+            android:textColor="@color/pirtch_colorOnPrimaryContainer"
             android:layout_marginTop="20dp"
             android:text="@string/AttachmentKeyboard_allow_access" />
 
@@ -106,7 +106,7 @@
         android:id="@+id/bottom_bar_shade"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:background="@color/signal_colorSurface"
+        android:background="@color/pirtch_colorSurface"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintTop_toTopOf="@id/media_gallery_bottom_bar_barrier" />
 

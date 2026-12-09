@@ -1,12 +1,12 @@
 package org.thoughtcrime.securesms.database.helpers.migration
 
 import android.app.Application
-import org.signal.core.database.SqlUtil
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToList
-import org.signal.core.util.readToSingleBoolean
-import org.signal.core.util.requireLong
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.readToSingleBoolean
+import org.pirtch.core.util.requireLong
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 
 /**
@@ -16,7 +16,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * This migration safely removes those dupes, and then adds the desired unique constraint.
  */
 @Suppress("ClassName")
-object V191_UniqueMessageMigrationV2 : SignalDatabaseMigration {
+object V191_UniqueMessageMigrationV2 : PirtchDatabaseMigration {
 
   private val TAG = Log.tag(V191_UniqueMessageMigrationV2::class.java)
 

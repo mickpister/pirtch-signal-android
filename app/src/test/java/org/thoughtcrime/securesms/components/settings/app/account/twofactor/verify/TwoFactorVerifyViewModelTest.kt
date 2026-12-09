@@ -28,15 +28,15 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
-import org.signal.appsettings.twofactorverify.PasskeyAssertionParameters
-import org.signal.appsettings.twofactorverify.TwoFactorVerifyAction
-import org.signal.appsettings.twofactorverify.TwoFactorVerifyEvent
-import org.signal.appsettings.twofactorverify.TwoFactorVerifyMethod
-import org.signal.appsettings.twofactorverify.TwoFactorVerifyState.CodeError
-import org.signal.appsettings.twofactorverify.TwoFactorVerifyState.Dialog
-import org.signal.appsettings.twofactorverify.TwoFactorVerifyState.Step
-import org.signal.passwordmanager.PasskeyAssertionResult
-import org.signal.uicomponents.codeentryfield.CodeEntryFieldEvents
+import org.pirtch.appsettings.twofactorverify.PasskeyAssertionParameters
+import org.pirtch.appsettings.twofactorverify.TwoFactorVerifyAction
+import org.pirtch.appsettings.twofactorverify.TwoFactorVerifyEvent
+import org.pirtch.appsettings.twofactorverify.TwoFactorVerifyMethod
+import org.pirtch.appsettings.twofactorverify.TwoFactorVerifyState.CodeError
+import org.pirtch.appsettings.twofactorverify.TwoFactorVerifyState.Dialog
+import org.pirtch.appsettings.twofactorverify.TwoFactorVerifyState.Step
+import org.pirtch.passwordmanager.PasskeyAssertionResult
+import org.pirtch.uicomponents.codeentryfield.CodeEntryFieldEvents
 import org.thoughtcrime.securesms.components.settings.app.account.twofactor.verify.TwoFactorVerifyRepository.StartResult
 import org.thoughtcrime.securesms.components.settings.app.account.twofactor.verify.TwoFactorVerifyRepository.VerifyResult
 

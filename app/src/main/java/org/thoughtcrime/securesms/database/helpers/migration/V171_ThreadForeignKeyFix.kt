@@ -1,12 +1,12 @@
 package org.thoughtcrime.securesms.database.helpers.migration
 
 import android.app.Application
-import org.signal.core.database.delete
-import org.signal.core.database.update
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToList
-import org.signal.core.util.requireLong
+import org.pirtch.core.database.delete
+import org.pirtch.core.database.update
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.requireLong
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 
 /**
@@ -14,7 +14,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * We could make this conditional, but I'd rather run it on everyone just so it's more predictable.
  */
 @Suppress("ClassName")
-object V171_ThreadForeignKeyFix : SignalDatabaseMigration {
+object V171_ThreadForeignKeyFix : PirtchDatabaseMigration {
 
   private val TAG = Log.tag(V171_ThreadForeignKeyFix::class.java)
 

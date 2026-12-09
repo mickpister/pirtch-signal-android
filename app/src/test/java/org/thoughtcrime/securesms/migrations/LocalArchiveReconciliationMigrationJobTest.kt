@@ -18,14 +18,14 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.database.AttachmentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.JobManager
 import org.thoughtcrime.securesms.jobs.BackupMessagesJob
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
-import org.thoughtcrime.securesms.testutil.MockSignalStoreRule
+import org.thoughtcrime.securesms.testutil.MockPirtchStoreRule
 import org.thoughtcrime.securesms.testutil.SystemOutLogger
 import kotlin.time.Duration.Companion.days
 
@@ -34,7 +34,7 @@ import kotlin.time.Duration.Companion.days
 class LocalArchiveReconciliationMigrationJobTest {
 
   @get:Rule
-  val mockSignalStore = MockSignalStoreRule()
+  val mockPirtchStore = MockPirtchStoreRule()
 
   @get:Rule
   val appDependencies = MockAppDependenciesRule()
@@ -48,18 +48,18 @@ class LocalArchiveReconciliationMigrationJobTest {
     jobManager = AppDependencies.jobManager
 
     attachments = mockk(relaxed = true)
-    mockkObject(SignalDatabase.Companion)
-    every { SignalDatabase.attachments } returns attachments
+    mockkObject(PirtchDatabase.Companion)
+    every { PirtchDatabase.attachments } returns attachments
   }
 
   @After
   fun tearDown() {
-    unmockkObject(SignalDatabase.Companion)
+    unmockkObject(PirtchDatabase.Companion)
   }
 
   @Test
   fun givenUserDoesNotBackUpMedia_whenIRunMigration_thenIResetLocalBackupMediaAndDoNotEnqueueReconciliation() {
-    every { mockSignalStore.backup.backsUpMedia } returns false
+    every { mockPirtchStore.backup.backsUpMedia } returns false
 
     LocalArchiveReconciliationMigrationJob().run()
 
@@ -69,7 +69,7 @@ class LocalArchiveReconciliationMigrationJobTest {
 
   @Test
   fun givenMediaBackupUserNotInBadState_whenIRunMigration_thenIDoNotEnqueueReconciliation() {
-    every { mockSignalStore.backup.backsUpMedia } returns true
+    every { mockPirtchStore.backup.backsUpMedia } returns true
     every { attachments.hasArchiveFinishedLocalBackupMedia() } returns false
 
     LocalArchiveReconciliationMigrationJob().run()
@@ -79,12 +79,12 @@ class LocalArchiveReconciliationMigrationJobTest {
 
   @Test
   fun givenMediaBackupUserInBadState_whenIRunMigration_thenIEnqueueReconciliation() {
-    every { mockSignalStore.backup.backsUpMedia } returns true
+    every { mockPirtchStore.backup.backsUpMedia } returns true
     every { attachments.hasArchiveFinishedLocalBackupMedia() } returns true
 
     LocalArchiveReconciliationMigrationJob().run()
 
-    verify(exactly = 1) { mockSignalStore.backup.localRestoreReconcilePending = true }
+    verify(exactly = 1) { mockPirtchStore.backup.localRestoreReconcilePending = true }
     verify(exactly = 1) { jobManager.startChain(any<BackupMessagesJob>()) }
   }
 
@@ -94,8 +94,8 @@ class LocalArchiveReconciliationMigrationJobTest {
    */
   @Test
   fun givenMediaBackupUserInBadStateWhoRegisteredLongAgo_whenIRunMigration_thenIStillEnqueueReconciliation() {
-    every { mockSignalStore.backup.backsUpMedia } returns true
-    every { mockSignalStore.account.registeredAtTimestamp } returns System.currentTimeMillis() - 365.days.inWholeMilliseconds
+    every { mockPirtchStore.backup.backsUpMedia } returns true
+    every { mockPirtchStore.account.registeredAtTimestamp } returns System.currentTimeMillis() - 365.days.inWholeMilliseconds
     every { attachments.hasArchiveFinishedLocalBackupMedia() } returns true
 
     LocalArchiveReconciliationMigrationJob().run()

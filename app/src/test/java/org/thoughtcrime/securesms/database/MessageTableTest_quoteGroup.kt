@@ -18,7 +18,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord
 import org.thoughtcrime.securesms.database.model.Quote
 import org.thoughtcrime.securesms.mms.IncomingMessage
@@ -44,7 +44,7 @@ class MessageTableTest_quoteGroup {
   fun setUp() {
     senderId = recipients.createRecipient("Sender Name")
     groupRecipientId = recipients.createGroup(senderId).recipientId
-    threadId = SignalDatabase.threads.getOrCreateThreadIdFor(senderId, false, ThreadTable.DistributionTypes.DEFAULT)
+    threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(senderId, false, ThreadTable.DistributionTypes.DEFAULT)
   }
 
   @Test
@@ -94,7 +94,7 @@ class MessageTableTest_quoteGroup {
   fun outgoingMessageIsReadBackWithGroup() {
     val messageId = insertOutgoing(quote(groupRecipientId = groupRecipientId))
 
-    val quote = SignalDatabase.messages.getOutgoingMessage(messageId).outgoingQuote
+    val quote = PirtchDatabase.messages.getOutgoingMessage(messageId).outgoingQuote
 
     assertThat(quote).isNotNull()
     assertThat(quote!!.groupRecipientId).isEqualTo(groupRecipientId)
@@ -105,7 +105,7 @@ class MessageTableTest_quoteGroup {
   fun outgoingMessageIsReadBackWithMissingGroup() {
     val messageId = insertOutgoing(quote(missingState = QuoteMissingState.OriginalAndGroup))
 
-    val quote = SignalDatabase.messages.getOutgoingMessage(messageId).outgoingQuote
+    val quote = PirtchDatabase.messages.getOutgoingMessage(messageId).outgoingQuote
 
     assertThat(quote).isNotNull()
     assertThat(quote!!.groupRecipientId).isNull()
@@ -147,12 +147,12 @@ class MessageTableTest_quoteGroup {
   }
 
   private fun insertIncoming(quote: QuoteModel, sentTimeMillis: Long = 2000): Long {
-    return SignalDatabase.messages.insertMessageInbox(incomingMessage(sentTimeMillis, quote), threadId).get().messageId
+    return PirtchDatabase.messages.insertMessageInbox(incomingMessage(sentTimeMillis, quote), threadId).get().messageId
   }
 
   private fun insertIncomingEdit(originalSentTimestamp: Long, editSentTimeMillis: Long, quote: QuoteModel): Long {
-    val targetMessage = SignalDatabase.messages.getMessageFor(originalSentTimestamp, senderId) as MmsMessageRecord
-    return SignalDatabase.messages.insertEditMessageInbox(incomingMessage(editSentTimeMillis, quote), targetMessage).get().messageId
+    val targetMessage = PirtchDatabase.messages.getMessageFor(originalSentTimestamp, senderId) as MmsMessageRecord
+    return PirtchDatabase.messages.insertEditMessageInbox(incomingMessage(editSentTimeMillis, quote), targetMessage).get().messageId
   }
 
   private fun incomingMessage(sentTimeMillis: Long, quote: QuoteModel): IncomingMessage {
@@ -179,6 +179,6 @@ class MessageTableTest_quoteGroup {
   }
 
   private fun readQuote(messageId: Long): Quote {
-    return (SignalDatabase.messages.getMessageRecord(messageId) as MmsMessageRecord).quote!!
+    return (PirtchDatabase.messages.getMessageRecord(messageId) as MmsMessageRecord).quote!!
   }
 }

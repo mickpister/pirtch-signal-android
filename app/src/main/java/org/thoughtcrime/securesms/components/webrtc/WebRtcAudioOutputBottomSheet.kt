@@ -30,11 +30,11 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.ViewModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
-import org.signal.core.ui.BottomSheetUtil
-import org.signal.core.ui.compose.BottomSheets
-import org.signal.core.ui.compose.ComposeBottomSheetDialogFragment
+import org.pirtch.core.ui.BottomSheetUtil
+import org.pirtch.core.ui.compose.BottomSheets
+import org.pirtch.core.ui.compose.ComposeBottomSheetDialogFragment
 import org.thoughtcrime.securesms.R
-import org.thoughtcrime.securesms.webrtc.audio.SignalAudioManager
+import org.thoughtcrime.securesms.webrtc.audio.PirtchAudioManager
 
 /**
  * A bottom sheet that allows the user to select what device they want to route audio to. Intended to be used with Android 31+ APIs.
@@ -144,34 +144,34 @@ class AudioOutputViewModel : ViewModel() {
   var onDismiss: (DialogInterface) -> Unit = {}
 }
 
-private fun getDrawableResourceForDeviceType(deviceType: SignalAudioManager.AudioDevice): Int {
+private fun getDrawableResourceForDeviceType(deviceType: PirtchAudioManager.AudioDevice): Int {
   return when (deviceType) {
-    SignalAudioManager.AudioDevice.WIRED_HEADSET -> R.drawable.symbol_headphones_outline_24
-    SignalAudioManager.AudioDevice.EARPIECE -> R.drawable.symbol_phone_speaker_outline_24
-    SignalAudioManager.AudioDevice.BLUETOOTH -> R.drawable.symbol_speaker_bluetooth_fill_white_24
-    SignalAudioManager.AudioDevice.SPEAKER_PHONE, SignalAudioManager.AudioDevice.NONE -> R.drawable.symbol_speaker_outline_24
+    PirtchAudioManager.AudioDevice.WIRED_HEADSET -> R.drawable.symbol_headphones_outline_24
+    PirtchAudioManager.AudioDevice.EARPIECE -> R.drawable.symbol_phone_speaker_outline_24
+    PirtchAudioManager.AudioDevice.BLUETOOTH -> R.drawable.symbol_speaker_bluetooth_fill_white_24
+    PirtchAudioManager.AudioDevice.SPEAKER_PHONE, PirtchAudioManager.AudioDevice.NONE -> R.drawable.symbol_speaker_outline_24
   }
 }
 
-private fun getDescriptionStringResourceForDeviceType(deviceType: SignalAudioManager.AudioDevice): Int {
+private fun getDescriptionStringResourceForDeviceType(deviceType: PirtchAudioManager.AudioDevice): Int {
   return when (deviceType) {
-    SignalAudioManager.AudioDevice.WIRED_HEADSET -> R.string.WebRtcAudioOutputBottomSheet__headset_icon_content_description
-    SignalAudioManager.AudioDevice.EARPIECE -> R.string.WebRtcAudioOutputBottomSheet__earpiece_icon_content_description
-    SignalAudioManager.AudioDevice.BLUETOOTH -> R.string.WebRtcAudioOutputBottomSheet__bluetooth_icon_content_description
-    SignalAudioManager.AudioDevice.SPEAKER_PHONE, SignalAudioManager.AudioDevice.NONE -> R.string.WebRtcAudioOutputBottomSheet__speaker_icon_content_description
+    PirtchAudioManager.AudioDevice.WIRED_HEADSET -> R.string.WebRtcAudioOutputBottomSheet__headset_icon_content_description
+    PirtchAudioManager.AudioDevice.EARPIECE -> R.string.WebRtcAudioOutputBottomSheet__earpiece_icon_content_description
+    PirtchAudioManager.AudioDevice.BLUETOOTH -> R.string.WebRtcAudioOutputBottomSheet__bluetooth_icon_content_description
+    PirtchAudioManager.AudioDevice.SPEAKER_PHONE, PirtchAudioManager.AudioDevice.NONE -> R.string.WebRtcAudioOutputBottomSheet__speaker_icon_content_description
   }
 }
 
-data class AudioOutputOption(val friendlyName: String, val deviceType: SignalAudioManager.AudioDevice, val deviceId: Int)
+data class AudioOutputOption(val friendlyName: String, val deviceType: PirtchAudioManager.AudioDevice, val deviceId: Int)
 
 @Preview
 @Composable
 private fun SampleOutputBottomSheet() {
   val outputs: ImmutableList<AudioOutputOption> = listOf(
-    AudioOutputOption("Earpiece", SignalAudioManager.AudioDevice.EARPIECE, 0),
-    AudioOutputOption("Speaker", SignalAudioManager.AudioDevice.SPEAKER_PHONE, 1),
-    AudioOutputOption("BT Headset", SignalAudioManager.AudioDevice.BLUETOOTH, 2),
-    AudioOutputOption("Wired Headset", SignalAudioManager.AudioDevice.WIRED_HEADSET, 3)
+    AudioOutputOption("Earpiece", PirtchAudioManager.AudioDevice.EARPIECE, 0),
+    AudioOutputOption("Speaker", PirtchAudioManager.AudioDevice.SPEAKER_PHONE, 1),
+    AudioOutputOption("BT Headset", PirtchAudioManager.AudioDevice.BLUETOOTH, 2),
+    AudioOutputOption("Wired Headset", PirtchAudioManager.AudioDevice.WIRED_HEADSET, 3)
   ).toImmutableList()
   DeviceList(outputs, 0) { }
 }

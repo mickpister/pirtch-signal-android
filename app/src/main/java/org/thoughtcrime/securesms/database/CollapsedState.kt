@@ -1,6 +1,6 @@
 package org.thoughtcrime.securesms.database
 
-import org.signal.core.util.LongSerializer
+import org.pirtch.core.util.LongSerializer
 
 /**
  * Tracks the collapsed state of a message. Non-update messages are always NONE, while

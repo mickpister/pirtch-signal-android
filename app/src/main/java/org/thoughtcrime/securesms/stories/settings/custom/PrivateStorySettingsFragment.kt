@@ -26,21 +26,21 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import org.signal.appsettings.AppSettingsLazyColumn
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.appsettings.routes.navigateBack
-import org.signal.appsettings.routes.navigateTo
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.ComposeFragment
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.Dividers
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Rows
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.Texts
-import org.signal.core.ui.compose.theme.SignalTheme
+import org.pirtch.appsettings.AppSettingsLazyColumn
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.appsettings.routes.navigateTo
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.ComposeFragment
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.Dividers
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Texts
+import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.avatar.AvatarImage
 import org.thoughtcrime.securesms.components.WrapperDialogFragment
@@ -51,9 +51,9 @@ import org.thoughtcrime.securesms.database.model.DistributionListRecord
 import org.thoughtcrime.securesms.recipients.rememberRecipientField
 import org.thoughtcrime.securesms.stories.dialogs.StoryDialogs
 import org.thoughtcrime.securesms.util.navigation.safeNavigate
-import org.whispersystems.signalservice.api.push.DistributionId
+import org.whispersystems.pirtchservice.api.push.DistributionId
 import java.util.UUID
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Settings fragment for private stories.
@@ -97,7 +97,7 @@ class PrivateStorySettingsFragment : ComposeFragment() {
     val callback = remember { DefaultPrivateStorySettingsScreenCallback(viewModel, distributionListId) }
 
     state?.let { currentState ->
-      SignalTheme {
+      PirtchTheme {
         PrivateStorySettingsScreen(
           state = currentState,
           callback = callback
@@ -165,11 +165,11 @@ private fun PrivateStorySettingsScreen(
   Scaffolds.Settings(
     title = state.privateStory?.name.orEmpty(),
     onNavigationClick = callback::onNavigationClick,
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = PirtchIcons.ArrowStart.imageVector,
     actions = {
       IconButton(onClick = callback::onEditClick) {
         Icon(
-          imageVector = SignalIcons.Edit.imageVector,
+          imageVector = PirtchIcons.Edit.imageVector,
           contentDescription = stringResource(R.string.EditPrivateStoryNameFragment__edit_story_name)
         )
       }
@@ -214,7 +214,7 @@ private fun PrivateStorySettingsScreen(
         item {
           Rows.TextRow(
             text = stringResource(R.string.PrivateStorySettingsFragment__delete_custom_story),
-            foregroundTint = colorResource(CoreUiR.color.signal_colorError),
+            foregroundTint = colorResource(CoreUiR.color.pirtch_colorError),
             onClick = { callback.onDeleteStoryClick(state.privateStory.name) }
           )
         }

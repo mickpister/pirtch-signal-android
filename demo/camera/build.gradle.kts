@@ -1,18 +1,18 @@
 plugins {
-  id("signal-sample-app")
+  id("pirtch-sample-app")
   alias(libs.plugins.compose.compiler)
   alias(libs.plugins.kotlinx.serialization)
 }
 
 android {
-  namespace = "org.signal.camera.demo"
+  namespace = "org.pirtch.camera.demo"
 
   compileSdk {
     version = release(libs.versions.compileSdk.get().toInt())
   }
 
   defaultConfig {
-    applicationId = "org.signal.camera.demo"
+    applicationId = "org.pirtch.camera.demo"
     minSdk = 23
     targetSdk = libs.versions.targetSdk.get().toInt()
     versionCode = 1

@@ -4,11 +4,11 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.signal.core.util.Hex;
+import org.pirtch.core.util.Hex;
 import org.signal.libsignal.svr2.PinHash;
-import org.signal.core.util.KbsData;
-import org.signal.core.models.MasterKey;
-import org.signal.core.util.PinHashUtil;
+import org.pirtch.core.util.KbsData;
+import org.pirtch.core.models.MasterKey;
+import org.pirtch.core.util.PinHashUtil;
 
 import java.io.IOException;
 

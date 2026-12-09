@@ -1,14 +1,14 @@
 package org.thoughtcrime.securesms
 
-import org.signal.core.util.Base64
-import org.signal.core.util.nullIfBlank
-import org.signal.network.service.StorageServiceService
-import org.signal.spinner.Plugin
-import org.signal.spinner.PluginResult
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
-import org.whispersystems.signalservice.api.storage.signalAci
-import org.whispersystems.signalservice.api.storage.signalPni
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.nullIfBlank
+import org.pirtch.network.service.StorageServiceService
+import org.pirtch.spinner.Plugin
+import org.pirtch.spinner.PluginResult
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
+import org.whispersystems.pirtchservice.api.storage.pirtchAci
+import org.whispersystems.pirtchservice.api.storage.pirtchPni
 
 class StorageServicePlugin : Plugin {
   override val name: String = "Storage"
@@ -18,20 +18,20 @@ class StorageServicePlugin : Plugin {
     val columns = listOf("Type", "Id", "Data")
     val rows = mutableListOf<List<String>>()
 
-    val repository = SignalNetwork.storageService
-    val storageServiceKey = SignalStore.storageService.storageKey
+    val repository = PirtchNetwork.storageService
+    val storageServiceKey = PirtchStore.storageService.storageKey
 
     val manifest = when (val result = repository.getStorageManifest(storageServiceKey)) {
       is StorageServiceService.ManifestResult.Success -> result.manifest
       else -> return PluginResult.StringResult("Failed to find manifest!")
     }
 
-    val signalStorageRecords = when (val result = repository.readStorageRecords(storageServiceKey, manifest.recordIkm, manifest.storageIds)) {
+    val pirtchStorageRecords = when (val result = repository.readStorageRecords(storageServiceKey, manifest.recordIkm, manifest.storageIds)) {
       is StorageServiceService.StorageRecordResult.Success -> result.records
       else -> return PluginResult.StringResult("Failed to read records!")
     }
 
-    for (record in signalStorageRecords) {
+    for (record in pirtchStorageRecords) {
       val row = mutableListOf<String>()
 
       if (record.proto.account != null) {
@@ -41,8 +41,8 @@ class StorageServicePlugin : Plugin {
         row += "Contact"
         val contact = record.proto.contact!!
         val readable = contact.copy(
-          aci = contact.aci.nullIfBlank() ?: contact.signalAci?.toString()?.let { "**$it**" } ?: contact.aci,
-          pni = contact.pni.nullIfBlank() ?: contact.signalPni?.toString()?.let { "**$it**" } ?: contact.pni
+          aci = contact.aci.nullIfBlank() ?: contact.pirtchAci?.toString()?.let { "**$it**" } ?: contact.aci,
+          pni = contact.pni.nullIfBlank() ?: contact.pirtchPni?.toString()?.let { "**$it**" } ?: contact.pni
         )
         row += readable.toString().prettyPrintProto()
       } else if (record.proto.groupV1 != null) {

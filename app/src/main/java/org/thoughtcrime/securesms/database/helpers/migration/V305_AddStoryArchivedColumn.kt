@@ -1,7 +1,7 @@
 package org.thoughtcrime.securesms.database.helpers.migration
 
 import android.app.Application
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 
 /**
@@ -9,7 +9,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * can be preserved in an archive after they leave the 24-hour active feed.
  */
 @Suppress("ClassName")
-object V305_AddStoryArchivedColumn : SignalDatabaseMigration {
+object V305_AddStoryArchivedColumn : PirtchDatabaseMigration {
 
   private val TAG = Log.tag(V305_AddStoryArchivedColumn::class.java)
 

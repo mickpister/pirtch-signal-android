@@ -6,7 +6,7 @@
 package org.thoughtcrime.securesms.registration.ui.countrycode
 
 import com.google.i18n.phonenumbers.PhoneNumberUtil
-import org.signal.core.util.E164Util
+import org.pirtch.core.util.E164Util
 import java.text.Collator
 import java.util.Locale
 

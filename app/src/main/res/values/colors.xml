@@ -3,7 +3,7 @@
     <color name="white">@color/core_white</color>
     <color name="black">@color/core_black</color>
 
-    <color name="signal_accent_green">#4CAF50</color>
+    <color name="pirtch_accent_green">#4CAF50</color>
 
     <color name="story_gradient_start">#99000000</color>
     <color name="story_caption_gradient_start">#CC000000</color>
@@ -51,8 +51,8 @@
 
     <color name="media_preview_bar_background">#90010101</color>
 
-    <color name="conversation_list_archive_background_start">@color/signal_colorPrimary</color>
-    <color name="conversation_list_archive_background_end">@color/signal_colorPrimary</color>
+    <color name="conversation_list_archive_background_start">@color/pirtch_colorPrimary</color>
+    <color name="conversation_list_archive_background_end">@color/pirtch_colorPrimary</color>
 
     <color name="safety_number_card_grey">#ffEBEAE8</color>
     <color name="safety_number_card_blue">#ff506ECD</color>
@@ -62,7 +62,7 @@
     <!-- Bottom-sheet dialog navigation bar color. Opaque below API 27 (keeps the legacy colored
          strip); overridden to transparent in values-v27 so Material's BottomSheetDialog lays the
          sheet out edge-to-edge and pads it for the navigation bar itself. -->
-    <color name="bottom_sheet_navigation_bar_surface">@color/signal_colorSurface</color>
+    <color name="bottom_sheet_navigation_bar_surface">@color/pirtch_colorSurface</color>
 
     <color name="reminder_background">#faf0dc</color>
 </resources>

@@ -7,7 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.PopupWindow
 import androidx.core.content.ContextCompat
-import org.signal.core.ui.util.ViewUtil
+import org.pirtch.core.ui.util.ViewUtil
 import org.thoughtcrime.securesms.R
 
 class ChatSelectionContextMenu(val context: Context) : PopupWindow(context) {

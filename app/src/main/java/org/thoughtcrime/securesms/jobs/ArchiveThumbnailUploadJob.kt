@@ -6,15 +6,15 @@
 package org.thoughtcrime.securesms.jobs
 
 import arrow.core.Either
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.util.Util
-import org.signal.core.util.logging.Log
-import org.signal.glide.decryptableuri.DecryptableUri
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.logging.Log
+import org.pirtch.glide.decryptableuri.DecryptableUri
 import org.signal.libsignal.net.RequestResult
-import org.signal.network.api.AttachmentUploadResult
-import org.signal.network.api.CdnApi
-import org.signal.network.service.ArchiveError
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.network.api.AttachmentUploadResult
+import org.pirtch.network.api.CdnApi
+import org.pirtch.network.service.ArchiveError
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.attachments.AttachmentUploadUtil
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment
 import org.thoughtcrime.securesms.backup.v2.ArchiveDatabaseExecutor
@@ -22,7 +22,7 @@ import org.thoughtcrime.securesms.backup.v2.UploadedThumbnailInfo
 import org.thoughtcrime.securesms.backup.v2.hadIntegrityCheckPerformed
 import org.thoughtcrime.securesms.backup.v2.requireThumbnailMediaName
 import org.thoughtcrime.securesms.database.AttachmentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.CoroutineJob
 import org.thoughtcrime.securesms.jobmanager.Job
@@ -30,15 +30,15 @@ import org.thoughtcrime.securesms.jobmanager.impl.BackupMessagesConstraint
 import org.thoughtcrime.securesms.jobmanager.impl.NoRemoteArchiveGarbageCollectionPendingConstraint
 import org.thoughtcrime.securesms.jobmanager.persistence.JobSpec
 import org.thoughtcrime.securesms.jobs.protos.ArchiveThumbnailUploadJobData
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.util.ImageCompressionUtil
 import org.thoughtcrime.securesms.util.MediaUtil
-import org.whispersystems.signalservice.api.crypto.AttachmentCipherStreamUtil
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachment
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachmentStream
-import org.whispersystems.signalservice.internal.crypto.PaddingInputStream
-import org.whispersystems.signalservice.internal.push.AttachmentUploadForm
+import org.whispersystems.pirtchservice.api.crypto.AttachmentCipherStreamUtil
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachment
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachmentStream
+import org.whispersystems.pirtchservice.internal.crypto.PaddingInputStream
+import org.whispersystems.pirtchservice.internal.push.AttachmentUploadForm
 import java.io.ByteArrayInputStream
 import java.io.IOException
 import kotlin.math.floor
@@ -71,7 +71,7 @@ class ArchiveThumbnailUploadJob private constructor(
     )
 
     fun enqueueIfNecessary(attachmentId: AttachmentId) {
-      if (SignalStore.backup.backsUpMedia) {
+      if (PirtchStore.backup.backsUpMedia) {
         AppDependencies.jobManager.add(ArchiveThumbnailUploadJob(attachmentId))
       }
     }
@@ -102,17 +102,17 @@ class ArchiveThumbnailUploadJob private constructor(
   override fun getFactoryKey(): String = KEY
 
   override fun onAdded() {
-    val transferStatus = SignalDatabase.attachments.getArchiveThumbnailTransferState(attachmentId) ?: return
+    val transferStatus = PirtchDatabase.attachments.getArchiveThumbnailTransferState(attachmentId) ?: return
 
     if (transferStatus == AttachmentTable.ArchiveTransferState.NONE) {
       ArchiveDatabaseExecutor.runBlocking {
-        SignalDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.UPLOAD_IN_PROGRESS)
+        PirtchDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.UPLOAD_IN_PROGRESS)
       }
     }
   }
 
   override suspend fun doRun(): Result {
-    val attachment = SignalDatabase.attachments.getAttachment(attachmentId)
+    val attachment = PirtchDatabase.attachments.getAttachment(attachmentId)
     if (attachment == null) {
       Log.w(TAG, "$attachmentId not found, assuming this job is no longer necessary.")
       return Result.success()
@@ -121,7 +121,7 @@ class ArchiveThumbnailUploadJob private constructor(
     if (!MediaUtil.isImageOrVideoType(attachment.contentType)) {
       Log.w(TAG, "$attachmentId isn't visual media (contentType = ${attachment.contentType}). Skipping.")
       ArchiveDatabaseExecutor.runBlocking {
-        SignalDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.NONE)
+        PirtchDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.NONE)
       }
       return Result.success()
     }
@@ -129,7 +129,7 @@ class ArchiveThumbnailUploadJob private constructor(
     if (attachment.quote) {
       Log.w(TAG, "$attachmentId is a quote. Skipping.")
       ArchiveDatabaseExecutor.runBlocking {
-        SignalDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.NONE)
+        PirtchDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.NONE)
       }
       return Result.success()
     }
@@ -137,7 +137,7 @@ class ArchiveThumbnailUploadJob private constructor(
     if (attachment.dataHash == null || attachment.remoteKey == null) {
       Log.w(TAG, "$attachmentId is missing necessary ingredients for a mediaName!")
       ArchiveDatabaseExecutor.runBlocking {
-        SignalDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.NONE)
+        PirtchDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.NONE)
       }
       return Result.success()
     }
@@ -145,23 +145,23 @@ class ArchiveThumbnailUploadJob private constructor(
     if (!attachment.hadIntegrityCheckPerformed()) {
       Log.w(TAG, "$attachmentId has no integrity check! Cannot proceed.")
       ArchiveDatabaseExecutor.runBlocking {
-        SignalDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.NONE)
+        PirtchDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.NONE)
       }
       return Result.success()
     }
 
-    if (SignalDatabase.messages.isStory(attachment.mmsId)) {
+    if (PirtchDatabase.messages.isStory(attachment.mmsId)) {
       Log.w(TAG, "$attachmentId is a story. Skipping.")
       ArchiveDatabaseExecutor.runBlocking {
-        SignalDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.NONE)
+        PirtchDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.NONE)
       }
       return Result.success()
     }
 
-    val alreadyArchived = SignalDatabase.attachments.getArchiveThumbnailTransferState(attachmentId) == AttachmentTable.ArchiveTransferState.FINISHED
+    val alreadyArchived = PirtchDatabase.attachments.getArchiveThumbnailTransferState(attachmentId) == AttachmentTable.ArchiveTransferState.FINISHED
 
     // Attachments sharing a mediaName are enqueued individually, but finalizing fills in the whole group, so by now a sibling may have done the work for us.
-    if (alreadyArchived && SignalDatabase.attachments.hasThumbnailFile(attachmentId)) {
+    if (alreadyArchived && PirtchDatabase.attachments.hasThumbnailFile(attachmentId)) {
       Log.i(TAG, "[$attachmentId] Thumbnail is already archived and present locally. Nothing to do.")
       return Result.success()
     }
@@ -171,9 +171,9 @@ class ArchiveThumbnailUploadJob private constructor(
       Log.w(TAG, "Unable to generate a thumbnail result for $attachmentId")
       ArchiveDatabaseExecutor.runBlocking {
         if (alreadyArchived) {
-          SignalDatabase.attachments.markThumbnailPermanentlyFailedIfUnrestorable(attachmentId)
+          PirtchDatabase.attachments.markThumbnailPermanentlyFailedIfUnrestorable(attachmentId)
         } else {
-          SignalDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.PERMANENT_FAILURE)
+          PirtchDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.PERMANENT_FAILURE)
         }
       }
       return Result.success()
@@ -182,7 +182,7 @@ class ArchiveThumbnailUploadJob private constructor(
     if (alreadyArchived) {
       Log.i(TAG, "[$attachmentId] Thumbnail is already on the archive CDN. Saving the generated copy locally rather than uploading it again.")
       ArchiveDatabaseExecutor.runBlocking {
-        SignalDatabase.attachments.finalizeAttachmentThumbnailAfterUpload(
+        PirtchDatabase.attachments.finalizeAttachmentThumbnailAfterUpload(
           attachmentId = attachmentId,
           attachmentPlaintextHash = attachment.dataHash,
           attachmentRemoteKey = attachment.remoteKey,
@@ -194,14 +194,14 @@ class ArchiveThumbnailUploadJob private constructor(
 
     if (isCanceled) {
       ArchiveDatabaseExecutor.runBlocking {
-        SignalDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.TEMPORARY_FAILURE)
+        PirtchDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.TEMPORARY_FAILURE)
       }
       return Result.failure()
     }
 
     val ciphertextLength = AttachmentCipherStreamUtil.getCiphertextLength(PaddingInputStream.getPaddedSize(thumbnailResult.data.size.toLong()))
 
-    val form: AttachmentUploadForm = when (val formResult = SignalNetwork.archiveService.getMediaUploadForm(ciphertextLength)) {
+    val form: AttachmentUploadForm = when (val formResult = PirtchNetwork.archiveService.getMediaUploadForm(ciphertextLength)) {
       is Either.Right -> formResult.value
       is Either.Left -> return when (val error = formResult.value) {
         is ArchiveError.ApplicationError -> {
@@ -219,7 +219,7 @@ class ArchiveThumbnailUploadJob private constructor(
         is ArchiveError.UploadFormError.TooLarge -> {
           Log.w(TAG, "Thumbnail is too large to upload to the archive. Marking as a permanent failure.")
           ArchiveDatabaseExecutor.runBlocking {
-            SignalDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.PERMANENT_FAILURE)
+            PirtchDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.PERMANENT_FAILURE)
           }
           Result.failure()
         }
@@ -235,12 +235,12 @@ class ArchiveThumbnailUploadJob private constructor(
 
     if (isCanceled) {
       ArchiveDatabaseExecutor.runBlocking {
-        SignalDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.TEMPORARY_FAILURE)
+        PirtchDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.TEMPORARY_FAILURE)
       }
       return Result.failure()
     }
 
-    val mediaRootBackupKey = SignalStore.backup.mediaRootBackupKey
+    val mediaRootBackupKey = PirtchStore.backup.mediaRootBackupKey
     val key = mediaRootBackupKey.deriveThumbnailTransitKey(attachment.requireThumbnailMediaName())
     val iv = Util.getSecretBytes(16)
 
@@ -249,8 +249,8 @@ class ArchiveThumbnailUploadJob private constructor(
     }
 
     val attachmentPointer = try {
-      val uploadResult: AttachmentUploadResult = buildSignalServiceAttachmentStream(thumbnailResult).use { stream ->
-        when (val result = SignalNetwork.cdnService.uploadAttachment(form, key, iv, checksumSha256, stream)) {
+      val uploadResult: AttachmentUploadResult = buildPirtchServiceAttachmentStream(thumbnailResult).use { stream ->
+        when (val result = PirtchNetwork.cdnService.uploadAttachment(form, key, iv, checksumSha256, stream)) {
           is RequestResult.Success -> result.result
           is RequestResult.ApplicationError -> throw result.cause
           is RequestResult.RetryableNetworkError -> throw result.networkError
@@ -262,7 +262,7 @@ class ArchiveThumbnailUploadJob private constructor(
             is CdnApi.UploadError.TooLarge -> {
               Log.w(TAG, "Thumbnail is too large to upload to the archive. Marking as a permanent failure.")
               ArchiveDatabaseExecutor.runBlocking {
-                SignalDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.PERMANENT_FAILURE)
+                PirtchDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.PERMANENT_FAILURE)
               }
               Result.failure()
             }
@@ -290,7 +290,7 @@ class ArchiveThumbnailUploadJob private constructor(
       return Result.failure()
     }
 
-    val copyResult = SignalNetwork.archiveService.copyToArchive(
+    val copyResult = PirtchNetwork.archiveService.copyToArchive(
       cdnNumber = attachmentPointer.cdnNumber,
       remoteLocation = attachmentPointer.remoteLocation,
       plaintextSize = attachmentPointer.size,
@@ -301,7 +301,7 @@ class ArchiveThumbnailUploadJob private constructor(
       is Either.Right -> {
         // save attachment thumbnail
         ArchiveDatabaseExecutor.runBlocking {
-          SignalDatabase.attachments.finalizeAttachmentThumbnailAfterUpload(
+          PirtchDatabase.attachments.finalizeAttachmentThumbnailAfterUpload(
             attachmentId = attachmentId,
             attachmentPlaintextHash = attachment.dataHash,
             attachmentRemoteKey = attachment.remoteKey,
@@ -309,7 +309,7 @@ class ArchiveThumbnailUploadJob private constructor(
           )
 
           Log.d(TAG, "Successfully archived thumbnail for $attachmentId")
-          SignalDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
+          PirtchDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
         }
         Result.success()
       }
@@ -348,7 +348,7 @@ class ArchiveThumbnailUploadJob private constructor(
   }
 
   override fun onFailure() {
-    if (SignalDatabase.attachments.getArchiveThumbnailTransferState(attachmentId) == AttachmentTable.ArchiveTransferState.FINISHED) {
+    if (PirtchDatabase.attachments.getArchiveThumbnailTransferState(attachmentId) == AttachmentTable.ArchiveTransferState.FINISHED) {
       Log.w(TAG, "[$attachmentId] Job didn't finish, but the thumbnail is already archived. Leaving the transfer state alone so we don't re-upload it.")
       return
     }
@@ -356,12 +356,12 @@ class ArchiveThumbnailUploadJob private constructor(
     if (this.isCanceled) {
       Log.w(TAG, "[$attachmentId] Job was canceled, updating archive thumbnail transfer state to ${AttachmentTable.ArchiveTransferState.NONE}.")
       ArchiveDatabaseExecutor.runBlocking {
-        SignalDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.NONE)
+        PirtchDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.NONE)
       }
     } else {
       Log.w(TAG, "[$attachmentId] Job failed, updating archive thumbnail transfer state to ${AttachmentTable.ArchiveTransferState.TEMPORARY_FAILURE} (if not already a permanent failure).")
       ArchiveDatabaseExecutor.runBlocking {
-        SignalDatabase.attachments.setArchiveThumbnailTransferStateFailure(attachmentId, AttachmentTable.ArchiveTransferState.TEMPORARY_FAILURE)
+        PirtchDatabase.attachments.setArchiveThumbnailTransferStateFailure(attachmentId, AttachmentTable.ArchiveTransferState.TEMPORARY_FAILURE)
       }
     }
   }
@@ -403,8 +403,8 @@ class ArchiveThumbnailUploadJob private constructor(
     return result
   }
 
-  private fun buildSignalServiceAttachmentStream(result: ImageCompressionUtil.Result): SignalServiceAttachmentStream {
-    return SignalServiceAttachment.newStreamBuilder()
+  private fun buildPirtchServiceAttachmentStream(result: ImageCompressionUtil.Result): PirtchServiceAttachmentStream {
+    return PirtchServiceAttachment.newStreamBuilder()
       .withStream(ByteArrayInputStream(result.data))
       .withContentType(result.mimeType)
       .withLength(result.data.size.toLong())

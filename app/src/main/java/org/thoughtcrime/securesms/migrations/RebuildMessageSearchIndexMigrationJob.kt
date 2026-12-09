@@ -1,7 +1,7 @@
 package org.thoughtcrime.securesms.migrations
 
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.jobmanager.Job
 
 /**
@@ -24,11 +24,11 @@ internal class RebuildMessageSearchIndexMigrationJob(
   override fun performMigration() {
     val startTime = System.currentTimeMillis()
 
-    val success = SignalDatabase.messageSearch.rebuildIndex()
+    val success = PirtchDatabase.messageSearch.rebuildIndex()
 
     if (!success) {
       Log.w(TAG, "Failed to rebuild search index. Resetting tables. That will enqueue a job to reset the index as a side-effect.")
-      SignalDatabase.messageSearch.fullyResetTables()
+      PirtchDatabase.messageSearch.fullyResetTables()
     }
 
     Log.d(TAG, "It took ${System.currentTimeMillis() - startTime} ms to rebuild the search index.")

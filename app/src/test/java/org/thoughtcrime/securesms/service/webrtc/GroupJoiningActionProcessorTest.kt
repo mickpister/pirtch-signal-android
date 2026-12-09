@@ -20,8 +20,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
 import org.signal.ringrtc.CallManager
 import org.signal.ringrtc.GroupCall
 import org.signal.ringrtc.NetworkRoute
@@ -30,7 +30,7 @@ import org.thoughtcrime.securesms.ringrtc.RemotePeer
 import org.thoughtcrime.securesms.service.webrtc.state.WebRtcServiceState
 import org.thoughtcrime.securesms.testutil.SystemOutLogger
 import org.thoughtcrime.securesms.util.NetworkUtil
-import org.thoughtcrime.securesms.webrtc.audio.SignalAudioManager
+import org.thoughtcrime.securesms.webrtc.audio.PirtchAudioManager
 import org.thoughtcrime.securesms.webrtc.locks.LockManager
 import org.webrtc.PeerConnection
 
@@ -81,29 +81,29 @@ class GroupJoiningActionProcessorTest {
 
   @Test
   fun `Given local video is on, when the group call is joined, then I expect audio to default to the speaker after audio starts`() {
-    processor.handleGroupLocalDeviceStateChanged(joiningGroupCall(cameraEnabled = true, activeDevice = SignalAudioManager.AudioDevice.EARPIECE))
+    processor.handleGroupLocalDeviceStateChanged(joiningGroupCall(cameraEnabled = true, activeDevice = PirtchAudioManager.AudioDevice.EARPIECE))
 
     verify(ordering = Ordering.ORDERED) {
       webRtcInteractor.startAudioCommunication()
-      webRtcInteractor.setDefaultAudioDevice(GROUP_RECIPIENT_ID, SignalAudioManager.AudioDevice.SPEAKER_PHONE, false)
+      webRtcInteractor.setDefaultAudioDevice(GROUP_RECIPIENT_ID, PirtchAudioManager.AudioDevice.SPEAKER_PHONE, false)
     }
   }
 
   @Test
   fun `Given local video is on and the speaker was already requested during the ring, when the group call is joined, then I expect the speaker default to be reapplied`() {
-    processor.handleGroupLocalDeviceStateChanged(joiningGroupCall(cameraEnabled = true, activeDevice = SignalAudioManager.AudioDevice.SPEAKER_PHONE))
+    processor.handleGroupLocalDeviceStateChanged(joiningGroupCall(cameraEnabled = true, activeDevice = PirtchAudioManager.AudioDevice.SPEAKER_PHONE))
 
-    verify { webRtcInteractor.setDefaultAudioDevice(GROUP_RECIPIENT_ID, SignalAudioManager.AudioDevice.SPEAKER_PHONE, false) }
+    verify { webRtcInteractor.setDefaultAudioDevice(GROUP_RECIPIENT_ID, PirtchAudioManager.AudioDevice.SPEAKER_PHONE, false) }
   }
 
   @Test
   fun `Given local video is off, when the group call is joined, then I expect the audio default to be left alone`() {
-    processor.handleGroupLocalDeviceStateChanged(joiningGroupCall(cameraEnabled = false, activeDevice = SignalAudioManager.AudioDevice.EARPIECE))
+    processor.handleGroupLocalDeviceStateChanged(joiningGroupCall(cameraEnabled = false, activeDevice = PirtchAudioManager.AudioDevice.EARPIECE))
 
     verify(exactly = 0) { webRtcInteractor.setDefaultAudioDevice(any(), any(), any()) }
   }
 
-  private fun joiningGroupCall(cameraEnabled: Boolean, activeDevice: SignalAudioManager.AudioDevice): WebRtcServiceState {
+  private fun joiningGroupCall(cameraEnabled: Boolean, activeDevice: PirtchAudioManager.AudioDevice): WebRtcServiceState {
     return WebRtcServiceState(processor)
       .builder()
       .changeCallInfoState()

@@ -16,7 +16,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.database.model.MessageId
 import org.thoughtcrime.securesms.database.model.MessageRecord
 import org.thoughtcrime.securesms.mms.IncomingMessage
@@ -49,28 +49,28 @@ class MessageTableTest_quotedByPrivateReply {
   fun setUp() {
     alice = recipients.createRecipient("Alice Android")
     group = recipients.createGroup(alice)
-    aliceThreadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(alice))
-    groupThreadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(group.recipientId))
+    aliceThreadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(alice))
+    groupThreadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(group.recipientId))
 
     val groupMessageId = recipients.insertOutgoingMessage(
       OutgoingMessage(recipient = Recipient.resolved(group.recipientId), body = "group message", timestamp = GROUP_MESSAGE_TIMESTAMP, isSecure = true),
       groupThreadId
     )
-    groupMessage = SignalDatabase.messages.getMessageRecord(groupMessageId)
+    groupMessage = PirtchDatabase.messages.getMessageRecord(groupMessageId)
   }
 
   @Test
   fun privateReplyMarksTheGroupMessageAsQuoted() {
     insertPrivateReply()
 
-    assertThat(SignalDatabase.messages.isQuoted(listOf(groupMessage))).isEqualTo(setOf(groupMessage.id))
+    assertThat(PirtchDatabase.messages.isQuoted(listOf(groupMessage))).isEqualTo(setOf(groupMessage.id))
   }
 
   @Test
   fun privateReplyIsListedAsAReplyToTheGroupMessage() {
     val privateReplyId = insertPrivateReply()
 
-    assertThat(SignalDatabase.messages.getAllMessagesThatQuote(MessageId(groupMessage.id)).map { it.id }).containsExactly(privateReplyId)
+    assertThat(PirtchDatabase.messages.getAllMessagesThatQuote(MessageId(groupMessage.id)).map { it.id }).containsExactly(privateReplyId)
   }
 
   @Test
@@ -78,8 +78,8 @@ class MessageTableTest_quotedByPrivateReply {
     val otherGroup = recipients.createGroup(alice)
     insertPrivateReply(groupRecipientId = otherGroup.recipientId)
 
-    assertThat(SignalDatabase.messages.isQuoted(listOf(groupMessage))).isEmpty()
-    assertThat(SignalDatabase.messages.getAllMessagesThatQuote(MessageId(groupMessage.id))).isEmpty()
+    assertThat(PirtchDatabase.messages.isQuoted(listOf(groupMessage))).isEmpty()
+    assertThat(PirtchDatabase.messages.getAllMessagesThatQuote(MessageId(groupMessage.id))).isEmpty()
   }
 
   @Test
@@ -87,14 +87,14 @@ class MessageTableTest_quotedByPrivateReply {
     val privateReplyId = insertPrivateReply()
     insertReplyToPrivateReply()
 
-    assertThat(SignalDatabase.messages.getAllMessagesThatQuote(MessageId(groupMessage.id)).map { it.id }).containsExactly(privateReplyId)
+    assertThat(PirtchDatabase.messages.getAllMessagesThatQuote(MessageId(groupMessage.id)).map { it.id }).containsExactly(privateReplyId)
   }
 
   @Test
   fun privateReplyIsTheRootOfItsOwnQuoteChain() {
     val privateReplyId = insertPrivateReply()
 
-    assertThat(SignalDatabase.messages.getRootOfQuoteChain(MessageId(privateReplyId))).isEqualTo(MessageId(privateReplyId))
+    assertThat(PirtchDatabase.messages.getRootOfQuoteChain(MessageId(privateReplyId))).isEqualTo(MessageId(privateReplyId))
   }
 
   @Test
@@ -102,7 +102,7 @@ class MessageTableTest_quotedByPrivateReply {
     val privateReplyId = insertPrivateReply()
     val groupReplyId = insertGroupReply()
 
-    assertThat(SignalDatabase.messages.getAllMessagesThatQuote(MessageId(groupMessage.id)).map { it.id }).containsExactly(groupReplyId, privateReplyId)
+    assertThat(PirtchDatabase.messages.getAllMessagesThatQuote(MessageId(groupMessage.id)).map { it.id }).containsExactly(groupReplyId, privateReplyId)
   }
 
   private fun insertPrivateReply(groupRecipientId: RecipientId = group.recipientId): Long {
@@ -115,7 +115,7 @@ class MessageTableTest_quotedByPrivateReply {
       body = "private reply",
       quote = quote(groupRecipientId = groupRecipientId)
     )
-    return SignalDatabase.messages.insertMessageInbox(message, aliceThreadId).get().messageId
+    return PirtchDatabase.messages.insertMessageInbox(message, aliceThreadId).get().messageId
   }
 
   private fun insertReplyToPrivateReply(): Long {
@@ -138,7 +138,7 @@ class MessageTableTest_quotedByPrivateReply {
         groupRecipientId = null
       )
     )
-    return SignalDatabase.messages.insertMessageInbox(message, aliceThreadId).get().messageId
+    return PirtchDatabase.messages.insertMessageInbox(message, aliceThreadId).get().messageId
   }
 
   private fun insertGroupReply(): Long {
@@ -152,7 +152,7 @@ class MessageTableTest_quotedByPrivateReply {
       body = "group reply",
       quote = quote(groupRecipientId = null)
     )
-    return SignalDatabase.messages.insertMessageInbox(message, groupThreadId).get().messageId
+    return PirtchDatabase.messages.insertMessageInbox(message, groupThreadId).get().messageId
   }
 
   private fun quote(groupRecipientId: RecipientId?): QuoteModel {

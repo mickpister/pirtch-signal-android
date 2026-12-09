@@ -15,7 +15,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment
 import org.thoughtcrime.securesms.attachments.PointerAttachment
@@ -23,8 +23,8 @@ import org.thoughtcrime.securesms.database.model.MmsMessageRecord
 import org.thoughtcrime.securesms.mms.IncomingMessage
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
 import org.thoughtcrime.securesms.util.MediaUtil
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachmentPointer
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachmentRemoteId
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachmentPointer
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachmentRemoteId
 import java.io.ByteArrayInputStream
 import java.util.Optional
 import java.util.UUID
@@ -122,23 +122,23 @@ class AttachmentTableTest_finalizeAttachmentAfterDownload {
     download(originalId, data)
 
     val editId = insertEdit(from = alice, targetSentTimestamp = 1000, sentTimeMillis = 1001, attachments = listOf(createAttachmentPointer(uuid, size = otherData.size)))
-    val editAttachments = SignalDatabase.attachments.getAttachmentsForMessage(editId)
+    val editAttachments = PirtchDatabase.attachments.getAttachmentsForMessage(editId)
     val reusedPointer = editAttachments.single { !it.hasData }
     val copiedAttachment = editAttachments.single { it.attachmentId != reusedPointer.attachmentId }
-    SignalDatabase.attachments.finalizeAttachmentAfterDownload(editId, reusedPointer.attachmentId, ByteArrayInputStream(otherData))
+    PirtchDatabase.attachments.finalizeAttachmentAfterDownload(editId, reusedPointer.attachmentId, ByteArrayInputStream(otherData))
 
     assertThat(readData(getAttachment(originalId))).isEqualTo(data)
     assertThat(readData(copiedAttachment)).isEqualTo(data)
   }
 
   private fun insertMessage(from: RecipientId, sentTimeMillis: Long, attachments: List<Attachment>): Long {
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(from, false, ThreadTable.DistributionTypes.DEFAULT)
-    return SignalDatabase.messages.insertMessageInbox(createMessage(from, sentTimeMillis, attachments), threadId).get().messageId
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(from, false, ThreadTable.DistributionTypes.DEFAULT)
+    return PirtchDatabase.messages.insertMessageInbox(createMessage(from, sentTimeMillis, attachments), threadId).get().messageId
   }
 
   private fun insertEdit(from: RecipientId, targetSentTimestamp: Long, sentTimeMillis: Long, attachments: List<Attachment> = emptyList()): Long {
-    val targetMessage = SignalDatabase.messages.getMessageFor(targetSentTimestamp, from) as MmsMessageRecord
-    return SignalDatabase.messages.insertEditMessageInbox(createMessage(from, sentTimeMillis, attachments), targetMessage).get().messageId
+    val targetMessage = PirtchDatabase.messages.getMessageFor(targetSentTimestamp, from) as MmsMessageRecord
+    return PirtchDatabase.messages.insertEditMessageInbox(createMessage(from, sentTimeMillis, attachments), targetMessage).get().messageId
   }
 
   private fun createMessage(from: RecipientId, sentTimeMillis: Long, attachments: List<Attachment>): IncomingMessage {
@@ -154,23 +154,23 @@ class AttachmentTableTest_finalizeAttachmentAfterDownload {
   }
 
   private fun download(messageId: Long, data: ByteArray) {
-    SignalDatabase.attachments.finalizeAttachmentAfterDownload(messageId, getAttachment(messageId).attachmentId, ByteArrayInputStream(data))
+    PirtchDatabase.attachments.finalizeAttachmentAfterDownload(messageId, getAttachment(messageId).attachmentId, ByteArrayInputStream(data))
   }
 
   private fun getAttachment(messageId: Long): DatabaseAttachment {
-    return SignalDatabase.attachments.getAttachmentsForMessage(messageId).single()
+    return PirtchDatabase.attachments.getAttachmentsForMessage(messageId).single()
   }
 
   private fun readData(attachment: DatabaseAttachment): ByteArray {
-    return SignalDatabase.attachments.getAttachmentStream(attachment.attachmentId, 0).use { it.readBytes() }
+    return PirtchDatabase.attachments.getAttachmentStream(attachment.attachmentId, 0).use { it.readBytes() }
   }
 
   private fun createAttachmentPointer(uuid: UUID, size: Int = data.size): Attachment {
     return PointerAttachment.forPointer(
       pointer = Optional.of(
-        SignalServiceAttachmentPointer(
+        PirtchServiceAttachmentPointer(
           cdnNumber = 3,
-          remoteId = SignalServiceAttachmentRemoteId.V4("asdf"),
+          remoteId = PirtchServiceAttachmentRemoteId.V4("asdf"),
           contentType = MediaUtil.IMAGE_JPEG,
           key = Random.nextBytes(64),
           size = Optional.of(size),

@@ -6,21 +6,21 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
 
-import org.signal.core.models.ServiceId;
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.groups.GroupChangeBusyException;
-import org.signal.core.util.groups.GroupChangeFailedException;
-import org.signal.core.util.groups.GroupInsufficientRightsException;
-import org.signal.core.util.groups.GroupNotAMemberException;
-import org.signal.core.util.groups.MembershipNotSuitableForV2Exception;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.ServiceId;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.groups.GroupChangeBusyException;
+import org.pirtch.core.util.groups.GroupChangeFailedException;
+import org.pirtch.core.util.groups.GroupInsufficientRightsException;
+import org.pirtch.core.util.groups.GroupNotAMemberException;
+import org.pirtch.core.util.groups.MembershipNotSuitableForV2Exception;
+import org.pirtch.core.util.logging.Log;
 import org.signal.libsignal.zkgroup.VerificationFailedException;
 import org.signal.libsignal.zkgroup.groups.GroupMasterKey;
 import org.signal.libsignal.zkgroup.groups.GroupSecretParams;
 import org.signal.libsignal.zkgroup.groups.UuidCiphertext;
-import org.signal.storageservice.storage.protos.groups.ExternalGroupCredential;
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroupJoinInfo;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.pirtch.storageservice.storage.protos.groups.ExternalGroupCredential;
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroupJoinInfo;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.model.GroupRecord;
 import org.thoughtcrime.securesms.groups.v2.GroupInviteLinkUrl;
 import org.thoughtcrime.securesms.groups.v2.GroupLinkPassword;
@@ -28,7 +28,7 @@ import org.thoughtcrime.securesms.groups.v2.processing.GroupUpdateResult;
 import org.thoughtcrime.securesms.groups.v2.processing.TriggeringMessage;
 import org.thoughtcrime.securesms.jobs.ConversationShortcutUpdateJob;
 import org.thoughtcrime.securesms.recipients.Recipient;
-import org.whispersystems.signalservice.api.groupsv2.GroupLinkNotActiveException;
+import org.whispersystems.pirtchservice.api.groupsv2.GroupLinkNotActiveException;
 
 import java.io.IOException;
 import java.util.Collection;
@@ -87,7 +87,7 @@ public final class GroupManager {
   {
     try (GroupManagerV2.GroupEditor edit = new GroupManagerV2(context).edit(groupId.requireV2())) {
       edit.terminateGroup(deleteData);
-      SignalDatabase.groups().setTerminatedBy(groupId, Recipient.self().getId());
+      PirtchDatabase.groups().setTerminatedBy(groupId, Recipient.self().getId());
       ConversationShortcutUpdateJob.enqueue();
       Log.i(TAG, "Terminated group " + groupId);
     } catch (GroupInsufficientRightsException e) {
@@ -118,8 +118,8 @@ public final class GroupManager {
       Log.w(TAG, "Already left group " + groupId, e);
     }
 
-    SignalDatabase.recipients().getByGroupId(groupId).ifPresent(id -> SignalDatabase.messages().deleteScheduledMessages(id));
-    SignalDatabase.groups().clearGroupIfLeftAndDeleted(groupId);
+    PirtchDatabase.recipients().getByGroupId(groupId).ifPresent(id -> PirtchDatabase.messages().deleteScheduledMessages(id));
+    PirtchDatabase.groups().clearGroupIfLeftAndDeleted(groupId);
   }
 
   @WorkerThread
@@ -144,7 +144,7 @@ public final class GroupManager {
       edit.addMemberAdminsAndLeaveGroup(newAdmins);
       Log.i(TAG, "Left group " + groupId);
     }
-    SignalDatabase.groups().clearGroupIfLeftAndDeleted(groupId);
+    PirtchDatabase.groups().clearGroupIfLeftAndDeleted(groupId);
   }
 
   @WorkerThread
@@ -228,7 +228,7 @@ public final class GroupManager {
   public static void updateSelfProfileKeyInGroup(@NonNull Context context, @NonNull GroupId.V2 groupId)
       throws IOException, GroupChangeBusyException, GroupInsufficientRightsException, GroupNotAMemberException, GroupChangeFailedException
   {
-    if (!SignalDatabase.groups().groupExists(groupId)) {
+    if (!PirtchDatabase.groups().groupExists(groupId)) {
       Log.i(TAG, "Group is not available locally " + groupId);
       return;
     }
@@ -244,7 +244,7 @@ public final class GroupManager {
   {
     try (GroupManagerV2.GroupEditor editor = new GroupManagerV2(context).edit(groupId.requireV2())) {
       editor.acceptInvite();
-      SignalDatabase.groups().setMember(groupId, true);
+      PirtchDatabase.groups().setMember(groupId, true);
     }
   }
 

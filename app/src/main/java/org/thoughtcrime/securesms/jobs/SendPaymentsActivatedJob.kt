@@ -1,9 +1,9 @@
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.jobmanager.Job
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.mms.OutgoingMessage
 import org.thoughtcrime.securesms.net.NotPushRegisteredException
 import org.thoughtcrime.securesms.recipients.Recipient
@@ -32,21 +32,21 @@ class SendPaymentsActivatedJob(parameters: Parameters) : BaseJob(parameters) {
       throw NotPushRegisteredException()
     }
 
-    if (!SignalStore.payments.mobileCoinPaymentsEnabled()) {
+    if (!PirtchStore.payments.mobileCoinPaymentsEnabled()) {
       Log.w(TAG, "Payments aren't enabled, not going to attempt to send activation messages.")
       return
     }
 
-    val threadIds: List<Long> = SignalDatabase.messages.getIncomingPaymentRequestThreads()
+    val threadIds: List<Long> = PirtchDatabase.messages.getIncomingPaymentRequestThreads()
 
     for (threadId in threadIds) {
-      val recipient = SignalDatabase.threads.getRecipientForThreadId(threadId)
+      val recipient = PirtchDatabase.threads.getRecipientForThreadId(threadId)
       if (recipient != null) {
         MessageSender.send(
           context,
           OutgoingMessage.paymentsActivatedMessage(recipient, System.currentTimeMillis(), 0),
           threadId,
-          MessageSender.SendType.SIGNAL,
+          MessageSender.SendType.PIRTCH,
           null,
           null
         )

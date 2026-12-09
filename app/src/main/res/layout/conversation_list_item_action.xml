@@ -4,14 +4,14 @@
     tools:viewBindingIgnore="true"
     android:layout_width="match_parent"
     android:layout_height="70dp"
-    android:background="@color/signal_background_primary">
+    android:background="@color/pirtch_background_primary">
 
     <TextView
         android:id="@+id/description"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:gravity="center"
-        android:textAppearance="@style/Signal.Text.LabelLarge"
+        android:textAppearance="@style/Pirtch.Text.LabelLarge"
         tools:text="Archived conversations (2)" />
 
 </org.thoughtcrime.securesms.conversationlist.ConversationListItemAction>

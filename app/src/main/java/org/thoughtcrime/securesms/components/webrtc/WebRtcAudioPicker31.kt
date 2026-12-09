@@ -13,14 +13,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.fragment.app.FragmentActivity
 import kotlinx.collections.immutable.toImmutableList
-import org.signal.core.util.logging.Log
-import org.signal.core.util.logging.Scrubber
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.logging.Scrubber
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.service.webrtc.AndroidTelecomUtil
 import org.thoughtcrime.securesms.webrtc.audio.AudioDeviceMapping
-import org.thoughtcrime.securesms.webrtc.audio.SignalAudioManager
-import org.signal.core.ui.R as CoreUiR
+import org.thoughtcrime.securesms.webrtc.audio.PirtchAudioManager
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * This launches the bottom sheet on Android 12+ devices for selecting which audio device to use during a call.
@@ -32,12 +32,12 @@ class WebRtcAudioPicker31(private val audioOutputChangedListener: OnAudioOutputC
   companion object {
     const val TAG = "WebRtcAudioPicker31"
 
-    private fun WebRtcAudioOutput.toSignalAudioDevice(): SignalAudioManager.AudioDevice {
+    private fun WebRtcAudioOutput.toPirtchAudioDevice(): PirtchAudioManager.AudioDevice {
       return when (this) {
-        WebRtcAudioOutput.HANDSET -> SignalAudioManager.AudioDevice.EARPIECE
-        WebRtcAudioOutput.SPEAKER -> SignalAudioManager.AudioDevice.SPEAKER_PHONE
-        WebRtcAudioOutput.BLUETOOTH_HEADSET -> SignalAudioManager.AudioDevice.BLUETOOTH
-        WebRtcAudioOutput.WIRED_HEADSET -> SignalAudioManager.AudioDevice.WIRED_HEADSET
+        WebRtcAudioOutput.HANDSET -> PirtchAudioManager.AudioDevice.EARPIECE
+        WebRtcAudioOutput.SPEAKER -> PirtchAudioManager.AudioDevice.SPEAKER_PHONE
+        WebRtcAudioOutput.BLUETOOTH_HEADSET -> PirtchAudioManager.AudioDevice.BLUETOOTH
+        WebRtcAudioOutput.WIRED_HEADSET -> PirtchAudioManager.AudioDevice.WIRED_HEADSET
       }
     }
 
@@ -57,7 +57,7 @@ class WebRtcAudioPicker31(private val audioOutputChangedListener: OnAudioOutputC
       val devices = am.availableCommunicationDevices
         .map { AudioOutputOption(it.toFriendlyName(context).toString(), AudioDeviceMapping.fromPlatformType(it.type), it.id) }
         .distinctBy { it.deviceType.name }
-        .filterNot { it.deviceType == SignalAudioManager.AudioDevice.NONE }
+        .filterNot { it.deviceType == PirtchAudioManager.AudioDevice.NONE }
       if (devices.isEmpty()) return null
       return AvailableOutputs(devices, am.communicationDevice?.id ?: -1, selectById = !usesTelecom)
     }
@@ -133,22 +133,22 @@ class WebRtcAudioPicker31(private val audioOutputChangedListener: OnAudioOutputC
     audioOutputChangedListener.audioOutputChanged(WebRtcAudioDevice(option.toWebRtcAudioOutput(), option.deviceId.takeIf { selectById }))
 
     when (option.deviceType) {
-      SignalAudioManager.AudioDevice.WIRED_HEADSET -> {
+      PirtchAudioManager.AudioDevice.WIRED_HEADSET -> {
         outputState.isWiredHeadsetAvailable = true
         stateUpdater.updateAudioOutputState(WebRtcAudioOutput.WIRED_HEADSET)
       }
 
-      SignalAudioManager.AudioDevice.EARPIECE -> {
+      PirtchAudioManager.AudioDevice.EARPIECE -> {
         outputState.isEarpieceAvailable = true
         stateUpdater.updateAudioOutputState(WebRtcAudioOutput.HANDSET)
       }
 
-      SignalAudioManager.AudioDevice.BLUETOOTH -> {
+      PirtchAudioManager.AudioDevice.BLUETOOTH -> {
         outputState.isBluetoothHeadsetAvailable = true
         stateUpdater.updateAudioOutputState(WebRtcAudioOutput.BLUETOOTH_HEADSET)
       }
 
-      SignalAudioManager.AudioDevice.SPEAKER_PHONE, SignalAudioManager.AudioDevice.NONE -> stateUpdater.updateAudioOutputState(WebRtcAudioOutput.SPEAKER)
+      PirtchAudioManager.AudioDevice.SPEAKER_PHONE, PirtchAudioManager.AudioDevice.NONE -> stateUpdater.updateAudioOutputState(WebRtcAudioOutput.SPEAKER)
     }
   }
 
@@ -174,7 +174,7 @@ class WebRtcAudioPicker31(private val audioOutputChangedListener: OnAudioOutputC
       selectDevice(devices[(index + 1) % devices.size], selectById)
     } else {
       val nextOutput = outputState.peekNext()
-      val targetDeviceType = nextOutput.toSignalAudioDevice()
+      val targetDeviceType = nextOutput.toPirtchAudioDevice()
       val targetDevice = devices.firstOrNull { it.deviceType == targetDeviceType } ?: devices.first()
       Log.d(TAG, "cycleToNextDevice: communicationDevice unknown, selecting ${targetDevice.deviceType} by type")
       selectDevice(targetDevice, selectById)
@@ -183,10 +183,10 @@ class WebRtcAudioPicker31(private val audioOutputChangedListener: OnAudioOutputC
 
   private fun AudioOutputOption.toWebRtcAudioOutput(): WebRtcAudioOutput {
     return when (this.deviceType) {
-      SignalAudioManager.AudioDevice.WIRED_HEADSET -> WebRtcAudioOutput.WIRED_HEADSET
-      SignalAudioManager.AudioDevice.EARPIECE -> WebRtcAudioOutput.HANDSET
-      SignalAudioManager.AudioDevice.BLUETOOTH -> WebRtcAudioOutput.BLUETOOTH_HEADSET
-      SignalAudioManager.AudioDevice.SPEAKER_PHONE, SignalAudioManager.AudioDevice.NONE -> WebRtcAudioOutput.SPEAKER
+      PirtchAudioManager.AudioDevice.WIRED_HEADSET -> WebRtcAudioOutput.WIRED_HEADSET
+      PirtchAudioManager.AudioDevice.EARPIECE -> WebRtcAudioOutput.HANDSET
+      PirtchAudioManager.AudioDevice.BLUETOOTH -> WebRtcAudioOutput.BLUETOOTH_HEADSET
+      PirtchAudioManager.AudioDevice.SPEAKER_PHONE, PirtchAudioManager.AudioDevice.NONE -> WebRtcAudioOutput.SPEAKER
     }
   }
 

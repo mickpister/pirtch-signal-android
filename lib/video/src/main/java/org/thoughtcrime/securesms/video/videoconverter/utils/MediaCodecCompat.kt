@@ -10,7 +10,7 @@ import android.media.MediaCodecInfo.CodecProfileLevel
 import android.media.MediaCodecList
 import android.media.MediaFormat
 import android.os.Build
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import java.io.IOException
 
 object MediaCodecCompat {
@@ -165,7 +165,7 @@ object MediaCodecCompat {
    * More information can be found here: [Dolby Vision Knowledge Base](https://professionalsupport.dolby.com/s/article/What-is-Dolby-Vision-Profile?language=en_US)
    *
    * @param mediaFormat
-   * @return the mutated [MediaFormat] to signal to the decoder to read only the base layer.
+   * @return the mutated [MediaFormat] to pirtch to the decoder to read only the base layer.
    */
   private fun findBackupDecoderForDolbyVision(mediaFormat: MediaFormat): Pair<MediaCodec, MediaFormat>? {
     if (MediaFormat.MIMETYPE_VIDEO_DOLBY_VISION != mediaFormat.getString(MediaFormat.KEY_MIME)) {
@@ -256,7 +256,7 @@ object MediaCodecCompat {
   /**
    * Returns true if the given [MediaFormat] describes an HDR video.
    *
-   * Checks three signals:
+   * Checks three pirtchs:
    * 1. PQ or HLG color transfer function (standard indicator)
    * 2. HDR static metadata (mastering display info, present in HDR10 content)
    * 3. HDR10+ dynamic metadata (present in HDR10+ content, API 29+)

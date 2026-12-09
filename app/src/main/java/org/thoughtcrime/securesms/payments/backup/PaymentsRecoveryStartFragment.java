@@ -18,16 +18,16 @@ import androidx.navigation.Navigation;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import org.signal.core.util.logging.Log;
-import org.signal.core.ui.biometrics.BiometricDeviceAuthentication;
-import org.signal.core.ui.biometrics.BiometricDeviceLockContract;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.core.ui.biometrics.BiometricDeviceAuthentication;
+import org.pirtch.core.ui.biometrics.BiometricDeviceLockContract;
 import org.thoughtcrime.securesms.R;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
-import org.signal.core.util.ServiceUtil;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
+import org.pirtch.core.util.ServiceUtil;
 import org.thoughtcrime.securesms.util.SystemWindowInsetsSetter;
 import org.thoughtcrime.securesms.util.navigation.SafeNavigation;
 import org.thoughtcrime.securesms.util.views.LearnMoreTextView;
-import org.whispersystems.signalservice.api.payments.PaymentsConstants;
+import org.whispersystems.pirtchservice.api.payments.PaymentsConstants;
 
 import kotlin.Unit;
 
@@ -72,9 +72,9 @@ public class PaymentsRecoveryStartFragment extends Fragment {
       message.setText(getDescription(state));
       message.setLink(getString(R.string.PaymentsRecoveryStartFragment__learn_more__view));
       startButton.setOnClickListener(v -> {
-        if (state == RecoveryPhraseStates.FROM_PAYMENTS_MENU_WITH_MNEMONIC_CONFIRMED && ServiceUtil.getKeyguardManager(requireContext()).isKeyguardSecure() && SignalStore.payments().isPaymentLockEnabled()) {
+        if (state == RecoveryPhraseStates.FROM_PAYMENTS_MENU_WITH_MNEMONIC_CONFIRMED && ServiceUtil.getKeyguardManager(requireContext()).isKeyguardSecure() && PirtchStore.payments().isPaymentLockEnabled()) {
           BiometricPrompt.PromptInfo promptInfo = BiometricDeviceAuthentication.createPromptInfoBuilder()
-                                                                               .setTitle(requireContext().getString(R.string.BiometricDeviceAuthentication__signal))
+                                                                               .setTitle(requireContext().getString(R.string.BiometricDeviceAuthentication__pirtch))
                                                                                .setConfirmationRequired(false)
                                                                                .build();
           BiometricDeviceAuthentication biometricAuth = new BiometricDeviceAuthentication(BiometricManager.from(requireActivity()),
@@ -100,7 +100,7 @@ public class PaymentsRecoveryStartFragment extends Fragment {
   }
 
   private Unit showConfirmDeviceCredentialIntent() {
-    activityResultLauncher.launch(getString(R.string.BiometricDeviceAuthentication__signal));
+    activityResultLauncher.launch(getString(R.string.BiometricDeviceAuthentication__pirtch));
     return Unit.INSTANCE;
   }
 

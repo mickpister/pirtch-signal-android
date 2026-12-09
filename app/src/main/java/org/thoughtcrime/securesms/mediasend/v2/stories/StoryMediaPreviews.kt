@@ -24,11 +24,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.glide.compose.GlideImage
-import org.signal.glide.compose.GlideImageScaleType
-import org.signal.glide.decryptableuri.DecryptableUri
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.glide.compose.GlideImage
+import org.pirtch.glide.compose.GlideImageScaleType
+import org.pirtch.glide.decryptableuri.DecryptableUri
 
 private val FRONT_PREVIEW_SIZE = DpSize(width = 120.dp, height = 215.dp)
 private val BACK_PREVIEW_SIZE = DpSize(width = 110.dp, height = 177.dp)

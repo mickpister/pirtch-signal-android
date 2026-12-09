@@ -15,14 +15,14 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.thoughtcrime.securesms.testutil.SignalDatabaseMigrationRule
+import org.thoughtcrime.securesms.testutil.PirtchDatabaseMigrationRule
 
 @Suppress("ClassName")
 @RunWith(RobolectricTestRunner::class)
 @Config(manifest = Config.NONE, application = Application::class)
 class V288_CopyStickerDataHashStartToEndTest {
 
-  @get:Rule val signalDatabaseRule = SignalDatabaseMigrationRule(287)
+  @get:Rule val pirtchDatabaseRule = PirtchDatabaseMigrationRule(287)
 
   // Constants copied from AttachmentTable to ensure test stability
   companion object {
@@ -49,7 +49,7 @@ class V288_CopyStickerDataHashStartToEndTest {
       transferState = TRANSFER_PROGRESS_DONE
     )
 
-    val db = signalDatabaseRule.database
+    val db = pirtchDatabaseRule.database
     V288_CopyStickerDataHashStartToEnd.migrate(ApplicationProvider.getApplicationContext(), db, 287, 288)
 
     val cursor = db.query(
@@ -78,7 +78,7 @@ class V288_CopyStickerDataHashStartToEndTest {
       transferState = TRANSFER_PROGRESS_DONE
     )
 
-    val db = signalDatabaseRule.database
+    val db = pirtchDatabaseRule.database
     V288_CopyStickerDataHashStartToEnd.migrate(ApplicationProvider.getApplicationContext(), db, 287, 288)
 
     val cursor = db.query(
@@ -107,7 +107,7 @@ class V288_CopyStickerDataHashStartToEndTest {
       transferState = TRANSFER_PROGRESS_DONE
     )
 
-    val db = signalDatabaseRule.database
+    val db = pirtchDatabaseRule.database
     V288_CopyStickerDataHashStartToEnd.migrate(ApplicationProvider.getApplicationContext(), db, 287, 288)
 
     val cursor = db.query(
@@ -135,7 +135,7 @@ class V288_CopyStickerDataHashStartToEndTest {
       transferState = TRANSFER_PROGRESS_DONE
     )
 
-    val db = signalDatabaseRule.database
+    val db = pirtchDatabaseRule.database
     V288_CopyStickerDataHashStartToEnd.migrate(ApplicationProvider.getApplicationContext(), db, 287, 288)
 
     val cursor = db.query(
@@ -194,7 +194,7 @@ class V288_CopyStickerDataHashStartToEndTest {
       transferState = TRANSFER_PROGRESS_DONE
     )
 
-    val db = signalDatabaseRule.database
+    val db = pirtchDatabaseRule.database
     V288_CopyStickerDataHashStartToEnd.migrate(ApplicationProvider.getApplicationContext(), db, 287, 288)
 
     // Check that data_hash_start was copied to data_hash_end
@@ -231,7 +231,7 @@ class V288_CopyStickerDataHashStartToEndTest {
       transferState = TRANSFER_PROGRESS_DONE
     )
 
-    val db = signalDatabaseRule.database
+    val db = pirtchDatabaseRule.database
     V288_CopyStickerDataHashStartToEnd.migrate(ApplicationProvider.getApplicationContext(), db, 287, 288)
 
     // Check no changes were made
@@ -249,7 +249,7 @@ class V288_CopyStickerDataHashStartToEndTest {
       transferState = 1 // TRANSFER_PROGRESS_STARTED
     )
 
-    val db = signalDatabaseRule.database
+    val db = pirtchDatabaseRule.database
     V288_CopyStickerDataHashStartToEnd.migrate(ApplicationProvider.getApplicationContext(), db, 287, 288)
 
     val cursor = db.query(
@@ -270,7 +270,7 @@ class V288_CopyStickerDataHashStartToEndTest {
   }
 
   private fun insertStickerAttachment(stickerPackId: String, dataHashStart: String?, dataHashEnd: String?, transferState: Int = TRANSFER_PROGRESS_DONE): Long {
-    val db = signalDatabaseRule.database
+    val db = pirtchDatabaseRule.database
 
     val values = ContentValues().apply {
       put(DATA_FILE, "/fake/path/sticker.webp")
@@ -288,7 +288,7 @@ class V288_CopyStickerDataHashStartToEndTest {
   }
 
   private fun insertRegularAttachment(dataHashStart: String?, dataHashEnd: String?, transferState: Int = TRANSFER_PROGRESS_DONE): Long {
-    val db = signalDatabaseRule.database
+    val db = pirtchDatabaseRule.database
 
     val values = ContentValues().apply {
       put(DATA_FILE, "/fake/path/regular.jpg")
@@ -303,7 +303,7 @@ class V288_CopyStickerDataHashStartToEndTest {
   }
 
   private fun assertDataHashState(attachmentId: Long, expectedStart: String?, expectedEnd: String?) {
-    val db = signalDatabaseRule.database
+    val db = pirtchDatabaseRule.database
     val cursor = db.query(
       TABLE_NAME,
       arrayOf(DATA_HASH_START, DATA_HASH_END),

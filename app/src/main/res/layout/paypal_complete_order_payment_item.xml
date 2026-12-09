@@ -15,7 +15,7 @@
         android:layout_height="wrap_content"
         android:padding="16dp"
         android:text="@string/PaypalCompleteOrderBottomSheet__payment"
-        android:textAppearance="@style/Signal.Text.BodyLarge"
+        android:textAppearance="@style/Pirtch.Text.BodyLarge"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@id/paypal_image"
         app:layout_constraintStart_toStartOf="parent"

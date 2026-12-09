@@ -10,13 +10,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import org.signal.appsettings.profilename.EditProfileNameEvent
-import org.signal.appsettings.profilename.EditProfileNameState
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.navigateBack
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.StringUtil
-import org.signal.core.util.logging.Log
+import org.pirtch.appsettings.profilename.EditProfileNameEvent
+import org.pirtch.appsettings.profilename.EditProfileNameState
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.StringUtil
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.profiles.ProfileName
 
 /**

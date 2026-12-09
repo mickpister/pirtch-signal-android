@@ -6,12 +6,12 @@
 package org.thoughtcrime.securesms.components.settings.app.notifications.profiles.schedule
 
 import org.junit.Test
-import org.signal.core.ui.SignalLayoutStressTest
-import org.signal.core.ui.compose.Dialogs
+import org.pirtch.core.ui.PirtchLayoutStressTest
+import org.pirtch.core.ui.compose.Dialogs
 import org.thoughtcrime.securesms.notifications.profiles.NotificationProfileSchedule
 import java.time.DayOfWeek
 
-class EditNotificationProfileScheduleLayoutTest : SignalLayoutStressTest() {
+class EditNotificationProfileScheduleLayoutTest : PirtchLayoutStressTest() {
 
   private val schedule = NotificationProfileSchedule(
     id = 1L,

@@ -12,7 +12,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Adds archive_cdn and archive_media to attachment.
  */
 @Suppress("ClassName")
-object V224_AddAttachmentArchiveColumns : SignalDatabaseMigration {
+object V224_AddAttachmentArchiveColumns : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("ALTER TABLE attachment ADD COLUMN archive_cdn INTEGER DEFAULT 0")
     db.execSQL("ALTER TABLE attachment ADD COLUMN archive_media_name TEXT DEFAULT NULL")

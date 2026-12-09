@@ -11,13 +11,13 @@ import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.kotlin.subscribeBy
 import io.reactivex.rxjava3.subjects.CompletableSubject
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.concurrent.LifecycleDisposable
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.concurrent.LifecycleDisposable
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.contacts.paged.ContactSearchKey
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.mediasend.MediaSendActivityResult
 import org.thoughtcrime.securesms.mediasend.MediaSendLauncher
@@ -83,7 +83,7 @@ class AddToGroupStoryDelegate(
     fun handleResult(result: MediaSendActivityResult): Completable {
       Log.d(TAG, "Dispatching result handler.")
       val subject = CompletableSubject.create()
-      SignalExecutors.BOUNDED_IO.execute {
+      PirtchExecutors.BOUNDED_IO.execute {
         if (result.isPushPreUpload) {
           sendPreUploadedMedia(result)
         } else {
@@ -102,7 +102,7 @@ class AddToGroupStoryDelegate(
 
       val recipient = Recipient.resolved(result.recipientId)
       val secureMessages = result.preUploadResults
-        .mapNotNull { SignalDatabase.attachments.getAttachment(it.attachmentId) }
+        .mapNotNull { PirtchDatabase.attachments.getAttachment(it.attachmentId) }
         .map {
           Thread.sleep(5)
           OutgoingMessage(

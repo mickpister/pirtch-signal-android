@@ -1,7 +1,7 @@
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.ServiceMessageId
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
@@ -33,7 +33,7 @@ class PushProcessEarlyMessagesJob private constructor(parameters: Parameters) : 
 
   override fun onRun() {
     val earlyIds: List<ServiceMessageId> = AppDependencies.earlyMessageCache.allReferencedIds
-      .filter { SignalDatabase.messages.getMessageFor(it.sentTimestamp, it.sender) != null }
+      .filter { PirtchDatabase.messages.getMessageFor(it.sentTimestamp, it.sender) != null }
       .sortedBy { it.sentTimestamp }
 
     if (earlyIds.isNotEmpty()) {

@@ -1,14 +1,14 @@
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
-import org.signal.core.util.logging.Log.tag
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.logging.Log.tag
 import org.signal.libsignal.zkgroup.groupsend.GroupSendFullToken
-import org.signal.network.service.MessageService
-import org.signal.network.service.SendRequest
+import org.pirtch.network.service.MessageService
+import org.pirtch.network.service.SendRequest
 import org.thoughtcrime.securesms.crypto.SealedSenderAccessUtil
 import org.thoughtcrime.securesms.database.RecipientTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.MessageId
 import org.thoughtcrime.securesms.jobmanager.CoroutineJob
 import org.thoughtcrime.securesms.jobmanager.Job
@@ -16,12 +16,12 @@ import org.thoughtcrime.securesms.jobmanager.JsonJobData
 import org.thoughtcrime.securesms.jobmanager.impl.DecryptionsDrainedConstraint
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.jobmanager.impl.SealedSenderConstraint
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.OutgoingContent
 import org.thoughtcrime.securesms.util.toSendMessageResult
-import org.whispersystems.signalservice.api.crypto.ContentHint
-import org.whispersystems.signalservice.internal.push.ReceiptMessage
+import org.whispersystems.pirtchservice.api.crypto.ContentHint
+import org.whispersystems.pirtchservice.internal.push.ReceiptMessage
 import java.util.concurrent.TimeUnit
 
 class SendDeliveryReceiptJob private constructor(
@@ -92,7 +92,7 @@ class SendDeliveryReceiptJob private constructor(
       return Result.success()
     }
 
-    val recipient = SignalDatabase.recipients.getRecord(recipientId)
+    val recipient = PirtchDatabase.recipients.getRecord(recipientId)
 
     if (recipient.id == Recipient.self().id) {
       Log.i(TAG, "Not sending to self, abort")
@@ -110,7 +110,7 @@ class SendDeliveryReceiptJob private constructor(
       return Result.failure()
     }
 
-    val result = SignalNetwork.messageService.sendMessage(
+    val result = PirtchNetwork.messageService.sendMessage(
       serviceId = serviceId,
       sealedSenderAccess = SealedSenderAccessUtil.getSealedSenderAccessFor(recipient) { getGroupSendFullToken() },
       request = SendRequest(
@@ -123,7 +123,7 @@ class SendDeliveryReceiptJob private constructor(
     return result.fold(
       ifRight = { success ->
         if (messageIds.isNotEmpty()) {
-          SignalDatabase.messageLog.insertIfPossible(recipientId, receiptSentTimestamp, success.toSendMessageResult(serviceId), ContentHint.IMPLICIT, messageIds, false)
+          PirtchDatabase.messageLog.insertIfPossible(recipientId, receiptSentTimestamp, success.toSendMessageResult(serviceId), ContentHint.IMPLICIT, messageIds, false)
         }
         Result.success()
       },
@@ -150,9 +150,9 @@ class SendDeliveryReceiptJob private constructor(
 
   private fun getGroupSendFullToken(): GroupSendFullToken? {
     for (messageId in messageIds) {
-      val threadId = SignalDatabase.messages.getThreadIdForMessage(messageId.id)
+      val threadId = PirtchDatabase.messages.getThreadIdForMessage(messageId.id)
       if (threadId != -1L) {
-        return SignalDatabase.groups.getGroupSendFullToken(threadId, recipientId)
+        return PirtchDatabase.groups.getGroupSendFullToken(threadId, recipientId)
       }
     }
 

@@ -3,19 +3,19 @@ package org.thoughtcrime.securesms.database
 import android.content.Context
 import android.text.TextUtils
 import androidx.core.content.contentValuesOf
-import org.signal.core.database.exists
-import org.signal.core.database.select
-import org.signal.core.database.withinTransaction
-import org.signal.core.util.readToSingleInt
-import org.signal.core.util.requireInt
-import org.signal.core.util.requireNonNullString
+import org.pirtch.core.database.exists
+import org.pirtch.core.database.select
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.util.readToSingleInt
+import org.pirtch.core.util.requireInt
+import org.pirtch.core.util.requireNonNullString
 import org.thoughtcrime.securesms.database.model.EmojiSearchData
 import kotlin.math.max
 
 /**
  * Contains all info necessary for full-text search of emoji tags.
  */
-class EmojiSearchTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTable(context, databaseHelper) {
+class EmojiSearchTable(context: Context, databaseHelper: PirtchDatabase) : DatabaseTable(context, databaseHelper) {
 
   companion object {
     const val TABLE_NAME = "emoji_search"
@@ -98,7 +98,7 @@ class EmojiSearchTable(context: Context, databaseHelper: SignalDatabase) : Datab
     localizedSearchIndex: List<EmojiSearchData>,
     englishSearchIndex: List<EmojiSearchData>
   ) {
-    databaseHelper.signalReadableDatabase.withinTransaction { db ->
+    databaseHelper.pirtchReadableDatabase.withinTransaction { db ->
       db.delete(TABLE_NAME, null, null)
       db.insert(localizedSearchIndex)
       db.insert(englishSearchIndex)

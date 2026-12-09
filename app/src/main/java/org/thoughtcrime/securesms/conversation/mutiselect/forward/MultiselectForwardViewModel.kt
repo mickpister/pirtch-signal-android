@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import org.thoughtcrime.securesms.contacts.paged.ContactSearchKey
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.mediasend.v2.UntrustedRecords
 import org.thoughtcrime.securesms.util.livedata.Store
 
@@ -66,8 +66,8 @@ class MultiselectForwardViewModel(
   }
 
   fun send(selectedContacts: Set<ContactSearchKey>) {
-    if (SignalStore.tooltips.showMultiForwardDialog()) {
-      SignalStore.tooltips.markMultiForwardDialogSeen()
+    if (PirtchStore.tooltips.showMultiForwardDialog()) {
+      PirtchStore.tooltips.markMultiForwardDialogSeen()
       store.update { it.copy(stage = MultiselectForwardState.Stage.FirstConfirmation) }
     } else {
       store.update { it.copy(stage = MultiselectForwardState.Stage.LoadingIdentities) }

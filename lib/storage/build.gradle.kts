@@ -4,12 +4,12 @@
  */
 
 plugins {
-  id("signal-library")
+  id("pirtch-library")
   id("com.squareup.wire")
 }
 
 android {
-  namespace = "org.signal.storage"
+  namespace = "org.pirtch.storage"
 
   testFixtures {
     enable = true
@@ -31,7 +31,7 @@ dependencies {
   implementation(project(":core:database"))
   implementation(project(":core:util-jvm"))
 
-  implementation(libs.signal.android.database.sqlcipher)
+  implementation(libs.pirtch.android.database.sqlcipher)
   implementation(libs.androidx.sqlite)
   implementation(libs.androidx.preference)
   implementation(libs.kotlinx.coroutines.core)

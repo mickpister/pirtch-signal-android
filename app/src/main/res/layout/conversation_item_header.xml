@@ -16,7 +16,7 @@
         android:id="@+id/text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        style="@style/Signal.Text.Preview"
+        style="@style/Pirtch.Text.Preview"
         android:textColor="@color/conversation_item_update_text_color"
         android:paddingStart="10dp"
         android:paddingEnd="10dp"

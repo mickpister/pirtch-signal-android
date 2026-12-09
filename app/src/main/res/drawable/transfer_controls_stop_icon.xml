@@ -7,7 +7,7 @@
     android:shape="rectangle">
 
     <corners android:radius="1dp" />
-    <solid android:color="@color/signal_light_colorOnCustom" />
+    <solid android:color="@color/pirtch_light_colorOnCustom" />
     <size
         android:width="6dp"
         android:height="6dp" />

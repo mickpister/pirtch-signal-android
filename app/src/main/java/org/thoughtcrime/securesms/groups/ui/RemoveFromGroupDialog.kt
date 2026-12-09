@@ -8,11 +8,11 @@ package org.thoughtcrime.securesms.groups.ui
 import android.content.Context
 import androidx.core.content.ContextCompat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import org.signal.core.ui.util.SpanUtil
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.ui.util.SpanUtil
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.util.CommunicationActions
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Confirmation flow for an admin removing a member from a group, optionally asking the member's
@@ -78,6 +78,6 @@ object RemoveFromGroupDialog {
   }
 
   private fun Context.destructive(stringRes: Int): CharSequence {
-    return SpanUtil.color(ContextCompat.getColor(this, CoreUiR.color.signal_colorError), getString(stringRes))
+    return SpanUtil.color(ContextCompat.getColor(this, CoreUiR.color.pirtch_colorError), getString(stringRes))
   }
 }

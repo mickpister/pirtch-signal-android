@@ -6,11 +6,11 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.ByteUnit;
-import org.signal.core.util.SetUtil;
-import org.signal.core.util.Util;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.ByteUnit;
+import org.pirtch.core.util.SetUtil;
+import org.pirtch.core.util.Util;
+import org.pirtch.core.util.logging.Log;
 import org.signal.libsignal.protocol.NoSessionException;
 import org.thoughtcrime.securesms.attachments.Attachment;
 import org.thoughtcrime.securesms.database.GroupReceiptTable;
@@ -19,7 +19,7 @@ import org.thoughtcrime.securesms.database.GroupTable;
 import org.thoughtcrime.securesms.database.MessageTable;
 import org.thoughtcrime.securesms.database.NoSuchMessageException;
 import org.thoughtcrime.securesms.database.RecipientTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.documents.IdentityKeyMismatch;
 import org.thoughtcrime.securesms.database.documents.NetworkFailure;
 import org.thoughtcrime.securesms.database.model.GroupRecord;
@@ -35,7 +35,7 @@ import org.thoughtcrime.securesms.jobmanager.JobManager;
 import org.thoughtcrime.securesms.jobmanager.JsonJobData;
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint;
 import org.thoughtcrime.securesms.jobmanager.impl.SealedSenderConstraint;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.messages.GroupSendUtil;
 import org.thoughtcrime.securesms.messages.StorySendUtil;
 import org.thoughtcrime.securesms.mms.MessageGroupContext;
@@ -50,22 +50,22 @@ import org.thoughtcrime.securesms.transport.RetryLaterException;
 import org.thoughtcrime.securesms.transport.UndeliverableMessageException;
 import org.thoughtcrime.securesms.util.GroupUtil;
 import org.thoughtcrime.securesms.util.RecipientAccessList;
-import org.thoughtcrime.securesms.util.SignalLocalMetrics;
-import org.whispersystems.signalservice.api.crypto.ContentHint;
-import org.whispersystems.signalservice.api.crypto.UntrustedIdentityException;
-import org.whispersystems.signalservice.api.messages.SendMessageResult;
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachment;
-import org.whispersystems.signalservice.api.messages.SignalServiceDataMessage;
-import org.whispersystems.signalservice.api.messages.SignalServiceEditMessage;
-import org.whispersystems.signalservice.api.messages.SignalServiceGroupV2;
-import org.whispersystems.signalservice.api.messages.SignalServiceMessageLimits;
-import org.whispersystems.signalservice.api.messages.SignalServicePreview;
-import org.whispersystems.signalservice.api.messages.SignalServiceStoryMessage;
-import org.whispersystems.signalservice.api.messages.shared.SharedContact;
-import org.whispersystems.signalservice.api.push.exceptions.ProofRequiredException;
-import org.whispersystems.signalservice.api.push.exceptions.ServerRejectedException;
-import org.whispersystems.signalservice.internal.push.BodyRange;
-import org.whispersystems.signalservice.internal.push.GroupContextV2;
+import org.thoughtcrime.securesms.util.PirtchLocalMetrics;
+import org.whispersystems.pirtchservice.api.crypto.ContentHint;
+import org.whispersystems.pirtchservice.api.crypto.UntrustedIdentityException;
+import org.whispersystems.pirtchservice.api.messages.SendMessageResult;
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachment;
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceDataMessage;
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceEditMessage;
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceGroupV2;
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceMessageLimits;
+import org.whispersystems.pirtchservice.api.messages.PirtchServicePreview;
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceStoryMessage;
+import org.whispersystems.pirtchservice.api.messages.shared.SharedContact;
+import org.whispersystems.pirtchservice.api.push.exceptions.ProofRequiredException;
+import org.whispersystems.pirtchservice.api.push.exceptions.ServerRejectedException;
+import org.whispersystems.pirtchservice.internal.push.BodyRange;
+import org.whispersystems.pirtchservice.internal.push.GroupContextV2;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -122,11 +122,11 @@ public final class PushGroupSendJob extends PushSendJob {
                              boolean isScheduledSend)
   {
     try {
-      if (!SignalDatabase.recipients().containsId(destination)) {
+      if (!PirtchDatabase.recipients().containsId(destination)) {
         throw new MmsException("Recipient no longer exists, likely deleted group.");
       }
 
-      RecipientRecord group = SignalDatabase.recipients().getRecord(destination);
+      RecipientRecord group = PirtchDatabase.recipients().getRecord(destination);
       if (group.getGroupId() == null || !group.getGroupId().isPush()) {
         throw new AssertionError("Not a group!");
       }
@@ -135,7 +135,7 @@ public final class PushGroupSendJob extends PushSendJob {
         throw new MmsException("Cannot send to GV1 groups");
       }
 
-      MessageTable    database = SignalDatabase.messages();
+      MessageTable    database = PirtchDatabase.messages();
       OutgoingMessage message  = database.getOutgoingMessage(messageId);
 
       if (message.getScheduledDate() != -1) {
@@ -152,7 +152,7 @@ public final class PushGroupSendJob extends PushSendJob {
         throw new MmsException("Cannot send a gift badge to a group!");
       }
 
-      if (!SignalDatabase.groups().isActive(group.getGroupId()) && !isGv2UpdateMessage(message)) {
+      if (!PirtchDatabase.groups().isActive(group.getGroupId()) && !isGv2UpdateMessage(message)) {
         throw new MmsException("Inactive group!");
       }
 
@@ -165,7 +165,7 @@ public final class PushGroupSendJob extends PushSendJob {
 
     } catch (NoSuchMessageException | MmsException e) {
       Log.w(TAG, "Failed to enqueue message.", e);
-      SignalDatabase.messages().markAsSentFailed(messageId);
+      PirtchDatabase.messages().markAsSentFailed(messageId);
       notifyMediaMessageDeliveryFailed(context, messageId);
     }
   }
@@ -188,23 +188,23 @@ public final class PushGroupSendJob extends PushSendJob {
 
   @Override
   public void onAdded() {
-    SignalDatabase.messages().markAsSending(messageId);
+    PirtchDatabase.messages().markAsSending(messageId);
   }
 
   @Override
   public void onPushSend()
       throws IOException, MmsException, NoSuchMessageException, RetryLaterException
   {
-    SignalLocalMetrics.GroupMessageSend.onJobStarted(messageId);
+    PirtchLocalMetrics.GroupMessageSend.onJobStarted(messageId);
 
-    MessageTable             database                   = SignalDatabase.messages();
+    MessageTable             database                   = PirtchDatabase.messages();
     OutgoingMessage          message                    = database.getOutgoingMessage(messageId);
     long                     threadId                   = database.getMessageRecord(messageId).getThreadId();
-    MessageRecord            originalEditedMessage      = message.getMessageToEdit() > 0 ? SignalDatabase.messages().getMessageRecordOrNull(message.getMessageToEdit()) : null;
+    MessageRecord            originalEditedMessage      = message.getMessageToEdit() > 0 ? PirtchDatabase.messages().getMessageRecordOrNull(message.getMessageToEdit()) : null;
     Set<NetworkFailure>      existingNetworkFailures    = new HashSet<>(message.getNetworkFailures());
     Set<IdentityKeyMismatch> existingIdentityMismatches = new HashSet<>(message.getIdentityKeyMismatches());
 
-    SignalLocalMetrics.GroupMessageSend.setSentTimestamp(messageId, message.getSentTimeMillis());
+    PirtchLocalMetrics.GroupMessageSend.setSentTimestamp(messageId, message.getSentTimeMillis());
 
     AppDependencies.getJobManager().cancelAllInQueue(TypingSendJob.getQueue(threadId));
 
@@ -231,7 +231,7 @@ public final class PushGroupSendJob extends PushSendJob {
       log(TAG, String.valueOf(message.getSentTimeMillis()), "Sending message: " + messageId + ", Recipient: " + message.getThreadRecipient()
                                                                                                                        .getId() + ", Thread: " + threadId + ", Attachments: " + buildAttachmentString(message.getAttachments()));
 
-      boolean isSelfLeave = message.getMessageGroupContext() != null && GroupV2UpdateMessageUtil.isSelfLeave(message.getMessageGroupContext(), SignalStore.account().requireAci());
+      boolean isSelfLeave = message.getMessageGroupContext() != null && GroupV2UpdateMessageUtil.isSelfLeave(message.getMessageGroupContext(), PirtchStore.account().requireAci());
 
       if (!groupRecipient.resolve().isProfileSharing() && !isSelfLeave) {
         RecipientUtil.shareProfileIfFirstSecureMessage(groupRecipient);
@@ -258,11 +258,11 @@ public final class PushGroupSendJob extends PushSendJob {
         skipped = result.skipped;
       }
 
-      Optional<GroupRecord> groupRecord = SignalDatabase.groups().getGroup(groupRecipient.requireGroupId());
+      Optional<GroupRecord> groupRecord = PirtchDatabase.groups().getGroup(groupRecipient.requireGroupId());
 
       if (!groupRecord.isPresent()) {
         log(TAG, String.valueOf(message.getSentTimeMillis()), "Group " + groupRecipient.requireGroupId() + " no longer exists (likely left and deleted). Skipping send of message " + messageId);
-        SignalLocalMetrics.GroupMessageSend.cancel(messageId);
+        PirtchLocalMetrics.GroupMessageSend.cancel(messageId);
         return;
       }
 
@@ -277,45 +277,45 @@ public final class PushGroupSendJob extends PushSendJob {
       notifyMediaMessageDeliveryFailed(context, messageId);
     }
 
-    SignalLocalMetrics.GroupMessageSend.onJobFinished(messageId);
+    PirtchLocalMetrics.GroupMessageSend.onJobFinished(messageId);
   }
 
   @Override
   public void onRetry() {
-    SignalLocalMetrics.GroupMessageSend.cancel(messageId);
+    PirtchLocalMetrics.GroupMessageSend.cancel(messageId);
     super.onRetry();
   }
 
   @Override
   public void onFailure() {
-    SignalDatabase.messages().markAsSentFailed(messageId);
+    PirtchDatabase.messages().markAsSentFailed(messageId);
   }
 
   private List<SendMessageResult> deliver(OutgoingMessage message, @Nullable MessageRecord originalEditedMessage, @NonNull Recipient groupRecipient, @NonNull GroupRecord groupRecord, @NonNull List<Recipient> destinations)
       throws IOException, UntrustedIdentityException, UndeliverableMessageException, NoSessionException
   {
-    if (Utf8.size(message.getBody()) > SignalServiceMessageLimits.MAX_INLINE_BODY_SIZE_BYTES) {
-      throw new UndeliverableMessageException("The total body size was greater than our limit of " + SignalServiceMessageLimits.MAX_INLINE_BODY_SIZE_BYTES + " bytes.");
+    if (Utf8.size(message.getBody()) > PirtchServiceMessageLimits.MAX_INLINE_BODY_SIZE_BYTES) {
+      throw new UndeliverableMessageException("The total body size was greater than our limit of " + PirtchServiceMessageLimits.MAX_INLINE_BODY_SIZE_BYTES + " bytes.");
     }
 
     try {
       GroupId.Push                               groupId                          = groupRecipient.requireGroupId().requirePush();
       Optional<byte[]>                           profileKey                       = getProfileKey(groupRecipient);
-      Optional<SignalServiceDataMessage.Sticker> sticker                          = getStickerFor(message);
+      Optional<PirtchServiceDataMessage.Sticker> sticker                          = getStickerFor(message);
       List<SharedContact>                        sharedContacts                   = getSharedContactsFor(message);
-      List<SignalServicePreview>                 previews                         = getPreviewsFor(message);
-      List<SignalServiceDataMessage.Mention>     mentions                         = getMentionsFor(message.getMentions());
+      List<PirtchServicePreview>                 previews                         = getPreviewsFor(message);
+      List<PirtchServiceDataMessage.Mention>     mentions                         = getMentionsFor(message.getMentions());
       List<BodyRange>                            bodyRanges                       = getBodyRanges(message);
-      SignalServiceDataMessage.PollCreate        pollCreate                       = getPollCreate(message);
-      SignalServiceDataMessage.PollTerminate     pollTerminate                    = getPollTerminate(message);
-      SignalServiceDataMessage.PinnedMessage     pinnedMessage                    = getPinnedMessage(message);
+      PirtchServiceDataMessage.PollCreate        pollCreate                       = getPollCreate(message);
+      PirtchServiceDataMessage.PollTerminate     pollTerminate                    = getPollTerminate(message);
+      PirtchServiceDataMessage.PinnedMessage     pinnedMessage                    = getPinnedMessage(message);
       List<Attachment>                           attachments                      = message.getAttachments().stream().filter(attachment -> !attachment.isSticker()).collect(Collectors.toList());
-      List<SignalServiceAttachment>              attachmentPointers               = getAttachmentPointersFor(attachments);
-      boolean                                    hasPreviouslyDeliveredRecipients = SignalDatabase.groupReceipts()
+      List<PirtchServiceAttachment>              attachmentPointers               = getAttachmentPointersFor(attachments);
+      boolean                                    hasPreviouslyDeliveredRecipients = PirtchDatabase.groupReceipts()
                                                                                                   .getGroupReceiptInfo(messageId)
                                                                                                   .stream()
                                                                                                   .anyMatch(info -> info.getStatus() > GroupReceiptTable.STATUS_UNDELIVERED);
-      boolean                                    isRecipientUpdate                = hasPreviouslyDeliveredRecipients && SignalDatabase.messages().isSent(messageId);
+      boolean                                    isRecipientUpdate                = hasPreviouslyDeliveredRecipients && PirtchDatabase.messages().isSent(messageId);
 
       if (message.getStoryType().isStory()) {
         if (groupRecord.isAnnouncementGroup() && !groupRecord.isAdmin(Recipient.self())) {
@@ -327,19 +327,19 @@ public final class PushGroupSendJob extends PushSendJob {
         }
 
         GroupTable.V2GroupProperties v2GroupProperties = groupRecord.requireV2GroupProperties();
-        SignalServiceGroupV2 groupContext = SignalServiceGroupV2.newBuilder(v2GroupProperties.getGroupMasterKey())
+        PirtchServiceGroupV2 groupContext = PirtchServiceGroupV2.newBuilder(v2GroupProperties.getGroupMasterKey())
                                                                 .withRevision(v2GroupProperties.getGroupRevision())
                                                                 .build();
 
-        final SignalServiceStoryMessage storyMessage;
+        final PirtchServiceStoryMessage storyMessage;
         if (message.getStoryType().isTextStory()) {
-          storyMessage = SignalServiceStoryMessage.forTextAttachment(Recipient.self().getProfileKey(),
+          storyMessage = PirtchServiceStoryMessage.forTextAttachment(Recipient.self().getProfileKey(),
                                                                      groupContext,
                                                                      StorySendUtil.deserializeBodyToStoryTextAttachment(message, this::getPreviewsFor),
                                                                      message.getStoryType().isStoryWithReplies(),
                                                                      bodyRanges);
         } else if (!attachmentPointers.isEmpty()) {
-          storyMessage = SignalServiceStoryMessage.forFileAttachment(Recipient.self().getProfileKey(), groupContext, attachmentPointers.get(0), message.getStoryType().isStoryWithReplies(), bodyRanges);
+          storyMessage = PirtchServiceStoryMessage.forFileAttachment(Recipient.self().getProfileKey(), groupContext, attachmentPointers.get(0), message.getStoryType().isStoryWithReplies(), bodyRanges);
         } else {
           throw new UndeliverableMessageException("No attachment on non-text story.");
         }
@@ -349,7 +349,7 @@ public final class PushGroupSendJob extends PushSendJob {
         if (message.isV2Group()) {
           MessageGroupContext.GroupV2Properties properties   = message.requireGroupV2Properties();
           GroupContextV2                        groupContext = properties.getGroupContext();
-          SignalServiceGroupV2.Builder builder = SignalServiceGroupV2.newBuilder(properties.getGroupMasterKey())
+          PirtchServiceGroupV2.Builder builder = PirtchServiceGroupV2.newBuilder(properties.getGroupMasterKey())
                                                                      .withRevision(groupContext.revision);
 
           ByteString groupChange = groupContext.groupChange;
@@ -363,8 +363,8 @@ public final class PushGroupSendJob extends PushSendJob {
             }
           }
 
-          SignalServiceGroupV2 group = builder.build();
-          SignalServiceDataMessage groupDataMessage = SignalServiceDataMessage.newBuilder()
+          PirtchServiceGroupV2 group = builder.build();
+          PirtchServiceDataMessage groupDataMessage = PirtchServiceDataMessage.newBuilder()
                                                                               .withTimestamp(message.getSentTimeMillis())
                                                                               .withExpiration(groupRecipient.getExpiresInSeconds())
                                                                               .asGroupMessage(group)
@@ -381,12 +381,12 @@ public final class PushGroupSendJob extends PushSendJob {
           throw new UndeliverableMessageException("Non-admins cannot send messages in announcement groups!");
         }
 
-        SignalServiceDataMessage.Builder builder = SignalServiceDataMessage.newBuilder()
+        PirtchServiceDataMessage.Builder builder = PirtchServiceDataMessage.newBuilder()
                                                                            .withTimestamp(message.getSentTimeMillis());
 
         GroupUtil.setDataMessageGroupContext(builder, groupRecord);
 
-        SignalServiceDataMessage.Builder groupMessageBuilder = builder.withAttachments(attachmentPointers)
+        PirtchServiceDataMessage.Builder groupMessageBuilder = builder.withAttachments(attachmentPointers)
                                                                       .withBody(message.getBody())
                                                                       .withExpiration((int) (message.getExpiresIn() / 1000))
                                                                       .withViewOnce(message.isViewOnce())
@@ -403,13 +403,13 @@ public final class PushGroupSendJob extends PushSendJob {
 
         if (message.getParentStoryId() != null) {
           try {
-            MessageRecord storyRecord = SignalDatabase.messages().getMessageRecord(message.getParentStoryId().asMessageId().getId());
+            MessageRecord storyRecord = PirtchDatabase.messages().getMessageRecord(message.getParentStoryId().asMessageId().getId());
             Recipient     storyAuthor = storyRecord.getFromRecipient();
 
-            SignalServiceDataMessage.StoryContext storyContext = new SignalServiceDataMessage.StoryContext(storyAuthor.requireServiceId(), storyRecord.getDateSent());
+            PirtchServiceDataMessage.StoryContext storyContext = new PirtchServiceDataMessage.StoryContext(storyAuthor.requireServiceId(), storyRecord.getDateSent());
             groupMessageBuilder.withStoryContext(storyContext);
 
-            Optional<SignalServiceDataMessage.Reaction> reaction = getStoryReactionFor(message, storyContext);
+            Optional<PirtchServiceDataMessage.Reaction> reaction = getStoryReactionFor(message, storyContext);
             if (reaction.isPresent()) {
               groupMessageBuilder.withReaction(reaction.get());
               groupMessageBuilder.withBody(null);
@@ -421,8 +421,8 @@ public final class PushGroupSendJob extends PushSendJob {
           groupMessageBuilder.withQuote(getQuoteFor(message).orElse(null));
         }
 
-        SignalServiceDataMessage groupMessage = groupMessageBuilder.build();
-        SignalServiceEditMessage editMessage = originalEditedMessage != null ? new SignalServiceEditMessage(originalEditedMessage.getDateSent(), groupMessage)
+        PirtchServiceDataMessage groupMessage = groupMessageBuilder.build();
+        PirtchServiceEditMessage editMessage = originalEditedMessage != null ? new PirtchServiceEditMessage(originalEditedMessage.getDateSent(), groupMessage)
                                                                              : null;
 
         Log.i(TAG, JobLogger.format(this, "Beginning message send."));
@@ -462,7 +462,7 @@ public final class PushGroupSendJob extends PushSendJob {
                                          @NonNull Set<IdentityKeyMismatch> existingIdentityMismatches)
       throws RetryLaterException, ProofRequiredException
   {
-    MessageTable        database   = SignalDatabase.messages();
+    MessageTable        database   = PirtchDatabase.messages();
     RecipientAccessList accessList = new RecipientAccessList(target);
 
     List<NetworkFailure> networkFailures = results.stream().filter(SendMessageResult::isNetworkFailure).map(result -> new NetworkFailure(accessList.requireIdByAddress(result.getAddress()))).collect(Collectors.toList());
@@ -487,7 +487,7 @@ public final class PushGroupSendJob extends PushSendJob {
                                networkFailures.size(), identityMismatches.size(), proofRequired != null, unregisteredRecipients.size()));
     }
 
-    RecipientTable recipientTable = SignalDatabase.recipients();
+    RecipientTable recipientTable = PirtchDatabase.recipients();
     for (RecipientId unregistered : unregisteredRecipients) {
       recipientTable.markUnregistered(unregistered);
     }
@@ -502,7 +502,7 @@ public final class PushGroupSendJob extends PushSendJob {
     existingIdentityMismatches.addAll(identityMismatches);
     database.setMismatchedIdentities(messageId, existingIdentityMismatches);
 
-    SignalDatabase.groupReceipts().setUnidentified(successUnidentifiedStatus, messageId);
+    PirtchDatabase.groupReceipts().setUnidentified(successUnidentifiedStatus, messageId);
 
     if (proofRequired != null) {
       ProofRequiredExceptionHandler.Result result = ProofRequiredExceptionHandler.handle(context, proofRequired, groupRecipient, threadId, messageId);
@@ -519,10 +519,10 @@ public final class PushGroupSendJob extends PushSendJob {
       markAttachmentsUploaded(messageId, message);
 
       // For scheduled messages, which may not have updated the thread with it's snippet yet
-      SignalDatabase.threads().updateSilently(threadId, false);
+      PirtchDatabase.threads().updateSilently(threadId, false);
 
       if (skippedRecipients.size() > 0) {
-        SignalDatabase.groupReceipts().setSkipped(skippedRecipients, messageId);
+        PirtchDatabase.groupReceipts().setSkipped(skippedRecipients, messageId);
       }
 
       if (message.getExpiresIn() > 0 && !message.isExpirationUpdate()) {
@@ -532,7 +532,7 @@ public final class PushGroupSendJob extends PushSendJob {
       }
 
       if (message.isViewOnce()) {
-        SignalDatabase.attachments().deleteAttachmentFilesForViewOnceMessage(messageId);
+        PirtchDatabase.attachments().deleteAttachmentFilesForViewOnceMessage(messageId);
       }
 
       if (message.getStoryType().isStory()) {
@@ -564,7 +564,7 @@ public final class PushGroupSendJob extends PushSendJob {
   }
 
   private static @NonNull GroupRecipientResult getGroupMessageRecipients(@NonNull GroupId groupId, long messageId) {
-    List<GroupReceiptInfo> destinations = SignalDatabase.groupReceipts().getGroupReceiptInfo(messageId);
+    List<GroupReceiptInfo> destinations = PirtchDatabase.groupReceipts().getGroupReceiptInfo(messageId);
 
     List<Recipient> possible;
 
@@ -575,7 +575,7 @@ public final class PushGroupSendJob extends PushSendJob {
                              .distinct().collect(Collectors.toList());
     } else {
       Log.w(TAG, "No destinations found for group message " + groupId + " using current group membership");
-      possible = SignalDatabase.groups()
+      possible = PirtchDatabase.groups()
                                .getGroupMembers(groupId, GroupTable.MemberSet.FULL_MEMBERS_EXCLUDING_SELF).stream()
                                .map(Recipient::resolve)
                                .distinct().collect(Collectors.toList());

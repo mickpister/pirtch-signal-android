@@ -32,10 +32,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.signal.core.ui.compose.rememberIsInPipMode
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.util.concurrent.LifecycleDisposable
-import org.signal.core.util.logging.Log
+import org.pirtch.core.ui.compose.rememberIsInPipMode
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.util.concurrent.LifecycleDisposable
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.calls.links.EditCallLinkNameDialogFragment
 import org.thoughtcrime.securesms.components.webrtc.CallParticipantListUpdate
@@ -47,7 +47,7 @@ import org.thoughtcrime.securesms.components.webrtc.controls.ControlsAndInfoView
 import org.thoughtcrime.securesms.components.webrtc.controls.RaiseHandSnackbar
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.events.WebRtcViewModel
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.keyvalue.getPreferredVariation
 import org.thoughtcrime.securesms.keyvalue.reactions
 import org.thoughtcrime.securesms.reactions.any.ReactWithAnyEmojiBottomSheetDialogFragment
@@ -209,7 +209,7 @@ class ComposeCallScreenMediator(private val activity: WebRtcCallActivity, viewMo
 
       val controlAndInfoState by controlsAndInfoViewModel.state
 
-      SignalTheme(isDarkMode = true) {
+      PirtchTheme(isDarkMode = true) {
         CallScreen(
           callRecipient = recipient,
           webRtcCallState = webRtcCallState,
@@ -427,12 +427,12 @@ class ComposeCallScreenMediator(private val activity: WebRtcCallActivity, viewMo
   }
 
   override fun onReactClick(reaction: String) {
-    AppDependencies.signalCallManager.react(reaction)
+    AppDependencies.pirtchCallManager.react(reaction)
     callScreenViewModel.callScreenState.update { it.copy(displayAdditionalActionsDialog = false) }
   }
 
   override fun onRaiseHandClick(raised: Boolean) {
-    AppDependencies.signalCallManager.raiseHand(raised)
+    AppDependencies.pirtchCallManager.raiseHand(raised)
     callScreenViewModel.callScreenState.update { it.copy(displayAdditionalActionsDialog = false) }
   }
 
@@ -443,7 +443,7 @@ class ComposeCallScreenMediator(private val activity: WebRtcCallActivity, viewMo
 
   override fun onLogBookmarkClick() {
     callScreenViewModel.callScreenState.update { it.copy(displayAdditionalActionsDialog = false) }
-    AppDependencies.signalCallManager.logBookmarkMessage()
+    AppDependencies.pirtchCallManager.logBookmarkMessage()
     Toast.makeText(activity, "Marked a problem happening now in logs", Toast.LENGTH_SHORT).show()
   }
 
@@ -459,8 +459,8 @@ class ComposeCallScreenMediator(private val activity: WebRtcCallActivity, viewMo
     val callState = MutableStateFlow(WebRtcViewModel.State.IDLE)
     val callScreenState = MutableStateFlow(
       CallScreenState(
-        reactions = SignalStore.emoji.reactions.map {
-          SignalStore.emoji.getPreferredVariation(it)
+        reactions = PirtchStore.emoji.reactions.map {
+          PirtchStore.emoji.getPreferredVariation(it)
         }.toPersistentList()
       )
     )

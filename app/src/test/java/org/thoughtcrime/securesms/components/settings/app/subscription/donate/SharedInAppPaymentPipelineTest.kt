@@ -14,17 +14,17 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.donations.CreditCardPaymentSource
-import org.signal.donations.InAppPaymentType
-import org.signal.donations.PayPalPaymentSource
-import org.signal.donations.SEPADebitPaymentSource
-import org.signal.donations.StripeApi
+import org.pirtch.donations.CreditCardPaymentSource
+import org.pirtch.donations.InAppPaymentType
+import org.pirtch.donations.PayPalPaymentSource
+import org.pirtch.donations.SEPADebitPaymentSource
+import org.pirtch.donations.StripeApi
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository.toErrorSource
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsTestRule
 import org.thoughtcrime.securesms.components.settings.app.subscription.errors.DonationError
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.InAppPaymentPayPalOneTimeSetupJob
@@ -64,7 +64,7 @@ class SharedInAppPaymentPipelineTest {
       Completable.complete()
     }
 
-    every { SignalDatabase.inAppPayments.getById(inAppPayment.id) } returns inAppPayment
+    every { PirtchDatabase.inAppPayments.getById(inAppPayment.id) } returns inAppPayment
 
     val test = SharedInAppPaymentPipeline.awaitTransaction(
       inAppPayment.id,
@@ -98,7 +98,7 @@ class SharedInAppPaymentPipelineTest {
       Completable.complete()
     }
 
-    every { SignalDatabase.inAppPayments.getById(inAppPayment.id) } returns inAppPayment
+    every { PirtchDatabase.inAppPayments.getById(inAppPayment.id) } returns inAppPayment
 
     val test = SharedInAppPaymentPipeline.awaitTransaction(
       inAppPayment.id,
@@ -127,7 +127,7 @@ class SharedInAppPaymentPipelineTest {
       Completable.complete()
     }
 
-    every { SignalDatabase.inAppPayments.getById(inAppPayment.id) } returns inAppPayment
+    every { PirtchDatabase.inAppPayments.getById(inAppPayment.id) } returns inAppPayment
 
     val test = SharedInAppPaymentPipeline.awaitTransaction(
       inAppPayment.id,
@@ -162,7 +162,7 @@ class SharedInAppPaymentPipelineTest {
       Completable.complete()
     }
 
-    every { SignalDatabase.inAppPayments.getById(inAppPayment.id) } returns inAppPayment
+    every { PirtchDatabase.inAppPayments.getById(inAppPayment.id) } returns inAppPayment
 
     val test = SharedInAppPaymentPipeline.awaitTransaction(
       inAppPayment.id,
@@ -188,7 +188,7 @@ class SharedInAppPaymentPipelineTest {
       Completable.complete()
     }
 
-    every { SignalDatabase.inAppPayments.getById(inAppPayment.id) } returns inAppPayment
+    every { PirtchDatabase.inAppPayments.getById(inAppPayment.id) } returns inAppPayment
 
     val test = SharedInAppPaymentPipeline.awaitTransaction(
       inAppPayment.id,
@@ -223,7 +223,7 @@ class SharedInAppPaymentPipelineTest {
       Completable.complete()
     }
 
-    every { SignalDatabase.inAppPayments.getById(inAppPayment.id) } returns inAppPayment
+    every { PirtchDatabase.inAppPayments.getById(inAppPayment.id) } returns inAppPayment
 
     val test = SharedInAppPaymentPipeline.awaitTransaction(
       inAppPayment.id,
@@ -255,7 +255,7 @@ class SharedInAppPaymentPipelineTest {
       Completable.complete()
     }
 
-    every { SignalDatabase.inAppPayments.getById(inAppPayment.id) } returns inAppPayment
+    every { PirtchDatabase.inAppPayments.getById(inAppPayment.id) } returns inAppPayment
 
     val test = SharedInAppPaymentPipeline.awaitTransaction(
       inAppPayment.id,
@@ -289,7 +289,7 @@ class SharedInAppPaymentPipelineTest {
       Completable.complete()
     }
 
-    every { SignalDatabase.inAppPayments.getById(inAppPayment.id) } returns inAppPayment
+    every { PirtchDatabase.inAppPayments.getById(inAppPayment.id) } returns inAppPayment
 
     val test = SharedInAppPaymentPipeline.awaitTransaction(
       inAppPayment.id,
@@ -323,7 +323,7 @@ class SharedInAppPaymentPipelineTest {
       Completable.complete()
     }
 
-    every { SignalDatabase.inAppPayments.getById(inAppPayment.id) } returns inAppPayment
+    every { PirtchDatabase.inAppPayments.getById(inAppPayment.id) } returns inAppPayment
 
     val test = SharedInAppPaymentPipeline.awaitTransaction(
       inAppPayment.id,
@@ -366,7 +366,7 @@ class SharedInAppPaymentPipelineTest {
       Completable.complete()
     }
 
-    every { SignalDatabase.inAppPayments.getById(inAppPayment.id) } returns inAppPayment
+    every { PirtchDatabase.inAppPayments.getById(inAppPayment.id) } returns inAppPayment
 
     val test = SharedInAppPaymentPipeline.awaitTransaction(
       inAppPayment.id,
@@ -406,7 +406,7 @@ class SharedInAppPaymentPipelineTest {
       Completable.complete()
     }
 
-    every { SignalDatabase.inAppPayments.getById(inAppPayment.id) } returns inAppPayment
+    every { PirtchDatabase.inAppPayments.getById(inAppPayment.id) } returns inAppPayment
 
     val test = SharedInAppPaymentPipeline.awaitTransaction(
       inAppPayment.id,
@@ -438,7 +438,7 @@ class SharedInAppPaymentPipelineTest {
       Completable.complete()
     }
 
-    every { SignalDatabase.inAppPayments.getById(inAppPayment.id) } returns inAppPayment
+    every { PirtchDatabase.inAppPayments.getById(inAppPayment.id) } returns inAppPayment
 
     val test = SharedInAppPaymentPipeline.awaitTransaction(
       inAppPayment.id,
@@ -476,7 +476,7 @@ class SharedInAppPaymentPipelineTest {
       Completable.complete()
     }
 
-    every { SignalDatabase.inAppPayments.getById(inAppPayment.id) } returns inAppPayment
+    every { PirtchDatabase.inAppPayments.getById(inAppPayment.id) } returns inAppPayment
 
     val test = SharedInAppPaymentPipeline.awaitTransaction(
       inAppPayment.id,

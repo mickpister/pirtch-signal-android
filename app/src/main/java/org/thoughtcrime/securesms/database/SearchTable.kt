@@ -9,10 +9,10 @@ import android.text.TextUtils
 import androidx.sqlite.db.SupportSQLiteDatabase
 import net.zetetic.database.sqlcipher.SQLiteDatabase
 import org.intellij.lang.annotations.Language
-import org.signal.core.database.SqlUtil
-import org.signal.core.database.withinTransaction
-import org.signal.core.util.ThreadUtil
-import org.signal.core.util.logging.Log
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.util.ThreadUtil
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.dependencies.ApplicationDependencyProvider
 import org.thoughtcrime.securesms.jobs.RebuildMessageSearchIndexJob
@@ -21,7 +21,7 @@ import org.thoughtcrime.securesms.jobs.RebuildMessageSearchIndexJob
  * Contains all databases necessary for full-text search (FTS).
  */
 @SuppressLint("RecipientIdDatabaseReferenceUsage", "ThreadIdDatabaseReferenceUsage") // Handles updates via triggers
-class SearchTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTable(context, databaseHelper) {
+class SearchTable(context: Context, databaseHelper: PirtchDatabase) : DatabaseTable(context, databaseHelper) {
   companion object {
     private val TAG = Log.tag(SearchTable::class.java)
 
@@ -199,7 +199,7 @@ class SearchTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTa
    * requirements, and be called with a matching [restoreAfterMessageDeleteTrigger] before the transaction completes.
    */
   fun dropAfterMessageDeleteTrigger() {
-    check(SignalDatabase.inTransaction)
+    check(PirtchDatabase.inTransaction)
     writableDatabase.execSQL("DROP TRIGGER IF EXISTS $TRIGGER_AFTER_DELETE")
   }
 
@@ -208,7 +208,7 @@ class SearchTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTa
    * after calling [dropAfterMessageDeleteTrigger] and performing the dropped trigger's actions manually.
    */
   fun restoreAfterMessageDeleteTrigger() {
-    check(SignalDatabase.inTransaction)
+    check(PirtchDatabase.inTransaction)
     writableDatabase.execSQL(AFTER_MESSAGE_DELETE_TRIGGER)
   }
 

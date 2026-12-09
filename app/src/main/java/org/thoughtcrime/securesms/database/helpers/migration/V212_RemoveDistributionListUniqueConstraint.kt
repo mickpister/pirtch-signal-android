@@ -6,16 +6,16 @@
 package org.thoughtcrime.securesms.database.helpers.migration
 
 import android.app.Application
-import org.signal.core.database.SqlUtil
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.logging.Log
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 
 /**
  * The android app was the only one enforcing unique story names.
  * It's been decided dupes are ok, so we get to do the table recreation dance.
  */
-object V212_RemoveDistributionListUniqueConstraint : SignalDatabaseMigration {
+object V212_RemoveDistributionListUniqueConstraint : PirtchDatabaseMigration {
 
   private val TAG = Log.tag(V212_RemoveDistributionListUniqueConstraint::class.java)
 

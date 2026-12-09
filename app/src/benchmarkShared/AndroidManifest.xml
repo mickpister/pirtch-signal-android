@@ -8,18 +8,18 @@
         <profileable android:shell="true" />
 
         <activity
-            android:name="org.signal.benchmark.BenchmarkSetupActivity"
+            android:name="org.pirtch.benchmark.BenchmarkSetupActivity"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
             android:exported="true"
             android:launchMode="singleTask"
-            android:theme="@style/Theme.Signal.DayNight.NoActionBar"
+            android:theme="@style/Theme.Pirtch.DayNight.NoActionBar"
             android:windowSoftInputMode="stateHidden" />
 
         <receiver
-            android:name="org.signal.benchmark.BenchmarkCommandReceiver"
+            android:name="org.pirtch.benchmark.BenchmarkCommandReceiver"
             android:exported="true">
             <intent-filter>
-                <action android:name="org.signal.benchmark.action.COMMAND" />
+                <action android:name="org.pirtch.benchmark.action.COMMAND" />
             </intent-filter>
         </receiver>
 

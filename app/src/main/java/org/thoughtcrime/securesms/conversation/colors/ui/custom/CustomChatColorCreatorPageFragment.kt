@@ -28,13 +28,13 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.Navigation
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import org.signal.core.ui.util.ViewUtil
-import org.signal.core.util.Util
+import org.pirtch.core.ui.util.ViewUtil
+import org.pirtch.core.util.Util
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.conversation.colors.ChatColors
 import org.thoughtcrime.securesms.conversation.colors.ui.ChatColorPreviewView
 import org.thoughtcrime.securesms.conversation.colors.ui.ChatColorSelectionViewModel
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.util.SystemWindowInsetsSetter
 import org.thoughtcrime.securesms.util.customizeOnDraw
 
@@ -207,9 +207,9 @@ class CustomChatColorCreatorPageFragment :
       }
     }
 
-    if (page == 1 && SignalStore.chatColors.shouldShowGradientTooltip) {
+    if (page == 1 && PirtchStore.chatColors.shouldShowGradientTooltip) {
       view.post {
-        SignalStore.chatColors.shouldShowGradientTooltip = false
+        PirtchStore.chatColors.shouldShowGradientTooltip = false
         val contentView = layoutInflater.inflate(R.layout.gradient_tool_tooltip, view as ViewGroup, false)
         val popupWindow = PopupWindow(contentView, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
 
@@ -338,7 +338,7 @@ class CustomChatColorCreatorPageFragment :
   private class ThumbDrawable(context: Context) : Drawable() {
 
     private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-      color = ContextCompat.getColor(context, R.color.signal_background_primary)
+      color = ContextCompat.getColor(context, R.color.pirtch_background_primary)
     }
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {

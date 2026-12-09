@@ -13,16 +13,16 @@ import androidx.core.app.NotificationManagerCompat;
 import androidx.core.app.TaskStackBuilder;
 import androidx.core.content.ContextCompat;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.SetUtil;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.SetUtil;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.conversation.NewConversationActivity;
 import org.thoughtcrime.securesms.conversationlist.model.ConversationFilter;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.ThreadTable;
 import org.thoughtcrime.securesms.jobmanager.Job;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.MainActivity;
 import org.thoughtcrime.securesms.notifications.NotificationChannels;
 import org.thoughtcrime.securesms.notifications.NotificationIds;
@@ -59,25 +59,25 @@ public class UserNotificationMigrationJob extends MigrationJob {
 
   @Override
   void performMigration() {
-    if (!SignalStore.account().isRegistered()   ||
-        SignalStore.account().getE164() == null ||
-        SignalStore.account().getAci() == null)
+    if (!PirtchStore.account().isRegistered()   ||
+        PirtchStore.account().getE164() == null ||
+        PirtchStore.account().getAci() == null)
     {
       Log.w(TAG, "Not registered! Skipping.");
       return;
     }
 
-    if (!SignalStore.settings().isNotifyWhenContactJoinsSignal()) {
+    if (!PirtchStore.settings().isNotifyWhenContactJoinsPirtch()) {
       Log.w(TAG, "New contact notifications disabled! Skipping.");
       return;
     }
 
-    if (SignalStore.misc().getFirstInstallVersion() < 759) {
+    if (PirtchStore.misc().getFirstInstallVersion() < 759) {
       Log.w(TAG, "Install is older than v5.0.8. Skipping.");
       return;
     }
 
-    ThreadTable threadTable = SignalDatabase.threads();
+    ThreadTable threadTable = PirtchDatabase.threads();
 
     int threadCount = threadTable.getUnarchivedConversationListCount(ConversationFilter.OFF, null) +
                       threadTable.getArchivedConversationListCount(ConversationFilter.OFF);
@@ -87,8 +87,8 @@ public class UserNotificationMigrationJob extends MigrationJob {
       return;
     }
 
-    Set<RecipientId>  registered               = SignalDatabase.recipients().getRegistered();
-    List<RecipientId> systemContacts           = SignalDatabase.recipients().getSystemContacts();
+    Set<RecipientId>  registered               = PirtchDatabase.recipients().getRegistered();
+    List<RecipientId> systemContacts           = PirtchDatabase.recipients().getSystemContacts();
     Set<RecipientId>  registeredSystemContacts = SetUtil.intersection(registered, systemContacts);
     Set<RecipientId>  threadRecipients         = threadTable.getAllThreadRecipients();
 
@@ -102,7 +102,7 @@ public class UserNotificationMigrationJob extends MigrationJob {
       return;
     }
 
-    String message = context.getResources().getQuantityString(R.plurals.UserNotificationMigrationJob_d_contacts_are_on_signal,
+    String message = context.getResources().getQuantityString(R.plurals.UserNotificationMigrationJob_d_contacts_are_on_pirtch,
                                                               registeredSystemContacts.size(),
                                                               registeredSystemContacts.size());
 

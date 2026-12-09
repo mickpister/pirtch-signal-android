@@ -4,8 +4,8 @@ import assertk.assertThat
 import assertk.assertions.containsOnly
 import assertk.assertions.isEmpty
 import org.junit.Test
-import org.signal.core.models.ServiceId
-import org.signal.core.util.logging.Log.initialize
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.util.logging.Log.initialize
 import org.thoughtcrime.securesms.crypto.ProfileKeyUtil
 import org.thoughtcrime.securesms.testutil.LogRecorder
 import java.util.UUID

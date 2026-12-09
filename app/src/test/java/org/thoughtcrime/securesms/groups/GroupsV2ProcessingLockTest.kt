@@ -15,11 +15,11 @@ import io.mockk.unmockkStatic
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
-import org.signal.core.util.ThreadUtil
-import org.signal.core.util.groups.GroupChangeBusyException
+import org.pirtch.core.util.ThreadUtil
+import org.pirtch.core.util.groups.GroupChangeBusyException
 import org.signal.libsignal.zkgroup.groups.GroupIdentifier
-import org.signal.remoteconfig.RemoteConfig
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.remoteconfig.RemoteConfig
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import java.io.Closeable
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.ExecutorService
@@ -44,7 +44,7 @@ class GroupsV2ProcessingLockTest {
     every { ThreadUtil.isMainThread() } returns false
     mockkObject(RemoteConfig)
     mockkStatic(RemoteConfig::class)
-    mockkObject(SignalDatabase.Companion)
+    mockkObject(PirtchDatabase.Companion)
     every { RemoteConfig.internalUser } returns false
     executor = Executors.newCachedThreadPool()
   }
@@ -52,7 +52,7 @@ class GroupsV2ProcessingLockTest {
   @After
   fun tearDown() {
     executor.shutdownNow()
-    unmockkObject(SignalDatabase.Companion)
+    unmockkObject(PirtchDatabase.Companion)
     unmockkStatic(RemoteConfig::class)
     unmockkObject(RemoteConfig)
     unmockkStatic(ThreadUtil::class)
@@ -202,7 +202,7 @@ class GroupsV2ProcessingLockTest {
 
   private fun asInternalUser() {
     every { RemoteConfig.internalUser } returns true
-    every { SignalDatabase.inTransaction } returns false
+    every { PirtchDatabase.inTransaction } returns false
   }
 
   private fun holdSingleGroup(groupId: GroupId.V2): Holder {

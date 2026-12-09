@@ -16,33 +16,33 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import org.signal.core.models.AccountEntropyPool
-import org.signal.core.models.MasterKey
-import org.signal.core.models.ServiceId
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.ServiceId.PNI
-import org.signal.core.models.backup.MediaRootBackupKey
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Base64
-import org.signal.core.util.PinHashUtil
-import org.signal.core.util.crypto.DeviceNameCipher
-import org.signal.core.util.eventbus.EventBus
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.AccountEntropyPool
+import org.pirtch.core.models.MasterKey
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.ServiceId.PNI
+import org.pirtch.core.models.backup.MediaRootBackupKey
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.PinHashUtil
+import org.pirtch.core.util.crypto.DeviceNameCipher
+import org.pirtch.core.util.eventbus.EventBus
+import org.pirtch.core.util.logging.Log
 import org.signal.libsignal.protocol.IdentityKeyPair
 import org.signal.libsignal.protocol.util.KeyHelper
 import org.signal.libsignal.zkgroup.profiles.ProfileKey
-import org.signal.network.NetworkResult
-import org.signal.network.crypto.UnidentifiedAccess
-import org.signal.storage.keyvalue.PhoneNumberPrivacyValues
-import org.signal.storage.protos.LocalRegistrationMetadata
+import org.pirtch.network.NetworkResult
+import org.pirtch.network.crypto.UnidentifiedAccess
+import org.pirtch.storage.keyvalue.PhoneNumberPrivacyValues
+import org.pirtch.storage.protos.LocalRegistrationMetadata
 import org.thoughtcrime.securesms.AppCapabilities
 import org.thoughtcrime.securesms.crypto.PreKeyUtil
 import org.thoughtcrime.securesms.crypto.ProfileKeyUtil
 import org.thoughtcrime.securesms.crypto.SenderKeyUtil
 import org.thoughtcrime.securesms.crypto.storage.PreKeyMetadataStore
-import org.thoughtcrime.securesms.crypto.storage.SignalServiceAccountDataStoreImpl
+import org.thoughtcrime.securesms.crypto.storage.PirtchServiceAccountDataStoreImpl
 import org.thoughtcrime.securesms.database.IdentityTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.gcm.FcmUtil
 import org.thoughtcrime.securesms.jobmanager.runJobBlocking
@@ -51,8 +51,8 @@ import org.thoughtcrime.securesms.jobs.DirectoryRefreshJob
 import org.thoughtcrime.securesms.jobs.PreKeysSyncJob
 import org.thoughtcrime.securesms.jobs.RefreshOwnProfileJob
 import org.thoughtcrime.securesms.jobs.RotateCertificateJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.pin.Svr3Migration
 import org.thoughtcrime.securesms.pin.SvrRepository
 import org.thoughtcrime.securesms.pin.SvrWrongPinException
@@ -73,19 +73,19 @@ import org.thoughtcrime.securesms.registration.fcm.PushChallengeRequest
 import org.thoughtcrime.securesms.registration.viewmodel.SvrAuthCredentialSet
 import org.thoughtcrime.securesms.service.DirectoryRefreshListener
 import org.thoughtcrime.securesms.service.RotateSignedPreKeyListener
-import org.whispersystems.signalservice.api.SvrNoDataException
-import org.whispersystems.signalservice.api.account.AccountAttributes
-import org.whispersystems.signalservice.api.account.DeviceAttributes
-import org.whispersystems.signalservice.api.account.PreKeyCollection
-import org.whispersystems.signalservice.api.link.TransferArchiveResponse
-import org.whispersystems.signalservice.api.push.SignalServiceAddress
-import org.whispersystems.signalservice.api.registration.RegistrationApi
-import org.whispersystems.signalservice.api.svr.Svr3Credentials
-import org.whispersystems.signalservice.internal.push.AuthCredentials
-import org.whispersystems.signalservice.internal.push.ProvisionMessage
-import org.whispersystems.signalservice.internal.push.PushServiceSocket
-import org.whispersystems.signalservice.internal.push.RegistrationSessionMetadataResponse
-import org.whispersystems.signalservice.internal.push.VerifyAccountResponse
+import org.whispersystems.pirtchservice.api.SvrNoDataException
+import org.whispersystems.pirtchservice.api.account.AccountAttributes
+import org.whispersystems.pirtchservice.api.account.DeviceAttributes
+import org.whispersystems.pirtchservice.api.account.PreKeyCollection
+import org.whispersystems.pirtchservice.api.link.TransferArchiveResponse
+import org.whispersystems.pirtchservice.api.push.PirtchServiceAddress
+import org.whispersystems.pirtchservice.api.registration.RegistrationApi
+import org.whispersystems.pirtchservice.api.svr.Svr3Credentials
+import org.whispersystems.pirtchservice.internal.push.AuthCredentials
+import org.whispersystems.pirtchservice.internal.push.ProvisionMessage
+import org.whispersystems.pirtchservice.internal.push.PushServiceSocket
+import org.whispersystems.pirtchservice.internal.push.RegistrationSessionMetadataResponse
+import org.whispersystems.pirtchservice.internal.push.VerifyAccountResponse
 import java.io.IOException
 import java.nio.charset.StandardCharsets
 import java.util.Locale
@@ -119,10 +119,10 @@ object RegistrationRepository {
   @JvmStatic
   fun getRegistrationId(): Int {
     // TODO [regv2]: make creation more explicit instead of hiding it in this getter
-    var registrationId = SignalStore.account.registrationId
+    var registrationId = PirtchStore.account.registrationId
     if (registrationId == 0) {
       registrationId = KeyHelper.generateRegistrationId(false)
-      SignalStore.account.registrationId = registrationId
+      PirtchStore.account.registrationId = registrationId
     }
     return registrationId
   }
@@ -133,10 +133,10 @@ object RegistrationRepository {
   @JvmStatic
   fun getPniRegistrationId(): Int {
     // TODO [regv2]: make creation more explicit instead of hiding it in this getter
-    var pniRegistrationId = SignalStore.account.pniRegistrationId
+    var pniRegistrationId = PirtchStore.account.pniRegistrationId
     if (pniRegistrationId == 0) {
       pniRegistrationId = KeyHelper.generateRegistrationId(false)
-      SignalStore.account.pniRegistrationId = pniRegistrationId
+      PirtchStore.account.pniRegistrationId = pniRegistrationId
     }
     return pniRegistrationId
   }
@@ -147,7 +147,7 @@ object RegistrationRepository {
   @JvmStatic
   suspend fun getProfileKey(e164: String): ProfileKey = withContext(Dispatchers.Default) {
     // TODO [regv2]: make creation more explicit instead of hiding it in this getter
-    val recipientTable = SignalDatabase.recipients
+    val recipientTable = PirtchDatabase.recipients
     val recipient = recipientTable.getByE164(e164)
     var profileKey = if (recipient.isPresent) {
       ProfileKeyUtil.profileKeyOrNull(Recipient.resolved(recipient.get()).profileKey)
@@ -169,24 +169,24 @@ object RegistrationRepository {
     Log.v(TAG, "registerAccountLocally()")
     val linkedDeviceInfo = data.linkedDeviceInfo
     if (linkedDeviceInfo != null) {
-      SignalStore.account.deviceId = linkedDeviceInfo.deviceId
-      SignalStore.account.deviceName = linkedDeviceInfo.deviceName
+      PirtchStore.account.deviceId = linkedDeviceInfo.deviceId
+      PirtchStore.account.deviceName = linkedDeviceInfo.deviceName
     }
 
     val aciIdentityKeyPair = data.getAciIdentityKeyPair()
     val pniIdentityKeyPair = data.getPniIdentityKeyPair()
-    SignalStore.account.restoreAciIdentityKeyFromBackup(aciIdentityKeyPair.publicKey.serialize(), aciIdentityKeyPair.privateKey.serialize())
-    SignalStore.account.restorePniIdentityKeyFromBackup(pniIdentityKeyPair.publicKey.serialize(), pniIdentityKeyPair.privateKey.serialize())
+    PirtchStore.account.restoreAciIdentityKeyFromBackup(aciIdentityKeyPair.publicKey.serialize(), aciIdentityKeyPair.privateKey.serialize())
+    PirtchStore.account.restorePniIdentityKeyFromBackup(pniIdentityKeyPair.publicKey.serialize(), pniIdentityKeyPair.privateKey.serialize())
 
     val aciPreKeyCollection = data.getAciPreKeyCollection()
     val pniPreKeyCollection = data.getPniPreKeyCollection()
     val aci: ACI = ACI.parseOrThrow(data.aci)
     val pni: PNI = PNI.parseOrThrow(data.pni)
     val hasPin: Boolean = data.hasPin
-    val isAciChanged: Boolean = SignalStore.account.aci != aci
+    val isAciChanged: Boolean = PirtchStore.account.aci != aci
 
-    SignalStore.account.setAci(aci)
-    SignalStore.account.setPni(pni)
+    PirtchStore.account.setAci(aci)
+    PirtchStore.account.setPni(pni)
 
     AppDependencies.resetProtocolStores()
 
@@ -195,28 +195,28 @@ object RegistrationRepository {
     SenderKeyUtil.clearAllState()
 
     val aciProtocolStore = AppDependencies.protocolStore.aci()
-    val aciMetadataStore = SignalStore.account.aciPreKeys
+    val aciMetadataStore = PirtchStore.account.aciPreKeys
 
     val pniProtocolStore = AppDependencies.protocolStore.pni()
-    val pniMetadataStore = SignalStore.account.pniPreKeys
+    val pniMetadataStore = PirtchStore.account.pniPreKeys
 
     storeSignedAndLastResortPreKeys(aciProtocolStore, aciMetadataStore, aciPreKeyCollection)
     storeSignedAndLastResortPreKeys(pniProtocolStore, pniMetadataStore, pniPreKeyCollection)
 
-    val recipientTable = SignalDatabase.recipients
+    val recipientTable = PirtchDatabase.recipients
     val selfId = Recipient.trustedPush(aci, pni, data.e164).id
 
     recipientTable.setProfileSharing(selfId, true)
     recipientTable.markRegisteredOrThrow(selfId, aci)
     recipientTable.linkIdsForSelf(aci, pni, data.e164)
     recipientTable.setProfileKey(selfId, ProfileKey(data.profileKey.toByteArray()))
-    SignalStore.account.notSyncedRotatedSelfProfileKey = null
+    PirtchStore.account.notSyncedRotatedSelfProfileKey = null
 
     AppDependencies.recipientCache.clearSelf()
 
-    SignalStore.account.setE164(data.e164)
-    SignalStore.account.fcmToken = data.fcmToken
-    SignalStore.account.fcmEnabled = data.fcmEnabled
+    PirtchStore.account.setE164(data.e164)
+    PirtchStore.account.fcmToken = data.fcmToken
+    PirtchStore.account.fcmEnabled = data.fcmEnabled
 
     val now = System.currentTimeMillis()
     saveOwnIdentityKey(selfId, aci, aciProtocolStore, now)
@@ -224,21 +224,21 @@ object RegistrationRepository {
 
     if (linkedDeviceInfo != null) {
       linkedDeviceInfo.accountEntropyPool?.let {
-        SignalStore.account.setAccountEntropyPoolFromPrimaryDevice(AccountEntropyPool(it))
+        PirtchStore.account.setAccountEntropyPoolFromPrimaryDevice(AccountEntropyPool(it))
       }
 
       linkedDeviceInfo.mediaRootBackupKey?.let {
-        SignalStore.backup.mediaRootBackupKey = MediaRootBackupKey(it.toByteArray())
+        PirtchStore.backup.mediaRootBackupKey = MediaRootBackupKey(it.toByteArray())
       }
     }
 
-    SignalStore.account.setServicePassword(data.servicePassword)
-    SignalStore.account.setRegistered(registered = true, isAciChanged = isAciChanged)
-    SignalStore.registration.hasPromptedPushRegistration = true
-    SignalStore.account.isUnauthorizedReceived = false
+    PirtchStore.account.setServicePassword(data.servicePassword)
+    PirtchStore.account.setRegistered(registered = true, isAciChanged = isAciChanged)
+    PirtchStore.registration.hasPromptedPushRegistration = true
+    PirtchStore.account.isUnauthorizedReceived = false
 
     val masterKey = data.masterKey?.let { MasterKey(it.toByteArray()) }
-    SvrRepository.onRegistrationComplete(masterKey, data.pin, hasPin, data.reglockEnabled, SignalStore.account.restoredAccountEntropyPool)
+    SvrRepository.onRegistrationComplete(masterKey, data.pin, hasPin, data.reglockEnabled, PirtchStore.account.restoredAccountEntropyPool)
 
     AppDependencies.resetNetwork()
     AppDependencies.startNetwork()
@@ -256,7 +256,7 @@ object RegistrationRepository {
       DirectoryRefreshListener.schedule(context)
       RotateSignedPreKeyListener.schedule(context)
     } else {
-      SignalStore.account.isMultiDevice = true
+      PirtchStore.account.isMultiDevice = true
       jobManager.runJobBlocking(RefreshOwnProfileJob(), 30.seconds)
 
       jobManager.add(RotateCertificateJob())
@@ -265,7 +265,7 @@ object RegistrationRepository {
   }
 
   @JvmStatic
-  private fun saveOwnIdentityKey(selfId: RecipientId, serviceId: ServiceId, protocolStore: SignalServiceAccountDataStoreImpl, now: Long) {
+  private fun saveOwnIdentityKey(selfId: RecipientId, serviceId: ServiceId, protocolStore: PirtchServiceAccountDataStoreImpl, now: Long) {
     protocolStore.identities().saveIdentityWithoutSideEffects(
       selfId,
       serviceId,
@@ -278,7 +278,7 @@ object RegistrationRepository {
   }
 
   @JvmStatic
-  private fun storeSignedAndLastResortPreKeys(protocolStore: SignalServiceAccountDataStoreImpl, metadataStore: PreKeyMetadataStore, preKeyCollection: PreKeyCollection) {
+  private fun storeSignedAndLastResortPreKeys(protocolStore: PirtchServiceAccountDataStoreImpl, metadataStore: PreKeyMetadataStore, preKeyCollection: PreKeyCollection) {
     PreKeyUtil.storeSignedPreKey(protocolStore, metadataStore, preKeyCollection.signedPreKey)
     metadataStore.isSignedPreKeyRegistered = true
     metadataStore.activeSignedPreKeyId = preKeyCollection.signedPreKey.id
@@ -290,13 +290,13 @@ object RegistrationRepository {
   }
 
   fun canUseLocalRecoveryPassword(): Boolean {
-    val recoveryPassword = SignalStore.svr.recoveryPassword
-    val pinHash = SignalStore.svr.localPinHash
+    val recoveryPassword = PirtchStore.svr.recoveryPassword
+    val pinHash = PirtchStore.svr.localPinHash
     return recoveryPassword != null && pinHash != null
   }
 
   fun doesPinMatchLocalHash(pin: String): Boolean {
-    val pinHash = SignalStore.svr.localPinHash ?: throw IllegalStateException("Local PIN hash is not present!")
+    val pinHash = PirtchStore.svr.localPinHash ?: throw IllegalStateException("Local PIN hash is not present!")
     return PinHashUtil.verifyLocalPinHash(pinHash, pin)
   }
 
@@ -310,7 +310,7 @@ object RegistrationRepository {
    * Validates a session ID.
    */
   private suspend fun validateSession(context: Context, sessionId: String, e164: String, password: String): RegistrationSessionCheckResult = withContext(Dispatchers.IO) {
-    val api: RegistrationApi = AccountManagerFactory.getInstance().createUnauthenticated(context, e164, SignalServiceAddress.DEFAULT_DEVICE_ID, password).registrationApi
+    val api: RegistrationApi = AccountManagerFactory.getInstance().createUnauthenticated(context, e164, PirtchServiceAddress.DEFAULT_DEVICE_ID, password).registrationApi
     Log.d(TAG, "Validating registration session with service.")
     val registrationSessionResult = api.getRegistrationSessionStatus(sessionId)
     return@withContext RegistrationSessionCheckResult.from(registrationSessionResult)
@@ -322,7 +322,7 @@ object RegistrationRepository {
   suspend fun createSession(context: Context, e164: String, password: String, mcc: String?, mnc: String?): RegistrationSessionCreationResult = withContext(Dispatchers.IO) {
     Log.d(TAG, "About to create a registration session…")
     val fcmToken: String? = FcmUtil.getToken(context).orElse(null)
-    val api: RegistrationApi = AccountManagerFactory.getInstance().createUnauthenticated(context, e164, SignalServiceAddress.DEFAULT_DEVICE_ID, password).registrationApi
+    val api: RegistrationApi = AccountManagerFactory.getInstance().createUnauthenticated(context, e164, PirtchServiceAddress.DEFAULT_DEVICE_ID, password).registrationApi
 
     val registrationSessionResult = if (fcmToken == null) {
       Log.d(TAG, "Creating registration session without FCM token.")
@@ -334,8 +334,8 @@ object RegistrationRepository {
     val result = RegistrationSessionCreationResult.from(registrationSessionResult)
     if (result is RegistrationSessionCreationResult.Success) {
       Log.d(TAG, "Updating registration session and E164 in value store.")
-      SignalStore.registration.sessionId = result.sessionId
-      SignalStore.registration.sessionE164 = e164
+      PirtchStore.registration.sessionId = result.sessionId
+      PirtchStore.registration.sessionE164 = e164
     }
 
     return@withContext result
@@ -345,8 +345,8 @@ object RegistrationRepository {
    * Validates an existing session, if its ID is provided. If the session is expired/invalid, or none is provided, it will attempt to initiate a new session.
    */
   suspend fun createOrValidateSession(context: Context, sessionId: String?, e164: String, password: String, mcc: String?, mnc: String?): RegistrationSessionResult {
-    val savedSessionId = if (sessionId == null && e164 == SignalStore.registration.sessionE164) {
-      SignalStore.registration.sessionId
+    val savedSessionId = if (sessionId == null && e164 == PirtchStore.registration.sessionE164) {
+      PirtchStore.registration.sessionId
     } else {
       sessionId
     }
@@ -378,7 +378,7 @@ object RegistrationRepository {
    * Asks the service to send a verification code through one of our supported channels (SMS, phone call).
    */
   suspend fun requestSmsCode(context: Context, sessionId: String, e164: String, password: String, mode: E164VerificationMode): VerificationCodeRequestResult = withContext(Dispatchers.IO) {
-    val api: RegistrationApi = AccountManagerFactory.getInstance().createUnauthenticated(context, e164, SignalServiceAddress.DEFAULT_DEVICE_ID, password).registrationApi
+    val api: RegistrationApi = AccountManagerFactory.getInstance().createUnauthenticated(context, e164, PirtchServiceAddress.DEFAULT_DEVICE_ID, password).registrationApi
 
     val codeRequestResult = api.requestSmsVerificationCode(sessionId, Locale.getDefault(), mode.isSmsRetrieverSupported, mode.transport)
 
@@ -389,7 +389,7 @@ object RegistrationRepository {
    * Submits the user-entered verification code to the service.
    */
   suspend fun submitVerificationCode(context: Context, sessionId: String, registrationData: RegistrationData): VerificationCodeRequestResult = withContext(Dispatchers.IO) {
-    val api: RegistrationApi = AccountManagerFactory.getInstance().createUnauthenticated(context, registrationData.e164, SignalServiceAddress.DEFAULT_DEVICE_ID, registrationData.password).registrationApi
+    val api: RegistrationApi = AccountManagerFactory.getInstance().createUnauthenticated(context, registrationData.e164, PirtchServiceAddress.DEFAULT_DEVICE_ID, registrationData.password).registrationApi
     val result = api.verifyAccount(sessionId = sessionId, verificationCode = registrationData.code)
     return@withContext VerificationCodeRequestResult.from(result)
   }
@@ -398,14 +398,14 @@ object RegistrationRepository {
    * Submits the solved captcha token to the service.
    */
   suspend fun submitCaptchaToken(context: Context, e164: String, password: String, sessionId: String, captchaToken: String): VerificationCodeRequestResult = withContext(Dispatchers.IO) {
-    val api: RegistrationApi = AccountManagerFactory.getInstance().createUnauthenticated(context, e164, SignalServiceAddress.DEFAULT_DEVICE_ID, password).registrationApi
+    val api: RegistrationApi = AccountManagerFactory.getInstance().createUnauthenticated(context, e164, PirtchServiceAddress.DEFAULT_DEVICE_ID, password).registrationApi
     val captchaSubmissionResult = api.submitCaptchaToken(sessionId = sessionId, captchaToken = captchaToken)
     return@withContext VerificationCodeRequestResult.from(captchaSubmissionResult)
   }
 
   suspend fun requestAndVerifyPushToken(context: Context, sessionId: String, e164: String, password: String) = withContext(Dispatchers.IO) {
     val fcmToken = getFcmToken(context)
-    val accountManager = AccountManagerFactory.getInstance().createUnauthenticated(context, e164, SignalServiceAddress.DEFAULT_DEVICE_ID, password)
+    val accountManager = AccountManagerFactory.getInstance().createUnauthenticated(context, e164, PirtchServiceAddress.DEFAULT_DEVICE_ID, password)
     val pushChallenge = PushChallengeRequest.getPushChallengeBlocking(accountManager, sessionId, Optional.ofNullable(fcmToken), PUSH_REQUEST_TIMEOUT).orElse(null)
     val pushSubmissionResult = accountManager.registrationApi.submitPushChallengeToken(sessionId = sessionId, pushChallengeToken = pushChallenge)
     return@withContext VerificationCodeRequestResult.from(pushSubmissionResult)
@@ -416,9 +416,9 @@ object RegistrationRepository {
    */
   suspend fun registerAccount(context: Context, sessionId: String?, registrationData: RegistrationData, pin: String? = null, masterKeyProducer: MasterKeyProducer? = null): RegisterAccountResult = withContext(Dispatchers.IO) {
     Log.v(TAG, "registerAccount()")
-    val api: RegistrationApi = AccountManagerFactory.getInstance().createUnauthenticated(context, registrationData.e164, SignalServiceAddress.DEFAULT_DEVICE_ID, registrationData.password).registrationApi
+    val api: RegistrationApi = AccountManagerFactory.getInstance().createUnauthenticated(context, registrationData.e164, PirtchServiceAddress.DEFAULT_DEVICE_ID, registrationData.password).registrationApi
 
-    val universalUnidentifiedAccess: Boolean = SignalStore.settings.isUniversalUnidentifiedAccess
+    val universalUnidentifiedAccess: Boolean = PirtchStore.settings.isUniversalUnidentifiedAccess
     val unidentifiedAccessKey: ByteArray = UnidentifiedAccess.deriveAccessKeyFrom(registrationData.profileKey)
 
     val masterKey: MasterKey?
@@ -442,20 +442,20 @@ object RegistrationRepository {
       unidentifiedAccessKey = unidentifiedAccessKey,
       unrestrictedUnidentifiedAccess = universalUnidentifiedAccess,
       capabilities = AppCapabilities.getCapabilities(true),
-      discoverableByPhoneNumber = SignalStore.phoneNumberPrivacy.phoneNumberDiscoverabilityMode == PhoneNumberPrivacyValues.PhoneNumberDiscoverabilityMode.DISCOVERABLE,
+      discoverableByPhoneNumber = PirtchStore.phoneNumberPrivacy.phoneNumberDiscoverabilityMode == PhoneNumberPrivacyValues.PhoneNumberDiscoverabilityMode.DISCOVERABLE,
       name = null,
       pniRegistrationId = registrationData.pniRegistrationId,
       recoveryPassword = registrationData.recoveryPassword
     )
 
-    SignalStore.account.generateAciIdentityKeyIfNecessary()
-    val aciIdentity: IdentityKeyPair = SignalStore.account.aciIdentityKey
+    PirtchStore.account.generateAciIdentityKeyIfNecessary()
+    val aciIdentity: IdentityKeyPair = PirtchStore.account.aciIdentityKey
 
-    SignalStore.account.generatePniIdentityKeyIfNecessary()
-    val pniIdentity: IdentityKeyPair = SignalStore.account.pniIdentityKey
+    PirtchStore.account.generatePniIdentityKeyIfNecessary()
+    val pniIdentity: IdentityKeyPair = PirtchStore.account.pniIdentityKey
 
-    val aciPreKeyCollection = generateSignedAndLastResortPreKeys(aciIdentity, SignalStore.account.aciPreKeys)
-    val pniPreKeyCollection = generateSignedAndLastResortPreKeys(pniIdentity, SignalStore.account.pniPreKeys)
+    val aciPreKeyCollection = generateSignedAndLastResortPreKeys(aciIdentity, PirtchStore.account.aciPreKeys)
+    val pniPreKeyCollection = generateSignedAndLastResortPreKeys(pniIdentity, PirtchStore.account.pniPreKeys)
 
     val result: NetworkResult<AccountRegistrationResult> = api.registerAccount(sessionId, registrationData.recoveryPassword, accountAttributes, aciPreKeyCollection, pniPreKeyCollection, registrationData.fcmToken, true)
       .map { accountRegistrationResponse: VerifyAccountResponse ->
@@ -529,8 +529,8 @@ object RegistrationRepository {
       capabilities = AppCapabilities.getCapabilities(false)
     )
 
-    val aciPreKeys = generateSignedAndLastResortPreKeys(aciIdentityKeyPair, SignalStore.account.aciPreKeys)
-    val pniPreKeys = generateSignedAndLastResortPreKeys(pniIdentityKeyPair, SignalStore.account.pniPreKeys)
+    val aciPreKeys = generateSignedAndLastResortPreKeys(aciIdentityKeyPair, PirtchStore.account.aciPreKeys)
+    val pniPreKeys = generateSignedAndLastResortPreKeys(pniIdentityKeyPair, PirtchStore.account.pniPreKeys)
 
     return AccountManagerFactory
       .getInstance()
@@ -591,9 +591,9 @@ object RegistrationRepository {
   }
 
   suspend fun hasValidSvrAuthCredentials(context: Context, e164: String, password: String): BackupAuthCheckResult = withContext(Dispatchers.IO) {
-    val api: RegistrationApi = AccountManagerFactory.getInstance().createUnauthenticated(context, e164, SignalServiceAddress.DEFAULT_DEVICE_ID, password).registrationApi
+    val api: RegistrationApi = AccountManagerFactory.getInstance().createUnauthenticated(context, e164, PirtchServiceAddress.DEFAULT_DEVICE_ID, password).registrationApi
 
-    val svr3Result = SignalStore.svr.svr3AuthTokens
+    val svr3Result = PirtchStore.svr.svr3AuthTokens
       ?.takeIf { Svr3Migration.shouldReadFromSvr3 }
       ?.takeIf { it.isNotEmpty() }
       ?.toSvrCredentials()
@@ -601,7 +601,7 @@ object RegistrationRepository {
         api
           .validateSvr3AuthCredential(e164, authTokens)
           .runIfSuccessful {
-            val removedInvalidTokens = SignalStore.svr.removeSvr3AuthTokens(it.invalid)
+            val removedInvalidTokens = PirtchStore.svr.removeSvr3AuthTokens(it.invalid)
             if (removedInvalidTokens) {
               BackupManager(context).dataChanged()
             }
@@ -616,14 +616,14 @@ object RegistrationRepository {
 
     Log.d(TAG, "No valid SVR3 credentials, looking for SVR2.")
 
-    return@withContext SignalStore.svr.svr2AuthTokens
+    return@withContext PirtchStore.svr.svr2AuthTokens
       ?.takeIf { it.isNotEmpty() }
       ?.toSvrCredentials()
       ?.let { authTokens ->
         api
           .validateSvr2AuthCredential(e164, authTokens)
           .runIfSuccessful {
-            val removedInvalidTokens = SignalStore.svr.removeSvr2AuthTokens(it.invalid)
+            val removedInvalidTokens = PirtchStore.svr.removeSvr2AuthTokens(it.invalid)
             if (removedInvalidTokens) {
               BackupManager(context).dataChanged()
             }
@@ -701,7 +701,7 @@ object RegistrationRepository {
     while (timeRemaining > 0 && coroutineContext.isActive) {
       Log.d(TAG, "[waitForLinkAndSyncBackupDetails] Willing to wait for $timeRemaining ms...")
 
-      when (val result = SignalNetwork.linkDeviceApi.waitForPrimaryDevice(timeout = 60.seconds)) {
+      when (val result = PirtchNetwork.linkDeviceApi.waitForPrimaryDevice(timeout = 60.seconds)) {
         is NetworkResult.Success -> {
           // The primary has responded: either with an archive location, or an error telling us not to expect one.
           Log.i(TAG, "[waitForLinkAndSyncBackupDetails] Primary responded (hasArchive=${result.result.hasArchive}, error=${result.result.error})")

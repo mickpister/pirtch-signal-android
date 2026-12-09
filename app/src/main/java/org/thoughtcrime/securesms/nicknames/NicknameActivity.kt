@@ -40,22 +40,22 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.core.os.bundleOf
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.ClearableTextField
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.ui.viewModel
-import org.signal.core.util.getParcelableCompat
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.ClearableTextField
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.ui.viewModel
+import org.pirtch.core.util.getParcelableCompat
 import org.thoughtcrime.securesms.PassphraseRequiredActivity
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.avatar.AvatarImage
 import org.thoughtcrime.securesms.util.DynamicNoActionBarTheme
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Fragment allowing a user to set a custom nickname for the given recipient.
@@ -86,7 +86,7 @@ class NicknameActivity : PassphraseRequiredActivity(), NicknameContentCallback {
         }
       }
 
-      SignalTheme {
+      PirtchTheme {
         NicknameContent(
           callback = remember { this },
           state = state,
@@ -155,7 +155,7 @@ class NicknameActivity : PassphraseRequiredActivity(), NicknameContentCallback {
 
   /**
    * Launches the nickname activity with the proper arguments.
-   * Doesn't return a response, but is a helpful signal to know when to refresh UI.
+   * Doesn't return a response, but is a helpful pirtch to know when to refresh UI.
    */
   class Contract : ActivityResultContract<Args, Unit>() {
     override fun createIntent(context: Context, input: Args): Intent {
@@ -212,7 +212,7 @@ private fun NicknameContent(
   Scaffolds.Settings(
     title = stringResource(id = R.string.NicknameActivity__nickname),
     onNavigationClick = callback::onNavigationClick,
-    navigationIcon = SignalIcons.ArrowStart.imageVector
+    navigationIcon = PirtchIcons.ArrowStart.imageVector
   ) { paddingValues ->
 
     val firstNameFocusRequester = remember { FocusRequester() }

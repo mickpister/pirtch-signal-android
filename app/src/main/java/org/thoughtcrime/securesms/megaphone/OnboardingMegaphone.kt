@@ -50,19 +50,19 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.IconButtons
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.SignalIcons
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.IconButtons
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.PirtchIcons
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.app.AppSettingsActivity
 import org.thoughtcrime.securesms.groups.ui.creategroup.CreateGroupActivity
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.main.EmptyMegaphoneActionController
 import org.thoughtcrime.securesms.profiles.manage.EditProfileActivity
 import org.thoughtcrime.securesms.profiles.username.ConnectWithUsernamesDialogFragment
 import org.thoughtcrime.securesms.wallpaper.ChatWallpaperActivity
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * The onboarding megaphone (list of cards)
@@ -162,8 +162,8 @@ private fun OnboardingMegaphoneListItem(
         modifier = Modifier.align(Alignment.TopEnd)
       ) {
         Icon(
-          imageVector = SignalIcons.X.imageVector,
-          tint = colorResource(CoreUiR.color.signal_light_colorOutline),
+          imageVector = PirtchIcons.X.imageVector,
+          tint = colorResource(CoreUiR.color.pirtch_light_colorOutline),
           contentDescription = stringResource(CoreUiR.string.CloseButton__content_description)
         )
       }
@@ -178,7 +178,7 @@ private fun OnboardingMegaphoneListItem(
         Icon(
           imageVector = ImageVector.vectorResource(onboardingListItem.icon),
           contentDescription = null,
-          tint = colorResource(CoreUiR.color.signal_light_colorOnSurface),
+          tint = colorResource(CoreUiR.color.pirtch_light_colorOnSurface),
           modifier = Modifier.size(24.dp)
         )
 
@@ -187,7 +187,7 @@ private fun OnboardingMegaphoneListItem(
           style = MaterialTheme.typography.labelMedium,
           textAlign = TextAlign.Center,
           maxLines = 2,
-          color = colorResource(CoreUiR.color.signal_light_colorOnSurface),
+          color = colorResource(CoreUiR.color.pirtch_light_colorOnSurface),
           overflow = TextOverflow.Ellipsis,
           modifier = Modifier.padding(horizontal = 8.dp)
         )
@@ -319,16 +319,16 @@ abstract class OnboardingState private constructor(
   }
 
   /**
-   * Real implementation, used automatically on-device. Backed by SignalStore.
+   * Real implementation, used automatically on-device. Backed by PirtchStore.
    */
   private class Real(megaphoneActionController: MegaphoneActionController) : OnboardingState(megaphoneActionController = megaphoneActionController) {
     override fun onItemCloseClick(onboardingListItem: OnboardingListItem) {
       when (onboardingListItem) {
-        OnboardingListItem.SET_UP_USERNAME -> SignalStore.onboarding.setShowSetUpUsername(false)
-        OnboardingListItem.GROUP -> SignalStore.onboarding.setShowNewGroup(false)
-        OnboardingListItem.INVITE -> SignalStore.onboarding.setShowInviteFriends(false)
-        OnboardingListItem.ADD_PHOTO -> SignalStore.onboarding.setShowAddPhoto(false)
-        OnboardingListItem.APPEARANCE -> SignalStore.onboarding.setShowAppearance(false)
+        OnboardingListItem.SET_UP_USERNAME -> PirtchStore.onboarding.setShowSetUpUsername(false)
+        OnboardingListItem.GROUP -> PirtchStore.onboarding.setShowNewGroup(false)
+        OnboardingListItem.INVITE -> PirtchStore.onboarding.setShowInviteFriends(false)
+        OnboardingListItem.ADD_PHOTO -> PirtchStore.onboarding.setShowAddPhoto(false)
+        OnboardingListItem.APPEARANCE -> PirtchStore.onboarding.setShowAppearance(false)
       }
 
       displayState = DisplayState()
@@ -345,11 +345,11 @@ abstract class OnboardingState private constructor(
         OnboardingListItem.INVITE -> megaphoneActionController.onMegaphoneNavigationRequested(AppSettingsActivity.invite(megaphoneActionController.megaphoneActivity))
         OnboardingListItem.ADD_PHOTO -> {
           megaphoneActionController.onMegaphoneNavigationRequested(EditProfileActivity.getIntentForAvatarEdit(megaphoneActionController.megaphoneActivity))
-          SignalStore.onboarding.setShowAddPhoto(false)
+          PirtchStore.onboarding.setShowAddPhoto(false)
         }
         OnboardingListItem.APPEARANCE -> {
           megaphoneActionController.onMegaphoneNavigationRequested(ChatWallpaperActivity.Contract().createIntent(megaphoneActionController.megaphoneActivity, null))
-          SignalStore.onboarding.setShowAppearance(false)
+          PirtchStore.onboarding.setShowAppearance(false)
         }
       }
 
@@ -362,14 +362,14 @@ abstract class OnboardingState private constructor(
   }
 
   /**
-   * Simple display state, driven by [SignalStore] by default.
+   * Simple display state, driven by [PirtchStore] by default.
    */
   data class DisplayState(
-    private val shouldShowSetUpUsername: Boolean = SignalStore.onboarding.shouldShowSetUpUsername() && SignalStore.account.isPhoneNumberless && SignalStore.account.username == null,
-    private val shouldShowNewGroup: Boolean = SignalStore.onboarding.shouldShowNewGroup(),
-    private val shouldShowInviteFriends: Boolean = SignalStore.onboarding.shouldShowInviteFriends(),
-    private val shouldShowAddPhoto: Boolean = SignalStore.onboarding.shouldShowAddPhoto() && !SignalStore.misc.hasEverHadAnAvatar,
-    private val shouldShowAppearance: Boolean = SignalStore.onboarding.shouldShowAppearance()
+    private val shouldShowSetUpUsername: Boolean = PirtchStore.onboarding.shouldShowSetUpUsername() && PirtchStore.account.isPhoneNumberless && PirtchStore.account.username == null,
+    private val shouldShowNewGroup: Boolean = PirtchStore.onboarding.shouldShowNewGroup(),
+    private val shouldShowInviteFriends: Boolean = PirtchStore.onboarding.shouldShowInviteFriends(),
+    private val shouldShowAddPhoto: Boolean = PirtchStore.onboarding.shouldShowAddPhoto() && !PirtchStore.misc.hasEverHadAnAvatar,
+    private val shouldShowAppearance: Boolean = PirtchStore.onboarding.shouldShowAppearance()
   ) {
     fun hasNoVisibleContent(): Boolean = !(shouldShowSetUpUsername || shouldShowNewGroup || shouldShowInviteFriends || shouldShowAddPhoto || shouldShowAppearance)
 

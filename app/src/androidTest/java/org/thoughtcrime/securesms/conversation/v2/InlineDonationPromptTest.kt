@@ -22,19 +22,19 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.signal.core.models.badges.Badge
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.getSerializableCompat
-import org.signal.donations.InAppPaymentType
+import org.pirtch.core.models.badges.Badge
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.getSerializableCompat
+import org.pirtch.donations.InAppPaymentType
 import org.thoughtcrime.securesms.MainActivity
 import org.thoughtcrime.securesms.R
-import org.thoughtcrime.securesms.components.settings.app.subscription.donate.DonateToSignalFragment
+import org.thoughtcrime.securesms.components.settings.app.subscription.donate.DonateToPirtchFragment
 import org.thoughtcrime.securesms.conversation.ConversationIntents
-import org.thoughtcrime.securesms.database.SignalDatabase
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.testing.InAppPaymentsRule
-import org.thoughtcrime.securesms.testing.SignalActivityRule
+import org.thoughtcrime.securesms.testing.PirtchActivityRule
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
@@ -54,7 +54,7 @@ import java.util.concurrent.TimeUnit
 class InlineDonationPromptTest {
 
   @get:Rule
-  val harness = SignalActivityRule()
+  val harness = PirtchActivityRule()
 
   @get:Rule
   val iapRule = InAppPaymentsRule()
@@ -63,8 +63,8 @@ class InlineDonationPromptTest {
 
   @Before
   fun setUp() {
-    SignalStore.inAppPayments.setLastEndOfPeriod(0L)
-    SignalDatabase.recipients.setBadges(Recipient.self().id, emptyList())
+    PirtchStore.inAppPayments.setLastEndOfPeriod(0L)
+    PirtchDatabase.recipients.setBadges(Recipient.self().id, emptyList())
     Recipient.self().fresh()
   }
 
@@ -77,8 +77,8 @@ class InlineDonationPromptTest {
 
   @Test
   fun sustainer_donatePromptStillShown() {
-    SignalStore.inAppPayments.setLastEndOfPeriod(TimeUnit.MILLISECONDS.toSeconds(System.currentTimeMillis()) + TimeUnit.DAYS.toSeconds(30))
-    SignalDatabase.recipients.setBadges(Recipient.self().id, listOf(donorBadge()))
+    PirtchStore.inAppPayments.setLastEndOfPeriod(TimeUnit.MILLISECONDS.toSeconds(System.currentTimeMillis()) + TimeUnit.DAYS.toSeconds(30))
+    PirtchDatabase.recipients.setBadges(Recipient.self().id, listOf(donorBadge()))
     Recipient.self().fresh()
 
     seedDonationRequest()
@@ -96,22 +96,22 @@ class InlineDonationPromptTest {
       activity.supportFragmentManager.findFragmentByTag(ONE_TIME_NAV_TAG)
     }
 
-    assertThat(dialog).isInstanceOf(DonateToSignalFragment.Dialog::class)
-    val type = dialog.requireArguments().getSerializableCompat(DonateToSignalFragment.Dialog.ARG, InAppPaymentType::class.java)
+    assertThat(dialog).isInstanceOf(DonateToPirtchFragment.Dialog::class)
+    val type = dialog.requireArguments().getSerializableCompat(DonateToPirtchFragment.Dialog.ARG, InAppPaymentType::class.java)
     assertThat(type).isEqualTo(InAppPaymentType.ONE_TIME_DONATION)
   }
 
   private fun seedDonationRequest() {
-    val recipientId: RecipientId = SignalDatabase.recipients.insertReleaseChannelRecipient()
-    SignalStore.releaseChannel.setReleaseChannelRecipientId(recipientId)
+    val recipientId: RecipientId = PirtchDatabase.recipients.insertReleaseChannelRecipient()
+    PirtchStore.releaseChannel.setReleaseChannelRecipientId(recipientId)
 
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipientId))
-    SignalDatabase.messages.insertBoostRequestMessage(recipientId, threadId)
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipientId))
+    PirtchDatabase.messages.insertBoostRequestMessage(recipientId, threadId)
   }
 
   private fun launchConversation(): MainActivity {
-    val recipientId = SignalStore.releaseChannel.releaseChannelRecipientId!!
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipientId))
+    val recipientId = PirtchStore.releaseChannel.releaseChannelRecipientId!!
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipientId))
 
     val conversationIntent = ConversationIntents.createBuilder(context, recipientId, threadId).blockingGet().build()
     val launchIntent = Intent(context, MainActivity::class.java).apply {
@@ -184,7 +184,7 @@ class InlineDonationPromptTest {
     return Badge(
       id = "test-donor-badge",
       category = Badge.Category.Donor,
-      name = "Signal Sustainer",
+      name = "Pirtch Sustainer",
       description = "",
       imageUrl = Uri.EMPTY,
       imageDensity = "xxhdpi",

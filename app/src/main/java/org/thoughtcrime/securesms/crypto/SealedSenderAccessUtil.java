@@ -6,23 +6,23 @@ import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
 
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.Base64;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.Base64;
+import org.pirtch.core.util.logging.Log;
 import org.signal.libsignal.metadata.certificate.CertificateValidator;
 import org.signal.libsignal.metadata.certificate.InvalidCertificateException;
 import org.signal.libsignal.metadata.certificate.SenderCertificate;
 import org.signal.libsignal.protocol.InvalidKeyException;
 import org.signal.libsignal.protocol.ecc.ECPublicKey;
 import org.signal.libsignal.zkgroup.profiles.ProfileKey;
-import org.signal.network.crypto.SealedSenderAccess;
-import org.signal.network.crypto.UnidentifiedAccess;
+import org.pirtch.network.crypto.SealedSenderAccess;
+import org.pirtch.network.crypto.UnidentifiedAccess;
 import org.thoughtcrime.securesms.BuildConfig;
 import org.thoughtcrime.securesms.database.RecipientTable.SealedSenderAccessMode;
 import org.thoughtcrime.securesms.database.model.RecipientRecord;
 import org.thoughtcrime.securesms.jobmanager.impl.SealedSenderConstraint;
-import org.signal.storage.keyvalue.CertificateType;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.pirtch.storage.keyvalue.CertificateType;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.recipients.Recipient;
 
 import java.io.IOException;
@@ -163,9 +163,9 @@ public class SealedSenderAccessUtil {
   }
 
   private static @NonNull CertificateType getUnidentifiedAccessCertificateType() {
-    if (SignalStore.account().isPhoneNumberless()) {
+    if (PirtchStore.account().isPhoneNumberless()) {
       return CertificateType.ACI_ONLY;
-    } else if (SignalStore.phoneNumberPrivacy().isPhoneNumberSharingEnabled()) {
+    } else if (PirtchStore.phoneNumberPrivacy().isPhoneNumberSharingEnabled()) {
       return CertificateType.ACI_AND_E164;
     } else {
       return CertificateType.ACI_ONLY;
@@ -173,7 +173,7 @@ public class SealedSenderAccessUtil {
   }
 
   private static byte[] getUnidentifiedAccessCertificate() {
-    return SignalStore.certificate()
+    return PirtchStore.certificate()
                       .getUnidentifiedAccessCertificate(getUnidentifiedAccessCertificateType());
   }
 
@@ -214,7 +214,7 @@ public class SealedSenderAccessUtil {
       return null;
     }
 
-    long now = SignalStore.misc().getEstimatedServerTime();
+    long now = PirtchStore.misc().getEstimatedServerTime();
 
     if (now >= certificate.getExpiration()) {
       Log.w(TAG, "Our unidentified access certificate expired " + (now - certificate.getExpiration()) + " ms ago! Sending without sealed sender until it rotates.");

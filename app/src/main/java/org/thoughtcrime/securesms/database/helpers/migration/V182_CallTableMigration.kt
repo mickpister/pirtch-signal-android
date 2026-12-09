@@ -17,7 +17,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * can now be null.
  */
 @Suppress("ClassName")
-object V182_CallTableMigration : SignalDatabaseMigration {
+object V182_CallTableMigration : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL(
       """

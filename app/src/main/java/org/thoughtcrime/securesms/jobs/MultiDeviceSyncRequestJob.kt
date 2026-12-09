@@ -5,15 +5,15 @@
 
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.jobmanager.CoroutineJob
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.jobs.protos.MultiDeviceSyncRequestJobData
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.util.OutgoingContent
-import org.whispersystems.signalservice.internal.push.SyncMessage
+import org.whispersystems.pirtchservice.internal.push.SyncMessage
 import kotlin.time.Duration.Companion.days
 
 /**
@@ -47,7 +47,7 @@ class MultiDeviceSyncRequestJob private constructor(
   override fun getFactoryKey(): String = KEY
 
   override suspend fun doRun(): Result {
-    if (SignalStore.account.isPrimaryDevice) {
+    if (PirtchStore.account.isPrimaryDevice) {
       Log.w(TAG, "Primary device should never request a sync. Dropping $type.")
       return Result.failure()
     }
@@ -57,7 +57,7 @@ class MultiDeviceSyncRequestJob private constructor(
       return Result.failure()
     }
 
-    val result = SignalNetwork.messageService.sendSyncMessage(
+    val result = PirtchNetwork.messageService.sendSyncMessage(
       timestamp = System.currentTimeMillis(),
       envelopeContent = OutgoingContent.syncRequest(type),
       urgent = type == SyncMessage.Request.Type.CONTACTS || type == SyncMessage.Request.Type.KEYS,

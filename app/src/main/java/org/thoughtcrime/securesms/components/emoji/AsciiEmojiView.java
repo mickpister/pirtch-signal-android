@@ -10,7 +10,7 @@ import android.view.View;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
-import org.signal.core.ui.R;
+import org.pirtch.core.ui.R;
 
 public class AsciiEmojiView extends View {
 
@@ -39,7 +39,7 @@ public class AsciiEmojiView extends View {
     float targetFontSize = 0.75f * getHeight() - getPaddingTop() - getPaddingBottom();
 
     paint.setTextSize(targetFontSize);
-    paint.setColor(ContextCompat.getColor(getContext(), R.color.signal_inverse_primary));
+    paint.setColor(ContextCompat.getColor(getContext(), R.color.pirtch_inverse_primary));
     paint.setTextAlign(Paint.Align.CENTER);
 
     int xPos = (getWidth() / 2);

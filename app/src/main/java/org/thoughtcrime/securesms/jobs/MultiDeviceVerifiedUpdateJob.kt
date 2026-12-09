@@ -1,9 +1,9 @@
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Base64
-import org.signal.core.util.logging.Log
-import org.signal.core.util.orNull
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.orNull
 import org.signal.libsignal.protocol.IdentityKey
 import org.thoughtcrime.securesms.database.IdentityTable.VerifiedStatus
 import org.thoughtcrime.securesms.jobmanager.CoroutineJob
@@ -11,11 +11,11 @@ import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.JsonJobData
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.jobmanager.impl.SealedSenderConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.OutgoingContent
-import org.whispersystems.signalservice.internal.push.Verified
+import org.whispersystems.pirtchservice.internal.push.Verified
 import java.io.IOException
 import kotlin.time.Duration.Companion.days
 
@@ -69,7 +69,7 @@ class MultiDeviceVerifiedUpdateJob private constructor(
       return Result.failure()
     }
 
-    if (!SignalStore.account.isMultiDevice) {
+    if (!PirtchStore.account.isMultiDevice) {
       Log.i(TAG, "Not multi device...")
       return Result.success()
     }
@@ -93,7 +93,7 @@ class MultiDeviceVerifiedUpdateJob private constructor(
       VerifiedStatus.UNVERIFIED -> Verified.State.UNVERIFIED
     }
 
-    val result = SignalNetwork.messageService.sendSyncMessage(
+    val result = PirtchNetwork.messageService.sendSyncMessage(
       timestamp = timestamp,
       envelopeContent = OutgoingContent.syncVerified(aci, identityKey, verifiedState),
       urgent = false,

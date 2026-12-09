@@ -5,47 +5,47 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.preference.PreferenceManager
 import kotlinx.coroutines.flow.Flow
-import org.signal.core.models.AccountEntropyPool
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.ServiceId.PNI
-import org.signal.core.util.Base64
-import org.signal.core.util.Util
-import org.signal.core.util.UuidUtil
-import org.signal.core.util.logging.Log
-import org.signal.core.util.nullIfBlank
-import org.signal.core.util.toByteArray
+import org.pirtch.core.models.AccountEntropyPool
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.ServiceId.PNI
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.UuidUtil
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.nullIfBlank
+import org.pirtch.core.util.toByteArray
 import org.signal.libsignal.protocol.IdentityKey
 import org.signal.libsignal.protocol.IdentityKeyPair
 import org.signal.libsignal.protocol.ecc.ECPrivateKey
 import org.signal.libsignal.protocol.util.Medium
-import org.signal.storage.keyvalue.KeyValueStore
-import org.signal.storage.keyvalue.LegacySharedPrefs
-import org.signal.storage.keyvalue.SignalStoreValues
-import org.signal.storage.keyvalue.booleanValue
-import org.signal.storage.keyvalue.integerValue
-import org.signal.storage.keyvalue.longValue
-import org.signal.storage.keyvalue.nullableBlobValue
-import org.signal.storage.keyvalue.stringValue
+import org.pirtch.storage.keyvalue.KeyValueStore
+import org.pirtch.storage.keyvalue.LegacySharedPrefs
+import org.pirtch.storage.keyvalue.PirtchStoreValues
+import org.pirtch.storage.keyvalue.booleanValue
+import org.pirtch.storage.keyvalue.integerValue
+import org.pirtch.storage.keyvalue.longValue
+import org.pirtch.storage.keyvalue.nullableBlobValue
+import org.pirtch.storage.keyvalue.stringValue
 import org.thoughtcrime.securesms.backup.v2.BackupRepository
 import org.thoughtcrime.securesms.crypto.MasterCipher
 import org.thoughtcrime.securesms.crypto.ProfileKeyUtil
 import org.thoughtcrime.securesms.crypto.storage.PreKeyMetadataStore
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.impl.RegisteredConstraint
 import org.thoughtcrime.securesms.jobs.PreKeysSyncJob
 import org.thoughtcrime.securesms.notifications.UnregisteredNotifier
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.service.KeyCachingService
-import org.whispersystems.signalservice.api.push.ServiceIds
-import org.whispersystems.signalservice.api.push.SignalServiceAddress
-import org.whispersystems.signalservice.api.push.UsernameLinkComponents
+import org.whispersystems.pirtchservice.api.push.ServiceIds
+import org.whispersystems.pirtchservice.api.push.PirtchServiceAddress
+import org.whispersystems.pirtchservice.api.push.UsernameLinkComponents
 import java.security.SecureRandom
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 import org.signal.libsignal.messagebackup.AccountEntropyPool as LibSignalAccountEntropyPool
 
-class AccountValues internal constructor(store: KeyValueStore, context: Context) : SignalStoreValues(store) {
+class AccountValues internal constructor(store: KeyValueStore, context: Context) : PirtchStoreValues(store) {
 
   companion object {
     private val TAG = Log.tag(AccountValues::class.java)
@@ -293,7 +293,7 @@ class AccountValues internal constructor(store: KeyValueStore, context: Context)
       .commit()
   }
 
-  /** The password for communicating with the Signal service. */
+  /** The password for communicating with the Pirtch service. */
   val servicePassword: String?
     get() = getString(KEY_SERVICE_PASSWORD, null)
 
@@ -509,7 +509,7 @@ class AccountValues internal constructor(store: KeyValueStore, context: Context)
   val fcmTokenLastSetTime: Long
     get() = getLong(KEY_FCM_TOKEN_LAST_SET_TIME, 0)
 
-  /** Whether or not the user is registered with the Signal service. */
+  /** Whether or not the user is registered with the Pirtch service. */
   val isRegistered: Boolean
     get() = getBoolean(KEY_IS_REGISTERED, false)
 
@@ -590,10 +590,10 @@ class AccountValues internal constructor(store: KeyValueStore, context: Context)
 
   var deviceName: String? by stringValue(KEY_DEVICE_NAME, null)
 
-  var deviceId: Int by integerValue(KEY_DEVICE_ID, SignalServiceAddress.DEFAULT_DEVICE_ID)
+  var deviceId: Int by integerValue(KEY_DEVICE_ID, PirtchServiceAddress.DEFAULT_DEVICE_ID)
 
   val isPrimaryDevice: Boolean
-    get() = deviceId == SignalServiceAddress.DEFAULT_DEVICE_ID
+    get() = deviceId == PirtchServiceAddress.DEFAULT_DEVICE_ID
 
   val isLinkedDevice: Boolean
     get() = !isPrimaryDevice
@@ -672,7 +672,7 @@ class AccountValues internal constructor(store: KeyValueStore, context: Context)
     val newProfileKey = ProfileKeyUtil.createNew()
     val self = Recipient.self()
 
-    SignalDatabase.recipients.setProfileKey(self.id, newProfileKey)
+    PirtchDatabase.recipients.setProfileKey(self.id, newProfileKey)
     AppDependencies.groupsV2Authorization.clear()
   }
 

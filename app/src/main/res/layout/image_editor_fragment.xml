@@ -7,13 +7,13 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <org.signal.imageeditor.core.ImageEditorView
+    <org.pirtch.imageeditor.core.ImageEditorView
         android:id="@+id/image_editor_view"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="top|center_horizontal"
         android:gravity="center"
-        app:imageEditorView_blackoutColor="@color/signal_colorBackground" />
+        app:imageEditorView_blackoutColor="@color/pirtch_colorBackground" />
 
     <org.thoughtcrime.securesms.scribbles.ImageEditorHudV2
         android:id="@+id/scribble_hud"

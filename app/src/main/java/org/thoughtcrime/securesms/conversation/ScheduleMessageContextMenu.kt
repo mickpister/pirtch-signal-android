@@ -3,12 +3,12 @@ package org.thoughtcrime.securesms.conversation
 import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.DrawableRes
-import org.signal.core.util.dp
-import org.signal.core.util.toLocalDateTime
-import org.signal.core.util.toMillis
+import org.pirtch.core.util.dp
+import org.pirtch.core.util.toLocalDateTime
+import org.pirtch.core.util.toMillis
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.menu.ActionItem
-import org.thoughtcrime.securesms.components.menu.SignalContextMenu
+import org.thoughtcrime.securesms.components.menu.PirtchContextMenu
 import org.thoughtcrime.securesms.util.DateUtils
 import java.time.DayOfWeek
 import java.time.temporal.TemporalAdjusters
@@ -20,7 +20,7 @@ class ScheduleMessageContextMenu {
     private val presetHours = arrayOf(8, 12, 18, 21)
 
     @JvmStatic
-    fun show(anchor: View, container: ViewGroup, action: (Long) -> Unit): SignalContextMenu {
+    fun show(anchor: View, container: ViewGroup, action: (Long) -> Unit): PirtchContextMenu {
       val currentTime = System.currentTimeMillis()
       val scheduledTimes = getNextScheduleTimes(currentTime)
       val actionItems = scheduledTimes.map {
@@ -35,10 +35,10 @@ class ScheduleMessageContextMenu {
         }
       }
 
-      return SignalContextMenu.Builder(anchor, container)
+      return PirtchContextMenu.Builder(anchor, container)
         .offsetX(12.dp)
         .offsetY(12.dp)
-        .preferredVerticalPosition(SignalContextMenu.VerticalPosition.ABOVE)
+        .preferredVerticalPosition(PirtchContextMenu.VerticalPosition.ABOVE)
         .show(actionItems)
     }
 

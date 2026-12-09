@@ -1,18 +1,18 @@
 package org.thoughtcrime.securesms.jobs
 
 import okio.ByteString.Companion.toByteString
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.jobmanager.CoroutineJob
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.JsonJobData
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.jobmanager.impl.SealedSenderConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.OutgoingContent
-import org.whispersystems.signalservice.internal.push.SyncMessage
+import org.whispersystems.pirtchservice.internal.push.SyncMessage
 import java.util.UUID
 import kotlin.time.Duration.Companion.days
 
@@ -56,12 +56,12 @@ class MultiDeviceOutgoingPaymentSyncJob private constructor(
       return Result.failure()
     }
 
-    if (!SignalStore.account.isMultiDevice) {
+    if (!PirtchStore.account.isMultiDevice) {
       Log.i(TAG, "Not multi device, aborting...")
       return Result.success()
     }
 
-    val payment = SignalDatabase.payments.getPayment(uuid)
+    val payment = PirtchDatabase.payments.getPayment(uuid)
 
     if (payment == null) {
       Log.w(TAG, "Payment not found $uuid")
@@ -72,7 +72,7 @@ class MultiDeviceOutgoingPaymentSyncJob private constructor(
     val defrag = payment.isDefrag
 
     val recipientServiceId = if (!defrag && payment.payee.hasRecipientId()) {
-      SignalDatabase.recipients.getRecord(payment.payee.requireRecipientId()).serviceId
+      PirtchDatabase.recipients.getRecord(payment.payee.requireRecipientId()).serviceId
     } else {
       null
     }
@@ -94,7 +94,7 @@ class MultiDeviceOutgoingPaymentSyncJob private constructor(
       )
     )
 
-    val result = SignalNetwork.messageService.sendSyncMessage(
+    val result = PirtchNetwork.messageService.sendSyncMessage(
       timestamp = System.currentTimeMillis(),
       envelopeContent = OutgoingContent.syncOutgoingPayment(outgoingPayment),
       urgent = false,

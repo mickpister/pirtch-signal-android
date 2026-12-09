@@ -26,12 +26,12 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.appsettings.totpsetup.TotpSetupAction
-import org.signal.appsettings.totpsetup.TotpSetupEvent
-import org.signal.appsettings.totpsetup.TotpSetupState
-import org.signal.appsettings.totpsetup.TotpSetupState.Dialog
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.appsettings.totpsetup.TotpSetupAction
+import org.pirtch.appsettings.totpsetup.TotpSetupEvent
+import org.pirtch.appsettings.totpsetup.TotpSetupState
+import org.pirtch.appsettings.totpsetup.TotpSetupState.Dialog
 import org.thoughtcrime.securesms.testing.CoroutineDispatcherRule
 import java.time.LocalDateTime
 
@@ -40,7 +40,7 @@ class TotpSetupViewModelTest {
 
   companion object {
     private const val ACCOUNT_NAME = "2026-09-15"
-    private const val SETUP_URI = "otpauth://totp/Signal:%2B15551234567?secret=MZXW6YTBOI"
+    private const val SETUP_URI = "otpauth://totp/Pirtch:%2B15551234567?secret=MZXW6YTBOI"
     private const val DISPLAY_KEY = "MZXW 6YTB OI"
     private const val CLIPBOARD_KEY = "MZXW6YTBOI"
 

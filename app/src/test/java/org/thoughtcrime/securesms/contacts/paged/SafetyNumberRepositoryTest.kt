@@ -16,11 +16,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
 import org.signal.libsignal.protocol.IdentityKeyPair
-import org.signal.network.exceptions.NonSuccessfulResponseCodeException
-import org.thoughtcrime.securesms.crypto.storage.SignalIdentityKeyStore
+import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException
+import org.thoughtcrime.securesms.crypto.storage.PirtchIdentityKeyStore
 import org.thoughtcrime.securesms.database.IdentityTable
 import org.thoughtcrime.securesms.database.RecipientDatabaseTestUtils
 import org.thoughtcrime.securesms.database.model.IdentityRecord
@@ -28,9 +28,9 @@ import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
 import org.thoughtcrime.securesms.testutil.SystemOutLogger
 import org.thoughtcrime.securesms.util.IdentityUtil
-import org.whispersystems.signalservice.api.services.ProfileService
-import org.whispersystems.signalservice.internal.ServiceResponse
-import org.whispersystems.signalservice.internal.push.IdentityCheckResponse
+import org.whispersystems.pirtchservice.api.services.ProfileService
+import org.whispersystems.pirtchservice.internal.ServiceResponse
+import org.whispersystems.pirtchservice.internal.push.IdentityCheckResponse
 import java.io.IOException
 import java.util.Optional
 import java.util.concurrent.TimeUnit
@@ -42,7 +42,7 @@ class SafetyNumberRepositoryTest {
   val appDependencies = MockAppDependenciesRule()
 
   private val profileService = mockk<ProfileService>()
-  private val aciIdentityStore = mockk<SignalIdentityKeyStore>()
+  private val aciIdentityStore = mockk<PirtchIdentityKeyStore>()
 
   private var now: Long = System.currentTimeMillis()
 

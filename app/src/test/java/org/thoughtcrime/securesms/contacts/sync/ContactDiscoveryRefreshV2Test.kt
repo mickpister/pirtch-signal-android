@@ -22,14 +22,14 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.network.NetworkResult
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.network.NetworkResult
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.database.RecipientTable.RegisteredState
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
-import org.whispersystems.signalservice.api.push.exceptions.CdsiInvalidTokenException
-import org.whispersystems.signalservice.api.push.exceptions.CdsiResourceExhaustedException
+import org.whispersystems.pirtchservice.api.push.exceptions.CdsiInvalidTokenException
+import org.whispersystems.pirtchservice.api.push.exceptions.CdsiResourceExhaustedException
 import java.io.IOException
 
 @RunWith(RobolectricTestRunner::class)
@@ -47,7 +47,7 @@ class ContactDiscoveryRefreshV2Test {
 
   @Before
   fun setUp() {
-    cdsState = FakeCdsStoreState(recipients.signalStore.misc).also { it.install() }
+    cdsState = FakeCdsStoreState(recipients.pirtchStore.misc).also { it.install() }
     cds.install()
     systemContacts.install()
 
@@ -62,7 +62,7 @@ class ContactDiscoveryRefreshV2Test {
 
   @Test
   fun `refreshAll sends recipient and system numbers as new when there is no token`() {
-    SignalDatabase.recipients.getOrInsertFromE164(ALICE)
+    PirtchDatabase.recipients.getOrInsertFromE164(ALICE)
     systemContacts.add(BOB, "Bob")
 
     ContactDiscoveryRefreshV2.refreshAll(context)
@@ -81,7 +81,7 @@ class ContactDiscoveryRefreshV2Test {
     ContactDiscoveryRefreshV2.refreshAll(context)
 
     assertNotNull(cdsState.cdsToken)
-    assertTrue(SignalDatabase.cds.getAllE164s().containsAll(setOf(ALICE, BOB)))
+    assertTrue(PirtchDatabase.cds.getAllE164s().containsAll(setOf(ALICE, BOB)))
   }
 
   @Test
@@ -107,57 +107,57 @@ class ContactDiscoveryRefreshV2Test {
 
     val result = ContactDiscoveryRefreshV2.refreshAll(context)
 
-    val bob = SignalDatabase.recipients.getByE164(BOB).get()
+    val bob = PirtchDatabase.recipients.getByE164(BOB).get()
     assertTrue(bob in result.registeredIds)
-    assertFalse(SignalDatabase.recipients.getByE164(ALICE).isPresent)
+    assertFalse(PirtchDatabase.recipients.getByE164(ALICE).isPresent)
   }
 
   @Test
   fun `refreshAll marks a recipient missing from cds as unregistered when there is no communication history`() {
-    val bob = SignalDatabase.recipients.getOrInsertFromE164(BOB)
-    SignalDatabase.recipients.markRegistered(bob, cds.register(BOB).aci!!)
+    val bob = PirtchDatabase.recipients.getOrInsertFromE164(BOB)
+    PirtchDatabase.recipients.markRegistered(bob, cds.register(BOB).aci!!)
     cds.registered.clear()
 
     ContactDiscoveryRefreshV2.refreshAll(context)
 
-    assertEquals(RegisteredState.NOT_REGISTERED, SignalDatabase.recipients.getRecord(bob).registered)
+    assertEquals(RegisteredState.NOT_REGISTERED, PirtchDatabase.recipients.getRecord(bob).registered)
   }
 
   @Test
   fun `refreshAll keeps a recipient missing from cds registered when there is an active thread`() {
-    val bob = SignalDatabase.recipients.getOrInsertFromE164(BOB)
-    SignalDatabase.recipients.markRegistered(bob, cds.register(BOB).aci!!)
+    val bob = PirtchDatabase.recipients.getOrInsertFromE164(BOB)
+    PirtchDatabase.recipients.markRegistered(bob, cds.register(BOB).aci!!)
     recipients.insertIncomingMessage(bob)
     cds.registered.clear()
 
     ContactDiscoveryRefreshV2.refreshAll(context)
 
-    assertEquals(RegisteredState.REGISTERED, SignalDatabase.recipients.getRecord(bob).registered)
+    assertEquals(RegisteredState.REGISTERED, PirtchDatabase.recipients.getRecord(bob).registered)
   }
 
   @Test
   fun `refreshAll never marks self as unregistered`() {
     ContactDiscoveryRefreshV2.refreshAll(context)
 
-    assertEquals(RegisteredState.REGISTERED, SignalDatabase.recipients.getRecord(recipients.self).registered)
+    assertEquals(RegisteredState.REGISTERED, PirtchDatabase.recipients.getRecord(recipients.self).registered)
   }
 
   @Test
   fun `refresh with a small set of recipients does a one-off lookup without saving state`() {
     cds.register(BOB)
-    val bob = SignalDatabase.recipients.getOrInsertFromE164(BOB)
+    val bob = PirtchDatabase.recipients.getOrInsertFromE164(BOB)
 
     val result = ContactDiscoveryRefreshV2.refresh(context, listOf(Recipient.resolved(bob)))
 
     assertEquals(setOf(bob), result.registeredIds)
     assertEquals(setOf(BOB), cds.requests.single().newE164s)
     assertNull(cdsState.cdsToken)
-    assertTrue(SignalDatabase.cds.getAllE164s().isEmpty())
+    assertTrue(PirtchDatabase.cds.getAllE164s().isEmpty())
   }
 
   @Test
   fun `refresh with a large set of recipients falls back to a full refresh`() {
-    val ids = (1..ContactDiscoveryRefreshV2.MAXIMUM_ONE_OFF_REQUEST_SIZE + 1).map { SignalDatabase.recipients.getOrInsertFromE164("+1555555%04d".format(it)) }
+    val ids = (1..ContactDiscoveryRefreshV2.MAXIMUM_ONE_OFF_REQUEST_SIZE + 1).map { PirtchDatabase.recipients.getOrInsertFromE164("+1555555%04d".format(it)) }
 
     ContactDiscoveryRefreshV2.refresh(context, Recipient.resolvedList(ids))
 
@@ -174,7 +174,7 @@ class ContactDiscoveryRefreshV2Test {
     assertThrows(CdsiInvalidTokenException::class.java) { ContactDiscoveryRefreshV2.refreshAll(context) }
 
     assertNull(cdsState.cdsToken)
-    assertTrue(SignalDatabase.cds.getAllE164s().isEmpty())
+    assertTrue(PirtchDatabase.cds.getAllE164s().isEmpty())
   }
 
   @Test

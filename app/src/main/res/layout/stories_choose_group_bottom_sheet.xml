@@ -22,7 +22,7 @@
         android:layout_marginTop="12dp"
         android:gravity="center"
         android:text="@string/ChooseGroupStoryBottomSheet__choose_groups"
-        android:textAppearance="@style/Signal.Text.TitleMedium" />
+        android:textAppearance="@style/Pirtch.Text.TitleMedium" />
 
     <org.thoughtcrime.securesms.components.emoji.EmojiEditText
         android:id="@+id/search_field"
@@ -36,9 +36,9 @@
         android:hint="@string/TextStoryPostSendFragment__search"
         android:minHeight="44dp"
         android:paddingHorizontal="16dp"
-        android:textAppearance="@style/Signal.Text.Body"
-        android:textColor="@color/signal_colorOnSurfaceVariant"
-        app:backgroundTint="@color/signal_colorSurface5" />
+        android:textAppearance="@style/Pirtch.Text.Body"
+        android:textColor="@color/pirtch_colorOnSurfaceVariant"
+        app:backgroundTint="@color/pirtch_colorSurface5" />
 
     <org.thoughtcrime.securesms.contacts.paged.ContactSearchView
         android:id="@+id/contact_recycler"

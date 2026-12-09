@@ -7,7 +7,7 @@ package org.thoughtcrime.securesms.database
 
 import android.content.ContentValues
 import android.database.Cursor
-import org.signal.core.database.update
+import org.pirtch.core.database.update
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
 
@@ -20,14 +20,14 @@ class GalleryMediaFixtures(private val recipients: RecipientTestRule) {
 
   fun createThread(): Long {
     val contact = recipients.createRecipient("Media Sender")
-    return SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(contact))
+    return PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(contact))
   }
 
   fun insertMessage(threadId: Long, scheduledDate: Long = -1, linkPreviews: String? = null): Long {
-    val messageId = TestSms.insert(recipients.signalDatabase.writeableDatabase, threadId = threadId, receivedTimestampMillis = nextReceivedTimestamp++)
+    val messageId = TestSms.insert(recipients.pirtchDatabase.writeableDatabase, threadId = threadId, receivedTimestampMillis = nextReceivedTimestamp++)
 
     if (scheduledDate != -1L || linkPreviews != null) {
-      SignalDatabase.writableDatabase
+      PirtchDatabase.writableDatabase
         .update(MessageTable.TABLE_NAME)
         .values(
           MessageTable.SCHEDULED_DATE to scheduledDate,
@@ -51,7 +51,7 @@ class GalleryMediaFixtures(private val recipients: RecipientTestRule) {
     thumbnailRestoreState: AttachmentTable.ThumbnailRestoreState = AttachmentTable.ThumbnailRestoreState.NONE,
     displayOrder: Int = 0
   ): Long {
-    return SignalDatabase.writableDatabase.insert(
+    return PirtchDatabase.writableDatabase.insert(
       AttachmentTable.TABLE_NAME,
       null,
       ContentValues().apply {

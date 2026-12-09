@@ -12,15 +12,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.util.PlayStoreUtil
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.util.PlayStoreUtil
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.banner.Banner
 import org.thoughtcrime.securesms.banner.ui.compose.Action
 import org.thoughtcrime.securesms.banner.ui.compose.DefaultBanner
 import org.thoughtcrime.securesms.banner.ui.compose.Importance
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 /**
  * Shown when a build is actively deprecated and unable to connect to the service.
@@ -28,7 +28,7 @@ import org.thoughtcrime.securesms.keyvalue.SignalStore
 class DeprecatedBuildBanner : Banner<Unit>() {
 
   override val enabled: Boolean
-    get() = SignalStore.misc.isClientDeprecated
+    get() = PirtchStore.misc.isClientDeprecated
 
   override val dataFlow: Flow<Unit>
     get() = flowOf(Unit)
@@ -49,7 +49,7 @@ class DeprecatedBuildBanner : Banner<Unit>() {
 private fun Banner(contentPadding: PaddingValues, onUpdateClicked: () -> Unit = {}) {
   DefaultBanner(
     title = null,
-    body = stringResource(id = R.string.ExpiredBuildReminder_this_version_of_signal_has_expired),
+    body = stringResource(id = R.string.ExpiredBuildReminder_this_version_of_pirtch_has_expired),
     importance = Importance.ERROR,
     actions = listOf(
       Action(R.string.ExpiredBuildReminder_update_now) {

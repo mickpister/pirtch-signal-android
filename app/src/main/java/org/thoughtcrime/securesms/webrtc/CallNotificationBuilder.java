@@ -13,17 +13,17 @@ import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.Person;
 
-import org.signal.core.util.PendingIntentFlags;
+import org.pirtch.core.util.PendingIntentFlags;
 import org.thoughtcrime.securesms.MainActivity;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.components.webrtc.v2.CallIntent;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.notifications.NotificationChannels;
 import org.thoughtcrime.securesms.notifications.NotificationIds;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.service.webrtc.ActiveCallManager;
 import org.thoughtcrime.securesms.util.ConversationUtil;
-import org.signal.core.util.DeviceProperties;
+import org.pirtch.core.util.DeviceProperties;
 
 /**
  * Manages the state of the WebRtc items in the Android notification bar.
@@ -72,7 +72,7 @@ public class CallNotificationBuilder {
    * Older API levels will still render a notification with the proper
    * actions, but since we want to ensure that they are able to answer
    * the call without having to open the shade, we fall back on launching
-   * the activity (done so in SignalCallManager).
+   * the activity (done so in PirtchCallManager).
    */
   public static final int API_LEVEL_CALL_STYLE = 29;
 
@@ -98,7 +98,7 @@ public class CallNotificationBuilder {
         .setSmallIcon(R.drawable.ic_call_secure_white_24dp)
         .setContentIntent(pendingIntent)
         .setOngoing(true)
-        .setContentTitle(SignalStore.settings().getMessageNotificationsPrivacy().isDisplayContact() ? recipient.getDisplayName(context) : context.getString(R.string.Recipient_signal_call));
+        .setContentTitle(PirtchStore.settings().getMessageNotificationsPrivacy().isDisplayContact() ? recipient.getDisplayName(context) : context.getString(R.string.Recipient_pirtch_call));
 
     if (usesTelecom && type != TYPE_INCOMING_RINGING) {
       builder.setSilent(true);
@@ -130,7 +130,7 @@ public class CallNotificationBuilder {
 
       return builder.build();
     } else if (type == TYPE_OUTGOING_RINGING) {
-      builder.setContentText(context.getString(R.string.NotificationBarManager__establishing_signal_call));
+      builder.setContentText(context.getString(R.string.NotificationBarManager__establishing_pirtch_call));
 
       if (usesTelecom && deviceVersionSupportsIncomingCallStyle()) {
         Person person = buildPerson(context, recipient, skipPersonIcon);
@@ -168,11 +168,11 @@ public class CallNotificationBuilder {
   }
 
   private static @NonNull Person buildPerson(@NonNull Context context, @NonNull Recipient recipient, boolean skipPersonIcon) {
-    if (SignalStore.settings().getMessageNotificationsPrivacy().isDisplayContact()) {
+    if (PirtchStore.settings().getMessageNotificationsPrivacy().isDisplayContact()) {
       return skipPersonIcon ? ConversationUtil.buildPersonWithoutIcon(context, recipient)
                             : ConversationUtil.buildPerson(context.getApplicationContext(), recipient);
     } else {
-      return new Person.Builder().setName(context.getString(R.string.Recipient_signal_call))
+      return new Person.Builder().setName(context.getString(R.string.Recipient_pirtch_call))
                                  .build();
     }
   }
@@ -190,7 +190,7 @@ public class CallNotificationBuilder {
     return new NotificationCompat.Builder(context, NotificationChannels.getInstance().CALL_STATUS)
         .setSmallIcon(R.drawable.ic_call_secure_white_24dp)
         .setOngoing(true)
-        .setContentTitle(context.getString(R.string.NotificationBarManager__starting_signal_call_service))
+        .setContentTitle(context.getString(R.string.NotificationBarManager__starting_pirtch_call_service))
         .setPriority(NotificationCompat.PRIORITY_MIN)
         .build();
   }
@@ -204,7 +204,7 @@ public class CallNotificationBuilder {
     return new NotificationCompat.Builder(context, NotificationChannels.getInstance().CALL_STATUS).setSmallIcon(R.drawable.ic_call_secure_white_24dp)
                                                                                                   .setContentIntent(pendingIntent)
                                                                                                   .setOngoing(true)
-                                                                                                  .setContentTitle(context.getString(R.string.NotificationBarManager__stopping_signal_call_service))
+                                                                                                  .setContentTitle(context.getString(R.string.NotificationBarManager__stopping_pirtch_call_service))
                                                                                                   .setPriority(NotificationCompat.PRIORITY_MIN)
                                                                                                   .build();
   }
@@ -220,21 +220,21 @@ public class CallNotificationBuilder {
 
   private static @NonNull String getIncomingCallContentText(@NonNull Context context, @NonNull Recipient recipient, boolean isVideoCall) {
     if (recipient.isGroup()) {
-      return context.getString(R.string.CallNotificationBuilder__incoming_signal_group_call);
+      return context.getString(R.string.CallNotificationBuilder__incoming_pirtch_group_call);
     } else if (isVideoCall) {
-      return context.getString(R.string.CallNotificationBuilder__incoming_signal_video_call);
+      return context.getString(R.string.CallNotificationBuilder__incoming_pirtch_video_call);
     } else {
-      return context.getString(R.string.CallNotificationBuilder__incoming_signal_voice_call);
+      return context.getString(R.string.CallNotificationBuilder__incoming_pirtch_voice_call);
     }
   }
 
   private static @NonNull String getOngoingCallContentText(@NonNull Context context, @NonNull Recipient recipient, boolean isVideoCall) {
     if (recipient.isGroup()) {
-      return context.getString(R.string.CallNotificationBuilder__ongoing_signal_group_call);
+      return context.getString(R.string.CallNotificationBuilder__ongoing_pirtch_group_call);
     } else if (isVideoCall) {
-      return context.getString(R.string.CallNotificationBuilder__ongoing_signal_video_call);
+      return context.getString(R.string.CallNotificationBuilder__ongoing_pirtch_video_call);
     } else {
-      return context.getString(R.string.CallNotificationBuilder__ongoing_signal_voice_call);
+      return context.getString(R.string.CallNotificationBuilder__ongoing_pirtch_voice_call);
     }
   }
 
@@ -251,7 +251,7 @@ public class CallNotificationBuilder {
 
     return new NotificationCompat.Builder(context, NotificationChannels.getInstance().CALLS)
         .setSmallIcon(R.drawable.ic_call_secure_white_24dp)
-        .setContentTitle(context.getString(R.string.CallNotificationBuilder__open_signal))
+        .setContentTitle(context.getString(R.string.CallNotificationBuilder__open_pirtch))
         .setContentText(context.getString(bodyRes))
         .setPriority(NotificationCompat.PRIORITY_HIGH)
         .setCategory(NotificationCompat.CATEGORY_CALL)

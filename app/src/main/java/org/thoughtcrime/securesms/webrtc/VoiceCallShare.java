@@ -7,8 +7,8 @@ import android.os.Bundle;
 import android.provider.ContactsContract;
 import android.text.TextUtils;
 
-import org.signal.core.util.concurrent.SimpleTask;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.concurrent.SimpleTask;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.components.webrtc.v2.CallIntent;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.recipients.Recipient;
@@ -35,9 +35,9 @@ public class VoiceCallShare extends Activity {
           SimpleTask.run(() -> Recipient.external(destination), recipient -> {
             if (recipient != null && !TextUtils.isEmpty(destination)) {
               if (VIDEO_CALL_MIME_TYPE.equals(getIntent().getType())) {
-                AppDependencies.getSignalCallManager().startOutgoingVideoCall(recipient);
+                AppDependencies.getPirtchCallManager().startOutgoingVideoCall(recipient);
               } else {
-                AppDependencies.getSignalCallManager().startOutgoingAudioCall(recipient);
+                AppDependencies.getPirtchCallManager().startOutgoingAudioCall(recipient);
               }
 
               Intent activityIntent = new Intent(this, CallIntent.getActivityClass());

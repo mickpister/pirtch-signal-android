@@ -36,12 +36,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.os.bundleOf
 import androidx.fragment.app.DialogFragment
-import org.signal.core.ui.compose.BottomSheets
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.util.gibiBytes
-import org.signal.core.util.money.FiatMoney
+import org.pirtch.core.ui.compose.BottomSheets
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.util.gibiBytes
+import org.pirtch.core.util.money.FiatMoney
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.backup.v2.ui.subscription.MessageBackupsType
 import org.thoughtcrime.securesms.billing.upgrade.UpgradeToPaidTierBottomSheet
@@ -49,7 +49,7 @@ import org.thoughtcrime.securesms.payments.FiatMoneyUtil
 import java.math.BigDecimal
 import java.util.Currency
 import kotlin.time.Duration.Companion.days
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Bottom sheet that upsells paid backup plans to users.
@@ -121,7 +121,7 @@ private fun UpsellSheetContent(
     Spacer(modifier = Modifier.size(26.dp))
 
     Image(
-      imageVector = ImageVector.vectorResource(id = R.drawable.image_signal_backups),
+      imageVector = ImageVector.vectorResource(id = R.drawable.image_pirtch_backups),
       contentDescription = null,
       modifier = Modifier
         .size(80.dp)

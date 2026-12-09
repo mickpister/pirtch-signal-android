@@ -15,10 +15,10 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.logging.Log
-import org.signal.core.util.orNull
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.orNull
 import org.thoughtcrime.securesms.stickers.StickerManifest
 
 class StickerPreviewViewModel(
@@ -70,7 +70,7 @@ class StickerPreviewViewModel(
   }
 
   private suspend fun setFavorite(isFavorite: Boolean) {
-    val result = withContext(SignalDispatchers.IO) {
+    val result = withContext(PirtchDispatchers.IO) {
       StickerFavoriteRepository.setFavorite(packId, packKey, stickerId, isFavorite)
     }
 
@@ -89,14 +89,14 @@ class StickerPreviewViewModel(
   }
 
   private suspend fun loadFavorited() {
-    val isFavorited = withContext(SignalDispatchers.IO) {
+    val isFavorited = withContext(PirtchDispatchers.IO) {
       StickerFavoriteRepository.isFavorite(packId, stickerId)
     }
     internalState.update { it.copy(isFavorite = isFavorited) }
   }
 
   private fun loadPack() {
-    viewModelScope.launch(SignalDispatchers.IO) {
+    viewModelScope.launch(PirtchDispatchers.IO) {
       repository.getStickerManifest(packId, packKey) { result ->
         val pack = result.orNull()
         if (pack != null) {

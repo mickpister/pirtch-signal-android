@@ -5,9 +5,9 @@
 
 syntax = "proto2";
 
-package signalservice;
+package pirtchservice;
 
-option java_package = "org.whispersystems.signalservice.internal.push";
+option java_package = "org.whispersystems.pirtchservice.internal.push";
 option java_outer_classname = "ProvisioningProtos";
 
 // An opaque address sent by the server when clients first open a provisioning

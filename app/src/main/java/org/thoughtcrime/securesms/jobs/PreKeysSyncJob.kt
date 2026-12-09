@@ -3,9 +3,9 @@ package org.thoughtcrime.securesms.jobs
 import androidx.annotation.VisibleForTesting
 import arrow.core.raise.Raise
 import arrow.core.raise.merge
-import org.signal.core.models.ServiceId
-import org.signal.core.util.logging.Log
-import org.signal.core.util.roundedString
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.roundedString
 import org.signal.libsignal.net.RequestResult
 import org.signal.libsignal.protocol.InvalidKeyException
 import org.signal.libsignal.protocol.InvalidKeyIdException
@@ -15,8 +15,8 @@ import org.signal.libsignal.protocol.state.KyberPreKeyRecord
 import org.signal.libsignal.protocol.state.PreKeyRecord
 import org.signal.libsignal.protocol.state.SignalProtocolStore
 import org.signal.libsignal.protocol.state.SignedPreKeyRecord
-import org.signal.network.api.KeysApiV2
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.network.api.KeysApiV2
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.crypto.PreKeyUtil
 import org.thoughtcrime.securesms.crypto.storage.PreKeyMetadataStore
 import org.thoughtcrime.securesms.dependencies.AppDependencies
@@ -24,10 +24,10 @@ import org.thoughtcrime.securesms.jobmanager.CoroutineJob
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.jobs.protos.PreKeysSyncJobData
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
-import org.whispersystems.signalservice.api.SignalServiceAccountDataStore
-import org.whispersystems.signalservice.api.push.ServiceIdType
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
+import org.whispersystems.pirtchservice.api.PirtchServiceAccountDataStore
+import org.whispersystems.pirtchservice.api.push.ServiceIdType
 import java.io.IOException
 import java.net.ProtocolException
 import java.util.concurrent.TimeUnit
@@ -83,17 +83,17 @@ class PreKeysSyncJob private constructor(
 
     @JvmStatic
     fun enqueueIfNeeded() {
-      if (!SignalStore.account.aciPreKeys.isSignedPreKeyRegistered || !SignalStore.account.pniPreKeys.isSignedPreKeyRegistered) {
-        Log.i(TAG, "Some signed/last-resort prekeys aren't registered yet. Enqueuing a job. ACI: ${SignalStore.account.aciPreKeys.isSignedPreKeyRegistered} PNI: ${SignalStore.account.pniPreKeys.isSignedPreKeyRegistered}")
+      if (!PirtchStore.account.aciPreKeys.isSignedPreKeyRegistered || !PirtchStore.account.pniPreKeys.isSignedPreKeyRegistered) {
+        Log.i(TAG, "Some signed/last-resort prekeys aren't registered yet. Enqueuing a job. ACI: ${PirtchStore.account.aciPreKeys.isSignedPreKeyRegistered} PNI: ${PirtchStore.account.pniPreKeys.isSignedPreKeyRegistered}")
         AppDependencies.jobManager.add(PreKeysSyncJob())
-      } else if (SignalStore.account.aciPreKeys.activeSignedPreKeyId < 0 || SignalStore.account.pniPreKeys.activeSignedPreKeyId < 0) {
-        Log.i(TAG, "Some signed prekeys aren't active yet. Enqueuing a job. ACI: ${SignalStore.account.aciPreKeys.activeSignedPreKeyId >= 0} PNI: ${SignalStore.account.pniPreKeys.activeSignedPreKeyId >= 0}")
+      } else if (PirtchStore.account.aciPreKeys.activeSignedPreKeyId < 0 || PirtchStore.account.pniPreKeys.activeSignedPreKeyId < 0) {
+        Log.i(TAG, "Some signed prekeys aren't active yet. Enqueuing a job. ACI: ${PirtchStore.account.aciPreKeys.activeSignedPreKeyId >= 0} PNI: ${PirtchStore.account.pniPreKeys.activeSignedPreKeyId >= 0}")
         AppDependencies.jobManager.add(PreKeysSyncJob())
-      } else if (SignalStore.account.aciPreKeys.lastResortKyberPreKeyId < 0 || SignalStore.account.pniPreKeys.lastResortKyberPreKeyId < 0) {
-        Log.i(TAG, "Some last-resort kyber prekeys aren't active yet. Enqueuing a job. ACI: ${SignalStore.account.aciPreKeys.lastResortKyberPreKeyId >= 0} PNI: ${SignalStore.account.pniPreKeys.lastResortKyberPreKeyId >= 0}")
+      } else if (PirtchStore.account.aciPreKeys.lastResortKyberPreKeyId < 0 || PirtchStore.account.pniPreKeys.lastResortKyberPreKeyId < 0) {
+        Log.i(TAG, "Some last-resort kyber prekeys aren't active yet. Enqueuing a job. ACI: ${PirtchStore.account.aciPreKeys.lastResortKyberPreKeyId >= 0} PNI: ${PirtchStore.account.pniPreKeys.lastResortKyberPreKeyId >= 0}")
         AppDependencies.jobManager.add(PreKeysSyncJob())
       } else {
-        val timeSinceLastFullRefresh = System.currentTimeMillis() - SignalStore.misc.lastFullPrekeyRefreshTime
+        val timeSinceLastFullRefresh = System.currentTimeMillis() - PirtchStore.misc.lastFullPrekeyRefreshTime
 
         if (timeSinceLastFullRefresh >= REFRESH_INTERVAL || timeSinceLastFullRefresh < 0) {
           Log.i(TAG, "Scheduling a prekey refresh. Time since last full refresh: $timeSinceLastFullRefresh ms")
@@ -136,14 +136,14 @@ class PreKeysSyncJob private constructor(
   }
 
   private suspend fun Raise<Result>.doWork() {
-    if (!SignalStore.account.isRegistered || SignalStore.account.aci == null) {
+    if (!PirtchStore.account.isRegistered || PirtchStore.account.aci == null) {
       Log.w(TAG, "Not yet registered")
       return
     }
 
     val forceRotation = shouldForceRotation(forceRotationRequested)
 
-    val pniRotationOverride = SignalStore.misc.forcePniSignedPreKeyRotation
+    val pniRotationOverride = PirtchStore.misc.forcePniSignedPreKeyRotation
     if (pniRotationOverride) {
       warn(ServiceIdType.PNI, "Forced PNI prekey rotation pending after PniChangeNumber sync. Bypassing dedup/interval gating for PNI.")
     }
@@ -153,36 +153,36 @@ class PreKeysSyncJob private constructor(
     if (forcePniRotation) {
       Log.w(TAG, "Forcing prekey rotation. ACI=$forceRotation PNI=$forcePniRotation")
     } else if (forceRotationRequested) {
-      Log.w(TAG, "Forced prekey rotation was requested, but we already did a forced refresh ${System.currentTimeMillis() - SignalStore.misc.lastForcedPreKeyRefresh} ms ago. Ignoring.")
+      Log.w(TAG, "Forced prekey rotation was requested, but we already did a forced refresh ${System.currentTimeMillis() - PirtchStore.misc.lastForcedPreKeyRefresh} ms ago. Ignoring.")
     }
 
-    val preKeyCounts = bindOrRetry(SignalNetwork.keysApiV2.getPreKeyCounts(), "fetching prekey counts")
+    val preKeyCounts = bindOrRetry(PirtchNetwork.keysApiV2.getPreKeyCounts(), "fetching prekey counts")
 
-    syncPreKeys(ServiceIdType.ACI, SignalStore.account.aci, AppDependencies.protocolStore.aci(), SignalStore.account.aciPreKeys, preKeyCounts.aciEcPreKeyCount, preKeyCounts.aciKemPreKeyCount, forceRotation)
+    syncPreKeys(ServiceIdType.ACI, PirtchStore.account.aci, AppDependencies.protocolStore.aci(), PirtchStore.account.aciPreKeys, preKeyCounts.aciEcPreKeyCount, preKeyCounts.aciKemPreKeyCount, forceRotation)
 
     val pniProtocolStore = AppDependencies.protocolStore.pniOrNull()
     if (pniProtocolStore != null) {
-      syncPreKeys(ServiceIdType.PNI, SignalStore.account.pni, pniProtocolStore, SignalStore.account.pniPreKeys, preKeyCounts.pniEcPreKeyCount, preKeyCounts.pniKemPreKeyCount, forcePniRotation)
+      syncPreKeys(ServiceIdType.PNI, PirtchStore.account.pni, pniProtocolStore, PirtchStore.account.pniPreKeys, preKeyCounts.pniEcPreKeyCount, preKeyCounts.pniKemPreKeyCount, forcePniRotation)
     } else {
       warn(ServiceIdType.PNI, "No PNI store. Skipping PNI prekey sync.")
     }
 
-    SignalStore.misc.lastFullPrekeyRefreshTime = System.currentTimeMillis()
+    PirtchStore.misc.lastFullPrekeyRefreshTime = System.currentTimeMillis()
 
     if (forcePniRotation) {
-      SignalStore.misc.lastForcedPreKeyRefresh = System.currentTimeMillis()
+      PirtchStore.misc.lastForcedPreKeyRefresh = System.currentTimeMillis()
     }
 
     if (pniRotationOverride) {
       // Cleared only after both syncPreKeys calls succeeded. A failed upload leaves the flag set for the next attempt.
-      SignalStore.misc.forcePniSignedPreKeyRotation = false
+      PirtchStore.misc.forcePniSignedPreKeyRotation = false
     }
   }
 
   private suspend fun Raise<Result>.syncPreKeys(
     serviceIdType: ServiceIdType,
     serviceId: ServiceId?,
-    protocolStore: SignalServiceAccountDataStore,
+    protocolStore: PirtchServiceAccountDataStore,
     metadataStore: PreKeyMetadataStore,
     oneTimeEcPreKeyCount: Int,
     oneTimeKyberPreKeyCount: Int,
@@ -217,18 +217,18 @@ class PreKeysSyncJob private constructor(
       log(serviceIdType, "Something to upload. SignedPreKey: ${signedPreKeyToUpload != null}, OneTimeEcPreKeys: ${oneTimeEcPreKeysToUpload != null}, LastResortKyberPreKey: ${lastResortKyberPreKeyToUpload != null}, OneTimeKyberPreKeys: ${oneTimeKyberPreKeysToUpload != null}")
 
       if (oneTimeEcPreKeysToUpload != null) {
-        bindOrRetry(SignalNetwork.keysApiV2.setOneTimeEcPreKeys(serviceIdType.toLibSignalKind(), oneTimeEcPreKeysToUpload), "uploading one-time EC prekeys", serviceIdType)
+        bindOrRetry(PirtchNetwork.keysApiV2.setOneTimeEcPreKeys(serviceIdType.toLibSignalKind(), oneTimeEcPreKeysToUpload), "uploading one-time EC prekeys", serviceIdType)
         log(serviceIdType, "Successfully uploaded one-time EC prekeys.")
       }
 
       if (oneTimeKyberPreKeysToUpload != null) {
-        bindOrRetry(SignalNetwork.keysApiV2.setOneTimeKemPreKeys(serviceIdType.toLibSignalKind(), oneTimeKyberPreKeysToUpload), "uploading one-time kyber prekeys", serviceIdType)
+        bindOrRetry(PirtchNetwork.keysApiV2.setOneTimeKemPreKeys(serviceIdType.toLibSignalKind(), oneTimeKyberPreKeysToUpload), "uploading one-time kyber prekeys", serviceIdType)
         log(serviceIdType, "Successfully uploaded one-time kyber prekeys.")
       }
 
       // Repeated-use keys go last: until both land, the consistency check keeps failing, so a retry after a partial failure is still forced.
       if (signedPreKeyToUpload != null) {
-        bindOrRetry(SignalNetwork.keysApiV2.setSignedEcPreKey(serviceIdType.toLibSignalKind(), signedPreKeyToUpload), "uploading signed prekey", serviceIdType)
+        bindOrRetry(PirtchNetwork.keysApiV2.setSignedEcPreKey(serviceIdType.toLibSignalKind(), signedPreKeyToUpload), "uploading signed prekey", serviceIdType)
         log(serviceIdType, "Successfully uploaded signed prekey.")
         metadataStore.activeSignedPreKeyId = signedPreKeyToUpload.id
         metadataStore.isSignedPreKeyRegistered = true
@@ -236,7 +236,7 @@ class PreKeysSyncJob private constructor(
       }
 
       if (lastResortKyberPreKeyToUpload != null) {
-        bindOrRetry(SignalNetwork.keysApiV2.setLastResortKemPreKey(serviceIdType.toLibSignalKind(), lastResortKyberPreKeyToUpload), "uploading last-resort kyber prekey", serviceIdType)
+        bindOrRetry(PirtchNetwork.keysApiV2.setLastResortKemPreKey(serviceIdType.toLibSignalKind(), lastResortKyberPreKeyToUpload), "uploading last-resort kyber prekey", serviceIdType)
         log(serviceIdType, "Successfully uploaded last-resort kyber prekey.")
         metadataStore.lastResortKyberPreKeyId = lastResortKyberPreKeyToUpload.id
         metadataStore.lastResortKyberPreKeyRotationTime = System.currentTimeMillis()
@@ -264,7 +264,7 @@ class PreKeysSyncJob private constructor(
     }
   }
 
-  private fun lastResortKyberPreKeyUploadIfNeeded(serviceIdType: ServiceIdType, protocolStore: SignalServiceAccountDataStore, metadataStore: PreKeyMetadataStore, forceRotation: Boolean): KyberPreKeyRecord? {
+  private fun lastResortKyberPreKeyUploadIfNeeded(serviceIdType: ServiceIdType, protocolStore: PirtchServiceAccountDataStore, metadataStore: PreKeyMetadataStore, forceRotation: Boolean): KyberPreKeyRecord? {
     val lastResortRegistered = metadataStore.lastResortKyberPreKeyId >= 0
     val timeSinceLastSignedPreKeyRotation = System.currentTimeMillis() - metadataStore.lastResortKyberPreKeyRotationTime
 
@@ -283,27 +283,27 @@ class PreKeysSyncJob private constructor(
     }
 
     Log.w(TAG, "Forced rotation was requested.")
-    warn(ServiceIdType.ACI, "Active Signed EC: ${SignalStore.account.aciPreKeys.activeSignedPreKeyId}, Last Resort Kyber: ${SignalStore.account.aciPreKeys.lastResortKyberPreKeyId}")
-    warn(ServiceIdType.PNI, "Active Signed EC: ${SignalStore.account.pniPreKeys.activeSignedPreKeyId}, Last Resort Kyber: ${SignalStore.account.pniPreKeys.lastResortKyberPreKeyId}")
+    warn(ServiceIdType.ACI, "Active Signed EC: ${PirtchStore.account.aciPreKeys.activeSignedPreKeyId}, Last Resort Kyber: ${PirtchStore.account.aciPreKeys.lastResortKyberPreKeyId}")
+    warn(ServiceIdType.PNI, "Active Signed EC: ${PirtchStore.account.pniPreKeys.activeSignedPreKeyId}, Last Resort Kyber: ${PirtchStore.account.pniPreKeys.lastResortKyberPreKeyId}")
 
-    if (!isPreKeyConsistent(ServiceIdType.ACI, AppDependencies.protocolStore.aci(), SignalStore.account.aciPreKeys)) {
+    if (!isPreKeyConsistent(ServiceIdType.ACI, AppDependencies.protocolStore.aci(), PirtchStore.account.aciPreKeys)) {
       warn(ServiceIdType.ACI, "Prekey consistency check failed! Must rotate keys!")
       return true
     }
 
     val pniStore = AppDependencies.protocolStore.pniOrNull()
-    if (pniStore != null && !isPreKeyConsistent(ServiceIdType.PNI, pniStore, SignalStore.account.pniPreKeys)) {
+    if (pniStore != null && !isPreKeyConsistent(ServiceIdType.PNI, pniStore, PirtchStore.account.pniPreKeys)) {
       warn(ServiceIdType.PNI, "Prekey consistency check failed! Must rotate keys! (ACI consistency check must have passed)")
       return true
     }
 
     Log.w(TAG, "Forced rotation was requested, but the consistency checks passed!")
-    val timeSinceLastForcedRotation = System.currentTimeMillis() - SignalStore.misc.lastForcedPreKeyRefresh
+    val timeSinceLastForcedRotation = System.currentTimeMillis() - PirtchStore.misc.lastForcedPreKeyRefresh
     // We check < 0 in case someone changed their clock and had a bad value set
     return timeSinceLastForcedRotation > RemoteConfig.preKeyForceRefreshInterval || timeSinceLastForcedRotation < 0
   }
 
-  private suspend fun Raise<Result>.isPreKeyConsistent(serviceIdType: ServiceIdType, protocolStore: SignalServiceAccountDataStore, metadataStore: PreKeyMetadataStore): Boolean {
+  private suspend fun Raise<Result>.isPreKeyConsistent(serviceIdType: ServiceIdType, protocolStore: PirtchServiceAccountDataStore, metadataStore: PreKeyMetadataStore): Boolean {
     val signedPreKey: ECPublicKey
     val lastResortKyberPreKey: KEMPublicKey
     try {
@@ -317,7 +317,7 @@ class PreKeysSyncJob private constructor(
       return false
     }
 
-    val result = SignalNetwork.keysApiV2.checkRepeatedUseKeysConsistency(
+    val result = PirtchNetwork.keysApiV2.checkRepeatedUseKeysConsistency(
       serviceIdType = serviceIdType.toLibSignalKind(),
       identityKey = protocolStore.identityKeyPair.publicKey,
       signedPreKeyId = metadataStore.activeSignedPreKeyId,

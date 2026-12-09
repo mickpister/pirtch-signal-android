@@ -4,15 +4,15 @@ import androidx.annotation.AnyThread;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.database.PaymentTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.jobmanager.JsonJobData;
 import org.thoughtcrime.securesms.jobmanager.Job;
 import org.thoughtcrime.securesms.jobmanager.JobManager;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.net.NotPushRegisteredException;
 import org.thoughtcrime.securesms.payments.FailureReason;
 import org.thoughtcrime.securesms.payments.MobileCoinPublicAddress;
@@ -21,8 +21,8 @@ import org.thoughtcrime.securesms.payments.PaymentTransactionId;
 import org.thoughtcrime.securesms.payments.TransactionSubmissionResult;
 import org.thoughtcrime.securesms.payments.Wallet;
 import org.thoughtcrime.securesms.recipients.Recipient;
-import org.signal.core.util.Stopwatch;
-import org.whispersystems.signalservice.api.payments.Money;
+import org.pirtch.core.util.Stopwatch;
+import org.whispersystems.pirtchservice.api.payments.Money;
 
 import java.util.Objects;
 import java.util.UUID;
@@ -128,7 +128,7 @@ public final class PaymentSendJob extends BaseJob {
       throw new NotPushRegisteredException();
     }
 
-    if (!SignalStore.payments().mobileCoinPaymentsEnabled()) {
+    if (!PirtchStore.payments().mobileCoinPaymentsEnabled()) {
       Log.w(TAG, "Payments are not enabled");
       return;
     }
@@ -136,7 +136,7 @@ public final class PaymentSendJob extends BaseJob {
     Stopwatch stopwatch = new Stopwatch("Payment submission");
 
     Wallet       wallet          = AppDependencies.getPayments().getWallet();
-    PaymentTable paymentDatabase = SignalDatabase.payments();
+    PaymentTable paymentDatabase = PirtchDatabase.payments();
 
     paymentDatabase.createOutgoingPayment(uuid,
                                           recipientId,

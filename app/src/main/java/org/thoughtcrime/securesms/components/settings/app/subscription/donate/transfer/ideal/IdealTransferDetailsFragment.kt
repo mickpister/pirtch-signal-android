@@ -45,16 +45,16 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.navigation.navGraphViewModels
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.ComposeFragment
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.Texts
-import org.signal.core.ui.util.SpanUtil
-import org.signal.core.ui.viewModel
-import org.signal.core.util.getParcelableCompat
-import org.signal.donations.InAppPaymentType
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.ComposeFragment
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Texts
+import org.pirtch.core.ui.util.SpanUtil
+import org.pirtch.core.ui.viewModel
+import org.pirtch.core.util.getParcelableCompat
+import org.pirtch.donations.InAppPaymentType
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.TemporaryScreenshotSecurity
 import org.thoughtcrime.securesms.components.settings.app.subscription.DonationSerializationHelper.toFiatMoney
@@ -93,7 +93,7 @@ class IdealTransferDetailsFragment : ComposeFragment(), InAppPaymentCheckoutDele
     setFragmentResultListener(StripePaymentInProgressFragment.REQUEST_KEY) { _, bundle ->
       val result: InAppPaymentProcessorActionResult = bundle.getParcelableCompat(StripePaymentInProgressFragment.REQUEST_KEY, InAppPaymentProcessorActionResult::class.java)!!
       if (result.status == InAppPaymentProcessorActionResult.Status.SUCCESS) {
-        findNavController().popBackStack(R.id.donateToSignalFragment, false)
+        findNavController().popBackStack(R.id.donateToPirtchFragment, false)
         setFragmentResult(BankTransferRequestKeys.REQUEST_KEY, bundle)
       }
     }
@@ -175,7 +175,7 @@ class IdealTransferDetailsFragment : ComposeFragment(), InAppPaymentCheckoutDele
   override fun onUserLaunchedAnExternalApplication() {
     viewLifecycleOwner.lifecycle.addObserver(object : DefaultLifecycleObserver {
       override fun onResume(owner: LifecycleOwner) {
-        findNavController().popBackStack(R.id.donateToSignalFragment, true)
+        findNavController().popBackStack(R.id.donateToPirtchFragment, true)
       }
     })
   }
@@ -184,7 +184,7 @@ class IdealTransferDetailsFragment : ComposeFragment(), InAppPaymentCheckoutDele
     setFragmentResult(BankTransferRequestKeys.PENDING_KEY, bundleOf(BankTransferRequestKeys.PENDING_KEY to inAppPayment))
     viewLifecycleOwner.lifecycle.addObserver(object : DefaultLifecycleObserver {
       override fun onResume(owner: LifecycleOwner) {
-        findNavController().popBackStack(R.id.donateToSignalFragment, false)
+        findNavController().popBackStack(R.id.donateToPirtchFragment, false)
       }
     })
   }
@@ -233,7 +233,7 @@ private fun IdealTransferDetailsContent(
   Scaffolds.Settings(
     title = stringResource(id = R.string.GatewaySelectorBottomSheet__ideal_wero),
     onNavigationClick = onNavigationClick,
-    navigationIcon = SignalIcons.ArrowStart.imageVector
+    navigationIcon = PirtchIcons.ArrowStart.imageVector
   ) {
     val focusManager = LocalFocusManager.current
 

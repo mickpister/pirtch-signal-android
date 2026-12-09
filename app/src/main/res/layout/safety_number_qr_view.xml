@@ -76,7 +76,7 @@
             android:outAnimation="@android:anim/fade_out">
 
             <TextView
-                style="@style/Signal.Text.BodyMedium"
+                style="@style/Pirtch.Text.BodyMedium"
                 android:layout_width="156dp"
                 android:layout_height="wrap_content"
                 android:layout_gravity="bottom|center_horizontal"
@@ -85,7 +85,7 @@
                 android:textColor="@color/qr_card_text_color" />
 
             <TextView
-                style="@style/Signal.Text.BodyMedium"
+                style="@style/Pirtch.Text.BodyMedium"
                 android:layout_width="156dp"
                 android:layout_height="wrap_content"
                 android:layout_gravity="bottom|center_horizontal"
@@ -230,12 +230,12 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/verify_button"
-        style="@style/Signal.Widget.Button.Base.Tonal"
+        style="@style/Pirtch.Widget.Button.Base.Tonal"
         android:backgroundTint="@color/core_white"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
-        android:textColor="@color/signal_light_colorOnSurface"
+        android:textColor="@color/pirtch_light_colorOnSurface"
         android:text="@string/verify_display_fragment__mark_as_verified"
         app:layout_constraintTop_toBottomOf="@id/number_table"
         app:layout_constraintStart_toStartOf="parent"

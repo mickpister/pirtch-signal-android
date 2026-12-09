@@ -19,21 +19,21 @@ import androidx.annotation.Nullable;
 
 import com.pnikosis.materialishprogress.ProgressWheel;
 
-import org.signal.core.util.ByteSize;
-import org.signal.core.util.eventbus.EventBus;
-import org.signal.core.util.eventbus.RestartableSubscription;
-import org.signal.core.util.eventbus.ThreadMode;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.ByteSize;
+import org.pirtch.core.util.eventbus.EventBus;
+import org.pirtch.core.util.eventbus.RestartableSubscription;
+import org.pirtch.core.util.eventbus.ThreadMode;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment;
 import org.thoughtcrime.securesms.database.AttachmentTable;
 import org.thoughtcrime.securesms.events.PartProgressEvent;
 import org.thoughtcrime.securesms.jobs.AttachmentBackfill;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.mms.Slide;
 import org.thoughtcrime.securesms.mms.SlideClickListener;
 import org.thoughtcrime.securesms.mms.SlidesClickedListener;
-import org.whispersystems.signalservice.api.util.OptionalUtil;
+import org.whispersystems.pirtchservice.api.util.OptionalUtil;
 
 import java.util.Collections;
 
@@ -159,7 +159,7 @@ public class DocumentView extends FrameLayout {
     this.document.setText(documentSlide.getFileType(getContext()).orElse("").toLowerCase());
     this.setOnClickListener(new OpenClickedListener(documentSlide));
 
-    if (SignalStore.internal().getShowArchiveStateHint() && documentSlide.asAttachment() instanceof DatabaseAttachment) {
+    if (PirtchStore.internal().getShowArchiveStateHint() && documentSlide.asAttachment() instanceof DatabaseAttachment) {
       DatabaseAttachment dbAttachment = (DatabaseAttachment) documentSlide.asAttachment();
       View mediaArchive = findViewById(R.id.thumbnail_media_archive);
       mediaArchive.setVisibility(View.VISIBLE);

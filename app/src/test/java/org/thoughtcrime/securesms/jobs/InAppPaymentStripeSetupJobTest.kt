@@ -23,23 +23,23 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.util.logging.Log
-import org.signal.donations.InAppPaymentType
-import org.signal.donations.PaymentSource
-import org.signal.donations.PaymentSourceType
+import org.pirtch.core.util.logging.Log
+import org.pirtch.donations.InAppPaymentType
+import org.pirtch.donations.PaymentSource
+import org.pirtch.donations.PaymentSourceType
 import org.signal.libsignal.net.RequestResult
-import org.signal.network.rest.RestStatusCodeError
+import org.pirtch.network.rest.RestStatusCodeError
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsTestRule
 import org.thoughtcrime.securesms.components.settings.app.subscription.StripeRepository
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
-import org.thoughtcrime.securesms.testutil.MockSignalStoreRule
+import org.thoughtcrime.securesms.testutil.MockPirtchStoreRule
 import org.thoughtcrime.securesms.testutil.SystemOutLogger
-import org.whispersystems.signalservice.api.subscriptions.SubscriberId
+import org.whispersystems.pirtchservice.api.subscriptions.SubscriberId
 import java.net.SocketTimeoutException
 
 @RunWith(RobolectricTestRunner::class)
@@ -47,7 +47,7 @@ import java.net.SocketTimeoutException
 class InAppPaymentStripeSetupJobTest {
 
   @get:Rule
-  val mockSignalStore = MockSignalStoreRule()
+  val mockPirtchStore = MockPirtchStoreRule()
 
   @get:Rule
   val appDependencies = MockAppDependenciesRule()
@@ -65,12 +65,12 @@ class InAppPaymentStripeSetupJobTest {
 
     mockkObject(StripeRepository)
 
-    every { SignalDatabase.inAppPayments.moveToTransacting(any()) } answers {
-      val iap = SignalDatabase.inAppPayments.getById(firstArg())!!.copy(state = InAppPaymentTable.State.TRANSACTING)
-      SignalDatabase.inAppPayments.update(iap)
+    every { PirtchDatabase.inAppPayments.moveToTransacting(any()) } answers {
+      val iap = PirtchDatabase.inAppPayments.getById(firstArg())!!.copy(state = InAppPaymentTable.State.TRANSACTING)
+      PirtchDatabase.inAppPayments.update(iap)
       iap
     }
-    every { SignalDatabase.inAppPayments.hasWaitingForAuth() } returns true
+    every { PirtchDatabase.inAppPayments.hasWaitingForAuth() } returns true
   }
 
   @After
@@ -86,7 +86,7 @@ class InAppPaymentStripeSetupJobTest {
     val result = InAppPaymentStripeOneTimeSetupJob.create(iap, paymentSource).run()
 
     assertThat(result.isSuccess).isTrue()
-    val updated = SignalDatabase.inAppPayments.getById(iap.id)!!
+    val updated = PirtchDatabase.inAppPayments.getById(iap.id)!!
     assertThat(updated.state).isEqualTo(InAppPaymentTable.State.WAITING_FOR_AUTHORIZATION)
     assertThat(updated.data.waitForAuth?.stripeIntentId).isEqualTo("pi_test")
     assertThat(updated.data.waitForAuth?.stripeClientSecret).isEqualTo("pi_test_secret")
@@ -102,7 +102,7 @@ class InAppPaymentStripeSetupJobTest {
     val result = InAppPaymentStripeOneTimeSetupJob.create(iap, paymentSource).run()
 
     assertThat(result.isFailure).isTrue()
-    val updated = SignalDatabase.inAppPayments.getById(iap.id)!!
+    val updated = PirtchDatabase.inAppPayments.getById(iap.id)!!
     assertThat(updated.state).isEqualTo(InAppPaymentTable.State.END)
     assertThat(updated.data.error).isNotNull()
   }
@@ -115,7 +115,7 @@ class InAppPaymentStripeSetupJobTest {
     val result = InAppPaymentStripeOneTimeSetupJob.create(iap, paymentSource).run()
 
     assertThat(result.isFailure).isTrue()
-    val updated = SignalDatabase.inAppPayments.getById(iap.id)!!
+    val updated = PirtchDatabase.inAppPayments.getById(iap.id)!!
     assertThat(updated.state).isEqualTo(InAppPaymentTable.State.END)
     assertThat(updated.data.error).isNotNull()
   }
@@ -139,7 +139,7 @@ class InAppPaymentStripeSetupJobTest {
     val result = InAppPaymentStripeRecurringSetupJob.create(iap, paymentSource).run()
 
     assertThat(result.isSuccess).isTrue()
-    val updated = SignalDatabase.inAppPayments.getById(iap.id)!!
+    val updated = PirtchDatabase.inAppPayments.getById(iap.id)!!
     assertThat(updated.state).isEqualTo(InAppPaymentTable.State.WAITING_FOR_AUTHORIZATION)
     assertThat(updated.subscriberId).isEqualTo(subscriberId)
     assertThat(updated.data.waitForAuth?.stripeIntentId).isEqualTo("pi_test")
@@ -148,7 +148,7 @@ class InAppPaymentStripeSetupJobTest {
 
   private fun insertRequiredActionCompleted(type: InAppPaymentType): InAppPaymentTable.InAppPayment {
     val iap = inAppPaymentsTestRule.createInAppPayment(type, PaymentSourceType.Stripe.GooglePay)
-    val id = SignalDatabase.inAppPayments.insert(
+    val id = PirtchDatabase.inAppPayments.insert(
       type = iap.type,
       state = InAppPaymentTable.State.REQUIRED_ACTION_COMPLETED,
       subscriberId = null,
@@ -164,6 +164,6 @@ class InAppPaymentStripeSetupJobTest {
         .build()
     )
 
-    return SignalDatabase.inAppPayments.getById(id)!!
+    return PirtchDatabase.inAppPayments.getById(id)!!
   }
 }

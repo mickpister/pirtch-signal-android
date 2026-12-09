@@ -6,10 +6,10 @@
 package org.thoughtcrime.securesms.database
 
 import android.database.Cursor
-import org.signal.core.util.Base64
-import org.signal.core.util.requireBlob
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.requireBlob
 import org.signal.libsignal.protocol.state.KyberPreKeyRecord
-import org.signal.spinner.ColumnTransformer
+import org.pirtch.spinner.ColumnTransformer
 
 object KyberKeyTransformer : ColumnTransformer {
   override fun matches(tableName: String?, columnName: String): Boolean {

@@ -6,11 +6,11 @@ import android.os.Build;
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 
-import org.signal.remoteconfig.RemoteConfig;
+import org.pirtch.remoteconfig.RemoteConfig;
 import org.thoughtcrime.securesms.database.PaymentTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.payments.reconciliation.LedgerReconcile;
 import org.thoughtcrime.securesms.recipients.Recipient;
 
@@ -33,8 +33,8 @@ public final class DataExportUtil {
       throw new AssertionError();
     }
 
-    List<PaymentTable.PaymentTransaction> paymentTransactions = SignalDatabase.payments().getAll();
-    MobileCoinLedgerWrapper               ledger              = SignalStore.payments().liveMobileCoinLedger().getValue();
+    List<PaymentTable.PaymentTransaction> paymentTransactions = PirtchDatabase.payments().getAll();
+    MobileCoinLedgerWrapper               ledger              = PirtchStore.payments().liveMobileCoinLedger().getValue();
     List<Payment>                            reconciled          = LedgerReconcile.reconcile(paymentTransactions, Objects.requireNonNull(ledger));
 
     return createTsv(reconciled);

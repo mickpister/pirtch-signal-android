@@ -2,17 +2,17 @@ package org.thoughtcrime.securesms.jobs
 
 import kotlinx.coroutines.delay
 import okio.ByteString.Companion.toByteString
-import org.signal.core.models.ServiceId
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
 import org.signal.libsignal.protocol.InvalidSessionException
 import org.signal.libsignal.protocol.NoSessionException
-import org.signal.network.crypto.SealedSenderAccess
-import org.signal.network.service.MessageService
-import org.signal.network.service.SendRequest
+import org.pirtch.network.crypto.SealedSenderAccess
+import org.pirtch.network.service.MessageService
+import org.pirtch.network.service.SendRequest
 import org.thoughtcrime.securesms.crypto.SealedSenderAccessUtil
 import org.thoughtcrime.securesms.database.RecipientTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.groups.GroupId
 import org.thoughtcrime.securesms.jobmanager.CoroutineJob
@@ -20,14 +20,14 @@ import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.JsonJobData
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.jobmanager.impl.SealedSenderConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.util.OutgoingContent
-import org.whispersystems.signalservice.api.crypto.ContentHint
-import org.whispersystems.signalservice.api.crypto.EnvelopeContent
-import org.whispersystems.signalservice.api.push.DistributionId
-import org.whispersystems.signalservice.api.push.SignalServiceAddress
-import org.whispersystems.signalservice.internal.push.Content
+import org.whispersystems.pirtchservice.api.crypto.ContentHint
+import org.whispersystems.pirtchservice.api.crypto.EnvelopeContent
+import org.whispersystems.pirtchservice.api.push.DistributionId
+import org.whispersystems.pirtchservice.api.push.PirtchServiceAddress
+import org.whispersystems.pirtchservice.internal.push.Content
 import java.util.Optional
 import java.util.concurrent.TimeUnit
 import kotlin.time.Duration.Companion.seconds
@@ -102,14 +102,14 @@ class ResendMessageJob private constructor(
   override fun getFactoryKey(): String = KEY
 
   override suspend fun doRun(): Result {
-    if (SignalStore.internal.delayResends) {
+    if (PirtchStore.internal.delayResends) {
       Log.w(TAG, "Delaying resend by 10 sec because of an internal preference.")
       delay(10.seconds)
     }
 
     Log.i(TAG, "[$sentTimestamp] Resending message to $recipientId (urgent: $urgent, contentHint: ${contentHint.name}, groupId: $groupId, distributionId: $distributionId)")
 
-    val recipient = SignalDatabase.recipients.getRecord(recipientId)
+    val recipient = PirtchDatabase.recipients.getRecord(recipientId)
 
     if (recipient.registered == RecipientTable.RegisteredState.NOT_REGISTERED) {
       Log.w(TAG, "${recipient.id} is unregistered!")
@@ -128,7 +128,7 @@ class ResendMessageJob private constructor(
     if (distributionId != null) {
       if (groupId != null) {
         Log.d(TAG, "GroupId is present. Assuming this is a group message.")
-        val groupRecord = SignalDatabase.groups.getGroupByDistributionId(distributionId).orElse(null)
+        val groupRecord = PirtchDatabase.groups.getGroupByDistributionId(distributionId).orElse(null)
 
         if (groupRecord == null) {
           Log.w(TAG, "Could not find a matching group for the distributionId! Skipping message send.")
@@ -138,10 +138,10 @@ class ResendMessageJob private constructor(
           return Result.success()
         }
 
-        createGroupSendToken = SealedSenderAccess.CreateGroupSendToken { SignalDatabase.groups.getGroupSendFullToken(groupId, recipientId) }
+        createGroupSendToken = SealedSenderAccess.CreateGroupSendToken { PirtchDatabase.groups.getGroupSendFullToken(groupId, recipientId) }
       } else {
         Log.d(TAG, "GroupId is not present. Assuming this is a message for a distribution list.")
-        val listRecord = SignalDatabase.distributionLists.getListByDistributionId(distributionId)
+        val listRecord = PirtchDatabase.distributionLists.getListByDistributionId(distributionId)
 
         if (listRecord == null) {
           Log.w(TAG, "Could not find a matching distribution list for the distributionId! Skipping message send.")
@@ -158,10 +158,10 @@ class ResendMessageJob private constructor(
 
     val request = SendRequest(EnvelopeContent.encrypted(contentToSend, contentHint, Optional.ofNullable(groupId?.decodedId)), timestamp = sentTimestamp, urgent = urgent)
 
-    val result = if (serviceId == SignalStore.account.aci) {
-      SignalNetwork.messageService.sendSyncMessage(request)
+    val result = if (serviceId == PirtchStore.account.aci) {
+      PirtchNetwork.messageService.sendSyncMessage(request)
     } else {
-      SignalNetwork.messageService.sendMessage(
+      PirtchNetwork.messageService.sendMessage(
         serviceId = serviceId,
         sealedSenderAccess = SealedSenderAccessUtil.getSealedSenderAccessFor(recipient, createGroupSendToken),
         request = request
@@ -213,17 +213,17 @@ class ResendMessageJob private constructor(
 
   private fun resetSessions(serviceId: ServiceId) {
     Log.w(TAG, "[$sentTimestamp] Bad session for $recipientId. Archiving all of their sessions and clearing sender key shared state.")
-    val address = serviceId.toProtocolAddress(SignalServiceAddress.DEFAULT_DEVICE_ID)
+    val address = serviceId.toProtocolAddress(PirtchServiceAddress.DEFAULT_DEVICE_ID)
 
-    AppDependencies.protocolStore.aci().sessions().archiveSessions(recipientId, SignalServiceAddress.DEFAULT_DEVICE_ID)
+    AppDependencies.protocolStore.aci().sessions().archiveSessions(recipientId, PirtchServiceAddress.DEFAULT_DEVICE_ID)
     AppDependencies.protocolStore.aci().sessions().archiveSiblingSessions(address)
 
     AppDependencies.protocolStore.pniOrNull()?.let { pniStore ->
-      pniStore.sessions().archiveSessions(recipientId, SignalServiceAddress.DEFAULT_DEVICE_ID)
+      pniStore.sessions().archiveSessions(recipientId, PirtchServiceAddress.DEFAULT_DEVICE_ID)
       pniStore.sessions().archiveSiblingSessions(address)
     }
 
-    SignalDatabase.senderKeyShared.deleteAllFor(recipientId)
+    PirtchDatabase.senderKeyShared.deleteAllFor(recipientId)
   }
 
   override fun onFailure() = Unit

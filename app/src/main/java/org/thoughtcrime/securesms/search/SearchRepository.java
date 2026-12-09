@@ -12,10 +12,10 @@ import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 import androidx.annotation.WorkerThread;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.CursorUtil;
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.CursorUtil;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.conversation.MessageStyler;
 import org.thoughtcrime.securesms.database.BodyAdjustment;
 import org.thoughtcrime.securesms.database.BodyRangeUtil;
@@ -25,7 +25,7 @@ import org.thoughtcrime.securesms.database.MentionUtil;
 import org.thoughtcrime.securesms.database.MessageTable;
 import org.thoughtcrime.securesms.database.RecipientTable;
 import org.thoughtcrime.securesms.database.SearchTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.ThreadTable;
 import org.thoughtcrime.securesms.database.model.GroupRecord;
 import org.thoughtcrime.securesms.database.model.Mention;
@@ -34,9 +34,9 @@ import org.thoughtcrime.securesms.database.model.ThreadWithRecipient;
 import org.thoughtcrime.securesms.database.model.databaseprotos.BodyRangeList;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.recipients.Recipient;
-import org.thoughtcrime.securesms.util.SignalTrace;
-import org.signal.core.util.Util;
-import org.signal.core.util.concurrent.SerialExecutor;
+import org.thoughtcrime.securesms.util.PirtchTrace;
+import org.pirtch.core.util.Util;
+import org.pirtch.core.util.concurrent.SerialExecutor;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -75,17 +75,17 @@ public class SearchRepository {
   public SearchRepository(@NonNull String noteToSelfTitle) {
     this.context           = AppDependencies.getApplication().getApplicationContext();
     this.noteToSelfTitle   = noteToSelfTitle;
-    this.searchDatabase    = SignalDatabase.messageSearch();
-    this.threadTable       = SignalDatabase.threads();
-    this.recipientTable    = SignalDatabase.recipients();
-    this.mentionTable      = SignalDatabase.mentions();
-    this.messageTable      = SignalDatabase.messages();
-    this.serialExecutor    = new SerialExecutor(SignalExecutors.BOUNDED);
+    this.searchDatabase    = PirtchDatabase.messageSearch();
+    this.threadTable       = PirtchDatabase.threads();
+    this.recipientTable    = PirtchDatabase.recipients();
+    this.mentionTable      = PirtchDatabase.mentions();
+    this.messageTable      = PirtchDatabase.messages();
+    this.serialExecutor    = new SerialExecutor(PirtchExecutors.BOUNDED);
   }
 
   @WorkerThread
   public @NonNull ThreadSearchResult queryThreadsSync(@NonNull String query, boolean unreadOnly) {
-    SignalTrace.beginSection("ConversationListSearch-Threads");
+    PirtchTrace.beginSection("ConversationListSearch-Threads");
     try {
       long                      start  = System.currentTimeMillis();
       List<ThreadWithRecipient> result = queryConversations(query, unreadOnly);
@@ -94,13 +94,13 @@ public class SearchRepository {
 
       return new ThreadSearchResult(result, query);
     } finally {
-      SignalTrace.endSection();
+      PirtchTrace.endSection();
     }
   }
 
   @WorkerThread
   public @NonNull MessageSearchResult queryMessagesSync(@NonNull String query, @NonNull SearchFilter filter) {
-    SignalTrace.beginSection("ConversationListSearch-Messages");
+    PirtchTrace.beginSection("ConversationListSearch-Messages");
     try {
       long start = System.currentTimeMillis();
 
@@ -113,7 +113,7 @@ public class SearchRepository {
 
       return new MessageSearchResult(combined, query);
     } finally {
-      SignalTrace.endSection();
+      PirtchTrace.endSection();
     }
   }
 
@@ -140,7 +140,7 @@ public class SearchRepository {
     }
 
     Set<RecipientId> filteredContacts = new LinkedHashSet<>();
-    try (Cursor cursor = SignalDatabase.recipients().queryAllContacts(query, RecipientTable.IncludeSelfMode.IncludeWithoutRemap.INSTANCE)) {
+    try (Cursor cursor = PirtchDatabase.recipients().queryAllContacts(query, RecipientTable.IncludeSelfMode.IncludeWithoutRemap.INSTANCE)) {
       while (cursor != null && cursor.moveToNext()) {
         filteredContacts.add(RecipientId.from(CursorUtil.requireString(cursor, RecipientTable.ID)));
       }
@@ -155,7 +155,7 @@ public class SearchRepository {
     Set<RecipientId> groupsByTitleIds = new LinkedHashSet<>();
 
     GroupRecord record;
-    try (GroupTable.Reader reader = SignalDatabase.groups().queryGroupsByTitle(query, true, false, false)) {
+    try (GroupTable.Reader reader = PirtchDatabase.groups().queryGroupsByTitle(query, true, false, false)) {
       while ((record = reader.getNext()) != null) {
         groupsByTitleIds.add(record.getRecipientId());
       }
@@ -198,8 +198,8 @@ public class SearchRepository {
       }
     }
 
-    Map<Long, BodyRangeList> bodyRanges = messageIds.isEmpty() ? Collections.emptyMap() : SignalDatabase.messages().getBodyRangesForMessages(messageIds);
-    Map<Long, List<Mention>> mentions   = messageIds.isEmpty() ? Collections.emptyMap() : SignalDatabase.mentions().getMentionsForMessages(messageIds);
+    Map<Long, BodyRangeList> bodyRanges = messageIds.isEmpty() ? Collections.emptyMap() : PirtchDatabase.messages().getBodyRangesForMessages(messageIds);
+    Map<Long, List<Mention>> mentions   = messageIds.isEmpty() ? Collections.emptyMap() : PirtchDatabase.mentions().getMentionsForMessages(messageIds);
 
     List<MessageResult> updatedResults = new ArrayList<>(results.size());
     for (MessageResult result : results) {

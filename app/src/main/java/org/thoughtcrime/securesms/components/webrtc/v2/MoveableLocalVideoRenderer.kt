@@ -49,12 +49,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.compose.AllNightPreviews
-import org.signal.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.AllNightPreviews
+import org.pirtch.core.ui.compose.Previews
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.webrtc.WebRtcLocalRenderState
 import org.thoughtcrime.securesms.events.CallParticipant
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /** Default inset of the pip from the safe area. The overflow strip's inset replaces it when on screen. */
 internal val PipMargin = 24.dp

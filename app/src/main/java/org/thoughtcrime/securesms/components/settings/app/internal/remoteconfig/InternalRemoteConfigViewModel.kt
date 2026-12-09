@@ -17,10 +17,10 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.logging.Log
-import org.signal.remoteconfig.RemoteConfig
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.logging.Log
+import org.pirtch.remoteconfig.RemoteConfig
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 /** Lets internal users override any [RemoteConfig] value. */
 class InternalRemoteConfigViewModel : EventDrivenViewModel<InternalRemoteConfigEvent>(TAG) {
@@ -150,7 +150,7 @@ class InternalRemoteConfigViewModel : EventDrivenViewModel<InternalRemoteConfigE
   private suspend fun applyOverrides(updated: Map<String, String>) {
     withContext(Dispatchers.Default) {
       RemoteConfig.overrides = updated
-      SignalStore.remoteConfig.overrides = RemoteConfig.overrides
+      PirtchStore.remoteConfig.overrides = RemoteConfig.overrides
     }
   }
 

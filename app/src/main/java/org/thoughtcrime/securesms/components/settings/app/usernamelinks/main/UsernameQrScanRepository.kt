@@ -12,9 +12,9 @@ import com.bumptech.glide.load.DecodeFormat
 import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.kotlin.plusAssign
 import io.reactivex.rxjava3.schedulers.Schedulers
-import org.signal.core.util.logging.Log
-import org.signal.core.util.toOptional
-import org.signal.qr.QrProcessor
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.toOptional
+import org.pirtch.qr.QrProcessor
 import org.thoughtcrime.securesms.profiles.manage.UsernameRepository
 import org.thoughtcrime.securesms.recipients.Recipient
 import java.util.Optional

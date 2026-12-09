@@ -6,33 +6,33 @@
 package org.thoughtcrime.securesms.contactshare
 
 import androidx.annotation.WorkerThread
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.database.model.GroupRecord
 import org.thoughtcrime.securesms.recipients.Recipient
-import org.whispersystems.signalservice.api.groupsv2.DecryptedGroupUtil
+import org.whispersystems.pirtchservice.api.groupsv2.DecryptedGroupUtil
 
 /** What a shared contact bubble needs to present itself. */
 data class SharedContactPresentation(
-  val isOnSignal: Boolean,
+  val isOnPirtch: Boolean,
   val recipientIds: List<RecipientId>,
   val canAddToGroup: Boolean = false
 ) {
   companion object {
     /** For a message that carries no card, so callers never have to null check. */
     @JvmField
-    val EMPTY = SharedContactPresentation(isOnSignal = false, recipientIds = emptyList())
+    val EMPTY = SharedContactPresentation(isOnPirtch = false, recipientIds = emptyList())
 
     @JvmStatic
     @JvmOverloads
     @WorkerThread
     fun resolve(contact: Contact, groupRecord: GroupRecord? = null): SharedContactPresentation {
-      val isOnSignal = contact.isOnSignal
+      val isOnPirtch = contact.isOnPirtch
 
       return SharedContactPresentation(
-        isOnSignal = isOnSignal,
+        isOnPirtch = isOnPirtch,
         recipientIds = ContactUtil.getExistingRecipients(contact),
-        canAddToGroup = isOnSignal && groupRecord != null && canAddToGroup(contact, groupRecord)
+        canAddToGroup = isOnPirtch && groupRecord != null && canAddToGroup(contact, groupRecord)
       )
     }
 
@@ -47,7 +47,7 @@ data class SharedContactPresentation(
         return false
       }
 
-      val aci: ACI = contact.signalAci ?: return false
+      val aci: ACI = contact.pirtchAci ?: return false
       if (aci == self.aci.orElse(null)) {
         return false
       }

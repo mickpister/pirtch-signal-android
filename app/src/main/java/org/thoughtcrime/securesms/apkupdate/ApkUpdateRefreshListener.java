@@ -8,11 +8,11 @@ package org.thoughtcrime.securesms.apkupdate;
 
 import android.content.Context;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.BuildConfig;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.jobs.ApkUpdateJob;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.service.PersistentAlarmManagerListener;
 import org.thoughtcrime.securesms.util.Environment;
 
@@ -26,7 +26,7 @@ public class ApkUpdateRefreshListener extends PersistentAlarmManagerListener {
 
   @Override
   protected long getNextScheduledExecutionTime(Context context) {
-    return SignalStore.apkUpdate().getRefreshTime();
+    return PirtchStore.apkUpdate().getRefreshTime();
   }
 
   @Override
@@ -39,7 +39,7 @@ public class ApkUpdateRefreshListener extends PersistentAlarmManagerListener {
     }
 
     long newTime = System.currentTimeMillis() + INTERVAL;
-    SignalStore.apkUpdate().setRefreshTime(newTime);
+    PirtchStore.apkUpdate().setRefreshTime(newTime);
 
     return newTime;
   }

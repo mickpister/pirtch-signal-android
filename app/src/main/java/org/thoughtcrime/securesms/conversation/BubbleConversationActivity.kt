@@ -1,6 +1,6 @@
 package org.thoughtcrime.securesms.conversation
 
-import org.signal.core.ui.util.ViewUtil
+import org.pirtch.core.ui.util.ViewUtil
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.conversation.v2.ConversationActivity
 

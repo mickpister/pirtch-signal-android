@@ -63,24 +63,24 @@ import com.google.android.material.appbar.AppBarLayout;
 import com.google.android.material.appbar.CollapsingToolbarLayout;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.ui.BottomSheetUtil;
-import org.signal.core.ui.WindowSizeClassExtensionsKt;
-import org.signal.core.ui.compose.Snackbars;
-import org.signal.core.ui.view.Stub;
-import org.signal.core.util.AppForegroundObserver;
-import org.signal.core.util.DimensionUnit;
-import org.signal.core.util.ServiceUtil;
-import org.signal.core.util.Stopwatch;
-import org.signal.core.util.concurrent.LifecycleDisposable;
-import org.signal.core.util.concurrent.RxExtensions;
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.concurrent.SimpleTask;
-import org.signal.core.util.eventbus.EventBus;
-import org.signal.core.util.eventbus.ThreadMode;
-import org.signal.core.util.logging.Log;
-import org.signal.remoteconfig.RemoteConfig;
-import org.signal.remoteconfig.SelectionLimits;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.ui.BottomSheetUtil;
+import org.pirtch.core.ui.WindowSizeClassExtensionsKt;
+import org.pirtch.core.ui.compose.Snackbars;
+import org.pirtch.core.ui.view.Stub;
+import org.pirtch.core.util.AppForegroundObserver;
+import org.pirtch.core.util.DimensionUnit;
+import org.pirtch.core.util.ServiceUtil;
+import org.pirtch.core.util.Stopwatch;
+import org.pirtch.core.util.concurrent.LifecycleDisposable;
+import org.pirtch.core.util.concurrent.RxExtensions;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.concurrent.SimpleTask;
+import org.pirtch.core.util.eventbus.EventBus;
+import org.pirtch.core.util.eventbus.ThreadMode;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.remoteconfig.RemoteConfig;
+import org.pirtch.remoteconfig.SelectionLimits;
 import org.thoughtcrime.securesms.MainFragment;
 import org.thoughtcrime.securesms.MainNavigator;
 import org.thoughtcrime.securesms.MuteDialog;
@@ -92,7 +92,7 @@ import org.thoughtcrime.securesms.backup.v2.ArchiveRestoreProgressState;
 import org.thoughtcrime.securesms.backup.v2.ui.BackupAlert;
 import org.thoughtcrime.securesms.backup.v2.ui.BackupAlertBottomSheet;
 import org.thoughtcrime.securesms.backup.v2.ui.BackupAlertDelegate;
-import org.signal.core.models.badges.Badge;
+import org.pirtch.core.models.badges.Badge;
 import org.thoughtcrime.securesms.badges.self.expired.ExpiredOneTimeBadgeBottomSheetDialogFragment;
 import org.thoughtcrime.securesms.badges.self.expired.MonthlyDonationCanceledBottomSheetDialogFragment;
 import org.thoughtcrime.securesms.banner.Banner;
@@ -110,10 +110,10 @@ import org.thoughtcrime.securesms.banner.banners.ServiceOutageBanner;
 import org.thoughtcrime.securesms.banner.banners.UnauthorizedBanner;
 import org.thoughtcrime.securesms.banner.banners.UsernameOutOfSyncBanner;
 import org.thoughtcrime.securesms.components.RatingManager;
-import org.thoughtcrime.securesms.components.SignalProgressDialog;
+import org.thoughtcrime.securesms.components.PirtchProgressDialog;
 import org.thoughtcrime.securesms.components.menu.ActionItem;
-import org.thoughtcrime.securesms.components.menu.SignalBottomActionBar;
-import org.thoughtcrime.securesms.components.menu.SignalContextMenu;
+import org.thoughtcrime.securesms.components.menu.PirtchBottomActionBar;
+import org.thoughtcrime.securesms.components.menu.PirtchContextMenu;
 import org.thoughtcrime.securesms.components.settings.app.AppSettingsActivity;
 import org.thoughtcrime.securesms.components.settings.app.chats.folders.ChatFolderRecord;
 import org.thoughtcrime.securesms.components.settings.app.subscription.completed.InAppPaymentsBottomSheetDelegate;
@@ -141,13 +141,13 @@ import org.thoughtcrime.securesms.conversationlist.chatfilter.FilterLerp;
 import org.thoughtcrime.securesms.conversationlist.model.Conversation;
 import org.thoughtcrime.securesms.conversationlist.model.ConversationFilter;
 import org.thoughtcrime.securesms.database.MessageTable.MarkedMessageInfo;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.ThreadTable;
 import org.thoughtcrime.securesms.database.model.ThreadWithRecipient;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.jobs.RefreshOwnProfileJob;
 import org.thoughtcrime.securesms.keyvalue.AccountValues;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.main.MainListRoute;
 import org.thoughtcrime.securesms.main.MainNavigationEvents;
 import org.thoughtcrime.securesms.main.MainNavigationViewModel;
@@ -168,13 +168,13 @@ import org.thoughtcrime.securesms.sms.MessageSender;
 import org.thoughtcrime.securesms.util.AppStartup;
 import org.thoughtcrime.securesms.util.CachedInflater;
 import org.thoughtcrime.securesms.util.ConversationUtil;
-import org.thoughtcrime.securesms.util.SignalLocalMetrics;
-import org.thoughtcrime.securesms.util.SignalProxyUtil;
+import org.thoughtcrime.securesms.util.PirtchLocalMetrics;
+import org.thoughtcrime.securesms.util.PirtchProxyUtil;
 import org.thoughtcrime.securesms.util.SnapToTopDataObserver;
-import org.signal.core.ui.util.ViewUtil;
+import org.pirtch.core.ui.util.ViewUtil;
 import org.thoughtcrime.securesms.util.adapter.mapping.PagingMappingAdapter;
 import org.thoughtcrime.securesms.verify.SelfVerificationFailureSheet;
-import org.whispersystems.signalservice.api.websocket.WebSocketConnectionState;
+import org.whispersystems.pirtchservice.api.websocket.WebSocketConnectionState;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
@@ -193,8 +193,8 @@ import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 import kotlin.Unit;
 
-import static org.signal.core.ui.WindowSizeClassExtensionsKt.getWindowSizeClass;
-import static org.signal.core.ui.WindowSizeClassExtensionsKt.isSplitPane;
+import static org.pirtch.core.ui.WindowSizeClassExtensionsKt.getWindowSizeClass;
+import static org.pirtch.core.ui.WindowSizeClassExtensionsKt.isSplitPane;
 
 
 public class ConversationListFragment extends MainFragment implements ConversationListAdapter.OnConversationClickListener,
@@ -237,8 +237,8 @@ public class ConversationListFragment extends MainFragment implements Conversati
   private VoiceNoteMediaControllerOwner          mediaControllerOwner;
   private Stub<FrameLayout>                      voiceNotePlayerViewStub;
   private VoiceNotePlayerView                    voiceNotePlayerView;
-  private SignalBottomActionBar                  bottomActionBar;
-  private SignalContextMenu                      activeContextMenu;
+  private PirtchBottomActionBar                  bottomActionBar;
+  private PirtchContextMenu                      activeContextMenu;
   private LifecycleDisposable                    lifecycleDisposable;
   private ChatFolderAdapter                      chatFolderAdapter;
   private RecyclerView.SmoothScroller            smoothScroller;
@@ -258,7 +258,7 @@ public class ConversationListFragment extends MainFragment implements Conversati
   private static final String EXTRA_FILTER_AUTHOR_ID  = "filter_author_id";
 
   private BannerManager bannerManager;
-  private SignalProgressDialog progressDialog;
+  private PirtchProgressDialog progressDialog;
 
   protected MainNavigationViewModel mainNavigationViewModel;
 
@@ -391,7 +391,7 @@ public class ConversationListFragment extends MainFragment implements Conversati
           break;
         case OPEN_APEX:
           if (source == ConversationFilterSource.DRAG) {
-            SignalStore.uiHints().incrementNeverDisplayPullToFilterTip();
+            PirtchStore.uiHints().incrementNeverDisplayPullToFilterTip();
           }
           break;
         case CLOSE_APEX:
@@ -457,12 +457,12 @@ public class ConversationListFragment extends MainFragment implements Conversati
       onSearchQueryUpdated(query);
     }
 
-    if (SignalStore.account().isRegistered() &&
-        SignalStore.registration().isRegistrationComplete() &&
-        !SignalStore.account().isUnauthorizedReceived() &&
-        SignalStore.settings().getAutomaticVerificationEnabled() &&
-        SignalStore.misc().getHasKeyTransparencyFailure() &&
-        !SignalStore.misc().getHasSeenKeyTransparencyFailure()) {
+    if (PirtchStore.account().isRegistered() &&
+        PirtchStore.registration().isRegistrationComplete() &&
+        !PirtchStore.account().isUnauthorizedReceived() &&
+        PirtchStore.settings().getAutomaticVerificationEnabled() &&
+        PirtchStore.misc().getHasKeyTransparencyFailure() &&
+        !PirtchStore.misc().getHasSeenKeyTransparencyFailure()) {
       SelfVerificationFailureSheet.show(getParentFragmentManager());
     }
 
@@ -560,38 +560,38 @@ public class ConversationListFragment extends MainFragment implements Conversati
       setAdapter(defaultAdapter);
     }
 
-    SignalProxyUtil.startListeningToWebsocket();
+    PirtchProxyUtil.startListeningToWebsocket();
 
-    if (SignalStore.rateLimit().needsRecaptcha()) {
+    if (PirtchStore.rateLimit().needsRecaptcha()) {
       Log.i(TAG, "Recaptcha required.");
       RecaptchaProofBottomSheetFragment.show(getChildFragmentManager());
     }
 
-    Badge                              expiredBadge                       = SignalStore.inAppPayments().getExpiredBadge();
-    String                             subscriptionCancellationReason     = SignalStore.inAppPayments().getUnexpectedSubscriptionCancelationReason();
+    Badge                              expiredBadge                       = PirtchStore.inAppPayments().getExpiredBadge();
+    String                             subscriptionCancellationReason     = PirtchStore.inAppPayments().getUnexpectedSubscriptionCancelationReason();
     UnexpectedSubscriptionCancellation unexpectedSubscriptionCancellation = UnexpectedSubscriptionCancellation.fromStatus(subscriptionCancellationReason);
-    long                               subscriptionFailureTimestamp       = SignalStore.inAppPayments().getUnexpectedSubscriptionCancelationTimestamp();
-    long                               subscriptionFailureWatermark       = SignalStore.inAppPayments().getUnexpectedSubscriptionCancelationWatermark();
+    long                               subscriptionFailureTimestamp       = PirtchStore.inAppPayments().getUnexpectedSubscriptionCancelationTimestamp();
+    long                               subscriptionFailureWatermark       = PirtchStore.inAppPayments().getUnexpectedSubscriptionCancelationWatermark();
     boolean                            isWatermarkPriorToTimestamp        = subscriptionFailureWatermark < subscriptionFailureTimestamp;
 
     if (unexpectedSubscriptionCancellation != null &&
-        !SignalStore.inAppPayments().isDonationSubscriptionManuallyCancelled() &&
-        SignalStore.inAppPayments().showCantProcessDialog() &&
+        !PirtchStore.inAppPayments().isDonationSubscriptionManuallyCancelled() &&
+        PirtchStore.inAppPayments().showCantProcessDialog() &&
         isWatermarkPriorToTimestamp)
     {
       Log.w(TAG, "Displaying bottom sheet for unexpected cancellation: " + unexpectedSubscriptionCancellation, true);
       MonthlyDonationCanceledBottomSheetDialogFragment.show(getChildFragmentManager());
-      SignalStore.inAppPayments().setUnexpectedSubscriptionCancelationWatermark(subscriptionFailureTimestamp);
-    } else if (unexpectedSubscriptionCancellation != null && SignalStore.inAppPayments().isDonationSubscriptionManuallyCancelled()) {
+      PirtchStore.inAppPayments().setUnexpectedSubscriptionCancelationWatermark(subscriptionFailureTimestamp);
+    } else if (unexpectedSubscriptionCancellation != null && PirtchStore.inAppPayments().isDonationSubscriptionManuallyCancelled()) {
       Log.w(TAG, "Unexpected cancellation detected but not displaying dialog because user manually cancelled their subscription: " + unexpectedSubscriptionCancellation, true);
-      SignalStore.inAppPayments().setUnexpectedSubscriptionCancelationWatermark(subscriptionFailureTimestamp);
-    } else if (unexpectedSubscriptionCancellation != null && !SignalStore.inAppPayments().showCantProcessDialog()) {
+      PirtchStore.inAppPayments().setUnexpectedSubscriptionCancelationWatermark(subscriptionFailureTimestamp);
+    } else if (unexpectedSubscriptionCancellation != null && !PirtchStore.inAppPayments().showCantProcessDialog()) {
       Log.w(TAG, "Unexpected cancellation detected but not displaying dialog because user has silenced it.", true);
-      SignalStore.inAppPayments().setUnexpectedSubscriptionCancelationWatermark(subscriptionFailureTimestamp);
+      PirtchStore.inAppPayments().setUnexpectedSubscriptionCancelationWatermark(subscriptionFailureTimestamp);
     }
 
     if (expiredBadge != null && expiredBadge.isBoost()) {
-      SignalStore.inAppPayments().setExpiredBadge(null);
+      PirtchStore.inAppPayments().setExpiredBadge(null);
 
       Log.w(TAG, "Displaying bottom sheet for an expired badge", true);
       ExpiredOneTimeBadgeBottomSheetDialogFragment.show(expiredBadge, getParentFragmentManager());
@@ -710,7 +710,7 @@ public class ConversationListFragment extends MainFragment implements Conversati
 
   private void onContactClicked(@NonNull Recipient contact) {
     SimpleTask.run(getViewLifecycleOwner().getLifecycle(), () -> {
-      return SignalDatabase.threads().getThreadIdIfExistsFor(contact.getId());
+      return PirtchDatabase.threads().getThreadIdIfExistsFor(contact.getId());
     }, threadId -> {
       hideKeyboard();
       getNavigator().goToConversation(contact.getId(),
@@ -722,7 +722,7 @@ public class ConversationListFragment extends MainFragment implements Conversati
 
   private void onMessageClicked(@NonNull MessageResult message) {
     SimpleTask.run(getViewLifecycleOwner().getLifecycle(), () -> {
-      int startingPosition = SignalDatabase.messages().getMessagePositionInConversation(message.getThreadId(), message.getReceivedTimestampMs());
+      int startingPosition = PirtchDatabase.messages().getMessagePositionInConversation(message.getThreadId(), message.getReceivedTimestampMs());
       return Math.max(0, startingPosition);
     }, startingPosition -> {
       hideKeyboard();
@@ -864,8 +864,8 @@ public class ConversationListFragment extends MainFragment implements Conversati
                   .setMessage(R.string.ResumeRestoreCellular_resume_using_cellular_message)
                   .setNegativeButton(android.R.string.cancel, null)
                   .setPositiveButton(R.string.BackupStatus__resume, (d, w) -> {
-                    SignalExecutors.BOUNDED.execute(() -> {
-                      SignalStore.backup().setRestoreWithCellular(true);
+                    PirtchExecutors.BOUNDED.execute(() -> {
+                      PirtchStore.backup().setRestoreWithCellular(true);
                       ArchiveRestoreProgress.forceUpdate();
                     });
                   })
@@ -899,7 +899,7 @@ public class ConversationListFragment extends MainFragment implements Conversati
   }
 
   private void maybeScheduleRefreshProfileJob() {
-    switch (SignalStore.account().getUsernameSyncState()) {
+    switch (PirtchStore.account().getUsernameSyncState()) {
       case USERNAME_AND_LINK_CORRUPTED, LINK_CORRUPTED -> AppDependencies.getJobManager().add(new RefreshOwnProfileJob());
       case IN_SYNC -> {}
     }
@@ -924,7 +924,7 @@ public class ConversationListFragment extends MainFragment implements Conversati
       @Override
       public void onItemRangeInserted(int positionStart, int itemCount) {
         startupStopwatch.split("data-set");
-        SignalLocalMetrics.ColdStart.onConversationListDataLoaded();
+        PirtchLocalMetrics.ColdStart.onConversationListDataLoaded();
         defaultAdapter.unregisterAdapterDataObserver(this);
         if (requireActivity() instanceof MainNavigator.NavigatorProvider) {
           ((MainNavigator.NavigatorProvider) requireActivity()).onFirstRender();
@@ -1106,7 +1106,7 @@ public class ConversationListFragment extends MainFragment implements Conversati
     SimpleTask.run(getViewLifecycleOwner().getLifecycle(), () -> {
       stopwatch.split("task-start");
 
-      List<MarkedMessageInfo> messageIds = SignalDatabase.threads().setRead(ids);
+      List<MarkedMessageInfo> messageIds = PirtchDatabase.threads().setRead(ids);
       stopwatch.split("db");
 
       AppDependencies.getMessageNotifier().updateNotification(context);
@@ -1125,7 +1125,7 @@ public class ConversationListFragment extends MainFragment implements Conversati
 
   private void handleMarkAsUnread(@NonNull Collection<Long> ids) {
     SimpleTask.run(getViewLifecycleOwner().getLifecycle(), () -> {
-      SignalDatabase.threads().setForcedUnread(ids);
+      PirtchDatabase.threads().setForcedUnread(ids);
       return null;
     }, none -> endActionModeIfActive());
   }
@@ -1144,11 +1144,11 @@ public class ConversationListFragment extends MainFragment implements Conversati
 
     dismissProgressDialog();
     if (showProgress) {
-      progressDialog = SignalProgressDialog.show(requireContext(), null, null, true, false, null);
+      progressDialog = PirtchProgressDialog.show(requireContext(), null, null, true, false, null);
     }
 
     lifecycleDisposable.add(Completable
-        .fromAction(() -> SignalDatabase.threads().setArchived(selectedConversations, true))
+        .fromAction(() -> PirtchDatabase.threads().setArchived(selectedConversations, true))
         .subscribeOn(Schedulers.io())
         .observeOn(AndroidSchedulers.mainThread())
         .subscribe(() -> {
@@ -1179,11 +1179,11 @@ public class ConversationListFragment extends MainFragment implements Conversati
 
     dismissProgressDialog();
     if (showProgress) {
-      progressDialog = SignalProgressDialog.show(requireContext(), null, null, true, false, null);
+      progressDialog = PirtchProgressDialog.show(requireContext(), null, null, true, false, null);
     }
 
     lifecycleDisposable.add(Completable
-        .fromAction(() -> SignalDatabase.threads().setArchived(threadIds, false))
+        .fromAction(() -> PirtchDatabase.threads().setArchived(threadIds, false))
         .subscribeOn(Schedulers.io())
         .observeOn(AndroidSchedulers.mainThread())
         .subscribe(() -> {
@@ -1219,7 +1219,7 @@ public class ConversationListFragment extends MainFragment implements Conversati
     int                        conversationsCount = ids.size();
     MaterialAlertDialogBuilder alert              = new MaterialAlertDialogBuilder(requireActivity());
     Context                    context            = requireContext();
-    boolean                    isMultiDevice      = SignalStore.account().isMultiDevice();
+    boolean                    isMultiDevice      = PirtchStore.account().isMultiDevice();
 
     alert.setTitle(context.getResources().getQuantityString(R.plurals.ConversationListFragment_delete_selected_conversations,
                                                             conversationsCount, conversationsCount));
@@ -1243,7 +1243,7 @@ public class ConversationListFragment extends MainFragment implements Conversati
       final Set<Long> selectedConversations = new HashSet<>(ids);
 
       if (!selectedConversations.isEmpty()) {
-        SignalProgressDialog progressDialog = SignalProgressDialog.show(requireActivity(),
+        PirtchProgressDialog progressDialog = PirtchProgressDialog.show(requireActivity(),
                                                                         context.getString(R.string.ConversationListFragment_deleting),
                                                                         context.getResources().getQuantityString(R.plurals.ConversationListFragment_deleting_selected_conversations, conversationsCount),
                                                                         true,
@@ -1251,7 +1251,7 @@ public class ConversationListFragment extends MainFragment implements Conversati
 
         SimpleTask.run(getViewLifecycleOwner().getLifecycle(), () -> {
           Log.d(TAG, "[handleDelete] Deleting " + selectedConversations.size() + " chats");
-          SignalDatabase.threads().deleteConversations(selectedConversations, true);
+          PirtchDatabase.threads().deleteConversations(selectedConversations, true);
           AppDependencies.getMessageNotifier().updateNotification(AppDependencies.getApplication());
           Log.d(TAG, "[handleDelete] Delete complete");
           return null;
@@ -1285,8 +1285,8 @@ public class ConversationListFragment extends MainFragment implements Conversati
       return;
     }
 
-    SimpleTask.run(SignalExecutors.BOUNDED, () -> {
-      ThreadTable db = SignalDatabase.threads();
+    SimpleTask.run(PirtchExecutors.BOUNDED, () -> {
+      ThreadTable db = PirtchDatabase.threads();
 
       db.pinConversations(toPin);
       ConversationUtil.refreshRecipientShortcuts();
@@ -1298,8 +1298,8 @@ public class ConversationListFragment extends MainFragment implements Conversati
   }
 
   private void handleUnpin(@NonNull Collection<Long> ids) {
-    SimpleTask.run(SignalExecutors.BOUNDED, () -> {
-      ThreadTable db = SignalDatabase.threads();
+    SimpleTask.run(PirtchExecutors.BOUNDED, () -> {
+      ThreadTable db = PirtchDatabase.threads();
 
       db.unpinConversations(ids);
       ConversationUtil.refreshRecipientShortcuts();
@@ -1320,9 +1320,9 @@ public class ConversationListFragment extends MainFragment implements Conversati
 
   private void updateMute(@NonNull Collection<Conversation> conversations, long until) {
     dismissProgressDialog();
-    progressDialog = SignalProgressDialog.show(requireContext(), null, null, true, false, null);
+    progressDialog = PirtchProgressDialog.show(requireContext(), null, null, true, false, null);
 
-    SimpleTask.run(SignalExecutors.BOUNDED, () -> {
+    SimpleTask.run(PirtchExecutors.BOUNDED, () -> {
       List<RecipientId> recipientIds = conversations.stream()
                                                     .map(conversation -> conversation.getThreadRecord().getRecipient().live().get())
                                                     .filter(r -> r.getMuteUntil() != until)
@@ -1331,7 +1331,7 @@ public class ConversationListFragment extends MainFragment implements Conversati
       if (recipientIds.isEmpty()) {
         Log.i(TAG, "All " + conversations.size() + " conversation(s) already muted until " + until + ", skipping.");
       } else {
-        SignalDatabase.recipients().setMuted(recipientIds, until);
+        PirtchDatabase.recipients().setMuted(recipientIds, until);
       }
       return null;
     }, unused -> {
@@ -1379,14 +1379,14 @@ public class ConversationListFragment extends MainFragment implements Conversati
     if (isConversationEmpty) {
       Log.i(TAG, "Received an empty data set.");
 
-      SignalStore.onboarding().setShowNewGroup(true);
-      SignalStore.onboarding().setShowInviteFriends(true);
+      PirtchStore.onboarding().setShowNewGroup(true);
+      PirtchStore.onboarding().setShowInviteFriends(true);
     }
   }
 
   protected void onPostSubmitList(int conversationCount) {
-    if (conversationCount >= 6 && (SignalStore.onboarding().shouldShowInviteFriends() || SignalStore.onboarding().shouldShowNewGroup())) {
-      SignalStore.onboarding().clearAll();
+    if (conversationCount >= 6 && (PirtchStore.onboarding().shouldShowInviteFriends() || PirtchStore.onboarding().shouldShowNewGroup())) {
+      PirtchStore.onboarding().clearAll();
       AppDependencies.getMegaphoneRepository().markFinished(Megaphones.Event.ONBOARDING);
     }
   }
@@ -1431,7 +1431,7 @@ public class ConversationListFragment extends MainFragment implements Conversati
       if (conversation.getThreadRecord().isRead()) {
         items.add(new ActionItem(R.drawable.symbol_chat_badge_24, getResources().getQuantityString(R.plurals.ConversationListFragment_unread_plural, 1), () -> handleMarkAsUnread(id)));
       } else {
-        items.add(new ActionItem(org.signal.core.ui.R.drawable.symbol_chat_24, getResources().getQuantityString(R.plurals.ConversationListFragment_read_plural, 1), () -> handleMarkAsRead(id)));
+        items.add(new ActionItem(org.pirtch.core.ui.R.drawable.symbol_chat_24, getResources().getQuantityString(R.plurals.ConversationListFragment_read_plural, 1), () -> handleMarkAsRead(id)));
       }
 
       if (conversation.getThreadRecord().isPinned()) {
@@ -1446,13 +1446,13 @@ public class ConversationListFragment extends MainFragment implements Conversati
         items.add(new ActionItem(R.drawable.symbol_bell_slash_24, getResources().getString(R.string.ConversationListFragment_mute), () -> handleMute(Collections.singleton(conversation))));
       }
 
-      if (SignalStore.labs().getIncognito()) {
-        items.add(new ActionItem(org.signal.core.ui.R.drawable.symbol_view_once_24, "Open Incognito (Labs)", () -> handleOpenIncognito(conversation)));
+      if (PirtchStore.labs().getIncognito()) {
+        items.add(new ActionItem(org.pirtch.core.ui.R.drawable.symbol_view_once_24, "Open Incognito (Labs)", () -> handleOpenIncognito(conversation)));
       }
     }
 
     if (!isFromSearch) {
-      items.add(new ActionItem(org.signal.core.ui.R.drawable.symbol_check_circle_24, getString(R.string.ConversationListFragment_select), () -> {
+      items.add(new ActionItem(org.pirtch.core.ui.R.drawable.symbol_check_circle_24, getString(R.string.ConversationListFragment_select), () -> {
         viewModel.startSelection(conversation);
         startActionMode();
       }));
@@ -1476,9 +1476,9 @@ public class ConversationListFragment extends MainFragment implements Conversati
       items.add(new ActionItem(R.drawable.symbol_archive_24, getResources().getString(R.string.ConversationListFragment_archive), () -> handleArchive(id)));
     }
 
-    items.add(new ActionItem(org.signal.core.ui.R.drawable.symbol_trash_24, getResources().getString(R.string.ConversationListFragment_delete), () -> handleDelete(id, conversation.getThreadRecord().getRecipient().resolve().isActiveGroup())));
+    items.add(new ActionItem(org.pirtch.core.ui.R.drawable.symbol_trash_24, getResources().getString(R.string.ConversationListFragment_delete), () -> handleDelete(id, conversation.getThreadRecord().getRecipient().resolve().isActiveGroup())));
 
-    activeContextMenu = new SignalContextMenu.Builder(view, list)
+    activeContextMenu = new PirtchContextMenu.Builder(view, list)
         .offsetX(ViewUtil.dpToPx(12))
         .offsetY(ViewUtil.dpToPx(12))
         .onDismiss(() -> {
@@ -1566,7 +1566,7 @@ public class ConversationListFragment extends MainFragment implements Conversati
                                       .collect(Collectors.toSet());
 
     if (hasUnread) {
-      items.add(new ActionItem(org.signal.core.ui.R.drawable.symbol_chat_24, getResources().getQuantityString(R.plurals.ConversationListFragment_read_plural, count), () -> handleMarkAsRead(selectionIds)));
+      items.add(new ActionItem(org.pirtch.core.ui.R.drawable.symbol_chat_24, getResources().getQuantityString(R.plurals.ConversationListFragment_read_plural, count), () -> handleMarkAsRead(selectionIds)));
     } else {
       items.add(new ActionItem(R.drawable.symbol_chat_badge_24, getResources().getQuantityString(R.plurals.ConversationListFragment_unread_plural, count), () -> handleMarkAsUnread(selectionIds)));
     }
@@ -1583,7 +1583,7 @@ public class ConversationListFragment extends MainFragment implements Conversati
       items.add(new ActionItem(R.drawable.symbol_archive_24, getResources().getString(R.string.ConversationListFragment_archive), () -> handleArchive(selectionIds)));
     }
 
-    items.add(new ActionItem(org.signal.core.ui.R.drawable.symbol_trash_24, getResources().getString(R.string.ConversationListFragment_delete), () -> handleDelete(selectionIds, containsGroup)));
+    items.add(new ActionItem(org.pirtch.core.ui.R.drawable.symbol_trash_24, getResources().getString(R.string.ConversationListFragment_delete), () -> handleDelete(selectionIds, containsGroup)));
 
     if (hasUnmuted) {
       items.add(new ActionItem(R.drawable.symbol_bell_slash_24, getResources().getString(R.string.ConversationListFragment_mute), () -> handleMute(viewModel.currentSelectedConversations())));
@@ -1591,7 +1591,7 @@ public class ConversationListFragment extends MainFragment implements Conversati
       items.add(new ActionItem(R.drawable.symbol_bell_24, getResources().getString(R.string.ConversationListFragment_unmute), () -> handleUnmute(viewModel.currentSelectedConversations())));
     }
 
-    items.add(new ActionItem(org.signal.core.ui.R.drawable.symbol_check_circle_24, getString(R.string.ConversationListFragment_select_all), viewModel::onSelectAllClick));
+    items.add(new ActionItem(org.pirtch.core.ui.R.drawable.symbol_check_circle_24, getString(R.string.ConversationListFragment_select_all), viewModel::onSelectAllClick));
 
     if (!isArchived()) {
       items.add(new ActionItem(R.drawable.symbol_folder_add, getString(R.string.ConversationListFragment_add_to_folder), () -> {
@@ -1618,8 +1618,8 @@ public class ConversationListFragment extends MainFragment implements Conversati
     lifecycleDisposable.add(
         Single
             .fromCallable(() -> {
-              List<Long> pinnedThreadIds = SignalDatabase.threads().getPinnedThreadIds();
-              SignalDatabase.threads().archiveConversation(threadId);
+              List<Long> pinnedThreadIds = PirtchDatabase.threads().getPinnedThreadIds();
+              PirtchDatabase.threads().archiveConversation(threadId);
 
               ConversationUtil.refreshRecipientShortcuts();
 
@@ -1634,9 +1634,9 @@ public class ConversationListFragment extends MainFragment implements Conversati
                       getString(R.string.ConversationListFragment_undo),
                       R.color.amber_500,
                       () -> {
-                        SignalExecutors.BOUNDED_IO.execute(() -> {
-                          SignalDatabase.threads().unarchiveConversation(threadId);
-                          SignalDatabase.threads().restorePins(pinnedThreadIds);
+                        PirtchExecutors.BOUNDED_IO.execute(() -> {
+                          PirtchDatabase.threads().unarchiveConversation(threadId);
+                          PirtchDatabase.threads().restorePins(pinnedThreadIds);
 
                           ConversationUtil.refreshRecipientShortcuts();
                         });
@@ -1927,7 +1927,7 @@ public class ConversationListFragment extends MainFragment implements Conversati
         if (absoluteDx > 0) {
           if (archiveDrawable == null) {
             archiveDrawable = Objects.requireNonNull(AppCompatResources.getDrawable(requireContext(), getArchiveIconRes()));
-            archiveDrawable.setColorFilter(new SimpleColorFilter(ContextCompat.getColor(requireContext(), org.signal.core.ui.R.color.signal_colorOnPrimary)));
+            archiveDrawable.setColorFilter(new SimpleColorFilter(ContextCompat.getColor(requireContext(), org.pirtch.core.ui.R.color.pirtch_colorOnPrimary)));
             archiveDrawable.setBounds(0, 0, archiveDrawable.getIntrinsicWidth(), archiveDrawable.getIntrinsicHeight());
           }
 

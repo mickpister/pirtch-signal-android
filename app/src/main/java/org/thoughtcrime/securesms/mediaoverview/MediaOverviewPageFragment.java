@@ -30,19 +30,19 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.codewaves.stickyheadergrid.StickyHeaderGridLayoutManager;
 
-import org.signal.core.ui.compose.SignalIcons;
-import org.signal.core.ui.logging.LoggingFragment;
-import org.signal.core.ui.permissions.Permissions;
-import org.signal.core.ui.util.ViewUtil;
-import org.signal.core.util.ByteSize;
-import org.signal.core.util.DimensionUnit;
-import org.signal.core.util.concurrent.LifecycleDisposable;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.ui.compose.PirtchIcons;
+import org.pirtch.core.ui.logging.LoggingFragment;
+import org.pirtch.core.ui.permissions.Permissions;
+import org.pirtch.core.ui.util.ViewUtil;
+import org.pirtch.core.util.ByteSize;
+import org.pirtch.core.util.DimensionUnit;
+import org.pirtch.core.util.concurrent.LifecycleDisposable;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment;
-import org.thoughtcrime.securesms.components.SignalProgressDialog;
+import org.thoughtcrime.securesms.components.PirtchProgressDialog;
 import org.thoughtcrime.securesms.components.menu.ActionItem;
-import org.thoughtcrime.securesms.components.menu.SignalBottomActionBar;
+import org.thoughtcrime.securesms.components.menu.PirtchBottomActionBar;
 import org.thoughtcrime.securesms.components.voice.VoiceNoteMediaController;
 import org.thoughtcrime.securesms.components.voice.VoiceNotePlaybackState;
 import org.thoughtcrime.securesms.database.AttachmentTable;
@@ -50,7 +50,7 @@ import org.thoughtcrime.securesms.database.MediaTable;
 import org.thoughtcrime.securesms.database.loaders.GroupedThreadMediaLoader;
 import org.thoughtcrime.securesms.database.loaders.MediaLoader;
 import org.thoughtcrime.securesms.jobs.AttachmentDownloadJob;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.linkpreview.LinkPreview;
 import org.thoughtcrime.securesms.mediapreview.MediaIntentFactory;
 import org.thoughtcrime.securesms.mediaviewer.MediaViewerActivity;
@@ -95,8 +95,8 @@ public final class MediaOverviewPageFragment extends LoggingFragment
   private       MediaGalleryAllAdapter        adapter;
   private       GridMode                      gridMode;
   private       VoiceNoteMediaController      voiceNoteMediaController;
-  private       SignalBottomActionBar         bottomActionBar;
-  private       SignalProgressDialog          selectAllProgress;
+  private       PirtchBottomActionBar         bottomActionBar;
+  private       PirtchProgressDialog          selectAllProgress;
   private       LifecycleDisposable           lifecycleDisposable;
   private       boolean                       pendingLoad = true;
   private       int                           loadLimit;
@@ -424,7 +424,7 @@ public final class MediaOverviewPageFragment extends LoggingFragment
   }
 
   private void handleSaveSingleMedia(@NonNull MediaTable.MediaRecord mediaRecord) {
-    if (SignalStore.backup().getOptimizeStorage() && mediaRecord.getAttachment() != null && !mediaRecord.getAttachment().hasData) {
+    if (PirtchStore.backup().getOptimizeStorage() && mediaRecord.getAttachment() != null && !mediaRecord.getAttachment().hasData) {
       OffloadedMediaDialogUtil.showAllOffloaded(requireContext());
       return;
     }
@@ -450,7 +450,7 @@ public final class MediaOverviewPageFragment extends LoggingFragment
       updateMultiSelect();
     } else {
       pendingSelectAll = true;
-      selectAllProgress = SignalProgressDialog.show(requireContext(), null, null, true);
+      selectAllProgress = PirtchProgressDialog.show(requireContext(), null, null, true);
       loadLimit = 0;
       LoaderManager.getInstance(this).restartLoader(0, null, this);
     }
@@ -501,10 +501,10 @@ public final class MediaOverviewPageFragment extends LoggingFragment
       int selectionCount = getListAdapter().getSectionCount();
 
       bottomActionBar.setItems(Arrays.asList(
-          new ActionItem(org.signal.core.ui.R.drawable.symbol_save_android_24, getResources().getQuantityString(R.plurals.MediaOverviewActivity_save_plural, selectionCount), () -> {
+          new ActionItem(org.pirtch.core.ui.R.drawable.symbol_save_android_24, getResources().getQuantityString(R.plurals.MediaOverviewActivity_save_plural, selectionCount), () -> {
             Collection<MediaTable.MediaRecord> selected = getListAdapter().getSelectedMedia();
 
-            if (SignalStore.backup().getOptimizeStorage()) {
+            if (PirtchStore.backup().getOptimizeStorage()) {
               boolean allOffloaded  = selected.stream().allMatch(r -> r.getAttachment() != null && !r.getAttachment().hasData);
               boolean someOffloaded = !allOffloaded && selected.stream().anyMatch(r -> r.getAttachment() != null && !r.getAttachment().hasData);
 
@@ -532,8 +532,8 @@ public final class MediaOverviewPageFragment extends LoggingFragment
                     .subscribe(this::exitMultiSelect)
             );
           }),
-          new ActionItem(org.signal.core.ui.R.drawable.symbol_check_circle_24, getString(R.string.MediaOverviewActivity_select_all), this::handleSelectAllMedia),
-          new ActionItem(org.signal.core.ui.R.drawable.symbol_trash_24, getResources().getQuantityString(R.plurals.MediaOverviewActivity_delete_plural, selectionCount), this::handleDeleteSelectedMedia)
+          new ActionItem(org.pirtch.core.ui.R.drawable.symbol_check_circle_24, getString(R.string.MediaOverviewActivity_select_all), this::handleSelectAllMedia),
+          new ActionItem(org.pirtch.core.ui.R.drawable.symbol_trash_24, getResources().getQuantityString(R.plurals.MediaOverviewActivity_delete_plural, selectionCount), this::handleDeleteSelectedMedia)
       ));
     }
   }

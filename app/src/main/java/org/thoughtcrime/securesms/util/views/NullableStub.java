@@ -6,7 +6,7 @@ import android.view.ViewStub;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.ui.view.Stub;
+import org.pirtch.core.ui.view.Stub;
 
 import java.util.Objects;
 

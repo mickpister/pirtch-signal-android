@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.components.settings.app.subscription.manage
 
-import org.signal.donations.PaymentSourceType
+import org.pirtch.donations.PaymentSourceType
 import org.thoughtcrime.securesms.database.model.databaseprotos.PendingOneTimeDonation
 
 /**

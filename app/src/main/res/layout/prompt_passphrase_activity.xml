@@ -7,7 +7,7 @@
                 android:id="@+id/prompt_layout"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:background="@color/signal_colorSurface"
+                android:background="@color/pirtch_colorSurface"
                 android:orientation="vertical"
                 android:fitsSystemWindows="true">
 
@@ -41,8 +41,8 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/prompt_passphrase_activity__unlock_signal"
-            style="@style/Signal.Text.HeadlineMedium" />
+            android:text="@string/prompt_passphrase_activity__unlock_pirtch"
+            style="@style/Pirtch.Text.HeadlineMedium" />
 
         <RelativeLayout android:id="@+id/password_auth_container"
                         android:layout_width="match_parent"
@@ -107,14 +107,14 @@
                          android:paddingTop="5dp"
                          android:paddingEnd="10dp"
                          android:paddingBottom="5dp"
-                         app:tint="@color/signal_icon_tint_primary"/>
+                         app:tint="@color/pirtch_icon_tint_primary"/>
         </RelativeLayout>
 
     </LinearLayout>
 
     <org.thoughtcrime.securesms.util.views.LearnMoreTextView
         android:id="@+id/learn_more_text"
-        style="@style/Signal.Text.BodyMedium"
+        style="@style/Pirtch.Text.BodyMedium"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         app:layout_constraintTop_toBottomOf="@id/unlock_container"
@@ -127,14 +127,14 @@
         android:paddingHorizontal="72dp"
         android:text="@string/prompt_passphrase_activity__use_your_android_device"
         android:textAlignment="center"
-        android:textColor="@color/signal_colorOnSurfaceVariant"
+        android:textColor="@color/pirtch_colorOnSurfaceVariant"
         android:visibility="gone" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/lock_screen_button"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        style="@style/Signal.Widget.Button.Medium.Tonal"
+        style="@style/Pirtch.Widget.Button.Medium.Tonal"
         android:text="@string/prompt_passphrase_activity__unlock"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

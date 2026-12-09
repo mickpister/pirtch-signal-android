@@ -12,12 +12,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.ServiceId.PNI
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroup
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroupChange
-import org.signal.storageservice.storage.protos.groups.local.DecryptedMember
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.ServiceId.PNI
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroupChange
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedMember
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.databaseprotos.DecryptedGroupV2Context
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.groups.v2.processing.GroupsV2StateProcessor.ProfileAndMessageHelper
@@ -26,8 +26,8 @@ import org.thoughtcrime.securesms.jobs.DeleteThreadMessagesJob
 import org.thoughtcrime.securesms.jobs.protos.DeleteThreadMessagesJobData
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
-import org.whispersystems.signalservice.api.push.ServiceIds
-import org.whispersystems.signalservice.internal.push.GroupContextV2
+import org.whispersystems.pirtchservice.api.push.ServiceIds
+import org.whispersystems.pirtchservice.internal.push.GroupContextV2
 import java.util.UUID
 
 @RunWith(RobolectricTestRunner::class)
@@ -43,7 +43,7 @@ class ProfileAndMessageHelperDeleteDataTest {
 
   @Before
   fun setUp() {
-    every { recipients.signalStore.account.getServiceIds() } returns ServiceIds(recipients.selfAci, PNI.from(UUID.randomUUID()))
+    every { recipients.pirtchStore.account.getServiceIds() } returns ServiceIds(recipients.selfAci, PNI.from(UUID.randomUUID()))
 
     val alice = recipients.createRecipient("Alice")
     aliceAci = Recipient.resolved(alice).requireAci()
@@ -87,7 +87,7 @@ class ProfileAndMessageHelperDeleteDataTest {
     helper.storeMessage(terminateContext(editor = aliceAci, deleteData = false), timestamp = 1000, serverGuid = null, receivedTime = 2000)
 
     verify(exactly = 0) { jobManager.add(ofType<DeleteThreadMessagesJob>()) }
-    assertThat(SignalDatabase.threads.getPendingMessageDelete(SignalDatabase.threads.getThreadIdFor(group.recipientId)!!)).isEqualTo(0L)
+    assertThat(PirtchDatabase.threads.getPendingMessageDelete(PirtchDatabase.threads.getThreadIdFor(group.recipientId)!!)).isEqualTo(0L)
   }
 
   private fun assertMessageDeleteEnqueuedForLatestMessage() {
@@ -97,14 +97,14 @@ class ProfileAndMessageHelperDeleteDataTest {
 
     val job = jobs.filterIsInstance<DeleteThreadMessagesJob>().single()
     val data = DeleteThreadMessagesJobData.ADAPTER.decode(job.serialize())
-    val threadId = SignalDatabase.threads.getThreadIdFor(group.recipientId)!!
-    val updateMessage = SignalDatabase.messages.getConversation(threadId).use { cursor ->
+    val threadId = PirtchDatabase.threads.getThreadIdFor(group.recipientId)!!
+    val updateMessage = PirtchDatabase.messages.getConversation(threadId).use { cursor ->
       cursor.moveToFirst()
-      SignalDatabase.messages.getMessageRecord(cursor.getLong(cursor.getColumnIndexOrThrow("_id")))
+      PirtchDatabase.messages.getMessageRecord(cursor.getLong(cursor.getColumnIndexOrThrow("_id")))
     }
 
     assertThat(data.threadId).isEqualTo(threadId)
-    assertThat(SignalDatabase.threads.getPendingMessageDelete(threadId)).isEqualTo(updateMessage.dateReceived)
+    assertThat(PirtchDatabase.threads.getPendingMessageDelete(threadId)).isEqualTo(updateMessage.dateReceived)
   }
 
   private fun terminateContext(editor: ACI, deleteData: Boolean): DecryptedGroupV2Context {

@@ -23,14 +23,14 @@ import androidx.media3.common.util.UnstableApi;
 import androidx.media3.session.MediaSession;
 import androidx.media3.session.MediaSessionService;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.logging.Log;
-import org.signal.core.models.database.AttachmentId;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.core.models.database.AttachmentId;
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment;
 import org.thoughtcrime.securesms.database.DatabaseObserver;
 import org.thoughtcrime.securesms.database.MessageTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.model.MessageId;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.jobs.MultiDeviceViewedUpdateJob;
@@ -221,7 +221,7 @@ public class VoiceNotePlaybackService extends MediaSessionService {
 
         try {
           AttachmentId       partId     = new PartUriParser(uri).getPartId();
-          DatabaseAttachment attachment = SignalDatabase.attachments().getAttachment(partId);
+          DatabaseAttachment attachment = PirtchDatabase.attachments().getAttachment(partId);
 
           if (attachment == null) {
             Log.d(TAG, "Removing media item at index " + i + " due to missing attachment.");
@@ -334,14 +334,14 @@ public class VoiceNotePlaybackService extends MediaSessionService {
         return;
       }
 
-      SignalExecutors.BOUNDED.execute(() -> {
+      PirtchExecutors.BOUNDED.execute(() -> {
         Bundle extras = currentMediaItem.mediaMetadata.extras;
         if (extras == null) {
           return;
         }
         long         messageId       = extras.getLong(VoiceNoteMediaItemFactory.EXTRA_MESSAGE_ID);
         RecipientId  recipientId     = RecipientId.from(Objects.requireNonNull(extras.getString(VoiceNoteMediaItemFactory.EXTRA_INDIVIDUAL_RECIPIENT_ID)));
-        MessageTable messageDatabase = SignalDatabase.messages();
+        MessageTable messageDatabase = PirtchDatabase.messages();
 
         MessageTable.MarkedMessageInfo markedMessageInfo = messageDatabase.setIncomingMessageViewed(messageId);
 

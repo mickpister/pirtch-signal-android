@@ -62,19 +62,19 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.CircularProgressWrapper
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.Snackbars
-import org.signal.core.ui.compose.horizontalGutters
-import org.signal.emoji.EmojiImage
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.CircularProgressWrapper
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Snackbars
+import org.pirtch.core.ui.compose.horizontalGutters
+import org.pirtch.emoji.EmojiImage
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.util.CommunicationActions
 import org.thoughtcrime.securesms.util.SupportEmailUtil
-import org.signal.appsettings.R as AppSettingsR
+import org.pirtch.appsettings.R as AppSettingsR
 
 @Composable
 fun HelpScreenContent(
@@ -130,7 +130,7 @@ fun HelpScreenContent(
     snackbarHost = { Snackbars.Host(snackbarHostState = snackbarHostState) },
     title = stringResource(AppSettingsR.string.preferences__help),
     onNavigationClick = { onEvent(HelpScreenEvents.NavigationClick) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector
+    navigationIcon = PirtchIcons.ArrowStart.imageVector
   ) { paddingValues ->
     Column(
       modifier = Modifier

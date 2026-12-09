@@ -18,15 +18,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Rows
-import org.signal.core.ui.util.ExpirationUtil
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.util.ExpirationUtil
 import org.thoughtcrime.securesms.R
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
-import org.signal.appsettings.R as AppSettingsR
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.appsettings.R as AppSettingsR
+import org.pirtch.core.ui.R as CoreUiR
 
 @Composable
 fun DisappearingMessagesRow(

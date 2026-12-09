@@ -15,17 +15,17 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
-import org.signal.appsettings.deleteaccount.DeleteAccountAction
-import org.signal.appsettings.deleteaccount.DeleteAccountEvent
-import org.signal.appsettings.deleteaccount.DeleteAccountState
-import org.signal.appsettings.deleteaccount.DeleteAccountState.Companion.UNKNOWN_REGION
-import org.signal.appsettings.deleteaccount.DeleteAccountState.Dialog
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.appsettings.routes.navigateBack
-import org.signal.appsettings.routes.navigateTo
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.logging.Log
+import org.pirtch.appsettings.deleteaccount.DeleteAccountAction
+import org.pirtch.appsettings.deleteaccount.DeleteAccountEvent
+import org.pirtch.appsettings.deleteaccount.DeleteAccountState
+import org.pirtch.appsettings.deleteaccount.DeleteAccountState.Companion.UNKNOWN_REGION
+import org.pirtch.appsettings.deleteaccount.DeleteAccountState.Dialog
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.appsettings.routes.navigateTo
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.logging.Log
 
 /**
  * Drives both screens that let a user delete their account. An account with a phone number has to have that number

@@ -11,7 +11,7 @@ import androidx.lifecycle.Observer;
 
 import com.bumptech.glide.RequestManager;
 
-import org.signal.core.models.recipients.RecipientId;
+import org.pirtch.core.models.recipients.RecipientId;
 import org.signal.ringrtc.CallLinkRootKey;
 import org.thoughtcrime.securesms.components.voice.VoiceNotePlaybackState;
 import org.thoughtcrime.securesms.contactshare.Contact;
@@ -124,7 +124,7 @@ public interface BindableConversationItem extends Unbindable, Colorizable, Multi
     void onDonateClicked();
     void onBlockJoinRequest(@NonNull Recipient recipient);
     void onRecipientNameClicked(@NonNull RecipientId target);
-    void onInviteToSignalClicked();
+    void onInviteToPirtchClicked();
     void onActivatePaymentsClicked();
     void onSendPaymentClicked(@NonNull RecipientId recipientId);
     void onScheduledIndicatorClicked(@NonNull View view, @NonNull ConversationMessage conversationMessage);
@@ -144,7 +144,7 @@ public interface BindableConversationItem extends Unbindable, Colorizable, Multi
     void onPaymentTombstoneClicked();
     void onDisplayMediaNoLongerAvailableSheet();
     void onShowUnverifiedProfileSheet(boolean forGroup);
-    void onUpdateSignalClicked();
+    void onUpdatePirtchClicked();
     void onViewResultsClicked(long pollId);
     void onViewPollClicked(long messageId);
     void onToggleVote(@NonNull PollRecord poll, @NonNull PollOption pollOption, Boolean isChecked);

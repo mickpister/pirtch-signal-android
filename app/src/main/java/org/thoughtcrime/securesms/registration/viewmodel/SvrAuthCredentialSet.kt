@@ -8,8 +8,8 @@ package org.thoughtcrime.securesms.registration.viewmodel
 import android.os.Parcelable
 import kotlinx.parcelize.IgnoredOnParcel
 import kotlinx.parcelize.Parcelize
-import org.whispersystems.signalservice.api.svr.Svr3Credentials
-import org.whispersystems.signalservice.internal.push.AuthCredentials
+import org.whispersystems.pirtchservice.api.svr.Svr3Credentials
+import org.whispersystems.pirtchservice.internal.push.AuthCredentials
 
 @Parcelize
 data class SvrAuthCredentialSet(

@@ -6,16 +6,16 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
-import org.signal.core.ui.util.ViewUtil
+import org.pirtch.core.ui.util.ViewUtil
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.TooltipPopup
 import org.thoughtcrime.securesms.conversation.colors.ChatColors
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.util.adapter.mapping.LayoutFactory
 import org.thoughtcrime.securesms.util.adapter.mapping.MappingAdapter
 import org.thoughtcrime.securesms.util.adapter.mapping.MappingViewHolder
 import org.thoughtcrime.securesms.util.withFixedSize
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 class ChatColorSelectionAdapter(
   context: Context,
@@ -90,11 +90,11 @@ class ChatColorSelectionAdapter(
       val mask = model.chatColors.asCircle()
       preview.setImageDrawable(mask.withFixedSize(ViewUtil.dpToPx(56)))
 
-      if (model.isAuto && SignalStore.chatColors.shouldShowAutoTooltip) {
-        SignalStore.chatColors.shouldShowAutoTooltip = false
+      if (model.isAuto && PirtchStore.chatColors.shouldShowAutoTooltip) {
+        PirtchStore.chatColors.shouldShowAutoTooltip = false
         TooltipPopup.forTarget(itemView)
           .setText(R.string.ChatColorSelectionFragment__auto_matches_the_color_to_the_wallpaper)
-          .setBackgroundTint(ContextCompat.getColor(context, CoreUiR.color.signal_accent_primary))
+          .setBackgroundTint(ContextCompat.getColor(context, CoreUiR.color.pirtch_accent_primary))
           .setTextColor(Color.WHITE)
           .show(TooltipPopup.POSITION_BELOW)
       }

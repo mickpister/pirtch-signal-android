@@ -3,24 +3,24 @@ package org.thoughtcrime.securesms.mms;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.models.recipients.RecipientId;
+import org.pirtch.core.models.recipients.RecipientId;
 import org.signal.libsignal.zkgroup.InvalidInputException;
 import org.signal.libsignal.zkgroup.groups.GroupMasterKey;
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroup;
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroupChange;
-import org.signal.storageservice.storage.protos.groups.local.DecryptedMember;
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup;
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroupChange;
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedMember;
 import org.thoughtcrime.securesms.database.model.databaseprotos.DecryptedGroupV2Context;
 import org.thoughtcrime.securesms.database.model.databaseprotos.MessageExtras;
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil;
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil;
 import org.thoughtcrime.securesms.recipients.Recipient;
-import org.signal.core.util.Base64;
+import org.pirtch.core.util.Base64;
 import org.thoughtcrime.securesms.recipients.RecipientIds;
-import org.thoughtcrime.securesms.util.SignalE164Util;
-import org.whispersystems.signalservice.api.groupsv2.DecryptedGroupUtil;
-import org.signal.core.models.ServiceId;
-import org.signal.core.models.ServiceId.ACI;
-import org.whispersystems.signalservice.internal.push.GroupContext;
-import org.whispersystems.signalservice.internal.push.GroupContextV2;
+import org.thoughtcrime.securesms.util.PirtchE164Util;
+import org.whispersystems.pirtchservice.api.groupsv2.DecryptedGroupUtil;
+import org.pirtch.core.models.ServiceId;
+import org.pirtch.core.models.ServiceId.ACI;
+import org.whispersystems.pirtchservice.internal.push.GroupContext;
+import org.whispersystems.pirtchservice.internal.push.GroupContextV2;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -132,7 +132,7 @@ public final class MessageGroupContext {
       RecipientId selfId = Recipient.self().getId();
 
       return groupContext.members.stream()
-                   .filter(m -> SignalE164Util.isPotentialE164(m.e164))
+                   .filter(m -> PirtchE164Util.isPotentialE164(m.e164))
                    .map(m -> m.e164)
                    .filter(Objects::nonNull)
                    .map(RecipientIds::fromE164)
@@ -166,7 +166,7 @@ public final class MessageGroupContext {
     }
 
     public @NonNull DecryptedGroupChange getChange() {
-      return decryptedGroupV2Context.change != null ? decryptedGroupV2Context.change : SignalServiceProtoUtil.getEmptyGroupChange();
+      return decryptedGroupV2Context.change != null ? decryptedGroupV2Context.change : PirtchServiceProtoUtil.getEmptyGroupChange();
     }
 
     public @NonNull List<? extends ServiceId> getAllActivePendingAndRemovedMembers() {

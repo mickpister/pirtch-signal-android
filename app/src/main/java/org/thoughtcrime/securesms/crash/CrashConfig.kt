@@ -7,12 +7,12 @@ package org.thoughtcrime.securesms.crash
 
 import androidx.annotation.VisibleForTesting
 import com.fasterxml.jackson.annotation.JsonProperty
-import org.signal.core.models.ServiceId
-import org.signal.core.util.BucketingUtil
-import org.signal.core.util.JsonUtils
-import org.signal.core.util.logging.Log
-import org.signal.remoteconfig.RemoteConfig
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.util.BucketingUtil
+import org.pirtch.core.util.JsonUtils
+import org.pirtch.core.util.logging.Log
+import org.pirtch.remoteconfig.RemoteConfig
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import java.io.IOException
 
 object CrashConfig {
@@ -26,14 +26,14 @@ object CrashConfig {
 
   @VisibleForTesting
   fun computePatterns(): List<CrashPattern> {
-    val aci: ServiceId.ACI = SignalStore.account.aci ?: return emptyList()
+    val aci: ServiceId.ACI = PirtchStore.account.aci ?: return emptyList()
 
     val serialized = RemoteConfig.crashPromptConfig
     if (serialized.isNullOrBlank()) {
       return emptyList()
     }
 
-    if (SignalStore.account.aci == null) {
+    if (PirtchStore.account.aci == null) {
       return emptyList()
     }
 

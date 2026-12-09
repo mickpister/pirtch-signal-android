@@ -4,15 +4,15 @@
  */
 
 plugins {
-  id("signal-sample-app")
+  id("pirtch-sample-app")
   alias(libs.plugins.compose.compiler)
 }
 
 android {
-  namespace = "org.signal.mediakeyboard.demo"
+  namespace = "org.pirtch.mediakeyboard.demo"
 
   defaultConfig {
-    applicationId = "org.signal.mediakeyboard.demo"
+    applicationId = "org.pirtch.mediakeyboard.demo"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     vectorDrawables {

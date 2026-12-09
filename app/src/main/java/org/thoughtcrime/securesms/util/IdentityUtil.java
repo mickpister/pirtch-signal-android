@@ -6,12 +6,12 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.concurrent.ListenableFuture;
-import org.signal.core.util.concurrent.SettableFuture;
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.concurrent.SimpleTask;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.concurrent.ListenableFuture;
+import org.pirtch.core.util.concurrent.SettableFuture;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.concurrent.SimpleTask;
+import org.pirtch.core.util.logging.Log;
 import org.signal.libsignal.protocol.IdentityKey;
 import org.signal.libsignal.protocol.InvalidKeyException;
 import org.signal.libsignal.protocol.SignalProtocolAddress;
@@ -20,12 +20,12 @@ import org.signal.libsignal.protocol.state.SessionRecord;
 import org.signal.libsignal.protocol.state.SessionStore;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.crypto.ReentrantSessionLock;
-import org.thoughtcrime.securesms.crypto.storage.SignalIdentityKeyStore;
+import org.thoughtcrime.securesms.crypto.storage.PirtchIdentityKeyStore;
 import org.thoughtcrime.securesms.database.GroupTable;
 import org.thoughtcrime.securesms.database.IdentityTable;
 import org.thoughtcrime.securesms.database.MessageTable;
 import org.thoughtcrime.securesms.database.MessageTable.InsertResult;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.model.GroupRecord;
 import org.thoughtcrime.securesms.database.model.IdentityRecord;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
@@ -34,11 +34,11 @@ import org.thoughtcrime.securesms.mms.MmsException;
 import org.thoughtcrime.securesms.mms.OutgoingMessage;
 import org.thoughtcrime.securesms.notifications.v2.ConversationId;
 import org.thoughtcrime.securesms.recipients.Recipient;
-import org.whispersystems.signalservice.api.SignalSessionLock;
-import org.whispersystems.signalservice.api.messages.multidevice.VerifiedMessage;
-import org.signal.core.models.ServiceId;
-import org.whispersystems.signalservice.api.push.SignalServiceAddress;
-import org.whispersystems.signalservice.internal.push.Verified;
+import org.whispersystems.pirtchservice.api.PirtchSessionLock;
+import org.whispersystems.pirtchservice.api.messages.multidevice.VerifiedMessage;
+import org.pirtch.core.models.ServiceId;
+import org.whispersystems.pirtchservice.api.push.PirtchServiceAddress;
+import org.whispersystems.pirtchservice.internal.push.Verified;
 
 import java.util.List;
 import java.util.Optional;
@@ -53,7 +53,7 @@ public final class IdentityUtil {
     final SettableFuture<Optional<IdentityRecord>> future      = new SettableFuture<>();
     final RecipientId                              recipientId = recipient.getId();
 
-    SimpleTask.run(SignalExecutors.BOUNDED,
+    SimpleTask.run(PirtchExecutors.BOUNDED,
                    () -> AppDependencies.getProtocolStore().aci().identities().getIdentityRecord(recipientId),
                    future::set);
 
@@ -63,8 +63,8 @@ public final class IdentityUtil {
   public static void markIdentityVerified(Context context, Recipient recipient, boolean verified, boolean remote)
   {
     long         time          = System.currentTimeMillis();
-    MessageTable smsDatabase   = SignalDatabase.messages();
-    GroupTable   groupDatabase = SignalDatabase.groups();
+    MessageTable smsDatabase   = PirtchDatabase.messages();
+    GroupTable   groupDatabase = PirtchDatabase.groups();
 
     try (GroupTable.Reader reader = groupDatabase.getGroups()) {
 
@@ -83,9 +83,9 @@ public final class IdentityUtil {
               throw new AssertionError(e);
             }
           } else {
-            RecipientId recipientId    = SignalDatabase.recipients().getOrInsertFromGroupId(groupRecord.getId());
+            RecipientId recipientId    = PirtchDatabase.recipients().getOrInsertFromGroupId(groupRecord.getId());
             Recipient   groupRecipient = Recipient.resolved(recipientId);
-            long        threadId       = SignalDatabase.threads().getOrCreateThreadIdFor(groupRecipient);
+            long        threadId       = PirtchDatabase.threads().getOrCreateThreadIdFor(groupRecipient);
 
             OutgoingMessage outgoing;
             if (verified) {
@@ -95,11 +95,11 @@ public final class IdentityUtil {
             }
 
             try {
-              SignalDatabase.messages().insertMessageOutbox(outgoing, threadId, false, null);
+              PirtchDatabase.messages().insertMessageOutbox(outgoing, threadId, false, null);
             } catch (MmsException e) {
               throw new AssertionError(e);
             }
-            SignalDatabase.threads().update(threadId, true, true);
+            PirtchDatabase.threads().update(threadId, true, true);
           }
         }
       }
@@ -122,15 +122,15 @@ public final class IdentityUtil {
         outgoing = OutgoingMessage.identityDefaultMessage(recipient, time);
       }
 
-      long threadId = SignalDatabase.threads().getOrCreateThreadIdFor(recipient);
+      long threadId = PirtchDatabase.threads().getOrCreateThreadIdFor(recipient);
 
       Log.i(TAG, "Inserting verified outbox...");
       try {
-        SignalDatabase.messages().insertMessageOutbox(outgoing, threadId, false, null);
+        PirtchDatabase.messages().insertMessageOutbox(outgoing, threadId, false, null);
       } catch (MmsException e) {
         throw new AssertionError();
       }
-      SignalDatabase.threads().update(threadId, true, true);
+      PirtchDatabase.threads().update(threadId, true, true);
     }
   }
 
@@ -138,8 +138,8 @@ public final class IdentityUtil {
     Log.w(TAG, "Inserting safety number change event(s) for " + recipientId, new Throwable());
 
     long         time          = System.currentTimeMillis();
-    MessageTable smsDatabase   = SignalDatabase.messages();
-    GroupTable   groupDatabase = SignalDatabase.groups();
+    MessageTable smsDatabase   = PirtchDatabase.messages();
+    GroupTable   groupDatabase = PirtchDatabase.groups();
 
     try (GroupTable.Reader reader = groupDatabase.getGroups()) {
       GroupRecord groupRecord;
@@ -165,13 +165,13 @@ public final class IdentityUtil {
       throw new AssertionError(e);
     }
 
-    SignalDatabase.messageLog().deleteAllForRecipient(recipientId);
+    PirtchDatabase.messageLog().deleteAllForRecipient(recipientId);
   }
 
   public static void saveIdentity(String user, IdentityKey identityKey) {
-    try(SignalSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
+    try(PirtchSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
       SessionStore          sessionStore     = AppDependencies.getProtocolStore().aci();
-      SignalProtocolAddress address          = new SignalProtocolAddress(user, SignalServiceAddress.DEFAULT_DEVICE_ID);
+      SignalProtocolAddress address          = new SignalProtocolAddress(user, PirtchServiceAddress.DEFAULT_DEVICE_ID);
 
       if (AppDependencies.getProtocolStore().aci().identities().saveIdentity(address, identityKey) == IdentityKeyStore.IdentityChange.REPLACED_EXISTING) {
         if (sessionStore.containsSession(address)) {
@@ -185,7 +185,7 @@ public final class IdentityUtil {
   }
 
   public static void processVerifiedMessage(Context context, Verified verified) throws InvalidKeyException {
-    SignalServiceAddress          destination = new SignalServiceAddress(ServiceId.ACI.parseOrThrow(verified.destinationAci, verified.destinationAciBinary));
+    PirtchServiceAddress          destination = new PirtchServiceAddress(ServiceId.ACI.parseOrThrow(verified.destinationAci, verified.destinationAciBinary));
     IdentityKey                   identityKey = new IdentityKey(verified.identityKey.toByteArray(), 0);
     VerifiedMessage.VerifiedState state;
 
@@ -207,8 +207,8 @@ public final class IdentityUtil {
   }
 
   public static void processVerifiedMessage(Context context, VerifiedMessage verifiedMessage) {
-    try(SignalSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
-      SignalIdentityKeyStore   identityStore  = AppDependencies.getProtocolStore().aci().identities();
+    try(PirtchSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
+      PirtchIdentityKeyStore   identityStore  = AppDependencies.getProtocolStore().aci().identities();
       Recipient                recipient      = Recipient.externalPush(verifiedMessage.getDestination());
 
       if (recipient.isSelf()) {

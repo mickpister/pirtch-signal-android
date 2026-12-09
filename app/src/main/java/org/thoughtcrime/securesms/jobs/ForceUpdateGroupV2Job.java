@@ -3,8 +3,8 @@ package org.thoughtcrime.securesms.jobs;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.model.GroupRecord;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.groups.GroupId;
@@ -28,8 +28,8 @@ public final class ForceUpdateGroupV2Job extends BaseJob {
   private final GroupId.V2 groupId;
 
   public static void enqueueIfNecessary(@NonNull GroupId.V2 groupId) {
-    SignalExecutors.BOUNDED.execute(() -> {
-      Optional<GroupRecord> group = SignalDatabase.groups().getGroup(groupId);
+    PirtchExecutors.BOUNDED.execute(() -> {
+      Optional<GroupRecord> group = PirtchDatabase.groups().getGroup(groupId);
       if (group.isPresent() &&
           group.get().getHasV2GroupProperties() &&
           group.get().getLastForceUpdateTimestamp() + FORCE_UPDATE_INTERVAL < System.currentTimeMillis()

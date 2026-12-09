@@ -7,17 +7,17 @@ package org.thoughtcrime.securesms.attachments
 
 import android.content.Context
 import android.graphics.Bitmap
-import org.signal.blurhash.BlurHashEncoder
-import org.signal.core.util.Base64
-import org.signal.core.util.logging.Log
-import org.signal.core.util.mebiBytes
+import org.pirtch.blurhash.BlurHashEncoder
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.mebiBytes
 import org.thoughtcrime.securesms.mms.PartAuthority
 import org.thoughtcrime.securesms.util.MediaUtil
-import org.whispersystems.signalservice.api.crypto.AttachmentCipherStreamUtil
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachment
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachment.ProgressListener
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachmentStream
-import org.whispersystems.signalservice.internal.crypto.PaddingInputStream
+import org.whispersystems.pirtchservice.api.crypto.AttachmentCipherStreamUtil
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachment
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachment.ProgressListener
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachmentStream
+import org.whispersystems.pirtchservice.internal.crypto.PaddingInputStream
 import java.io.IOException
 import java.io.InputStream
 import java.security.MessageDigest
@@ -59,17 +59,17 @@ object AttachmentUploadUtil {
   }
 
   /**
-   * Builds a [SignalServiceAttachmentStream] from the provided data, which can then be provided to various upload methods.
+   * Builds a [PirtchServiceAttachmentStream] from the provided data, which can then be provided to various upload methods.
    */
   @Throws(IOException::class)
-  fun buildSignalServiceAttachmentStream(
+  fun buildPirtchServiceAttachmentStream(
     context: Context,
     attachment: Attachment,
     cancellationSignal: (() -> Boolean)? = null,
     progressListener: ProgressListener? = null
-  ): SignalServiceAttachmentStream {
+  ): PirtchServiceAttachmentStream {
     val inputStream = PartAuthority.getAttachmentStream(context, attachment.uri!!)
-    val builder = SignalServiceAttachment.newStreamBuilder()
+    val builder = PirtchServiceAttachment.newStreamBuilder()
       .withStream(inputStream)
       .withContentType(attachment.contentType)
       .withLength(attachment.size)
@@ -82,7 +82,7 @@ object AttachmentUploadUtil {
       .withHeight(attachment.height)
       .withUploadTimestamp(System.currentTimeMillis())
       .withCaption(attachment.caption)
-      .withCancelationSignal(cancellationSignal)
+      .withCancelationPirtch(cancellationSignal)
       .withListener(progressListener)
       .withUuid(attachment.uuid)
 

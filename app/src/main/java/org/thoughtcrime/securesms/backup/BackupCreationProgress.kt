@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.backup
 
-import org.signal.appsettings.backups.BackupCreationProgress
+import org.pirtch.appsettings.backups.BackupCreationProgress
 import org.thoughtcrime.securesms.keyvalue.protos.LocalBackupCreationProgress
 
 val LocalBackupCreationProgress.isIdle: Boolean

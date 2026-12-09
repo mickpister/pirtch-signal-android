@@ -15,7 +15,7 @@
  *
  * https://github.com/sannies/mp4parser/blob/4ed724754cde751c3f27fdda51f288df4f4c5db5/streaming/src/main/java/org/mp4parser/streaming/output/mp4/StandardMp4Writer.java
  *
- * This file has been modified by Signal.
+ * This file has been modified by Pirtch.
  */
 package org.thoughtcrime.securesms.video.videoconverter.muxer;
 
@@ -46,7 +46,7 @@ import org.mp4parser.streaming.output.mp4.DefaultBoxes;
 import org.mp4parser.tools.Mp4Arrays;
 import org.mp4parser.tools.Mp4Math;
 import org.mp4parser.tools.Path;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;

@@ -45,9 +45,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.map
-import org.signal.core.ui.compose.AllNightPreviews
-import org.signal.core.ui.compose.SignalPreviewWrapper
-import org.signal.core.ui.compose.theme.SignalTheme
+import org.pirtch.core.ui.compose.AllNightPreviews
+import org.pirtch.core.ui.compose.PirtchPreviewWrapper
+import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.signal.ringrtc.GroupCall
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.webrtc.v2.WebRtcCallViewModel
@@ -120,7 +120,7 @@ object RaiseHandSnackbar {
   }
 }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @AllNightPreviews
 @Composable
 private fun RaiseHandSnackbarPreview() {
@@ -146,7 +146,7 @@ private fun RaiseHand(
       modifier = Modifier
         .padding(horizontal = 16.dp)
         .clip(shape = RoundedCornerShape(16.dp, 16.dp, 16.dp, 16.dp))
-        .background(SignalTheme.colors.colorSurface1)
+        .background(PirtchTheme.colors.colorSurface1)
         .animateContentSize()
     ) {
       val boxModifier = Modifier
@@ -187,7 +187,7 @@ private fun RaiseHand(
             if (state.raisedHands.any { it.sender.isSelf && it.sender.isPrimary }) {
               TextButton(
                 onClick = {
-                  AppDependencies.signalCallManager.raiseHand(false)
+                  AppDependencies.pirtchCallManager.raiseHand(false)
                 },
                 modifier = Modifier.wrapContentWidth(Alignment.End)
               ) {

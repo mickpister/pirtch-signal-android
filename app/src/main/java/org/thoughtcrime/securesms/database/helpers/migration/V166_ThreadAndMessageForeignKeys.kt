@@ -1,13 +1,13 @@
 package org.thoughtcrime.securesms.database.helpers.migration
 
 import android.app.Application
-import org.signal.core.database.SqlUtil
-import org.signal.core.database.delete
-import org.signal.core.database.update
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToList
-import org.signal.core.util.requireLong
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.database.delete
+import org.pirtch.core.database.update
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.requireLong
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 
 /**
@@ -15,7 +15,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * that there aren't threads with invalid recipients, or messages with invalid threads, or multiple threads for the same recipient.
  */
 @Suppress("ClassName")
-object V166_ThreadAndMessageForeignKeys : SignalDatabaseMigration {
+object V166_ThreadAndMessageForeignKeys : PirtchDatabaseMigration {
 
   private val TAG = Log.tag(V166_ThreadAndMessageForeignKeys::class.java)
 

@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.components.settings.app.notifications.profiles.edit
 
-import org.signal.core.util.StringUtil
+import org.pirtch.core.util.StringUtil
 
 /**
  * [EditNotificationProfileScreen] state.

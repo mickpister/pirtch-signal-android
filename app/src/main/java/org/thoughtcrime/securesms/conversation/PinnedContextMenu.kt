@@ -3,15 +3,15 @@ package org.thoughtcrime.securesms.conversation
 import android.content.Context
 import android.view.View
 import android.view.ViewGroup
-import org.signal.core.util.DimensionUnit
+import org.pirtch.core.util.DimensionUnit
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.menu.ActionItem
-import org.thoughtcrime.securesms.components.menu.SignalContextMenu
+import org.thoughtcrime.securesms.components.menu.PirtchContextMenu
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord
 import org.thoughtcrime.securesms.util.hasGiftBadge
 import org.thoughtcrime.securesms.util.isPoll
 import org.thoughtcrime.securesms.util.isViewOnceMessage
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * A context menu shown when long pressing on a pinned messages
@@ -100,11 +100,11 @@ object PinnedContextMenu {
       }
     }
 
-    val horizontalPosition = if (message.isOutgoing) SignalContextMenu.HorizontalPosition.END else SignalContextMenu.HorizontalPosition.START
+    val horizontalPosition = if (message.isOutgoing) PirtchContextMenu.HorizontalPosition.END else PirtchContextMenu.HorizontalPosition.START
     val offsetX = if (message.isOutgoing || !isGroup) 16f else 48f
-    SignalContextMenu.Builder(anchorView, rootView)
+    PirtchContextMenu.Builder(anchorView, rootView)
       .preferredHorizontalPosition(horizontalPosition)
-      .preferredVerticalPosition(SignalContextMenu.VerticalPosition.BELOW)
+      .preferredVerticalPosition(PirtchContextMenu.VerticalPosition.BELOW)
       .offsetX(DimensionUnit.DP.toPixels(offsetX).toInt())
       .offsetY(DimensionUnit.DP.toPixels(4f).toInt())
       .show(actions)

@@ -8,7 +8,7 @@
     android:padding="16dp"
     android:clipChildren="false"
     android:clipToPadding="false"
-    tools:theme="@style/Theme.Signal.RoundedBottomSheet.Light">
+    tools:theme="@style/Theme.Pirtch.RoundedBottomSheet.Light">
 
     <ImageView
         android:id="@+id/proxy_sheet_avatar"
@@ -27,7 +27,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="5dp"
-        style="@style/TextAppearance.Signal.Body1"
+        style="@style/TextAppearance.Pirtch.Body1"
         android:fontFamily="sans-serif-medium"
         android:text="@string/ProxyBottomSheetFragment_proxy_server"
         android:gravity="center"
@@ -44,20 +44,20 @@
         android:paddingStart="18dp"
         android:paddingEnd="18dp"
         android:background="@drawable/wallpaper_bubble_background_12"
-        android:backgroundTint="@color/signal_background_tertiary"
+        android:backgroundTint="@color/pirtch_background_tertiary"
         app:layout_constraintTop_toBottomOf="@id/proxy_sheet_title">
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            style="@style/Signal.Text.Caption"
+            style="@style/Pirtch.Text.Caption"
             android:text="@string/ProxyBottomSheetFragment_proxy_address" />
 
         <TextView
             android:id="@+id/proxy_sheet_host"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            style="@style/Signal.Text.Preview"
+            style="@style/Pirtch.Text.Preview"
             tools:text="https://signal.tube/proxy.parker.org" />
 
     </LinearLayout>
@@ -67,9 +67,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
-        style="@style/Signal.Text.Preview"
+        style="@style/Pirtch.Text.Preview"
         android:text="@string/ProxyBottomSheetFragment_do_you_want_to_use_this_proxy_address"
-        android:textColor="@color/signal_text_secondary"
+        android:textColor="@color/pirtch_text_secondary"
         app:layout_constraintTop_toBottomOf="@id/proxy_sheet_details_container"/>
 
     <org.thoughtcrime.securesms.util.views.CircularProgressMaterialButton

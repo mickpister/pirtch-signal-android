@@ -1,7 +1,7 @@
 package org.thoughtcrime.securesms.groups;
 
 import org.junit.Test;
-import org.signal.core.util.Hex;
+import org.pirtch.core.util.Hex;
 import org.signal.libsignal.zkgroup.InvalidInputException;
 import org.signal.libsignal.zkgroup.groups.GroupIdentifier;
 import org.signal.libsignal.zkgroup.groups.GroupMasterKey;
@@ -17,7 +17,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.thoughtcrime.securesms.testutil.SecureRandomTestUtil.mockRandom;
-import static org.whispersystems.signalservice.test.LibSignalLibraryUtil.assumeLibSignalSupportedOnOS;
+import static org.whispersystems.pirtchservice.test.LibSignalLibraryUtil.assumeLibSignalSupportedOnOS;
 
 public final class GroupIdTest {
 
@@ -94,7 +94,7 @@ public final class GroupIdTest {
   public void can_create_for_mms() {
     GroupId.Mms groupId = GroupId.mms(new byte[]{ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 });
 
-    assertEquals("__signal_mms_group__!000102030405060708090a0b0c0d0e0f", groupId.toString());
+    assertEquals("__pirtch_mms_group__!000102030405060708090a0b0c0d0e0f", groupId.toString());
     assertTrue(groupId.isMms());
     assertFalse(groupId.isV1());
     assertFalse(groupId.isV2());
@@ -103,9 +103,9 @@ public final class GroupIdTest {
 
   @Test
   public void can_parse_mms() {
-    GroupId groupId = GroupId.parseOrThrow("__signal_mms_group__!000102030405060708090a0b0c0d0e0f");
+    GroupId groupId = GroupId.parseOrThrow("__pirtch_mms_group__!000102030405060708090a0b0c0d0e0f");
 
-    assertEquals("__signal_mms_group__!000102030405060708090a0b0c0d0e0f", groupId.toString());
+    assertEquals("__pirtch_mms_group__!000102030405060708090a0b0c0d0e0f", groupId.toString());
     assertArrayEquals(new byte[]{ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 }, groupId.getDecodedId());
     assertTrue(groupId.isMms());
     assertFalse(groupId.isV1());
@@ -210,7 +210,7 @@ public final class GroupIdTest {
 
   @Test
   public void require_mms() {
-    GroupId groupId = GroupId.parseOrThrow("__signal_mms_group__!000102030405060708090a0b0c0d0e0f");
+    GroupId groupId = GroupId.parseOrThrow("__pirtch_mms_group__!000102030405060708090a0b0c0d0e0f");
 
     GroupId.Mms mms = groupId.requireMms();
 
@@ -241,21 +241,21 @@ public final class GroupIdTest {
 
   @Test(expected = AssertionError.class)
   public void cannot_require_push_of_mms() throws BadGroupIdException {
-    GroupId groupId = GroupId.parse("__signal_mms_group__!000102030405060708090a0b0c0d0e0f");
+    GroupId groupId = GroupId.parse("__pirtch_mms_group__!000102030405060708090a0b0c0d0e0f");
 
     groupId.requirePush();
   }
 
   @Test(expected = AssertionError.class)
   public void cannot_require_v1_of_mms() throws BadGroupIdException {
-    GroupId groupId = GroupId.parse("__signal_mms_group__!000102030405060708090a0b0c0d0e0f");
+    GroupId groupId = GroupId.parse("__pirtch_mms_group__!000102030405060708090a0b0c0d0e0f");
 
     groupId.requireV1();
   }
 
   @Test(expected = AssertionError.class)
   public void cannot_require_v2_of_mms() throws BadGroupIdException {
-    GroupId groupId = GroupId.parse("__signal_mms_group__!000102030405060708090a0b0c0d0e0f");
+    GroupId groupId = GroupId.parse("__pirtch_mms_group__!000102030405060708090a0b0c0d0e0f");
 
     groupId.requireV2();
   }
@@ -293,7 +293,7 @@ public final class GroupIdTest {
   public void create_mms() {
     GroupId.Mms mms = GroupId.createMms(mockRandom(new byte[]{ 9, 10, 11, 12, 13, 14, 15, 0, 1, 2, 3, 4, 5, 6, 7, 8 }));
 
-    assertEquals("__signal_mms_group__!090a0b0c0d0e0f000102030405060708", mms.toString());
+    assertEquals("__pirtch_mms_group__!090a0b0c0d0e0f000102030405060708", mms.toString());
     assertTrue(mms.isMms());
   }
 

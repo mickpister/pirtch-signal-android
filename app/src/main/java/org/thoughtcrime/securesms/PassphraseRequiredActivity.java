@@ -12,27 +12,27 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
-import org.signal.core.util.AppForegroundObserver;
-import org.signal.core.util.eventbus.EventBus;
-import org.signal.core.util.logging.Log;
-import org.signal.core.util.tracing.Tracer;
-import org.signal.devicetransfer.TransferStatus;
-import org.signal.registration.RegistrationActivity;
-import org.signal.registration.RegistrationRoute;
+import org.pirtch.core.util.AppForegroundObserver;
+import org.pirtch.core.util.eventbus.EventBus;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.core.util.tracing.Tracer;
+import org.pirtch.devicetransfer.TransferStatus;
+import org.pirtch.registration.RegistrationActivity;
+import org.pirtch.registration.RegistrationRoute;
 import org.thoughtcrime.securesms.clockskew.ClockSkewActivity;
 import org.thoughtcrime.securesms.clockskew.ClockSkewDetector;
 import org.thoughtcrime.securesms.components.settings.app.changenumber.ChangeNumberLockActivity;
 import org.thoughtcrime.securesms.crypto.MasterSecretUtil;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.devicetransfer.olddevice.OldDeviceTransferActivity;
-import org.signal.storage.keyvalue.RestoreDecisionStateUtil;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.pirtch.storage.keyvalue.RestoreDecisionStateUtil;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.lock.v2.CreateSvrPinActivity;
 import org.thoughtcrime.securesms.migrations.ApplicationMigrationActivity;
 import org.thoughtcrime.securesms.migrations.ApplicationMigrations;
 import org.thoughtcrime.securesms.pin.PinRestoreActivity;
 import org.thoughtcrime.securesms.profiles.edit.CreateProfileActivity;
-import org.thoughtcrime.securesms.push.SignalServiceNetworkAccess;
+import org.thoughtcrime.securesms.push.PirtchServiceNetworkAccess;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.registration.ui.RegistrationIntents;
 import org.thoughtcrime.securesms.service.KeyCachingService;
@@ -51,9 +51,9 @@ public abstract class PassphraseRequiredActivity extends BaseActivity implements
   private static final int STATE_PROMPT_PASSPHRASE   = 2;
   private static final int STATE_UI_BLOCKING_UPGRADE = 3;
   private static final int STATE_WELCOME_PUSH_SCREEN = 4;
-  private static final int STATE_ENTER_SIGNAL_PIN    = 5;
+  private static final int STATE_ENTER_PIRTCH_PIN    = 5;
   private static final int STATE_CREATE_PROFILE_NAME = 6;
-  private static final int STATE_CREATE_SIGNAL_PIN   = 7;
+  private static final int STATE_CREATE_PIRTCH_PIN   = 7;
   private static final int STATE_TRANSFER_ONGOING    = 8;
   private static final int STATE_TRANSFER_LOCKED     = 9;
   private static final int STATE_CHANGE_NUMBER_LOCK  = 10;
@@ -62,14 +62,14 @@ public abstract class PassphraseRequiredActivity extends BaseActivity implements
   private static final int STATE_CLOCK_SKEW          = 13;
   private static final int STATE_RESUME_REGISTRATION = 14;
 
-  private SignalServiceNetworkAccess networkAccess;
+  private PirtchServiceNetworkAccess networkAccess;
   private BroadcastReceiver          clearKeyReceiver;
 
   @Override
   protected final void onCreate(Bundle savedInstanceState) {
     Tracer.getInstance().start(Log.tag(getClass()) + "#onCreate()");
     AppStartup.getInstance().onCriticalRenderEventStart();
-    this.networkAccess = AppDependencies.getSignalServiceNetworkAccess();
+    this.networkAccess = AppDependencies.getPirtchServiceNetworkAccess();
     onPreCreate();
 
     final boolean locked = KeyCachingService.isLocked(this);
@@ -152,8 +152,8 @@ public abstract class PassphraseRequiredActivity extends BaseActivity implements
       case STATE_PROMPT_PASSPHRASE:   return getPromptPassphraseIntent();
       case STATE_UI_BLOCKING_UPGRADE: return getUiBlockingUpgradeIntent();
       case STATE_WELCOME_PUSH_SCREEN: return getPushRegistrationIntent();
-      case STATE_ENTER_SIGNAL_PIN:    return getEnterSignalPinIntent();
-      case STATE_CREATE_SIGNAL_PIN:   return getCreateSignalPinIntent();
+      case STATE_ENTER_PIRTCH_PIN:    return getEnterPirtchPinIntent();
+      case STATE_CREATE_PIRTCH_PIN:   return getCreatePirtchPinIntent();
       case STATE_CREATE_PROFILE_NAME: return getCreateProfileNameIntent();
       case STATE_TRANSFER_ONGOING:    return getOldDeviceTransferIntent();
       case STATE_TRANSFER_LOCKED:     return getOldDeviceTransferLockedIntent();
@@ -173,7 +173,7 @@ public abstract class PassphraseRequiredActivity extends BaseActivity implements
       return STATE_PROMPT_PASSPHRASE;
     } else if (ApplicationMigrations.isUpdate(this) && ApplicationMigrations.isUiBlockingMigrationRunning()) {
       return STATE_UI_BLOCKING_UPGRADE;
-    } else if (!SignalStore.registration().getHasPromptedPushRegistration()) {
+    } else if (!PirtchStore.registration().getHasPromptedPushRegistration()) {
       return STATE_WELCOME_PUSH_SCREEN;
     } else if (shouldResumeLinkingRegistration()) {
       return STATE_RESUME_LINKING_REG;
@@ -181,17 +181,17 @@ public abstract class PassphraseRequiredActivity extends BaseActivity implements
       return STATE_RESUME_REGISTRATION;
     } else if (userCanTransferOrRestore()) {
       return STATE_TRANSFER_OR_RESTORE;
-    } else if (SignalStore.storageService().getNeedsAccountRestore()) {
-      return STATE_ENTER_SIGNAL_PIN;
+    } else if (PirtchStore.storageService().getNeedsAccountRestore()) {
+      return STATE_ENTER_PIRTCH_PIN;
     } else if (userMustSetProfileName()) {
       return STATE_CREATE_PROFILE_NAME;
-    } else if (userMustCreateSignalPin() && getClass() != CreateSvrPinActivity.class) {
-      return STATE_CREATE_SIGNAL_PIN;
+    } else if (userMustCreatePirtchPin() && getClass() != CreateSvrPinActivity.class) {
+      return STATE_CREATE_PIRTCH_PIN;
     } else if (EventBus.getDefault().getStickyEvent(TransferStatus.class) != null && getClass() != OldDeviceTransferActivity.class) {
       return STATE_TRANSFER_ONGOING;
-    } else if (SignalStore.misc().isOldDeviceTransferLocked()) {
+    } else if (PirtchStore.misc().isOldDeviceTransferLocked()) {
       return STATE_TRANSFER_LOCKED;
-    } else if (SignalStore.misc().isChangeNumberLocked() && getClass() != ChangeNumberLockActivity.class) {
+    } else if (PirtchStore.misc().isChangeNumberLocked() && getClass() != ChangeNumberLockActivity.class) {
       return STATE_CHANGE_NUMBER_LOCK;
     } else if (ClockSkewDetector.INSTANCE.isDetected() && getClass() != ClockSkewActivity.class) {
       return STATE_CLOCK_SKEW;
@@ -201,15 +201,15 @@ public abstract class PassphraseRequiredActivity extends BaseActivity implements
   }
 
   private boolean userCanTransferOrRestore() {
-    return !SignalStore.registration().isRegistrationComplete() &&
-           RestoreDecisionStateUtil.isDecisionPending(SignalStore.registration().getRestoreDecisionState());
+    return !PirtchStore.registration().isRegistrationComplete() &&
+           RestoreDecisionStateUtil.isDecisionPending(PirtchStore.registration().getRestoreDecisionState());
   }
 
   private boolean shouldResumeLinkingRegistration() {
-    return SignalStore.account().isRegistered() &&
-           !SignalStore.account().isPrimaryDevice() &&
-           !SignalStore.registration().isRegistrationComplete() &&
-           RestoreDecisionStateUtil.isDecisionPending(SignalStore.registration().getRestoreDecisionState());
+    return PirtchStore.account().isRegistered() &&
+           !PirtchStore.account().isPrimaryDevice() &&
+           !PirtchStore.registration().isRegistrationComplete() &&
+           RestoreDecisionStateUtil.isDecisionPending(PirtchStore.registration().getRestoreDecisionState());
   }
 
   /**
@@ -218,21 +218,21 @@ public abstract class PassphraseRequiredActivity extends BaseActivity implements
    * hand the user back to the registration module.
    */
   private boolean shouldResumeRegistration() {
-    return !SignalStore.registration().isRegistrationComplete() &&
-           SignalStore.registration().getInProgressRegistrationDataBlobUri() != null;
+    return !PirtchStore.registration().isRegistrationComplete() &&
+           PirtchStore.registration().getInProgressRegistrationDataBlobUri() != null;
   }
 
-  private boolean userMustCreateSignalPin() {
-    return !SignalStore.registration().isRegistrationComplete() &&
-           !SignalStore.svr().hasPin() &&
-           !SignalStore.svr().lastPinCreateFailed() &&
-           !SignalStore.svr().hasOptedOut() &&
-           SignalStore.account().isPrimaryDevice() &&
-           !SignalStore.account().isPhoneNumberless();
+  private boolean userMustCreatePirtchPin() {
+    return !PirtchStore.registration().isRegistrationComplete() &&
+           !PirtchStore.svr().hasPin() &&
+           !PirtchStore.svr().lastPinCreateFailed() &&
+           !PirtchStore.svr().hasOptedOut() &&
+           PirtchStore.account().isPrimaryDevice() &&
+           !PirtchStore.account().isPhoneNumberless();
   }
 
   private boolean userMustSetProfileName() {
-    return !SignalStore.registration().isRegistrationComplete() && Recipient.self().getProfileName().isEmpty();
+    return !PirtchStore.registration().isRegistrationComplete() && Recipient.self().getProfileName().isEmpty();
   }
 
   private Intent getCreatePassphraseIntent() {
@@ -247,7 +247,7 @@ public abstract class PassphraseRequiredActivity extends BaseActivity implements
 
   private Intent getUiBlockingUpgradeIntent() {
     return getRoutedIntent(ApplicationMigrationActivity.class,
-                           SignalStore.registration().getHasPromptedPushRegistration()
+                           PirtchStore.registration().getHasPromptedPushRegistration()
                                ? getConversationListIntent()
                                : getPushRegistrationIntent());
   }
@@ -256,11 +256,11 @@ public abstract class PassphraseRequiredActivity extends BaseActivity implements
     return RegistrationIntents.newIntentForNewRegistration(this);
   }
 
-  private Intent getEnterSignalPinIntent() {
+  private Intent getEnterPirtchPinIntent() {
     return getRoutedIntent(PinRestoreActivity.class, getIntent());
   }
 
-  private Intent getCreateSignalPinIntent() {
+  private Intent getCreatePirtchPinIntent() {
 
     final Intent intent;
     if (userMustSetProfileName()) {
@@ -330,8 +330,8 @@ public abstract class PassphraseRequiredActivity extends BaseActivity implements
     this.clearKeyReceiver = new BroadcastReceiver() {
       @Override
       public void onReceive(Context context, Intent intent) {
-        Log.i(TAG, "onReceive() for clear key event. PasswordDisabled: " + SignalStore.settings().getPassphraseDisabled() + ", ScreenLock: " + SignalStore.settings().getScreenLockEnabled());
-        if (SignalStore.settings().getScreenLockEnabled() || !SignalStore.settings().getPassphraseDisabled()) {
+        Log.i(TAG, "onReceive() for clear key event. PasswordDisabled: " + PirtchStore.settings().getPassphraseDisabled() + ", ScreenLock: " + PirtchStore.settings().getScreenLockEnabled());
+        if (PirtchStore.settings().getScreenLockEnabled() || !PirtchStore.settings().getPassphraseDisabled()) {
           onMasterSecretCleared();
         }
       }

@@ -8,11 +8,11 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.Person
 import androidx.core.content.ContextCompat
 import androidx.core.content.LocusIdCompat
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.PendingIntentFlags
-import org.signal.core.util.ServiceUtil
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.PendingIntentFlags
+import org.pirtch.core.util.ServiceUtil
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.avatar.fallback.FallbackAvatar
 import org.thoughtcrime.securesms.avatar.fallback.FallbackAvatarDrawable
@@ -20,11 +20,11 @@ import org.thoughtcrime.securesms.components.settings.app.notifications.Reminder
 import org.thoughtcrime.securesms.conversation.ConversationIntents
 import org.thoughtcrime.securesms.conversation.colors.AvatarColor
 import org.thoughtcrime.securesms.database.RecipientTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobs.protos.UnreadReminderJobData
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.notifications.NotificationChannels
 import org.thoughtcrime.securesms.notifications.NotificationIds
 import org.thoughtcrime.securesms.notifications.v2.getContactDrawable
@@ -81,12 +81,12 @@ class UnreadReminderJob(private val threadId: Long, private val lastReminderTime
 
   override fun run(): Result {
     val stopwatch = Stopwatch("unread-reminder")
-    if (!SignalStore.account.isRegistered) {
+    if (!PirtchStore.account.isRegistered) {
       Log.w(TAG, "Not registered. Skipping.")
       return Result.success()
     }
 
-    val recipient = SignalDatabase.threads.getRecipientForThreadId(threadId)
+    val recipient = PirtchDatabase.threads.getRecipientForThreadId(threadId)
     if (recipient == null) {
       Log.w(TAG, "Missing recipient for thread $threadId.")
       return Result.success()
@@ -97,13 +97,13 @@ class UnreadReminderJob(private val threadId: Long, private val lastReminderTime
       return Result.success()
     }
 
-    val hasNewMessages = SignalDatabase.messages.hasUnreadMessagesSince(threadId, lastReminderTime)
+    val hasNewMessages = PirtchDatabase.messages.hasUnreadMessagesSince(threadId, lastReminderTime)
     if (!hasNewMessages) {
       Log.i(TAG, "No new unread messages for thread $threadId since last reminder. Skipping.")
       return Result.success()
     }
 
-    val hideAuthors = SignalStore.settings.messageNotificationsPrivacy.isDisplayNothing
+    val hideAuthors = PirtchStore.settings.messageNotificationsPrivacy.isDisplayNothing
 
     // Get the unread counts/authors
     val (messages, unreadAuthorIds) = getUnreadForReminder(ReminderType.MESSAGES, isEligible = true)
@@ -153,7 +153,7 @@ class UnreadReminderJob(private val threadId: Long, private val lastReminderTime
       ContextCompat.getSystemService(context, NotificationManager::class.java)!!.notify(notificationId, builder.build())
     }
 
-    SignalDatabase.threads.setUnreadReminderTime(threadId, System.currentTimeMillis())
+    PirtchDatabase.threads.setUnreadReminderTime(threadId, System.currentTimeMillis())
     stopwatch.stop(TAG)
     return Result.success()
   }
@@ -229,7 +229,7 @@ class UnreadReminderJob(private val threadId: Long, private val lastReminderTime
     return if (!isEligible) {
       0 to emptyList()
     } else {
-      SignalDatabase.messages.getUnreadContentForReminderNotification(threadId, reminderType)
+      PirtchDatabase.messages.getUnreadContentForReminderNotification(threadId, reminderType)
     }
   }
 

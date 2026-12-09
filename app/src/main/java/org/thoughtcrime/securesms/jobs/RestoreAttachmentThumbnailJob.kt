@@ -5,30 +5,30 @@
 package org.thoughtcrime.securesms.jobs
 
 import kotlinx.coroutines.runBlocking
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.util.logging.Log
 import org.signal.libsignal.protocol.InvalidMessageException
-import org.signal.network.exceptions.NonSuccessfulResponseCodeException
-import org.signal.network.service.ArchiveService
-import org.signal.network.service.successOrThrow
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException
+import org.pirtch.network.service.ArchiveService
+import org.pirtch.network.service.successOrThrow
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.attachments.InvalidAttachmentException
 import org.thoughtcrime.securesms.backup.v2.ArchiveDatabaseExecutor
 import org.thoughtcrime.securesms.backup.v2.BackupRepository
 import org.thoughtcrime.securesms.backup.v2.createArchiveThumbnailPointer
 import org.thoughtcrime.securesms.backup.v2.requireThumbnailMediaName
 import org.thoughtcrime.securesms.database.AttachmentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.JobLogger.format
 import org.thoughtcrime.securesms.jobmanager.JsonJobData
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
-import org.whispersystems.signalservice.api.messages.AttachmentTransferProgress
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachment
-import org.whispersystems.signalservice.api.push.exceptions.MissingConfigurationException
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
+import org.whispersystems.pirtchservice.api.messages.AttachmentTransferProgress
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachment
+import org.whispersystems.pirtchservice.api.push.exceptions.MissingConfigurationException
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.TimeUnit
@@ -80,7 +80,7 @@ class RestoreAttachmentThumbnailJob private constructor(
   }
 
   override fun onAdded() {
-    SignalDatabase.attachments.setThumbnailRestoreState(attachmentId, AttachmentTable.ThumbnailRestoreState.IN_PROGRESS)
+    PirtchDatabase.attachments.setThumbnailRestoreState(attachmentId, AttachmentTable.ThumbnailRestoreState.IN_PROGRESS)
   }
 
   @Throws(Exception::class, IOException::class, InvalidAttachmentException::class, InvalidMessageException::class, MissingConfigurationException::class)
@@ -96,7 +96,7 @@ class RestoreAttachmentThumbnailJob private constructor(
   private fun doWork() {
     Log.i(TAG, "onRun() messageId: $messageId  attachmentId: $attachmentId")
 
-    val attachment = SignalDatabase.attachments.getAttachment(attachmentId)
+    val attachment = PirtchDatabase.attachments.getAttachment(attachmentId)
 
     if (attachment == null) {
       Log.w(TAG, "attachment no longer exists.")
@@ -124,20 +124,20 @@ class RestoreAttachmentThumbnailJob private constructor(
     }
 
     val maxThumbnailSize: Long = RemoteConfig.maxAttachmentReceiveSizeBytes
-    val thumbnailTransferFile: File = SignalDatabase.attachments.createArchiveThumbnailTransferFile()
+    val thumbnailTransferFile: File = PirtchDatabase.attachments.createArchiveThumbnailTransferFile()
 
-    val progressListener = object : SignalServiceAttachment.ProgressListener {
+    val progressListener = object : PirtchServiceAttachment.ProgressListener {
       override fun onAttachmentProgress(progress: AttachmentTransferProgress) = Unit
       override fun shouldCancel(): Boolean = this@RestoreAttachmentThumbnailJob.isCanceled
     }
 
-    val cdnCredentials = runBlocking { SignalNetwork.archiveService.getCdnReadCredentials(ArchiveService.CredentialType.MEDIA, attachment.archiveCdn ?: RemoteConfig.backupFallbackArchiveCdn) }.successOrThrow().headers
+    val cdnCredentials = runBlocking { PirtchNetwork.archiveService.getCdnReadCredentials(ArchiveService.CredentialType.MEDIA, attachment.archiveCdn ?: RemoteConfig.backupFallbackArchiveCdn) }.successOrThrow().headers
     val pointer = attachment.createArchiveThumbnailPointer()
 
     Log.i(TAG, "Downloading thumbnail for $attachmentId")
-    val decryptingStream = AppDependencies.signalServiceMessageReceiver
+    val decryptingStream = AppDependencies.pirtchServiceMessageReceiver
       .retrieveArchivedThumbnail(
-        SignalStore.backup.mediaRootBackupKey.deriveMediaSecrets(attachment.requireThumbnailMediaName()),
+        PirtchStore.backup.mediaRootBackupKey.deriveMediaSecrets(attachment.requireThumbnailMediaName()),
         cdnCredentials,
         thumbnailTransferFile,
         pointer,
@@ -147,11 +147,11 @@ class RestoreAttachmentThumbnailJob private constructor(
 
     decryptingStream.use { input ->
       ArchiveDatabaseExecutor.runBlocking {
-        SignalDatabase.attachments.finalizeAttachmentThumbnailAfterDownload(attachmentId, attachment.dataHash, attachment.remoteKey, input, thumbnailTransferFile)
+        PirtchDatabase.attachments.finalizeAttachmentThumbnailAfterDownload(attachmentId, attachment.dataHash, attachment.remoteKey, input, thumbnailTransferFile)
       }
     }
 
-    if (!SignalDatabase.messages.isStory(messageId)) {
+    if (!PirtchDatabase.messages.isStory(messageId)) {
       AppDependencies.messageNotifier.updateNotification(context)
     }
   }
@@ -160,7 +160,7 @@ class RestoreAttachmentThumbnailJob private constructor(
     Log.w(TAG, format(this, "onFailure() thumbnail messageId: $messageId  attachmentId: $attachmentId "))
 
     ArchiveDatabaseExecutor.runBlocking {
-      SignalDatabase.attachments.setThumbnailRestoreProgressFailed(attachmentId, messageId)
+      PirtchDatabase.attachments.setThumbnailRestoreProgressFailed(attachmentId, messageId)
     }
   }
 

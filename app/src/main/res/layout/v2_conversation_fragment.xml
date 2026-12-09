@@ -31,7 +31,7 @@
 
     <TextView
         android:id="@+id/scroll_date_header"
-        style="@style/Signal.Text.BodySmall"
+        style="@style/Pirtch.Text.BodySmall"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
@@ -42,7 +42,7 @@
         android:paddingTop="4dp"
         android:paddingEnd="12dp"
         android:paddingBottom="4dp"
-        android:textColor="@color/signal_colorOnSurfaceVariant"
+        android:textColor="@color/pirtch_colorOnSurfaceVariant"
         android:visibility="gone"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -62,11 +62,11 @@
     <org.thoughtcrime.securesms.util.views.DarkOverflowToolbar
         android:id="@+id/toolbar"
         android:layout_width="0dp"
-        android:layout_height="@dimen/signal_m3_toolbar_height"
+        android:layout_height="@dimen/pirtch_m3_toolbar_height"
         android:background="@color/transparent"
         android:clipChildren="false"
         android:clipToPadding="false"
-        android:minHeight="@dimen/signal_m3_toolbar_height"
+        android:minHeight="@dimen/pirtch_m3_toolbar_height"
         android:theme="?attr/actionBarStyle"
         app:contentInsetStart="46dp"
         app:contentInsetStartWithNavigation="0dp"
@@ -113,10 +113,10 @@
         android:layout="@layout/v2_conversation_action_mode_top_bar"
         android:inflatedId="@+id/action_mode_top_bar"
         android:layout_width="0dp"
-        android:layout_height="@dimen/signal_m3_toolbar_height"
+        android:layout_height="@dimen/pirtch_m3_toolbar_height"
         android:visibility="gone"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHeight_min="@dimen/signal_m3_toolbar_height"
+        app:layout_constraintHeight_min="@dimen/pirtch_m3_toolbar_height"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -274,9 +274,9 @@
         android:elevation="6dp"
         android:paddingHorizontal="24dp"
         android:paddingVertical="10dp"
-        android:text="@string/ConversationFragment_the_only_official_chat_from_signal"
-        android:textAppearance="@style/Signal.Text.BodyMedium"
-        android:textColor="@color/signal_text_primary"
+        android:text="@string/ConversationFragment_the_only_official_chat_from_pirtch"
+        android:textAppearance="@style/Pirtch.Text.BodyMedium"
+        android:textColor="@color/pirtch_text_primary"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -314,7 +314,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 
-    <org.thoughtcrime.securesms.components.menu.SignalBottomActionBar
+    <org.thoughtcrime.securesms.components.menu.PirtchBottomActionBar
         android:id="@+id/conversation_bottom_action_bar"
         android:layout_width="0dp"
         android:layout_height="wrap_content"

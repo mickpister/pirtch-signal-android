@@ -6,11 +6,11 @@
 package org.thoughtcrime.securesms.jobs
 
 import android.annotation.SuppressLint
-import org.signal.core.util.logging.Log
-import org.signal.donations.PaymentSource
-import org.signal.donations.PaymentSourceType
-import org.signal.donations.StripeApi
-import org.signal.donations.StripeIntentAccessor
+import org.pirtch.core.util.logging.Log
+import org.pirtch.donations.PaymentSource
+import org.pirtch.donations.PaymentSourceType
+import org.pirtch.donations.StripeApi
+import org.pirtch.donations.StripeIntentAccessor
 import org.signal.libsignal.net.RequestResult
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository.requireSubscriberType
@@ -24,7 +24,7 @@ import org.thoughtcrime.securesms.components.settings.app.subscription.toPayment
 import org.thoughtcrime.securesms.database.InAppPaymentTable
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobs.protos.InAppPaymentSetupJobData
-import org.whispersystems.signalservice.api.successOrThrow
+import org.whispersystems.pirtchservice.api.successOrThrow
 
 /**
  *  Handles setup of recurring Stripe transactions.

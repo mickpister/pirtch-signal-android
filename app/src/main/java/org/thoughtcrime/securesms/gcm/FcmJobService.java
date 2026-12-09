@@ -9,12 +9,12 @@ import android.content.Context;
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.messages.WebSocketDrainer;
-import org.signal.core.util.AppForegroundObserver;
-import org.signal.core.util.ServiceUtil;
+import org.pirtch.core.util.AppForegroundObserver;
+import org.pirtch.core.util.ServiceUtil;
 
 /**
  * Pulls down messages. Used when we fail to pull down messages in {@link FcmReceiveService}.
@@ -45,7 +45,7 @@ public class FcmJobService extends JobService {
       return false;
     }
 
-    SignalExecutors.UNBOUNDED.execute(() -> {
+    PirtchExecutors.UNBOUNDED.execute(() -> {
       boolean success = WebSocketDrainer.blockUntilDrainedAndProcessed();
 
       if (success) {

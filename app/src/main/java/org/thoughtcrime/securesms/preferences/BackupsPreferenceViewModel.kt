@@ -7,9 +7,9 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.util.BackupUtil
 
 class BackupsPreferenceViewModel : ViewModel() {
@@ -22,7 +22,7 @@ class BackupsPreferenceViewModel : ViewModel() {
       val enabled = withContext(Dispatchers.IO) {
         val context = AppDependencies.application
 
-        if (SignalStore.settings.isBackupEnabled) {
+        if (PirtchStore.settings.isBackupEnabled) {
           if (BackupUtil.canUserAccessBackupDirectory(context)) {
             true
           } else {

@@ -3,17 +3,17 @@ package org.thoughtcrime.securesms.payments.preferences;
 import androidx.annotation.NonNull;
 import androidx.core.util.Consumer;
 
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.jobs.PaymentLedgerUpdateJob;
 import org.thoughtcrime.securesms.jobs.ProfileUploadJob;
 import org.thoughtcrime.securesms.jobs.SendPaymentsActivatedJob;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.util.AsynchronousCallback;
 import org.thoughtcrime.securesms.util.ProfileUtil;
-import org.signal.network.exceptions.NonSuccessfulResponseCodeException;
-import org.whispersystems.signalservice.internal.push.exceptions.PaymentsRegionException;
+import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException;
+import org.whispersystems.pirtchservice.internal.push.exceptions.PaymentsRegionException;
 
 import java.io.IOException;
 
@@ -22,8 +22,8 @@ public class PaymentsHomeRepository {
   private static final String TAG = Log.tag(PaymentsHomeRepository.class);
 
   public void activatePayments(@NonNull AsynchronousCallback.WorkerThread<Void, Error> callback) {
-    SignalExecutors.BOUNDED.execute(() -> {
-      SignalStore.payments().setMobileCoinPaymentsEnabled(true);
+    PirtchExecutors.BOUNDED.execute(() -> {
+      PirtchStore.payments().setMobileCoinPaymentsEnabled(true);
       try {
         ProfileUtil.uploadProfile(AppDependencies.getApplication());
         AppDependencies.getJobManager()
@@ -32,15 +32,15 @@ public class PaymentsHomeRepository {
                        .enqueue();
         callback.onComplete(null);
       } catch (PaymentsRegionException e) {
-        SignalStore.payments().setMobileCoinPaymentsEnabled(false);
+        PirtchStore.payments().setMobileCoinPaymentsEnabled(false);
         Log.w(TAG, "Problem enabling payments in region", e);
         callback.onError(Error.RegionError);
       } catch (NonSuccessfulResponseCodeException e) {
-        SignalStore.payments().setMobileCoinPaymentsEnabled(false);
+        PirtchStore.payments().setMobileCoinPaymentsEnabled(false);
         Log.w(TAG, "Problem enabling payments", e);
         callback.onError(Error.NetworkError);
       } catch (IOException e) {
-        SignalStore.payments().setMobileCoinPaymentsEnabled(false);
+        PirtchStore.payments().setMobileCoinPaymentsEnabled(false);
         Log.w(TAG, "Problem enabling payments", e);
         tryToRestoreProfile();
         callback.onError(Error.NetworkError);
@@ -58,10 +58,10 @@ public class PaymentsHomeRepository {
   }
 
   public void deactivatePayments(@NonNull Consumer<Boolean> consumer) {
-    SignalExecutors.BOUNDED.execute(() -> {
-      SignalStore.payments().setMobileCoinPaymentsEnabled(false);
+    PirtchExecutors.BOUNDED.execute(() -> {
+      PirtchStore.payments().setMobileCoinPaymentsEnabled(false);
       AppDependencies.getJobManager().add(new ProfileUploadJob());
-      consumer.accept(!SignalStore.payments().mobileCoinPaymentsEnabled());
+      consumer.accept(!PirtchStore.payments().mobileCoinPaymentsEnabled());
     });
   }
 

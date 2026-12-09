@@ -5,24 +5,24 @@ import android.database.Cursor
 import androidx.annotation.WorkerThread
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.CursorUtil
-import org.signal.core.util.LRUCache
-import org.signal.core.util.requireLong
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.CursorUtil
+import org.pirtch.core.util.LRUCache
+import org.pirtch.core.util.requireLong
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.contacts.ContactRepository
 import org.thoughtcrime.securesms.contacts.paged.collections.ContactSearchIterator
 import org.thoughtcrime.securesms.database.DistributionListTables
 import org.thoughtcrime.securesms.database.GroupTable
 import org.thoughtcrime.securesms.database.RecipientTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.ThreadTable
 import org.thoughtcrime.securesms.database.model.DistributionListPrivacyMode
 import org.thoughtcrime.securesms.database.model.GroupRecord
 import org.thoughtcrime.securesms.groups.GroupId
 import org.thoughtcrime.securesms.groups.GroupsInCommonRepository
 import org.thoughtcrime.securesms.groups.GroupsInCommonSummary
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.keyvalue.StorySend
 import org.thoughtcrime.securesms.recipients.Recipient
 
@@ -45,12 +45,12 @@ open class ContactSearchPagedDataSourceRepository(
   private val groupRecordCache = LRUCache<GroupId, GroupRecord?>(100)
 
   open fun getLatestStorySends(activeStoryCutoffDuration: Long): List<StorySend> {
-    return SignalStore.story
+    return PirtchStore.story
       .getLatestActiveStorySendTimestamps(System.currentTimeMillis() - activeStoryCutoffDuration)
   }
 
-  open fun querySignalContacts(contactsSearchQuery: RecipientTable.ContactSearchQuery): Cursor? {
-    return contactRepository.querySignalContacts(contactsSearchQuery)
+  open fun queryPirtchContacts(contactsSearchQuery: RecipientTable.ContactSearchQuery): Cursor? {
+    return contactRepository.queryPirtchContacts(contactsSearchQuery)
   }
 
   open fun queryGroupMemberContacts(section: ContactSearchConfiguration.Section.GroupMembers, query: String?): Cursor? {
@@ -61,7 +61,7 @@ open class ContactSearchPagedDataSourceRepository(
     section: ContactSearchConfiguration.Section.Groups,
     query: String?
   ): ContactSearchIterator<GroupRecord> {
-    return SignalDatabase.groups.queryGroups(
+    return PirtchDatabase.groups.queryGroups(
       GroupTable.GroupQuery.Builder()
         .withSearchQuery(query)
         .withInactiveGroups(section.includeInactive)
@@ -73,7 +73,7 @@ open class ContactSearchPagedDataSourceRepository(
   }
 
   open fun getRecents(section: ContactSearchConfiguration.Section.Recents): Cursor? {
-    return SignalDatabase.threads.getRecentConversationList(
+    return PirtchDatabase.threads.getRecentConversationList(
       section.limit,
       section.includeInactiveGroups,
       section.mode == ContactSearchConfiguration.Section.Recents.Mode.INDIVIDUALS,
@@ -85,11 +85,11 @@ open class ContactSearchPagedDataSourceRepository(
   }
 
   open fun getStories(query: String?): Cursor? {
-    return SignalDatabase.distributionLists.getAllListsForContactSelectionUiCursor(query, myStoryContainsQuery(query ?: ""))
+    return PirtchDatabase.distributionLists.getAllListsForContactSelectionUiCursor(query, myStoryContainsQuery(query ?: ""))
   }
 
   open fun getGroupsWithMembers(query: String): List<GroupWithMembersRecord> {
-    val cursor = SignalDatabase.groups.queryGroupsByMemberName(query, MAX_PREFETCHED_ROWS)
+    val cursor = PirtchDatabase.groups.queryGroupsByMemberName(query, MAX_PREFETCHED_ROWS)
 
     return GroupTable.Reader(cursor).use { reader ->
       generateSequence { reader.getNext() }
@@ -103,7 +103,7 @@ open class ContactSearchPagedDataSourceRepository(
    * rows that scroll into view need one.
    */
   open fun getContactsWithoutThreads(query: String): List<RecipientId> {
-    return SignalDatabase.recipients.getAllContactsWithoutThreads(query, MAX_PREFETCHED_ROWS).use { cursor ->
+    return PirtchDatabase.recipients.getAllContactsWithoutThreads(query, MAX_PREFETCHED_ROWS).use { cursor ->
       generateSequence { if (cursor.moveToNext()) cursor else null }
         .map { RecipientId.from(it.requireLong(RecipientTable.ID)) }
         .toList()
@@ -144,12 +144,12 @@ open class ContactSearchPagedDataSourceRepository(
   }
 
   open fun getDistributionListMembershipCount(recipient: Recipient): Int {
-    return SignalDatabase.distributionLists.getMemberCount(recipient.requireDistributionListId())
+    return PirtchDatabase.distributionLists.getMemberCount(recipient.requireDistributionListId())
   }
 
   open fun getGroupStories(): Set<ContactSearchData.Story> {
-    return SignalDatabase.groups.getGroupsToDisplayAsStories().map {
-      val recipient = Recipient.resolved(SignalDatabase.recipients.getOrInsertFromGroupId(it))
+    return PirtchDatabase.groups.getGroupsToDisplayAsStories().map {
+      val recipient = Recipient.resolved(PirtchDatabase.recipients.getOrInsertFromGroupId(it))
       ContactSearchData.Story(recipient, recipient.participantIds.size, DistributionListPrivacyMode.ALL)
     }.toSet()
   }
@@ -169,7 +169,7 @@ open class ContactSearchPagedDataSourceRepository(
 
   open fun getGroupRecord(groupId: GroupId): GroupRecord? {
     if (!groupRecordCache.containsKey(groupId)) {
-      groupRecordCache[groupId] = SignalDatabase.groups.getGroup(groupId).orElse(null)
+      groupRecordCache[groupId] = PirtchDatabase.groups.getGroup(groupId).orElse(null)
     }
     return groupRecordCache[groupId]
   }

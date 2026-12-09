@@ -45,11 +45,11 @@ import com.google.android.material.button.MaterialButton
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.disposables.Disposable
-import org.signal.core.ui.compose.FastScrollCharacterProvider
-import org.signal.core.ui.util.SpanUtil
-import org.signal.core.util.BreakIteratorCompat
-import org.signal.core.util.requireDrawable
-import org.signal.emoji.EmojiUtil
+import org.pirtch.core.ui.compose.FastScrollCharacterProvider
+import org.pirtch.core.ui.util.SpanUtil
+import org.pirtch.core.util.BreakIteratorCompat
+import org.pirtch.core.util.requireDrawable
+import org.pirtch.emoji.EmojiUtil
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.avatar.fallback.FallbackAvatar
 import org.thoughtcrime.securesms.avatar.view.AvatarView
@@ -57,12 +57,12 @@ import org.thoughtcrime.securesms.badges.BadgeImageView
 import org.thoughtcrime.securesms.components.AvatarImageView
 import org.thoughtcrime.securesms.components.FromTextView
 import org.thoughtcrime.securesms.components.menu.ActionItem
-import org.thoughtcrime.securesms.components.menu.SignalContextMenu
+import org.thoughtcrime.securesms.components.menu.PirtchContextMenu
 import org.thoughtcrime.securesms.components.settings.models.DSLComposePreference
 import org.thoughtcrime.securesms.contacts.LetterHeaderDecoration
 import org.thoughtcrime.securesms.database.model.DistributionListPrivacyMode
 import org.thoughtcrime.securesms.database.model.StoryViewState
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.SearchUtil
 import org.thoughtcrime.securesms.util.adapter.mapping.LayoutFactory
@@ -74,7 +74,7 @@ import org.thoughtcrime.securesms.util.adapter.mapping.compose.MappingEntryProvi
 import org.thoughtcrime.securesms.util.adapter.mapping.compose.MappingEntryProviderBuilder
 import org.thoughtcrime.securesms.util.visible
 import java.util.Locale
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Holds the [MappingModel]s and [MappingViewHolder]s used by [ContactSearchAdapter], along with
@@ -179,7 +179,7 @@ object ContactSearchModels {
           if (letter != null) {
             Text(
               text = letter,
-              color = colorResource(R.color.signal_text_primary),
+              color = colorResource(R.color.pirtch_text_primary),
               fontFamily = FontFamily.SansSerif,
               fontWeight = FontWeight.Medium,
               fontSize = 16.sp,
@@ -265,7 +265,7 @@ object ContactSearchModels {
     return MappingModelList(
       contactSearchData.filterNotNull().map {
         when (it) {
-          is ContactSearchData.Story -> StoryModel(it, selection.contains(it.contactSearchKey), SignalStore.story.userHasBeenNotifiedAboutStories)
+          is ContactSearchData.Story -> StoryModel(it, selection.contains(it.contactSearchKey), PirtchStore.story.userHasBeenNotifiedAboutStories)
           is ContactSearchData.KnownRecipient -> RecipientModel(it, selection.contains(it.contactSearchKey), it.shortSummary)
           is ContactSearchData.Expand -> ExpandModel(it)
           is ContactSearchData.SectionLoading -> SectionLoadingModel(it)
@@ -410,7 +410,7 @@ object ContactSearchModels {
           else -> error("Unsupported story target. Not a group or distribution list.")
         }
 
-        SignalContextMenu.Builder(itemView, itemView.rootView as ViewGroup)
+        PirtchContextMenu.Builder(itemView, itemView.rootView as ViewGroup)
           .offsetX(context.resources.getDimensionPixelSize(R.dimen.dsl_settings_gutter))
           .show(actions)
 
@@ -439,7 +439,7 @@ object ContactSearchModels {
         ActionItem(CoreUiR.drawable.symbol_settings_android_24, context.getString(R.string.ContactSearchItems__story_settings)) {
           callbacks.onOpenStorySettings(model.story)
         },
-        ActionItem(CoreUiR.drawable.symbol_trash_24, context.getString(R.string.ContactSearchItems__delete_story), CoreUiR.color.signal_colorError) {
+        ActionItem(CoreUiR.drawable.symbol_trash_24, context.getString(R.string.ContactSearchItems__delete_story), CoreUiR.color.pirtch_colorError) {
           callbacks.onDeletePrivateStory(model.story, model.isSelected)
         }
       )
@@ -449,7 +449,7 @@ object ContactSearchModels {
       return when (privacyMode) {
         DistributionListPrivacyMode.ONLY_WITH -> context.getString(R.string.ContactSearchItems__only_share_with)
         DistributionListPrivacyMode.ALL_EXCEPT -> context.getString(R.string.ChooseInitialMyStoryMembershipFragment__all_except)
-        DistributionListPrivacyMode.ALL -> context.getString(R.string.ChooseInitialMyStoryMembershipFragment__all_signal_connections)
+        DistributionListPrivacyMode.ALL -> context.getString(R.string.ChooseInitialMyStoryMembershipFragment__all_pirtch_connections)
       }
     }
 
@@ -682,7 +682,7 @@ object ContactSearchModels {
     protected val adminLabel: TextView = itemView.findViewById(R.id.admin_label)
     private val startAudio: View = itemView.findViewById(R.id.start_audio)
     private val startVideo: View = itemView.findViewById(R.id.start_video)
-    private val searchStyleFactory = SearchUtil.StyleFactory { arrayOf(ForegroundColorSpan(ContextCompat.getColor(context, CoreUiR.color.signal_colorOnSurface)), SpanUtil.getBoldSpan()) }
+    private val searchStyleFactory = SearchUtil.StyleFactory { arrayOf(ForegroundColorSpan(ContextCompat.getColor(context, CoreUiR.color.pirtch_colorOnSurface)), SpanUtil.getBoldSpan()) }
 
     override fun bind(model: T) {
       if (isEnabled(model)) {
@@ -702,7 +702,7 @@ object ContactSearchModels {
       val suffix: CharSequence? = if (recipient.isSystemContact && !recipient.showVerified) {
         SpannableStringBuilder().apply {
           val drawable = context.requireDrawable(CoreUiR.drawable.symbol_person_circle_24).apply {
-            setTint(ContextCompat.getColor(context, CoreUiR.color.signal_colorOnSurface))
+            setTint(ContextCompat.getColor(context, CoreUiR.color.pirtch_colorOnSurface))
           }
           SpanUtil.appendCenteredImageSpan(this, drawable, 16, 16)
         }

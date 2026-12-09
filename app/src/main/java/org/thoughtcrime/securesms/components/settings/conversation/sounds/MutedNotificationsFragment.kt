@@ -1,8 +1,8 @@
 package org.thoughtcrime.securesms.components.settings.conversation.sounds
 
 import androidx.compose.runtime.Composable
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.core.ui.compose.ComposeFragment
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.core.ui.compose.ComposeFragment
 import org.thoughtcrime.securesms.components.settings.app.notifications.muted.MutedNotificationsEntry
 
 /**

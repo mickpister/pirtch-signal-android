@@ -14,9 +14,9 @@ import androidx.fragment.app.FragmentManager;
 
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.R;
-import org.signal.core.ui.BottomSheetUtil;
+import org.pirtch.core.ui.BottomSheetUtil;
 import org.thoughtcrime.securesms.util.WindowUtil;
 
 /**
@@ -34,7 +34,7 @@ public final class RecaptchaProofBottomSheetFragment extends BottomSheetDialogFr
 
   @Override
   public void onCreate(@Nullable Bundle savedInstanceState) {
-    setStyle(DialogFragment.STYLE_NORMAL, R.style.Signal_DayNight_BottomSheet_Rounded);
+    setStyle(DialogFragment.STYLE_NORMAL, R.style.Pirtch_DayNight_BottomSheet_Rounded);
     super.onCreate(savedInstanceState);
   }
 

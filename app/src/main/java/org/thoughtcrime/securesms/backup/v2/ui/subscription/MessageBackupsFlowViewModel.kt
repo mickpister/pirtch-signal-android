@@ -21,11 +21,11 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.reactive.asFlow
 import kotlinx.coroutines.withContext
-import org.signal.core.util.billing.BillingPurchaseResult
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.logging.Log
-import org.signal.core.util.next
-import org.signal.donations.InAppPaymentType
+import org.pirtch.core.util.billing.BillingPurchaseResult
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.next
+import org.pirtch.donations.InAppPaymentType
 import org.thoughtcrime.securesms.backup.DeletionState
 import org.thoughtcrime.securesms.backup.v2.BackupRepository
 import org.thoughtcrime.securesms.backup.v2.MessageBackupTier
@@ -38,17 +38,17 @@ import org.thoughtcrime.securesms.components.settings.app.subscription.donate.In
 import org.thoughtcrime.securesms.components.settings.app.subscription.errors.DonationError
 import org.thoughtcrime.securesms.components.settings.app.subscription.errors.DonationErrorSource
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.InAppPaymentPurchaseTokenJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
-import org.whispersystems.signalservice.api.storage.IAPSubscriptionId
-import org.whispersystems.signalservice.internal.push.SubscriptionsConfiguration
+import org.whispersystems.pirtchservice.api.storage.IAPSubscriptionId
+import org.whispersystems.pirtchservice.internal.push.SubscriptionsConfiguration
 import kotlin.time.Duration.Companion.seconds
 
 class MessageBackupsFlowViewModel(
@@ -56,7 +56,7 @@ class MessageBackupsFlowViewModel(
   googlePlayApiAvailability: Int,
   private val isCredentialManagerSupported: Boolean,
   private val isPhoneNumberless: Boolean,
-  startScreen: MessageBackupsStage = if (SignalStore.backup.backupTier == null) MessageBackupsStage.EDUCATION else MessageBackupsStage.TYPE_SELECTION
+  startScreen: MessageBackupsStage = if (PirtchStore.backup.backupTier == null) MessageBackupsStage.EDUCATION else MessageBackupsStage.TYPE_SELECTION
 ) : ViewModel(), BackupKeyCredentialManagerHandler {
 
   companion object {
@@ -68,18 +68,18 @@ class MessageBackupsFlowViewModel(
     MessageBackupsFlowState(
       allBackupTypes = emptyList(),
       googlePlayApiAvailability = GooglePlayServicesAvailability.fromCode(googlePlayApiAvailability),
-      currentMessageBackupTier = SignalStore.backup.backupTier,
-      selectedMessageBackupTier = resolveSelectedTier(initialTierSelection, SignalStore.backup.backupTier),
+      currentMessageBackupTier = PirtchStore.backup.backupTier,
+      selectedMessageBackupTier = resolveSelectedTier(initialTierSelection, PirtchStore.backup.backupTier),
       startScreen = startScreen,
       isPhoneNumberless = isPhoneNumberless
     )
   )
 
   val stateFlow: StateFlow<MessageBackupsFlowState> = internalStateFlow
-  val deletionState: Flow<DeletionState> = SignalStore.backup.deletionStateFlow
+  val deletionState: Flow<DeletionState> = PirtchStore.backup.deletionStateFlow
 
   init {
-    viewModelScope.launch(SignalDispatchers.IO) {
+    viewModelScope.launch(PirtchDispatchers.IO) {
       internalStateFlow.update {
         it.copy(
           googlePlayBillingAvailability = AppDependencies.billingApi.getApiAvailability()
@@ -88,7 +88,7 @@ class MessageBackupsFlowViewModel(
     }
 
     viewModelScope.launch {
-      SignalNetwork.archiveService
+      PirtchNetwork.archiveService
         .triggerBackupIdReservation()
         .onRight {
           Log.d(TAG, "Successfully triggered backup id reservation.")
@@ -104,7 +104,7 @@ class MessageBackupsFlowViewModel(
 
     viewModelScope.launch {
       val allBackupTypes: List<MessageBackupsType> = try {
-        withContext(SignalDispatchers.IO) {
+        withContext(PirtchDispatchers.IO) {
           BackupRepository.getBackupTypes(
             listOf(MessageBackupTier.FREE, MessageBackupTier.PAID)
           )
@@ -147,7 +147,7 @@ class MessageBackupsFlowViewModel(
               }
             } catch (e: Exception) {
               Log.d(TAG, "Failed to handle purchase.", e)
-              withContext(SignalDispatchers.Default) {
+              withContext(PirtchDispatchers.Default) {
                 InAppPaymentsRepository.handlePipelineError(
                   inAppPaymentId = id,
                   error = e
@@ -176,11 +176,11 @@ class MessageBackupsFlowViewModel(
   }
 
   fun refreshCurrentTier() {
-    val tier = SignalStore.backup.backupTier
+    val tier = PirtchStore.backup.backupTier
     if (tier == MessageBackupTier.PAID) {
       Log.d(TAG, "Checking active subscription object for paid status.")
       viewModelScope.launch {
-        val activeSubscription = withContext(SignalDispatchers.IO) {
+        val activeSubscription = withContext(PirtchDispatchers.IO) {
           RecurringInAppPaymentRepository.getActiveSubscriptionSync(InAppPaymentSubscriberRecord.Type.BACKUP)
         }
 
@@ -197,8 +197,8 @@ class MessageBackupsFlowViewModel(
             Log.d(TAG, "Active subscription is active. Setting tier.")
             internalStateFlow.update {
               it.copy(
-                currentMessageBackupTier = SignalStore.backup.backupTier,
-                selectedMessageBackupTier = resolveSelectedTier(initialTierSelection, SignalStore.backup.backupTier)
+                currentMessageBackupTier = PirtchStore.backup.backupTier,
+                selectedMessageBackupTier = resolveSelectedTier(initialTierSelection, PirtchStore.backup.backupTier)
               )
             }
           } else {
@@ -217,7 +217,7 @@ class MessageBackupsFlowViewModel(
       internalStateFlow.update {
         it.copy(
           currentMessageBackupTier = tier,
-          selectedMessageBackupTier = resolveSelectedTier(initialTierSelection, SignalStore.backup.backupTier)
+          selectedMessageBackupTier = resolveSelectedTier(initialTierSelection, PirtchStore.backup.backupTier)
         )
       }
     }
@@ -246,7 +246,7 @@ class MessageBackupsFlowViewModel(
         MessageBackupsStage.BACKUP_KEY_RECORD_MANUALLY -> it.copy(stage = MessageBackupsStage.BACKUP_KEY_VERIFY)
         MessageBackupsStage.BACKUP_KEY_VERIFY -> it.copy(stage = MessageBackupsStage.TYPE_SELECTION)
         MessageBackupsStage.CONFIRM_RECOVERY_KEY -> it.copy(stage = MessageBackupsStage.TYPE_SELECTION)
-        MessageBackupsStage.SIGNAL_LOGIN_VIEW_DETAILS -> error("Unsupported state transition from SIGNAL_LOGIN_VIEW_DETAILS")
+        MessageBackupsStage.PIRTCH_LOGIN_VIEW_DETAILS -> error("Unsupported state transition from PIRTCH_LOGIN_VIEW_DETAILS")
         MessageBackupsStage.TYPE_SELECTION -> validateTypeAndUpdateState(it)
         MessageBackupsStage.CHECKOUT_SHEET -> it.copy(stage = MessageBackupsStage.PROCESS_PAYMENT)
         MessageBackupsStage.CREATING_IN_APP_PAYMENT -> error("This is driven by an async coroutine.")
@@ -271,7 +271,7 @@ class MessageBackupsFlowViewModel(
           MessageBackupsStage.BACKUP_KEY_RECORD_MANUALLY -> if (isCredentialManagerSupported) MessageBackupsStage.BACKUP_KEY_RECORD else MessageBackupsStage.BACKUP_KEY_EDUCATION
           MessageBackupsStage.BACKUP_KEY_VERIFY -> if (isPhoneNumberless) MessageBackupsStage.CONFIRM_RECOVERY_KEY else MessageBackupsStage.BACKUP_KEY_RECORD_MANUALLY
           MessageBackupsStage.CONFIRM_RECOVERY_KEY -> MessageBackupsStage.EDUCATION
-          MessageBackupsStage.SIGNAL_LOGIN_VIEW_DETAILS -> MessageBackupsStage.CONFIRM_RECOVERY_KEY
+          MessageBackupsStage.PIRTCH_LOGIN_VIEW_DETAILS -> MessageBackupsStage.CONFIRM_RECOVERY_KEY
           MessageBackupsStage.TYPE_SELECTION -> if (isPhoneNumberless) MessageBackupsStage.CONFIRM_RECOVERY_KEY else MessageBackupsStage.BACKUP_KEY_RECORD
           MessageBackupsStage.CHECKOUT_SHEET -> MessageBackupsStage.TYPE_SELECTION
           MessageBackupsStage.CREATING_IN_APP_PAYMENT -> MessageBackupsStage.CREATING_IN_APP_PAYMENT
@@ -287,7 +287,7 @@ class MessageBackupsFlowViewModel(
   }
 
   fun onBackupKeySavedToPasswordManager() {
-    SignalStore.backup.lastVerifyKeyTime = System.currentTimeMillis()
+    PirtchStore.backup.lastVerifyKeyTime = System.currentTimeMillis()
     goToNextStage()
   }
 
@@ -297,10 +297,10 @@ class MessageBackupsFlowViewModel(
     }
   }
 
-  /** The user asked to see the full keys that make up their Signal Login. */
-  fun goToSignalLoginViewDetails() {
+  /** The user asked to see the full keys that make up their Pirtch Login. */
+  fun goToPirtchLoginViewDetails() {
     internalStateFlow.update {
-      it.copy(stage = MessageBackupsStage.SIGNAL_LOGIN_VIEW_DETAILS)
+      it.copy(stage = MessageBackupsStage.PIRTCH_LOGIN_VIEW_DETAILS)
     }
   }
 
@@ -313,7 +313,7 @@ class MessageBackupsFlowViewModel(
 
   /** The recovery key stored in the user's password manager matched the one on this device. */
   fun onRecoveryKeyConfirmed() {
-    SignalStore.backup.lastVerifyKeyTime = System.currentTimeMillis()
+    PirtchStore.backup.lastVerifyKeyTime = System.currentTimeMillis()
     goToNextStage()
   }
 
@@ -328,12 +328,12 @@ class MessageBackupsFlowViewModel(
   private fun validateTypeAndUpdateState(state: MessageBackupsFlowState): MessageBackupsFlowState {
     return when (state.selectedMessageBackupTier!!) {
       MessageBackupTier.FREE -> {
-        viewModelScope.launch(SignalDispatchers.Default) {
-          SignalDatabase.recipients.markNeedsSync(Recipient.self().id)
+        viewModelScope.launch(PirtchDispatchers.Default) {
+          PirtchDatabase.recipients.markNeedsSync(Recipient.self().id)
           StorageSyncHelper.scheduleSyncForDataChange()
         }
-        SignalStore.backup.backupTier = MessageBackupTier.FREE
-        SignalStore.uiHints.markHasEverEnabledRemoteBackups()
+        PirtchStore.backup.backupTier = MessageBackupTier.FREE
+        PirtchStore.uiHints.markHasEverEnabledRemoteBackups()
 
         state.copy(stage = MessageBackupsStage.COMPLETED)
       }
@@ -342,13 +342,13 @@ class MessageBackupsFlowViewModel(
         check(state.selectedMessageBackupTier == MessageBackupTier.PAID)
         check(state.allBackupTypes.any { it.tier == state.selectedMessageBackupTier })
 
-        viewModelScope.launch(SignalDispatchers.IO) {
+        viewModelScope.launch(PirtchDispatchers.IO) {
           internalStateFlow.update { it.copy(inAppPayment = null) }
 
           val paidFiat = AppDependencies.billingApi.queryProduct()!!.price
 
-          SignalDatabase.inAppPayments.clearCreated()
-          val id = SignalDatabase.inAppPayments.insert(
+          PirtchDatabase.inAppPayments.clearCreated()
+          val id = PirtchDatabase.inAppPayments.insert(
             type = InAppPaymentType.RECURRING_BACKUP,
             state = InAppPaymentTable.State.CREATED,
             subscriberId = null,
@@ -362,7 +362,7 @@ class MessageBackupsFlowViewModel(
             )
           )
 
-          val inAppPayment = SignalDatabase.inAppPayments.getById(id)!!
+          val inAppPayment = PirtchDatabase.inAppPayments.getById(id)!!
           internalStateFlow.update {
             it.copy(inAppPayment = inAppPayment, stage = MessageBackupsStage.CHECKOUT_SHEET)
           }
@@ -381,14 +381,14 @@ class MessageBackupsFlowViewModel(
    */
   @OptIn(FlowPreview::class)
   private suspend fun handleSuccess(result: BillingPurchaseResult.Success, inAppPaymentId: InAppPaymentTable.InAppPaymentId) {
-    withContext(SignalDispatchers.IO) {
+    withContext(PirtchDispatchers.IO) {
       Log.d(TAG, "Setting purchase token data on InAppPayment and InAppPaymentSubscriber.")
 
       val iapSubscriptionId = IAPSubscriptionId.GooglePlayBillingPurchaseToken(result.purchaseToken)
       RecurringInAppPaymentRepository.ensureSubscriberIdSync(InAppPaymentSubscriberRecord.Type.BACKUP, iapSubscriptionId = iapSubscriptionId, isRotation = true)
 
-      val inAppPayment = SignalDatabase.inAppPayments.getById(inAppPaymentId)!!
-      SignalDatabase.inAppPayments.update(
+      val inAppPayment = PirtchDatabase.inAppPayments.getById(inAppPaymentId)!!
+      PirtchDatabase.inAppPayments.update(
         inAppPayment.copy(
           state = InAppPaymentTable.State.PENDING,
           subscriberId = InAppPaymentsRepository.requireSubscriber(InAppPaymentSubscriberRecord.Type.BACKUP).subscriberId,
@@ -401,11 +401,11 @@ class MessageBackupsFlowViewModel(
       )
 
       Log.d(TAG, "Enqueueing InAppPaymentPurchaseTokenJob chain.")
-      SignalStore.uiHints.markHasEverEnabledRemoteBackups()
+      PirtchStore.uiHints.markHasEverEnabledRemoteBackups()
       InAppPaymentPurchaseTokenJob.createJobChain(inAppPayment).enqueue()
     }
 
-    val terminalInAppPayment = withContext(SignalDispatchers.IO) {
+    val terminalInAppPayment = withContext(PirtchDispatchers.IO) {
       Log.d(TAG, "Awaiting completion of job chain for up to 10 seconds.")
       InAppPaymentsRepository.observeUpdates(inAppPaymentId).asFlow()
         .filter { it.state == InAppPaymentTable.State.END }

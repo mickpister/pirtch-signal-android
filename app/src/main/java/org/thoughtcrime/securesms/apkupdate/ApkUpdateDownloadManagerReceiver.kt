@@ -9,8 +9,8 @@ import android.app.DownloadManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 /**
  * Provided to the DownloadManager as a callback receiver for when it has finished downloading the APK we're trying to install.
@@ -32,7 +32,7 @@ class ApkUpdateDownloadManagerReceiver : BroadcastReceiver() {
     }
 
     val downloadId = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -2)
-    if (downloadId != SignalStore.apkUpdate.downloadId) {
+    if (downloadId != PirtchStore.apkUpdate.downloadId) {
       Log.w(TAG, "downloadId doesn't match the one we're waiting for! Ignoring.")
       return
     }

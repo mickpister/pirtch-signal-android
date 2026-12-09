@@ -44,7 +44,7 @@ class ReviewCardAdapter extends ListAdapter<ReviewCard, ReviewCardViewHolder> {
   interface Callbacks {
     void onCardClicked(@NonNull ReviewCard card);
     void onActionClicked(@NonNull ReviewCard card, @NonNull ReviewCard.Action action);
-    void onSignalConnectionClicked();
+    void onPirtchConnectionClicked();
   }
 
   private final class CallbacksAdapter implements ReviewCardViewHolder.Callbacks {
@@ -73,8 +73,8 @@ class ReviewCardAdapter extends ListAdapter<ReviewCard, ReviewCardViewHolder> {
     }
 
     @Override
-    public void onSignalConnectionClicked() {
-      callback.onSignalConnectionClicked();
+    public void onPirtchConnectionClicked() {
+      callback.onPirtchConnectionClicked();
     }
   }
 }

@@ -2,12 +2,12 @@ package org.thoughtcrime.securesms.contacts.selection
 
 import android.content.Intent
 import android.os.Bundle
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.getParcelableArrayListCompat
-import org.signal.core.util.getParcelableArrayListExtraCompat
-import org.signal.core.util.getParcelableCompat
-import org.signal.core.util.getParcelableExtraCompat
-import org.signal.remoteconfig.SelectionLimits
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.getParcelableArrayListCompat
+import org.pirtch.core.util.getParcelableArrayListExtraCompat
+import org.pirtch.core.util.getParcelableCompat
+import org.pirtch.core.util.getParcelableExtraCompat
+import org.pirtch.remoteconfig.SelectionLimits
 import org.thoughtcrime.securesms.contacts.ContactSelectionDisplayMode
 
 @Suppress("KotlinConstantConditions")

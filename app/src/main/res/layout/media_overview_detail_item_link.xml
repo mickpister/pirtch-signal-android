@@ -27,7 +27,7 @@
             android:padding="12dp"
             android:scaleType="centerInside"
             app:srcCompat="@drawable/symbol_link_24"
-            app:tint="@color/signal_icon_tint_secondary" />
+            app:tint="@color/pirtch_icon_tint_secondary" />
 
         <org.thoughtcrime.securesms.components.ThumbnailView
             android:id="@+id/image"
@@ -61,7 +61,7 @@
             android:ellipsize="marquee"
             android:marqueeRepeatLimit="marquee_forever"
             android:singleLine="true"
-            android:textAppearance="@style/Signal.Text.Body"
+            android:textAppearance="@style/Pirtch.Text.Body"
             tools:text="Article Title - Sent by Alice" />
 
         <TextView
@@ -70,8 +70,8 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:singleLine="true"
-            android:textAppearance="@style/TextAppearance.Signal.Body2"
-            android:textColor="@color/signal_text_secondary"
+            android:textAppearance="@style/TextAppearance.Pirtch.Body2"
+            android:textColor="@color/pirtch_text_secondary"
             tools:text="https://example.com/some/long/article/path" />
 
         <TextView
@@ -80,8 +80,8 @@
             android:layout_height="wrap_content"
             android:ellipsize="marquee"
             android:singleLine="true"
-            android:textAppearance="@style/TextAppearance.Signal.Body2"
-            android:textColor="@color/signal_text_secondary"
+            android:textAppearance="@style/TextAppearance.Pirtch.Body2"
+            android:textColor="@color/pirtch_text_secondary"
             tools:text="11.06.19 at 5:25 AM" />
 
     </LinearLayout>

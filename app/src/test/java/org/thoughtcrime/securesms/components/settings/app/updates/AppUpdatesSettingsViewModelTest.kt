@@ -30,13 +30,13 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.updates.AppUpdatesSettingsEvent
-import org.signal.appsettings.updates.AppUpdatesSettingsState
-import org.signal.storage.keyvalue.ApkUpdateValues
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.updates.AppUpdatesSettingsEvent
+import org.pirtch.appsettings.updates.AppUpdatesSettingsState
+import org.pirtch.storage.keyvalue.ApkUpdateValues
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.ApkUpdateJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.testing.CoroutineDispatcherRule
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
 import kotlin.time.Duration
@@ -67,8 +67,8 @@ class AppUpdatesSettingsViewModelTest {
   fun setUp() {
     Dispatchers.setMain(testDispatcher)
 
-    mockkObject(SignalStore)
-    every { SignalStore.apkUpdate } returns apkUpdateValues
+    mockkObject(PirtchStore)
+    every { PirtchStore.apkUpdate } returns apkUpdateValues
     every { apkUpdateValues.lastSuccessfulCheck } returns LAST_SUCCESSFUL_CHECK
     every { apkUpdateValues.autoUpdate } returns false
   }

@@ -21,8 +21,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.util.Base64
-import org.signal.donations.permits.DonationPermitError
+import org.pirtch.core.util.Base64
+import org.pirtch.donations.permits.DonationPermitError
 import org.signal.libsignal.net.RequestResult
 import org.signal.libsignal.zkgroup.ServerSecretParams
 import org.signal.libsignal.zkgroup.donation.DonationPermit
@@ -30,7 +30,7 @@ import org.signal.libsignal.zkgroup.donation.DonationPermitDerivedKeyPair
 import org.signal.libsignal.zkgroup.donation.DonationPermitRequestContext
 import org.signal.libsignal.zkgroup.donation.DonationPermitResponse
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
 import java.time.Instant
 
@@ -43,7 +43,7 @@ class DonationPermitsTest {
 
   @Before
   fun setUp() {
-    mockkObject(SignalStore)
+    mockkObject(PirtchStore)
   }
 
   @After

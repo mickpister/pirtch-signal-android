@@ -7,7 +7,7 @@ package org.thoughtcrime.securesms.migrations
 
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobs.EmojiSearchIndexDownloadJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 /**
  * Schedules job to download both the localized and English emoji search indices, ensuring that emoji search data is available in the user's preferred
@@ -22,8 +22,8 @@ internal class EmojiSearchEnglishLabelsMigrationJob(parameters: Parameters = Par
   override fun isUiBlocking(): Boolean = false
 
   override fun performMigration() {
-    if (EmojiSearchIndexDownloadJob.LANGUAGE_CODE_ENGLISH != SignalStore.emoji.searchLanguage) {
-      SignalStore.emoji.clearSearchIndexMetadata()
+    if (EmojiSearchIndexDownloadJob.LANGUAGE_CODE_ENGLISH != PirtchStore.emoji.searchLanguage) {
+      PirtchStore.emoji.clearSearchIndexMetadata()
       EmojiSearchIndexDownloadJob.scheduleImmediately()
     }
   }

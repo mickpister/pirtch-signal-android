@@ -22,20 +22,20 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.logging.Log
-import org.signal.mediaoverview.MediaOverviewAction
-import org.signal.mediaoverview.MediaOverviewEvent
-import org.signal.mediaoverview.MediaOverviewItem
-import org.signal.mediaoverview.MediaOverviewRow
-import org.signal.mediaoverview.MediaOverviewState
-import org.signal.mediaoverview.MediaOverviewState.Dialog
-import org.signal.mediaoverview.MediaOverviewState.Tab
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.logging.Log
+import org.pirtch.mediaoverview.MediaOverviewAction
+import org.pirtch.mediaoverview.MediaOverviewEvent
+import org.pirtch.mediaoverview.MediaOverviewItem
+import org.pirtch.mediaoverview.MediaOverviewRow
+import org.pirtch.mediaoverview.MediaOverviewState
+import org.pirtch.mediaoverview.MediaOverviewState.Dialog
+import org.pirtch.mediaoverview.MediaOverviewState.Tab
 import org.thoughtcrime.securesms.database.MediaTable
 import java.time.LocalDate
 
 /**
- * Drives [org.signal.mediaoverview.MediaOverviewScreen] for one conversation, or for every
+ * Drives [org.pirtch.mediaoverview.MediaOverviewScreen] for one conversation, or for every
  * conversation when [threadId] is [MediaTable.ALL_THREADS].
  */
 @OptIn(ExperimentalCoroutinesApi::class)

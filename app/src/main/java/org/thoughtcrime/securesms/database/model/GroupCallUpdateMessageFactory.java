@@ -6,15 +6,15 @@ import android.text.SpannableString;
 
 import androidx.annotation.NonNull;
 
-import org.signal.core.models.recipients.RecipientId;
+import org.pirtch.core.models.recipients.RecipientId;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.database.model.databaseprotos.GroupCallUpdateDetails;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.recipients.RecipientIds;
 import org.thoughtcrime.securesms.util.DateUtils;
-import org.signal.core.models.ServiceId;
-import org.signal.core.models.ServiceId.ACI;
+import org.pirtch.core.models.ServiceId;
+import org.pirtch.core.models.ServiceId.ACI;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -40,7 +40,7 @@ public class GroupCallUpdateMessageFactory implements UpdateDescription.Spannabl
     this.joinedMembers          = new ArrayList<>(joinedMembers);
     this.withTime               = withTime;
     this.groupCallUpdateDetails = groupCallUpdateDetails;
-    this.selfAci                = SignalStore.account().requireAci();
+    this.selfAci                = PirtchStore.account().requireAci();
 
     boolean removed = this.joinedMembers.remove(selfAci);
     if (removed) {

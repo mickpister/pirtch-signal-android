@@ -6,7 +6,7 @@
 package org.thoughtcrime.securesms.contacts.paged
 
 import android.view.View
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 
 /**
  * Hooks for observing and intercepting contact selection changes driven by a

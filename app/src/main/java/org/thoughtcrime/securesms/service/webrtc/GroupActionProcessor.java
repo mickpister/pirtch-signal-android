@@ -6,8 +6,8 @@ import androidx.annotation.NonNull;
 
 import java.util.stream.Collectors;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.logging.Log;
 import org.signal.ringrtc.CallException;
 import org.signal.ringrtc.CallManager;
 import org.signal.ringrtc.GroupCall;
@@ -24,8 +24,8 @@ import org.thoughtcrime.securesms.service.webrtc.state.WebRtcServiceState;
 import org.thoughtcrime.securesms.service.webrtc.state.WebRtcServiceStateBuilder;
 import org.webrtc.PeerConnection;
 import org.webrtc.VideoTrack;
-import org.whispersystems.signalservice.api.messages.calls.OfferMessage;
-import org.signal.core.models.ServiceId.ACI;
+import org.whispersystems.pirtchservice.api.messages.calls.OfferMessage;
+import org.pirtch.core.models.ServiceId.ACI;
 
 import java.util.ArrayList;
 import java.util.Collection;

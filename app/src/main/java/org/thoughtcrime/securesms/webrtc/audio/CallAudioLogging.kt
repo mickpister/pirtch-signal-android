@@ -9,8 +9,8 @@ import android.media.AudioDeviceInfo
 import android.media.AudioRecordingConfiguration
 import android.media.MediaRecorder
 import androidx.annotation.RequiresApi
-import org.signal.core.util.logging.Log
-import org.signal.core.util.logging.Scrubber
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.logging.Scrubber
 
 internal object CallAudioLogging {
 

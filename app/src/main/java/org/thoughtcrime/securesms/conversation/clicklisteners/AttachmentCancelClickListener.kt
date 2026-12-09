@@ -6,8 +6,8 @@ package org.thoughtcrime.securesms.conversation.clicklisteners
 
 import android.view.View
 import kotlinx.collections.immutable.toPersistentList
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.AttachmentCompressionJob
@@ -28,7 +28,7 @@ internal class AttachmentCancelClickListener : SlidesClickedListener {
 
     Log.i(TAG, "Canceling compression/upload/download jobs for ${toCancel.size} items")
 
-    SignalExecutors.BOUNDED_IO.execute {
+    PirtchExecutors.BOUNDED_IO.execute {
       var cancelCount = 0
       for (slide in toCancel) {
         val attachmentId = (slide.asAttachment() as DatabaseAttachment).attachmentId

@@ -15,7 +15,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.components.settings.app.chats.folders.ChatFolderRecord
 import org.thoughtcrime.securesms.conversationlist.model.ConversationFilter
 import org.thoughtcrime.securesms.recipients.Recipient
@@ -39,11 +39,11 @@ class ThreadTableTest_active {
 
   @Test
   fun givenActiveUnarchivedThread_whenIGetUnarchivedConversationList_thenIExpectThread() {
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipientId))
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipientId))
     recipients.insertOutgoingMessage(recipientId)
-    SignalDatabase.threads.update(threadId, false)
+    PirtchDatabase.threads.update(threadId, false)
 
-    SignalDatabase.threads.getUnarchivedConversationList(
+    PirtchDatabase.threads.getUnarchivedConversationList(
       ConversationFilter.OFF,
       false,
       0,
@@ -61,12 +61,12 @@ class ThreadTableTest_active {
 
   @Test
   fun givenInactiveUnarchivedThread_whenIGetUnarchivedConversationList_thenIExpectNoThread() {
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipientId))
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipientId))
     recipients.insertOutgoingMessage(recipientId)
-    SignalDatabase.threads.update(threadId, false)
-    SignalDatabase.threads.deleteConversation(threadId)
+    PirtchDatabase.threads.update(threadId, false)
+    PirtchDatabase.threads.deleteConversation(threadId)
 
-    SignalDatabase.threads.getUnarchivedConversationList(
+    PirtchDatabase.threads.getUnarchivedConversationList(
       ConversationFilter.OFF,
       false,
       0,
@@ -76,18 +76,18 @@ class ThreadTableTest_active {
       assertEquals(0, threads.count)
     }
 
-    val threadId2 = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipientId))
+    val threadId2 = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipientId))
     assertEquals(threadId2, threadId)
   }
 
   @Test
   fun givenActiveArchivedThread_whenIGetUnarchivedConversationList_thenIExpectNoThread() {
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipientId))
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipientId))
     recipients.insertOutgoingMessage(recipientId)
-    SignalDatabase.threads.update(threadId, false)
-    SignalDatabase.threads.setArchived(setOf(threadId), true)
+    PirtchDatabase.threads.update(threadId, false)
+    PirtchDatabase.threads.setArchived(setOf(threadId), true)
 
-    SignalDatabase.threads.getUnarchivedConversationList(
+    PirtchDatabase.threads.getUnarchivedConversationList(
       ConversationFilter.OFF,
       false,
       0,
@@ -100,12 +100,12 @@ class ThreadTableTest_active {
 
   @Test
   fun givenActiveArchivedThread_whenIGetArchivedConversationList_thenIExpectThread() {
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipientId))
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipientId))
     recipients.insertOutgoingMessage(recipientId)
-    SignalDatabase.threads.update(threadId, false)
-    SignalDatabase.threads.setArchived(setOf(threadId), true)
+    PirtchDatabase.threads.update(threadId, false)
+    PirtchDatabase.threads.setArchived(setOf(threadId), true)
 
-    SignalDatabase.threads.getArchivedConversationList(
+    PirtchDatabase.threads.getArchivedConversationList(
       ConversationFilter.OFF,
       0,
       10
@@ -116,13 +116,13 @@ class ThreadTableTest_active {
 
   @Test
   fun givenInactiveArchivedThread_whenIGetArchivedConversationList_thenIExpectNoThread() {
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipientId))
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipientId))
     recipients.insertOutgoingMessage(recipientId)
-    SignalDatabase.threads.update(threadId, false)
-    SignalDatabase.threads.deleteConversation(threadId)
-    SignalDatabase.threads.setArchived(setOf(threadId), true)
+    PirtchDatabase.threads.update(threadId, false)
+    PirtchDatabase.threads.deleteConversation(threadId)
+    PirtchDatabase.threads.setArchived(setOf(threadId), true)
 
-    SignalDatabase.threads.getArchivedConversationList(
+    PirtchDatabase.threads.getArchivedConversationList(
       ConversationFilter.OFF,
       0,
       10
@@ -130,23 +130,23 @@ class ThreadTableTest_active {
       assertEquals(0, threads.count)
     }
 
-    val threadId2 = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipientId))
+    val threadId2 = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipientId))
     assertEquals(threadId2, threadId)
   }
 
   @Test
   fun givenActiveArchivedThread_whenIDeactivateThread_thenIExpectNoMessages() {
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipientId))
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipientId))
     recipients.insertOutgoingMessage(recipientId)
-    SignalDatabase.threads.update(threadId, false)
+    PirtchDatabase.threads.update(threadId, false)
 
-    SignalDatabase.messages.getConversation(threadId).use {
+    PirtchDatabase.messages.getConversation(threadId).use {
       assertEquals(1, it.count)
     }
 
-    SignalDatabase.threads.deleteConversation(threadId)
+    PirtchDatabase.threads.deleteConversation(threadId)
 
-    SignalDatabase.messages.getConversation(threadId).use {
+    PirtchDatabase.messages.getConversation(threadId).use {
       assertEquals(0, it.count)
     }
   }

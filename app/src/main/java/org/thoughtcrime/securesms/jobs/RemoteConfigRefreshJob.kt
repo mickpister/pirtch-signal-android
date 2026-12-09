@@ -1,15 +1,15 @@
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.util.isNotNullOrBlank
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.isNotNullOrBlank
+import org.pirtch.core.util.logging.Log
 import org.signal.libsignal.net.RequestResult
-import org.signal.network.api.RemoteConfigApi.RemoteConfigResult
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.network.api.RemoteConfigApi.RemoteConfigResult
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.jobmanager.CoroutineJob
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import kotlin.time.Duration.Companion.days
 
 /**
@@ -40,31 +40,31 @@ class RemoteConfigRefreshJob private constructor(parameters: Parameters) : Corou
   }
 
   override suspend fun doRun(): Result {
-    if (!SignalStore.account.isRegistered) {
+    if (!PirtchStore.account.isRegistered) {
       Log.w(TAG, "Not registered. Skipping.")
       return Result.success()
     }
 
-    if (SignalStore.account.isUnauthorizedReceived) {
+    if (PirtchStore.account.isUnauthorizedReceived) {
       Log.i(TAG, "No longer authorized. Ignoring.")
       return Result.success()
     }
 
-    return when (val result = SignalNetwork.remoteConfigApi.getRemoteConfig(SignalStore.remoteConfig.eTag)) {
+    return when (val result = PirtchNetwork.remoteConfigApi.getRemoteConfig(PirtchStore.remoteConfig.eTag)) {
       is RequestResult.Success -> {
         when (val config = result.result) {
           is RemoteConfigResult.Updated -> {
             RemoteConfig.update(config.config)
             if (config.eTag.isNotNullOrBlank()) {
-              SignalStore.remoteConfig.eTag = config.eTag
+              PirtchStore.remoteConfig.eTag = config.eTag
             }
           }
           is RemoteConfigResult.NotModified -> {
             Log.i(TAG, "Remote config has not changed since last pull.")
-            SignalStore.remoteConfig.lastFetchTime = System.currentTimeMillis()
+            PirtchStore.remoteConfig.lastFetchTime = System.currentTimeMillis()
           }
         }
-        SignalStore.misc.setLastKnownServerTime(result.result.serverEpochTimeMilliseconds, System.currentTimeMillis())
+        PirtchStore.misc.setLastKnownServerTime(result.result.serverEpochTimeMilliseconds, System.currentTimeMillis())
         Result.success()
       }
       is RequestResult.NonSuccess -> {

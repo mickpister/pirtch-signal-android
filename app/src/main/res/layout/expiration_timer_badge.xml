@@ -18,7 +18,7 @@
         android:layout_gravity="center"
         android:layout_marginEnd="2dp"
         android:scaleType="fitCenter"
-        android:tint="@color/signal_colorOnSurfaceVariant"
+        android:tint="@color/pirtch_colorOnSurfaceVariant"
         app:srcCompat="@drawable/ic_timer_conversation_badge_compact_16" />
 
     <TextView
@@ -27,8 +27,8 @@
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|center_horizontal"
         android:gravity="center_horizontal|bottom"
-        android:textColor="@color/signal_colorOnSurfaceVariant"
-        style="@style/Signal.Text.BodySmall"
+        android:textColor="@color/pirtch_colorOnSurfaceVariant"
+        style="@style/Pirtch.Text.BodySmall"
         tools:text="1w"
         tools:ignore="SpUsage" />
 </LinearLayout>

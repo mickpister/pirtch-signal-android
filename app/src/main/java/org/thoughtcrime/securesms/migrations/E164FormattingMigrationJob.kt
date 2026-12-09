@@ -1,16 +1,16 @@
 package org.thoughtcrime.securesms.migrations
 
 import android.database.sqlite.SQLiteException
-import org.signal.core.database.delete
-import org.signal.core.database.select
-import org.signal.core.database.update
-import org.signal.core.database.withinTransaction
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToMap
-import org.signal.core.util.requireLong
-import org.signal.core.util.requireNonNullString
+import org.pirtch.core.database.delete
+import org.pirtch.core.database.select
+import org.pirtch.core.database.update
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToMap
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.requireNonNullString
 import org.thoughtcrime.securesms.database.MessageTable
 import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.database.RecipientTable.Companion.ACI_COLUMN
@@ -18,9 +18,9 @@ import org.thoughtcrime.securesms.database.RecipientTable.Companion.E164
 import org.thoughtcrime.securesms.database.RecipientTable.Companion.ID
 import org.thoughtcrime.securesms.database.RecipientTable.Companion.PNI_COLUMN
 import org.thoughtcrime.securesms.database.RecipientTable.Companion.TABLE_NAME
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.jobmanager.Job
-import org.thoughtcrime.securesms.util.SignalE164Util
+import org.thoughtcrime.securesms.util.PirtchE164Util
 import java.util.Optional
 
 /**
@@ -54,12 +54,12 @@ internal class E164FormattingMigrationJob(
     fun fixE164Formatting() {
       val stopwatch = Stopwatch("format-e164")
 
-      val e164sByRecipientId = SignalDatabase.recipients.getAllE164sByRecipientId()
+      val e164sByRecipientId = PirtchDatabase.recipients.getAllE164sByRecipientId()
       val invalidE164s: MutableList<RecipientId> = mutableListOf()
       stopwatch.split("fetch")
 
       for ((id, e164) in e164sByRecipientId) {
-        val formattedE164: String? = SignalE164Util.formatNonShortCodeAsE164(e164)
+        val formattedE164: String? = PirtchE164Util.formatNonShortCodeAsE164(e164)
         if (formattedE164 == null) {
           invalidE164s.add(id)
           continue
@@ -71,16 +71,16 @@ internal class E164FormattingMigrationJob(
 
         try {
           Log.w(TAG, "Formatted e164 did not match saved e164. Attempting to update...")
-          SignalDatabase.recipients.setE164(id, formattedE164)
+          PirtchDatabase.recipients.setE164(id, formattedE164)
           Log.w(TAG, "Successfully updated without a conflict.")
         } catch (e: SQLiteException) {
           Log.w(TAG, "Hit a SQLiteException, likely a conflict. Looking to merge.", true)
 
-          val existing: Optional<RecipientId> = SignalDatabase.recipients.getByE164(formattedE164)
+          val existing: Optional<RecipientId> = PirtchDatabase.recipients.getByE164(formattedE164)
           if (existing.isPresent) {
             Log.w(TAG, "Merging ${existing.get()} and $id", true)
-            SignalDatabase.writableDatabase.withinTransaction {
-              SignalDatabase.recipients.mergeForMigration(existing.get(), id)
+            PirtchDatabase.writableDatabase.withinTransaction {
+              PirtchDatabase.recipients.mergeForMigration(existing.get(), id)
             }
             Log.w(TAG, "Successfully merged ${existing.get()} and $id", true)
           } else {
@@ -111,13 +111,13 @@ internal class E164FormattingMigrationJob(
       var failureCount = 0
 
       for (id in entries) {
-        if (SignalDatabase.recipients.removeE164IfAnotherIdentifierIsPresent(id)) {
+        if (PirtchDatabase.recipients.removeE164IfAnotherIdentifierIsPresent(id)) {
           Log.run { w(TAG, "[$id] Successfully removed an invalid e164 on a recipient that has other identifiers.", true) }
           continue
         }
         Log.w(TAG, "[$id] Unable to remove an invalid e164 on a recipient because it has no other identifiers. Attempting to remove the recipient entirely.", true)
 
-        if (SignalDatabase.recipients.deleteRecipientIfItHasNoMessages(id)) {
+        if (PirtchDatabase.recipients.deleteRecipientIfItHasNoMessages(id)) {
           Log.w(TAG, "[$id] Successfully deleted a recipient with an invalid e164 because it had no messages.", true)
           continue
         }

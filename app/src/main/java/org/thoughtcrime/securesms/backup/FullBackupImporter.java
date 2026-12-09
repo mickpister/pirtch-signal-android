@@ -12,15 +12,15 @@ import androidx.annotation.VisibleForTesting;
 
 import net.zetetic.database.sqlcipher.SQLiteDatabase;
 
-import org.signal.core.database.SqlUtil;
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.Util;
-import org.signal.core.util.crypto.AttachmentSecret;
-import org.signal.core.util.crypto.ModernEncryptingPartOutputStream;
-import org.signal.core.util.eventbus.EventBus;
-import org.signal.core.util.logging.Log;
-import org.signal.storage.keyvalue.KeyValueDataSet;
-import org.signal.storage.keyvalue.KeyValueDatabase;
+import org.pirtch.core.database.SqlUtil;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.Util;
+import org.pirtch.core.util.crypto.AttachmentSecret;
+import org.pirtch.core.util.crypto.ModernEncryptingPartOutputStream;
+import org.pirtch.core.util.eventbus.EventBus;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.storage.keyvalue.KeyValueDataSet;
+import org.pirtch.storage.keyvalue.KeyValueDatabase;
 import org.thoughtcrime.securesms.backup.proto.Attachment;
 import org.thoughtcrime.securesms.backup.proto.Avatar;
 import org.thoughtcrime.securesms.backup.proto.BackupFrame;
@@ -40,7 +40,7 @@ import org.thoughtcrime.securesms.database.SearchTable;
 import org.thoughtcrime.securesms.database.SignedPreKeyTable;
 import org.thoughtcrime.securesms.database.StickerTables;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.profiles.AvatarHelper;
 import org.thoughtcrime.securesms.util.BackupUtil;
 
@@ -287,11 +287,11 @@ public class FullBackupImporter extends FullBackupBase {
       inputStream.readAttachmentTo(AvatarHelper.getOutputStream(context, recipientId, false), avatar.length);
     } else {
       if (avatar.name != null && SqlUtil.tableExists(db, "recipient_preferences")) {
-        Log.w(TAG, "Avatar is missing a recipientId. Clearing signal_profile_avatar (legacy) so it can be fetched later.");
-        db.execSQL("UPDATE recipient_preferences SET signal_profile_avatar = NULL WHERE recipient_ids = ?", new String[] { avatar.name });
+        Log.w(TAG, "Avatar is missing a recipientId. Clearing pirtch_profile_avatar (legacy) so it can be fetched later.");
+        db.execSQL("UPDATE recipient_preferences SET pirtch_profile_avatar = NULL WHERE recipient_ids = ?", new String[] { avatar.name });
       } else if (avatar.name != null && SqlUtil.tableExists(db, "recipient")) {
-        Log.w(TAG, "Avatar is missing a recipientId. Clearing signal_profile_avatar so it can be fetched later.");
-        db.execSQL("UPDATE recipient SET signal_profile_avatar = NULL WHERE phone = ?", new String[] { avatar.name });
+        Log.w(TAG, "Avatar is missing a recipientId. Clearing pirtch_profile_avatar so it can be fetched later.");
+        db.execSQL("UPDATE recipient SET pirtch_profile_avatar = NULL WHERE phone = ?", new String[] { avatar.name });
       } else {
         Log.w(TAG, "Avatar is missing a recipientId. Skipping avatar restore.");
       }
@@ -332,12 +332,12 @@ public class FullBackupImporter extends FullBackupBase {
   private static void processPreference(@NonNull Context context, SharedPreference preference) {
     SharedPreferences preferences = context.getSharedPreferences(preference.file_, 0);
 
-    // Identity keys were moved from shared prefs into SignalStore. Need to handle importing backups made before the migration.
+    // Identity keys were moved from shared prefs into PirtchStore. Need to handle importing backups made before the migration.
     if ("SecureSMS-Preferences".equals(preference.file_)) {
       if ("pref_identity_public_v3".equals(preference.key) && preference.value_ != null) {
-        SignalStore.account().restoreLegacyIdentityPublicKeyFromBackup(preference.value_);
+        PirtchStore.account().restoreLegacyIdentityPublicKeyFromBackup(preference.value_);
       } else if ("pref_identity_private_v3".equals(preference.key) && preference.value_ != null) {
-        SignalStore.account().restoreLegacyIdentityPrivateKeyFromBackup(preference.value_);
+        PirtchStore.account().restoreLegacyIdentityPrivateKeyFromBackup(preference.value_);
       }
 
       return;

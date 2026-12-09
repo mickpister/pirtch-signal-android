@@ -22,9 +22,9 @@ import androidx.fragment.app.FragmentActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
 
-import org.signal.core.util.StringUtil;
-import org.signal.core.util.logging.Log;
-import org.signal.core.ui.logging.LoggingFragment;
+import org.pirtch.core.util.StringUtil;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.core.ui.logging.LoggingFragment;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.badges.BadgeImageView;
 import org.thoughtcrime.securesms.components.AvatarImageView;
@@ -36,10 +36,10 @@ import org.thoughtcrime.securesms.payments.Payment;
 import org.thoughtcrime.securesms.payments.State;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.util.DateUtils;
-import org.signal.core.ui.util.SpanUtil;
+import org.pirtch.core.ui.util.SpanUtil;
 import org.thoughtcrime.securesms.util.SystemWindowInsetsSetter;
 import org.thoughtcrime.securesms.util.views.LearnMoreTextView;
-import org.whispersystems.signalservice.api.payments.Money;
+import org.whispersystems.pirtchservice.api.payments.Money;
 
 import java.util.Locale;
 import java.util.Objects;
@@ -120,7 +120,7 @@ public final class PaymentDetailsFragment extends LoggingFragment {
                           contactFromTo.setText(describeToOrFrom(state));
 
                           if (state.getPayment().getState() == State.FAILED) {
-                            amount.setTextColor(ContextCompat.getColor(requireContext(), R.color.signal_text_primary_disabled));
+                            amount.setTextColor(ContextCompat.getColor(requireContext(), R.color.pirtch_text_primary_disabled));
                             amount.setMoney(state.getPayment().getAmountPlusFeeWithDirection(), false);
                             transactionInfo.setVisibility(View.GONE);
                           } else {
@@ -199,7 +199,7 @@ public final class PaymentDetailsFragment extends LoggingFragment {
 
   private static @NonNull CharSequence mono(@NonNull Context context, @NonNull CharSequence address) {
     SpannableString spannable = new SpannableString(address);
-    spannable.setSpan(new TextAppearanceSpan(context, org.signal.core.ui.R.style.TextAppearance_Signal_Mono),
+    spannable.setSpan(new TextAppearanceSpan(context, org.pirtch.core.ui.R.style.TextAppearance_Pirtch_Mono),
                       0,
                       address.length(),
                       Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -235,7 +235,7 @@ public final class PaymentDetailsFragment extends LoggingFragment {
       case SUCCESSFUL:
         return getResources().getString(R.string.PaymentsDetailsFragment__payment_complete);
       case FAILED:
-        return SpanUtil.color(ContextCompat.getColor(requireContext(), R.color.signal_alert_primary), getResources().getString(R.string.PaymentsDetailsFragment__payment_failed));
+        return SpanUtil.color(ContextCompat.getColor(requireContext(), R.color.pirtch_alert_primary), getResources().getString(R.string.PaymentsDetailsFragment__payment_failed));
       default:
         throw new AssertionError();
     }

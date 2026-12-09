@@ -4,23 +4,23 @@ package org.thoughtcrime.securesms.service;
 import android.content.Context;
 
 import org.thoughtcrime.securesms.jobs.PreKeysSyncJob;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 
 public class RotateSignedPreKeyListener extends PersistentAlarmManagerListener {
 
   @Override
   protected long getNextScheduledExecutionTime(Context context) {
-    return SignalStore.misc().getSignedPreKeyRotationTime();
+    return PirtchStore.misc().getSignedPreKeyRotationTime();
   }
 
   @Override
   protected long onAlarm(Context context, long scheduledTime) {
-    if (scheduledTime != 0 && SignalStore.account().isRegistered()) {
+    if (scheduledTime != 0 && PirtchStore.account().isRegistered()) {
       PreKeysSyncJob.enqueue();
     }
 
     long nextTime = System.currentTimeMillis() + PreKeysSyncJob.REFRESH_INTERVAL;
-    SignalStore.misc().setSignedPreKeyRotationTime(nextTime);
+    PirtchStore.misc().setSignedPreKeyRotationTime(nextTime);
 
     return nextTime;
   }

@@ -18,12 +18,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.appsettings.routes.navigateBack
-import org.signal.appsettings.routes.navigateTo
-import org.signal.core.ui.compose.requireFragmentActivity
-import org.signal.core.ui.navigation.ResultEffect
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.appsettings.routes.navigateTo
+import org.pirtch.core.ui.compose.requireFragmentActivity
+import org.pirtch.core.ui.navigation.ResultEffect
 import org.thoughtcrime.securesms.backup.ArchiveUploadProgress
 import org.thoughtcrime.securesms.backup.v2.MessageBackupTier
 import org.thoughtcrime.securesms.backup.v2.ui.BackupAlert
@@ -32,7 +32,7 @@ import org.thoughtcrime.securesms.billing.launchManageBackupsSubscription
 import org.thoughtcrime.securesms.components.settings.app.AppSettingsActivity
 import org.thoughtcrime.securesms.components.settings.app.subscription.MessageBackupsCheckoutLauncher.rememberBackupsCheckoutLauncher
 import org.thoughtcrime.securesms.help.HelpFragment
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.mediasend.MediaSendLauncher
 import org.thoughtcrime.securesms.util.CommunicationActions
 
@@ -54,7 +54,7 @@ fun RemoteBackupsSettingsEntry(
   val state by viewModel.state.collectAsState()
   val backupProgress by ArchiveUploadProgress.progress.collectAsStateWithLifecycle(initialValue = null)
   val restoreState by viewModel.restoreState.collectAsState()
-  val deleteState by SignalStore.backup.deletionStateFlow.collectAsStateWithLifecycle(initialValue = SignalStore.backup.deletionState)
+  val deleteState by PirtchStore.backup.deletionStateFlow.collectAsStateWithLifecycle(initialValue = PirtchStore.backup.deletionState)
 
   LifecycleResumeEffect(viewModel) {
     viewModel.refresh()
@@ -139,8 +139,8 @@ private class EntryCallbacks(
   }
 
   override fun onViewBackupKeyClick() {
-    if (SignalStore.account.isPhoneNumberless) {
-      parentEventEmitter.navigateTo(AppSettingsRoute.AccountRoute.SignalLoginDetails)
+    if (PirtchStore.account.isPhoneNumberless) {
+      parentEventEmitter.navigateTo(AppSettingsRoute.AccountRoute.PirtchLoginDetails)
     } else {
       parentEventEmitter.navigateTo(AppSettingsRoute.BackupsRoute.DisplayKey())
     }

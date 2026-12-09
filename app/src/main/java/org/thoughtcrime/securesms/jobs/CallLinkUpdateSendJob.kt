@@ -6,17 +6,17 @@
 package org.thoughtcrime.securesms.jobs
 
 import okio.ByteString.Companion.toByteString
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.jobmanager.CoroutineJob
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.jobmanager.impl.SealedSenderConstraint
 import org.thoughtcrime.securesms.jobs.protos.CallLinkUpdateSendJobData
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.service.webrtc.links.CallLinkRoomId
 import org.thoughtcrime.securesms.util.OutgoingContent
-import org.whispersystems.signalservice.internal.push.SyncMessage.CallLinkUpdate
+import org.whispersystems.pirtchservice.internal.push.SyncMessage.CallLinkUpdate
 import java.util.concurrent.TimeUnit
 
 /**
@@ -63,7 +63,7 @@ class CallLinkUpdateSendJob private constructor(
   override fun onFailure() = Unit
 
   override suspend fun doRun(): Result {
-    val callLink = SignalDatabase.callLinks.getCallLinkByRoomId(callLinkRoomId)
+    val callLink = PirtchDatabase.callLinks.getCallLinkByRoomId(callLinkRoomId)
     if (callLink?.credentials == null) {
       Log.i(TAG, "Call link not found or missing credentials. Exiting.")
       return Result.success()
@@ -75,7 +75,7 @@ class CallLinkUpdateSendJob private constructor(
       type = callLinkUpdateType
     )
 
-    val result = SignalNetwork.messageService.sendSyncMessage(
+    val result = PirtchNetwork.messageService.sendSyncMessage(
       timestamp = System.currentTimeMillis(),
       envelopeContent = OutgoingContent.syncCallLinkUpdate(callLinkUpdate),
       urgent = false,

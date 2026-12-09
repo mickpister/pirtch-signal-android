@@ -9,8 +9,8 @@ import android.app.PendingIntent
 import android.content.Intent
 import android.net.Uri
 import androidx.core.app.NotificationCompat
-import org.signal.core.util.ServiceUtil
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.ServiceUtil
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.BuildConfig
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.dependencies.AppDependencies
@@ -61,8 +61,8 @@ class DeprecatedNotificationJob private constructor(parameters: Parameters) : Jo
       val pendingIntent = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE)
       val builder = NotificationCompat.Builder(context, NotificationChannels.getInstance().APP_ALERTS)
         .setSmallIcon(R.drawable.ic_notification)
-        .setContentTitle(context.getString(R.string.DeprecatedNotificationJob_update_signal))
-        .setContentText(context.getString(R.string.DeprecatedNotificationJob_this_version_of_signal_has_expired))
+        .setContentTitle(context.getString(R.string.DeprecatedNotificationJob_update_pirtch))
+        .setContentText(context.getString(R.string.DeprecatedNotificationJob_this_version_of_pirtch_has_expired))
         .setContentIntent(pendingIntent)
 
       ServiceUtil.getNotificationManager(context).notify(NotificationIds.APK_UPDATE_PROMPT_INSTALL, builder.build())

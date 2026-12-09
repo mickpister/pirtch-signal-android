@@ -3,13 +3,13 @@ package org.thoughtcrime.securesms.preferences;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModel;
 
-import org.signal.core.util.concurrent.SignalExecutors;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
-import org.thoughtcrime.securesms.util.SignalProxyUtil;
-import org.signal.core.util.Util;
-import org.whispersystems.signalservice.api.websocket.WebSocketConnectionState;
-import org.signal.network.config.SignalProxy;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
+import org.thoughtcrime.securesms.util.PirtchProxyUtil;
+import org.pirtch.core.util.Util;
+import org.whispersystems.pirtchservice.api.websocket.WebSocketConnectionState;
+import org.pirtch.network.config.PirtchProxy;
 
 import java.util.concurrent.TimeUnit;
 
@@ -31,12 +31,12 @@ public class EditProxyViewModel extends ViewModel {
     this.events    = PublishSubject.create();
     this.uiState   = BehaviorSubject.create();
     this.saveState = BehaviorSubject.createDefault(SaveState.IDLE);
-    this.pipeState = !SignalStore.account().isRegistered() || SignalStore.account().getAci() == null
+    this.pipeState = !PirtchStore.account().isRegistered() || PirtchStore.account().getAci() == null
                      ? Flowable.empty()
                      : AppDependencies.getWebSocketObserver()
                                       .toFlowable(BackpressureStrategy.LATEST);
 
-    if (SignalStore.proxy().isProxyEnabled()) {
+    if (PirtchStore.proxy().isProxyEnabled()) {
       uiState.onNext(UiState.ALL_ENABLED);
     } else {
       uiState.onNext(UiState.ALL_DISABLED);
@@ -45,35 +45,35 @@ public class EditProxyViewModel extends ViewModel {
 
   void onToggleProxy(boolean enabled, String text) {
     if (enabled) {
-      String currentHost = SignalStore.proxy().getProxyHost();
+      String currentHost = PirtchStore.proxy().getProxyHost();
 
       if (!Util.isEmpty(currentHost)) {
-        SignalProxyUtil.enableProxy(new SignalProxy(currentHost, SignalStore.proxy().getProxyPort()));
+        PirtchProxyUtil.enableProxy(new PirtchProxy(currentHost, PirtchStore.proxy().getProxyPort()));
       }
       uiState.onNext(UiState.ALL_ENABLED);
     } else if (Util.isEmpty(text)) {
-        SignalProxyUtil.disableAndClearProxy();
+        PirtchProxyUtil.disableAndClearProxy();
         uiState.onNext(UiState.ALL_DISABLED);
     } else {
-        SignalProxyUtil.disableProxy();
+        PirtchProxyUtil.disableProxy();
         uiState.onNext(UiState.ALL_DISABLED);
     }
   }
 
   public void onSaveClicked(@NonNull String host) {
-    String trueHost = SignalProxyUtil.convertUserEnteredAddressToHost(host);
+    String trueHost = PirtchProxyUtil.convertUserEnteredAddressToHost(host);
 
     saveState.onNext(SaveState.IN_PROGRESS);
 
-    SignalExecutors.BOUNDED.execute(() -> {
-      SignalProxyUtil.enableProxy(new SignalProxy(trueHost, 443));
+    PirtchExecutors.BOUNDED.execute(() -> {
+      PirtchProxyUtil.enableProxy(new PirtchProxy(trueHost, 443));
 
-      boolean success = SignalProxyUtil.testWebsocketConnection(TimeUnit.SECONDS.toMillis(10));
+      boolean success = PirtchProxyUtil.testWebsocketConnection(TimeUnit.SECONDS.toMillis(10));
 
       if (success) {
         events.onNext(Event.PROXY_SUCCESS);
       } else {
-        SignalProxyUtil.disableProxy();
+        PirtchProxyUtil.disableProxy();
         events.onNext(Event.PROXY_FAILURE);
       }
 

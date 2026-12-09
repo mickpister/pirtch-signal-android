@@ -6,7 +6,7 @@
 package org.thoughtcrime.securesms.badges.self.expired
 
 import androidx.annotation.StringRes
-import org.signal.core.models.badges.Badge
+import org.pirtch.core.models.badges.Badge
 
 data class MonthlyDonationCanceledState(
   val loadState: LoadState = LoadState.LOADING,

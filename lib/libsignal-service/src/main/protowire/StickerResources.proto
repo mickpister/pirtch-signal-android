@@ -5,9 +5,9 @@
  */
 syntax = "proto2";
 
-package signalservice;
+package pirtchservice;
 
-option java_package         = "org.whispersystems.signalservice.internal.sticker";
+option java_package         = "org.whispersystems.pirtchservice.internal.sticker";
 option java_outer_classname = "StickerProtos";
 
 message Pack {

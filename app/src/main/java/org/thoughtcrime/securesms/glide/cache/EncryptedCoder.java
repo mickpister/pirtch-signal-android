@@ -3,8 +3,8 @@ package org.thoughtcrime.securesms.glide.cache;
 
 import androidx.annotation.NonNull;
 
-import org.signal.core.util.StreamUtil;
-import org.signal.core.util.Util;
+import org.pirtch.core.util.StreamUtil;
+import org.pirtch.core.util.Util;
 
 import java.io.Closeable;
 import java.io.File;

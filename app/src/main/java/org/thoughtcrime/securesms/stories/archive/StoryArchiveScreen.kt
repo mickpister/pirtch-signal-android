@@ -55,17 +55,17 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bumptech.glide.Glide
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.DropdownMenus
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.glide.decryptableuri.DecryptableUri
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.DropdownMenus
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.glide.decryptableuri.DecryptableUri
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.menu.ActionItem
-import org.thoughtcrime.securesms.components.menu.SignalBottomActionBar
+import org.thoughtcrime.securesms.components.menu.PirtchBottomActionBar
 import org.thoughtcrime.securesms.database.model.StoryType
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.stories.StoryTextPostModel
@@ -76,7 +76,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 @Composable
 fun StoryArchiveScreen(
@@ -107,7 +107,7 @@ fun StoryArchiveScreen(
     } else {
       onNavigationClick
     },
-    navigationIcon = if (state.multiSelectEnabled) SignalIcons.X.imageVector else null,
+    navigationIcon = if (state.multiSelectEnabled) PirtchIcons.X.imageVector else null,
     actions = {
       if (!state.multiSelectEnabled) {
         Box {
@@ -166,7 +166,7 @@ fun StoryArchiveScreen(
 @Composable
 private fun StoryArchiveContent(
   state: StoryArchiveState,
-  pagingController: org.signal.paging.PagingController<Long>,
+  pagingController: org.pirtch.paging.PagingController<Long>,
   onToggleSelection: (Long) -> Unit,
   onDeleteClick: () -> Unit,
   modifier: Modifier = Modifier
@@ -236,7 +236,7 @@ private fun StoryArchiveGrid(
   stories: List<ArchivedStoryItem?>,
   multiSelectEnabled: Boolean,
   selectedIds: Set<Long>,
-  pagingController: org.signal.paging.PagingController<Long>,
+  pagingController: org.pirtch.paging.PagingController<Long>,
   onToggleSelection: (Long) -> Unit,
   onDeleteClick: () -> Unit,
   modifier: Modifier = Modifier
@@ -309,7 +309,7 @@ private fun StoryArchiveGrid(
       }
     }
 
-    SignalBottomActionBar(
+    PirtchBottomActionBar(
       visible = multiSelectEnabled,
       items = listOf(
         ActionItem(
@@ -443,7 +443,7 @@ private fun StoryArchiveTile(
         contentAlignment = Alignment.Center
       ) {
         Icon(
-          imageVector = SignalIcons.CheckCircle.imageVector,
+          imageVector = PirtchIcons.CheckCircle.imageVector,
           contentDescription = null,
           tint = Color.White,
           modifier = Modifier.size(32.dp)
@@ -544,7 +544,7 @@ private fun StoryArchiveSelectedTilePreview() {
   }
 }
 
-private object NoOpPagingController : org.signal.paging.PagingController<Long> {
+private object NoOpPagingController : org.pirtch.paging.PagingController<Long> {
   override fun onDataNeededAroundIndex(aroundIndex: Int) = Unit
   override fun onDataInvalidated() = Unit
   override fun onDataItemChanged(key: Long) = Unit

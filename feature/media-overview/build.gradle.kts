@@ -4,7 +4,7 @@
  */
 
 plugins {
-  id("signal-library")
+  id("pirtch-library")
   alias(libs.plugins.ktlint)
   alias(libs.plugins.compose.compiler)
 }
@@ -14,7 +14,7 @@ ktlint {
 }
 
 android {
-  namespace = "org.signal.mediaoverview"
+  namespace = "org.pirtch.mediaoverview"
 
   buildFeatures {
     compose = true

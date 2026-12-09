@@ -12,7 +12,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Adds index to archive_media_id
  */
 @Suppress("ClassName")
-object V226_AddAttachmentMediaIdIndex : SignalDatabaseMigration {
+object V226_AddAttachmentMediaIdIndex : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("CREATE INDEX IF NOT EXISTS attachment_archive_media_id_index ON attachment (archive_media_id);")
   }

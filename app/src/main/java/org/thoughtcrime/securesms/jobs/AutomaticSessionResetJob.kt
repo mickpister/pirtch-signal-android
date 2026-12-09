@@ -1,9 +1,9 @@
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
-import org.signal.remoteconfig.RemoteConfig
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
+import org.pirtch.remoteconfig.RemoteConfig
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.CoroutineJob
 import org.thoughtcrime.securesms.jobmanager.Job
@@ -65,7 +65,7 @@ class AutomaticSessionResetJob private constructor(
     }
 
     AppDependencies.protocolStore.aci().sessions().archiveSessions(recipientId, deviceId)
-    SignalDatabase.senderKeyShared.deleteAllFor(recipientId)
+    PirtchDatabase.senderKeyShared.deleteAllFor(recipientId)
     insertLocalMessage()
 
     if (!RemoteConfig.automaticSessionReset) {
@@ -74,7 +74,7 @@ class AutomaticSessionResetJob private constructor(
     }
 
     val resetInterval = TimeUnit.SECONDS.toMillis(RemoteConfig.automaticSessionResetIntervalSeconds.toLong())
-    val timeSinceLastReset = System.currentTimeMillis() - SignalDatabase.recipients.getLastSessionResetTime(recipientId, deviceId)
+    val timeSinceLastReset = System.currentTimeMillis() - PirtchDatabase.recipients.getLastSessionResetTime(recipientId, deviceId)
 
     Log.i(TAG, "DeviceId: $deviceId, Reset interval: $resetInterval, Time since last reset: $timeSinceLastReset", true)
 
@@ -92,7 +92,7 @@ class AutomaticSessionResetJob private constructor(
   override fun onFailure() = Unit
 
   private fun insertLocalMessage() {
-    val result = SignalDatabase.messages.insertChatSessionRefreshedMessage(recipientId, deviceId.toLong(), sentTimestamp - 1)
+    val result = PirtchDatabase.messages.insertChatSessionRefreshedMessage(recipientId, deviceId.toLong(), sentTimestamp - 1)
     AppDependencies.messageNotifier.updateNotification(context, ConversationId.forConversation(result.threadId))
   }
 

@@ -13,10 +13,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import org.signal.core.util.ExceptionUtil
-import org.signal.core.util.readToList
-import org.signal.core.util.roundedString
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.ExceptionUtil
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.roundedString
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import kotlin.time.Duration.Companion.nanoseconds
 import kotlin.time.DurationUnit
 
@@ -32,7 +32,7 @@ class InternalSqlitePlaygroundViewModel : ViewModel() {
 
       val startTime = System.nanoTime()
       try {
-        SignalDatabase.rawDatabase.rawQuery(query).use { cursor ->
+        PirtchDatabase.rawDatabase.rawQuery(query).use { cursor ->
           val columnNames = cursor.columnNames.toList()
           val rows: List<List<Any?>> = cursor.readToList { row ->
             val out: MutableList<Any?> = ArrayList(row.columnCount)

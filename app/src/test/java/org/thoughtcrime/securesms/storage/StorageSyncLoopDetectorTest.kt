@@ -13,17 +13,17 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.util.Util
-import org.signal.storage.protos.StorageSyncLoopState
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.pirtch.core.util.Util
+import org.pirtch.storage.protos.StorageSyncLoopState
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.storage.StorageSyncHelper.WriteOperationResult
-import org.thoughtcrime.securesms.testutil.SignalStoreRule
+import org.thoughtcrime.securesms.testutil.PirtchStoreRule
 import org.thoughtcrime.securesms.testutil.TestHelpers
-import org.whispersystems.signalservice.api.storage.SignalStorageManifest
-import org.whispersystems.signalservice.api.storage.SignalStorageRecord
-import org.whispersystems.signalservice.api.storage.StorageId
-import org.whispersystems.signalservice.internal.storage.protos.ContactRecord
-import org.whispersystems.signalservice.internal.storage.protos.StorageRecord
+import org.whispersystems.pirtchservice.api.storage.PirtchStorageManifest
+import org.whispersystems.pirtchservice.api.storage.PirtchStorageRecord
+import org.whispersystems.pirtchservice.api.storage.StorageId
+import org.whispersystems.pirtchservice.internal.storage.protos.ContactRecord
+import org.whispersystems.pirtchservice.internal.storage.protos.StorageRecord
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
@@ -38,19 +38,19 @@ class StorageSyncLoopDetectorTest {
   }
 
   @get:Rule
-  val signalStore = SignalStoreRule()
+  val pirtchStore = PirtchStoreRule()
 
   @Before
   fun setup() {
-    SignalStore.storageService.syncLoopState = StorageSyncLoopState()
+    PirtchStore.storageService.syncLoopState = StorageSyncLoopState()
 
     // Throttling only applies when another device could be undoing our writes.
-    SignalStore.account.isMultiDevice = true
+    PirtchStore.account.isMultiDevice = true
   }
 
   @Test
   fun `given no linked devices, when I repeat the same write, then I expect it to always be allowed`() {
-    SignalStore.account.isMultiDevice = false
+    PirtchStore.account.isMultiDevice = false
 
     repeat(20) {
       assertEquals(StorageSyncLoopDetector.Decision.Allowed, attempt(writeOf(1)))
@@ -59,23 +59,23 @@ class StorageSyncLoopDetectorTest {
 
   @Test
   fun `given no linked devices, when I repeat the same write, then I expect nothing to be charged`() {
-    SignalStore.account.isMultiDevice = false
+    PirtchStore.account.isMultiDevice = false
 
     repeat(20) { attempt(writeOf(1)) }
 
-    assertEquals(0, SignalStore.storageService.syncLoopState.contentLevel)
-    assertEquals(0, SignalStore.storageService.syncLoopState.rateLevel)
+    assertEquals(0, PirtchStore.storageService.syncLoopState.contentLevel)
+    assertEquals(0, PirtchStore.storageService.syncLoopState.rateLevel)
   }
 
   @Test
   fun `given a write that failed, when I refund it, then I expect the charge to come back`() {
     attempt(writeOf(1))
     attempt(writeOf(1))
-    val chargedLevel = SignalStore.storageService.syncLoopState.contentLevel
+    val chargedLevel = PirtchStore.storageService.syncLoopState.contentLevel
 
     StorageSyncLoopDetector.onWriteFailed(NOW)
 
-    assertEquals(chargedLevel - 1, SignalStore.storageService.syncLoopState.contentLevel)
+    assertEquals(chargedLevel - 1, PirtchStore.storageService.syncLoopState.contentLevel)
   }
 
   @Test
@@ -85,16 +85,16 @@ class StorageSyncLoopDetectorTest {
       StorageSyncLoopDetector.onWriteFailed(NOW)
     }
 
-    assertEquals(0, SignalStore.storageService.syncLoopState.contentLevel)
-    assertEquals(0, SignalStore.storageService.syncLoopState.rateLevel)
+    assertEquals(0, PirtchStore.storageService.syncLoopState.contentLevel)
+    assertEquals(0, PirtchStore.storageService.syncLoopState.rateLevel)
   }
 
   @Test
   fun `given nothing charged, when I refund, then I expect the level to stay at zero`() {
     StorageSyncLoopDetector.onWriteFailed(NOW)
 
-    assertEquals(0, SignalStore.storageService.syncLoopState.contentLevel)
-    assertEquals(0, SignalStore.storageService.syncLoopState.rateLevel)
+    assertEquals(0, PirtchStore.storageService.syncLoopState.contentLevel)
+    assertEquals(0, PirtchStore.storageService.syncLoopState.rateLevel)
   }
 
   @Test
@@ -108,7 +108,7 @@ class StorageSyncLoopDetectorTest {
       assertEquals(StorageSyncLoopDetector.Decision.Allowed, attempt(writeOf(index), fetchedRemoteManifest = false))
     }
 
-    assertEquals(0, SignalStore.storageService.syncLoopState.contentLevel)
+    assertEquals(0, PirtchStore.storageService.syncLoopState.contentLevel)
   }
 
   @Test
@@ -146,7 +146,7 @@ class StorageSyncLoopDetectorTest {
     attempt(writeOf(4))
 
     assertEquals(StorageSyncLoopDetector.Decision.Allowed, attempt(writeOf(1)))
-    assertEquals(0, SignalStore.storageService.syncLoopState.contentLevel)
+    assertEquals(0, PirtchStore.storageService.syncLoopState.contentLevel)
   }
 
   @Test
@@ -241,7 +241,7 @@ class StorageSyncLoopDetectorTest {
       assertEquals(StorageSyncLoopDetector.Decision.Allowed, attempt(writeOf(deletes = intArrayOf(1)), fetchedRemoteManifest = false))
     }
 
-    assertEquals(0, SignalStore.storageService.syncLoopState.contentLevel)
+    assertEquals(0, PirtchStore.storageService.syncLoopState.contentLevel)
   }
 
   @Test
@@ -250,7 +250,7 @@ class StorageSyncLoopDetectorTest {
       assertEquals(StorageSyncLoopDetector.Decision.Allowed, attempt(writeOf(1), fetchedRemoteManifest = false))
     }
 
-    assertEquals(0, SignalStore.storageService.syncLoopState.contentLevel)
+    assertEquals(0, PirtchStore.storageService.syncLoopState.contentLevel)
   }
 
   /** Toggling a setting back and forth reproduces a previous payload, but it is a genuine local change rather than a loop. */
@@ -260,7 +260,7 @@ class StorageSyncLoopDetectorTest {
       assertEquals(StorageSyncLoopDetector.Decision.Allowed, attempt(writeOf(index % 2), fetchedRemoteManifest = false))
     }
 
-    assertEquals(0, SignalStore.storageService.syncLoopState.contentLevel)
+    assertEquals(0, PirtchStore.storageService.syncLoopState.contentLevel)
   }
 
   /** Local writes still populate the history, so a peer that starts undoing them is caught on the first repeat we see. */
@@ -283,7 +283,7 @@ class StorageSyncLoopDetectorTest {
       assertEquals(StorageSyncLoopDetector.Decision.Allowed, attempt(writeOf(index), fetchedRemoteManifest = false))
     }
 
-    assertEquals(0, SignalStore.storageService.syncLoopState.rateLevel)
+    assertEquals(0, PirtchStore.storageService.syncLoopState.rateLevel)
   }
 
   @Test
@@ -292,7 +292,7 @@ class StorageSyncLoopDetectorTest {
       assertEquals(StorageSyncLoopDetector.Decision.Allowed, attempt(writeOf(index)))
     }
 
-    assertEquals(100, SignalStore.storageService.syncLoopState.rateLevel)
+    assertEquals(100, PirtchStore.storageService.syncLoopState.rateLevel)
     assertEquals(StorageSyncLoopDetector.Cause.WRITE_RATE, denialCause(attempt(writeOf(999))))
   }
 
@@ -320,7 +320,7 @@ class StorageSyncLoopDetectorTest {
 
     StorageSyncLoopDetector.onConverged()
 
-    assertEquals(0, SignalStore.storageService.syncLoopState.contentLevel)
+    assertEquals(0, PirtchStore.storageService.syncLoopState.contentLevel)
   }
 
   @Test
@@ -329,7 +329,7 @@ class StorageSyncLoopDetectorTest {
 
     StorageSyncLoopDetector.onConverged()
 
-    assertEquals(100, SignalStore.storageService.syncLoopState.rateLevel)
+    assertEquals(100, PirtchStore.storageService.syncLoopState.rateLevel)
     assertEquals(StorageSyncLoopDetector.Cause.WRITE_RATE, denialCause(attempt(writeOf(999))))
   }
 
@@ -347,8 +347,8 @@ class StorageSyncLoopDetectorTest {
   fun `persists bucket state so it survives a process restart`() {
     exhaustContentBucket()
 
-    assertEquals(3, SignalStore.storageService.syncLoopState.contentLevel)
-    assertEquals(NOW.inWholeMilliseconds, SignalStore.storageService.syncLoopState.contentLevelAsOf)
+    assertEquals(3, PirtchStore.storageService.syncLoopState.contentLevel)
+    assertEquals(NOW.inWholeMilliseconds, PirtchStore.storageService.syncLoopState.contentLevelAsOf)
   }
 
   /** Spends every content permit, leaving [writeOf] 1 as a repeat that needs one. */
@@ -364,8 +364,8 @@ class StorageSyncLoopDetectorTest {
       assertEquals(StorageSyncLoopDetector.Decision.Allowed, attempt(writeOf(1), isRetry = true))
     }
 
-    assertEquals(0, SignalStore.storageService.syncLoopState.contentLevel)
-    assertEquals(0, SignalStore.storageService.syncLoopState.rateLevel)
+    assertEquals(0, PirtchStore.storageService.syncLoopState.contentLevel)
+    assertEquals(0, PirtchStore.storageService.syncLoopState.rateLevel)
   }
 
   @Test
@@ -374,7 +374,7 @@ class StorageSyncLoopDetectorTest {
       attempt(writeOf(1), isRetry = true)
     }
 
-    assertEquals(emptyList<Int>(), SignalStore.storageService.syncLoopState.recentFingerprints)
+    assertEquals(emptyList<Int>(), PirtchStore.storageService.syncLoopState.recentFingerprints)
   }
 
   @Test
@@ -420,15 +420,15 @@ class StorageSyncLoopDetectorTest {
 
   private fun writeOf(vararg payloads: Int, deletes: IntArray = IntArray(0)): WriteOperationResult {
     return WriteOperationResult(
-      manifest = SignalStorageManifest.EMPTY,
+      manifest = PirtchStorageManifest.EMPTY,
       inserts = payloads.map { contactRecord(it) },
       deletes = deletes.map { TestHelpers.byteArray(it) }
     )
   }
 
   /** One distinct payload per [payload], under a storage id that rotates on every call the way a real write does. */
-  private fun contactRecord(payload: Int): SignalStorageRecord {
-    return SignalStorageRecord(
+  private fun contactRecord(payload: Int): PirtchStorageRecord {
+    return PirtchStorageRecord(
       id = StorageId.forContact(Util.getSecretBytes(16)),
       proto = StorageRecord(contact = ContactRecord(e164 = "+1555000$payload"))
     )

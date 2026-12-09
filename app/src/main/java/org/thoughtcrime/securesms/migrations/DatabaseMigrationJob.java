@@ -3,7 +3,7 @@ package org.thoughtcrime.securesms.migrations;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.jobmanager.Job;
 
 /**
@@ -34,7 +34,7 @@ public class DatabaseMigrationJob extends MigrationJob {
 
   @Override
   public void performMigration() {
-    SignalDatabase.triggerDatabaseAccess();
+    PirtchDatabase.triggerDatabaseAccess();
   }
 
   @Override

@@ -10,7 +10,7 @@ import androidx.annotation.ColorInt
 import androidx.core.view.ViewCompat
 import com.google.android.material.progressindicator.CircularProgressIndicatorSpec
 import com.google.android.material.progressindicator.IndeterminateDrawable
-import org.signal.core.util.dp
+import org.pirtch.core.util.dp
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.quotes.QuoteViewColorTheme
 import org.thoughtcrime.securesms.conversation.colors.Colorizer
@@ -21,7 +21,7 @@ import org.thoughtcrime.securesms.payments.Direction
 import org.thoughtcrime.securesms.payments.Payment
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.visible
-import org.whispersystems.signalservice.api.payments.Money
+import org.whispersystems.pirtchservice.api.payments.Money
 
 /**
  * Showing payment information in conversation.

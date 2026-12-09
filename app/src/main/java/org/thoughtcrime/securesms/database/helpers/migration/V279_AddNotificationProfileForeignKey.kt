@@ -6,7 +6,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
 /**
  * Adds a recipient foreign key constraint to notification profile members
  */
-object V279_AddNotificationProfileForeignKey : SignalDatabaseMigration {
+object V279_AddNotificationProfileForeignKey : PirtchDatabaseMigration {
 
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("DROP INDEX IF EXISTS notification_profile_allowed_members_profile_index")

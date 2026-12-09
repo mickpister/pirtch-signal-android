@@ -10,7 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import org.signal.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.Dialogs
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.recipients.RecipientRepository
 import org.thoughtcrime.securesms.recipients.RecipientRepository.IdLookupResult
@@ -35,7 +35,7 @@ fun RecipientLookupFailureMessage(
       }
 
       Dialogs.SimpleMessageDialog(
-        message = stringResource(R.string.RecipientLookup_error__s_is_not_a_signal_user, phoneDisplayText),
+        message = stringResource(R.string.RecipientLookup_error__s_is_not_a_pirtch_user, phoneDisplayText),
         dismiss = stringResource(android.R.string.ok),
         onDismiss = { onDismissed() }
       )
@@ -43,7 +43,7 @@ fun RecipientLookupFailureMessage(
 
     is IdLookupResult.FoundSome -> Dialogs.SimpleMessageDialog(
       message = pluralStringResource(
-        id = R.plurals.RecipientLookup_error__not_signal_users,
+        id = R.plurals.RecipientLookup_error__not_pirtch_users,
         count = failure.notFound.size,
         failure.notFound.joinToString(", ") { it.getDisplayName(context) }
       ),

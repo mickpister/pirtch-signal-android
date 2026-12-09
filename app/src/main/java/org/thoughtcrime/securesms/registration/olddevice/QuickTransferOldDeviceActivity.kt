@@ -21,20 +21,20 @@ import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
-import org.signal.core.ui.biometrics.BiometricDeviceAuthentication
-import org.signal.core.ui.biometrics.BiometricDeviceLockContract
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.ui.viewModel
-import org.signal.core.util.logging.Log
+import org.pirtch.core.ui.biometrics.BiometricDeviceAuthentication
+import org.pirtch.core.ui.biometrics.BiometricDeviceLockContract
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.ui.viewModel
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.MainActivity
 import org.thoughtcrime.securesms.PassphraseRequiredActivity
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.app.AppSettingsActivity
 import org.thoughtcrime.securesms.devicetransfer.olddevice.OldDeviceTransferActivity
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.util.DynamicNoActionBarTheme
 import org.thoughtcrime.securesms.util.DynamicTheme
-import org.whispersystems.signalservice.api.provisioning.RestoreMethod
+import org.whispersystems.pirtchservice.api.provisioning.RestoreMethod
 
 /**
  * Launched after scanning QR code from new device to start the transfer/reregistration process from
@@ -69,7 +69,7 @@ class QuickTransferOldDeviceActivity : PassphraseRequiredActivity() {
     super.onCreate(savedInstanceState, ready)
     theme.onCreate(this)
 
-    if (!SignalStore.account.isRegistered) {
+    if (!PirtchStore.account.isRegistered) {
       finish()
     }
 
@@ -131,7 +131,7 @@ class QuickTransferOldDeviceActivity : PassphraseRequiredActivity() {
         }
       }
 
-      SignalTheme {
+      PirtchTheme {
         CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides this) {
           TransferAccountNavHost(
             viewModel = viewModel,

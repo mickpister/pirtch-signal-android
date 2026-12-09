@@ -32,52 +32,52 @@ class ThreadTableTest_pendingMessageDelete {
 
   @Before
   fun setUp() {
-    threadId = SignalDatabase.threads.getOrCreateThreadIdFor(recipients.createRecipient("Alice"), false)
+    threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(recipients.createRecipient("Alice"), false)
   }
 
   @Test
   fun `a new thread has no pending message delete`() {
-    assertThat(SignalDatabase.threads.getPendingMessageDelete(threadId)).isEqualTo(0L)
-    assertThat(SignalDatabase.threads.getThreadIdsWithPendingMessageDeletes()).isEmpty()
+    assertThat(PirtchDatabase.threads.getPendingMessageDelete(threadId)).isEqualTo(0L)
+    assertThat(PirtchDatabase.threads.getThreadIdsWithPendingMessageDeletes()).isEmpty()
   }
 
   @Test
   fun `setting a pending message delete only moves it forward`() {
-    SignalDatabase.threads.setPendingMessageDelete(threadId, 200)
-    SignalDatabase.threads.setPendingMessageDelete(threadId, 100)
+    PirtchDatabase.threads.setPendingMessageDelete(threadId, 200)
+    PirtchDatabase.threads.setPendingMessageDelete(threadId, 100)
 
-    assertThat(SignalDatabase.threads.getPendingMessageDelete(threadId)).isEqualTo(200L)
+    assertThat(PirtchDatabase.threads.getPendingMessageDelete(threadId)).isEqualTo(200L)
 
-    SignalDatabase.threads.setPendingMessageDelete(threadId, 300)
+    PirtchDatabase.threads.setPendingMessageDelete(threadId, 300)
 
-    assertThat(SignalDatabase.threads.getPendingMessageDelete(threadId)).isEqualTo(300L)
+    assertThat(PirtchDatabase.threads.getPendingMessageDelete(threadId)).isEqualTo(300L)
   }
 
   @Test
   fun `clearing with the current value clears it`() {
-    SignalDatabase.threads.setPendingMessageDelete(threadId, 200)
+    PirtchDatabase.threads.setPendingMessageDelete(threadId, 200)
 
-    assertThat(SignalDatabase.threads.clearPendingMessageDelete(threadId, 200)).isTrue()
-    assertThat(SignalDatabase.threads.getPendingMessageDelete(threadId)).isEqualTo(0L)
+    assertThat(PirtchDatabase.threads.clearPendingMessageDelete(threadId, 200)).isTrue()
+    assertThat(PirtchDatabase.threads.getPendingMessageDelete(threadId)).isEqualTo(0L)
   }
 
   @Test
   fun `clearing with a stale value keeps the newer pending delete`() {
-    SignalDatabase.threads.setPendingMessageDelete(threadId, 200)
-    SignalDatabase.threads.setPendingMessageDelete(threadId, 300)
+    PirtchDatabase.threads.setPendingMessageDelete(threadId, 200)
+    PirtchDatabase.threads.setPendingMessageDelete(threadId, 300)
 
-    assertThat(SignalDatabase.threads.clearPendingMessageDelete(threadId, 200)).isFalse()
-    assertThat(SignalDatabase.threads.getPendingMessageDelete(threadId)).isEqualTo(300L)
+    assertThat(PirtchDatabase.threads.clearPendingMessageDelete(threadId, 200)).isFalse()
+    assertThat(PirtchDatabase.threads.getPendingMessageDelete(threadId)).isEqualTo(300L)
   }
 
   @Test
   fun `only threads with a pending message delete are returned`() {
-    val otherThreadId = SignalDatabase.threads.getOrCreateThreadIdFor(recipients.createRecipient("Bob"), false)
-    SignalDatabase.threads.getOrCreateThreadIdFor(recipients.createRecipient("Carol"), false)
+    val otherThreadId = PirtchDatabase.threads.getOrCreateThreadIdFor(recipients.createRecipient("Bob"), false)
+    PirtchDatabase.threads.getOrCreateThreadIdFor(recipients.createRecipient("Carol"), false)
 
-    SignalDatabase.threads.setPendingMessageDelete(threadId, 200)
-    SignalDatabase.threads.setPendingMessageDelete(otherThreadId, 300)
+    PirtchDatabase.threads.setPendingMessageDelete(threadId, 200)
+    PirtchDatabase.threads.setPendingMessageDelete(otherThreadId, 300)
 
-    assertThat(SignalDatabase.threads.getThreadIdsWithPendingMessageDeletes()).containsExactlyInAnyOrder(threadId, otherThreadId)
+    assertThat(PirtchDatabase.threads.getThreadIdsWithPendingMessageDeletes()).containsExactlyInAnyOrder(threadId, otherThreadId)
   }
 }

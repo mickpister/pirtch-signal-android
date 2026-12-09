@@ -11,7 +11,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
 /**
  */
 @Suppress("ClassName")
-object V211_ReceiptColumnRenames : SignalDatabaseMigration {
+object V211_ReceiptColumnRenames : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("ALTER TABLE message RENAME COLUMN delivery_receipt_count TO has_delivery_receipt")
     db.execSQL("ALTER TABLE message RENAME COLUMN read_receipt_count TO has_read_receipt")

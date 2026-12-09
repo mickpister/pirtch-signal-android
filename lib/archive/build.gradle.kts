@@ -1,10 +1,10 @@
 plugins {
-  id("signal-library")
+  id("pirtch-library")
   id("com.squareup.wire")
 }
 
 android {
-  namespace = "org.signal.archive"
+  namespace = "org.pirtch.archive"
 }
 
 wire {

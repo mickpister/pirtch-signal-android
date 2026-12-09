@@ -38,13 +38,13 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.IconButtons
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.TextFields
-import org.signal.core.ui.compose.horizontalGutters
-import org.signal.core.ui.isSplitPane
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.IconButtons
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.TextFields
+import org.pirtch.core.ui.compose.horizontalGutters
+import org.pirtch.core.ui.isSplitPane
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.recipients.rememberRecipientField
@@ -90,7 +90,7 @@ fun MultiselectForwardBottomBar(
   events: (MultiselectForwardBottomBarEvent) -> Unit,
   modifier: Modifier = Modifier
 ) {
-  val gutter = dimensionResource(org.signal.core.ui.R.dimen.gutter)
+  val gutter = dimensionResource(org.pirtch.core.ui.R.dimen.gutter)
 
   Column(
     modifier = modifier.padding(bottom = 12.dp)
@@ -171,7 +171,7 @@ private fun Selection(
 
       Text(
         text = "$name${if (index != state.selection.lastIndex) ", " else " "}",
-        modifier = Modifier.padding(start = if (index == 0) dimensionResource(org.signal.core.ui.R.dimen.gutter) else 0.dp)
+        modifier = Modifier.padding(start = if (index == 0) dimensionResource(org.pirtch.core.ui.R.dimen.gutter) else 0.dp)
       )
     }
   }

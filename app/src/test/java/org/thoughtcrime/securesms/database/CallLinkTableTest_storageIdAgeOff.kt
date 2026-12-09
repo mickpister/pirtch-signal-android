@@ -14,12 +14,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.service.webrtc.links.CallLinkCredentials
 import org.thoughtcrime.securesms.service.webrtc.links.CallLinkRoomId
-import org.thoughtcrime.securesms.service.webrtc.links.SignalCallLinkState
+import org.thoughtcrime.securesms.service.webrtc.links.PirtchCallLinkState
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
-import org.whispersystems.signalservice.api.storage.StorageId
+import org.whispersystems.pirtchservice.api.storage.StorageId
 import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
@@ -34,7 +34,7 @@ class CallLinkTableTest_storageIdAgeOff {
     val old = insertCallLink(rootKey = 1, deletedAt = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(46))
     val recent = insertCallLink(rootKey = 2, deletedAt = System.currentTimeMillis())
 
-    SignalDatabase.callLinks.removeStorageIdsFromOldDeletedCallLinks(System.currentTimeMillis() - TimeUnit.DAYS.toMillis(45))
+    PirtchDatabase.callLinks.removeStorageIdsFromOldDeletedCallLinks(System.currentTimeMillis() - TimeUnit.DAYS.toMillis(45))
 
     assertThat(storageIdOf(old)).isNull()
     assertThat(storageIdOf(recent)).isNotNull()
@@ -45,7 +45,7 @@ class CallLinkTableTest_storageIdAgeOff {
     val deleted = insertCallLink(rootKey = 1, deletedAt = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(46))
     val live = insertCallLink(rootKey = 2)
 
-    SignalDatabase.callLinks.removeStorageIdsFromOldDeletedCallLinks(System.currentTimeMillis() - TimeUnit.DAYS.toMillis(45))
+    PirtchDatabase.callLinks.removeStorageIdsFromOldDeletedCallLinks(System.currentTimeMillis() - TimeUnit.DAYS.toMillis(45))
 
     assertThat(storageIdOf(deleted)).isNull()
     assertThat(storageIdOf(live)).isNotNull()
@@ -56,7 +56,7 @@ class CallLinkTableTest_storageIdAgeOff {
     val deleted = insertCallLink(rootKey = 1, deletedAt = System.currentTimeMillis())
     val live = insertCallLink(rootKey = 2)
 
-    SignalDatabase.callLinks.removeStorageIdsFromLocalOnlyDeletedCallLinks(listOf(storageIdOf(deleted)!!, storageIdOf(live)!!))
+    PirtchDatabase.callLinks.removeStorageIdsFromLocalOnlyDeletedCallLinks(listOf(storageIdOf(deleted)!!, storageIdOf(live)!!))
 
     assertThat(storageIdOf(deleted)).isNull()
     assertThat(storageIdOf(live)).isNotNull()
@@ -66,7 +66,7 @@ class CallLinkTableTest_storageIdAgeOff {
   fun `given a call link deleted one minute ago, when its storage id is local only, then I expect it to lose its storage id`() {
     val deleted = insertCallLink(rootKey = 1, deletedAt = System.currentTimeMillis() - TimeUnit.MINUTES.toMillis(1))
 
-    SignalDatabase.callLinks.removeStorageIdsFromLocalOnlyDeletedCallLinks(listOf(storageIdOf(deleted)!!))
+    PirtchDatabase.callLinks.removeStorageIdsFromLocalOnlyDeletedCallLinks(listOf(storageIdOf(deleted)!!))
 
     assertThat(storageIdOf(deleted)).isNull()
   }
@@ -76,20 +76,20 @@ class CallLinkTableTest_storageIdAgeOff {
     val localOnly = insertCallLink(rootKey = 1, deletedAt = System.currentTimeMillis())
     val stillRemote = insertCallLink(rootKey = 2, deletedAt = System.currentTimeMillis())
 
-    SignalDatabase.callLinks.removeStorageIdsFromLocalOnlyDeletedCallLinks(listOf(storageIdOf(localOnly)!!))
+    PirtchDatabase.callLinks.removeStorageIdsFromLocalOnlyDeletedCallLinks(listOf(storageIdOf(localOnly)!!))
 
     assertThat(storageIdOf(localOnly)).isNull()
     assertThat(storageIdOf(stillRemote)).isNotNull()
   }
 
   private fun storageIdOf(recipientId: RecipientId): StorageId? {
-    return SignalDatabase.recipients.getContactStorageSyncIdsMap()[recipientId]
+    return PirtchDatabase.recipients.getContactStorageSyncIdsMap()[recipientId]
   }
 
   private fun insertCallLink(rootKey: Int, deletedAt: Long = 0L): RecipientId {
     val rootKeyBytes = ByteArray(16) { rootKey.toByte() }
 
-    return SignalDatabase.callLinks.insertCallLink(
+    return PirtchDatabase.callLinks.insertCallLink(
       callLink = CallLinkTable.CallLink(
         recipientId = RecipientId.UNKNOWN,
         roomId = CallLinkRoomId.fromBytes(rootKeyBytes),
@@ -97,7 +97,7 @@ class CallLinkTableTest_storageIdAgeOff {
           linkKeyBytes = rootKeyBytes,
           adminPassBytes = if (deletedAt > 0) null else ByteArray(16) { 9 }
         ),
-        state = SignalCallLinkState(),
+        state = PirtchCallLinkState(),
         deletionTimestamp = deletedAt
       ),
       deletionTimestamp = deletedAt

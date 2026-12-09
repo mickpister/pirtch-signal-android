@@ -45,21 +45,21 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.BottomSheetUtil
-import org.signal.core.ui.permissions.Permissions
-import org.signal.core.util.DeviceProperties
-import org.signal.core.util.EllapsedTimeFormatter
-import org.signal.core.util.ThreadUtil
-import org.signal.core.util.ThrottledDebouncer
-import org.signal.core.util.concurrent.LifecycleDisposable
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.eventbus.EventBus
-import org.signal.core.util.eventbus.RestartableSubscription
-import org.signal.core.util.eventbus.ThreadMode
-import org.signal.core.util.isInMultiWindowModeCompat
-import org.signal.core.util.logging.Log
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.BottomSheetUtil
+import org.pirtch.core.ui.permissions.Permissions
+import org.pirtch.core.util.DeviceProperties
+import org.pirtch.core.util.EllapsedTimeFormatter
+import org.pirtch.core.util.ThreadUtil
+import org.pirtch.core.util.ThrottledDebouncer
+import org.pirtch.core.util.concurrent.LifecycleDisposable
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.eventbus.EventBus
+import org.pirtch.core.util.eventbus.RestartableSubscription
+import org.pirtch.core.util.eventbus.ThreadMode
+import org.pirtch.core.util.isInMultiWindowModeCompat
+import org.pirtch.core.util.logging.Log
+import org.pirtch.remoteconfig.RemoteConfig
 import org.signal.ringrtc.CallManager
 import org.thoughtcrime.securesms.BaseActivity
 import org.thoughtcrime.securesms.R
@@ -76,7 +76,7 @@ import org.thoughtcrime.securesms.components.webrtc.requests.CallLinkIncomingReq
 import org.thoughtcrime.securesms.conversation.ui.error.SafetyNumberChangeDialog
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.events.WebRtcViewModel
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.messagerequests.CalleeMustAcceptMessageRequestActivity
 import org.thoughtcrime.securesms.ratelimit.RecaptchaProofBottomSheetFragment
 import org.thoughtcrime.securesms.ratelimit.RecaptchaRequiredEvent
@@ -85,14 +85,14 @@ import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.safety.SafetyNumberBottomSheet
 import org.thoughtcrime.securesms.service.webrtc.ActiveCallManager
 import org.thoughtcrime.securesms.service.webrtc.CallLinkDisconnectReason
-import org.thoughtcrime.securesms.service.webrtc.SignalCallManager
+import org.thoughtcrime.securesms.service.webrtc.PirtchCallManager
 import org.thoughtcrime.securesms.sms.MessageSender
 import org.thoughtcrime.securesms.util.FullscreenHelper
 import org.thoughtcrime.securesms.util.VibrateUtil
 import org.thoughtcrime.securesms.webrtc.CallParticipantsViewState
-import org.thoughtcrime.securesms.webrtc.audio.SignalAudioManager
-import org.thoughtcrime.securesms.webrtc.audio.SignalAudioManager.ChosenAudioDeviceIdentifier
-import org.whispersystems.signalservice.api.messages.calls.HangupMessage
+import org.thoughtcrime.securesms.webrtc.audio.PirtchAudioManager
+import org.thoughtcrime.securesms.webrtc.audio.PirtchAudioManager.ChosenAudioDeviceIdentifier
+import org.whispersystems.pirtchservice.api.messages.calls.HangupMessage
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.seconds
 
@@ -158,7 +158,7 @@ class WebRtcCallActivity : BaseActivity(), SafetyNumberChangeDialog.Callback, Re
   )
   private val mediaProjectionLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
     if (result.resultCode == RESULT_OK && result.data != null) {
-      AppDependencies.signalCallManager.startScreenShare(result.data!!)
+      AppDependencies.pirtchCallManager.startScreenShare(result.data!!)
     }
   }
 
@@ -230,7 +230,7 @@ class WebRtcCallActivity : BaseActivity(), SafetyNumberChangeDialog.Callback, Re
     windowLayoutInfoConsumer = WindowLayoutInfoConsumer()
 
     windowInfoTrackerCallbackAdapter = WindowInfoTrackerCallbackAdapter(WindowInfoTracker.getOrCreate(this))
-    windowInfoTrackerCallbackAdapter.addWindowLayoutInfoListener(this, SignalExecutors.BOUNDED, windowLayoutInfoConsumer)
+    windowInfoTrackerCallbackAdapter.addWindowLayoutInfoListener(this, PirtchExecutors.BOUNDED, windowLayoutInfoConsumer)
 
     requestNewSizesThrottle = ThrottledDebouncer(1.seconds.inWholeMilliseconds)
 
@@ -253,7 +253,7 @@ class WebRtcCallActivity : BaseActivity(), SafetyNumberChangeDialog.Callback, Re
         .drop(1)
         .collect { sharing ->
           if (!sharing && !lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
-            AppDependencies.signalCallManager.setEnableVideo(false)
+            AppDependencies.pirtchCallManager.setEnableVideo(false)
           }
         }
     }
@@ -276,11 +276,11 @@ class WebRtcCallActivity : BaseActivity(), SafetyNumberChangeDialog.Callback, Re
   override fun onStart() {
     // This instance outlived being backgrounded (e.g. the screen was turned off and back on), so any relaunch scheduled in onStop() is unnecessary.
     // Cancel it before super.onStart() dispatches the app-foregrounded event, otherwise it would yank the call out of PiP and into fullscreen.
-    AppDependencies.signalCallManager.cancelPipRelaunch()
+    AppDependencies.pirtchCallManager.cancelPipRelaunch()
 
     super.onStart()
 
-    ephemeralStateDisposable = AppDependencies.signalCallManager
+    ephemeralStateDisposable = AppDependencies.pirtchCallManager
       .ephemeralStates()
       .observeOn(AndroidSchedulers.mainThread())
       .subscribe(viewModel::updateFromEphemeralState)
@@ -313,7 +313,7 @@ class WebRtcCallActivity : BaseActivity(), SafetyNumberChangeDialog.Callback, Re
       enterPipModeIfPossible()
     }
 
-    if (SignalStore.rateLimit.needsRecaptcha()) {
+    if (PirtchStore.rateLimit.needsRecaptcha()) {
       RecaptchaProofBottomSheetFragment.show(supportFragmentManager)
     }
 
@@ -372,15 +372,15 @@ class WebRtcCallActivity : BaseActivity(), SafetyNumberChangeDialog.Callback, Re
     }
 
     if (!isChangingConfigurations && !isInMultiWindowModeCompat() && !viewModel.isLocalScreenSharing.value) {
-      AppDependencies.signalCallManager.setEnableVideo(false)
+      AppDependencies.pirtchCallManager.setEnableVideo(false)
     }
 
     if (!viewModel.isCallStarting && !isChangingConfigurations) {
       val state = viewModel.callParticipantsStateSnapshot
       if (state.callState.isPreJoinOrNetworkUnavailable || state.callState.isIncomingOrHandledElsewhere) {
-        AppDependencies.signalCallManager.cancelPreJoin()
+        AppDependencies.pirtchCallManager.cancelPreJoin()
       } else if (state.callState.inOngoingCall && isInPipMode()) {
-        AppDependencies.signalCallManager.relaunchPipOnForeground()
+        AppDependencies.pirtchCallManager.relaunchPipOnForeground()
       }
     }
   }
@@ -414,7 +414,7 @@ class WebRtcCallActivity : BaseActivity(), SafetyNumberChangeDialog.Callback, Re
     }
 
     if (state.groupCallState.isConnected) {
-      AppDependencies.signalCallManager.groupApproveSafetyChange(changedRecipients)
+      AppDependencies.pirtchCallManager.groupApproveSafetyChange(changedRecipients)
     } else {
       viewModel.startCall(state.localParticipant.isVideoEnabled)
     }
@@ -426,7 +426,7 @@ class WebRtcCallActivity : BaseActivity(), SafetyNumberChangeDialog.Callback, Re
     val state: CallParticipantsState = viewModel.callParticipantsStateSnapshot
     if (state.groupCallState.isNotIdle) {
       if (state.callState.isPreJoinOrNetworkUnavailable) {
-        AppDependencies.signalCallManager.cancelPreJoin()
+        AppDependencies.pirtchCallManager.cancelPreJoin()
         finish()
       } else {
         handleEndCall()
@@ -439,12 +439,12 @@ class WebRtcCallActivity : BaseActivity(), SafetyNumberChangeDialog.Callback, Re
   override fun onReactWithAnyEmojiDialogDismissed() = Unit
 
   override fun onReactWithAnyEmojiSelected(emoji: String) {
-    AppDependencies.signalCallManager.react(emoji)
+    AppDependencies.pirtchCallManager.react(emoji)
     callScreen.dismissCallOverflowPopup()
   }
 
   override fun onProofCompleted() {
-    AppDependencies.signalCallManager.resendMediaKeys()
+    AppDependencies.pirtchCallManager.resendMediaKeys()
   }
 
   private fun onRecaptchaRequiredEvent(recaptchaRequiredEvent: RecaptchaRequiredEvent) {
@@ -591,7 +591,7 @@ class WebRtcCallActivity : BaseActivity(), SafetyNumberChangeDialog.Callback, Re
   private fun initializeViewModel() {
     val orientation: Orientation = resolveOrientationFromContext()
 
-    AppDependencies.signalCallManager.orientationChanged(true, orientation.degrees)
+    AppDependencies.pirtchCallManager.orientationChanged(true, orientation.degrees)
 
     // Update local participant landscape state for self-pip orientation
     val isLandscape = orientation != Orientation.PORTRAIT_BOTTOM_EDGE
@@ -679,7 +679,7 @@ class WebRtcCallActivity : BaseActivity(), SafetyNumberChangeDialog.Callback, Re
     rootView().viewTreeObserver.addOnGlobalLayoutListener {
       val state = viewModel.callParticipantsStateSnapshot
       if (state.needsNewRequestSizes()) {
-        requestNewSizesThrottle.publish { AppDependencies.signalCallManager.updateRenderedResolutions() }
+        requestNewSizesThrottle.publish { AppDependencies.pirtchCallManager.updateRenderedResolutions() }
       }
     }
 
@@ -862,7 +862,7 @@ class WebRtcCallActivity : BaseActivity(), SafetyNumberChangeDialog.Callback, Re
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(R.string.WebRtcCallActivity__approve_all) { _, _ ->
               for (id in recipientIds) {
-                AppDependencies.signalCallManager.setCallLinkJoinRequestAccepted(id)
+                AppDependencies.pirtchCallManager.setCallLinkJoinRequestAccepted(id)
               }
             }
             .show()
@@ -875,7 +875,7 @@ class WebRtcCallActivity : BaseActivity(), SafetyNumberChangeDialog.Callback, Re
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(R.string.WebRtcCallActivity__deny_all) { _, _ ->
               for (id in recipientIds) {
-                AppDependencies.signalCallManager.setCallLinkJoinRequestRejected(id)
+                AppDependencies.pirtchCallManager.setCallLinkJoinRequestRejected(id)
               }
             }
             .show()
@@ -935,23 +935,23 @@ class WebRtcCallActivity : BaseActivity(), SafetyNumberChangeDialog.Callback, Re
   }
 
   private fun handleSetAudioHandset() {
-    AppDependencies.signalCallManager.selectAudioDevice(ChosenAudioDeviceIdentifier(SignalAudioManager.AudioDevice.EARPIECE))
+    AppDependencies.pirtchCallManager.selectAudioDevice(ChosenAudioDeviceIdentifier(PirtchAudioManager.AudioDevice.EARPIECE))
   }
 
   private fun handleSetAudioSpeaker() {
-    AppDependencies.signalCallManager.selectAudioDevice(ChosenAudioDeviceIdentifier(SignalAudioManager.AudioDevice.SPEAKER_PHONE))
+    AppDependencies.pirtchCallManager.selectAudioDevice(ChosenAudioDeviceIdentifier(PirtchAudioManager.AudioDevice.SPEAKER_PHONE))
   }
 
   private fun handleSetAudioBluetooth() {
-    AppDependencies.signalCallManager.selectAudioDevice(ChosenAudioDeviceIdentifier(SignalAudioManager.AudioDevice.BLUETOOTH))
+    AppDependencies.pirtchCallManager.selectAudioDevice(ChosenAudioDeviceIdentifier(PirtchAudioManager.AudioDevice.BLUETOOTH))
   }
 
   private fun handleSetAudioWiredHeadset() {
-    AppDependencies.signalCallManager.selectAudioDevice(ChosenAudioDeviceIdentifier(SignalAudioManager.AudioDevice.WIRED_HEADSET))
+    AppDependencies.pirtchCallManager.selectAudioDevice(ChosenAudioDeviceIdentifier(PirtchAudioManager.AudioDevice.WIRED_HEADSET))
   }
 
   private fun handleSetMuteAudio(enabled: Boolean) {
-    AppDependencies.signalCallManager.setMuteAudio(enabled)
+    AppDependencies.pirtchCallManager.setMuteAudio(enabled)
   }
 
   private fun handleSetMuteVideo(muted: Boolean) {
@@ -959,13 +959,13 @@ class WebRtcCallActivity : BaseActivity(), SafetyNumberChangeDialog.Callback, Re
 
     if (recipient != Recipient.UNKNOWN) {
       askCameraPermissions {
-        AppDependencies.signalCallManager.setEnableVideo(!muted)
+        AppDependencies.pirtchCallManager.setEnableVideo(!muted)
       }
     }
   }
 
   private fun handleFlipCamera() {
-    AppDependencies.signalCallManager.flipCamera()
+    AppDependencies.pirtchCallManager.flipCamera()
   }
 
   private fun handleAnswerWithAudio() {
@@ -977,15 +977,15 @@ class WebRtcCallActivity : BaseActivity(), SafetyNumberChangeDialog.Callback, Re
     if (acceptCallOnAudioGranted) {
       acceptCallOnAudioGranted = false
       callScreen.setStatus(getString(R.string.RedPhone_answering))
-      AppDependencies.signalCallManager.acceptCall(false)
+      AppDependencies.pirtchCallManager.acceptCall(false)
     }
   }
 
   private fun handleAnswerWithVideo() {
     val onGranted: () -> Unit = {
       callScreen.setStatus(getString(R.string.RedPhone_answering))
-      AppDependencies.signalCallManager.acceptCall(true)
-      AppDependencies.signalCallManager.setEnableVideo(true)
+      AppDependencies.pirtchCallManager.acceptCall(true)
+      AppDependencies.pirtchCallManager.setEnableVideo(true)
     }
 
     if (!hasCameraPermission() && !hasAudioPermission()) {
@@ -1000,7 +1000,7 @@ class WebRtcCallActivity : BaseActivity(), SafetyNumberChangeDialog.Callback, Re
   private fun handleDenyCall() {
     val recipient = viewModel.recipient.get()
     if (recipient != Recipient.UNKNOWN) {
-      AppDependencies.signalCallManager.denyCall()
+      AppDependencies.pirtchCallManager.denyCall()
 
       callScreen.setRecipient(recipient)
       callScreen.setStatus(getString(R.string.RedPhone_ending_call))
@@ -1015,10 +1015,10 @@ class WebRtcCallActivity : BaseActivity(), SafetyNumberChangeDialog.Callback, Re
       val callState = viewModel.callParticipantsStateSnapshot.callState
       if (callState == WebRtcViewModel.State.CALL_INCOMING && recipient.isGroup) {
         Log.i(TAG, "Permissions denied on an incoming group ring, denying")
-        AppDependencies.signalCallManager.denyCall()
+        AppDependencies.pirtchCallManager.denyCall()
       } else {
         Log.i(TAG, "Permissions denied, hanging up")
-        AppDependencies.signalCallManager.localHangup()
+        AppDependencies.pirtchCallManager.localHangup()
       }
 
       callScreen.setRecipient(recipient)
@@ -1029,7 +1029,7 @@ class WebRtcCallActivity : BaseActivity(), SafetyNumberChangeDialog.Callback, Re
 
   private fun handleEndCall() {
     Log.i(TAG, "Hangup pressed, handling termination now...")
-    AppDependencies.signalCallManager.localHangup()
+    AppDependencies.pirtchCallManager.localHangup()
   }
 
   private fun handleOutgoingCall(event: WebRtcViewModel) {
@@ -1073,7 +1073,7 @@ class WebRtcCallActivity : BaseActivity(), SafetyNumberChangeDialog.Callback, Re
   private fun handleCallBusy() {
     EventBus.default.removeStickyEvent<WebRtcViewModel>()
     callScreen.setStatus(getString(R.string.RedPhone_busy))
-    delayedFinish(SignalCallManager.BUSY_TONE_LENGTH.toLong())
+    delayedFinish(PirtchCallManager.BUSY_TONE_LENGTH.toLong())
   }
 
   private fun handleCallPreJoin(event: WebRtcViewModel) {
@@ -1081,7 +1081,7 @@ class WebRtcCallActivity : BaseActivity(), SafetyNumberChangeDialog.Callback, Re
       callScreen.setRingGroup(event.ringGroup)
 
       if (event.ringGroup && event.areRemoteDevicesInCall()) {
-        AppDependencies.signalCallManager.setRingGroup(false)
+        AppDependencies.pirtchCallManager.setRingGroup(false)
       }
     }
   }
@@ -1186,7 +1186,7 @@ class WebRtcCallActivity : BaseActivity(), SafetyNumberChangeDialog.Callback, Re
     when (inCallStatus) {
       is InCallStatus.ElapsedTime -> {
         val formatter: EllapsedTimeFormatter = EllapsedTimeFormatter.fromDurationMillis(inCallStatus.elapsedTime) ?: return
-        callScreen.setStatus(getString(R.string.WebRtcCallActivity__signal_s, formatter.toString()))
+        callScreen.setStatus(getString(R.string.WebRtcCallActivity__pirtch_s, formatter.toString()))
       }
 
       is InCallStatus.PendingCallLinkUsers -> {
@@ -1227,13 +1227,13 @@ class WebRtcCallActivity : BaseActivity(), SafetyNumberChangeDialog.Callback, Re
   }
 
   private fun updateGroupMembersForGroupCall() {
-    AppDependencies.signalCallManager.requestUpdateGroupMembers()
+    AppDependencies.pirtchCallManager.requestUpdateGroupMembers()
   }
 
   private fun handleGroupMemberCountChange(count: Int) {
     val canRing = count <= RemoteConfig.maxGroupCallRingSize
     callScreen.enableRingGroup(canRing)
-    AppDependencies.signalCallManager.setRingGroup(canRing)
+    AppDependencies.pirtchCallManager.setRingGroup(canRing)
   }
 
   private fun updateSpeakerHint(enabled: Boolean) {
@@ -1252,18 +1252,18 @@ class WebRtcCallActivity : BaseActivity(), SafetyNumberChangeDialog.Callback, Re
     val shouldEnable = keyguardManager == null || !keyguardManager.isKeyguardLocked
 
     Log.i(TAG, "updateIncomingRingingVanity(): shouldEnable=$shouldEnable, keyguardLocked=${keyguardManager?.isKeyguardLocked}")
-    AppDependencies.signalCallManager.setIncomingRingingVanity(shouldEnable)
+    AppDependencies.pirtchCallManager.setIncomingRingingVanity(shouldEnable)
   }
 
   private fun disableIncomingRingingVanity() {
     val event = previousEvent ?: return
     if (event.state == WebRtcViewModel.State.CALL_INCOMING) {
-      AppDependencies.signalCallManager.setIncomingRingingVanity(false)
+      AppDependencies.pirtchCallManager.setIncomingRingingVanity(false)
     }
   }
 
   private fun initializeScreenshotSecurity() {
-    if (SignalStore.settings.isScreenSecurityEnabled) {
+    if (PirtchStore.settings.isScreenSecurityEnabled) {
       window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
     } else {
       window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
@@ -1348,9 +1348,9 @@ class WebRtcCallActivity : BaseActivity(), SafetyNumberChangeDialog.Callback, Re
     enableVideoIfAvailable = isVideoCall
 
     if (isVideoCall) {
-      AppDependencies.signalCallManager.startOutgoingVideoCall(viewModel.recipient.get())
+      AppDependencies.pirtchCallManager.startOutgoingVideoCall(viewModel.recipient.get())
     } else {
-      AppDependencies.signalCallManager.startOutgoingAudioCall(viewModel.recipient.get())
+      AppDependencies.pirtchCallManager.startOutgoingAudioCall(viewModel.recipient.get())
     }
 
     MessageSender.onMessageSent()
@@ -1455,7 +1455,7 @@ class WebRtcCallActivity : BaseActivity(), SafetyNumberChangeDialog.Callback, Re
     override fun onAudioOutputChanged31(audioOutput: WebRtcAudioDevice) {
       maybeDisplaySpeakerphonePopup(audioOutput.webRtcAudioOutput)
       if (audioOutput.deviceId != null) {
-        AppDependencies.signalCallManager.selectAudioDevice(ChosenAudioDeviceIdentifier(audioOutput.deviceId))
+        AppDependencies.pirtchCallManager.selectAudioDevice(ChosenAudioDeviceIdentifier(audioOutput.deviceId))
       } else {
         when (audioOutput.webRtcAudioOutput) {
           WebRtcAudioOutput.HANDSET -> handleSetAudioHandset()
@@ -1526,10 +1526,10 @@ class WebRtcCallActivity : BaseActivity(), SafetyNumberChangeDialog.Callback, Re
 
     override fun onRingGroupChanged(ringGroup: Boolean, ringingAllowed: Boolean) {
       if (ringingAllowed) {
-        AppDependencies.signalCallManager.setRingGroup(ringGroup)
+        AppDependencies.pirtchCallManager.setRingGroup(ringGroup)
         callScreen.onCallStateUpdate(if (ringGroup) CallControlsChange.RINGING_ON else CallControlsChange.RINGING_OFF)
       } else {
-        AppDependencies.signalCallManager.setRingGroup(false)
+        AppDependencies.pirtchCallManager.setRingGroup(false)
         callScreen.onCallStateUpdate(CallControlsChange.RINGING_DISABLED)
       }
     }
@@ -1563,7 +1563,7 @@ class WebRtcCallActivity : BaseActivity(), SafetyNumberChangeDialog.Callback, Re
         }
         mediaProjectionLauncher.launch(intent)
       } else {
-        AppDependencies.signalCallManager.stopScreenShare()
+        AppDependencies.pirtchCallManager.stopScreenShare()
       }
     }
   }
@@ -1574,11 +1574,11 @@ class WebRtcCallActivity : BaseActivity(), SafetyNumberChangeDialog.Callback, Re
     }
 
     override fun onAllowPendingRecipient(pendingRecipient: Recipient) {
-      AppDependencies.signalCallManager.setCallLinkJoinRequestAccepted(pendingRecipient.id)
+      AppDependencies.pirtchCallManager.setCallLinkJoinRequestAccepted(pendingRecipient.id)
     }
 
     override fun onRejectPendingRecipient(pendingRecipient: Recipient) {
-      AppDependencies.signalCallManager.setCallLinkJoinRequestRejected(pendingRecipient.id)
+      AppDependencies.pirtchCallManager.setCallLinkJoinRequestRejected(pendingRecipient.id)
     }
 
     override fun onLaunchPendingRequestsSheet() {

@@ -6,10 +6,10 @@ import android.text.Spanned
 import android.text.TextUtils
 import android.util.AttributeSet
 import androidx.appcompat.widget.AppCompatTextView
-import org.signal.core.util.ThrottledDebouncer
-import org.signal.emoji.EmojiProvider
+import org.pirtch.core.util.ThrottledDebouncer
+import org.pirtch.emoji.EmojiProvider
 import org.thoughtcrime.securesms.components.spoiler.SpoilerRendererDelegate
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import java.util.Optional
 
 open class SimpleEmojiTextView @JvmOverloads constructor(
@@ -23,7 +23,7 @@ open class SimpleEmojiTextView @JvmOverloads constructor(
   private val spoilerRendererDelegate: SpoilerRendererDelegate
 
   init {
-    isEmojiCompatEnabled = isInEditMode || SignalStore.settings.isPreferSystemEmoji
+    isEmojiCompatEnabled = isInEditMode || PirtchStore.settings.isPreferSystemEmoji
     spoilerRendererDelegate = SpoilerRendererDelegate(this)
   }
 
@@ -44,7 +44,7 @@ open class SimpleEmojiTextView @JvmOverloads constructor(
   override fun setText(text: CharSequence?, type: BufferType?) {
     bufferType = type
     val candidates = if (isInEditMode) null else EmojiProvider.getCandidates(text)
-    if (SignalStore.settings.isPreferSystemEmoji || candidates == null || candidates.size() == 0) {
+    if (PirtchStore.settings.isPreferSystemEmoji || candidates == null || candidates.size() == 0) {
       super.setText(Optional.ofNullable(text).orElse(""), type)
     } else {
       val startDrawableSize: Int = compoundDrawables[0]?.let { it.intrinsicWidth + compoundDrawablePadding } ?: 0

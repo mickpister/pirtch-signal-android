@@ -10,7 +10,7 @@ import androidx.lifecycle.lifecycleScope
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import org.signal.core.ui.compose.Snackbars
+import org.pirtch.core.ui.compose.Snackbars
 
 fun Fragment.makeSnackbar(state: SnackbarState) {
   if (view == null) {

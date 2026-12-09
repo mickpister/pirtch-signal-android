@@ -1,8 +1,8 @@
 package org.thoughtcrime.securesms.backup
 
-import org.signal.core.util.eventbus.EventBus
-import org.signal.core.util.logging.Log
-import org.signal.core.util.stream.NullOutputStream
+import org.pirtch.core.util.eventbus.EventBus
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.stream.NullOutputStream
 import org.thoughtcrime.securesms.backup.proto.Attachment
 import org.thoughtcrime.securesms.backup.proto.Avatar
 import org.thoughtcrime.securesms.backup.proto.BackupFrame

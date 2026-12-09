@@ -8,21 +8,21 @@ import androidx.core.text.buildSpannedString
 import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.schedulers.Schedulers
 import kotlinx.collections.immutable.toImmutableList
-import org.signal.core.models.ServiceId
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.ServiceId.PNI
-import org.signal.core.models.badges.Badge
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.fonts.SignalSymbols
-import org.signal.core.ui.util.SpanUtil
-import org.signal.core.ui.util.ViewUtil
-import org.signal.core.util.BidiUtil
-import org.signal.core.util.UsernameUtil.isValidUsernameForSearch
-import org.signal.core.util.Util
-import org.signal.core.util.isNotNullOrBlank
-import org.signal.core.util.logging.Log
-import org.signal.core.util.nullIfBlank
-import org.signal.core.util.requireDrawable
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.ServiceId.PNI
+import org.pirtch.core.models.badges.Badge
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.fonts.PirtchSymbols
+import org.pirtch.core.ui.util.SpanUtil
+import org.pirtch.core.ui.util.ViewUtil
+import org.pirtch.core.util.BidiUtil
+import org.pirtch.core.util.UsernameUtil.isValidUsernameForSearch
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.isNotNullOrBlank
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.nullIfBlank
+import org.pirtch.core.util.requireDrawable
 import org.signal.libsignal.zkgroup.profiles.ExpiringProfileKeyCredential
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.avatar.fallback.FallbackAvatar
@@ -40,7 +40,7 @@ import org.thoughtcrime.securesms.database.RecipientTable.PhoneNumberSharingStat
 import org.thoughtcrime.securesms.database.RecipientTable.RegisteredState
 import org.thoughtcrime.securesms.database.RecipientTable.SealedSenderAccessMode
 import org.thoughtcrime.securesms.database.RecipientTable.VibrateState
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.DistributionListId
 import org.thoughtcrime.securesms.database.model.GroupRecord
 import org.thoughtcrime.securesms.database.model.ProfileAvatarFileDetails
@@ -48,20 +48,20 @@ import org.thoughtcrime.securesms.database.model.RecipientRecord
 import org.thoughtcrime.securesms.database.model.databaseprotos.RecipientExtras
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.groups.GroupId
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.notifications.NotificationChannels
 import org.thoughtcrime.securesms.phonenumbers.NumberUtil
 import org.thoughtcrime.securesms.profiles.ProfileName
 import org.thoughtcrime.securesms.recipients.Recipient.Companion.external
 import org.thoughtcrime.securesms.service.webrtc.links.CallLinkRoomId
-import org.thoughtcrime.securesms.util.SignalE164Util
+import org.thoughtcrime.securesms.util.PirtchE164Util
 import org.thoughtcrime.securesms.wallpaper.ChatWallpaper
-import org.whispersystems.signalservice.api.push.SignalServiceAddress
-import org.whispersystems.signalservice.api.util.OptionalUtil
+import org.whispersystems.pirtchservice.api.push.PirtchServiceAddress
+import org.whispersystems.pirtchservice.api.util.OptionalUtil
 import java.util.LinkedList
 import java.util.Objects
 import java.util.Optional
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * A recipient represents something you can send messages to or receive messages from. They could be individuals, groups, or even distribution lists.
@@ -206,7 +206,7 @@ class Recipient(
   val isIndividual: Boolean
     get() = !isGroup && !isCallLink && !isDistributionList && !isReleaseNotes
 
-  /** Whether the recipient represents a group. It could be a Signal group or MMS group. */
+  /** Whether the recipient represents a group. It could be a Pirtch group or MMS group. */
   val isGroup: Boolean
     get() = resolved.groupIdValue != null
 
@@ -217,21 +217,21 @@ class Recipient(
       return groupId != null && groupId.isMms
     }
 
-  /** Whether the recipient represents a Signal group. */
+  /** Whether the recipient represents a Pirtch group. */
   val isPushGroup: Boolean
     get() {
       val groupId = resolved.groupIdValue
       return groupId != null && groupId.isPush
     }
 
-  /** Whether the recipient represents a V1 Signal group. These types of groups were deprecated in 2020. */
+  /** Whether the recipient represents a V1 Pirtch group. These types of groups were deprecated in 2020. */
   val isPushV1Group: Boolean
     get() {
       val groupId = resolved.groupIdValue
       return groupId != null && groupId.isV1
     }
 
-  /** Whether the recipient represents a V2 Signal group. */
+  /** Whether the recipient represents a V2 Pirtch group. */
   val isPushV2Group: Boolean
     get() {
       val groupId = resolved.groupIdValue
@@ -264,7 +264,7 @@ class Recipient(
       null
     } else if (groupIdValue != null && groupAvatarId.isPresent) {
       GroupRecordContactPhoto(groupIdValue, groupAvatarId.get())
-    } else if (systemContactPhoto != null && SignalStore.settings.isPreferSystemContactPhotos) {
+    } else if (systemContactPhoto != null && PirtchStore.settings.isPreferSystemContactPhotos) {
       SystemContactPhoto(id, systemContactPhoto, 0)
     } else if (profileAvatar != null && profileAvatarFileDetails.hasFile()) {
       ProfileContactPhoto(this)
@@ -317,7 +317,7 @@ class Recipient(
         .orElse(emptyList<ServiceId>().toImmutableList())
     }
 
-  /** The [RegisteredState] of this recipient. Signal groups/lists are always registered. */
+  /** The [RegisteredState] of this recipient. Pirtch groups/lists are always registered. */
   val registered: RegisteredState
     get() = if (isPushGroup || isDistributionList) {
       RegisteredState.REGISTERED
@@ -347,19 +347,19 @@ class Recipient(
 
   /** Whether mentions should break through mute for this recipient. */
   val mentionSetting: NotificationSetting
-    get() = NotificationSetting.resolve(mentionSettingValue, SignalStore.settings.allowMentionsWhileMuted)
+    get() = NotificationSetting.resolve(mentionSettingValue, PirtchStore.settings.allowMentionsWhileMuted)
 
   /** Whether calls should break through mute for this recipient. */
   val callNotificationSetting: NotificationSetting
-    get() = NotificationSetting.resolve(callNotificationSettingValue, SignalStore.settings.allowCallsWhileMuted)
+    get() = NotificationSetting.resolve(callNotificationSettingValue, PirtchStore.settings.allowCallsWhileMuted)
 
   /** Whether replies should break through mute for this recipient. */
   val replyNotificationSetting: NotificationSetting
-    get() = if (groupIdValue == null) NotificationSetting.DO_NOT_NOTIFY else NotificationSetting.resolve(replyNotificationSettingValue, SignalStore.settings.allowRepliesWhileMuted)
+    get() = if (groupIdValue == null) NotificationSetting.DO_NOT_NOTIFY else NotificationSetting.resolve(replyNotificationSettingValue, PirtchStore.settings.allowRepliesWhileMuted)
 
   /** Whether this conversation's unread content should be included in the periodic unread reminder */
   val unreadReminderSetting: NotificationSetting
-    get() = NotificationSetting.resolve(unreadReminderValue, SignalStore.settings.unreadReminderEnabled)
+    get() = NotificationSetting.resolve(unreadReminderValue, PirtchStore.settings.unreadReminderEnabled)
 
   /** The state around whether we can send sealed sender to this user. */
   val sealedSenderAccessMode: SealedSenderAccessMode = if (pni.isPresent && pni == serviceId) {
@@ -388,7 +388,7 @@ class Recipient(
       } else if (isReleaseNotes) {
         null
       } else {
-        SignalStore.wallpaper.getWallpaper()
+        PirtchStore.wallpaper.getWallpaper()
       }
     }
 
@@ -397,7 +397,7 @@ class Recipient(
 
   /** A cheap way to check if wallpaper is set without doing any unnecessary proto parsing. */
   val hasWallpaper: Boolean
-    get() = wallpaperValue != null || SignalStore.wallpaper.hasWallpaperSet() || isReleaseNotes
+    get() = wallpaperValue != null || PirtchStore.wallpaper.hasWallpaperSet() || isReleaseNotes
 
   /** The color of the chat bubbles to use in a chat with this recipient. */
   val chatColors: ChatColors
@@ -407,7 +407,7 @@ class Recipient(
       } else if (chatColorsValue != null) {
         autoChatColor
       } else {
-        val global = SignalStore.chatColors.chatColors
+        val global = PirtchStore.chatColors.chatColors
         if (global != null && global.id !is Auto) {
           global
         } else {
@@ -418,11 +418,11 @@ class Recipient(
 
   /**
    * The badge to feature on a recipient's avatar, if any.
-   * This value respects the local user's [SignalStore.inAppPayments.getDisplayBadgesOnProfile()] preference.
+   * This value respects the local user's [PirtchStore.inAppPayments.getDisplayBadgesOnProfile()] preference.
    */
   val featuredBadge: Badge?
     get() {
-      return if (isSelf && !SignalStore.inAppPayments.getDisplayBadgesOnProfile()) {
+      return if (isSelf && !PirtchStore.inAppPayments.getDisplayBadgesOnProfile()) {
         null
       } else {
         badges.firstOrNull()
@@ -555,7 +555,7 @@ class Recipient(
     } else if (!isResolving && isMyStory) {
       context.getString(R.string.Recipient_my_story)
     } else if (!isResolving && Util.isEmpty(groupName) && isCallLink) {
-      context.getString(R.string.Recipient_signal_call)
+      context.getString(R.string.Recipient_pirtch_call)
     } else {
       groupName
     }
@@ -646,7 +646,7 @@ class Recipient(
     }
 
     if (name.isBlank() && e164Value.isNotNullOrBlank()) {
-      name = SignalE164Util.prettyPrint(e164Value)
+      name = PirtchE164Util.prettyPrint(e164Value)
     }
 
     if (name.isBlank() && emailValue != null) {
@@ -677,7 +677,7 @@ class Recipient(
     }
 
     if (name.isBlank() && e164Value.isNotNullOrBlank()) {
-      name = SignalE164Util.prettyPrint(e164Value)
+      name = PirtchE164Util.prettyPrint(e164Value)
     }
 
     if (name.isBlank()) {
@@ -738,8 +738,8 @@ class Recipient(
         SpanUtil.appendSpacer(this, 8)
         SpanUtil.appendCenteredImageSpanWithoutSpace(this, verifiedBadge, 28, 28)
       } else if (isSystemContact) {
-        val systemContactGlyph = SignalSymbols
-          .getSpannedString(context, SignalSymbols.Weight.BOLD, SignalSymbols.Glyph.PERSON_CIRCLE)
+        val systemContactGlyph = PirtchSymbols
+          .getSpannedString(context, PirtchSymbols.Weight.BOLD, PirtchSymbols.Glyph.PERSON_CIRCLE)
           .let { SpanUtil.ofSize(it, 20) }
 
         append("\u00A0")
@@ -748,7 +748,7 @@ class Recipient(
 
       if (isIndividual && !isSelf) {
         val isLtr = ViewUtil.isLtr(context)
-        val chevronGlyph = SignalSymbols.getSpannedString(context, SignalSymbols.Weight.BOLD, if (isLtr) SignalSymbols.Glyph.CHEVRON_RIGHT else SignalSymbols.Glyph.CHEVRON_LEFT, CoreUiR.color.signal_colorOutline)
+        val chevronGlyph = PirtchSymbols.getSpannedString(context, PirtchSymbols.Weight.BOLD, if (isLtr) PirtchSymbols.Glyph.CHEVRON_RIGHT else PirtchSymbols.Glyph.CHEVRON_LEFT, CoreUiR.color.pirtch_colorOutline)
           .let { SpanUtil.ofSize(it, 24) }
 
         if (isLtr) {
@@ -1019,7 +1019,7 @@ class Recipient(
     @JvmStatic
     @WorkerThread
     fun distributionList(distributionListId: DistributionListId): Recipient {
-      val id = SignalDatabase.recipients.getOrInsertFromDistributionListId(distributionListId)
+      val id = PirtchDatabase.recipients.getOrInsertFromDistributionListId(distributionListId)
       return resolved(id)
     }
 
@@ -1030,17 +1030,17 @@ class Recipient(
     @WorkerThread
     fun externalUsername(serviceId: ServiceId, username: String): Recipient {
       val recipient = externalPush(serviceId)
-      SignalDatabase.recipients.setUsername(recipient.id, username)
+      PirtchDatabase.recipients.setUsername(recipient.id, username)
       return recipient
     }
 
     /**
-     * Returns a fully-populated [Recipient] based off of a [SignalServiceAddress], creating one in the database if necessary.
+     * Returns a fully-populated [Recipient] based off of a [PirtchServiceAddress], creating one in the database if necessary.
      */
     @JvmStatic
     @WorkerThread
-    fun externalPush(signalServiceAddress: SignalServiceAddress): Recipient {
-      return externalPush(signalServiceAddress.serviceId, signalServiceAddress.number.orElse(null))
+    fun externalPush(pirtchServiceAddress: PirtchServiceAddress): Recipient {
+      return externalPush(pirtchServiceAddress.serviceId, pirtchServiceAddress.number.orElse(null))
     }
 
     /**
@@ -1068,7 +1068,7 @@ class Recipient(
         throw AssertionError()
       }
 
-      val recipientId = RecipientIds.from(SignalServiceAddress(serviceId, e164))
+      val recipientId = RecipientIds.from(PirtchServiceAddress(serviceId, e164))
       val resolved = resolved(recipientId)
 
       if (resolved.id != recipientId) {
@@ -1077,7 +1077,7 @@ class Recipient(
 
       if (!resolved.isRegistered) {
         Log.w(TAG, "External push was locally marked unregistered. Marking as registered.")
-        SignalDatabase.recipients.markRegistered(recipientId, serviceId)
+        PirtchDatabase.recipients.markRegistered(recipientId, serviceId)
       }
 
       return resolved
@@ -1094,7 +1094,7 @@ class Recipient(
         throw AssertionError("Unknown serviceId!")
       }
 
-      val recipientId = SignalDatabase.recipients.getAndPossiblyMergePnpVerified(aci, pni, e164)
+      val recipientId = PirtchDatabase.recipients.getAndPossiblyMergePnpVerified(aci, pni, e164)
       val resolved = resolved(recipientId)
 
       if (resolved.id != recipientId) {
@@ -1103,7 +1103,7 @@ class Recipient(
 
       if (!resolved.isRegistered) {
         Log.w(TAG, "External push was locally marked unregistered. Marking as registered.")
-        SignalDatabase.recipients.markRegistered(recipientId, aci)
+        PirtchDatabase.recipients.markRegistered(recipientId, aci)
       }
 
       return resolved
@@ -1121,7 +1121,7 @@ class Recipient(
     @JvmStatic
     @WorkerThread
     fun externalGroupExact(groupId: GroupId): Recipient {
-      return resolved(SignalDatabase.recipients.getOrInsertFromGroupId(groupId))
+      return resolved(PirtchDatabase.recipients.getOrInsertFromGroupId(groupId))
     }
 
     /**
@@ -1143,7 +1143,7 @@ class Recipient(
       } catch (ex: MissingRecipientException) {
         Log.w(TAG, "Could not find recipient ($id) for group $groupId. Clearing RecipientId cache and trying again.", ex)
         RecipientIds.clearCache()
-        resolved(SignalDatabase.recipients.getOrInsertFromPossiblyMigratedGroupId(groupId))
+        resolved(PirtchDatabase.recipients.getOrInsertFromPossiblyMigratedGroupId(groupId))
       }
     }
 
@@ -1152,7 +1152,7 @@ class Recipient(
      * the database if necessary. The identifier may be a uuid, phone number, email,
      * or serialized groupId.
      *
-     * If the identifier is a UUID of a Signal user, prefer using
+     * If the identifier is a UUID of a Pirtch user, prefer using
      * [.externalPush] or its overload, as this will let us associate
      * the phone number with the recipient.
      *
@@ -1165,15 +1165,15 @@ class Recipient(
       val serviceId = ServiceId.parseOrNull(identifier, logFailures = false)
 
       val id: RecipientId = if (serviceId != null) {
-        SignalDatabase.recipients.getOrInsertFromServiceId(serviceId)
+        PirtchDatabase.recipients.getOrInsertFromServiceId(serviceId)
       } else if (GroupId.isEncodedGroup(identifier)) {
-        SignalDatabase.recipients.getOrInsertFromGroupId(GroupId.parseOrThrow(identifier))
+        PirtchDatabase.recipients.getOrInsertFromGroupId(GroupId.parseOrThrow(identifier))
       } else if (NumberUtil.isValidEmail(identifier)) {
-        SignalDatabase.recipients.getOrInsertFromEmail(identifier)
+        PirtchDatabase.recipients.getOrInsertFromEmail(identifier)
       } else if (isValidUsernameForSearch(identifier)) {
         throw IllegalArgumentException("Creating a recipient based on username alone is not supported!")
-      } else if (SignalE164Util.isPotentialE164(identifier)) {
-        SignalDatabase.recipients.getOrInsertFromE164(identifier)
+      } else if (PirtchE164Util.isPotentialE164(identifier)) {
+        PirtchDatabase.recipients.getOrInsertFromE164(identifier)
       } else {
         return null
       }

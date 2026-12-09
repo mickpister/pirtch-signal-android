@@ -32,11 +32,11 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.signal.appsettings.expiretimer.ExpireTimerSettingsAction
-import org.signal.appsettings.expiretimer.ExpireTimerSettingsEvent
-import org.signal.appsettings.expiretimer.ExpireTimerSettingsState
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.appsettings.expiretimer.ExpireTimerSettingsAction
+import org.pirtch.appsettings.expiretimer.ExpireTimerSettingsEvent
+import org.pirtch.appsettings.expiretimer.ExpireTimerSettingsState
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.testing.CoroutineDispatcherRule
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours

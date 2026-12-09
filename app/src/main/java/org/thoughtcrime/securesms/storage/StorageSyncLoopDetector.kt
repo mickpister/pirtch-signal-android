@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.storage
 
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.storage.StorageSyncHelper.WriteOperationResult
 import org.thoughtcrime.securesms.util.LeakyBucket
 import kotlin.time.Duration
@@ -54,7 +54,7 @@ object StorageSyncLoopDetector {
    */
   @Synchronized
   fun onWriteAttempt(write: WriteOperationResult, fetchedRemoteManifest: Boolean, isRetry: Boolean, now: Duration = System.currentTimeMillis().milliseconds): Decision {
-    if (!SignalStore.account.isMultiDevice) {
+    if (!PirtchStore.account.isMultiDevice) {
       return Decision.Allowed
     }
 
@@ -63,7 +63,7 @@ object StorageSyncLoopDetector {
     }
 
     val fingerprint = fingerprint(write)
-    val chargeContent = fetchedRemoteManifest && fingerprint != null && SignalStore.storageService.syncLoopState.recentFingerprints.contains(fingerprint)
+    val chargeContent = fetchedRemoteManifest && fingerprint != null && PirtchStore.storageService.syncLoopState.recentFingerprints.contains(fingerprint)
 
     if (chargeContent && !contentBucket.hasRoom(now)) {
       return Decision.Denied(Cause.REPEATED_PAYLOAD, contentBucket.level(now))
@@ -107,9 +107,9 @@ object StorageSyncLoopDetector {
   }
 
   private fun remember(fingerprint: Int) {
-    val state = SignalStore.storageService.syncLoopState
+    val state = PirtchStore.storageService.syncLoopState
 
-    SignalStore.storageService.syncLoopState = state.copy(
+    PirtchStore.storageService.syncLoopState = state.copy(
       recentFingerprints = (listOf(fingerprint) + state.recentFingerprints).distinct().take(FINGERPRINT_HISTORY)
     )
   }
@@ -128,13 +128,13 @@ object StorageSyncLoopDetector {
 
   private object ContentBucketState : LeakyBucket.State {
     override val level: Int
-      get() = SignalStore.storageService.syncLoopState.contentLevel
+      get() = PirtchStore.storageService.syncLoopState.contentLevel
 
     override val levelUpdatedAt: Long
-      get() = SignalStore.storageService.syncLoopState.contentLevelAsOf
+      get() = PirtchStore.storageService.syncLoopState.contentLevelAsOf
 
     override fun update(level: Int, levelAsOf: Long) {
-      SignalStore.storageService.syncLoopState = SignalStore.storageService.syncLoopState.copy(
+      PirtchStore.storageService.syncLoopState = PirtchStore.storageService.syncLoopState.copy(
         contentLevel = level,
         contentLevelAsOf = levelAsOf
       )
@@ -143,13 +143,13 @@ object StorageSyncLoopDetector {
 
   private object RateBucketState : LeakyBucket.State {
     override val level: Int
-      get() = SignalStore.storageService.syncLoopState.rateLevel
+      get() = PirtchStore.storageService.syncLoopState.rateLevel
 
     override val levelUpdatedAt: Long
-      get() = SignalStore.storageService.syncLoopState.rateLevelAsOf
+      get() = PirtchStore.storageService.syncLoopState.rateLevelAsOf
 
     override fun update(level: Int, levelAsOf: Long) {
-      SignalStore.storageService.syncLoopState = SignalStore.storageService.syncLoopState.copy(
+      PirtchStore.storageService.syncLoopState = PirtchStore.storageService.syncLoopState.copy(
         rateLevel = level,
         rateLevelAsOf = levelAsOf
       )

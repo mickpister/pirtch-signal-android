@@ -1,9 +1,9 @@
 package org.thoughtcrime.securesms.groups.v2.processing
 
 import org.signal.libsignal.zkgroup.groupsend.GroupSendEndorsementsResponse
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroup
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroupChange
-import org.whispersystems.signalservice.api.groupsv2.DecryptedGroupChangeLog
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroupChange
+import org.whispersystems.pirtchservice.api.groupsv2.DecryptedGroupChangeLog
 
 /**
  * Combination of Local and Server group state.

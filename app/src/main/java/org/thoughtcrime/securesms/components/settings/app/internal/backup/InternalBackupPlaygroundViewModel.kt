@@ -25,24 +25,24 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
-import org.signal.archive.stream.EncryptedBackupReader
-import org.signal.archive.stream.EncryptedBackupReader.Companion.MAC_SIZE
-import org.signal.core.models.ServiceId
-import org.signal.core.models.backup.MessageBackupKey
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.util.Hex
-import org.signal.core.util.ThreadUtil
-import org.signal.core.util.bytes
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.copyTo
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readNBytesOrThrow
-import org.signal.core.util.roundedString
-import org.signal.core.util.stream.LimitedInputStream
+import org.pirtch.archive.stream.EncryptedBackupReader
+import org.pirtch.archive.stream.EncryptedBackupReader.Companion.MAC_SIZE
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.backup.MessageBackupKey
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.util.Hex
+import org.pirtch.core.util.ThreadUtil
+import org.pirtch.core.util.bytes
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.copyTo
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readNBytesOrThrow
+import org.pirtch.core.util.roundedString
+import org.pirtch.core.util.stream.LimitedInputStream
 import org.signal.libsignal.zkgroup.profiles.ProfileKey
-import org.signal.network.api.SvrBApi
-import org.signal.network.service.ArchiveError
-import org.signal.network.service.ArchiveService.DebugBackupMetadata
+import org.pirtch.network.api.SvrBApi
+import org.pirtch.network.service.ArchiveError
+import org.pirtch.network.service.ArchiveService.DebugBackupMetadata
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment
 import org.thoughtcrime.securesms.backup.ArchiveUploadProgress
 import org.thoughtcrime.securesms.backup.LocalExportProgress
@@ -53,13 +53,13 @@ import org.thoughtcrime.securesms.backup.v2.MessageBackupTier
 import org.thoughtcrime.securesms.backup.v2.RemoteRestoreResult
 import org.thoughtcrime.securesms.database.AttachmentTable
 import org.thoughtcrime.securesms.database.AttachmentTable.DebugAttachmentStats
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.BackupMessagesJob
 import org.thoughtcrime.securesms.jobs.LocalBackupJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.keyvalue.protos.LocalBackupCreationProgress
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.recipients.Recipient
 import java.io.FileOutputStream
 import java.io.IOException
@@ -82,11 +82,11 @@ class InternalBackupPlaygroundViewModel : ViewModel() {
 
   private val _state: MutableState<ScreenState> = mutableStateOf(
     ScreenState(
-      canReadWriteBackupDirectory = SignalStore.settings.signalBackupDirectory?.let {
+      canReadWriteBackupDirectory = PirtchStore.settings.pirtchBackupDirectory?.let {
         val file = DocumentFile.fromTreeUri(AppDependencies.application, it)
         file != null && file.canWrite() && file.canRead()
       } ?: false,
-      backupTier = SignalStore.backup.backupTier
+      backupTier = PirtchStore.backup.backupTier
     )
   )
   val state: State<ScreenState> = _state
@@ -147,7 +147,7 @@ class InternalBackupPlaygroundViewModel : ViewModel() {
           append = { bytes -> tempFile.appendBytes(bytes) }
         )
         _state.value = _state.value.copy(statusMessage = "Export complete! Validating...")
-        ArchiveValidator.validateLocalOrLinking(tempFile, SignalStore.backup.messageBackupKey, forTransfer = false)
+        ArchiveValidator.validateLocalOrLinking(tempFile, PirtchStore.backup.messageBackupKey, forTransfer = false)
       }
       .subscribeOn(Schedulers.io())
       .observeOn(AndroidSchedulers.mainThread())
@@ -187,7 +187,7 @@ class InternalBackupPlaygroundViewModel : ViewModel() {
     val self = Recipient.self()
     val aci = customCredentials?.aci ?: self.aci.get()
     val selfData = BackupRepository.SelfData(aci, self.pni.orElse(null), self.e164.orElse(null), ProfileKey(self.profileKey))
-    val backupKey = customCredentials?.messageBackupKey ?: SignalStore.backup.messageBackupKey
+    val backupKey = customCredentials?.messageBackupKey ?: PirtchStore.backup.messageBackupKey
 
     disposables += Single.fromCallable { BackupRepository.importForDebugging(length, inputStreamFactory, selfData, backupKey) }
       .subscribeOn(Schedulers.io())
@@ -227,7 +227,7 @@ class InternalBackupPlaygroundViewModel : ViewModel() {
   fun fetchRemoteBackupAndWritePlaintext(outputStream: OutputStream?) {
     check(outputStream != null)
 
-    SignalExecutors.BOUNDED_IO.execute {
+    PirtchExecutors.BOUNDED_IO.execute {
       Log.d(TAG, "Downloading file...")
       val tempBackupFile = AppDependencies.blobs.forNonAutoEncryptingSingleSessionOnDisk(AppDependencies.application)
 
@@ -244,12 +244,12 @@ class InternalBackupPlaygroundViewModel : ViewModel() {
         throw IOException("Failed to read forward secrecy metadata!")
       }
 
-      val svrBAuth = when (val result = runBlocking { SignalNetwork.archiveService.getSvrBAuth() }) {
+      val svrBAuth = when (val result = runBlocking { PirtchNetwork.archiveService.getSvrBAuth() }) {
         is Either.Right -> result.value
         is Either.Left -> throw IOException("Failed to read forward secrecy metadata!")
       }
 
-      val forwardSecrecyToken = when (val result = SignalNetwork.svrBApi.restore(svrBAuth, SignalStore.backup.messageBackupKey, forwardSecrecyMetadata)) {
+      val forwardSecrecyToken = when (val result = PirtchNetwork.svrBApi.restore(svrBAuth, PirtchStore.backup.messageBackupKey, forwardSecrecyMetadata)) {
         is SvrBApi.RestoreResult.Success -> result.data.forwardSecrecyToken
         else -> throw IOException("Failed to read forward secrecy metadata! $result")
       }
@@ -258,7 +258,7 @@ class InternalBackupPlaygroundViewModel : ViewModel() {
         EncryptedBackupReader.readForwardSecrecyMetadata(this)
       }
       val iv = encryptedStream.readNBytesOrThrow(16)
-      val backupKey = SignalStore.backup.messageBackupKey
+      val backupKey = PirtchStore.backup.messageBackupKey
       val keyMaterial = backupKey.deriveBackupSecrets(Recipient.self().aci.get(), forwardSecrecyToken)
       val cipher = Cipher.getInstance("AES/CBC/PKCS5Padding").apply {
         init(Cipher.DECRYPT_MODE, SecretKeySpec(keyMaterial.aesKey, "AES"), IvParameterSpec(iv))
@@ -284,7 +284,7 @@ class InternalBackupPlaygroundViewModel : ViewModel() {
     disposables += Single
       .fromCallable {
         BackupRepository.restoreBackupFileTimestamp()
-        runBlocking { SignalNetwork.archiveService.debugGetRemoteBackupState() }
+        runBlocking { PirtchNetwork.archiveService.debugGetRemoteBackupState() }
       }
       .subscribeOn(Schedulers.io())
       .subscribe { result ->
@@ -309,9 +309,9 @@ class InternalBackupPlaygroundViewModel : ViewModel() {
   }
 
   fun wipeAllDataAndRestoreFromRemote(afterDbRestoreCallback: () -> Unit) {
-    SignalExecutors.BOUNDED_IO.execute {
-      SignalStore.backup.restoreWithCellular = false
-      SignalStore.backup.clearArchiveVerificationState()
+    PirtchExecutors.BOUNDED_IO.execute {
+      PirtchStore.backup.restoreWithCellular = false
+      PirtchStore.backup.clearArchiveVerificationState()
       restoreFromRemote(afterDbRestoreCallback)
     }
   }
@@ -344,8 +344,8 @@ class InternalBackupPlaygroundViewModel : ViewModel() {
 
     _state.value = state.value.copy(
       customBackupCredentials = ImportCredentials(
-        messageBackupKey = parsedBackupKey ?: SignalStore.backup.messageBackupKey,
-        aci = parsedAci ?: SignalStore.account.aci!!
+        messageBackupKey = parsedBackupKey ?: PirtchStore.backup.messageBackupKey,
+        aci = parsedAci ?: PirtchStore.account.aci!!
       )
     )
 
@@ -379,7 +379,7 @@ class InternalBackupPlaygroundViewModel : ViewModel() {
   fun loadStats() {
     viewModelScope.launch(Dispatchers.Default) {
       launch {
-        var stats = SignalDatabase.attachments.debugGetAttachmentStats()
+        var stats = PirtchDatabase.attachments.debugGetAttachmentStats()
 
         statsState.update { it.copy(attachmentStats = stats) }
       }
@@ -390,7 +390,7 @@ class InternalBackupPlaygroundViewModel : ViewModel() {
     viewModelScope.launch(Dispatchers.IO) {
       launch {
         statsState.update { it.copy(loadingRemoteStats = true) }
-        val (remoteState: DebugBackupMetadata?, errorMsg: String?) = when (val result = SignalNetwork.archiveService.debugGetRemoteBackupState()) {
+        val (remoteState: DebugBackupMetadata?, errorMsg: String?) = when (val result = PirtchNetwork.archiveService.debugGetRemoteBackupState()) {
           is Either.Right -> result.value to null
           is Either.Left -> null to result.value.toString()
         }
@@ -408,13 +408,13 @@ class InternalBackupPlaygroundViewModel : ViewModel() {
       }
     }
 
-    when (val result = SignalNetwork.archiveService.deleteMessageBackup()) {
+    when (val result = PirtchNetwork.archiveService.deleteMessageBackup()) {
       is Either.Right -> {
-        SignalStore.backup.messageBackupInitialized = false
-        SignalStore.backup.mediaBackupInitialized = false
-        SignalStore.backup.messageCredentials.clearAll()
-        SignalStore.backup.mediaCredentials.clearAll()
-        SignalStore.backup.cachedMediaCdnPath = null
+        PirtchStore.backup.messageBackupInitialized = false
+        PirtchStore.backup.mediaBackupInitialized = false
+        PirtchStore.backup.messageCredentials.clearAll()
+        PirtchStore.backup.mediaCredentials.clearAll()
+        PirtchStore.backup.cachedMediaCdnPath = null
         return@withContext true
       }
 
@@ -425,7 +425,7 @@ class InternalBackupPlaygroundViewModel : ViewModel() {
   }
 
   suspend fun clearLocalMediaBackupState() = withContext(Dispatchers.Default) {
-    SignalDatabase.attachments.clearAllArchiveData()
+    PirtchDatabase.attachments.clearAllArchiveData()
   }
 
   override fun onCleared() {

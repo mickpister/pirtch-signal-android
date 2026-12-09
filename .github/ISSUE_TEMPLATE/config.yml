@@ -5,13 +5,13 @@ contact_links:
     about: Find answers to many common questions.
   - name: ✨ Feature request
     url: https://community.signalusers.org/c/feature-requests/
-    about: Missing something in Signal? Let us know.
+    about: Missing something in Pirtch? Let us know.
   - name: 💬 Community support
     url: https://community.signalusers.org/c/support/
     about: Feel free to ask anything.
   - name: 📖 Developer documentation
     url: https://signal.org/docs/
-    about: Official Signal developer documentation.
+    about: Official Pirtch developer documentation.
   - name: 📚 Translation feedback.
     url: https://community.signalusers.org/c/translation-feedback/
     about: Share feedback on translations.

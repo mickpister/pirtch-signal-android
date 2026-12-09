@@ -3,42 +3,42 @@ package org.thoughtcrime.securesms.database
 import android.content.ContentValues
 import android.content.Context
 import androidx.core.content.contentValuesOf
-import org.signal.core.database.SqlUtil
-import org.signal.core.database.count
-import org.signal.core.database.delete
-import org.signal.core.database.insertInto
-import org.signal.core.database.select
-import org.signal.core.database.update
-import org.signal.core.database.withinTransaction
-import org.signal.core.util.Base64
-import org.signal.core.util.UuidUtil
-import org.signal.core.util.groupBy
-import org.signal.core.util.hasUnknownFields
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToList
-import org.signal.core.util.readToMap
-import org.signal.core.util.readToSingleInt
-import org.signal.core.util.readToSingleLongOrNull
-import org.signal.core.util.readToSingleObject
-import org.signal.core.util.requireBoolean
-import org.signal.core.util.requireInt
-import org.signal.core.util.requireLong
-import org.signal.core.util.requireNonNullString
-import org.signal.core.util.requireString
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.database.count
+import org.pirtch.core.database.delete
+import org.pirtch.core.database.insertInto
+import org.pirtch.core.database.select
+import org.pirtch.core.database.update
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.UuidUtil
+import org.pirtch.core.util.groupBy
+import org.pirtch.core.util.hasUnknownFields
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.readToMap
+import org.pirtch.core.util.readToSingleInt
+import org.pirtch.core.util.readToSingleLongOrNull
+import org.pirtch.core.util.readToSingleObject
+import org.pirtch.core.util.requireBoolean
+import org.pirtch.core.util.requireInt
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.requireNonNullString
+import org.pirtch.core.util.requireString
 import org.thoughtcrime.securesms.components.settings.app.chats.folders.ChatFolderId
 import org.thoughtcrime.securesms.components.settings.app.chats.folders.ChatFolderRecord
 import org.thoughtcrime.securesms.database.ThreadTable.Companion.ID
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
 import org.thoughtcrime.securesms.storage.StorageSyncModels
-import org.whispersystems.signalservice.api.storage.SignalChatFolderRecord
-import org.whispersystems.signalservice.api.storage.StorageId
-import org.whispersystems.signalservice.internal.storage.protos.ChatFolderRecord as RemoteChatFolderRecord
+import org.whispersystems.pirtchservice.api.storage.PirtchChatFolderRecord
+import org.whispersystems.pirtchservice.api.storage.StorageId
+import org.whispersystems.pirtchservice.internal.storage.protos.ChatFolderRecord as RemoteChatFolderRecord
 
 /**
  * Stores chat folders and the chats that belong in each chat folder
  */
-class ChatFolderTables(context: Context?, databaseHelper: SignalDatabase?) : DatabaseTable(context, databaseHelper), ThreadIdDatabaseReference {
+class ChatFolderTables(context: Context?, databaseHelper: PirtchDatabase?) : DatabaseTable(context, databaseHelper), ThreadIdDatabaseReference {
 
   companion object {
     private val TAG = Log.tag(ChatFolderTable::class.java)
@@ -239,9 +239,9 @@ class ChatFolderTables(context: Context?, databaseHelper: SignalDatabase?) : Dat
   fun getUnreadCountAndEmptyAndMutedStatusForFolders(folders: List<ChatFolderRecord>): HashMap<Long, Triple<Int, Boolean, Boolean>> {
     val map: HashMap<Long, Triple<Int, Boolean, Boolean>> = hashMapOf()
     folders.map { folder ->
-      val unreadCount = SignalDatabase.threads.getUnreadCountByChatFolder(folder)
-      val isEmpty = !SignalDatabase.threads.hasChatInFolder(folder)
-      val isMuted = !SignalDatabase.threads.hasUnmutedChatsInFolder(folder)
+      val unreadCount = PirtchDatabase.threads.getUnreadCountByChatFolder(folder)
+      val isEmpty = !PirtchDatabase.threads.hasChatInFolder(folder)
+      val isMuted = !PirtchDatabase.threads.hasUnmutedChatsInFolder(folder)
       map[folder.id] = Triple(unreadCount, isEmpty, isMuted)
     }
     return map
@@ -516,7 +516,7 @@ class ChatFolderTables(context: Context?, databaseHelper: SignalDatabase?) : Dat
   /**
    * Inserts a remote chat folder into the database
    */
-  fun insertChatFolderFromStorageSync(record: SignalChatFolderRecord) {
+  fun insertChatFolderFromStorageSync(record: PirtchChatFolderRecord) {
     if (record.proto.folderType == RemoteChatFolderRecord.FolderType.ALL) {
       Log.i(TAG, "All chats should already exists. Avoiding inserting another and only updating relevant fields")
       val storageServiceProto = if (record.proto.hasUnknownFields()) Base64.encodeWithPadding(record.serializedUnknowns!!) else null
@@ -539,7 +539,7 @@ class ChatFolderTables(context: Context?, databaseHelper: SignalDatabase?) : Dat
   /**
    * Updates an existing local chat folder with the details of the remote chat folder
    */
-  fun updateChatFolderFromStorageSync(record: SignalChatFolderRecord) {
+  fun updateChatFolderFromStorageSync(record: PirtchChatFolderRecord) {
     updateFolder(remoteChatFolderRecordToLocal(record))
   }
 
@@ -661,9 +661,9 @@ class ChatFolderTables(context: Context?, databaseHelper: SignalDatabase?) : Dat
   }
 
   /**
-   * Parses a remote chat folder [SignalChatFolderRecord] into a local folder [ChatFolderRecord]
+   * Parses a remote chat folder [PirtchChatFolderRecord] into a local folder [ChatFolderRecord]
    */
-  private fun remoteChatFolderRecordToLocal(record: SignalChatFolderRecord): ChatFolderRecord {
+  private fun remoteChatFolderRecordToLocal(record: PirtchChatFolderRecord): ChatFolderRecord {
     val chatFolderId = ChatFolderId.from(UuidUtil.parseOrThrow(record.proto.identifier))
     val id = getIdByRemoteChatFolderId(chatFolderId)
     return ChatFolderRecord(
@@ -681,10 +681,10 @@ class ChatFolderTables(context: Context?, databaseHelper: SignalDatabase?) : Dat
       },
       includedChats = record.proto.includedRecipients
         .mapNotNull { remoteRecipient -> StorageSyncModels.remoteToLocalRecipient(remoteRecipient) }
-        .map { recipient -> SignalDatabase.threads.getOrCreateThreadIdFor(recipient) },
+        .map { recipient -> PirtchDatabase.threads.getOrCreateThreadIdFor(recipient) },
       excludedChats = record.proto.excludedRecipients
         .mapNotNull { remoteRecipient -> StorageSyncModels.remoteToLocalRecipient(remoteRecipient) }
-        .map { recipient -> SignalDatabase.threads.getOrCreateThreadIdFor(recipient) },
+        .map { recipient -> PirtchDatabase.threads.getOrCreateThreadIdFor(recipient) },
       chatFolderId = chatFolderId,
       storageServiceId = StorageId.forChatFolder(record.id.raw),
       storageServiceProto = record.serializedUnknowns,

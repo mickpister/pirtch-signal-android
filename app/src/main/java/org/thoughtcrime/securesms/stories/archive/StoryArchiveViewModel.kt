@@ -10,10 +10,10 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.signal.paging.PagedData
-import org.signal.paging.PagingConfig
-import org.signal.paging.PagingController
-import org.signal.paging.ProxyPagingController
+import org.pirtch.paging.PagedData
+import org.pirtch.paging.PagingConfig
+import org.pirtch.paging.PagingController
+import org.pirtch.paging.ProxyPagingController
 import org.thoughtcrime.securesms.database.DatabaseObserver
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 

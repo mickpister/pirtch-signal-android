@@ -51,17 +51,17 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.compose.ui.unit.dp
-import org.signal.appsettings.appSettingsScreen
-import org.signal.core.ui.compose.AllDevicePreviews
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.SignalPreviewWrapper
-import org.signal.core.ui.compose.TitledTabRow
-import org.signal.core.ui.compose.horizontalGutters
-import org.signal.core.ui.compose.requestFocusWhenReady
-import org.signal.emoji.EmojiTextInputParams
-import org.signal.emoji.LocalEmojiTextInput
+import org.pirtch.appsettings.appSettingsScreen
+import org.pirtch.core.ui.compose.AllDevicePreviews
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.PirtchPreviewWrapper
+import org.pirtch.core.ui.compose.TitledTabRow
+import org.pirtch.core.ui.compose.horizontalGutters
+import org.pirtch.core.ui.compose.requestFocusWhenReady
+import org.pirtch.emoji.EmojiTextInputParams
+import org.pirtch.emoji.LocalEmojiTextInput
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.avatar.Avatar
 import org.thoughtcrime.securesms.avatar.Avatars
@@ -105,7 +105,7 @@ fun TextAvatarCreationScreen(
   Scaffolds.Settings(
     title = stringResource(R.string.TextAvatarCreationFragment__preview),
     onNavigationClick = { onEvent(TextAvatarCreationEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = PirtchIcons.ArrowStart.imageVector,
     bottomBar = {
       Box(
         contentAlignment = Alignment.CenterEnd,
@@ -238,7 +238,7 @@ private val TextAvatarCreationState.Tab.titleRes: Int
     TextAvatarCreationState.Tab.COLOR -> R.string.TextAvatarCreationFragment__color
   }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @AllDevicePreviews
 @Composable
 private fun TextAvatarCreationScreenTextPreview() {
@@ -248,7 +248,7 @@ private fun TextAvatarCreationScreenTextPreview() {
   )
 }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @AllDevicePreviews
 @Composable
 private fun TextAvatarCreationScreenColorPreview() {

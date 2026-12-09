@@ -10,12 +10,12 @@ import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
-import org.signal.core.util.ThreadUtil;
-import org.signal.core.models.database.AttachmentId;
+import org.pirtch.core.util.ThreadUtil;
+import org.pirtch.core.models.database.AttachmentId;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.net.RequestController;
-import org.signal.core.util.Debouncer;
+import org.pirtch.core.util.Debouncer;
 
 import java.util.Collections;
 import java.util.List;
@@ -41,7 +41,7 @@ public class LinkPreviewViewModel extends ViewModel {
     this.enablePlaceholder    = enablePlaceholder;
     this.linkPreviewState     = new MutableLiveData<>();
     this.debouncer            = new Debouncer(250);
-    this.enabled              = SignalStore.settings().isLinkPreviewsEnabled();
+    this.enabled              = PirtchStore.settings().isLinkPreviewsEnabled();
     this.linkPreviewSafeState = Transformations.map(linkPreviewState, state -> cleanseState(state));
   }
 
@@ -158,7 +158,7 @@ public class LinkPreviewViewModel extends ViewModel {
   }
 
   public void onTransportChanged(boolean isSms) {
-    enabled = SignalStore.settings().isLinkPreviewsEnabled() && !isSms;
+    enabled = PirtchStore.settings().isLinkPreviewsEnabled() && !isSms;
 
     if (!enabled) {
       onUserCancel();
@@ -167,7 +167,7 @@ public class LinkPreviewViewModel extends ViewModel {
 
   public void onEnabled() {
     userCanceled = false;
-    enabled      = SignalStore.settings().isLinkPreviewsEnabled();
+    enabled      = PirtchStore.settings().isLinkPreviewsEnabled();
   }
 
   @Override

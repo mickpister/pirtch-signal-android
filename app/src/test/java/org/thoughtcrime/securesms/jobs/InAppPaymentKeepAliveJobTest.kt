@@ -16,27 +16,27 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsTestRule
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
-import org.thoughtcrime.securesms.testutil.MockSignalStoreRule
+import org.thoughtcrime.securesms.testutil.MockPirtchStoreRule
 import org.thoughtcrime.securesms.testutil.SystemOutLogger
-import org.whispersystems.signalservice.api.subscriptions.ActiveSubscription
-import org.whispersystems.signalservice.api.subscriptions.ActiveSubscription.ChargeFailure
-import org.whispersystems.signalservice.api.subscriptions.SubscriberId
-import org.whispersystems.signalservice.internal.EmptyResponse
-import org.whispersystems.signalservice.internal.ServiceResponse
+import org.whispersystems.pirtchservice.api.subscriptions.ActiveSubscription
+import org.whispersystems.pirtchservice.api.subscriptions.ActiveSubscription.ChargeFailure
+import org.whispersystems.pirtchservice.api.subscriptions.SubscriberId
+import org.whispersystems.pirtchservice.internal.EmptyResponse
+import org.whispersystems.pirtchservice.internal.ServiceResponse
 
 @RunWith(RobolectricTestRunner::class)
 @Config(manifest = Config.NONE, application = Application::class)
 class InAppPaymentKeepAliveJobTest {
 
   @get:Rule
-  val mockSignalStore = MockSignalStoreRule()
+  val mockPirtchStore = MockPirtchStoreRule()
 
   @get:Rule
   val appDependencies = MockAppDependenciesRule()
@@ -48,11 +48,11 @@ class InAppPaymentKeepAliveJobTest {
   fun setUp() {
     Log.initialize(SystemOutLogger())
 
-    every { mockSignalStore.account.isRegistered } returns true
-    every { mockSignalStore.account.isLinkedDevice } returns false
+    every { mockPirtchStore.account.isRegistered } returns true
+    every { mockPirtchStore.account.isLinkedDevice } returns false
 
-    every { SignalDatabase.inAppPayments.getOldPendingPayments(any()) } returns emptyList()
-    every { SignalDatabase.inAppPayments.hasPrePendingRecurringTransaction(any()) } returns false
+    every { PirtchDatabase.inAppPayments.getOldPendingPayments(any()) } returns emptyList()
+    every { PirtchDatabase.inAppPayments.hasPrePendingRecurringTransaction(any()) } returns false
 
     val subscriber = InAppPaymentSubscriberRecord(
       subscriberId = SubscriberId.generate(),
@@ -69,7 +69,7 @@ class InAppPaymentKeepAliveJobTest {
 
   @Test
   fun `Given an unregistered local user, when I run, then I expect skip`() {
-    every { mockSignalStore.account.isRegistered } returns false
+    every { mockPirtchStore.account.isRegistered } returns false
 
     val job = InAppPaymentKeepAliveJob.create(InAppPaymentSubscriberRecord.Type.DONATION)
 

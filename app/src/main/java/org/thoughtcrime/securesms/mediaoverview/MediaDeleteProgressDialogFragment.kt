@@ -30,7 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.signal.core.ui.compose.ComposeDialogFragment
+import org.pirtch.core.ui.compose.ComposeDialogFragment
 import org.thoughtcrime.securesms.R
 
 /**

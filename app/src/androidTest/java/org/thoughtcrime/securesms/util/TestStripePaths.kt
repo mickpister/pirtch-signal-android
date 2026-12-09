@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.util
 
-import org.signal.donations.StripePaths
+import org.pirtch.donations.StripePaths
 
 /**
  * Stripe paths should be prefixed with 'stripe/' in order to access the proper namespacing in

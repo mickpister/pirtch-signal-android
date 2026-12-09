@@ -13,13 +13,13 @@ import androidx.lifecycle.Transformations;
 
 import java.util.stream.Collectors;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.ui.fonts.SignalSymbols;
-import org.signal.core.ui.util.ThemeUtil;
-import org.signal.core.util.BidiUtil;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.ui.fonts.PirtchSymbols;
+import org.pirtch.core.ui.util.ThemeUtil;
+import org.pirtch.core.util.BidiUtil;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.recipients.RecipientIds;
-import org.signal.core.ui.util.SpanUtil;
+import org.pirtch.core.ui.util.SpanUtil;
 import org.thoughtcrime.securesms.util.livedata.LiveDataUtil;
 
 import java.util.List;
@@ -63,7 +63,7 @@ public final class LiveUpdateMessage {
 
   private static @NonNull SpannableString toSpannable(@NonNull Context context, @NonNull UpdateDescription updateDescription, @NonNull Spannable string, @ColorInt int defaultTint, boolean adjustPosition) {
     boolean             isDarkTheme = ThemeUtil.isDarkTheme(context);
-    SignalSymbols.Glyph glyph       = updateDescription.getGlyph();
+    PirtchSymbols.Glyph glyph       = updateDescription.getGlyph();
     int                 tint        = isDarkTheme ? updateDescription.getDarkTint() : updateDescription.getLightTint();
 
     if (tint == 0) {
@@ -74,7 +74,7 @@ public final class LiveUpdateMessage {
       return new SpannableString(string);
     } else {
       SpannableStringBuilder builder   = new SpannableStringBuilder();
-      CharSequence           glyphChar = SignalSymbols.getSpannedString(context, SignalSymbols.Weight.REGULAR, glyph, -1);
+      CharSequence           glyphChar = PirtchSymbols.getSpannedString(context, PirtchSymbols.Weight.REGULAR, glyph, -1);
 
       builder.append(BidiUtil.BidiCodepoint.LRI);
       builder.append(glyphChar);

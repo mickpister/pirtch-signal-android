@@ -28,27 +28,27 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.ComposeFragment
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.Dividers
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Rows
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.util.ServiceUtil
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.ComposeFragment
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.Dividers
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.util.ServiceUtil
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.app.account.LinkedDeviceAccountSettingsState.OneTimeEvent
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.signal.appsettings.R as AppSettingsR
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.appsettings.R as AppSettingsR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Account settings shown when the current device is a linked (non-primary) device. Account
  * management lives on the primary device, so this screen only surfaces an informational callout
- * and the ability to delete the Signal data stored on this device.
+ * and the ability to delete the Pirtch data stored on this device.
  */
 class LinkedDeviceAccountSettingsFragment : ComposeFragment() {
 
@@ -88,7 +88,7 @@ private fun LinkedDeviceAccountSettingsScreen(
   Scaffolds.Settings(
     title = stringResource(AppSettingsR.string.AccountSettingsFragment__account),
     onNavigationClick = { onEvent(LinkedDeviceAccountSettingsEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector
+    navigationIcon = PirtchIcons.ArrowStart.imageVector
   ) { paddingValues ->
     LazyColumn(
       modifier = Modifier
@@ -132,11 +132,11 @@ private fun LinkedDeviceCallout(
     modifier = Modifier
       .padding(horizontal = 24.dp, vertical = 12.dp)
       .fillMaxWidth()
-      .background(color = SignalTheme.colors.colorSurface2, shape = RoundedCornerShape(12.dp))
+      .background(color = PirtchTheme.colors.colorSurface2, shape = RoundedCornerShape(12.dp))
       .padding(20.dp)
   ) {
     Icon(
-      imageVector = SignalIcons.Devices.imageVector,
+      imageVector = PirtchIcons.Devices.imageVector,
       contentDescription = null,
       tint = MaterialTheme.colorScheme.onSurface
     )

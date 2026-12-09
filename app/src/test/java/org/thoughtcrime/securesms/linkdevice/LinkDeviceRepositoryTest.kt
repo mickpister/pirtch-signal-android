@@ -20,14 +20,14 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.signal.libsignal.net.RequestResult
-import org.signal.network.api.AttachmentApi
-import org.signal.network.api.CdnApi
-import org.signal.network.service.CdnService
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.pirtch.network.api.AttachmentApi
+import org.pirtch.network.api.CdnApi
+import org.pirtch.network.service.CdnService
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.testutil.SystemOutLogger
-import org.whispersystems.signalservice.internal.push.AttachmentUploadForm
+import org.whispersystems.pirtchservice.internal.push.AttachmentUploadForm
 import java.io.File
 import java.io.IOException
 
@@ -42,16 +42,16 @@ class LinkDeviceRepositoryTest {
   fun setUp() {
     Log.initialize(SystemOutLogger())
 
-    val signalNetwork = mockk<SignalNetwork>()
-    every { signalNetwork.attachmentApi } returns attachments
-    every { signalNetwork.cdnService } returns cdn
+    val pirtchNetwork = mockk<PirtchNetwork>()
+    every { pirtchNetwork.attachmentApi } returns attachments
+    every { pirtchNetwork.cdnService } returns cdn
 
-    SignalNetwork.init(signalNetwork)
+    PirtchNetwork.init(pirtchNetwork)
   }
 
   @After
   fun tearDown() {
-    SignalNetwork.init(SignalNetwork())
+    PirtchNetwork.init(PirtchNetwork())
   }
 
   @Test

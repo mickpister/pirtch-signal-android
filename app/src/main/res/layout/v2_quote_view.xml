@@ -17,7 +17,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        tools:background="@color/signal_colorPrimary" />
+        tools:background="@color/pirtch_colorPrimary" />
 
     <org.thoughtcrime.securesms.conversation.v2.items.SenderNameWithLabelView
         android:id="@+id/quote_author"
@@ -58,7 +58,7 @@
         android:layout_marginStart="8dp"
         android:layout_marginEnd="8dp"
         android:paddingTop="4dp"
-        android:textAppearance="@style/Signal.Text.BodyMedium"
+        android:textAppearance="@style/Pirtch.Text.BodyMedium"
         android:textColor="@color/core_black"
         android:visibility="gone"
         app:layout_constraintBottom_toTopOf="@id/quote_text"
@@ -79,7 +79,7 @@
         android:layout_marginBottom="8dp"
         android:ellipsize="end"
         android:maxLines="2"
-        android:textAppearance="@style/Signal.Text.BodyMedium"
+        android:textAppearance="@style/Pirtch.Text.BodyMedium"
         app:emoji_renderMentions="false"
         app:emoji_renderSpoilers="true"
         app:layout_constrainedWidth="true"

@@ -3,24 +3,24 @@ package org.thoughtcrime.securesms.database
 import android.content.Context
 import android.database.Cursor
 import androidx.core.content.contentValuesOf
-import org.signal.core.database.delete
-import org.signal.core.database.deleteAll
-import org.signal.core.database.select
-import org.signal.core.database.withinTransaction
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToSet
-import org.signal.core.util.requireInt
-import org.signal.core.util.requireString
+import org.pirtch.core.database.delete
+import org.pirtch.core.database.deleteAll
+import org.pirtch.core.database.select
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToSet
+import org.pirtch.core.util.requireInt
+import org.pirtch.core.util.requireString
 import org.signal.libsignal.protocol.SignalProtocolAddress
 import org.thoughtcrime.securesms.recipients.Recipient
-import org.whispersystems.signalservice.api.push.DistributionId
+import org.whispersystems.pirtchservice.api.push.DistributionId
 
 /**
  * Keeps track of which recipients are aware of which distributionIds. For the storage of sender
  * keys themselves, see [SenderKeyTable].
  */
-class SenderKeySharedTable internal constructor(context: Context?, databaseHelper: SignalDatabase?) : DatabaseTable(context, databaseHelper) {
+class SenderKeySharedTable internal constructor(context: Context?, databaseHelper: PirtchDatabase?) : DatabaseTable(context, databaseHelper) {
   companion object {
     private val TAG = Log.tag(SenderKeySharedTable::class.java)
     const val TABLE_NAME = "sender_key_shared"

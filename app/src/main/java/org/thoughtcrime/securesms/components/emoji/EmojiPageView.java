@@ -15,18 +15,18 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.LinearSmoothScroller;
 import androidx.recyclerview.widget.RecyclerView;
 
-import org.signal.core.util.ContextUtil;
+import org.pirtch.core.util.ContextUtil;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.components.emoji.EmojiPageViewGridAdapter.EmojiHeader;
 import org.thoughtcrime.securesms.components.emoji.EmojiPageViewGridAdapter.EmojiNoResultsModel;
 import org.thoughtcrime.securesms.components.emoji.EmojiPageViewGridAdapter.VariationSelectorListener;
-import org.signal.core.util.DrawableUtil;
-import org.signal.core.ui.util.ViewUtil;
+import org.pirtch.core.util.DrawableUtil;
+import org.pirtch.core.ui.util.ViewUtil;
 import org.thoughtcrime.securesms.util.adapter.mapping.MappingModel;
 
 import java.util.List;
 import java.util.Optional;
-import org.signal.emoji.EmojiEventListener;
+import org.pirtch.emoji.EmojiEventListener;
 
 public class EmojiPageView extends RecyclerView implements VariationSelectorListener {
 
@@ -109,7 +109,7 @@ public class EmojiPageView extends RecyclerView implements VariationSelectorList
 
     setLayoutManager(layoutManager);
 
-    Drawable drawable = DrawableUtil.tint(ContextUtil.requireDrawable(getContext(), R.drawable.triangle_bottom_right_corner), ContextCompat.getColor(getContext(), R.color.signal_button_secondary_text_disabled));
+    Drawable drawable = DrawableUtil.tint(ContextUtil.requireDrawable(getContext(), R.drawable.triangle_bottom_right_corner), ContextCompat.getColor(getContext(), R.color.pirtch_button_secondary_text_disabled));
     addItemDecoration(new EmojiItemDecoration(allowVariations, drawable));
   }
 

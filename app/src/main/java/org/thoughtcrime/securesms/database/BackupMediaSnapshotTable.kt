@@ -9,24 +9,24 @@ import android.content.Context
 import android.database.Cursor
 import androidx.annotation.VisibleForTesting
 import androidx.core.content.contentValuesOf
-import org.signal.core.database.SqlUtil
-import org.signal.core.database.count
-import org.signal.core.database.delete
-import org.signal.core.database.select
-import org.signal.core.database.update
-import org.signal.core.database.withinTransaction
-import org.signal.core.util.forEach
-import org.signal.core.util.readToList
-import org.signal.core.util.readToSet
-import org.signal.core.util.readToSingleInt
-import org.signal.core.util.readToSingleLong
-import org.signal.core.util.requireBoolean
-import org.signal.core.util.requireInt
-import org.signal.core.util.requireIntOrNull
-import org.signal.core.util.requireLong
-import org.signal.core.util.requireNonNullBlob
-import org.signal.core.util.requireNonNullString
-import org.signal.core.util.toInt
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.database.count
+import org.pirtch.core.database.delete
+import org.pirtch.core.database.select
+import org.pirtch.core.database.update
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.util.forEach
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.readToSet
+import org.pirtch.core.util.readToSingleInt
+import org.pirtch.core.util.readToSingleLong
+import org.pirtch.core.util.requireBoolean
+import org.pirtch.core.util.requireInt
+import org.pirtch.core.util.requireIntOrNull
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.requireNonNullBlob
+import org.pirtch.core.util.requireNonNullString
+import org.pirtch.core.util.toInt
 import org.thoughtcrime.securesms.backup.v2.ArchivedMediaObject
 
 /**
@@ -54,7 +54,7 @@ import org.thoughtcrime.securesms.backup.v2.ArchivedMediaObject
  *   equal to MAX([SNAPSHOT_VERSION]). After we're done, any entries whose [SNAPSHOT_VERSION] = MAX([SNAPSHOT_VERSION]), but whose
  *   [LAST_SEEN_ON_REMOTE_SNAPSHOT_VERSION] < MAX([SNAPSHOT_VERSION]) must be entries that were missing from the remote CDN.
  */
-class BackupMediaSnapshotTable(context: Context, database: SignalDatabase) : DatabaseTable(context, database) {
+class BackupMediaSnapshotTable(context: Context, database: PirtchDatabase) : DatabaseTable(context, database) {
   companion object {
 
     const val TABLE_NAME = "backup_media_snapshot"

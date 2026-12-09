@@ -18,13 +18,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.compose.BottomSheets
-import org.signal.core.ui.compose.ComposeBottomSheetDialogFragment
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.Texts
-import org.signal.core.ui.util.SpanUtil
+import org.pirtch.core.ui.compose.BottomSheets
+import org.pirtch.core.ui.compose.ComposeBottomSheetDialogFragment
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Texts
+import org.pirtch.core.ui.util.SpanUtil
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.util.CommunicationActions
 
@@ -36,7 +36,7 @@ class LinkDeviceLearnMoreBottomSheetFragment : ComposeBottomSheetDialogFragment(
   override val peekHeightPercentage: Float = 0.8f
 
   companion object {
-    const val SIGNAL_DOWNLOAD_URL = "https://signal.org/download"
+    const val PIRTCH_DOWNLOAD_URL = "https://signal.org/download"
   }
 
   @Composable
@@ -48,9 +48,9 @@ class LinkDeviceLearnMoreBottomSheetFragment : ComposeBottomSheetDialogFragment(
 @Composable
 fun LearnMoreSheet() {
   val context = LocalContext.current
-  val downloadUrl = stringResource(id = R.string.LinkDeviceFragment__signal_download_url)
-  val fullString = stringResource(id = R.string.LinkDeviceFragment__on_other_device_visit_signal, downloadUrl)
-  val spanned = SpanUtil.urlSubsequence(fullString, downloadUrl, LinkDeviceLearnMoreBottomSheetFragment.SIGNAL_DOWNLOAD_URL)
+  val downloadUrl = stringResource(id = R.string.LinkDeviceFragment__pirtch_download_url)
+  val fullString = stringResource(id = R.string.LinkDeviceFragment__on_other_device_visit_pirtch, downloadUrl)
+  val spanned = SpanUtil.urlSubsequence(fullString, downloadUrl, LinkDeviceLearnMoreBottomSheetFragment.PIRTCH_DOWNLOAD_URL)
 
   return Column(
     horizontalAlignment = Alignment.CenterHorizontally,
@@ -68,20 +68,20 @@ fun LearnMoreSheet() {
     )
     Text(
       style = MaterialTheme.typography.titleLarge,
-      text = stringResource(R.string.LinkDeviceFragment__signal_on_desktop_ipad),
+      text = stringResource(R.string.LinkDeviceFragment__pirtch_on_desktop_ipad),
       modifier = Modifier.padding(horizontal = 32.dp, vertical = 8.dp)
     )
     LinkedDeviceInformationRow(
-      SignalIcons.Lock.painter,
+      PirtchIcons.Lock.painter,
       stringResource(R.string.LinkDeviceFragment__all_messaging_is_private)
     )
     LinkedDeviceInformationRow(
       painterResource(R.drawable.ic_replies_outline_20),
-      stringResource(R.string.LinkDeviceFragment__signal_messages_are_synchronized)
+      stringResource(R.string.LinkDeviceFragment__pirtch_messages_are_synchronized)
     )
     Row(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp, start = 40.dp, end = 32.dp)) {
       Icon(
-        imageVector = SignalIcons.Save.imageVector,
+        imageVector = PirtchIcons.Save.imageVector,
         contentDescription = stringResource(R.string.preferences__linked_devices),
         modifier = Modifier.size(24.dp).padding(top = 4.dp)
       )

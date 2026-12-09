@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *
- * This file has been modified by Signal.
+ * This file has been modified by Pirtch.
  */
 
 package org.thoughtcrime.securesms.video.videoconverter;
@@ -26,7 +26,7 @@ import android.opengl.EGLExt;
 import android.opengl.EGLSurface;
 import android.view.Surface;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 
 
 /**

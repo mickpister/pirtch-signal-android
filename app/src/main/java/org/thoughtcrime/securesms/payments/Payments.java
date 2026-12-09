@@ -3,13 +3,13 @@ package org.thoughtcrime.securesms.payments;
 import androidx.annotation.NonNull;
 import androidx.annotation.WorkerThread;
 
-import org.signal.core.util.logging.Log;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
-import org.thoughtcrime.securesms.net.SignalNetwork;
+import org.pirtch.core.util.logging.Log;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
+import org.thoughtcrime.securesms.net.PirtchNetwork;
 import org.thoughtcrime.securesms.payments.currency.CurrencyExchange;
-import org.whispersystems.signalservice.api.NetworkResultUtil;
-import org.whispersystems.signalservice.api.payments.CurrencyConversion;
-import org.whispersystems.signalservice.api.payments.CurrencyConversions;
+import org.whispersystems.pirtchservice.api.NetworkResultUtil;
+import org.whispersystems.pirtchservice.api.payments.CurrencyConversion;
+import org.whispersystems.pirtchservice.api.payments.CurrencyConversions;
 
 import java.io.IOException;
 import java.util.Objects;
@@ -34,7 +34,7 @@ public final class Payments {
     if (wallet != null) {
       return wallet;
     }
-    Entropy paymentsEntropy = SignalStore.payments().getPaymentsEntropy();
+    Entropy paymentsEntropy = PirtchStore.payments().getPaymentsEntropy();
     wallet = new Wallet(mobileCoinConfig, Objects.requireNonNull(paymentsEntropy));
     return wallet;
   }
@@ -47,7 +47,7 @@ public final class Payments {
   public synchronized @NonNull CurrencyExchange getCurrencyExchange(boolean refreshIfAble) throws IOException {
     if (currencyConversions == null || shouldRefresh(refreshIfAble, currencyConversions.getTimestamp())) {
       Log.i(TAG, "Currency conversion data is unavailable or a refresh was requested and available");
-      CurrencyConversions newCurrencyConversions = NetworkResultUtil.toBasicLegacy(SignalNetwork.paymentsApi().getCurrencyConversions());
+      CurrencyConversions newCurrencyConversions = NetworkResultUtil.toBasicLegacy(PirtchNetwork.paymentsApi().getCurrencyConversions());
       if (currencyConversions == null || (newCurrencyConversions != null && newCurrencyConversions.getTimestamp() > currencyConversions.getTimestamp())) {
         currencyConversions = newCurrencyConversions;
       }

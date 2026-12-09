@@ -5,9 +5,9 @@
 
 package org.thoughtcrime.securesms.glide.cache
 
-import org.signal.core.util.Conversions
-import org.signal.core.util.StreamUtil
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.Conversions
+import org.pirtch.core.util.StreamUtil
+import org.pirtch.core.util.logging.Log
 import org.signal.libsignal.media.WebpSanitizer
 import java.io.InputStream
 

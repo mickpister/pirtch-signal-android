@@ -1,13 +1,13 @@
 package org.thoughtcrime.securesms.migrations
 
-import org.signal.core.util.logging.Log
-import org.signal.core.util.logging.Log.tag
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.logging.Log.tag
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobs.RefreshAttributesJob
 import org.thoughtcrime.securesms.jobs.RefreshOwnProfileJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 /**
  * Reuploads user's attributes followed by a download of their profile and a reset of their KT data
@@ -29,9 +29,9 @@ internal class KeyTransparencyUsernameMigrationJob private constructor(parameter
 
   override fun performMigration() {
     Log.i(TAG, "Resetting KT data and refreshing attributes")
-    SignalStore.account.distinguishedHead = null
-    SignalStore.misc.nextKeyTransparencyTime = 0
-    SignalDatabase.recipients.clearAllKeyTransparencyData()
+    PirtchStore.account.distinguishedHead = null
+    PirtchStore.misc.nextKeyTransparencyTime = 0
+    PirtchDatabase.recipients.clearAllKeyTransparencyData()
 
     AppDependencies.jobManager.startChain(RefreshAttributesJob())
       .then(RefreshOwnProfileJob())

@@ -23,19 +23,19 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.models.recipients.RecipientId
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.MessageRecord
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
 import org.thoughtcrime.securesms.util.MediaUtil
-import org.whispersystems.signalservice.api.crypto.EnvelopeMetadata
-import org.whispersystems.signalservice.internal.push.Content
-import org.whispersystems.signalservice.internal.push.DataMessage
-import org.whispersystems.signalservice.internal.push.Envelope
-import org.whispersystems.signalservice.internal.push.GroupContextV2
-import org.whispersystems.signalservice.internal.push.SyncMessage
+import org.whispersystems.pirtchservice.api.crypto.EnvelopeMetadata
+import org.whispersystems.pirtchservice.internal.push.Content
+import org.whispersystems.pirtchservice.internal.push.DataMessage
+import org.whispersystems.pirtchservice.internal.push.Envelope
+import org.whispersystems.pirtchservice.internal.push.GroupContextV2
+import org.whispersystems.pirtchservice.internal.push.SyncMessage
 
 /**
  * Sending devices strip the attachments from view-once sent transcripts, so the transcript only carries the view-once flag.
@@ -52,7 +52,7 @@ class SyncMessageProcessorTest_viewOnce {
 
   @Before
   fun setUp() {
-    every { SignalStore.rateLimit } returns mockk(relaxed = true)
+    every { PirtchStore.rateLimit } returns mockk(relaxed = true)
 
     destinationId = recipients.createRecipient("Destination Name")
   }
@@ -76,7 +76,7 @@ class SyncMessageProcessorTest_viewOnce {
       )
     )
 
-    assertViewOnceTombstone(SignalDatabase.messages.getMessageFor(1000, recipients.self))
+    assertViewOnceTombstone(PirtchDatabase.messages.getMessageFor(1000, recipients.self))
   }
 
   @Test
@@ -98,9 +98,9 @@ class SyncMessageProcessorTest_viewOnce {
       )
     )
 
-    val record = SignalDatabase.messages.getMessageFor(1000, recipients.self)
+    val record = PirtchDatabase.messages.getMessageFor(1000, recipients.self)
     assertViewOnceTombstone(record)
-    assertThat(record!!.threadId).isEqualTo(SignalDatabase.threads.getThreadIdFor(group.recipientId))
+    assertThat(record!!.threadId).isEqualTo(PirtchDatabase.threads.getThreadIdFor(group.recipientId))
   }
 
   private fun processSentTranscript(threadRecipient: Recipient, sent: SyncMessage.Sent) {
@@ -129,7 +129,7 @@ class SyncMessageProcessorTest_viewOnce {
     assertThat(record!!.isViewOnce).isTrue()
     assertThat(record.isOutgoing).isTrue()
 
-    val attachments = SignalDatabase.attachments.getAttachmentsForMessage(record.id)
+    val attachments = PirtchDatabase.attachments.getAttachmentsForMessage(record.id)
     assertThat(attachments.size).isEqualTo(1)
     assertThat(attachments[0].contentType).isEqualTo(MediaUtil.VIEW_ONCE)
   }

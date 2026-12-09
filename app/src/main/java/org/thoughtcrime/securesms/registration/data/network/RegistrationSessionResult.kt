@@ -5,13 +5,13 @@
 
 package org.thoughtcrime.securesms.registration.data.network
 
-import org.signal.core.util.orNull
-import org.signal.network.NetworkResult
-import org.signal.network.exceptions.MalformedRequestException
-import org.whispersystems.signalservice.api.push.exceptions.NoSuchSessionException
-import org.whispersystems.signalservice.api.push.exceptions.NotFoundException
-import org.whispersystems.signalservice.api.push.exceptions.RateLimitException
-import org.whispersystems.signalservice.internal.push.RegistrationSessionMetadataResponse
+import org.pirtch.core.util.orNull
+import org.pirtch.network.NetworkResult
+import org.pirtch.network.exceptions.MalformedRequestException
+import org.whispersystems.pirtchservice.api.push.exceptions.NoSuchSessionException
+import org.whispersystems.pirtchservice.api.push.exceptions.NotFoundException
+import org.whispersystems.pirtchservice.api.push.exceptions.RateLimitException
+import org.whispersystems.pirtchservice.internal.push.RegistrationSessionMetadataResponse
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 

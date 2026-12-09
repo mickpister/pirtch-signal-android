@@ -9,11 +9,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import org.signal.appsettings.phonenumberprivacy.PhoneNumberPrivacySettingsAction
-import org.signal.appsettings.phonenumberprivacy.PhoneNumberPrivacySettingsScreen
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.navigateBack
-import org.signal.core.ui.compose.CollectActions
+import org.pirtch.appsettings.phonenumberprivacy.PhoneNumberPrivacySettingsAction
+import org.pirtch.appsettings.phonenumberprivacy.PhoneNumberPrivacySettingsScreen
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.core.ui.compose.CollectActions
 
 /**
  * Hosts [PhoneNumberPrivacySettingsScreen], navigating back through [parentEventEmitter].

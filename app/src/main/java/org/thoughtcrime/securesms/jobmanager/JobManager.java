@@ -10,16 +10,16 @@ import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 import androidx.annotation.WorkerThread;
 
-import org.signal.core.util.ThreadUtil;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.ThreadUtil;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.jobmanager.impl.DefaultExecutorFactory;
 import org.thoughtcrime.securesms.jobmanager.persistence.JobSpec;
 import org.thoughtcrime.securesms.jobmanager.persistence.JobStorage;
 import org.thoughtcrime.securesms.jobs.MinimalJobSpec;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
-import org.signal.core.util.Debouncer;
-import org.signal.core.util.Util;
-import org.signal.core.util.concurrent.FilteredExecutor;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
+import org.pirtch.core.util.Debouncer;
+import org.pirtch.core.util.Util;
+import org.pirtch.core.util.concurrent.FilteredExecutor;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -62,8 +62,8 @@ public class JobManager implements ConstraintObserver.Notifier {
   public JobManager(@NonNull Application application, @NonNull Configuration configuration) {
     this.application   = application;
     this.configuration = configuration;
-    this.executor      = new FilteredExecutor(configuration.getExecutorFactory().newSingleThreadExecutor("signal-JobManager"), () -> {
-      return ThreadUtil.isMainThread() || Thread.currentThread().getName().equals("Instr: org.thoughtcrime.securesms.testing.SignalTestRunner");
+    this.executor      = new FilteredExecutor(configuration.getExecutorFactory().newSingleThreadExecutor("pirtch-JobManager"), () -> {
+      return ThreadUtil.isMainThread() || Thread.currentThread().getName().equals("Instr: org.thoughtcrime.securesms.testing.PirtchTestRunner");
     });
     this.jobTracker    = configuration.getJobTracker();
     this.jobController = new JobController(application,
@@ -87,7 +87,7 @@ public class JobManager implements ConstraintObserver.Notifier {
         jobStorage.init();
 
         int latestVersion = configuration.getJobMigrator().migrate(jobStorage);
-        SignalStore.misc().setJobManagerVersion(latestVersion);
+        PirtchStore.misc().setJobManagerVersion(latestVersion);
 
         jobController.init();
 

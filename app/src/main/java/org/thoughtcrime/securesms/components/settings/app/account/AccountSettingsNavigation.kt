@@ -9,24 +9,24 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.appsettings.routes.navigateBack
-import org.signal.core.ui.compose.Fragments
-import org.signal.core.ui.compose.split.detailEntry
-import org.signal.core.ui.navigation.LocalResultEventBus
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.core.ui.compose.Fragments
+import org.pirtch.core.ui.compose.split.detailEntry
+import org.pirtch.core.ui.navigation.LocalResultEventBus
 import org.thoughtcrime.securesms.components.settings.app.AutofillDisabled
 import org.thoughtcrime.securesms.components.settings.app.account.authenticator.TotpCodeEntryEntry
 import org.thoughtcrime.securesms.components.settings.app.account.authenticator.TotpSetupEntry
 import org.thoughtcrime.securesms.components.settings.app.account.export.ExportAccountDataEntry
 import org.thoughtcrime.securesms.components.settings.app.account.passkey.PasskeySetupEntry
-import org.thoughtcrime.securesms.components.settings.app.account.signallogin.SettingsSignalLoginDetailsEntry
+import org.thoughtcrime.securesms.components.settings.app.account.pirtchlogin.SettingsPirtchLoginDetailsEntry
 import org.thoughtcrime.securesms.components.settings.app.account.twofactor.TwoFactorNameEntryEntry
 import org.thoughtcrime.securesms.components.settings.app.account.twofactor.toTwoFactorMethod
 import org.thoughtcrime.securesms.delete.DeleteAccountCountryCodeEntry
 import org.thoughtcrime.securesms.delete.DeleteAccountCountrySelected
 import org.thoughtcrime.securesms.delete.DeleteAccountEntry
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.preferences.AdvancedPinSettingsEntry
 
 /**
@@ -36,15 +36,15 @@ import org.thoughtcrime.securesms.preferences.AdvancedPinSettingsEntry
  */
 fun EntryProviderScope<NavKey>.registerAccountRoutes(parentEventEmitter: (AppSettingsNavigationEvent) -> Unit) {
   detailEntry<AppSettingsRoute.AccountRoute.Account> {
-    if (SignalStore.account.isPrimaryDevice) {
+    if (PirtchStore.account.isPrimaryDevice) {
       AccountSettingsEntry(parentEventEmitter = parentEventEmitter)
     } else {
       Fragments.Fragment<LinkedDeviceAccountSettingsFragment>(modifier = Modifier.fillMaxSize())
     }
   }
 
-  detailEntry<AppSettingsRoute.AccountRoute.SignalLoginDetails> {
-    SettingsSignalLoginDetailsEntry(parentEventEmitter = parentEventEmitter)
+  detailEntry<AppSettingsRoute.AccountRoute.PirtchLoginDetails> {
+    SettingsPirtchLoginDetailsEntry(parentEventEmitter = parentEventEmitter)
   }
 
   detailEntry<AppSettingsRoute.AccountRoute.TotpSetup> {

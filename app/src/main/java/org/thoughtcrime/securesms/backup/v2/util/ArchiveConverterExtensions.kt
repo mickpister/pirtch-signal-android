@@ -7,13 +7,13 @@ package org.thoughtcrime.securesms.backup.v2.util
 
 import okio.ByteString
 import okio.ByteString.Companion.toByteString
-import org.signal.archive.proto.FilePointer
-import org.signal.core.util.Base64
-import org.signal.core.util.UuidUtil
-import org.signal.core.util.isNotNullOrBlank
-import org.signal.core.util.logging.Log
-import org.signal.core.util.nullIfBlank
-import org.signal.core.util.orNull
+import org.pirtch.archive.proto.FilePointer
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.UuidUtil
+import org.pirtch.core.util.isNotNullOrBlank
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.nullIfBlank
+import org.pirtch.core.util.orNull
 import org.signal.libsignal.usernames.BaseUsernameException
 import org.signal.libsignal.usernames.Username
 import org.thoughtcrime.securesms.attachments.ArchivedAttachment
@@ -29,10 +29,10 @@ import org.thoughtcrime.securesms.conversation.colors.AvatarColor
 import org.thoughtcrime.securesms.conversation.colors.ChatColors
 import org.thoughtcrime.securesms.database.AttachmentTable
 import org.thoughtcrime.securesms.stickers.StickerLocator
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachmentPointer
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachmentRemoteId
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachmentPointer
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachmentRemoteId
 import java.util.Optional
-import org.signal.archive.proto.AvatarColor as RemoteAvatarColor
+import org.pirtch.archive.proto.AvatarColor as RemoteAvatarColor
 
 private const val TAG = "ArchiveConverter"
 
@@ -98,9 +98,9 @@ fun FilePointer?.toLocalAttachment(
       )
     }
     AttachmentType.TRANSIT -> {
-      val signalAttachmentPointer = SignalServiceAttachmentPointer(
+      val pirtchAttachmentPointer = PirtchServiceAttachmentPointer(
         cdnNumber = locatorInfo.transitCdnNumber ?: Cdn.CDN_0.cdnNumber,
-        remoteId = SignalServiceAttachmentRemoteId.from(locatorInfo.transitCdnKey!!, locatorInfo.transitCdnNumber ?: Cdn.CDN_0.cdnNumber),
+        remoteId = PirtchServiceAttachmentRemoteId.from(locatorInfo.transitCdnKey!!, locatorInfo.transitCdnNumber ?: Cdn.CDN_0.cdnNumber),
         contentType = contentType,
         key = locatorInfo.key.toByteArray(),
         size = Optional.ofNullable(locatorInfo.size),
@@ -122,7 +122,7 @@ fun FilePointer?.toLocalAttachment(
         audioDurationSeconds = this.audioDurationSeconds
       )
       PointerAttachment.forPointer(
-        pointer = Optional.of(signalAttachmentPointer),
+        pointer = Optional.of(pirtchAttachmentPointer),
         stickerLocator = stickerLocator,
         transferState = if (wasDownloaded) AttachmentTable.TRANSFER_NEEDS_RESTORE else AttachmentTable.TRANSFER_PROGRESS_PENDING,
         quote = quote,

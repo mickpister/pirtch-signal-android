@@ -6,9 +6,9 @@
 package org.thoughtcrime.securesms.stories.landing
 
 import android.net.Uri
-import org.signal.blurhash.BlurHash
-import org.signal.core.models.badges.Badge
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.blurhash.BlurHash
+import org.pirtch.core.models.badges.Badge
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.database.model.StoryViewState
 import org.thoughtcrime.securesms.stories.StoryTextPostModel
 

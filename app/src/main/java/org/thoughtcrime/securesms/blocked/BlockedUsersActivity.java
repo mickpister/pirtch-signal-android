@@ -17,7 +17,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
-import org.signal.core.models.recipients.RecipientId;
+import org.pirtch.core.models.recipients.RecipientId;
 import org.thoughtcrime.securesms.ContactSelectionListFragment;
 import org.thoughtcrime.securesms.PassphraseRequiredActivity;
 import org.thoughtcrime.securesms.R;
@@ -25,13 +25,13 @@ import org.thoughtcrime.securesms.components.ContactFilterView;
 import org.thoughtcrime.securesms.contacts.ContactSelectionDisplayMode;
 import org.thoughtcrime.securesms.contacts.paged.ChatType;
 import org.thoughtcrime.securesms.contacts.selection.ContactSelectionArguments;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.util.DynamicNoActionBarTheme;
 import org.thoughtcrime.securesms.util.DynamicTheme;
-import org.signal.core.util.concurrent.LifecycleDisposable;
+import org.pirtch.core.util.concurrent.LifecycleDisposable;
 import org.thoughtcrime.securesms.util.SystemWindowInsetsSetter;
-import org.signal.core.ui.util.ViewUtil;
+import org.pirtch.core.ui.util.ViewUtil;
 
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -132,7 +132,7 @@ public class BlockedUsersActivity extends PassphraseRequiredActivity implements 
 
     if (resolvedRecipient.isPresent() && resolvedRecipient.get().isGroup()) {
       Recipient recipient = resolvedRecipient.get();
-      if (SignalDatabase.groups().isMember(recipient.requireGroupId())) {
+      if (PirtchDatabase.groups().isMember(recipient.requireGroupId())) {
         builder.setTitle(getString(R.string.BlockUnblockDialog_block_and_leave_s, displayName));
         builder.setMessage(R.string.BlockUnblockDialog_you_will_no_longer_receive_messages_or_updates);
       } else {

@@ -7,10 +7,10 @@ import androidx.annotation.Nullable;
 import androidx.annotation.Px;
 import androidx.annotation.StringRes;
 
-import org.signal.remoteconfig.RemoteConfig;
+import org.pirtch.remoteconfig.RemoteConfig;
 import org.thoughtcrime.securesms.R;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
-import org.thoughtcrime.securesms.webrtc.audio.SignalAudioManager;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
+import org.thoughtcrime.securesms.webrtc.audio.PirtchAudioManager;
 
 import java.util.Set;
 
@@ -28,7 +28,7 @@ public final class WebRtcControls {
                                                                GroupCallState.NONE,
                                                                null,
                                                                FoldableState.flat(),
-                                                               SignalAudioManager.AudioDevice.NONE,
+                                                               PirtchAudioManager.AudioDevice.NONE,
                                                                emptySet(),
                                                                false,
                                                                false);
@@ -42,8 +42,8 @@ public final class WebRtcControls {
   private final GroupCallState                      groupCallState;
   private final Long                                participantLimit;
   private final FoldableState                       foldableState;
-  private final SignalAudioManager.AudioDevice      activeDevice;
-  private final Set<SignalAudioManager.AudioDevice> availableDevices;
+  private final PirtchAudioManager.AudioDevice      activeDevice;
+  private final Set<PirtchAudioManager.AudioDevice> availableDevices;
   private final boolean                             isCallLink;
   private final boolean                             hasParticipantOverflow;
 
@@ -57,7 +57,7 @@ public final class WebRtcControls {
          GroupCallState.NONE,
          null,
          FoldableState.flat(),
-         SignalAudioManager.AudioDevice.NONE,
+         PirtchAudioManager.AudioDevice.NONE,
          emptySet(),
          false,
          false);
@@ -72,8 +72,8 @@ public final class WebRtcControls {
                  @NonNull GroupCallState groupCallState,
                  @Nullable Long participantLimit,
                  @NonNull FoldableState foldableState,
-                 @NonNull SignalAudioManager.AudioDevice activeDevice,
-                 @NonNull Set<SignalAudioManager.AudioDevice> availableDevices,
+                 @NonNull PirtchAudioManager.AudioDevice activeDevice,
+                 @NonNull Set<PirtchAudioManager.AudioDevice> availableDevices,
                  boolean isCallLink,
                  boolean hasParticipantOverflow)
   {
@@ -204,11 +204,11 @@ public final class WebRtcControls {
   }
 
   public boolean isBluetoothHeadsetAvailableForAudioToggle() {
-    return availableDevices.contains(SignalAudioManager.AudioDevice.BLUETOOTH);
+    return availableDevices.contains(PirtchAudioManager.AudioDevice.BLUETOOTH);
   }
 
   public boolean isWiredHeadsetAvailableForAudioToggle() {
-    return availableDevices.contains(SignalAudioManager.AudioDevice.WIRED_HEADSET);
+    return availableDevices.contains(PirtchAudioManager.AudioDevice.WIRED_HEADSET);
   }
 
   public boolean isFadeOutEnabled() {

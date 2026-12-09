@@ -7,28 +7,28 @@ import android.database.Cursor
 import androidx.core.content.contentValuesOf
 import net.zetetic.database.sqlcipher.SQLiteDatabase
 import net.zetetic.database.sqlcipher.SQLiteOpenHelper
-import org.signal.core.database.SqlUtil
-import org.signal.core.database.delete
-import org.signal.core.database.insertInto
-import org.signal.core.database.select
-import org.signal.core.database.update
-import org.signal.core.database.updateAll
-import org.signal.core.database.withinTransaction
-import org.signal.core.util.forEach
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToList
-import org.signal.core.util.readToSingleObject
-import org.signal.core.util.requireBlob
-import org.signal.core.util.requireBoolean
-import org.signal.core.util.requireInt
-import org.signal.core.util.requireLong
-import org.signal.core.util.requireNonNullString
-import org.signal.core.util.requireString
-import org.signal.storage.database.DatabaseSecret
-import org.signal.storage.database.DatabaseSecretProvider
-import org.signal.storage.database.SignalDatabaseOpenHelper
-import org.signal.storage.database.SqlCipherDatabaseHook
-import org.signal.storage.database.SqlCipherLibraryLoader
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.database.delete
+import org.pirtch.core.database.insertInto
+import org.pirtch.core.database.select
+import org.pirtch.core.database.update
+import org.pirtch.core.database.updateAll
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.util.forEach
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.readToSingleObject
+import org.pirtch.core.util.requireBlob
+import org.pirtch.core.util.requireBoolean
+import org.pirtch.core.util.requireInt
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.requireNonNullString
+import org.pirtch.core.util.requireString
+import org.pirtch.storage.database.DatabaseSecret
+import org.pirtch.storage.database.DatabaseSecretProvider
+import org.pirtch.storage.database.PirtchDatabaseOpenHelper
+import org.pirtch.storage.database.SqlCipherDatabaseHook
+import org.pirtch.storage.database.SqlCipherLibraryLoader
 import org.thoughtcrime.securesms.jobmanager.persistence.ConstraintSpec
 import org.thoughtcrime.securesms.jobmanager.persistence.DependencySpec
 import org.thoughtcrime.securesms.jobmanager.persistence.FullSpec
@@ -50,7 +50,7 @@ class JobDatabase(
   SqlCipherDatabaseHook(),
   true
 ),
-  SignalDatabaseOpenHelper {
+  PirtchDatabaseOpenHelper {
   private object Jobs {
     const val TABLE_NAME = "job_spec"
     const val ID = "_id"
@@ -513,7 +513,7 @@ class JobDatabase(
   companion object {
     private val TAG = Log.tag(JobDatabase::class.java)
     private const val DATABASE_VERSION = 5
-    private const val DATABASE_NAME = "signal-jobmanager.db"
+    private const val DATABASE_NAME = "pirtch-jobmanager.db"
 
     @SuppressLint("StaticFieldLeak")
     @Volatile

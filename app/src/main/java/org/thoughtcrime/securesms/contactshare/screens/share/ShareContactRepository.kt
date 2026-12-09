@@ -8,11 +8,11 @@ package org.thoughtcrime.securesms.contactshare.screens.share
 import android.content.Context
 import androidx.core.net.toUri
 import kotlinx.coroutines.withContext
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.logging.Log
-import org.signal.core.util.nullIfBlank
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.nullIfBlank
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.contactshare.ADDRESS_PREFIX
 import org.thoughtcrime.securesms.contactshare.Contact
@@ -25,18 +25,18 @@ import org.thoughtcrime.securesms.contactshare.ORGANIZATION_ID
 import org.thoughtcrime.securesms.contactshare.PHONE_PREFIX
 import org.thoughtcrime.securesms.contactshare.PHOTO_ID_ADDRESS_BOOK
 import org.thoughtcrime.securesms.contactshare.PHOTO_ID_NONE
-import org.thoughtcrime.securesms.contactshare.PHOTO_ID_SIGNAL_PROFILE
+import org.thoughtcrime.securesms.contactshare.PHOTO_ID_PIRTCH_PROFILE
 import org.thoughtcrime.securesms.contactshare.SharedContactSource
 import org.thoughtcrime.securesms.contactshare.displayLines
 import org.thoughtcrime.securesms.contactshare.displayText
 import org.thoughtcrime.securesms.contactshare.labelText
-import org.thoughtcrime.securesms.contactshare.resolveSignalRecipient
+import org.thoughtcrime.securesms.contactshare.resolvePirtchRecipient
 import org.thoughtcrime.securesms.contactshare.screens.editname.ContactNameParts
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.profiles.AvatarHelper
 import org.thoughtcrime.securesms.recipients.Recipient
-import org.thoughtcrime.securesms.util.SignalE164Util
+import org.thoughtcrime.securesms.util.PirtchE164Util
 import java.io.IOException
 import java.util.Locale
 
@@ -51,11 +51,11 @@ class ShareContactRepository(
     private val TAG = Log.tag(ShareContactRepository::class)
   }
 
-  suspend fun load(source: SharedContactSource, recipientId: RecipientId?): LoadedContact? = withContext(SignalDispatchers.IO) {
+  suspend fun load(source: SharedContactSource, recipientId: RecipientId?): LoadedContact? = withContext(PirtchDispatchers.IO) {
     val contact = when (source) {
       is SharedContactSource.AddressBook -> reader.readSystemContact(source.contactUri)
       is SharedContactSource.SystemPhone -> reader.readSystemPhone(source.dataUri)
-      is SharedContactSource.SignalContact -> Recipient.resolved(source.recipientId).toSharedContact()
+      is SharedContactSource.PirtchContact -> Recipient.resolved(source.recipientId).toSharedContact()
       is SharedContactSource.VCard -> reader.readVCard(source.uri)
     } ?: return@withContext null
 
@@ -65,7 +65,7 @@ class ShareContactRepository(
   }
 
   /**
-   * Builds a shareable card for a Signal connection that has no address book entry.
+   * Builds a shareable card for a Pirtch connection that has no address book entry.
    *
    * Everything comes from the recipient, so there are no emails, addresses, or organization to offer.
    * A card with no name cannot be rendered by the receiver, so a recipient without one has nothing
@@ -85,14 +85,14 @@ class ShareContactRepository(
 
     val avatar = profilePhotoBlobUri(id)?.let { Contact.Avatar(it.toUri(), true) }
 
-    return Contact(name, null, phoneNumbers, emptyList(), emptyList(), avatar).withSignalIdentity(this)
+    return Contact(name, null, phoneNumbers, emptyList(), emptyList(), avatar).withPirtchIdentity(this)
   }
 
   private fun Recipient.toSharedContactName(): Contact.Name? {
     sharedContactName?.let { return Contact.Name(it.givenName.nullIfBlank(), it.familyName.nullIfBlank(), null, null, null, null) }
 
     val fallback = username.orElse(null).nullIfBlank()
-      ?: e164.orElse(null)?.nullIfBlank()?.let { SignalE164Util.prettyPrint(it) }
+      ?: e164.orElse(null)?.nullIfBlank()?.let { PirtchE164Util.prettyPrint(it) }
       ?: email.orElse(null).nullIfBlank()
       ?: return null
 
@@ -100,19 +100,19 @@ class ShareContactRepository(
   }
 
   /**
-   * Stamps the Signal identity of the person on the card onto it, so the receiver can reach them
+   * Stamps the Pirtch identity of the person on the card onto it, so the receiver can reach them
    * without having to match on a phone number.
    *
    * The nickname and note are the sharer's own, private to them until they share the card. They are
    * carried because the receiver has no other way to learn what the sharer calls this person; a
    * recipient with neither leaves both absent.
    */
-  private fun Contact.withSignalIdentity(recipient: Recipient): Contact {
+  private fun Contact.withPirtchIdentity(recipient: Recipient): Contact {
     if (!RemoteConfig.contactSharingV2) {
       return this
     }
 
-    val nickname = Contact.SignalNickname(
+    val nickname = Contact.PirtchNickname(
       recipient.nickname.givenName.nullIfBlank(),
       recipient.nickname.familyName.nullIfBlank()
     ).takeUnless { it.isEmpty }
@@ -156,17 +156,17 @@ class ShareContactRepository(
   }
 
   private fun toLoadedContact(source: Contact, sendingTo: String, recipientId: RecipientId?, subject: RecipientId? = null): LoadedContact {
-    val signalRecipient = subject ?: source.resolveSignalRecipient()
+    val pirtchRecipient = subject ?: source.resolvePirtchRecipient()
 
-    // An address book card only learns who it is on Signal once its numbers have been looked up, so
+    // An address book card only learns who it is on Pirtch once its numbers have been looked up, so
     // the identity is stamped here rather than by the reader that built it.
-    val contact = if (source.aci == null && signalRecipient != null) {
-      source.withSignalIdentity(Recipient.resolved(signalRecipient))
+    val contact = if (source.aci == null && pirtchRecipient != null) {
+      source.withPirtchIdentity(Recipient.resolved(pirtchRecipient))
     } else {
       source
     }
 
-    val photoOptions = contact.resolvePhotoOptions(signalRecipient)
+    val photoOptions = contact.resolvePhotoOptions(pirtchRecipient)
     val displayName = ContactUtil.getDisplayName(contact)
 
     return LoadedContact(
@@ -257,7 +257,7 @@ class ShareContactRepository(
   }
 
   /** The first option is the default. Sharing no photo is only offered when there is a photo to decline. */
-  private fun Contact.resolvePhotoOptions(signalRecipient: RecipientId?): List<ShareContactState.PhotoOption> {
+  private fun Contact.resolvePhotoOptions(pirtchRecipient: RecipientId?): List<ShareContactState.PhotoOption> {
     val sharedAvatar = this.avatar
 
     val addressBookOption = sharedAvatar?.takeUnless { it.isProfile }?.attachment?.uri?.let { uri ->
@@ -267,17 +267,17 @@ class ShareContactRepository(
       )
     }
 
-    // A card built from a Signal profile already blobbed that photo, so blobbing again would offer
+    // A card built from a Pirtch profile already blobbed that photo, so blobbing again would offer
     // the same image twice.
     val alreadyBlobbed = sharedAvatar?.takeIf { it.isProfile }?.attachment?.uri?.toString()
-    val profileOption = (alreadyBlobbed ?: signalRecipient?.let { profilePhotoBlobUri(it) })?.let { uri ->
+    val profileOption = (alreadyBlobbed ?: pirtchRecipient?.let { profilePhotoBlobUri(it) })?.let { uri ->
       ShareContactState.PhotoOption(
-        id = PHOTO_ID_SIGNAL_PROFILE,
+        id = PHOTO_ID_PIRTCH_PROFILE,
         photo = ShareContactState.ContactPhoto(uri = uri, isProfile = true)
       )
     }
 
-    val options = if (SignalStore.settings.isPreferSystemContactPhotos) {
+    val options = if (PirtchStore.settings.isPreferSystemContactPhotos) {
       listOfNotNull(addressBookOption, profileOption)
     } else {
       listOfNotNull(profileOption, addressBookOption)

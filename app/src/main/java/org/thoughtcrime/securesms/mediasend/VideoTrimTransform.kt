@@ -2,10 +2,10 @@ package org.thoughtcrime.securesms.mediasend
 
 import android.content.Context
 import androidx.annotation.WorkerThread
-import org.signal.core.models.media.Media
-import org.signal.core.models.media.SentMediaQuality
-import org.signal.core.models.media.TransformProperties
-import org.signal.mediasend.screens.edit.video.VideoTrimData
+import org.pirtch.core.models.media.Media
+import org.pirtch.core.models.media.SentMediaQuality
+import org.pirtch.core.models.media.TransformProperties
+import org.pirtch.mediasend.screens.edit.video.VideoTrimData
 
 class VideoTrimTransform(private val data: VideoTrimData) : MediaTransform {
   @WorkerThread

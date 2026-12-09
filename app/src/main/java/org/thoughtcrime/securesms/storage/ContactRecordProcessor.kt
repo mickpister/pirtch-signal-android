@@ -2,35 +2,35 @@ package org.thoughtcrime.securesms.storage
 
 import okio.ByteString
 import okio.ByteString.Companion.toByteString
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.ServiceId.PNI
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.isEmpty
-import org.signal.core.util.isNotEmpty
-import org.signal.core.util.logging.Log
-import org.signal.core.util.nullIfBlank
-import org.signal.core.util.nullIfEmpty
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.ServiceId.PNI
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.isEmpty
+import org.pirtch.core.util.isNotEmpty
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.nullIfBlank
+import org.pirtch.core.util.nullIfEmpty
 import org.thoughtcrime.securesms.crypto.ProfileKeyUtil
 import org.thoughtcrime.securesms.database.RecipientTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.RecipientRecord
 import org.thoughtcrime.securesms.jobs.RetrieveProfileJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.releasechannel.ReleaseChannel
 import org.thoughtcrime.securesms.storage.StorageSyncModels.localToRemoteRecord
-import org.whispersystems.signalservice.api.storage.SignalContactRecord
-import org.whispersystems.signalservice.api.storage.StorageId
-import org.whispersystems.signalservice.api.storage.signalAci
-import org.whispersystems.signalservice.api.storage.signalPni
-import org.whispersystems.signalservice.api.storage.toSignalContactRecord
-import org.whispersystems.signalservice.internal.storage.protos.ContactRecord.IdentityState
+import org.whispersystems.pirtchservice.api.storage.PirtchContactRecord
+import org.whispersystems.pirtchservice.api.storage.StorageId
+import org.whispersystems.pirtchservice.api.storage.pirtchAci
+import org.whispersystems.pirtchservice.api.storage.pirtchPni
+import org.whispersystems.pirtchservice.api.storage.toPirtchContactRecord
+import org.whispersystems.pirtchservice.internal.storage.protos.ContactRecord.IdentityState
 import java.io.IOException
 import java.util.Optional
 import java.util.regex.Pattern
 
 /**
- * Record processor for [SignalContactRecord].
+ * Record processor for [PirtchContactRecord].
  * Handles merging and updating our local store when processing remote contact storage records.
  *
  * @param identityConflictsPendingRepair Populated with storage ids where the only difference is identity key
@@ -41,7 +41,7 @@ class ContactRecordProcessor(
   private val selfE164: String?,
   private val recipientTable: RecipientTable,
   val identityConflictsPendingRepair: MutableSet<StorageId>
-) : DefaultStorageRecordProcessor<SignalContactRecord>() {
+) : DefaultStorageRecordProcessor<PirtchContactRecord>() {
 
   companion object {
     private val TAG = Log.tag(ContactRecordProcessor::class.java)
@@ -56,10 +56,10 @@ class ContactRecordProcessor(
   private var rotateProfileKeyOnBlock = true
 
   constructor(identityConflictsPendingRepair: MutableSet<StorageId>) : this(
-    selfAci = SignalStore.account.aci,
-    selfPni = SignalStore.account.pni,
-    selfE164 = SignalStore.account.e164,
-    recipientTable = SignalDatabase.recipients,
+    selfAci = PirtchStore.account.aci,
+    selfPni = PirtchStore.account.pni,
+    selfE164 = PirtchStore.account.e164,
+    recipientTable = PirtchDatabase.recipients,
     identityConflictsPendingRepair = identityConflictsPendingRepair
   )
 
@@ -71,22 +71,22 @@ class ContactRecordProcessor(
    * could re-register and get a different ACI.
    */
   @Throws(IOException::class)
-  override fun process(remoteRecords: Collection<SignalContactRecord>, keyGenerator: StorageKeyGenerator) {
-    val unregisteredAciOnly: MutableList<SignalContactRecord> = ArrayList()
+  override fun process(remoteRecords: Collection<PirtchContactRecord>, keyGenerator: StorageKeyGenerator) {
+    val unregisteredAciOnly: MutableList<PirtchContactRecord> = ArrayList()
 
     for (remoteRecord in remoteRecords) {
       if (isInvalid(remoteRecord)) {
         continue
       }
 
-      if (remoteRecord.proto.unregisteredAtTimestamp > 0 && remoteRecord.proto.signalAci != null && remoteRecord.proto.signalPni == null && remoteRecord.proto.e164.isBlank()) {
+      if (remoteRecord.proto.unregisteredAtTimestamp > 0 && remoteRecord.proto.pirtchAci != null && remoteRecord.proto.pirtchPni == null && remoteRecord.proto.e164.isBlank()) {
         unregisteredAciOnly.add(remoteRecord)
       }
     }
 
     if (unregisteredAciOnly.size > 0) {
       for (aciOnly in unregisteredAciOnly) {
-        SignalDatabase.recipients.splitForStorageSyncIfNecessary(aciOnly.proto.signalAci!!)
+        PirtchDatabase.recipients.splitForStorageSyncIfNecessary(aciOnly.proto.pirtchAci!!)
       }
     }
 
@@ -100,22 +100,22 @@ class ContactRecordProcessor(
    *
    * Note: This method could be written more succinctly, but the logs are useful :)
    */
-  override fun isInvalid(remote: SignalContactRecord): Boolean {
-    val hasAci = remote.proto.signalAci?.isValid == true
-    val hasPni = remote.proto.signalPni?.isValid == true
+  override fun isInvalid(remote: PirtchContactRecord): Boolean {
+    val hasAci = remote.proto.pirtchAci?.isValid == true
+    val hasPni = remote.proto.pirtchPni?.isValid == true
 
     if (!hasAci && !hasPni) {
       Log.w(TAG, "Found a ContactRecord with neither an ACI nor a PNI -- marking as invalid.")
       return true
     } else if (
       selfAci != null &&
-      selfAci == remote.proto.signalAci ||
-      (selfPni != null && selfPni == remote.proto.signalPni) ||
+      selfAci == remote.proto.pirtchAci ||
+      (selfPni != null && selfPni == remote.proto.pirtchPni) ||
       (selfE164 != null && remote.proto.e164.isNotBlank() && remote.proto.e164 == selfE164)
     ) {
       Log.w(TAG, "Found a ContactRecord for ourselves -- marking as invalid.")
       return true
-    } else if (remote.proto.signalAci == ReleaseChannel.DESKTOP_RELEASE_NOTES_ACI) {
+    } else if (remote.proto.pirtchAci == ReleaseChannel.DESKTOP_RELEASE_NOTES_ACI) {
       Log.w(TAG, "Found a ContactRecord for Desktop's release notes chat -- marking as invalid.")
       return true
     } else if (remote.proto.e164.isNotBlank() && !isValidE164(remote.proto.e164)) {
@@ -126,19 +126,19 @@ class ContactRecordProcessor(
     }
   }
 
-  override fun describeRecord(record: SignalContactRecord): String {
-    return "[${record.proto.signalAci ?: record.proto.signalPni}]"
+  override fun describeRecord(record: PirtchContactRecord): String {
+    return "[${record.proto.pirtchAci ?: record.proto.pirtchPni}]"
   }
 
-  override fun getMatching(remote: SignalContactRecord, keyGenerator: StorageKeyGenerator): Optional<SignalContactRecord> {
-    var found: Optional<RecipientId> = remote.proto.signalAci?.let { recipientTable.getByAci(it) } ?: Optional.empty()
+  override fun getMatching(remote: PirtchContactRecord, keyGenerator: StorageKeyGenerator): Optional<PirtchContactRecord> {
+    var found: Optional<RecipientId> = remote.proto.pirtchAci?.let { recipientTable.getByAci(it) } ?: Optional.empty()
 
     if (found.isEmpty && remote.proto.e164.isNotBlank()) {
       found = recipientTable.getByE164(remote.proto.e164)
     }
 
-    if (found.isEmpty && remote.proto.signalPni != null) {
-      found = recipientTable.getByPni(remote.proto.signalPni!!)
+    if (found.isEmpty && remote.proto.pirtchPni != null) {
+      found = recipientTable.getByPni(remote.proto.pirtchPni!!)
     }
 
     return found
@@ -154,18 +154,18 @@ class ContactRecordProcessor(
           return@map localToRemoteRecord(updatedSettings)
         }
       }
-      .map { record -> SignalContactRecord(record.id, record.proto.contact!!) }
+      .map { record -> PirtchContactRecord(record.id, record.proto.contact!!) }
   }
 
-  override fun merge(remote: SignalContactRecord, local: SignalContactRecord, keyGenerator: StorageKeyGenerator): SignalContactRecord {
+  override fun merge(remote: PirtchContactRecord, local: PirtchContactRecord, keyGenerator: StorageKeyGenerator): PirtchContactRecord {
     val mergedProfileGivenName: String
     val mergedProfileFamilyName: String
 
-    val localAci = local.proto.signalAci
-    val localPni = local.proto.signalPni
+    val localAci = local.proto.pirtchAci
+    val localPni = local.proto.pirtchPni
 
-    val remoteAci = remote.proto.signalAci
-    val remotePni = remote.proto.signalPni
+    val remoteAci = remote.proto.pirtchAci
+    val remotePni = remote.proto.pirtchPni
 
     if (remote.proto.givenName.isNotBlank() || remote.proto.familyName.isNotBlank()) {
       mergedProfileGivenName = remote.proto.givenName
@@ -185,7 +185,7 @@ class ContactRecordProcessor(
     if ((remote.proto.identityState != local.proto.identityState && remote.proto.identityKey.isNotEmpty()) ||
       (remote.proto.identityKey.isNotEmpty() && local.proto.identityKey.isEmpty()) ||
       (remote.proto.identityKey.isNotEmpty() && local.proto.unregisteredAtTimestamp > 0) ||
-      (unrepairableIdentityKeyConflict && !SignalStore.account.isPrimaryDevice)
+      (unrepairableIdentityKeyConflict && !PirtchStore.account.isPrimaryDevice)
     ) {
       mergedIdentityState = remote.proto.identityState
       mergedIdentityKey = remote.proto.identityKey.takeIf { it.isNotEmpty() }?.toByteArray()
@@ -210,7 +210,7 @@ class ContactRecordProcessor(
       local.proto.e164 != remote.proto.e164
 
     if (e164sMatchButPnisDont) {
-      if (SignalStore.account.isPrimaryDevice) {
+      if (PirtchStore.account.isPrimaryDevice) {
         Log.w(TAG, "Matching E164s, but the PNIs differ! Trusting our local pair.")
         // TODO [pnp] Schedule CDS fetch?
         mergedPni = localPni
@@ -221,7 +221,7 @@ class ContactRecordProcessor(
         mergedE164 = remote.proto.e164
       }
     } else if (pnisMatchButE164sDont) {
-      if (SignalStore.account.isPrimaryDevice) {
+      if (PirtchStore.account.isPrimaryDevice) {
         Log.w(TAG, "Matching PNIs, but the E164s differ! Trusting our local pair.")
         // TODO [pnp] Schedule CDS fetch?
         mergedPni = localPni
@@ -239,7 +239,7 @@ class ContactRecordProcessor(
     if (identityKeysExistsAndConflict) {
       if (conflictAci != null) {
         Log.w(TAG, "Identity keys conflict for $conflictAci. Enqueueing a profile fetch.")
-        SignalDatabase.runPostSuccessfulTransaction {
+        PirtchDatabase.runPostSuccessfulTransaction {
           RetrieveProfileJob.enqueueToResolveIdentityKeyConflict(Recipient.trustedPush(conflictAci, mergedPni, mergedE164).id)
         }
       } else {
@@ -249,7 +249,7 @@ class ContactRecordProcessor(
       Log.w(TAG, "Remote identity key is missing for ${localAci ?: localPni}. Keeping ours.")
     }
 
-    val merged = SignalContactRecord.newBuilder(remote.serializedUnknowns).apply {
+    val merged = PirtchContactRecord.newBuilder(remote.serializedUnknowns).apply {
       e164 = mergedE164 ?: ""
       aciBinary = local.proto.aciBinary.nullIfEmpty() ?: remote.proto.aciBinary
       aci = ""
@@ -271,17 +271,17 @@ class ContactRecordProcessor(
       unregisteredAtTimestamp = remote.proto.unregisteredAtTimestamp
       hidden = remote.proto.hidden
       hiddenAtTimestamp = remote.proto.hiddenAtTimestamp
-      systemGivenName = if (SignalStore.account.isPrimaryDevice) local.proto.systemGivenName else remote.proto.systemGivenName
-      systemFamilyName = if (SignalStore.account.isPrimaryDevice) local.proto.systemFamilyName else remote.proto.systemFamilyName
+      systemGivenName = if (PirtchStore.account.isPrimaryDevice) local.proto.systemGivenName else remote.proto.systemGivenName
+      systemFamilyName = if (PirtchStore.account.isPrimaryDevice) local.proto.systemFamilyName else remote.proto.systemFamilyName
       systemNickname = remote.proto.systemNickname
       nickname = remote.proto.nickname
       pniSignatureVerified = (remote.proto.pniSignatureVerified || local.proto.pniSignatureVerified) && mergedPni?.isValid == true
       note = remote.proto.note.nullIfBlank() ?: ""
       sharedName = remote.proto.sharedName
-      avatarColor = if (SignalStore.account.isPrimaryDevice) local.proto.avatarColor else remote.proto.avatarColor
+      avatarColor = if (PirtchStore.account.isPrimaryDevice) local.proto.avatarColor else remote.proto.avatarColor
       notifyForCallsIfMuted = StorageSyncHelper.getOptionalBool(remote.proto.notifyForCallsIfMuted, local.proto.notifyForCallsIfMuted)
       showUnreadReminders = StorageSyncHelper.getOptionalBool(remote.proto.showUnreadReminders, local.proto.showUnreadReminders)
-    }.build().toSignalContactRecord(StorageId.forContact(keyGenerator.generate()))
+    }.build().toPirtchContactRecord(StorageId.forContact(keyGenerator.generate()))
 
     val matchesRemote = doParamsMatch(remote, merged)
     val matchesLocal = doParamsMatch(local, merged)
@@ -298,25 +298,25 @@ class ContactRecordProcessor(
     }
   }
 
-  override fun insertLocal(record: SignalContactRecord) {
+  override fun insertLocal(record: PirtchContactRecord) {
     val profileKeyRotated = recipientTable.applyStorageSyncContactInsert(record, rotateProfileKeyOnBlock)
     if (profileKeyRotated) {
       rotateProfileKeyOnBlock = false
     }
   }
 
-  override fun updateLocal(update: StorageRecordUpdate<SignalContactRecord>) {
+  override fun updateLocal(update: StorageRecordUpdate<PirtchContactRecord>) {
     val profileKeyRotated = recipientTable.applyStorageSyncContactUpdate(update, rotateProfileKeyOnBlock)
     if (profileKeyRotated) {
       rotateProfileKeyOnBlock = false
     }
   }
 
-  override fun compare(lhs: SignalContactRecord, rhs: SignalContactRecord): Int {
+  override fun compare(lhs: PirtchContactRecord, rhs: PirtchContactRecord): Int {
     return if (
-      (lhs.proto.signalAci != null && lhs.proto.aci == rhs.proto.aci && lhs.proto.aciBinary == rhs.proto.aciBinary) ||
+      (lhs.proto.pirtchAci != null && lhs.proto.aci == rhs.proto.aci && lhs.proto.aciBinary == rhs.proto.aciBinary) ||
       (lhs.proto.e164.isNotBlank() && lhs.proto.e164 == rhs.proto.e164) ||
-      (lhs.proto.signalPni != null && lhs.proto.pni == rhs.proto.pni && lhs.proto.pniBinary == rhs.proto.pniBinary)
+      (lhs.proto.pirtchPni != null && lhs.proto.pni == rhs.proto.pni && lhs.proto.pniBinary == rhs.proto.pniBinary)
     ) {
       0
     } else {

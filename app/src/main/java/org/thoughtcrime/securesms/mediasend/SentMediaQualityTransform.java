@@ -5,9 +5,9 @@ import android.content.Context;
 import androidx.annotation.NonNull;
 import androidx.annotation.WorkerThread;
 
-import org.signal.core.models.media.Media;
-import org.signal.core.models.media.TransformProperties;
-import org.signal.core.models.media.SentMediaQuality;
+import org.pirtch.core.models.media.Media;
+import org.pirtch.core.models.media.TransformProperties;
+import org.pirtch.core.models.media.SentMediaQuality;
 
 import java.util.Optional;
 

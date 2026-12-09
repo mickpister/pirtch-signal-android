@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.signal.core.util.orNull
+import org.pirtch.core.util.orNull
 import org.thoughtcrime.securesms.logsubmit.SubmitDebugLogRepository
 
 class SelfVerificationFailureViewModel : ViewModel() {

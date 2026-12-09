@@ -6,4 +6,4 @@
     android:layout_height="1dp"
     android:layout_marginTop="16dp"
     android:layout_marginBottom="16dp"
-    android:background="@color/signal_divider_minor" />
+    android:background="@color/pirtch_divider_minor" />

@@ -13,7 +13,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
@@ -44,7 +44,7 @@ class RecipientTableTest_getRecordsForProfileFetch {
   fun `unregistered recipient uses the longer debounce window`() {
     val recent = recipients.createRecipient("Alice")
     val stale = recipients.createRecipient("Bob")
-    SignalDatabase.recipients.markUnregistered(listOf(recent, stale))
+    PirtchDatabase.recipients.markUnregistered(listOf(recent, stale))
     markFetched(recent, 10.minutes)
     markFetched(stale, 7.hours)
 
@@ -55,21 +55,21 @@ class RecipientTableTest_getRecordsForProfileFetch {
   fun `no thresholds skips debouncing for all recipients`() {
     val registered = recipients.createRecipient("Alice")
     val unregistered = recipients.createRecipient("Bob")
-    SignalDatabase.recipients.markUnregistered(unregistered)
+    PirtchDatabase.recipients.markUnregistered(unregistered)
     markFetched(registered, 1.minutes)
     markFetched(unregistered, 1.minutes)
 
-    val ids = SignalDatabase.recipients.getRecordsForProfileFetch(listOf(registered, unregistered), null, null).map { it.id }
+    val ids = PirtchDatabase.recipients.getRecordsForProfileFetch(listOf(registered, unregistered), null, null).map { it.id }
 
     assertThat(ids).containsExactlyInAnyOrder(registered, unregistered)
   }
 
   private fun markFetched(id: RecipientId, ago: Duration) {
-    SignalDatabase.recipients.markProfilesFetched(listOf(id), (now - ago).inWholeMilliseconds)
+    PirtchDatabase.recipients.markProfilesFetched(listOf(id), (now - ago).inWholeMilliseconds)
   }
 
   private fun fetch(vararg ids: RecipientId): List<RecipientId> {
-    return SignalDatabase.recipients
+    return PirtchDatabase.recipients
       .getRecordsForProfileFetch(ids.toList(), now - 5.minutes, now - 6.hours)
       .map { it.id }
   }

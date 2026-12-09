@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="ShapeAppearanceOverlay.Signal.DonationTogglePill.End" parent="">
+    <style name="ShapeAppearanceOverlay.Pirtch.DonationTogglePill.End" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSizeTopLeft">12dp</item>
         <item name="cornerSizeBottomLeft">12dp</item>
@@ -8,7 +8,7 @@
         <item name="cornerSizeBottomRight">0dp </item>
     </style>
 
-    <style name="ShapeAppearanceOverlay.Signal.DonationTogglePill.Start" parent="">
+    <style name="ShapeAppearanceOverlay.Pirtch.DonationTogglePill.Start" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSizeTopLeft">0dp</item>
         <item name="cornerSizeBottomLeft">0dp</item>

@@ -17,7 +17,7 @@ import androidx.annotation.Nullable;
 import com.airbnb.lottie.SimpleColorFilter;
 
 import org.thoughtcrime.securesms.R;
-import org.signal.core.ui.util.ViewUtil;
+import org.pirtch.core.ui.util.ViewUtil;
 
 public final class ConversationScrollToView extends FrameLayout {
 

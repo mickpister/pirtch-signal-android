@@ -118,10 +118,10 @@ jobs:
 
     - name: Update screenshots
       env:
-        SIGNAL_BUILD_CACHE_URL: ${{ secrets.SIGNAL_BUILD_CACHE_URL }}
-        SIGNAL_BUILD_CACHE_USER: ${{ secrets.SIGNAL_BUILD_CACHE_USER }}
-        SIGNAL_BUILD_CACHE_PASSWORD: ${{ secrets.SIGNAL_BUILD_CACHE_PASSWORD }}
-        SIGNAL_BUILD_CACHE_PUSH: false
+        PIRTCH_BUILD_CACHE_URL: ${{ secrets.PIRTCH_BUILD_CACHE_URL }}
+        PIRTCH_BUILD_CACHE_USER: ${{ secrets.PIRTCH_BUILD_CACHE_USER }}
+        PIRTCH_BUILD_CACHE_PASSWORD: ${{ secrets.PIRTCH_BUILD_CACHE_PASSWORD }}
+        PIRTCH_BUILD_CACHE_PUSH: false
       run: ./gradlew updateScreenshots
 
     - name: Commit and push

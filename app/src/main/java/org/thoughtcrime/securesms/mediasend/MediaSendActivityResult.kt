@@ -6,10 +6,10 @@ import android.os.Parcelable
 import kotlinx.parcelize.Parceler
 import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.TypeParceler
-import org.signal.core.models.media.Media
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.ParcelUtil
-import org.signal.core.util.getParcelableExtraCompat
+import org.pirtch.core.models.media.Media
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.ParcelUtil
+import org.pirtch.core.util.getParcelableExtraCompat
 import org.thoughtcrime.securesms.conversation.MessageSendType
 import org.thoughtcrime.securesms.database.model.Mention
 import org.thoughtcrime.securesms.database.model.StoryType

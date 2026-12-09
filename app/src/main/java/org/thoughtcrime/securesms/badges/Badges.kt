@@ -1,13 +1,13 @@
 package org.thoughtcrime.securesms.badges
 
 import android.net.Uri
-import org.signal.core.models.badges.Badge
-import org.signal.core.models.badges.Badge.Category.Companion.fromCode
-import org.signal.core.util.ScreenDensity
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.badges.Badge
+import org.pirtch.core.models.badges.Badge.Category.Companion.fromCode
+import org.pirtch.core.util.ScreenDensity
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.BuildConfig
 import org.thoughtcrime.securesms.database.model.databaseprotos.BadgeList
-import org.whispersystems.signalservice.api.profiles.SignalServiceProfile
+import org.whispersystems.pirtchservice.api.profiles.PirtchServiceProfile
 import java.math.BigDecimal
 import java.sql.Timestamp
 import java.util.concurrent.TimeUnit
@@ -22,7 +22,7 @@ object Badges {
       .build()
   }
 
-  private fun getBestBadgeImageUriForDevice(serviceBadge: SignalServiceProfile.Badge): Pair<Uri, String> {
+  private fun getBestBadgeImageUriForDevice(serviceBadge: PirtchServiceProfile.Badge): Pair<Uri, String> {
     return when (ScreenDensity.getBestDensityBucketForDevice()) {
       "ldpi" -> Pair(getBadgeImageUri(serviceBadge.sprites6[0]), "ldpi")
       "mdpi" -> Pair(getBadgeImageUri(serviceBadge.sprites6[1]), "mdpi")
@@ -69,7 +69,7 @@ object Badges {
   }
 
   @JvmStatic
-  fun fromServiceBadge(serviceBadge: SignalServiceProfile.Badge): Badge {
+  fun fromServiceBadge(serviceBadge: PirtchServiceProfile.Badge): Badge {
     val uriAndDensity: Pair<Uri, String> = getBestBadgeImageUriForDevice(serviceBadge)
     return Badge(
       serviceBadge.id,

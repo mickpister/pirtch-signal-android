@@ -8,7 +8,7 @@ package org.thoughtcrime.securesms.apkupdate
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 
 /**
  * Receiver that is triggered based on various notification actions that can be taken on update-related notifications.
@@ -18,8 +18,8 @@ class ApkUpdateNotificationReceiver : BroadcastReceiver() {
   companion object {
     private val TAG = Log.tag(ApkUpdateNotificationReceiver::class.java)
 
-    const val ACTION_INITIATE_INSTALL = "signal.apk_update_notification.initiate_install"
-    const val EXTRA_DOWNLOAD_ID = "signal.download_id"
+    const val ACTION_INITIATE_INSTALL = "pirtch.apk_update_notification.initiate_install"
+    const val EXTRA_DOWNLOAD_ID = "pirtch.download_id"
   }
 
   override fun onReceive(context: Context, intent: Intent?) {

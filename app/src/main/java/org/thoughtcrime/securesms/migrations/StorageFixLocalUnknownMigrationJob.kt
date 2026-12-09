@@ -1,13 +1,13 @@
 package org.thoughtcrime.securesms.migrations
 
-import org.signal.core.database.withinTransaction
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobs.MultiDeviceStorageSyncRequestJob
 import org.thoughtcrime.securesms.jobs.StorageSyncJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.keyvalue.manifest
 
 /**
@@ -28,8 +28,8 @@ internal class StorageFixLocalUnknownMigrationJob(
 
   @Suppress("UsePropertyAccessSyntax")
   override fun performMigration() {
-    val localStorageIds = SignalStore.storageService.manifest.storageIds.toSet()
-    val unknownLocalIds = SignalDatabase.unknownStorageIds.getAllUnknownIds().toSet()
+    val localStorageIds = PirtchStore.storageService.manifest.storageIds.toSet()
+    val unknownLocalIds = PirtchDatabase.unknownStorageIds.getAllUnknownIds().toSet()
     val danglingLocalUnknownIds = unknownLocalIds - localStorageIds
 
     if (danglingLocalUnknownIds.isEmpty()) {
@@ -38,13 +38,13 @@ internal class StorageFixLocalUnknownMigrationJob(
 
     Log.w(TAG, "Removing ${danglingLocalUnknownIds.size} dangling unknown ids")
 
-    SignalDatabase.writableDatabase.withinTransaction {
-      SignalDatabase.unknownStorageIds.delete(danglingLocalUnknownIds)
+    PirtchDatabase.writableDatabase.withinTransaction {
+      PirtchDatabase.unknownStorageIds.delete(danglingLocalUnknownIds)
     }
 
     val jobManager = AppDependencies.jobManager
 
-    if (SignalStore.account.isMultiDevice) {
+    if (PirtchStore.account.isMultiDevice) {
       Log.i(TAG, "Multi-device.")
       jobManager.startChain(StorageSyncJob.forLocalChange())
         .then(MultiDeviceStorageSyncRequestJob())

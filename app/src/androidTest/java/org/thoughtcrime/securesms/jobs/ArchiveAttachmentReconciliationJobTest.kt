@@ -30,12 +30,12 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.signal.core.models.backup.MediaName
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.util.Base64.decodeBase64OrThrow
-import org.signal.network.api.ArchiveApiV2
-import org.signal.network.service.ArchiveError
-import org.signal.network.service.ArchiveService
+import org.pirtch.core.models.backup.MediaName
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.util.Base64.decodeBase64OrThrow
+import org.pirtch.network.api.ArchiveApiV2
+import org.pirtch.network.service.ArchiveError
+import org.pirtch.network.service.ArchiveService
 import org.thoughtcrime.securesms.attachments.ArchivedAttachment
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.attachments.PointerAttachment
@@ -44,15 +44,15 @@ import org.thoughtcrime.securesms.backup.v2.MessageBackupTier
 import org.thoughtcrime.securesms.database.AttachmentTable
 import org.thoughtcrime.securesms.database.BackupMediaSnapshotTable.MediaEntry
 import org.thoughtcrime.securesms.database.MessageType
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.JobTracker
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.mms.IncomingMessage
-import org.thoughtcrime.securesms.testing.SignalActivityRule
+import org.thoughtcrime.securesms.testing.PirtchActivityRule
 import org.thoughtcrime.securesms.util.MediaUtil
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachmentPointer
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachmentRemoteId
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachmentPointer
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachmentRemoteId
 import java.io.ByteArrayInputStream
 import java.io.IOException
 import java.util.Optional
@@ -67,7 +67,7 @@ import kotlin.time.Duration.Companion.seconds
 class ArchiveAttachmentReconciliationJobTest {
 
   @get:Rule
-  val harness = SignalActivityRule()
+  val harness = PirtchActivityRule()
 
   private val archiveService: ArchiveService = AppDependencies.archiveService
 
@@ -79,11 +79,11 @@ class ArchiveAttachmentReconciliationJobTest {
 
   @Before
   fun setUp() {
-    SignalStore.backup.backupTier = MessageBackupTier.PAID
-    SignalStore.backup.hasBackupBeenUploaded = true
-    SignalStore.backup.lastAttachmentReconciliationTime = System.currentTimeMillis()
-    SignalStore.backup.localRestoreReconcilePending = false
-    SignalStore.backup.lastUsedMessageCutoffTime = 0
+    PirtchStore.backup.backupTier = MessageBackupTier.PAID
+    PirtchStore.backup.hasBackupBeenUploaded = true
+    PirtchStore.backup.lastAttachmentReconciliationTime = System.currentTimeMillis()
+    PirtchStore.backup.localRestoreReconcilePending = false
+    PirtchStore.backup.lastUsedMessageCutoffTime = 0
 
     AppDependencies.jobManager.addListener(JobTracker.JobFilter { it.factoryKey in watchedJobKeys }, jobListener)
 
@@ -108,7 +108,7 @@ class ArchiveAttachmentReconciliationJobTest {
    */
   @Test
   fun givenLocalRestorePendingAndAttachmentOnCdn_whenIReconcile_thenIExpectItMarkedFinished() {
-    SignalStore.backup.localRestoreReconcilePending = true
+    PirtchStore.backup.localRestoreReconcilePending = true
 
     val attachmentId = seedFinalizedAttachment("remote-key-1".toByteArray(), byteArrayOf(1, 2, 3, 4, 5))
     commitSnapshotFor(attachmentId, cdn = 3)
@@ -116,7 +116,7 @@ class ArchiveAttachmentReconciliationJobTest {
 
     ArchiveAttachmentReconciliationJob(forced = true).run()
 
-    assertThat(SignalDatabase.attachments.getAttachment(attachmentId)!!.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.FINISHED)
+    assertThat(PirtchDatabase.attachments.getAttachment(attachmentId)!!.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.FINISHED)
   }
 
   /**
@@ -131,19 +131,19 @@ class ArchiveAttachmentReconciliationJobTest {
 
     ArchiveAttachmentReconciliationJob(forced = true).run()
 
-    assertThat(SignalDatabase.attachments.getAttachment(attachmentId)!!.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.NONE)
+    assertThat(PirtchDatabase.attachments.getAttachment(attachmentId)!!.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.NONE)
   }
 
   @Test
   fun givenFinishedAttachmentMissingFromCdn_whenIReconcile_thenIExpectItResetToNone() {
     val attachmentId = seedFinalizedAttachment("remote-key-2".toByteArray(), byteArrayOf(6, 7, 8, 9, 10))
-    SignalDatabase.attachments.setArchiveTransferState(attachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
+    PirtchDatabase.attachments.setArchiveTransferState(attachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
     commitSnapshotFor(attachmentId, cdn = 3)
     fakeCdnEmpty()
 
     ArchiveAttachmentReconciliationJob(forced = true).run()
 
-    assertThat(SignalDatabase.attachments.getAttachment(attachmentId)!!.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.NONE)
+    assertThat(PirtchDatabase.attachments.getAttachment(attachmentId)!!.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.NONE)
   }
 
   /**
@@ -153,19 +153,19 @@ class ArchiveAttachmentReconciliationJobTest {
    */
   @Test
   fun givenFinishedMediaMissingFromCdn_whenAnOrdinaryPeriodicReconciliationRuns_thenItHealsToNoneAndReUploadsWithoutANewBackup() {
-    SignalStore.backup.lastAttachmentReconciliationTime = System.currentTimeMillis() - 60.days.inWholeMilliseconds
+    PirtchStore.backup.lastAttachmentReconciliationTime = System.currentTimeMillis() - 60.days.inWholeMilliseconds
 
     val attachmentId = seedFinalizedAttachment("remote-key-periodic".toByteArray(), byteArrayOf(1, 2, 3, 4, 5))
-    SignalDatabase.attachments.setArchiveTransferState(attachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
+    PirtchDatabase.attachments.setArchiveTransferState(attachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
     commitSnapshotFor(attachmentId, cdn = 3)
     fakeCdnEmpty()
 
     ArchiveAttachmentReconciliationJob(forced = false).run()
 
-    val healed = SignalDatabase.attachments.getAttachment(attachmentId)!!
+    val healed = PirtchDatabase.attachments.getAttachment(attachmentId)!!
     assertThat(healed.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.NONE)
     assertThat(healed.archiveCdn).isNull()
-    assertThat(SignalDatabase.attachments.doAnyAttachmentsNeedArchiveUpload()).isTrue()
+    assertThat(PirtchDatabase.attachments.doAnyAttachmentsNeedArchiveUpload()).isTrue()
     assertThat(awaitEnqueuedJob(ArchiveAttachmentBackfillJob.KEY)).isTrue()
     assertThat(enqueuedJobKeys).doesNotContain(BackupMessagesJob.KEY)
     verify(exactly = 0) { BackupMessagesJob.enqueue() }
@@ -178,13 +178,13 @@ class ArchiveAttachmentReconciliationJobTest {
   @Test
   fun givenFinishedMediaStillOnCdn_whenIReconcile_thenItStaysFinished() {
     val attachmentId = seedFinalizedAttachment("remote-key-on-cdn".toByteArray(), byteArrayOf(6, 7, 8, 9, 10))
-    SignalDatabase.attachments.setArchiveTransferState(attachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
+    PirtchDatabase.attachments.setArchiveTransferState(attachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
     commitSnapshotFor(attachmentId, cdn = 3)
     fakeCdnContains(attachmentId, cdn = 3)
 
     ArchiveAttachmentReconciliationJob(forced = true).run()
 
-    assertThat(SignalDatabase.attachments.getAttachment(attachmentId)!!.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.FINISHED)
+    assertThat(PirtchDatabase.attachments.getAttachment(attachmentId)!!.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.FINISHED)
   }
 
   /**
@@ -195,12 +195,12 @@ class ArchiveAttachmentReconciliationJobTest {
   @Test
   fun givenNoneMediaOnCdnButNotInSnapshot_whenIReconcile_thenItIsRecoveredToFinished() {
     val attachmentId = seedFinalizedAttachment("remote-key-flow2".toByteArray(), byteArrayOf(11, 12, 13, 14, 15))
-    SignalDatabase.attachments.setArchiveTransferState(attachmentId, AttachmentTable.ArchiveTransferState.NONE)
+    PirtchDatabase.attachments.setArchiveTransferState(attachmentId, AttachmentTable.ArchiveTransferState.NONE)
     fakeCdnContains(attachmentId, cdn = 3)
 
     ArchiveAttachmentReconciliationJob(forced = true).run()
 
-    assertThat(SignalDatabase.attachments.getAttachment(attachmentId)!!.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.FINISHED)
+    assertThat(PirtchDatabase.attachments.getAttachment(attachmentId)!!.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.FINISHED)
   }
 
   /**
@@ -210,7 +210,7 @@ class ArchiveAttachmentReconciliationJobTest {
   @Test
   fun givenCdnMediaWhoseMessagePredatesTheMessageCutoff_whenIReconcile_thenIExpectItDeletedFromTheCdn() {
     val attachmentId = seedFinalizedAttachment("remote-key-cutoff".toByteArray(), byteArrayOf(21, 22, 23, 24, 25), receivedAt = 10.days)
-    SignalStore.backup.lastUsedMessageCutoffTime = 30.days.inWholeMilliseconds
+    PirtchStore.backup.lastUsedMessageCutoffTime = 30.days.inWholeMilliseconds
     fakeCdnContains(attachmentId, cdn = 3)
 
     ArchiveAttachmentReconciliationJob(forced = true).run()
@@ -225,7 +225,7 @@ class ArchiveAttachmentReconciliationJobTest {
   @Test
   fun givenCdnMediaWhoseMessageIsWithinTheMessageCutoff_whenIReconcile_thenIExpectItProtected() {
     val attachmentId = seedFinalizedAttachment("remote-key-recent".toByteArray(), byteArrayOf(26, 27, 28, 29, 30), receivedAt = 40.days)
-    SignalStore.backup.lastUsedMessageCutoffTime = 30.days.inWholeMilliseconds
+    PirtchStore.backup.lastUsedMessageCutoffTime = 30.days.inWholeMilliseconds
     fakeCdnContains(attachmentId, cdn = 3)
 
     ArchiveAttachmentReconciliationJob(forced = true).run()
@@ -235,16 +235,16 @@ class ArchiveAttachmentReconciliationJobTest {
 
   @Test
   fun givenFirstEverReconciliation_whenIForceIt_thenItStillRunsAndRepairs() {
-    SignalStore.backup.lastAttachmentReconciliationTime = -1
+    PirtchStore.backup.lastAttachmentReconciliationTime = -1
 
     val attachmentId = seedFinalizedAttachment("remote-key-3".toByteArray(), byteArrayOf(11, 12, 13, 14, 15))
-    SignalDatabase.attachments.setArchiveTransferState(attachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
+    PirtchDatabase.attachments.setArchiveTransferState(attachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
     commitSnapshotFor(attachmentId, cdn = 3)
     fakeCdnEmpty()
 
     ArchiveAttachmentReconciliationJob(forced = true).run()
 
-    assertThat(SignalDatabase.attachments.getAttachment(attachmentId)!!.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.NONE)
+    assertThat(PirtchDatabase.attachments.getAttachment(attachmentId)!!.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.NONE)
   }
 
   /**
@@ -253,12 +253,12 @@ class ArchiveAttachmentReconciliationJobTest {
    */
   @Test
   fun givenLocalRestoreReconcilePending_whenReconcileCompletes_thenIExpectFlagClearedAndABackup() {
-    SignalStore.backup.localRestoreReconcilePending = true
+    PirtchStore.backup.localRestoreReconcilePending = true
     fakeCdnEmpty()
 
     ArchiveAttachmentReconciliationJob(forced = true).run()
 
-    assertThat(SignalStore.backup.localRestoreReconcilePending).isFalse()
+    assertThat(PirtchStore.backup.localRestoreReconcilePending).isFalse()
     verify(exactly = 1) { BackupMessagesJob.enqueue() }
   }
 
@@ -274,14 +274,14 @@ class ArchiveAttachmentReconciliationJobTest {
 
     ArchiveAttachmentReconciliationJob(forced = true).run()
 
-    val after = SignalDatabase.attachments.getAttachment(attachmentId)!!
+    val after = PirtchDatabase.attachments.getAttachment(attachmentId)!!
     assertThat(after.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.FINISHED)
     assertThat(after.archiveCdn).isEqualTo(3)
   }
 
   @Test
   fun givenACrawlThatCompletes_whenIReconcile_thenIExpectTheCompletedSnapshotVersionRecorded() {
-    SignalStore.backup.lastCompletedReconciliationSnapshotVersion = -1
+    PirtchStore.backup.lastCompletedReconciliationSnapshotVersion = -1
 
     val attachmentId = seedFinalizedAttachment("remote-key-recorded".toByteArray(), byteArrayOf(1, 2, 3, 4, 5))
     commitSnapshotFor(attachmentId, cdn = 3)
@@ -289,7 +289,7 @@ class ArchiveAttachmentReconciliationJobTest {
 
     ArchiveAttachmentReconciliationJob(forced = true).run()
 
-    assertThat(SignalStore.backup.lastCompletedReconciliationSnapshotVersion).isEqualTo(SignalDatabase.backupMediaSnapshots.getCurrentSnapshotVersion())
+    assertThat(PirtchStore.backup.lastCompletedReconciliationSnapshotVersion).isEqualTo(PirtchDatabase.backupMediaSnapshots.getCurrentSnapshotVersion())
   }
 
   /**
@@ -298,7 +298,7 @@ class ArchiveAttachmentReconciliationJobTest {
    */
   @Test
   fun givenACrawlThatFailsPartWayThrough_whenIReconcile_thenIExpectNoCompletedSnapshotVersionRecorded() {
-    SignalStore.backup.lastCompletedReconciliationSnapshotVersion = -1
+    PirtchStore.backup.lastCompletedReconciliationSnapshotVersion = -1
 
     val attachmentId = seedFinalizedAttachment("remote-key-failed".toByteArray(), byteArrayOf(2, 3, 4, 5, 6))
     commitSnapshotFor(attachmentId, cdn = 3)
@@ -307,7 +307,7 @@ class ArchiveAttachmentReconciliationJobTest {
     val result = ArchiveAttachmentReconciliationJob(forced = true).run()
 
     assertThat(result.isSuccess).isFalse()
-    assertThat(SignalStore.backup.lastCompletedReconciliationSnapshotVersion).isEqualTo(-1L)
+    assertThat(PirtchStore.backup.lastCompletedReconciliationSnapshotVersion).isEqualTo(-1L)
   }
 
   /**
@@ -331,7 +331,7 @@ class ArchiveAttachmentReconciliationJobTest {
   @Test
   fun givenOldSnapshotMediaConfirmedByAnEarlierCrawl_whenIReconcile_thenIExpectTheRowKept() {
     val previouslySeenMediaId = commitRandomSnapshotEntry()
-    SignalDatabase.backupMediaSnapshots.markSeenOnRemote(listOf(previouslySeenMediaId), 1)
+    PirtchDatabase.backupMediaSnapshots.markSeenOnRemote(listOf(previouslySeenMediaId), 1)
     commitRandomSnapshotEntry()
     fakeCdnEmpty()
 
@@ -359,24 +359,24 @@ class ArchiveAttachmentReconciliationJobTest {
    */
   @Test
   fun givenNoBackupUploaded_whenIForceAReconciliation_thenIExpectTheAttemptTimeUnchanged() {
-    SignalStore.backup.hasBackupBeenUploaded = false
-    SignalStore.backup.lastForcedReconciliationAttemptTime = 0
+    PirtchStore.backup.hasBackupBeenUploaded = false
+    PirtchStore.backup.lastForcedReconciliationAttemptTime = 0
     fakeCdnEmpty()
 
     ArchiveAttachmentReconciliationJob(forced = true).run()
 
-    assertThat(SignalStore.backup.lastForcedReconciliationAttemptTime).isEqualTo(0L)
+    assertThat(PirtchStore.backup.lastForcedReconciliationAttemptTime).isEqualTo(0L)
   }
 
   @Test
   fun givenACrawlThatStarts_whenIForceAReconciliation_thenIExpectTheAttemptTimeAdvanced() {
-    SignalStore.backup.lastForcedReconciliationAttemptTime = 0
+    PirtchStore.backup.lastForcedReconciliationAttemptTime = 0
     commitRandomSnapshotEntry()
     fakeCdnEmpty()
 
     ArchiveAttachmentReconciliationJob(forced = true).run()
 
-    assertThat(SignalStore.backup.lastForcedReconciliationAttemptTime).isGreaterThan(0L)
+    assertThat(PirtchStore.backup.lastForcedReconciliationAttemptTime).isGreaterThan(0L)
   }
 
   /**
@@ -385,12 +385,12 @@ class ArchiveAttachmentReconciliationJobTest {
    */
   @Test
   fun givenNoSnapshotYet_whenIForceAReconciliation_thenIExpectTheAttemptTimeUnchanged() {
-    SignalStore.backup.lastForcedReconciliationAttemptTime = 0
+    PirtchStore.backup.lastForcedReconciliationAttemptTime = 0
     fakeCdnEmpty()
 
     ArchiveAttachmentReconciliationJob(forced = true).run()
 
-    assertThat(SignalStore.backup.lastForcedReconciliationAttemptTime).isEqualTo(0L)
+    assertThat(PirtchStore.backup.lastForcedReconciliationAttemptTime).isEqualTo(0L)
   }
 
   /**
@@ -399,12 +399,12 @@ class ArchiveAttachmentReconciliationJobTest {
    */
   @Test
   fun givenNoSnapshotYet_whenIReconcile_thenIExpectNoCompletedSnapshotVersionRecorded() {
-    SignalStore.backup.lastCompletedReconciliationSnapshotVersion = -1
+    PirtchStore.backup.lastCompletedReconciliationSnapshotVersion = -1
     fakeCdnEmpty()
 
     ArchiveAttachmentReconciliationJob(forced = true).run()
 
-    assertThat(SignalStore.backup.lastCompletedReconciliationSnapshotVersion).isEqualTo(-1L)
+    assertThat(PirtchStore.backup.lastCompletedReconciliationSnapshotVersion).isEqualTo(-1L)
   }
 
   // TODO [cody] return after fixing perf problem of restoring thumbnail state
@@ -417,13 +417,13 @@ class ArchiveAttachmentReconciliationJobTest {
   // @Test
   // fun givenRestoredMediaWhoseThumbnailIsOnTheCdn_whenIReconcile_thenIExpectTheThumbnailMarkedFinished() {
   //   val attachmentId = seedArchivedAttachment()
-  //   assertThat(SignalDatabase.attachments.getArchiveThumbnailTransferState(attachmentId)).isEqualTo(AttachmentTable.ArchiveTransferState.NONE)
+  //   assertThat(PirtchDatabase.attachments.getArchiveThumbnailTransferState(attachmentId)).isEqualTo(AttachmentTable.ArchiveTransferState.NONE)
   //
   //   fakeCdnContainsThumbnail(attachmentId, cdn = 3)
   //
   //   ArchiveAttachmentReconciliationJob(forced = true).run()
   //
-  //   assertThat(SignalDatabase.attachments.getArchiveThumbnailTransferState(attachmentId)).isEqualTo(AttachmentTable.ArchiveTransferState.FINISHED)
+  //   assertThat(PirtchDatabase.attachments.getArchiveThumbnailTransferState(attachmentId)).isEqualTo(AttachmentTable.ArchiveTransferState.FINISHED)
   // }
   //
   // @Test
@@ -433,14 +433,14 @@ class ArchiveAttachmentReconciliationJobTest {
   //
   //   ArchiveAttachmentReconciliationJob(forced = true).run()
   //
-  //   assertThat(SignalDatabase.attachments.getArchiveThumbnailTransferState(attachmentId)).isEqualTo(AttachmentTable.ArchiveTransferState.NONE)
+  //   assertThat(PirtchDatabase.attachments.getArchiveThumbnailTransferState(attachmentId)).isEqualTo(AttachmentTable.ArchiveTransferState.NONE)
   // }
 
   // private fun fakeCdnContainsThumbnail(attachmentId: AttachmentId, cdn: Int) {
-  //   val attachment = SignalDatabase.attachments.getAttachment(attachmentId)!!
+  //   val attachment = PirtchDatabase.attachments.getAttachment(attachmentId)!!
   //   val plaintextHash = attachment.dataHash!!.decodeBase64OrThrow()
   //   val remoteKey = attachment.remoteKey!!.decodeBase64OrThrow()
-  //   val mediaId = MediaName.fromPlaintextHashAndRemoteKeyForThumbnail(plaintextHash, remoteKey).toMediaId(SignalStore.backup.mediaRootBackupKey).encode()
+  //   val mediaId = MediaName.fromPlaintextHashAndRemoteKeyForThumbnail(plaintextHash, remoteKey).toMediaId(PirtchStore.backup.mediaRootBackupKey).encode()
   //
   //   coEvery { archiveService.listRemoteMediaObjects(any(), any()) } returns ArchiveApiV2.MediaItemsPage(
   //     storedMediaObjects = listOf(ArchiveApiV2.StoredMediaObject(cdn = cdn, mediaId = mediaId, objectLength = attachment.size)),
@@ -449,15 +449,15 @@ class ArchiveAttachmentReconciliationJobTest {
   // }
 
   private fun oldSnapshotMediaIds(): List<String> {
-    return SignalDatabase.backupMediaSnapshots.getPageOfOldMediaEntries(pageSize = 1_000).map { it.mediaId }
+    return PirtchDatabase.backupMediaSnapshots.getPageOfOldMediaEntries(pageSize = 1_000).map { it.mediaId }
   }
 
   private fun mediaIdFor(attachmentId: AttachmentId): String {
-    val attachment = SignalDatabase.attachments.getAttachment(attachmentId)!!
+    val attachment = PirtchDatabase.attachments.getAttachment(attachmentId)!!
     val plaintextHash = attachment.dataHash!!.decodeBase64OrThrow()
     val remoteKey = attachment.remoteKey!!.decodeBase64OrThrow()
 
-    return MediaName.fromPlaintextHashAndRemoteKey(plaintextHash, remoteKey).toMediaId(SignalStore.backup.mediaRootBackupKey).encode()
+    return MediaName.fromPlaintextHashAndRemoteKey(plaintextHash, remoteKey).toMediaId(PirtchStore.backup.mediaRootBackupKey).encode()
   }
 
   /**
@@ -466,12 +466,12 @@ class ArchiveAttachmentReconciliationJobTest {
   private fun commitRandomSnapshotEntry(): String {
     val plaintextHash = Random.nextBytes(32)
     val remoteKey = Random.nextBytes(32)
-    val mediaId = MediaName.fromPlaintextHashAndRemoteKey(plaintextHash, remoteKey).toMediaId(SignalStore.backup.mediaRootBackupKey).encode()
+    val mediaId = MediaName.fromPlaintextHashAndRemoteKey(plaintextHash, remoteKey).toMediaId(PirtchStore.backup.mediaRootBackupKey).encode()
 
-    SignalDatabase.backupMediaSnapshots.writePendingMediaEntries(
+    PirtchDatabase.backupMediaSnapshots.writePendingMediaEntries(
       listOf(MediaEntry(mediaId = mediaId, cdn = 3, plaintextHash = plaintextHash, remoteKey = remoteKey, isThumbnail = false))
     )
-    SignalDatabase.backupMediaSnapshots.commitPendingRows()
+    PirtchDatabase.backupMediaSnapshots.commitPendingRows()
 
     return mediaId
   }
@@ -503,8 +503,8 @@ class ArchiveAttachmentReconciliationJobTest {
       localBackupKey = null
     )
 
-    val messageId = SignalDatabase.messages.insertMessageInbox(createIncomingMessage(serverTime = 0.days, attachment = attachment)).get().messageId
-    return SignalDatabase.attachments.getAttachmentsForMessage(messageId).first().attachmentId
+    val messageId = PirtchDatabase.messages.insertMessageInbox(createIncomingMessage(serverTime = 0.days, attachment = attachment)).get().messageId
+    return PirtchDatabase.attachments.getAttachmentsForMessage(messageId).first().attachmentId
   }
 
   /**
@@ -522,30 +522,30 @@ class ArchiveAttachmentReconciliationJobTest {
 
   private fun seedFinalizedAttachment(remoteKey: ByteArray, data: ByteArray, receivedAt: Duration = 0.days): AttachmentId {
     val attachment = createAttachmentPointer(remoteKey, data.size)
-    val messageResult = SignalDatabase.messages.insertMessageInbox(createIncomingMessage(serverTime = receivedAt, attachment = attachment)).get()
+    val messageResult = PirtchDatabase.messages.insertMessageInbox(createIncomingMessage(serverTime = receivedAt, attachment = attachment)).get()
     val attachmentId = messageResult.insertedAttachments!![attachment]!!
-    SignalDatabase.attachments.setTransferState(messageResult.messageId, attachmentId, AttachmentTable.TRANSFER_PROGRESS_STARTED)
-    SignalDatabase.attachments.finalizeAttachmentAfterDownload(messageResult.messageId, attachmentId, ByteArrayInputStream(data))
+    PirtchDatabase.attachments.setTransferState(messageResult.messageId, attachmentId, AttachmentTable.TRANSFER_PROGRESS_STARTED)
+    PirtchDatabase.attachments.finalizeAttachmentAfterDownload(messageResult.messageId, attachmentId, ByteArrayInputStream(data))
     return attachmentId
   }
 
   private fun commitSnapshotFor(attachmentId: AttachmentId, cdn: Int) {
-    val attachment = SignalDatabase.attachments.getAttachment(attachmentId)!!
+    val attachment = PirtchDatabase.attachments.getAttachment(attachmentId)!!
     val plaintextHash = attachment.dataHash!!.decodeBase64OrThrow()
     val remoteKey = attachment.remoteKey!!.decodeBase64OrThrow()
-    val mediaId = MediaName.fromPlaintextHashAndRemoteKey(plaintextHash, remoteKey).toMediaId(SignalStore.backup.mediaRootBackupKey).encode()
+    val mediaId = MediaName.fromPlaintextHashAndRemoteKey(plaintextHash, remoteKey).toMediaId(PirtchStore.backup.mediaRootBackupKey).encode()
 
-    SignalDatabase.backupMediaSnapshots.writePendingMediaEntries(
+    PirtchDatabase.backupMediaSnapshots.writePendingMediaEntries(
       listOf(MediaEntry(mediaId = mediaId, cdn = cdn, plaintextHash = plaintextHash, remoteKey = remoteKey, isThumbnail = false))
     )
-    SignalDatabase.backupMediaSnapshots.commitPendingRows()
+    PirtchDatabase.backupMediaSnapshots.commitPendingRows()
   }
 
   private fun fakeCdnContains(attachmentId: AttachmentId, cdn: Int) {
-    val attachment = SignalDatabase.attachments.getAttachment(attachmentId)!!
+    val attachment = PirtchDatabase.attachments.getAttachment(attachmentId)!!
     val plaintextHash = attachment.dataHash!!.decodeBase64OrThrow()
     val remoteKey = attachment.remoteKey!!.decodeBase64OrThrow()
-    val mediaId = MediaName.fromPlaintextHashAndRemoteKey(plaintextHash, remoteKey).toMediaId(SignalStore.backup.mediaRootBackupKey).encode()
+    val mediaId = MediaName.fromPlaintextHashAndRemoteKey(plaintextHash, remoteKey).toMediaId(PirtchStore.backup.mediaRootBackupKey).encode()
 
     coEvery { archiveService.listRemoteMediaObjects(any(), any()) } returns ArchiveApiV2.MediaItemsPage(
       storedMediaObjects = listOf(ArchiveApiV2.StoredMediaObject(cdn = cdn, mediaId = mediaId, objectLength = attachment.size)),
@@ -572,9 +572,9 @@ class ArchiveAttachmentReconciliationJobTest {
   private fun createAttachmentPointer(key: ByteArray, size: Int): Attachment {
     return PointerAttachment.forPointer(
       pointer = Optional.of(
-        SignalServiceAttachmentPointer(
+        PirtchServiceAttachmentPointer(
           cdnNumber = 3,
-          remoteId = SignalServiceAttachmentRemoteId.V4("asdf"),
+          remoteId = PirtchServiceAttachmentRemoteId.V4("asdf"),
           contentType = MediaUtil.IMAGE_JPEG,
           key = key,
           size = Optional.of(size),

@@ -9,7 +9,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * Transport an [EndpointRequest] arrived on. Handlers may match on this to disambiguate the two
- * outer network edges the donation pipeline talks to: Stripe over HTTP and the Signal service over
+ * outer network edges the donation pipeline talks to: Stripe over HTTP and the Pirtch service over
  * the websocket.
  */
 enum class EndpointTransport {
@@ -19,7 +19,7 @@ enum class EndpointTransport {
 
 /**
  * A normalized view of an outbound request, whether it originated from OkHttp (Stripe) or the
- * websocket transport (Signal service). Handlers registered on an [EndpointResponder] are matched
+ * websocket transport (Pirtch service). Handlers registered on an [EndpointResponder] are matched
  * against this shape so a single "state of the world" can drive both edges.
  */
 class EndpointRequest(

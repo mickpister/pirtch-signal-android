@@ -10,10 +10,10 @@ import android.text.method.PasswordTransformationMethod
 import android.widget.EditText
 import com.google.android.material.button.MaterialButton
 import org.thoughtcrime.securesms.R
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
- * The available keyboard input types for Signal PIN entry.
+ * The available keyboard input types for Pirtch PIN entry.
  */
 enum class PinKeyboardType(val code: String) {
   NUMERIC("numeric"),

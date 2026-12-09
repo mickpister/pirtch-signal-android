@@ -24,10 +24,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.collections.immutable.persistentListOf
-import org.signal.core.ui.compose.ComposeFragment
-import org.signal.core.ui.compose.NightPreview
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.ComposeFragment
+import org.pirtch.core.ui.compose.NightPreview
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Rows
 
 class InternalSvrPlaygroundFragment : ComposeFragment() {
 

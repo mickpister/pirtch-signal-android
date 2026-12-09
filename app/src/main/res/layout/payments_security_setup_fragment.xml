@@ -8,12 +8,12 @@
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/signal_m3_toolbar_height"
+        android:layout_height="@dimen/pirtch_m3_toolbar_height"
         android:theme="?actionBarStyle"
         app:layout_constraintTop_toTopOf="parent"
         app:navigationIcon="@drawable/symbol_arrow_start_24"
         app:title="@string/PaymentsSecuritySetupFragment__security_setup"
-        app:titleTextAppearance="@style/TextAppearance.Signal.Body1.Bold" />
+        app:titleTextAppearance="@style/TextAppearance.Pirtch.Body1.Bold" />
 
     <ScrollView
         android:id="@+id/payments_security_setup_scroll_view"
@@ -50,7 +50,7 @@
                 android:layout_marginBottom="12dp"
                 android:gravity="center"
                 android:text="@string/PaymentsSecuritySetupFragment__protect_your_funds"
-                android:textAppearance="@style/TextAppearance.Signal.Title2"
+                android:textAppearance="@style/TextAppearance.Pirtch.Title2"
                 app:layout_constraintBottom_toTopOf="@id/payments_security_setup_fragment_message"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -66,8 +66,8 @@
                 android:gravity="center"
                 android:lineSpacingExtra="6sp"
                 android:text="@string/PaymentsSecuritySetupFragment__help_prevent"
-                android:textAppearance="@style/Signal.Text.BodyMedium"
-                android:textColor="@color/signal_text_secondary"
+                android:textAppearance="@style/Pirtch.Text.BodyMedium"
+                android:textColor="@color/pirtch_text_secondary"
                 app:layout_constraintBottom_toTopOf="@id/payments_security_setup_enable_lock"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -75,7 +75,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/payments_security_setup_enable_lock"
-                style="@style/Signal.Widget.Button.Large.Primary"
+                style="@style/Pirtch.Widget.Button.Large.Primary"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="48dp"
@@ -88,7 +88,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/payments_security_setup_fragment_not_now"
-                style="@style/Signal.Widget.Button.Medium.Secondary"
+                style="@style/Pirtch.Widget.Button.Medium.Secondary"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="48dp"

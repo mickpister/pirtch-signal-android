@@ -2,11 +2,11 @@ package org.thoughtcrime.securesms.conversation.ui.edit
 
 import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.schedulers.Schedulers
-import org.signal.core.util.concurrent.SignalExecutors
+import org.pirtch.core.util.concurrent.PirtchExecutors
 import org.thoughtcrime.securesms.conversation.ConversationMessage
 import org.thoughtcrime.securesms.conversation.v2.data.AttachmentHelper
 import org.thoughtcrime.securesms.database.DatabaseObserver
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.notifications.MarkReadReceiver
 import org.thoughtcrime.securesms.recipients.Recipient
@@ -15,7 +15,7 @@ object EditMessageHistoryRepository {
 
   fun getEditHistory(messageId: Long): Observable<List<ConversationMessage>> {
     return Observable.create { emitter ->
-      val threadId: Long = SignalDatabase.messages.getThreadIdForMessage(messageId)
+      val threadId: Long = PirtchDatabase.messages.getThreadIdForMessage(messageId)
       if (threadId < 0) {
         emitter.onNext(emptyList())
         return@create
@@ -32,14 +32,14 @@ object EditMessageHistoryRepository {
   }
 
   fun markRevisionsRead(messageId: Long) {
-    SignalExecutors.BOUNDED.execute {
-      MarkReadReceiver.process(SignalDatabase.messages.setAllEditMessageRevisionsRead(messageId))
+    PirtchExecutors.BOUNDED.execute {
+      MarkReadReceiver.process(PirtchDatabase.messages.setAllEditMessageRevisionsRead(messageId))
     }
   }
 
   private fun getEditHistorySync(messageId: Long): List<ConversationMessage> {
     val context = AppDependencies.application
-    val records = SignalDatabase
+    val records = PirtchDatabase
       .messages
       .getMessageEditHistory(messageId)
       .toList()
@@ -55,7 +55,7 @@ object EditMessageHistoryRepository {
         fetchAttachments()
       }
 
-    val threadRecipient: Recipient = requireNotNull(SignalDatabase.threads.getRecipientForThreadId(records[0].threadId))
+    val threadRecipient: Recipient = requireNotNull(PirtchDatabase.threads.getRecipientForThreadId(records[0].threadId))
 
     return attachmentHelper
       .buildUpdatedModels(context, records)

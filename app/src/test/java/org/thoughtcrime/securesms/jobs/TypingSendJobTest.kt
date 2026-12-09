@@ -30,21 +30,21 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.signal.libsignal.zkgroup.groups.GroupIdentifier
-import org.signal.network.service.GroupSendDestination
-import org.signal.network.service.GroupSendRecipient
-import org.signal.network.service.MessageService
-import org.signal.network.service.SendRequest
+import org.pirtch.network.service.GroupSendDestination
+import org.pirtch.network.service.GroupSendRecipient
+import org.pirtch.network.service.MessageService
+import org.pirtch.network.service.SendRequest
 import org.thoughtcrime.securesms.crypto.SealedSenderAccessUtil
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
-import org.whispersystems.signalservice.api.crypto.ContentHint
-import org.whispersystems.signalservice.api.crypto.EnvelopeContent
-import org.whispersystems.signalservice.internal.push.TypingMessage
+import org.whispersystems.pirtchservice.api.crypto.ContentHint
+import org.whispersystems.pirtchservice.api.crypto.EnvelopeContent
+import org.whispersystems.pirtchservice.internal.push.TypingMessage
 import java.io.IOException
 import java.util.Optional
 
@@ -63,7 +63,7 @@ class TypingSendJobTest {
 
   @Before
   fun setUp() {
-    every { recipients.signalStore.settings.isTypingIndicatorsEnabled } returns true
+    every { recipients.pirtchStore.settings.isTypingIndicatorsEnabled } returns true
 
     mockkStatic(SealedSenderAccessUtil::class)
     every { SealedSenderAccessUtil.getSealedSenderAccessFor(any<Recipient>()) } returns null
@@ -132,7 +132,7 @@ class TypingSendJobTest {
 
   @Test
   fun `nothing is sent when typing indicators are disabled`() {
-    every { recipients.signalStore.settings.isTypingIndicatorsEnabled } returns false
+    every { recipients.pirtchStore.settings.isTypingIndicatorsEnabled } returns false
 
     assertThat(runJob(threadFor(alice), typing = true).isSuccess).isTrue()
     verifyNothingSent()
@@ -140,7 +140,7 @@ class TypingSendJobTest {
 
   @Test
   fun `nothing is sent to a blocked recipient`() {
-    SignalDatabase.recipients.setBlocked(alice, true, System.currentTimeMillis())
+    PirtchDatabase.recipients.setBlocked(alice, true, System.currentTimeMillis())
     Recipient.live(alice).refresh()
 
     assertThat(runJob(threadFor(alice), typing = true).isSuccess).isTrue()
@@ -150,7 +150,7 @@ class TypingSendJobTest {
   @Test
   fun `nothing is sent to a group we are no longer in`() {
     val group = recipients.createGroup(alice, bob)
-    SignalDatabase.groups.setMember(group.groupId, false)
+    PirtchDatabase.groups.setMember(group.groupId, false)
 
     assertThat(runJob(threadFor(group.recipientId), typing = true).isSuccess).isTrue()
     verifyNothingSent()
@@ -164,14 +164,14 @@ class TypingSendJobTest {
 
   @Test
   fun `fails without sending when we are not registered`() {
-    every { recipients.signalStore.account.isRegistered } returns false
+    every { recipients.pirtchStore.account.isRegistered } returns false
     Recipient.live(recipients.self).refresh()
 
     assertThat(runJob(threadFor(alice), typing = true).isFailure).isTrue()
     verifyNothingSent()
   }
 
-  private fun threadFor(id: RecipientId): Long = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(id))
+  private fun threadFor(id: RecipientId): Long = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(id))
 
   private fun runJob(threadId: Long, typing: Boolean): Job.Result {
     val job = TypingSendJob(threadId, typing)

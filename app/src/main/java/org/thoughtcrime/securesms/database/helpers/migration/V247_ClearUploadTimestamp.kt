@@ -13,7 +13,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * but with a no-longer-matching digest. This migration set the upload timestamp to 1 for all uploaded attachments so that we don't re-use them.
  */
 @Suppress("ClassName")
-object V247_ClearUploadTimestamp : SignalDatabaseMigration {
+object V247_ClearUploadTimestamp : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("UPDATE attachment SET upload_timestamp = 1 WHERE upload_timestamp > 0")
   }

@@ -22,19 +22,19 @@ import androidx.annotation.Nullable;
 import com.google.android.gms.common.ConnectionResult;
 import com.google.android.gms.common.GoogleApiAvailability;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.gcm.FcmUtil;
 import org.thoughtcrime.securesms.jobmanager.Job;
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint;
 import org.thoughtcrime.securesms.keyvalue.SettingsValues.ForceWebsocketMode;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.messages.IncomingMessageObserver;
-import org.thoughtcrime.securesms.net.SignalNetwork;
+import org.thoughtcrime.securesms.net.PirtchNetwork;
 import org.thoughtcrime.securesms.transport.RetryLaterException;
-import org.signal.core.util.PlayServicesUtil;
-import org.whispersystems.signalservice.api.RequestResultUtil;
-import org.signal.network.exceptions.NonSuccessfulResponseCodeException;
+import org.pirtch.core.util.PlayServicesUtil;
+import org.whispersystems.pirtchservice.api.RequestResultUtil;
+import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException;
 
 import java.io.IOException;
 import java.util.Optional;
@@ -72,7 +72,7 @@ public class FcmRefreshJob extends BaseJob {
 
   @Override
   public void onRun() throws Exception {
-    if (SignalStore.account().isUnauthorizedReceived()) {
+    if (PirtchStore.account().isUnauthorizedReceived()) {
       Log.i(TAG, "No longer authorized. Ignoring.");
       return;
     }
@@ -91,7 +91,7 @@ public class FcmRefreshJob extends BaseJob {
         Log.w(TAG, "We were able to get a token despite Play Services being missing!");
       }
       
-      String oldToken = SignalStore.account().getFcmToken();
+      String oldToken = PirtchStore.account().getFcmToken();
 
       if (!token.get().equals(oldToken)) {
         int oldLength = oldToken != null ? oldToken.length() : -1;
@@ -100,21 +100,21 @@ public class FcmRefreshJob extends BaseJob {
         Log.i(TAG, "Token didn't change.");
       }
 
-      RequestResultUtil.successOrThrowNoError(SignalNetwork.accountApi().setFcmToken(token.get()));
-      SignalStore.account().setFcmToken(token.get());
+      RequestResultUtil.successOrThrowNoError(PirtchNetwork.accountApi().setFcmToken(token.get()));
+      PirtchStore.account().setFcmToken(token.get());
 
-      if (!SignalStore.account().isFcmEnabled()) {
+      if (!PirtchStore.account().isFcmEnabled()) {
         Log.w(TAG, "We had no Play Services, but were still able to get an FCM token! Re-enabling.");
-        SignalStore.account().setFcmEnabled(true);
+        PirtchStore.account().setFcmEnabled(true);
         AppDependencies.getJobManager().add(new RefreshAttributesJob());
         AppDependencies.resetNetwork();
         AppDependencies.startNetwork();
         IncomingMessageObserver.stopForegroundService(context);
       }
 
-      if (SignalStore.settings().getForceWebsocketMode() == ForceWebsocketMode.ENABLED_AUTOMATICALLY) {
+      if (PirtchStore.settings().getForceWebsocketMode() == ForceWebsocketMode.ENABLED_AUTOMATICALLY) {
         Log.i(TAG, "FCM succeeded while in auto-enabled websocket mode. Reverting to disabled.");
-        SignalStore.settings().setForceWebsocketMode(ForceWebsocketMode.DISABLED_AUTOMATICALLY);
+        PirtchStore.settings().setForceWebsocketMode(ForceWebsocketMode.DISABLED_AUTOMATICALLY);
         IncomingMessageObserver.stopForegroundService(context);
         AppDependencies.resetNetwork();
         AppDependencies.startNetwork();
@@ -132,25 +132,25 @@ public class FcmRefreshJob extends BaseJob {
 
     if (status == PlayServicesUtil.PlayServicesStatus.MISSING) {
       Log.w(TAG, "This was a check where we tried to get a token despite having no Play Services. We failed. Marking down the time.");
-      SignalStore.misc().setLastMissingPlayServicesFcmVerificationTime(System.currentTimeMillis());
+      PirtchStore.misc().setLastMissingPlayServicesFcmVerificationTime(System.currentTimeMillis());
 
-      if (SignalStore.account().isFcmEnabled()) {
+      if (PirtchStore.account().isFcmEnabled()) {
         Log.w(TAG, "Play Services are no longer available, and we failed to fetch a token. Disabling FCM.");
-        SignalStore.account().setFcmEnabled(false);
-        SignalStore.account().setFcmToken(null);
+        PirtchStore.account().setFcmEnabled(false);
+        PirtchStore.account().setFcmToken(null);
         AppDependencies.getJobManager().add(new RefreshAttributesJob());
         AppDependencies.resetNetwork();
         AppDependencies.startNetwork();
       }
     } else if (status == PlayServicesUtil.PlayServicesStatus.SUCCESS &&
-               SignalStore.settings().getForceWebsocketMode() == ForceWebsocketMode.DISABLED_AUTOMATICALLY &&
-               System.currentTimeMillis() - SignalStore.account().getFcmTokenLastSetTime() > TimeUnit.DAYS.toMillis(3))
+               PirtchStore.settings().getForceWebsocketMode() == ForceWebsocketMode.DISABLED_AUTOMATICALLY &&
+               System.currentTimeMillis() - PirtchStore.account().getFcmTokenLastSetTime() > TimeUnit.DAYS.toMillis(3))
     {
       Log.w(TAG, "FCM has been failing for over 3 days despite Play Services being available. Auto-enabling forced websocket mode so the user can still get messages.");
-      SignalStore.settings().setForceWebsocketMode(ForceWebsocketMode.ENABLED_AUTOMATICALLY);
+      PirtchStore.settings().setForceWebsocketMode(ForceWebsocketMode.ENABLED_AUTOMATICALLY);
       AppDependencies.resetNetwork();
       AppDependencies.startNetwork();
-    } else if (SignalStore.settings().getForceWebsocketMode() == ForceWebsocketMode.DISABLED_BY_USER) {
+    } else if (PirtchStore.settings().getForceWebsocketMode() == ForceWebsocketMode.DISABLED_BY_USER) {
       Log.w(TAG, "FCM is failing, but the user has explicitly disabled forced websocket mode. Not auto-enabling.");
     }
   }

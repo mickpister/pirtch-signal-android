@@ -6,8 +6,8 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
-import org.signal.core.ui.util.SpanUtil
-import org.signal.core.util.requireDrawable
+import org.pirtch.core.ui.util.SpanUtil
+import org.pirtch.core.util.requireDrawable
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.badges.BadgeImageView
 import org.thoughtcrime.securesms.components.AvatarImageView
@@ -19,7 +19,7 @@ import org.thoughtcrime.securesms.util.adapter.mapping.LayoutFactory
 import org.thoughtcrime.securesms.util.adapter.mapping.MappingAdapter
 import org.thoughtcrime.securesms.util.adapter.mapping.MappingViewHolder
 import org.thoughtcrime.securesms.util.visible
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Renders a Recipient as a row item with an icon, avatar, label/status, and admin state.
@@ -106,7 +106,7 @@ object RecipientPreference {
         if (recipient.isSystemContact) {
           SpannableStringBuilder(recipient.getDisplayName(context)).apply {
             val drawable = context.requireDrawable(CoreUiR.drawable.symbol_person_circle_24).apply {
-              setTint(ContextCompat.getColor(context, CoreUiR.color.signal_colorOnSurface))
+              setTint(ContextCompat.getColor(context, CoreUiR.color.pirtch_colorOnSurface))
             }
             SpanUtil.appendCenteredImageSpan(this, drawable, 16, 16)
           }

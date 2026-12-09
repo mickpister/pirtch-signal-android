@@ -16,8 +16,8 @@ import androidx.fragment.app.setFragmentResult
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.navigation.fragment.navArgs
-import org.signal.core.ui.enableEdgeToEdge
-import org.signal.core.util.logging.Log
+import org.pirtch.core.ui.enableEdgeToEdge
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.ViewBinderDelegate
 import org.thoughtcrime.securesms.components.settings.app.subscription.PayPalRepository
@@ -49,7 +49,7 @@ class PayPalConfirmationDialogFragment : DialogFragment(R.layout.donation_webvie
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    setStyle(STYLE_NO_FRAME, R.style.Signal_DayNight_Dialog_FullScreen)
+    setStyle(STYLE_NO_FRAME, R.style.Pirtch_DayNight_Dialog_FullScreen)
   }
 
   override fun onGetLayoutInflater(savedInstanceState: Bundle?): LayoutInflater {

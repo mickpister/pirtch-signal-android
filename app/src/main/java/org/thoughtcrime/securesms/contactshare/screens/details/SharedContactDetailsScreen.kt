@@ -48,15 +48,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Dividers
-import org.signal.core.ui.compose.DropdownMenus
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.glide.compose.GlideImage
-import org.signal.glide.decryptableuri.DecryptableUri
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Dividers
+import org.pirtch.core.ui.compose.DropdownMenus
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.glide.compose.GlideImage
+import org.pirtch.glide.decryptableuri.DecryptableUri
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.avatar.fallback.FallbackAvatar
 import org.thoughtcrime.securesms.avatar.fallback.FallbackAvatarImage
@@ -65,7 +65,7 @@ import org.thoughtcrime.securesms.contactshare.screens.details.SharedContactDeta
 import org.thoughtcrime.securesms.contactshare.screens.details.SharedContactDetailsState.DetailKind
 import org.thoughtcrime.securesms.contactshare.screens.details.SharedContactDetailsState.DetailRow
 import org.thoughtcrime.securesms.conversation.colors.AvatarColor
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /** Matches the share screen, so icons and text line up across both. */
 private val LEADING_COLUMN_WIDTH = 72.dp
@@ -288,7 +288,7 @@ private fun DetailRowItem(
   val isPressed by interactionSource.collectIsPressedAsState()
   val menuActions = rememberMenuActions(contextMenu)
 
-  val highlightColor = SignalTheme.colors.colorSurface5
+  val highlightColor = PirtchTheme.colors.colorSurface5
   val highlight by animateColorAsState(
     // copy(alpha = 0f) rather than Color.Transparent, which would fade through grey.
     targetValue = if (isPressed || contextMenu != null) highlightColor else highlightColor.copy(alpha = 0f),
@@ -381,13 +381,13 @@ private fun LeadingIcon(iconRes: Int) {
 }
 
 private fun ContactAction.iconRes(): Int = when (this) {
-  ContactAction.INVITE_TO_SIGNAL -> CoreUiR.drawable.symbol_invite_24
+  ContactAction.INVITE_TO_PIRTCH -> CoreUiR.drawable.symbol_invite_24
   ContactAction.ADD_TO_PHONE_CONTACTS -> CoreUiR.drawable.symbol_person_circle_24
   ContactAction.ADD_TO_GROUP -> R.drawable.symbol_plus_circle_24
 }
 
 private fun ContactAction.labelRes(): Int = when (this) {
-  ContactAction.INVITE_TO_SIGNAL -> R.string.SharedContactDetailsScreen__invite_to_signal
+  ContactAction.INVITE_TO_PIRTCH -> R.string.SharedContactDetailsScreen__invite_to_pirtch
   ContactAction.ADD_TO_PHONE_CONTACTS -> R.string.SharedContactDetailsScreen__add_to_phone_contacts
   ContactAction.ADD_TO_GROUP -> R.string.SharedContactDetailsScreen__add_to_a_group
 }
@@ -420,7 +420,7 @@ private class RetainedActions(var value: List<DetailAction> = emptyList())
 
 @DayNightPreviews
 @Composable
-private fun SharedContactDetailsOnSignalPreview() {
+private fun SharedContactDetailsOnPirtchPreview() {
   Previews.Preview {
     SharedContactDetailsScreen(state = previewState(), onEvent = {})
   }
@@ -436,9 +436,9 @@ private fun SharedContactDetailsWithNicknameAndNotePreview() {
 
 @DayNightPreviews
 @Composable
-private fun SharedContactDetailsNotOnSignalPreview() {
+private fun SharedContactDetailsNotOnPirtchPreview() {
   Previews.Preview {
-    SharedContactDetailsScreen(state = previewState(isOnSignal = false), onEvent = {})
+    SharedContactDetailsScreen(state = previewState(isOnPirtch = false), onEvent = {})
   }
 }
 
@@ -455,7 +455,7 @@ private fun SharedContactDetailsMinimalPreview() {
 private fun SharedContactDetailsWithOrganizationPreview() {
   Previews.Preview {
     SharedContactDetailsScreen(
-      state = previewState().copy(organization = "Signal Messenger"),
+      state = previewState().copy(organization = "Pirtch Messenger"),
       onEvent = {}
     )
   }
@@ -512,7 +512,7 @@ private fun SharedContactDetailsAddressContextMenuPreview() {
 }
 
 private fun previewState(
-  isOnSignal: Boolean = true,
+  isOnPirtch: Boolean = true,
   withNicknameAndNote: Boolean = false,
   withDetails: Boolean = true
 ): SharedContactDetailsState {
@@ -533,9 +533,9 @@ private fun previewState(
   return SharedContactDetailsState(
     displayName = "Paige Hall",
     photoUri = "",
-    signalRecipientId = if (isOnSignal) RecipientId.from(1L) else null,
+    pirtchRecipientId = if (isOnPirtch) RecipientId.from(1L) else null,
     actions = SharedContactDetailsViewModel.contactActionsFor(
-      isOnSignal = isOnSignal,
+      isOnPirtch = isOnPirtch,
       hasInviteTarget = withDetails,
       hasAnythingToSave = withDetails
     ),

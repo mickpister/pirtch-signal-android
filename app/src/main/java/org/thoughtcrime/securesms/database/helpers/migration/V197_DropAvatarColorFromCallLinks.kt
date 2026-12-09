@@ -12,7 +12,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Because getting the color is a simple modulo operation, there is no need to store it in the database.
  */
 @Suppress("ClassName")
-object V197_DropAvatarColorFromCallLinks : SignalDatabaseMigration {
+object V197_DropAvatarColorFromCallLinks : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("ALTER TABLE call_link DROP COLUMN avatar_color")
   }

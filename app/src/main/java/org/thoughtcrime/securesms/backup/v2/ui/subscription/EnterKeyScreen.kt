@@ -39,11 +39,11 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.signal.core.models.AccountEntropyPool
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.horizontalGutters
-import org.signal.passwordmanager.compose.attachPasswordAutoFillHelper
-import org.signal.passwordmanager.compose.passwordAutoFillHelper
+import org.pirtch.core.models.AccountEntropyPool
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.horizontalGutters
+import org.pirtch.passwordmanager.compose.attachPasswordAutoFillHelper
+import org.pirtch.passwordmanager.compose.passwordAutoFillHelper
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.TemporaryScreenshotSecurity
 import org.thoughtcrime.securesms.fonts.MonoTypeface

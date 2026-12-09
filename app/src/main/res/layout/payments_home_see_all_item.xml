@@ -10,4 +10,4 @@
     android:paddingStart="16dp"
     android:paddingEnd="16dp"
     android:text="@string/PaymentsHomeFragment__see_all"
-    android:textAppearance="@style/Signal.Text.Body" />
+    android:textAppearance="@style/Pirtch.Text.Body" />

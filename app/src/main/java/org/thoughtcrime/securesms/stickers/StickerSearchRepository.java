@@ -5,14 +5,14 @@ import android.database.Cursor;
 import androidx.annotation.NonNull;
 import androidx.annotation.WorkerThread;
 
-import org.signal.core.models.database.StickerRecord;
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.emoji.EmojiUtil;
+import org.pirtch.core.models.database.StickerRecord;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.emoji.EmojiUtil;
 import org.thoughtcrime.securesms.database.AttachmentTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.StickerTables;
 import org.thoughtcrime.securesms.database.StickerTables.StickerRecordReader;
-import org.signal.emoji.EmojiSource;
+import org.pirtch.emoji.EmojiSource;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -27,8 +27,8 @@ public final class StickerSearchRepository {
   private final AttachmentTable attachmentDatabase;
 
   public StickerSearchRepository() {
-    this.stickerDatabase    = SignalDatabase.stickers();
-    this.attachmentDatabase = SignalDatabase.attachments();
+    this.stickerDatabase    = PirtchDatabase.stickers();
+    this.attachmentDatabase = PirtchDatabase.attachments();
   }
 
   public @NonNull Single<List<StickerRecord>> searchByEmoji(@NonNull String emoji) {
@@ -40,7 +40,7 @@ public final class StickerSearchRepository {
   }
 
   public void searchByEmoji(@NonNull String emoji, @NonNull Callback<List<StickerRecord>> callback) {
-    SignalExecutors.BOUNDED.execute(() -> {
+    PirtchExecutors.BOUNDED.execute(() -> {
       callback.onResult(searchByEmojiSync(emoji));
     });
   }
@@ -64,7 +64,7 @@ public final class StickerSearchRepository {
   }
 
   public void getStickerFeatureAvailability(@NonNull Callback<Boolean> callback) {
-    SignalExecutors.BOUNDED.execute(() -> {
+    PirtchExecutors.BOUNDED.execute(() -> {
       callback.onResult(getStickerFeatureAvailabilitySync());
     });
   }

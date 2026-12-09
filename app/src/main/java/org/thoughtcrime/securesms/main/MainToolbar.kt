@@ -68,25 +68,25 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.DropdownMenus
-import org.signal.core.ui.compose.IconButtons
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.TextFields
-import org.signal.core.ui.compose.Tooltips
-import org.signal.core.ui.compose.circularReveal
-import org.signal.core.ui.compose.statusBarsCompat
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.DropdownMenus
+import org.pirtch.core.ui.compose.IconButtons
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.TextFields
+import org.pirtch.core.ui.compose.Tooltips
+import org.pirtch.core.ui.compose.circularReveal
+import org.pirtch.core.ui.compose.statusBarsCompat
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.avatar.AvatarImage
 import org.thoughtcrime.securesms.calls.log.CallLogFilter
 import org.thoughtcrime.securesms.components.compose.ActionModeTopBar
 import org.thoughtcrime.securesms.components.settings.app.subscription.BadgeImageSmall
 import org.thoughtcrime.securesms.conversationlist.model.ConversationFilter
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.recipients.rememberRecipientField
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 interface MainToolbarCallback {
   fun onNewGroupClick()
@@ -273,14 +273,14 @@ private fun SearchToolbar(
           onClick = callback::onCloseSearchClick
         ) {
           Icon(
-            imageVector = SignalIcons.ArrowStart.imageVector,
+            imageVector = PirtchIcons.ArrowStart.imageVector,
             contentDescription = stringResource(R.string.MainToolbar__close_search_content_description)
           )
         }
       },
       trailingIcon = {
         Row {
-          if (SignalStore.labs.betterSearch) {
+          if (PirtchStore.labs.betterSearch) {
             Box(contentAlignment = Alignment.TopEnd) {
               IconButtons.IconButton(
                 onClick = callback::onSearchFilterClick
@@ -333,7 +333,7 @@ private fun SearchToolbar(
       },
       modifier = modifier
         .background(color = state.toolbarColor ?: MaterialTheme.colorScheme.surface)
-        .height(dimensionResource(R.dimen.signal_m3_toolbar_height))
+        .height(dimensionResource(R.dimen.pirtch_m3_toolbar_height))
         .padding(horizontal = 16.dp, vertical = 10.dp)
         .fillMaxWidth()
         .focusRequester(focusRequester)
@@ -364,7 +364,7 @@ private fun ArchiveToolbar(
         callback.onCloseArchiveClick()
       }) {
         Icon(
-          imageVector = SignalIcons.ArrowStart.imageVector,
+          imageVector = PirtchIcons.ArrowStart.imageVector,
           contentDescription = stringResource(R.string.CallScreenTopBar__go_back)
         )
       }
@@ -442,7 +442,7 @@ private fun PrimaryToolbar(
       NotificationProfileAction(state, callback)
       ProxyAction(state, callback)
 
-      if (state.destination == MainListRoute.Stories && SignalStore.labs.storyArchive) {
+      if (state.destination == MainListRoute.Stories && PirtchStore.labs.storyArchive) {
         IconButtons.IconButton(
           onClick = callback::onStoryArchiveClick
         ) {
@@ -460,7 +460,7 @@ private fun PrimaryToolbar(
         }
       ) {
         Icon(
-          imageVector = SignalIcons.Search.imageVector,
+          imageVector = PirtchIcons.Search.imageVector,
           contentDescription = stringResource(R.string.conversation_list_search_description)
         )
       }
@@ -779,7 +779,7 @@ private fun ChatDropdownItems(state: MainToolbarState, callback: MainToolbarCall
     }
   )
 
-  if (SignalStore.labs.starredMessages) {
+  if (PirtchStore.labs.starredMessages) {
     DropdownMenus.Item(
       leadingIconResId = R.drawable.symbol_star_24,
       text = {

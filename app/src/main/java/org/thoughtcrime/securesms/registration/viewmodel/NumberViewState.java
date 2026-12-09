@@ -10,7 +10,7 @@ import com.google.i18n.phonenumbers.NumberParseException;
 import com.google.i18n.phonenumbers.PhoneNumberUtil;
 import com.google.i18n.phonenumbers.Phonenumber;
 
-import org.signal.core.util.E164Util;
+import org.pirtch.core.util.E164Util;
 
 import java.util.Objects;
 

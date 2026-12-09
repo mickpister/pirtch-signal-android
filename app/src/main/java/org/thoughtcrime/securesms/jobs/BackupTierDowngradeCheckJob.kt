@@ -7,8 +7,8 @@ package org.thoughtcrime.securesms.jobs
 
 import androidx.annotation.VisibleForTesting
 import arrow.core.Either
-import org.signal.core.util.logging.Log
-import org.signal.network.service.ArchiveError
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.service.ArchiveError
 import org.thoughtcrime.securesms.backup.v2.BackupRepository
 import org.thoughtcrime.securesms.backup.v2.MessageBackupTier
 import org.thoughtcrime.securesms.dependencies.AppDependencies
@@ -16,7 +16,7 @@ import org.thoughtcrime.securesms.jobmanager.CoroutineJob
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.jobs.protos.BackupTierDowngradeCheckJobData
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import kotlin.time.Duration.Companion.days
 
 /**
@@ -53,25 +53,25 @@ class BackupTierDowngradeCheckJob private constructor(
   }
 
   override suspend fun doRun(): Result {
-    if (!SignalStore.account.isRegistered) {
+    if (!PirtchStore.account.isRegistered) {
       Log.i(TAG, "Not registered. Nothing to confirm.")
       return Result.success()
     }
 
-    if (SignalStore.account.isPrimaryDevice) {
+    if (PirtchStore.account.isPrimaryDevice) {
       Log.i(TAG, "Primary device owns its own tier. Nothing to confirm.")
       return Result.success()
     }
 
-    if (SignalStore.backup.backupTier == null) {
+    if (PirtchStore.backup.backupTier == null) {
       Log.i(TAG, "We already have no tier. Nothing to confirm.")
       return Result.success()
     }
 
     return when (val result = BackupRepository.getBackupTierWithoutDowngrade()) {
       is Either.Right -> {
-        Log.i(TAG, "Service says we're on ${result.value}. Applying it over our local tier of ${SignalStore.backup.backupTier}.", true)
-        SignalStore.backup.backupTier = result.value
+        Log.i(TAG, "Service says we're on ${result.value}. Applying it over our local tier of ${PirtchStore.backup.backupTier}.", true)
+        PirtchStore.backup.backupTier = result.value
         Result.success()
       }
 
@@ -97,8 +97,8 @@ class BackupTierDowngradeCheckJob private constructor(
       is ArchiveError.CredentialError.ZkVerificationFailed,
       is ArchiveError.ApplicationError -> {
         val tier = MessageBackupTier.fromBackupLevel(remoteBackupTier)
-        Log.w(TAG, "Service could not tell us our tier ($error). Deferring to the account record and applying $tier over ${SignalStore.backup.backupTier}.", true)
-        SignalStore.backup.backupTier = tier
+        Log.w(TAG, "Service could not tell us our tier ($error). Deferring to the account record and applying $tier over ${PirtchStore.backup.backupTier}.", true)
+        PirtchStore.backup.backupTier = tier
         Result.success()
       }
     }

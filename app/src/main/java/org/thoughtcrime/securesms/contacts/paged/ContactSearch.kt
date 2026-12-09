@@ -28,16 +28,16 @@ import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.collections.immutable.persistentHashMapOf
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.FastScrollerState
-import org.signal.core.ui.compose.LazyColumnFastScroller
-import org.signal.core.ui.compose.LocalFragmentManager
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.util.SpanUtil
-import org.signal.core.util.logging.Log
-import org.signal.emoji.Emojifier
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.FastScrollerState
+import org.pirtch.core.ui.compose.LazyColumnFastScroller
+import org.pirtch.core.ui.compose.LocalFragmentManager
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.util.SpanUtil
+import org.pirtch.core.util.logging.Log
+import org.pirtch.emoji.Emojifier
 import org.thoughtcrime.securesms.R
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.stories.settings.custom.PrivateStorySettingsFragment
 import org.thoughtcrime.securesms.stories.settings.my.MyStorySettingsFragment
 import org.thoughtcrime.securesms.stories.settings.privacy.ChooseInitialMyStoryMembershipBottomSheetDialogFragment
@@ -45,7 +45,7 @@ import org.thoughtcrime.securesms.util.adapter.mapping.compose.MappingEntryProvi
 import org.thoughtcrime.securesms.util.adapter.mapping.compose.MappingLazyColumn
 import org.thoughtcrime.securesms.util.adapter.mapping.compose.MappingLazyListController
 import org.thoughtcrime.securesms.util.adapter.mapping.compose.rememberMappingEntryProvider
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * A composable that displays a paged, selectable contact list driven by a [ContactSearchViewModel].
@@ -229,7 +229,7 @@ private class DefaultClickCallbacks(
 
   override fun onStoryClicked(view: View, story: ContactSearchData.Story, isSelected: Boolean) {
     Log.d(TAG, "onStoryClicked()")
-    if (story.recipient.isMyStory && !SignalStore.story.userHasBeenNotifiedAboutStories) {
+    if (story.recipient.isMyStory && !PirtchStore.story.userHasBeenNotifiedAboutStories) {
       fragmentManager?.let { ChooseInitialMyStoryMembershipBottomSheetDialogFragment.show(it) }
     } else {
       toggle(view, story, isSelected)
@@ -298,7 +298,7 @@ private class DefaultStoryContextMenuCallbacks(
     MaterialAlertDialogBuilder(ctx)
       .setTitle(R.string.ContactSearchMediator__delete_story)
       .setMessage(ctx.getString(R.string.ContactSearchMediator__delete_the_custom, story.recipient.getDisplayName(ctx)))
-      .setPositiveButton(SpanUtil.color(ContextCompat.getColor(ctx, CoreUiR.color.signal_colorError), ctx.getString(R.string.ContactSearchMediator__delete))) { _, _ -> viewModel.deletePrivateStory(story) }
+      .setPositiveButton(SpanUtil.color(ContextCompat.getColor(ctx, CoreUiR.color.pirtch_colorError), ctx.getString(R.string.ContactSearchMediator__delete))) { _, _ -> viewModel.deletePrivateStory(story) }
       .setNegativeButton(android.R.string.cancel) { _, _ -> }
       .show()
   }

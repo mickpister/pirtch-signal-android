@@ -14,7 +14,7 @@ import com.bumptech.glide.load.ImageHeaderParserUtils
 import com.bumptech.glide.load.Options
 import com.bumptech.glide.load.ResourceDecoder
 import com.bumptech.glide.load.engine.Resource
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import java.io.IOException
 import java.io.InputStream
 

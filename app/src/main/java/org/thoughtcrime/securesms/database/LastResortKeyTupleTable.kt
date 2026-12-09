@@ -7,11 +7,11 @@ package org.thoughtcrime.securesms.database
 
 import android.content.Context
 import android.database.sqlite.SQLiteConstraintException
-import org.signal.core.database.insertInto
-import org.signal.core.database.select
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToList
-import org.signal.core.util.requireNonNullBlob
+import org.pirtch.core.database.insertInto
+import org.pirtch.core.database.select
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.requireNonNullBlob
 import org.signal.libsignal.protocol.ReusedBaseKeyException
 import org.signal.libsignal.protocol.ecc.ECPublicKey
 
@@ -21,7 +21,7 @@ import org.signal.libsignal.protocol.ecc.ECPublicKey
  *
  * Entries in this table are unique and an error will be thrown on trying to insert a duplicate.
  */
-class LastResortKeyTupleTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTable(context, databaseHelper) {
+class LastResortKeyTupleTable(context: Context, databaseHelper: PirtchDatabase) : DatabaseTable(context, databaseHelper) {
 
   companion object {
     private val TAG = Log.tag(LastResortKeyTupleTable::class)

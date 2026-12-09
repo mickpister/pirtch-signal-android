@@ -1,8 +1,8 @@
 syntax = "proto3";
 
-package signal.backup;
+package pirtch.backup;
 
-option java_package = "org.signal.archive.proto";
+option java_package = "org.pirtch.archive.proto";
 option swift_prefix = "BackupProto_";
 
 message BackupInfo {
@@ -698,8 +698,8 @@ message ContactAttachment {
     string nickname = 6;
   }
 
-  // The sharer's Signal nickname for this contact
-  message SignalNickname {
+  // The sharer's Pirtch nickname for this contact
+  message PirtchNickname {
     string given = 1;
     string family = 2;
   }
@@ -759,7 +759,7 @@ message ContactAttachment {
   optional FilePointer avatar = 6;
   string organization = 7;
   bytes aci = 8; // should be 16 bytes
-  optional SignalNickname nickname = 9; // absent iff both `given` and `family` are empty
+  optional PirtchNickname nickname = 9; // absent iff both `given` and `family` are empty
   string note = 10;
 }
 
@@ -794,7 +794,7 @@ message LinkPreview {
 // A FilePointer on a message that has additional
 // metadata that applies only to message attachments.
 message MessageAttachment {
-  // Similar to SignalService.AttachmentPointer.Flags,
+  // Similar to PirtchService.AttachmentPointer.Flags,
   // but explicitly mutually exclusive. Note the different raw values
   // (non-zero starting values are not supported in proto3.)
   enum Flag {
@@ -808,7 +808,7 @@ message MessageAttachment {
   Flag flag = 2;
   bool wasDownloaded = 3;
   // Cross-client identifier for this attachment among all attachments on the
-  // owning message. See: SignalService.AttachmentPointer.clientUuid.
+  // owning message. See: PirtchService.AttachmentPointer.clientUuid.
   optional bytes clientUuid = 4;
 }
 
@@ -1046,7 +1046,7 @@ message GroupCall {
 message SimpleChatUpdate {
   enum Type {
     UNKNOWN = 0; // Importers should skip the update without throwing an error.
-    JOINED_SIGNAL = 1;
+    JOINED_PIRTCH = 1;
     IDENTITY_UPDATE = 2;
     IDENTITY_VERIFIED = 3;
     IDENTITY_DEFAULT = 4; // marking as unverified

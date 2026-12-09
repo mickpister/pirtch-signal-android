@@ -36,7 +36,7 @@
                 android:layout_marginEnd="@dimen/dsl_settings_gutter"
                 android:gravity="center"
                 android:text="@string/SubscribeThanksForYourSupportBottomSheetDialogFragment__thanks_for_your_support"
-                android:textAppearance="@style/Signal.Text.TitleLarge"
+                android:textAppearance="@style/Pirtch.Text.TitleLarge"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/thanks_bottom_sheet_badge" />
@@ -49,8 +49,8 @@
                 android:layout_marginTop="6dp"
                 android:layout_marginEnd="@dimen/dsl_settings_gutter"
                 android:gravity="center"
-                android:textAppearance="@style/Signal.Text.BodyLarge"
-                android:textColor="@color/signal_colorOnSurfaceVariant"
+                android:textAppearance="@style/Pirtch.Text.BodyLarge"
+                android:textColor="@color/pirtch_colorOnSurfaceVariant"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/thanks_bottom_sheet_heading"
@@ -98,14 +98,14 @@
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
                 android:text="@string/SubscribeThanksForYourSupportBottomSheetDialogFragment__display_on_profile"
-                android:textAppearance="@style/TextAppearance.Signal.Body1"
+                android:textAppearance="@style/TextAppearance.Pirtch.Body1"
                 app:layout_constraintEnd_toStartOf="@id/thanks_bottom_sheet_switch"
                 app:layout_constraintHorizontal_chainStyle="spread"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/thanks_bottom_sheet_subhead" />
 
             <com.google.android.material.materialswitch.MaterialSwitch
-                style="@style/Widget.Signal.CompoundButton.MaterialSwitch"
+                style="@style/Widget.Pirtch.CompoundButton.MaterialSwitch"
                 android:id="@+id/thanks_bottom_sheet_switch"
                 android:layout_width="wrap_content"
                 android:layout_height="48sp"
@@ -125,15 +125,15 @@
                 android:layout_marginTop="12dp"
                 android:layout_marginEnd="40dp"
                 android:text="@string/ThanksForYourSupportBottomSheetFragment__when_you_have_more"
-                android:textAppearance="@style/Signal.Text.BodyMedium"
-                android:textColor="@color/signal_colorOnSurfaceVariant"
+                android:textAppearance="@style/Pirtch.Text.BodyMedium"
+                android:textColor="@color/pirtch_colorOnSurfaceVariant"
                 android:visibility="gone"
                 app:layout_constraintTop_toBottomOf="@id/thanks_bottom_sheet_control_outline"
                 tools:visibility="visible" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/thanks_bottom_sheet_done"
-                style="@style/Signal.Widget.Button.Large.Primary"
+                style="@style/Pirtch.Widget.Button.Large.Primary"
                 android:layout_width="0dp"
                 android:layout_height="48sp"
                 android:layout_marginStart="@dimen/dsl_settings_gutter"

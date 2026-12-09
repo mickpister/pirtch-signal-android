@@ -25,15 +25,15 @@ import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.signal.core.ui.enableEdgeToEdge
-import org.signal.core.util.concurrent.LifecycleDisposable
-import org.signal.donations.StripeIntentAccessor
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.ui.enableEdgeToEdge
+import org.pirtch.core.util.concurrent.LifecycleDisposable
+import org.pirtch.donations.StripeIntentAccessor
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.ProgressCardDialogFragment
 import org.thoughtcrime.securesms.components.ViewBinderDelegate
 import org.thoughtcrime.securesms.components.settings.app.subscription.donate.DonationWebViewOnBackPressedCallback
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
 import org.thoughtcrime.securesms.databinding.DonationWebviewFragmentBinding
 import org.thoughtcrime.securesms.util.Environment
@@ -64,7 +64,7 @@ class Stripe3DSDialogFragment : DialogFragment(R.layout.donation_webview_fragmen
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    setStyle(STYLE_NO_FRAME, R.style.Signal_DayNight_Dialog_FullScreen)
+    setStyle(STYLE_NO_FRAME, R.style.Pirtch_DayNight_Dialog_FullScreen)
   }
 
   override fun onGetLayoutInflater(savedInstanceState: Bundle?): LayoutInflater {
@@ -130,7 +130,7 @@ class Stripe3DSDialogFragment : DialogFragment(R.layout.donation_webview_fragmen
       progress.show(parentFragmentManager, null)
 
       withContext(Dispatchers.Default) {
-        SignalDatabase.inAppPayments.update(args.waitingForAuthPayment)
+        PirtchDatabase.inAppPayments.update(args.waitingForAuthPayment)
       }
 
       progress.dismissAllowingStateLoss()

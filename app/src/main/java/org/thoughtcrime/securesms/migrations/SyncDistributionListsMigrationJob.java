@@ -3,11 +3,11 @@ package org.thoughtcrime.securesms.migrations;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.logging.Log;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.logging.Log;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.jobmanager.Job;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.storage.StorageSyncHelper;
 
@@ -43,12 +43,12 @@ public final class SyncDistributionListsMigrationJob extends MigrationJob {
 
   @Override
   public void performMigration() {
-    if (SignalStore.account().getAci() == null) {
+    if (PirtchStore.account().getAci() == null) {
       Log.w(TAG, "Self not yet available.");
       return;
     }
 
-    List<RecipientId> listRecipients = SignalDatabase.distributionLists()
+    List<RecipientId> listRecipients = PirtchDatabase.distributionLists()
                                                      .getAllListRecipients()
                                                      .stream()
                                                      .filter(id -> {
@@ -62,7 +62,7 @@ public final class SyncDistributionListsMigrationJob extends MigrationJob {
                                                      })
                                                      .collect(Collectors.toList());
 
-    SignalDatabase.recipients().markNeedsSync(listRecipients);
+    PirtchDatabase.recipients().markNeedsSync(listRecipients);
     StorageSyncHelper.scheduleSyncForDataChange();
   }
 

@@ -15,10 +15,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import org.signal.core.ui.compose.Dividers
-import org.signal.core.ui.compose.Rows
-import org.signal.core.ui.compose.Rows.TextAndLabel
-import org.signal.core.ui.compose.Texts
+import org.pirtch.core.ui.compose.Dividers
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.Rows.TextAndLabel
+import org.pirtch.core.ui.compose.Texts
 import org.thoughtcrime.securesms.components.settings.conversation.CallRowResources
 import org.thoughtcrime.securesms.database.CallTable
 import org.thoughtcrime.securesms.database.model.MessageRecord

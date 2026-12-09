@@ -29,8 +29,8 @@
         android:layout_marginEnd="2dp"
         android:gravity="center"
         android:includeFontPadding="true"
-        android:textAppearance="@style/Signal.Text.LabelLarge"
-        android:textColor="@color/signal_text_primary"
+        android:textAppearance="@style/Pirtch.Text.LabelLarge"
+        android:textColor="@color/pirtch_text_primary"
         tools:ignore="SpUsage"
         tools:text="24" />
 </LinearLayout>

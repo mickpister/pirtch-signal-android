@@ -53,9 +53,9 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
-import org.signal.core.ui.compose.AllNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.RtlPreview
+import org.pirtch.core.ui.compose.AllNightPreviews
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.RtlPreview
 import org.thoughtcrime.securesms.components.webrtc.BroadcastVideoSink
 import org.webrtc.VideoFrame
 import org.webrtc.VideoSink

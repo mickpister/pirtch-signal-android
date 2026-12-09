@@ -1,11 +1,11 @@
 package org.thoughtcrime.securesms.conversation.v2
 
 import android.content.Context
-import org.signal.core.models.ServiceId
-import org.signal.core.util.groups.GroupNotAMemberException
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.util.groups.GroupNotAMemberException
 import org.thoughtcrime.securesms.crypto.ProfileKeyUtil
 import org.thoughtcrime.securesms.database.MessageTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.GroupRecord
 import org.thoughtcrime.securesms.database.model.MessageId
 import org.thoughtcrime.securesms.dependencies.AppDependencies
@@ -15,10 +15,10 @@ import org.thoughtcrime.securesms.mms.OutgoingMessage
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.transport.UndeliverableMessageException
 import org.thoughtcrime.securesms.util.GroupUtil
-import org.whispersystems.signalservice.api.crypto.ContentHint
-import org.whispersystems.signalservice.api.messages.SendMessageResult
-import org.whispersystems.signalservice.api.messages.SignalServiceDataMessage
-import org.whispersystems.signalservice.api.messages.SignalServiceDataMessage.Companion.newBuilder
+import org.whispersystems.pirtchservice.api.crypto.ContentHint
+import org.whispersystems.pirtchservice.api.messages.SendMessageResult
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceDataMessage
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceDataMessage.Companion.newBuilder
 import java.io.IOException
 import kotlin.jvm.optionals.getOrNull
 import kotlin.time.Duration.Companion.milliseconds
@@ -36,7 +36,7 @@ object PinSendUtil {
     val groupId = if (threadRecipient.isPushV2Group) threadRecipient.requireGroupId().requireV2() else null
 
     if (groupId != null) {
-      val groupRecord: GroupRecord? = SignalDatabase.groups.getGroup(groupId).getOrNull()
+      val groupRecord: GroupRecord? = PirtchDatabase.groups.getGroup(groupId).getOrNull()
 
       if (groupRecord != null && !groupRecord.isActive) {
         throw UndeliverableMessageException("Cannot pin messages in an inactive group!")
@@ -54,7 +54,7 @@ object PinSendUtil {
       .withExpiration((message.expiresIn / 1000).toInt())
       .withProfileKey(ProfileKeyUtil.getSelfProfileKey().serialize())
       .withPinnedMessage(
-        SignalServiceDataMessage.PinnedMessage(
+        PirtchServiceDataMessage.PinnedMessage(
           targetAuthor = ServiceId.parseOrThrow(message.messageExtras!!.pinnedMessage!!.targetAuthorAci),
           targetSentTimestamp = message.messageExtras.pinnedMessage.targetTimestamp,
           pinDurationInSeconds = message.messageExtras.pinnedMessage.pinDurationInSeconds.takeIf { it != MessageTable.PIN_FOREVER }?.toInt(),
@@ -64,7 +64,7 @@ object PinSendUtil {
       .build()
 
     return if (includeSelf) {
-      listOf(AppDependencies.signalServiceMessageSender.sendSyncMessage(message))
+      listOf(AppDependencies.pirtchServiceMessageSender.sendSyncMessage(message))
     } else {
       GroupSendUtil.sendResendableDataMessage(
         applicationContext,
@@ -87,7 +87,7 @@ object PinSendUtil {
     val builder = newBuilder()
     val groupId = if (threadRecipient.isPushV2Group) threadRecipient.requireGroupId().requireV2() else null
     if (groupId != null) {
-      val groupRecord: GroupRecord? = SignalDatabase.groups.getGroup(groupId).getOrNull()
+      val groupRecord: GroupRecord? = PirtchDatabase.groups.getGroup(groupId).getOrNull()
 
       if (groupRecord != null && !groupRecord.isActive) {
         throw UndeliverableMessageException("Cannot unpin messages in an inactive group!")
@@ -105,7 +105,7 @@ object PinSendUtil {
       .withTimestamp(sentTime)
       .withProfileKey(ProfileKeyUtil.getSelfProfileKey().serialize())
       .withUnpinnedMessage(
-        SignalServiceDataMessage.UnpinnedMessage(
+        PirtchServiceDataMessage.UnpinnedMessage(
           targetAuthor = targetAuthor,
           targetSentTimestamp = targetSentTimestamp
         )
@@ -113,7 +113,7 @@ object PinSendUtil {
       .build()
 
     return if (includeSelf) {
-      listOf(AppDependencies.signalServiceMessageSender.sendSyncMessage(message))
+      listOf(AppDependencies.pirtchServiceMessageSender.sendSyncMessage(message))
     } else {
       GroupSendUtil.sendResendableDataMessage(
         applicationContext,

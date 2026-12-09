@@ -8,14 +8,14 @@ package org.thoughtcrime.securesms.conversation.plaintext
 import android.content.Context
 import android.webkit.MimeTypeMap
 import androidx.annotation.VisibleForTesting
-import org.signal.core.util.EventTimer
-import org.signal.core.util.ParallelEventTimer
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.EventTimer
+import org.pirtch.core.util.ParallelEventTimer
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment
 import org.thoughtcrime.securesms.database.MentionUtil
 import org.thoughtcrime.securesms.database.MessageTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.Mention
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord
 import org.thoughtcrime.securesms.database.model.Quote
@@ -91,7 +91,7 @@ object PlaintextExportRepository {
 
         val extraDataTimer = ParallelEventTimer()
 
-        MessageTable.mmsReaderFor(SignalDatabase.messages.getConversation(threadId, dateReceiveOrderBy = "ASC")).use { reader ->
+        MessageTable.mmsReaderFor(PirtchDatabase.messages.getConversation(threadId, dateReceiveOrderBy = "ASC")).use { reader ->
           while (true) {
             if (cancellationSignal.isCancelled()) return false
 
@@ -131,7 +131,7 @@ object PlaintextExportRepository {
 
             try {
               zipOut.putNextEntry(ZipEntry("$sanitizedName/media/${pending.exportedName}"))
-              SignalDatabase.attachments.getAttachmentStream(pending.attachment.attachmentId, 0).use { input ->
+              PirtchDatabase.attachments.getAttachmentStream(pending.attachment.attachmentId, 0).use { input ->
                 input.copyTo(zipOut)
               }
               zipOut.closeEntry()
@@ -168,23 +168,23 @@ object PlaintextExportRepository {
 
   private fun fetchExtraData(batch: List<MmsMessageRecord>, extraDataTimer: ParallelEventTimer): ExtraMessageData {
     val messageIds = batch.map { it.id }
-    val executor = SignalExecutors.BOUNDED
+    val executor = PirtchExecutors.BOUNDED
 
     val attachmentsFuture = executor.submitTyped {
       extraDataTimer.timeEvent("attachments") {
-        SignalDatabase.attachments.getAttachmentsForMessages(messageIds)
+        PirtchDatabase.attachments.getAttachmentsForMessages(messageIds)
       }
     }
 
     val mentionsFuture = executor.submitTyped {
       extraDataTimer.timeEvent("mentions") {
-        SignalDatabase.mentions.getMentionsForMessages(messageIds)
+        PirtchDatabase.mentions.getMentionsForMessages(messageIds)
       }
     }
 
     val pollsFuture = executor.submitTyped {
       extraDataTimer.timeEvent("polls") {
-        SignalDatabase.polls.getPollsForMessages(messageIds)
+        PirtchDatabase.polls.getPollsForMessages(messageIds)
       }
     }
 
@@ -197,8 +197,8 @@ object PlaintextExportRepository {
 
   @VisibleForTesting
   internal fun getExportStats(threadId: Long): ExportStats {
-    val messageCount = SignalDatabase.messages.getMessageCountForThread(threadId)
-    val attachmentCount = SignalDatabase.attachments.getPlaintextExportableAttachmentCountForThread(threadId)
+    val messageCount = PirtchDatabase.messages.getMessageCountForThread(threadId)
+    val attachmentCount = PirtchDatabase.attachments.getPlaintextExportableAttachmentCountForThread(threadId)
     return ExportStats(messageCount, attachmentCount)
   }
 
@@ -405,7 +405,7 @@ object PlaintextExportRepository {
       message.isProfileChange -> "$timestamp Profile updated"
       message.isChangeNumber -> "$timestamp Phone number changed"
       message.isCallLog -> formatCallMessage(context, message, timestamp)
-      message.isJoined -> "$timestamp ${getSenderName(context, message)} joined Signal"
+      message.isJoined -> "$timestamp ${getSenderName(context, message)} joined Pirtch"
       message.isGroupV1MigrationEvent -> "$timestamp Group upgraded to new group type"
       message.isPaymentNotification -> "$timestamp Payment sent/received"
       else -> "$timestamp System message"

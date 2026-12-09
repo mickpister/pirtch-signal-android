@@ -10,7 +10,7 @@ import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.components.AvatarImageView;
 import org.thoughtcrime.securesms.payments.preferences.PaymentsHomeAdapter;
 import org.thoughtcrime.securesms.payments.preferences.model.PaymentItem;
-import org.signal.core.ui.util.SpanUtil;
+import org.pirtch.core.ui.util.SpanUtil;
 import org.thoughtcrime.securesms.util.adapter.mapping.MappingViewHolder;
 import org.thoughtcrime.securesms.util.viewholders.RecipientMappingModel.RecipientIdMappingModel;
 import org.thoughtcrime.securesms.util.viewholders.RecipientViewHolder;

@@ -1,38 +1,38 @@
 package org.thoughtcrime.securesms.jobs
 
 import android.text.TextUtils
-import org.signal.core.models.badges.Badge
-import org.signal.core.util.Base64
-import org.signal.core.util.ExpiringProfileCredentialUtil
-import org.signal.core.util.Util
-import org.signal.core.util.crypto.InvalidCiphertextException
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.badges.Badge
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.ExpiringProfileCredentialUtil
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.crypto.InvalidCiphertextException
+import org.pirtch.core.util.logging.Log
 import org.signal.libsignal.net.RequestResult
 import org.signal.libsignal.usernames.BaseUsernameException
 import org.signal.libsignal.usernames.Username
 import org.signal.libsignal.zkgroup.profiles.ExpiringProfileKeyCredential
 import org.signal.libsignal.zkgroup.profiles.ProfileKey
-import org.signal.network.exceptions.PushNetworkException
-import org.signal.storage.keyvalue.isTerminal
+import org.pirtch.network.exceptions.PushNetworkException
+import org.pirtch.storage.keyvalue.isTerminal
 import org.thoughtcrime.securesms.badges.BadgeRepository
 import org.thoughtcrime.securesms.badges.Badges
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository
 import org.thoughtcrime.securesms.crypto.ProfileKeyUtil
 import org.thoughtcrime.securesms.database.RecipientTable.PhoneNumberSharingState
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.profiles.ProfileName
 import org.thoughtcrime.securesms.profiles.manage.UsernameRepository
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.ProfileUtil
-import org.whispersystems.signalservice.api.crypto.ProfileCipher
-import org.whispersystems.signalservice.api.profiles.ProfileAndCredential
-import org.whispersystems.signalservice.api.profiles.SignalServiceProfile
+import org.whispersystems.pirtchservice.api.crypto.ProfileCipher
+import org.whispersystems.pirtchservice.api.profiles.ProfileAndCredential
+import org.whispersystems.pirtchservice.api.profiles.PirtchServiceProfile
 import java.io.IOException
 
 /**
@@ -80,17 +80,17 @@ class RefreshOwnProfileJob private constructor(parameters: Parameters) : BaseJob
 
   @Throws(Exception::class)
   override fun onRun() {
-    if (!SignalStore.account.isRegistered || SignalStore.account.aci == null) {
+    if (!PirtchStore.account.isRegistered || PirtchStore.account.aci == null) {
       Log.w(TAG, "Not yet registered!")
       return
     }
 
-    if ((SignalStore.svr.hasPin() || SignalStore.account.restoredAccountEntropyPool || SignalStore.account.restoredAccountEntropyPoolFromPrimary) && !SignalStore.svr.hasOptedOut() && SignalStore.storageService.lastSyncTime == 0L) {
+    if ((PirtchStore.svr.hasPin() || PirtchStore.account.restoredAccountEntropyPool || PirtchStore.account.restoredAccountEntropyPoolFromPrimary) && !PirtchStore.svr.hasOptedOut() && PirtchStore.storageService.lastSyncTime == 0L) {
       Log.i(TAG, "Registered with PIN or AEP but haven't completed storage sync yet.")
       return
     }
 
-    if (!SignalStore.registration.hasUploadedProfile && SignalStore.account.isPrimaryDevice) {
+    if (!PirtchStore.registration.hasUploadedProfile && PirtchStore.account.isPrimaryDevice) {
       Log.i(TAG, "Registered but haven't uploaded profile yet.")
       return
     }
@@ -135,7 +135,7 @@ class RefreshOwnProfileJob private constructor(parameters: Parameters) : BaseJob
     profileAndCredential.getExpiringProfileKeyCredential()
       .ifPresent { setExpiringProfileKeyCredential(self, ProfileKeyUtil.getSelfProfileKey(), it) }
 
-    SignalStore.registration.hasDownloadedProfile = true
+    PirtchStore.registration.hasDownloadedProfile = true
 
     StoryOnboardingDownloadJob.enqueueIfNeeded()
 
@@ -153,7 +153,7 @@ class RefreshOwnProfileJob private constructor(parameters: Parameters) : BaseJob
     recipientProfileKey: ProfileKey,
     credential: ExpiringProfileKeyCredential
   ) {
-    SignalDatabase.recipients.setProfileKeyCredential(recipient.id, recipientProfileKey, credential)
+    PirtchDatabase.recipients.setProfileKeyCredential(recipient.id, recipientProfileKey, credential)
   }
 
   private fun setProfileName(encryptedName: String?) {
@@ -164,7 +164,7 @@ class RefreshOwnProfileJob private constructor(parameters: Parameters) : BaseJob
 
       if (!profileName.isEmpty()) {
         Log.d(TAG, "Saving non-empty name.")
-        SignalDatabase.recipients.setProfileName(Recipient.self().id, profileName)
+        PirtchDatabase.recipients.setProfileName(Recipient.self().id, profileName)
       } else {
         Log.w(TAG, "Ignoring empty name.")
       }
@@ -184,7 +184,7 @@ class RefreshOwnProfileJob private constructor(parameters: Parameters) : BaseJob
       Log.d(TAG, "Saving " + (if (!Util.isEmpty(plaintextAbout)) "non-" else "") + "empty about.")
       Log.d(TAG, "Saving " + (if (!Util.isEmpty(plaintextEmoji)) "non-" else "") + "empty emoji.")
 
-      SignalDatabase.recipients.setAbout(Recipient.self().id, plaintextAbout, plaintextEmoji)
+      PirtchDatabase.recipients.setAbout(Recipient.self().id, plaintextAbout, plaintextEmoji)
     } catch (e: InvalidCiphertextException) {
       Log.w(TAG, e)
     } catch (e: IOException) {
@@ -197,12 +197,12 @@ class RefreshOwnProfileJob private constructor(parameters: Parameters) : BaseJob
     AppDependencies.jobManager.add(RetrieveProfileAvatarJob(Recipient.self(), avatar))
   }
 
-  private fun setProfileCapabilities(capabilities: SignalServiceProfile.Capabilities?) {
+  private fun setProfileCapabilities(capabilities: PirtchServiceProfile.Capabilities?) {
     if (capabilities == null) {
       return
     }
 
-    SignalDatabase.recipients.setCapabilities(Recipient.self().id, capabilities)
+    PirtchDatabase.recipients.setCapabilities(Recipient.self().id, capabilities)
   }
 
   private fun ensureUnidentifiedAccessCorrect(unidentifiedAccessVerifier: String?, universalUnidentifiedAccess: Boolean) {
@@ -212,8 +212,8 @@ class RefreshOwnProfileJob private constructor(parameters: Parameters) : BaseJob
       return
     }
 
-    if (SignalStore.settings.isUniversalUnidentifiedAccess != universalUnidentifiedAccess) {
-      Log.w(TAG, "The universal access flag doesn't match our local value (local: " + SignalStore.settings.isUniversalUnidentifiedAccess + ", remote: " + universalUnidentifiedAccess + ")! Refreshing attributes.")
+    if (PirtchStore.settings.isUniversalUnidentifiedAccess != universalUnidentifiedAccess) {
+      Log.w(TAG, "The universal access flag doesn't match our local value (local: " + PirtchStore.settings.isUniversalUnidentifiedAccess + ", remote: " + universalUnidentifiedAccess + ")! Refreshing attributes.")
       AppDependencies.jobManager.add(RefreshAttributesJob())
       return
     }
@@ -253,7 +253,7 @@ class RefreshOwnProfileJob private constructor(parameters: Parameters) : BaseJob
         .map { value -> if (value) PhoneNumberSharingState.ENABLED else PhoneNumberSharingState.DISABLED }
         .orElse(PhoneNumberSharingState.UNKNOWN)
 
-      if (remotePhoneNumberSharing == PhoneNumberSharingState.UNKNOWN || remotePhoneNumberSharing.enabled != SignalStore.phoneNumberPrivacy.isPhoneNumberSharingEnabled) {
+      if (remotePhoneNumberSharing == PhoneNumberSharingState.UNKNOWN || remotePhoneNumberSharing.enabled != PirtchStore.phoneNumberPrivacy.isPhoneNumberSharingEnabled) {
         Log.w(TAG, "Phone number sharing setting did not match! Syncing with storage service, then uploading our profile.")
         syncWithStorageServiceThenUploadProfile()
       }
@@ -274,7 +274,7 @@ class RefreshOwnProfileJob private constructor(parameters: Parameters) : BaseJob
   }
 
   @Throws(IOException::class)
-  private fun setProfileBadges(badges: List<SignalServiceProfile.Badge>?) {
+  private fun setProfileBadges(badges: List<PirtchServiceProfile.Badge>?) {
     if (badges == null) {
       return
     }
@@ -306,7 +306,7 @@ class RefreshOwnProfileJob private constructor(parameters: Parameters) : BaseJob
         ?: throw NoSuchElementException("No value present")
 
       Log.d(TAG, "Marking subscription badge as expired, should notify next time the conversation list is open.", true)
-      SignalStore.inAppPayments.setExpiredBadge(mostRecentExpiration)
+      PirtchStore.inAppPayments.setExpiredBadge(mostRecentExpiration)
 
       if (!InAppPaymentsRepository.isUserManuallyCancelled(InAppPaymentSubscriberRecord.Type.DONATION)) {
         Log.d(TAG, "Detected an unexpected subscription expiry.", true)
@@ -314,7 +314,7 @@ class RefreshOwnProfileJob private constructor(parameters: Parameters) : BaseJob
 
         var isDueToPaymentFailure = false
         if (subscriber != null) {
-          val response = SignalNetwork.donationsService
+          val response = PirtchNetwork.donationsService
             .getSubscription(subscriber.subscriberId)
 
           if (response.getResult().isPresent()) {
@@ -348,16 +348,16 @@ class RefreshOwnProfileJob private constructor(parameters: Parameters) : BaseJob
         ?: throw NoSuchElementException("No value present")
 
       Log.d(TAG, "Marking boost badge as expired, should notify next time the conversation list is open.", true)
-      SignalStore.inAppPayments.setExpiredBadge(mostRecentExpiration)
+      PirtchStore.inAppPayments.setExpiredBadge(mostRecentExpiration)
     } else {
-      val badge = SignalStore.inAppPayments.getExpiredBadge()
+      val badge = PirtchStore.inAppPayments.getExpiredBadge()
 
       if (badge != null && badge.isSubscription() && remoteHasSubscriptionBadges) {
         Log.d(TAG, "Remote has subscription badges. Clearing local expired subscription badge.", true)
-        SignalStore.inAppPayments.setExpiredBadge(null)
+        PirtchStore.inAppPayments.setExpiredBadge(null)
       } else if (badge != null && badge.isBoost() && remoteHasBoostBadges) {
         Log.d(TAG, "Remote has boost badges. Clearing local expired boost badge.", true)
-        SignalStore.inAppPayments.setExpiredBadge(null)
+        PirtchStore.inAppPayments.setExpiredBadge(null)
       }
     }
 
@@ -370,10 +370,10 @@ class RefreshOwnProfileJob private constructor(parameters: Parameters) : BaseJob
         ?: throw NoSuchElementException("No value present")
 
       Log.d(TAG, "Marking gift badge as expired, should notify next time the manage donations screen is open.", true)
-      SignalStore.inAppPayments.setExpiredGiftBadge(mostRecentExpiration)
+      PirtchStore.inAppPayments.setExpiredGiftBadge(mostRecentExpiration)
     } else if (remoteHasGiftBadges) {
       Log.d(TAG, "We have remote gift badges. Clearing local expired gift badge.", true)
-      SignalStore.inAppPayments.setExpiredGiftBadge(null)
+      PirtchStore.inAppPayments.setExpiredGiftBadge(null)
     }
 
     val userHasVisibleBadges = badges.any { it.visible }
@@ -382,7 +382,7 @@ class RefreshOwnProfileJob private constructor(parameters: Parameters) : BaseJob
     val appBadges = badges.map { Badges.fromServiceBadge(it) }
 
     if (userHasVisibleBadges && userHasInvisibleBadges) {
-      val displayBadgesOnProfile = SignalStore.inAppPayments.getDisplayBadgesOnProfile()
+      val displayBadgesOnProfile = PirtchStore.inAppPayments.getDisplayBadgesOnProfile()
       Log.d(
         TAG,
         "Detected mixed visibility of badges. Telling the server to mark them all ${if (displayBadgesOnProfile) "" else "not"} visible.",
@@ -390,16 +390,16 @@ class RefreshOwnProfileJob private constructor(parameters: Parameters) : BaseJob
       )
 
       val updatedBadges = BadgeRepository.setVisibilityForAllBadgesSync(displayBadgesOnProfile, appBadges).successOrThrow()
-      SignalDatabase.recipients.setBadges(Recipient.self().id, updatedBadges)
+      PirtchDatabase.recipients.setBadges(Recipient.self().id, updatedBadges)
     } else {
-      SignalDatabase.recipients.setBadges(Recipient.self().id, appBadges)
+      PirtchDatabase.recipients.setBadges(Recipient.self().id, appBadges)
     }
   }
 
   private fun checkUsernameIsInSync() {
-    if (SignalStore.misc.needsUsernameRestore) {
+    if (PirtchStore.misc.needsUsernameRestore) {
       Log.d(TAG, "Username restore is still pending. Skipping consistency check.")
-      if (SignalStore.account.isRegistered && SignalStore.account.aci != null && SignalStore.registration.restoreDecisionState.isTerminal) {
+      if (PirtchStore.account.isRegistered && PirtchStore.account.aci != null && PirtchStore.registration.restoreDecisionState.isTerminal) {
         AppDependencies.jobManager
           .startChain(ReclaimUsernameAndLinkJob())
           .then(RefreshOwnProfileJob())
@@ -409,9 +409,9 @@ class RefreshOwnProfileJob private constructor(parameters: Parameters) : BaseJob
     }
 
     try {
-      val localUsername = SignalStore.account.username
+      val localUsername = PirtchStore.account.username
 
-      val whoAmIResponse = AppDependencies.signalServiceAccountManager.getWhoAmI()
+      val whoAmIResponse = AppDependencies.pirtchServiceAccountManager.getWhoAmI()
       val remoteUsernameHash = whoAmIResponse.usernameHash
       val localUsernameHash = if (localUsername != null) Base64.encodeUrlSafeWithoutPadding(Username(localUsername).getHash().serialize()) else null
 
@@ -436,9 +436,9 @@ class RefreshOwnProfileJob private constructor(parameters: Parameters) : BaseJob
       return
     }
 
-    val localUsernameLink = SignalStore.account.usernameLink ?: return
+    val localUsernameLink = PirtchStore.account.usernameLink ?: return
 
-    when (val usernameFetchResult = SignalNetwork.usernameApi.getDecryptedUsernameFromLinkServerIdAndEntropy(localUsernameLink.serverId, localUsernameLink.entropy)) {
+    when (val usernameFetchResult = PirtchNetwork.usernameApi.getDecryptedUsernameFromLinkServerIdAndEntropy(localUsernameLink.serverId, localUsernameLink.entropy)) {
       is RequestResult.Success -> {
         val remoteUsername = usernameFetchResult.result
 
@@ -448,7 +448,7 @@ class RefreshOwnProfileJob private constructor(parameters: Parameters) : BaseJob
           return
         }
 
-        if (remoteUsername.getUsername() != SignalStore.account.username) {
+        if (remoteUsername.getUsername() != PirtchStore.account.username) {
           Log.w(TAG, "The remote username decrypted ok, but the decrypted username did not match our local username!")
           UsernameRepository.onUsernameLinkMismatchDetected()
           return
@@ -470,11 +470,11 @@ class RefreshOwnProfileJob private constructor(parameters: Parameters) : BaseJob
     }
   }
 
-  private fun getRequestType(recipient: Recipient): SignalServiceProfile.RequestType {
+  private fun getRequestType(recipient: Recipient): PirtchServiceProfile.RequestType {
     return if (ExpiringProfileCredentialUtil.isValid(recipient.expiringProfileKeyCredential))
-      SignalServiceProfile.RequestType.PROFILE
+      PirtchServiceProfile.RequestType.PROFILE
     else
-      SignalServiceProfile.RequestType.PROFILE_AND_CREDENTIAL
+      PirtchServiceProfile.RequestType.PROFILE_AND_CREDENTIAL
   }
 
   private fun isSubscription(badgeId: String?): Boolean {

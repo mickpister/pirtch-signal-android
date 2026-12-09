@@ -10,8 +10,8 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.fragment.app.commit
 import androidx.navigation.fragment.NavHostFragment
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.getParcelableArrayListExtraCompat
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.getParcelableArrayListExtraCompat
 import org.thoughtcrime.securesms.PassphraseRequiredActivity
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.conversation.ConversationIntents

@@ -13,14 +13,14 @@ import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.logging.Log;
-import org.signal.imageeditor.core.model.EditorModel;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.imageeditor.core.model.EditorModel;
 import org.thoughtcrime.securesms.fonts.FontTypefaceProvider;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.util.AsynchronousCallback;
-import org.signal.core.util.bitmaps.BitmapUtil;
+import org.pirtch.core.util.bitmaps.BitmapUtil;
 import org.thoughtcrime.securesms.util.livedata.LiveDataUtil;
 import org.thoughtcrime.securesms.wallpaper.ChatWallpaper;
 
@@ -48,7 +48,7 @@ final class WallpaperCropViewModel extends ViewModel {
               @NonNull Point size,
               @NonNull AsynchronousCallback.WorkerThread<ChatWallpaper, Error> callback)
   {
-    SignalExecutors.BOUNDED.execute(
+    PirtchExecutors.BOUNDED.execute(
             () -> {
               Bitmap bitmap = model.render(context, size, new FontTypefaceProvider());
               try {

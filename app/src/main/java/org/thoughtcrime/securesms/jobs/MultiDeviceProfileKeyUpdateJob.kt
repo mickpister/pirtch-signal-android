@@ -1,19 +1,19 @@
 package org.thoughtcrime.securesms.jobs
 
 import arrow.core.Either
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.jobmanager.CoroutineJob
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.jobmanager.impl.SealedSenderConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.OutgoingContent
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachment
-import org.whispersystems.signalservice.api.messages.multidevice.DeviceContact
-import org.whispersystems.signalservice.api.messages.multidevice.DeviceContactsWriter
-import org.whispersystems.signalservice.internal.push.SyncMessage
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachment
+import org.whispersystems.pirtchservice.api.messages.multidevice.DeviceContact
+import org.whispersystems.pirtchservice.api.messages.multidevice.DeviceContactsWriter
+import org.whispersystems.pirtchservice.internal.push.SyncMessage
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import kotlin.time.Duration.Companion.days
@@ -48,7 +48,7 @@ class MultiDeviceProfileKeyUpdateJob private constructor(parameters: Parameters)
       return Result.failure()
     }
 
-    if (!SignalStore.account.isMultiDevice) {
+    if (!PirtchStore.account.isMultiDevice) {
       Log.i(TAG, "Not multi device...")
       return Result.success()
     }
@@ -56,24 +56,24 @@ class MultiDeviceProfileKeyUpdateJob private constructor(parameters: Parameters)
     val baos = ByteArrayOutputStream()
     val out = DeviceContactsWriter(baos)
 
-    out.write(DeviceContact(aci = SignalStore.account.aci, e164 = SignalStore.account.e164))
+    out.write(DeviceContact(aci = PirtchStore.account.aci, e164 = PirtchStore.account.e164))
 
     out.close()
 
     val data = baos.toByteArray()
 
-    val attachmentStream = SignalServiceAttachment.newStreamBuilder()
+    val attachmentStream = PirtchServiceAttachment.newStreamBuilder()
       .withStream(ByteArrayInputStream(data))
       .withContentType(CONTENT_TYPE)
       .withLength(data.size.toLong())
       .build()
 
-    val blob = when (val upload = SignalNetwork.cdnService.uploadAttachment(attachmentStream).toEither(TAG, defaultBackoff())) {
+    val blob = when (val upload = PirtchNetwork.cdnService.uploadAttachment(attachmentStream).toEither(TAG, defaultBackoff())) {
       is Either.Right -> upload.value.toAttachmentPointer(CONTENT_TYPE)
       is Either.Left -> return upload.value
     }
 
-    val result = SignalNetwork.messageService.sendSyncMessage(
+    val result = PirtchNetwork.messageService.sendSyncMessage(
       timestamp = System.currentTimeMillis(),
       envelopeContent = OutgoingContent.syncContacts(SyncMessage.Contacts(blob = blob, complete = false)),
       urgent = false,

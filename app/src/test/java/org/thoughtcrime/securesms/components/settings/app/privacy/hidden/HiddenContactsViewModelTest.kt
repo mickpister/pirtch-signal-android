@@ -24,12 +24,12 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.signal.appsettings.hiddencontacts.HiddenContactsEvent
-import org.signal.appsettings.hiddencontacts.HiddenContactsState.Contact
-import org.signal.appsettings.hiddencontacts.HiddenContactsState.Dialog
-import org.signal.appsettings.hiddencontacts.HiddenContactsState.Snackbar
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.appsettings.hiddencontacts.HiddenContactsEvent
+import org.pirtch.appsettings.hiddencontacts.HiddenContactsState.Contact
+import org.pirtch.appsettings.hiddencontacts.HiddenContactsState.Dialog
+import org.pirtch.appsettings.hiddencontacts.HiddenContactsState.Snackbar
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.testing.CoroutineDispatcherRule
 
 @OptIn(ExperimentalCoroutinesApi::class)

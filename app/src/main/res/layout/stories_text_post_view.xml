@@ -37,7 +37,7 @@
             android:paddingTop="15dp"
             android:paddingBottom="13dp"
             android:text="@string/TextStoryPostCreationFragment__tap_to_add_text"
-            android:textAppearance="@style/TextAppearance.Signal.Body1.Bold"
+            android:textAppearance="@style/TextAppearance.Pirtch.Body1.Bold"
             android:textColor="@color/core_white"
             android:textSize="34dp"
             tools:ignore="SpUsage"

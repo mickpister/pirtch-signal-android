@@ -8,8 +8,8 @@ import androidx.annotation.Nullable;
 
 import com.bumptech.glide.request.target.DrawableImageViewTarget;
 
-import org.signal.core.util.concurrent.SettableFuture;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.concurrent.SettableFuture;
+import org.pirtch.core.util.logging.Log;
 
 public class GlideDrawableListeningTarget extends DrawableImageViewTarget {
 

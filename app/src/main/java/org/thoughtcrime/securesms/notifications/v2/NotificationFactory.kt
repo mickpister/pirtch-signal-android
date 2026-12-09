@@ -15,21 +15,21 @@ import androidx.annotation.WorkerThread
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import org.signal.core.util.PendingIntentFlags
-import org.signal.core.util.ServiceUtil
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.logging.Log
-import org.signal.emoji.EmojiStrings
+import org.pirtch.core.util.PendingIntentFlags
+import org.pirtch.core.util.ServiceUtil
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.logging.Log
+import org.pirtch.emoji.EmojiStrings
 import org.thoughtcrime.securesms.MainActivity
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.avatar.fallback.FallbackAvatar
 import org.thoughtcrime.securesms.avatar.fallback.FallbackAvatarDrawable
 import org.thoughtcrime.securesms.conversation.ConversationIntents
 import org.thoughtcrime.securesms.conversation.colors.AvatarColor
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InMemoryMessageRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.notifications.NotificationChannels
 import org.thoughtcrime.securesms.notifications.NotificationIds
 import org.thoughtcrime.securesms.recipients.Recipient
@@ -38,7 +38,7 @@ import org.thoughtcrime.securesms.util.BubbleUtil
 import org.thoughtcrime.securesms.util.ConversationUtil
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Given a notification state consisting of conversations of messages, show appropriate system notifications.
@@ -259,7 +259,7 @@ object NotificationFactory {
       setOnlyAlertOnce(!shouldAlert)
       setSilent(!shouldAlert)
       addMessages(conversation)
-      setPriority(SignalStore.settings.messageNotificationPriority)
+      setPriority(PirtchStore.settings.messageNotificationPriority)
       setLights()
       setAlarms(conversation.recipient)
       setTicker(conversation.mostRecentNotification.getStyledPrimaryText(context, true))
@@ -303,7 +303,7 @@ object NotificationFactory {
       addMessages(state)
       setOnlyAlertOnce(!hasNewNotifications)
       setSilent(!hasNewNotifications)
-      setPriority(SignalStore.settings.messageNotificationPriority)
+      setPriority(PirtchStore.settings.messageNotificationPriority)
       setLights()
       setAlarms(state.mostRecentSender)
       setTicker(state.mostRecentNotification?.getStyledPrimaryText(context, true))
@@ -321,7 +321,7 @@ object NotificationFactory {
 
   private fun notifyInThread(context: Context, recipient: Recipient, lastAudibleNotification: Long) {
     if (!NotificationChannels.getInstance().areNotificationsEnabled() ||
-      !SignalStore.settings.isMessageNotificationsInChatSoundsEnabled ||
+      !PirtchStore.settings.isMessageNotificationsInChatSoundsEnabled ||
       ServiceUtil.getAudioManager(context).ringerMode != AudioManager.RINGER_MODE_NORMAL ||
       (System.currentTimeMillis() - lastAudibleNotification) < DefaultMessageNotifier.MIN_AUDIBLE_PERIOD_MILLIS ||
       InChatNotificationSoundSuppressor.isSuppressed
@@ -332,7 +332,7 @@ object NotificationFactory {
     val uri: Uri = if (NotificationChannels.supported()) {
       NotificationChannels.getInstance().getMessageRingtone(recipient) ?: NotificationChannels.getInstance().messageRingtone
     } else {
-      recipient.messageRingtone ?: SignalStore.settings.messageNotificationSound
+      recipient.messageRingtone ?: PirtchStore.settings.messageNotificationSound
     }
 
     if (uri == Uri.EMPTY || uri.toString().isEmpty()) {
@@ -388,17 +388,17 @@ object NotificationFactory {
   fun notifyStoryDeliveryFailed(context: Context, recipient: Recipient, thread: ConversationId) {
     val intent = Intent(context, MyStoriesActivity::class.java).makeUniqueToPreventMerging()
 
-    val contentTitle = if (SignalStore.settings.messageNotificationsPrivacy.isDisplayContact) {
+    val contentTitle = if (PirtchStore.settings.messageNotificationsPrivacy.isDisplayContact) {
       if (recipient.isGroup) {
         context.getString(R.string.MessageNotifier_group_story_title, recipient.getDisplayName(context))
       } else {
         recipient.getDisplayName(context)
       }
     } else {
-      context.getString(R.string.SingleRecipientNotificationBuilder_signal)
+      context.getString(R.string.SingleRecipientNotificationBuilder_pirtch)
     }
 
-    val largeIcon = if (SignalStore.settings.messageNotificationsPrivacy.isDisplayContact) {
+    val largeIcon = if (PirtchStore.settings.messageNotificationsPrivacy.isDisplayContact) {
       if (recipient.isMyStory) {
         Recipient.self().getContactDrawable(context)
       } else {
@@ -444,7 +444,7 @@ object NotificationFactory {
       setSmallIcon(R.drawable.ic_notification)
       setLargeIcon(BitmapFactory.decodeResource(context.resources, CoreUiR.drawable.symbol_info_24))
       setContentTitle(context.getString(R.string.MessageNotifier_message_delivery_paused))
-      setContentText(context.getString(R.string.MessageNotifier_verify_to_continue_messaging_on_signal))
+      setContentText(context.getString(R.string.MessageNotifier_verify_to_continue_messaging_on_pirtch))
       setContentIntent(NotificationPendingIntentHelper.getActivity(context, 0, intent, PendingIntentFlags.mutable()))
       setOnlyAlertOnce(true)
       setAutoCancel(true)
@@ -497,8 +497,8 @@ object NotificationFactory {
     } catch (e: SecurityException) {
       Log.w(TAG, "Security exception when posting notification, clearing ringtone", e)
       if (threadRecipient != null) {
-        SignalExecutors.BOUNDED.execute {
-          SignalDatabase.recipients.setMessageRingtone(threadRecipient.id, null)
+        PirtchExecutors.BOUNDED.execute {
+          PirtchDatabase.recipients.setMessageRingtone(threadRecipient.id, null)
           NotificationChannels.getInstance().updateMessageRingtone(threadRecipient, null)
         }
       }

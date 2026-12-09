@@ -16,16 +16,16 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.ThreadUtil;
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.storageservice.storage.protos.groups.AccessControl;
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroup;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.ThreadUtil;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.storageservice.storage.protos.groups.AccessControl;
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.components.settings.conversation.ConversationSettingsNavigator;
 import org.thoughtcrime.securesms.conversation.colors.ColorizerV2;
 import org.thoughtcrime.securesms.database.GroupTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.model.GroupRecord;
 import org.thoughtcrime.securesms.database.model.IdentityRecord;
 import org.thoughtcrime.securesms.database.model.StoryViewState;
@@ -40,7 +40,7 @@ import org.thoughtcrime.securesms.groups.ui.RemoveFromGroupDialog;
 import org.thoughtcrime.securesms.groups.ui.addtogroup.AddToGroupsActivity;
 import org.thoughtcrime.securesms.jobs.AvatarGroupsV2DownloadJob;
 import org.thoughtcrime.securesms.jobs.RetrieveProfileAvatarJob;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.recipients.LiveRecipient;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.recipients.RecipientUtil;
@@ -81,7 +81,7 @@ final class RecipientDialogViewModel extends ViewModel {
     this.storyViewState             = new MutableLiveData<>();
     this.recipientDetailsState      = new MutableLiveData<>();
     this.disposables                = new CompositeDisposable();
-    this.isDeprecatedOrUnregistered = SignalStore.misc().isClientDeprecated() || SignalStore.account().isUnauthorizedReceived();
+    this.isDeprecatedOrUnregistered = PirtchStore.misc().isClientDeprecated() || PirtchStore.account().isUnauthorizedReceived();
 
     boolean recipientIsSelf = recipientDialogRepository.getRecipientId().equals(Recipient.self().getId());
 
@@ -138,14 +138,14 @@ final class RecipientDialogViewModel extends ViewModel {
     String  aboutText = recipient.isReleaseNotes() ? null : recipient.getCombinedAboutAndEmoji();
 
     if (groupId != null && groupId.isV2() && recipient.isIndividual() && !recipient.isSelf()) {
-      SignalExecutors.BOUNDED.execute(() -> {
+      PirtchExecutors.BOUNDED.execute(() -> {
         GroupId.V2        v2GroupId   = (GroupId.V2) groupId;
         MemberLabel       label       = MemberLabelRepository.getInstance().getLabelSync(v2GroupId, recipient);
         StyledMemberLabel styledLabel = null;
 
         if (label != null) {
           ColorizerV2           colorizer   = new ColorizerV2();
-          Optional<GroupRecord> groupRecord = SignalDatabase.groups().getGroup(v2GroupId);
+          Optional<GroupRecord> groupRecord = PirtchDatabase.groups().getGroup(v2GroupId);
           if (groupRecord.isPresent() && groupRecord.get().getHasV2GroupProperties()) {
             colorizer.onGroupMembershipChanged(groupRecord.get().requireV2GroupProperties().getMemberServiceIds());
           }
@@ -327,7 +327,7 @@ final class RecipientDialogViewModel extends ViewModel {
   }
 
   public void onTapToViewAvatar(@NonNull Recipient recipient) {
-    SignalExecutors.BOUNDED.execute(() -> SignalDatabase.recipients().manuallyUpdateShowAvatar(recipient.getId(), true));
+    PirtchExecutors.BOUNDED.execute(() -> PirtchDatabase.recipients().manuallyUpdateShowAvatar(recipient.getId(), true));
     if (recipient.isPushV2Group()) {
       AvatarGroupsV2DownloadJob.enqueueUnblurredAvatar(recipient.requireGroupId().requireV2());
     } else {
@@ -336,13 +336,13 @@ final class RecipientDialogViewModel extends ViewModel {
   }
 
   public void onResetBlurAvatar(@NonNull Recipient recipient) {
-    SignalExecutors.BOUNDED.execute(() -> SignalDatabase.recipients().manuallyUpdateShowAvatar(recipient.getId(), false));
+    PirtchExecutors.BOUNDED.execute(() -> PirtchDatabase.recipients().manuallyUpdateShowAvatar(recipient.getId(), false));
   }
 
   public void refreshGroupId(@Nullable GroupId groupId) {
     if (groupId != null) {
-      SignalExecutors.BOUNDED.execute(() -> {
-        RecipientId groupRecipientId = SignalDatabase.groups().getGroup(groupId).get().getRecipientId();
+      PirtchExecutors.BOUNDED.execute(() -> {
+        RecipientId groupRecipientId = PirtchDatabase.groups().getGroup(groupId).get().getRecipientId();
         Recipient.live(groupRecipientId).refresh();
       });
     }

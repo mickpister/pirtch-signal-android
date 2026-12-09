@@ -26,8 +26,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import org.signal.core.ui.CoreUiDependenciesRule
-import org.signal.core.ui.compose.theme.SignalTheme
+import org.pirtch.core.ui.CoreUiDependenciesRule
+import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.database.model.DistributionListPrivacyMode
 
@@ -44,21 +44,21 @@ class MyStorySettingsScreenTest {
   private val events = mutableListOf<MyStorySettingsEvent>()
 
   @Test
-  fun givenTheScreen_whenIClickAllSignalConnections_thenIExpectAllSignalConnectionsClicked() {
+  fun givenTheScreen_whenIClickAllPirtchConnections_thenIExpectAllPirtchConnectionsClicked() {
     setContent(createState())
 
-    composeTestRule.onNodeWithTag(MyStorySettingsTestTags.ROW_ALL_SIGNAL_CONNECTIONS).performClick()
+    composeTestRule.onNodeWithTag(MyStorySettingsTestTags.ROW_ALL_PIRTCH_CONNECTIONS).performClick()
 
-    assertThat(events).contains(MyStorySettingsEvent.AllSignalConnectionsClicked)
+    assertThat(events).contains(MyStorySettingsEvent.AllPirtchConnectionsClicked)
   }
 
   @Test
-  fun givenTheScreen_whenIClickView_thenIExpectViewAllSignalConnectionsClicked() {
+  fun givenTheScreen_whenIClickView_thenIExpectViewAllPirtchConnectionsClicked() {
     setContent(createState())
 
-    composeTestRule.onNodeWithTag(MyStorySettingsTestTags.BUTTON_VIEW_ALL_SIGNAL_CONNECTIONS).performClick()
+    composeTestRule.onNodeWithTag(MyStorySettingsTestTags.BUTTON_VIEW_ALL_PIRTCH_CONNECTIONS).performClick()
 
-    assertThat(events).contains(MyStorySettingsEvent.ViewAllSignalConnectionsClicked)
+    assertThat(events).contains(MyStorySettingsEvent.ViewAllPirtchConnectionsClicked)
   }
 
   @Test
@@ -112,7 +112,7 @@ class MyStorySettingsScreenTest {
   fun givenNoManualSelection_whenTheScreenIsShown_thenNoPrivacyModeIsSelected() {
     setContent(createState(privacyMode = DistributionListPrivacyMode.ALL_EXCEPT, hasUserPerformedManualSelection = false))
 
-    composeTestRule.onNodeWithTag(MyStorySettingsTestTags.ROW_ALL_SIGNAL_CONNECTIONS).assertIsNotSelected()
+    composeTestRule.onNodeWithTag(MyStorySettingsTestTags.ROW_ALL_PIRTCH_CONNECTIONS).assertIsNotSelected()
     composeTestRule.onNodeWithTag(MyStorySettingsTestTags.ROW_ALL_EXCEPT).assertIsNotSelected()
     composeTestRule.onNodeWithTag(MyStorySettingsTestTags.ROW_ONLY_SHARE_WITH).assertIsNotSelected()
   }
@@ -122,27 +122,27 @@ class MyStorySettingsScreenTest {
     setContent(createState(privacyMode = DistributionListPrivacyMode.ALL_EXCEPT, connectionCount = 3))
 
     composeTestRule.onNodeWithTag(MyStorySettingsTestTags.ROW_ALL_EXCEPT).assertIsSelected()
-    composeTestRule.onNodeWithTag(MyStorySettingsTestTags.ROW_ALL_SIGNAL_CONNECTIONS).assertIsNotSelected()
+    composeTestRule.onNodeWithTag(MyStorySettingsTestTags.ROW_ALL_PIRTCH_CONNECTIONS).assertIsNotSelected()
     composeTestRule.onNodeWithText(plural(R.plurals.MyStorySettingsFragment__d_people_excluded, 3)).assertIsDisplayed()
   }
 
   @Test
-  fun givenNoSignalConnections_whenTheScreenIsShown_thenTheViewerCountIsHidden() {
-    setContent(createState(allSignalConnectionsCount = 0))
+  fun givenNoPirtchConnections_whenTheScreenIsShown_thenTheViewerCountIsHidden() {
+    setContent(createState(allPirtchConnectionsCount = 0))
 
     composeTestRule.onNodeWithText(plural(R.plurals.MyStorySettingsFragment__viewers, 0)).assertDoesNotExist()
   }
 
   @Test
-  fun givenSignalConnections_whenTheScreenIsShown_thenTheViewerCountIsShown() {
-    setContent(createState(allSignalConnectionsCount = 42))
+  fun givenPirtchConnections_whenTheScreenIsShown_thenTheViewerCountIsShown() {
+    setContent(createState(allPirtchConnectionsCount = 42))
 
     composeTestRule.onNodeWithText(plural(R.plurals.MyStorySettingsFragment__viewers, 42)).assertIsDisplayed()
   }
 
   private fun setContent(state: MyStorySettingsState) {
     composeTestRule.setContent {
-      SignalTheme {
+      PirtchTheme {
         MyStorySettingsScreen(
           state = state,
           onEvent = { events += it }
@@ -164,13 +164,13 @@ class MyStorySettingsScreenTest {
     privacyMode: DistributionListPrivacyMode = DistributionListPrivacyMode.ALL,
     connectionCount: Int = 0,
     areRepliesAndReactionsEnabled: Boolean = true,
-    allSignalConnectionsCount: Int = 42,
+    allPirtchConnectionsCount: Int = 42,
     hasUserPerformedManualSelection: Boolean = true
   ): MyStorySettingsState {
     return MyStorySettingsState(
       myStoryPrivacyState = MyStoryPrivacyState(privacyMode = privacyMode, connectionCount = connectionCount),
       areRepliesAndReactionsEnabled = areRepliesAndReactionsEnabled,
-      allSignalConnectionsCount = allSignalConnectionsCount,
+      allPirtchConnectionsCount = allPirtchConnectionsCount,
       hasUserPerformedManualSelection = hasUserPerformedManualSelection
     )
   }

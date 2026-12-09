@@ -25,7 +25,7 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.contactshare.Contact
 import org.thoughtcrime.securesms.contactshare.screens.details.SharedContactDetailsState.ContactAction
 import org.thoughtcrime.securesms.contactshare.screens.details.SharedContactDetailsState.DetailAction
@@ -70,49 +70,49 @@ class SharedContactDetailsViewModelTest {
   }
 
   @Test
-  fun `call buttons only show for contacts on Signal`() = runTest(testDispatcher) {
-    assertThat(createViewModel(isOnSignal = true).state.value.showCallButtons).isEqualTo(true)
-    assertThat(createViewModel(isOnSignal = false).state.value.showCallButtons).isEqualTo(false)
+  fun `call buttons only show for contacts on Pirtch`() = runTest(testDispatcher) {
+    assertThat(createViewModel(isOnPirtch = true).state.value.showCallButtons).isEqualTo(true)
+    assertThat(createViewModel(isOnPirtch = false).state.value.showCallButtons).isEqualTo(false)
   }
 
   @Test
-  fun `on Signal with a number offers save and group, but no invite`() {
-    val actions = SharedContactDetailsViewModel.contactActionsFor(isOnSignal = true, hasInviteTarget = true, hasAnythingToSave = true)
+  fun `on Pirtch with a number offers save and group, but no invite`() {
+    val actions = SharedContactDetailsViewModel.contactActionsFor(isOnPirtch = true, hasInviteTarget = true, hasAnythingToSave = true)
 
     assertThat(actions).containsExactly(ContactAction.ADD_TO_PHONE_CONTACTS, ContactAction.ADD_TO_GROUP)
   }
 
   @Test
-  fun `a card on Signal with nothing to save is still offered a group`() {
-    val actions = SharedContactDetailsViewModel.contactActionsFor(isOnSignal = true, hasInviteTarget = false, hasAnythingToSave = false)
+  fun `a card on Pirtch with nothing to save is still offered a group`() {
+    val actions = SharedContactDetailsViewModel.contactActionsFor(isOnPirtch = true, hasInviteTarget = false, hasAnythingToSave = false)
 
     assertThat(actions).containsExactly(ContactAction.ADD_TO_GROUP)
   }
 
   @Test
-  fun `off Signal with a number offers invite and save, but no group`() {
-    val actions = SharedContactDetailsViewModel.contactActionsFor(isOnSignal = false, hasInviteTarget = true, hasAnythingToSave = true)
+  fun `off Pirtch with a number offers invite and save, but no group`() {
+    val actions = SharedContactDetailsViewModel.contactActionsFor(isOnPirtch = false, hasInviteTarget = true, hasAnythingToSave = true)
 
-    assertThat(actions).containsExactly(ContactAction.INVITE_TO_SIGNAL, ContactAction.ADD_TO_PHONE_CONTACTS)
+    assertThat(actions).containsExactly(ContactAction.INVITE_TO_PIRTCH, ContactAction.ADD_TO_PHONE_CONTACTS)
   }
 
   @Test
   fun `an address only card can still be saved, but not invited`() {
-    val actions = SharedContactDetailsViewModel.contactActionsFor(isOnSignal = false, hasInviteTarget = false, hasAnythingToSave = true)
+    val actions = SharedContactDetailsViewModel.contactActionsFor(isOnPirtch = false, hasInviteTarget = false, hasAnythingToSave = true)
 
     assertThat(actions).containsExactly(ContactAction.ADD_TO_PHONE_CONTACTS)
   }
 
   @Test
   fun `a card with nothing worth saving offers no actions`() {
-    val actions = SharedContactDetailsViewModel.contactActionsFor(isOnSignal = false, hasInviteTarget = false, hasAnythingToSave = false)
+    val actions = SharedContactDetailsViewModel.contactActionsFor(isOnPirtch = false, hasInviteTarget = false, hasAnythingToSave = false)
 
     assertThat(actions).isEmpty()
   }
 
   @Test
-  fun `long pressing a number on Signal offers reach actions and copy`() = runTest(testDispatcher) {
-    val viewModel = createViewModel(isOnSignal = true)
+  fun `long pressing a number on Pirtch offers reach actions and copy`() = runTest(testDispatcher) {
+    val viewModel = createViewModel(isOnPirtch = true)
 
     viewModel.onEvent(SharedContactDetailsEvent.DetailPressed("phone:0"))
 
@@ -125,8 +125,8 @@ class SharedContactDetailsViewModelTest {
   }
 
   @Test
-  fun `long pressing a number off Signal offers copy only`() = runTest(testDispatcher) {
-    val viewModel = createViewModel(isOnSignal = false)
+  fun `long pressing a number off Pirtch offers copy only`() = runTest(testDispatcher) {
+    val viewModel = createViewModel(isOnPirtch = false)
 
     viewModel.onEvent(SharedContactDetailsEvent.DetailPressed("phone:0"))
 
@@ -234,7 +234,7 @@ class SharedContactDetailsViewModelTest {
     val viewModel = createViewModel(contact = contactWith(email = "paigehall@example.com"))
     val events = viewModel.collectActions(this)
 
-    viewModel.onEvent(SharedContactDetailsEvent.ActionClicked(ContactAction.INVITE_TO_SIGNAL))
+    viewModel.onEvent(SharedContactDetailsEvent.ActionClicked(ContactAction.INVITE_TO_PIRTCH))
 
     assertThat(events.single()).isEqualTo(SharedContactDetailsAction.InviteByEmail("paigehall@example.com"))
   }
@@ -244,7 +244,7 @@ class SharedContactDetailsViewModelTest {
     val viewModel = createViewModel(contact = contactWith(number = "+14045550185", email = "paigehall@example.com"))
     val events = viewModel.collectActions(this)
 
-    viewModel.onEvent(SharedContactDetailsEvent.ActionClicked(ContactAction.INVITE_TO_SIGNAL))
+    viewModel.onEvent(SharedContactDetailsEvent.ActionClicked(ContactAction.INVITE_TO_PIRTCH))
 
     assertThat(events.single()).isEqualTo(SharedContactDetailsAction.InviteBySms("+14045550185"))
   }
@@ -254,7 +254,7 @@ class SharedContactDetailsViewModelTest {
     val viewModel = createViewModel(contact = contactWith())
     val events = viewModel.collectActions(this)
 
-    viewModel.onEvent(SharedContactDetailsEvent.ActionClicked(ContactAction.INVITE_TO_SIGNAL))
+    viewModel.onEvent(SharedContactDetailsEvent.ActionClicked(ContactAction.INVITE_TO_PIRTCH))
 
     assertThat(events).isEmpty()
   }
@@ -264,7 +264,7 @@ class SharedContactDetailsViewModelTest {
     val viewModel = createViewModel()
     val events = viewModel.collectActions(this)
 
-    viewModel.onEvent(SharedContactDetailsEvent.ActionClicked(ContactAction.INVITE_TO_SIGNAL))
+    viewModel.onEvent(SharedContactDetailsEvent.ActionClicked(ContactAction.INVITE_TO_PIRTCH))
     viewModel.onEvent(SharedContactDetailsEvent.ActionClicked(ContactAction.ADD_TO_PHONE_CONTACTS))
     viewModel.onEvent(SharedContactDetailsEvent.ActionClicked(ContactAction.ADD_TO_GROUP))
 
@@ -286,24 +286,24 @@ class SharedContactDetailsViewModelTest {
   }
 
   private fun createViewModel(
-    isOnSignal: Boolean = true,
+    isOnPirtch: Boolean = true,
     contact: Contact = contactWith(number = "+14045550185")
   ): SharedContactDetailsViewModel {
     val state = SharedContactDetailsState(
       displayName = "Paige Hall",
       photoUri = null,
-      signalRecipientId = if (isOnSignal) RECIPIENT_ID else null,
-      actions = if (isOnSignal) {
+      pirtchRecipientId = if (isOnPirtch) RECIPIENT_ID else null,
+      actions = if (isOnPirtch) {
         listOf(ContactAction.ADD_TO_PHONE_CONTACTS, ContactAction.ADD_TO_GROUP)
       } else {
-        listOf(ContactAction.INVITE_TO_SIGNAL, ContactAction.ADD_TO_PHONE_CONTACTS)
+        listOf(ContactAction.INVITE_TO_PIRTCH, ContactAction.ADD_TO_PHONE_CONTACTS)
       },
       details = listOf(phoneRow, addressRow)
     )
 
     val repository: SharedContactDetailsRepository = mockk()
     coEvery { repository.loadState(any()) } returns state
-    coEvery { repository.resolveOrCreateRecipient(any()) } returns if (isOnSignal) RECIPIENT_ID else null
+    coEvery { repository.resolveOrCreateRecipient(any()) } returns if (isOnPirtch) RECIPIENT_ID else null
 
     return SharedContactDetailsViewModel(contact = contact, repository = repository)
   }

@@ -16,11 +16,11 @@ sealed interface MyStorySettingsEvent {
   /** The user tapped the navigation (back) icon. */
   data object NavigateBackClicked : MyStorySettingsEvent
 
-  /** The user selected the "All Signal connections" row. */
-  data object AllSignalConnectionsClicked : MyStorySettingsEvent
+  /** The user selected the "All Pirtch connections" row. */
+  data object AllPirtchConnectionsClicked : MyStorySettingsEvent
 
-  /** The user tapped "View" on the "All Signal connections" row. */
-  data object ViewAllSignalConnectionsClicked : MyStorySettingsEvent
+  /** The user tapped "View" on the "All Pirtch connections" row. */
+  data object ViewAllPirtchConnectionsClicked : MyStorySettingsEvent
 
   /** The user selected the "All except..." row. */
   data object AllExceptClicked : MyStorySettingsEvent

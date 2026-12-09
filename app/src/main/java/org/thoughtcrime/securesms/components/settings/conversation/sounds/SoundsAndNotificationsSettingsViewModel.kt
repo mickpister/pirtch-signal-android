@@ -8,9 +8,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.database.RecipientTable.NotificationSetting
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.notifications.NotificationChannels
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.recipients.RecipientForeverObserver
@@ -67,13 +67,13 @@ class SoundsAndNotificationsSettingsViewModel(
 
   private fun applySetMuteUntil(muteUntil: Long) {
     viewModelScope.launch(Dispatchers.Default) {
-      SignalDatabase.recipients.setMuted(recipientId, muteUntil)
+      PirtchDatabase.recipients.setMuted(recipientId, muteUntil)
     }
   }
 
   private fun applySetUnreadReminder(setting: NotificationSetting) {
     viewModelScope.launch(Dispatchers.Default) {
-      SignalDatabase.recipients.setUnreadReminder(recipientId, setting)
+      PirtchDatabase.recipients.setUnreadReminder(recipientId, setting)
     }
   }
 

@@ -5,8 +5,8 @@
 
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.remoteconfig.RemoteConfig
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.remoteconfig.RemoteConfig
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.DataRestoreConstraint
@@ -42,7 +42,7 @@ class MessageSendLogCleanupJob private constructor(parameters: Parameters) : Job
   override fun onFailure() = Unit
 
   override fun run(): Result {
-    SignalDatabase.messageLog.trimOldMessages(System.currentTimeMillis(), RemoteConfig.retryRespondMaxAge)
+    PirtchDatabase.messageLog.trimOldMessages(System.currentTimeMillis(), RemoteConfig.retryRespondMaxAge)
     return Result.success()
   }
 

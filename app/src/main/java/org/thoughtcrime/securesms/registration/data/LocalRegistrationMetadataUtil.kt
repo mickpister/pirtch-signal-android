@@ -9,9 +9,9 @@ import okio.ByteString.Companion.toByteString
 import org.signal.libsignal.protocol.IdentityKeyPair
 import org.signal.libsignal.protocol.state.KyberPreKeyRecord
 import org.signal.libsignal.protocol.state.SignedPreKeyRecord
-import org.signal.storage.protos.LinkedDeviceInfo
-import org.signal.storage.protos.LocalRegistrationMetadata
-import org.whispersystems.signalservice.api.account.PreKeyCollection
+import org.pirtch.storage.protos.LinkedDeviceInfo
+import org.pirtch.storage.protos.LocalRegistrationMetadata
+import org.whispersystems.pirtchservice.api.account.PreKeyCollection
 
 /**
  * Takes the two sources of registration data ([RegistrationData], [RegistrationRepository.AccountRegistrationResult])

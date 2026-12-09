@@ -21,16 +21,16 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.conversation.ConversationArgs
 import org.thoughtcrime.securesms.conversation.ConversationIntents.ConversationScreenType
 import org.thoughtcrime.securesms.database.DraftTable
 import org.thoughtcrime.securesms.database.ThreadTable
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.mms.QuoteId
 import org.thoughtcrime.securesms.testutil.DirectExecutor
-import org.thoughtcrime.securesms.testutil.SignalStoreRule
+import org.thoughtcrime.securesms.testutil.PirtchStoreRule
 import org.thoughtcrime.securesms.testutil.SystemOutLogger
 
 /**
@@ -48,7 +48,7 @@ class DraftRepositoryTest {
   }
 
   @get:Rule
-  val signalStore = SignalStoreRule()
+  val pirtchStore = PirtchStoreRule()
 
   private lateinit var draftTable: DraftTable
 
@@ -74,33 +74,33 @@ class DraftRepositoryTest {
     val result = repository(shareDataTimestamp = 1000L, draftText = "shared text").load()
 
     assertEquals(DraftRepository.ShareOrDraftData.SetText("shared text"), result?.first)
-    assertEquals(1000L, SignalStore.misc.lastProcessedShareDataTimestamp)
+    assertEquals(1000L, PirtchStore.misc.lastProcessedShareDataTimestamp)
   }
 
   @Test
   fun `share is not delivered a second time`() {
-    SignalStore.misc.lastProcessedShareDataTimestamp = 1000L
+    PirtchStore.misc.lastProcessedShareDataTimestamp = 1000L
 
     val result = repository(shareDataTimestamp = 1000L, draftText = "shared text").load()
 
     assertNull(result?.first)
-    assertEquals(1000L, SignalStore.misc.lastProcessedShareDataTimestamp)
+    assertEquals(1000L, PirtchStore.misc.lastProcessedShareDataTimestamp)
   }
 
   /** AND-9817: a restored navigation entry can carry a share that is older than the last one we consumed. */
   @Test
   fun `share older than the marker is not delivered`() {
-    SignalStore.misc.lastProcessedShareDataTimestamp = 2000L
+    PirtchStore.misc.lastProcessedShareDataTimestamp = 2000L
 
     val result = repository(shareDataTimestamp = 1000L, draftText = "shared text").load()
 
     assertNull(result?.first)
-    assertEquals(2000L, SignalStore.misc.lastProcessedShareDataTimestamp)
+    assertEquals(2000L, PirtchStore.misc.lastProcessedShareDataTimestamp)
   }
 
   @Test
   fun `skipped share still loads database drafts`() {
-    SignalStore.misc.lastProcessedShareDataTimestamp = 1000L
+    PirtchStore.misc.lastProcessedShareDataTimestamp = 1000L
     every { draftTable.getDrafts(THREAD_ID) } returns DraftTable.Drafts(listOf(DraftTable.Draft(DraftTable.Draft.TEXT, "saved draft")))
 
     val result = repository(shareDataTimestamp = 1000L, draftText = "shared text").load()
@@ -110,11 +110,11 @@ class DraftRepositoryTest {
 
   @Test
   fun `opening a conversation without share data does not reset the marker`() {
-    SignalStore.misc.lastProcessedShareDataTimestamp = 2000L
+    PirtchStore.misc.lastProcessedShareDataTimestamp = 2000L
 
     repository(shareDataTimestamp = -1L, draftText = null).load()
 
-    assertEquals(2000L, SignalStore.misc.lastProcessedShareDataTimestamp)
+    assertEquals(2000L, PirtchStore.misc.lastProcessedShareDataTimestamp)
   }
 
   @Test

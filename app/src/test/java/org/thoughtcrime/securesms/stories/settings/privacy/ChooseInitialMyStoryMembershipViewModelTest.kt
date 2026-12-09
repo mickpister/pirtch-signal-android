@@ -23,7 +23,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.database.model.DistributionListPrivacyMode
 import org.thoughtcrime.securesms.stories.settings.my.MyStoryPrivacyState
 import org.thoughtcrime.securesms.stories.settings.my.MyStorySettingsRepository
@@ -37,7 +37,7 @@ class ChooseInitialMyStoryMembershipViewModelTest {
     private val REPOSITORY_STATE = ChooseInitialMyStoryMembershipState(
       recipientId = RECIPIENT_ID,
       privacyState = MyStoryPrivacyState(privacyMode = DistributionListPrivacyMode.ALL_EXCEPT, connectionCount = 3),
-      allSignalConnectionsCount = 42
+      allPirtchConnectionsCount = 42
     )
   }
 

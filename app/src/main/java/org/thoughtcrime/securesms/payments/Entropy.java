@@ -7,9 +7,9 @@ import com.mobilecoin.lib.Mnemonics;
 import com.mobilecoin.lib.exceptions.BadEntropyException;
 import com.mobilecoin.lib.exceptions.BadMnemonicException;
 
-import org.signal.core.util.logging.Log;
-import org.signal.core.util.Util;
-import org.whispersystems.signalservice.api.payments.PaymentsConstants;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.core.util.Util;
+import org.whispersystems.pirtchservice.api.payments.PaymentsConstants;
 
 import java.util.Arrays;
 import java.util.Locale;

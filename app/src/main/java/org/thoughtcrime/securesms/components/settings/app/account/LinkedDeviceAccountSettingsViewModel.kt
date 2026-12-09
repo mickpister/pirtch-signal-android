@@ -11,10 +11,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.logging.Log
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.components.settings.app.account.LinkedDeviceAccountSettingsState.OneTimeEvent
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.linkdevice.LinkDeviceRepository
 
 /**
@@ -23,7 +23,7 @@ import org.thoughtcrime.securesms.linkdevice.LinkDeviceRepository
  * fragment wipes local data.
  */
 class LinkedDeviceAccountSettingsViewModel(
-  private val selfDeviceId: () -> Int = { SignalStore.account.deviceId },
+  private val selfDeviceId: () -> Int = { PirtchStore.account.deviceId },
   private val removeDevice: suspend (Int) -> Boolean = LinkDeviceRepository::removeDevice
 ) : EventDrivenViewModel<LinkedDeviceAccountSettingsEvent>(TAG, shouldLogEvents = true) {
 

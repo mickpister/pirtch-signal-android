@@ -5,10 +5,10 @@
 
 package org.thoughtcrime.securesms.migrations
 
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.jobmanager.Job
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
 
@@ -28,12 +28,12 @@ internal class SyncCallLinksMigrationJob @JvmOverloads constructor(parameters: P
   override fun isUiBlocking(): Boolean = false
 
   override fun performMigration() {
-    if (SignalStore.account.aci == null) {
+    if (PirtchStore.account.aci == null) {
       Log.w(TAG, "Self not available yet.")
       return
     }
 
-    val callLinkRecipients = SignalDatabase.callLinks.getAll().map { it.recipientId }.filter {
+    val callLinkRecipients = PirtchDatabase.callLinks.getAll().map { it.recipientId }.filter {
       try {
         Recipient.resolved(it)
         true
@@ -43,7 +43,7 @@ internal class SyncCallLinksMigrationJob @JvmOverloads constructor(parameters: P
       }
     }
 
-    SignalDatabase.recipients.markNeedsSync(callLinkRecipients)
+    PirtchDatabase.recipients.markNeedsSync(callLinkRecipients)
     StorageSyncHelper.scheduleSyncForDataChange()
   }
 

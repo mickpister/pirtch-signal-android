@@ -5,7 +5,7 @@ import android.content.Intent;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.models.recipients.RecipientId;
+import org.pirtch.core.models.recipients.RecipientId;
 import org.signal.ringrtc.CallId;
 import org.signal.ringrtc.CallManager;
 import org.signal.ringrtc.GroupCall;
@@ -22,7 +22,7 @@ import org.thoughtcrime.securesms.ringrtc.OutgoingVideoSourceRouter;
 import org.thoughtcrime.securesms.ringrtc.RemotePeer;
 import org.thoughtcrime.securesms.service.webrtc.CallLinkDisconnectReason;
 import org.thoughtcrime.securesms.service.webrtc.WebRtcActionProcessor;
-import org.thoughtcrime.securesms.webrtc.audio.SignalAudioManager;
+import org.thoughtcrime.securesms.webrtc.audio.PirtchAudioManager;
 import org.webrtc.PeerConnection;
 
 import java.util.Collection;
@@ -125,12 +125,12 @@ public class WebRtcServiceStateBuilder {
       return this;
     }
 
-    public @NonNull LocalDeviceStateBuilder setActiveDevice(@NonNull SignalAudioManager.AudioDevice audioDevice) {
+    public @NonNull LocalDeviceStateBuilder setActiveDevice(@NonNull PirtchAudioManager.AudioDevice audioDevice) {
       toBuild.setActiveDevice(audioDevice);
       return this;
     }
 
-    public @NonNull LocalDeviceStateBuilder setAvailableDevices(@NonNull Set<SignalAudioManager.AudioDevice> availableDevices) {
+    public @NonNull LocalDeviceStateBuilder setAvailableDevices(@NonNull Set<PirtchAudioManager.AudioDevice> availableDevices) {
       toBuild.setAvailableDevices(availableDevices);
       return this;
     }
@@ -150,7 +150,7 @@ public class WebRtcServiceStateBuilder {
       return this;
     }
 
-    public @NonNull LocalDeviceStateBuilder setUserSelectedAudioDevice(@Nullable SignalAudioManager.AudioDevice audioDevice) {
+    public @NonNull LocalDeviceStateBuilder setUserSelectedAudioDevice(@Nullable PirtchAudioManager.AudioDevice audioDevice) {
       toBuild.setUserSelectedAudioDevice(audioDevice);
       return this;
     }

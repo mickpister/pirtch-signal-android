@@ -12,10 +12,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import org.signal.appsettings.expiretimer.ExpireTimerSettingsAction
-import org.signal.appsettings.expiretimer.ExpireTimerSettingsScreen
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.core.ui.compose.CollectActions
+import org.pirtch.appsettings.expiretimer.ExpireTimerSettingsAction
+import org.pirtch.appsettings.expiretimer.ExpireTimerSettingsScreen
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.core.ui.compose.CollectActions
 
 /**
  * The disappearing messages timer picker, wired to its view model. In [ExpireTimerSettingsViewModel.Config.forResultMode]

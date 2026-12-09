@@ -1,8 +1,8 @@
 package org.thoughtcrime.securesms.calls.log
 
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.logging.Log
-import org.signal.paging.PagedDataSource
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.logging.Log
+import org.pirtch.paging.PagedDataSource
 
 class CallLogPagedDataSource(
   private val query: String?,

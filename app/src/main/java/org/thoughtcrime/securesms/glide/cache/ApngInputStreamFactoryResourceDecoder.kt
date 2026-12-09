@@ -8,9 +8,9 @@ package org.thoughtcrime.securesms.glide.cache
 import com.bumptech.glide.load.Options
 import com.bumptech.glide.load.ResourceDecoder
 import com.bumptech.glide.load.engine.Resource
-import org.signal.apng.ApngDecoder
-import org.signal.glide.apng.ApngOptions
-import org.signal.glide.common.io.InputStreamFactory
+import org.pirtch.apng.ApngDecoder
+import org.pirtch.glide.apng.ApngOptions
+import org.pirtch.glide.common.io.InputStreamFactory
 import java.io.IOException
 
 class ApngInputStreamFactoryResourceDecoder : ResourceDecoder<InputStreamFactory, ApngDecoder> {

@@ -6,8 +6,8 @@ import android.os.HandlerThread;
 import androidx.annotation.NonNull;
 
 
-import org.signal.core.util.ThreadUtil;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.ThreadUtil;
+import org.pirtch.core.util.logging.Log;
 
 import java.util.List;
 

@@ -6,11 +6,11 @@
 package org.thoughtcrime.securesms.components.settings.app.invite
 
 import androidx.compose.runtime.Composable
-import org.signal.core.ui.compose.ComposeFragment
+import org.pirtch.core.ui.compose.ComposeFragment
 import org.thoughtcrime.securesms.components.settings.app.appSettingsRouter
 
 /**
- * Fragment when inviting someone to use Signal
+ * Fragment when inviting someone to use Pirtch
  */
 class InviteFragment : ComposeFragment() {
   private val appSettingsRouter by appSettingsRouter()

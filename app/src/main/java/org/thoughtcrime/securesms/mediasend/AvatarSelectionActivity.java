@@ -14,21 +14,21 @@ import androidx.appcompat.app.AppCompatDelegate;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 
-import org.signal.core.models.media.Media;
-import org.signal.imageeditor.core.model.EditorModel;
-import org.signal.mediasend.MediaConstraints;
-import org.signal.mediasend.screens.capture.CameraFragment;
-import org.signal.mediasend.screens.capture.CameraXFragment;
+import org.pirtch.core.models.media.Media;
+import org.pirtch.imageeditor.core.model.EditorModel;
+import org.pirtch.mediasend.MediaConstraints;
+import org.pirtch.mediasend.screens.capture.CameraFragment;
+import org.pirtch.mediasend.screens.capture.CameraXFragment;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.mediasend.v2.gallery.MediaGalleryFragment;
 import org.thoughtcrime.securesms.mms.PushMediaConstraints;
 import org.thoughtcrime.securesms.profiles.AvatarHelper;
-import org.signal.core.util.contentproviders.BlobProvider;
+import org.pirtch.core.util.contentproviders.BlobProvider;
 import org.thoughtcrime.securesms.scribbles.ImageEditorFragment;
 import org.thoughtcrime.securesms.util.MediaUtil;
 
-import org.signal.core.util.SeekableFileDescriptor;
+import org.pirtch.core.util.SeekableFileDescriptor;
 import java.util.Collections;
 
 public class AvatarSelectionActivity extends AppCompatActivity implements CameraFragment.Controller, ImageEditorFragment.Controller, MediaGalleryFragment.Callbacks {

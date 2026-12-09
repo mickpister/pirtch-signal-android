@@ -1,24 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Signal.DayNight.NoActionBar" parent="TextSecure.DarkNoActionBar" />
+    <style name="Theme.Pirtch.DayNight.NoActionBar" parent="TextSecure.DarkNoActionBar" />
 
-    <style name="Signal.DayNight" parent="TextSecure.DarkTheme" />
+    <style name="Pirtch.DayNight" parent="TextSecure.DarkTheme" />
 
-    <style name="Signal.DayNight.NoActionBar" parent="TextSecure.DarkNoActionBar" />
+    <style name="Pirtch.DayNight.NoActionBar" parent="TextSecure.DarkNoActionBar" />
 
-    <style name="Signal.DayNight.Invite" parent="Signal.NoActionBar.Invite" />
+    <style name="Pirtch.DayNight.Invite" parent="Pirtch.NoActionBar.Invite" />
 
-    <style name="Signal.DayNight.IntroTheme" parent="TextSecure.DarkIntroTheme" />
+    <style name="Pirtch.DayNight.IntroTheme" parent="TextSecure.DarkIntroTheme" />
 
-    <style name="Signal.DayNight.DarkActionBar" parent="TextSecure.DarkTheme.Conversation" />
+    <style name="Pirtch.DayNight.DarkActionBar" parent="TextSecure.DarkTheme.Conversation" />
 
-    <style name="Signal.DayNight.DarkNoActionBar" parent="TextSecure.DarkNoActionBar.DarkToolbar" />
+    <style name="Pirtch.DayNight.DarkNoActionBar" parent="TextSecure.DarkNoActionBar.DarkToolbar" />
 
-    <style name="Signal.DayNight.Registration" parent="TextSecure.DarkRegistrationTheme" />
+    <style name="Pirtch.DayNight.Registration" parent="TextSecure.DarkRegistrationTheme" />
 
-    <style name="Signal.DayNight.WallpaperCropper" parent="Theme.Signal.WallpaperCropper" />
+    <style name="Pirtch.DayNight.WallpaperCropper" parent="Theme.Pirtch.WallpaperCropper" />
 
-    <style name="Signal.DayNight.BottomSheet.Rounded" parent="Theme.Signal.RoundedBottomSheet" />
+    <style name="Pirtch.DayNight.BottomSheet.Rounded" parent="Theme.Pirtch.RoundedBottomSheet" />
 
-    <style name="Signal.DayNight.ConversationSettings" parent="TextSecure.DarkNoActionBar.ConversationSettings" />
+    <style name="Pirtch.DayNight.ConversationSettings" parent="TextSecure.DarkNoActionBar.ConversationSettings" />
 </resources>

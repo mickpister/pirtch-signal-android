@@ -28,21 +28,21 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.WindowBreakpoint
-import org.signal.core.ui.compose.Fragments
-import org.signal.core.ui.compose.KeepScreenOnEffect
-import org.signal.core.ui.compose.LocalChatColorProvider
-import org.signal.core.ui.compose.LocalDisplayNameProvider
-import org.signal.core.ui.getWindowBreakpoint
-import org.signal.mediasend.MediaSendFlowActivityContract
-import org.signal.mediasend.MediaSendFlowHudCommand
-import org.signal.mediasend.MediaSendFlowViewModel
-import org.signal.mediasend.MediaSendRecipient
-import org.signal.mediasend.MediaSendRoute
-import org.signal.mediasend.MediaSendScreen
-import org.signal.mediasend.screens.edit.LocalAddAMessageRowTextField
-import org.signal.mediasend.screens.edit.LocalScheduledSendTimeFormatter
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.WindowBreakpoint
+import org.pirtch.core.ui.compose.Fragments
+import org.pirtch.core.ui.compose.KeepScreenOnEffect
+import org.pirtch.core.ui.compose.LocalChatColorProvider
+import org.pirtch.core.ui.compose.LocalDisplayNameProvider
+import org.pirtch.core.ui.getWindowBreakpoint
+import org.pirtch.mediasend.MediaSendFlowActivityContract
+import org.pirtch.mediasend.MediaSendFlowHudCommand
+import org.pirtch.mediasend.MediaSendFlowViewModel
+import org.pirtch.mediasend.MediaSendRecipient
+import org.pirtch.mediasend.MediaSendRoute
+import org.pirtch.mediasend.MediaSendScreen
+import org.pirtch.mediasend.screens.edit.LocalAddAMessageRowTextField
+import org.pirtch.mediasend.screens.edit.LocalScheduledSendTimeFormatter
 import org.thoughtcrime.securesms.PassphraseRequiredActivity
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.emoji.EmojiTextView
@@ -64,7 +64,7 @@ import org.thoughtcrime.securesms.util.CommunicationActions
 import org.thoughtcrime.securesms.util.DateUtils
 import org.thoughtcrime.securesms.util.DynamicNoActionBarTheme
 import org.thoughtcrime.securesms.util.WindowUtil
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Encapsulates the media send flow for v3.
@@ -129,7 +129,7 @@ class MediaSendV3Activity :
           AndroidView(
             factory = {
               EmojiTextView(it).apply {
-                setTextAppearance(CoreUiR.style.Signal_Text_Body)
+                setTextAppearance(CoreUiR.style.Pirtch_Text_Body)
                 gravity = Gravity.CENTER_VERTICAL
                 maxLines = 1
                 ellipsize = TextUtils.TruncateAt.END

@@ -30,18 +30,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
-import org.signal.core.ui.compose.BottomSheets
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.theme.SignalTheme
+import org.pirtch.core.ui.compose.BottomSheets
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.thoughtcrime.securesms.R
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import kotlin.random.Random
 import kotlin.random.nextInt
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 enum class MessageBackupsKeyVerifyScreenMode {
   /**
@@ -50,9 +50,9 @@ enum class MessageBackupsKeyVerifyScreenMode {
   DEFAULT,
 
   /**
-   * Displayed when the user's recovery key came with their Signal Login rather than being recorded in this flow.
+   * Displayed when the user's recovery key came with their Pirtch Login rather than being recorded in this flow.
    */
-  SIGNAL_LOGIN
+  PIRTCH_LOGIN
 }
 
 /**
@@ -73,7 +73,7 @@ fun MessageBackupsKeyVerifyScreen(
 
   Scaffolds.Settings(
     title = stringResource(R.string.MessageBackupsKeyVerifyScreen__confirm_your_backup_key),
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = PirtchIcons.ArrowStart.imageVector,
     onNavigationClick = onNavigationClick
   ) { paddingValues ->
 
@@ -87,7 +87,7 @@ fun MessageBackupsKeyVerifyScreen(
         Text(
           text = when (mode) {
             MessageBackupsKeyVerifyScreenMode.DEFAULT -> stringResource(R.string.MessageBackupsKeyVerifyScreen__enter_the_backup_key_that_you_just_recorded)
-            MessageBackupsKeyVerifyScreenMode.SIGNAL_LOGIN -> stringResource(R.string.MessageBackupsKeyVerifyScreen__enter_the_recovery_key_from_your_signal_login)
+            MessageBackupsKeyVerifyScreenMode.PIRTCH_LOGIN -> stringResource(R.string.MessageBackupsKeyVerifyScreen__enter_the_recovery_key_from_your_pirtch_login)
           },
           style = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
         )
@@ -107,10 +107,10 @@ fun MessageBackupsKeyVerifyScreen(
       ModalBottomSheet(
         sheetState = sheetState,
         dragHandle = null,
-        containerColor = SignalTheme.colors.colorSurface1,
+        containerColor = PirtchTheme.colors.colorSurface1,
         onDismissRequest = {
           coroutineScope.launch {
-            SignalStore.backup.lastVerifyKeyTime = System.currentTimeMillis()
+            PirtchStore.backup.lastVerifyKeyTime = System.currentTimeMillis()
             sheetState.hide()
           }
         }
@@ -118,7 +118,7 @@ fun MessageBackupsKeyVerifyScreen(
         BottomSheetContent(
           onContinueClick = {
             coroutineScope.launch {
-              SignalStore.backup.lastVerifyKeyTime = System.currentTimeMillis()
+              PirtchStore.backup.lastVerifyKeyTime = System.currentTimeMillis()
               sheetState.hide()
             }
             onNextClick()
@@ -153,7 +153,7 @@ private fun BottomSheetContent(
 
     item {
       Image(
-        painter = painterResource(R.drawable.image_signal_backups_key),
+        painter = painterResource(R.drawable.image_pirtch_backups_key),
         contentDescription = null,
         modifier = Modifier
           .padding(top = 26.dp)
@@ -172,7 +172,7 @@ private fun BottomSheetContent(
 
     item {
       Text(
-        text = stringResource(R.string.MessageBackupsKeyRecordScreen__signal_will_not),
+        text = stringResource(R.string.MessageBackupsKeyRecordScreen__pirtch_will_not),
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,

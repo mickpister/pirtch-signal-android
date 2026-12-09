@@ -4,8 +4,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
-import org.signal.core.util.money.FiatMoney;
-import org.whispersystems.signalservice.api.payments.Money;
+import org.pirtch.core.util.money.FiatMoney;
+import org.whispersystems.pirtchservice.api.payments.Money;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;

@@ -25,24 +25,24 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.util.logging.Log.initialize
-import org.signal.remoteconfig.RemoteConfig
-import org.signal.storage.keyvalue.PhoneNumberPrivacyValues
-import org.signal.storage.keyvalue.Skipped
-import org.signal.storage.keyvalue.Start
-import org.signal.storage.protos.RestoreDecisionState
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.pirtch.core.util.logging.Log.initialize
+import org.pirtch.remoteconfig.RemoteConfig
+import org.pirtch.storage.keyvalue.PhoneNumberPrivacyValues
+import org.pirtch.storage.keyvalue.Skipped
+import org.pirtch.storage.keyvalue.Start
+import org.pirtch.storage.protos.RestoreDecisionState
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.profiles.ProfileName
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.testutil.LogRecorder
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
-import org.thoughtcrime.securesms.testutil.MockSignalStoreRule
+import org.thoughtcrime.securesms.testutil.MockPirtchStoreRule
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, manifest = Config.NONE)
 class RegistrationUtilTest {
   @get:Rule
-  val signalStore = MockSignalStoreRule(relaxed = setOf(PhoneNumberPrivacyValues::class))
+  val pirtchStore = MockPirtchStoreRule(relaxed = setOf(PhoneNumberPrivacyValues::class))
 
   @get:Rule
   val appDependencies = MockAppDependenciesRule()
@@ -57,14 +57,14 @@ class RegistrationUtilTest {
     logRecorder = LogRecorder()
     initialize(logRecorder)
 
-    every { SignalStore.backup.backupTier } returns null
-    every { SignalStore.backup.messageBackupInitialized = any() } answers { }
-    every { SignalStore.backup.mediaBackupInitialized = any() } answers { }
-    every { SignalStore.backup.cachedMediaCdnPath = any() } answers { }
-    every { SignalStore.backup.mediaCredentials } returns mockk {
+    every { PirtchStore.backup.backupTier } returns null
+    every { PirtchStore.backup.messageBackupInitialized = any() } answers { }
+    every { PirtchStore.backup.mediaBackupInitialized = any() } answers { }
+    every { PirtchStore.backup.cachedMediaCdnPath = any() } answers { }
+    every { PirtchStore.backup.mediaCredentials } returns mockk {
       every { clearAll() } answers {}
     }
-    every { SignalStore.backup.messageCredentials } returns mockk {
+    every { PirtchStore.backup.messageCredentials } returns mockk {
       every { clearAll() } answers {}
     }
   }
@@ -76,43 +76,43 @@ class RegistrationUtilTest {
 
   @Test
   fun maybeMarkRegistrationComplete_allValidWithRestoreOption() {
-    every { signalStore.registration.isRegistrationComplete } returns false
-    every { signalStore.account.isRegistered } returns true
+    every { pirtchStore.registration.isRegistrationComplete } returns false
+    every { pirtchStore.account.isRegistered } returns true
     every { Recipient.self() } returns Recipient(profileName = ProfileName.fromParts("Dark", "Helmet"))
-    every { signalStore.svr.hasPin() } returns true
-    every { signalStore.registration.restoreDecisionState } returns RestoreDecisionState.Skipped
+    every { pirtchStore.svr.hasPin() } returns true
+    every { pirtchStore.registration.restoreDecisionState } returns RestoreDecisionState.Skipped
 
     RegistrationUtil.maybeMarkRegistrationComplete()
 
-    verify { signalStore.registration.markRegistrationComplete() }
+    verify { pirtchStore.registration.markRegistrationComplete() }
   }
 
   @Test
   fun maybeMarkRegistrationComplete_missingData() {
-    every { signalStore.registration.isRegistrationComplete } returns false
-    every { signalStore.account.isRegistered } returns false
+    every { pirtchStore.registration.isRegistrationComplete } returns false
+    every { pirtchStore.account.isRegistered } returns false
 
     RegistrationUtil.maybeMarkRegistrationComplete()
 
-    every { signalStore.account.isRegistered } returns true
+    every { pirtchStore.account.isRegistered } returns true
     every { Recipient.self() } returns Recipient(profileName = ProfileName.EMPTY)
 
     RegistrationUtil.maybeMarkRegistrationComplete()
 
     every { Recipient.self() } returns Recipient(profileName = ProfileName.fromParts("Dark", "Helmet"))
-    every { signalStore.svr.hasPin() } returns false
-    every { signalStore.svr.hasOptedOut() } returns false
-    every { signalStore.account.isLinkedDevice } returns false
-    every { signalStore.account.isPhoneNumberless } returns false
+    every { pirtchStore.svr.hasPin() } returns false
+    every { pirtchStore.svr.hasOptedOut() } returns false
+    every { pirtchStore.account.isLinkedDevice } returns false
+    every { pirtchStore.account.isPhoneNumberless } returns false
 
     RegistrationUtil.maybeMarkRegistrationComplete()
 
-    every { signalStore.svr.hasPin() } returns true
-    every { signalStore.registration.restoreDecisionState } returns RestoreDecisionState.Start
+    every { pirtchStore.svr.hasPin() } returns true
+    every { pirtchStore.registration.restoreDecisionState } returns RestoreDecisionState.Start
 
     RegistrationUtil.maybeMarkRegistrationComplete()
 
-    verify(exactly = 0) { signalStore.registration.markRegistrationComplete() }
+    verify(exactly = 0) { pirtchStore.registration.markRegistrationComplete() }
 
     val regUtilLogs = logRecorder.information.filter { it.tag == "RegistrationUtil" }
     assertThat(regUtilLogs).hasSize(4)
@@ -123,11 +123,11 @@ class RegistrationUtilTest {
 
   @Test
   fun maybeMarkRegistrationComplete_alreadyMarked() {
-    every { signalStore.registration.isRegistrationComplete } returns true
+    every { pirtchStore.registration.isRegistrationComplete } returns true
 
     RegistrationUtil.maybeMarkRegistrationComplete()
 
-    verify(exactly = 0) { signalStore.registration.markRegistrationComplete() }
+    verify(exactly = 0) { pirtchStore.registration.markRegistrationComplete() }
 
     val regUtilLogs = logRecorder.information.filter { it.tag == "RegistrationUtil" }
     assertThat(regUtilLogs).isEmpty()

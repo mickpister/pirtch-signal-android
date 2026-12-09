@@ -8,10 +8,10 @@ package org.thoughtcrime.securesms.components.settings.app.subscription
 import android.app.Activity
 import android.content.Intent
 import io.reactivex.rxjava3.core.Completable
-import org.signal.core.util.logging.Log
-import org.signal.core.util.money.FiatMoney
-import org.signal.donations.GooglePayApi
-import org.signal.donations.StripeApi
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.money.FiatMoney
+import org.pirtch.donations.GooglePayApi
+import org.pirtch.donations.StripeApi
 import org.thoughtcrime.securesms.util.Environment
 
 /**

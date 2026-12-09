@@ -3,10 +3,10 @@ package org.thoughtcrime.securesms.fonts
 import android.content.Context
 import android.graphics.Typeface
 import androidx.annotation.WorkerThread
-import org.signal.core.util.ListenableFutureTask
-import org.signal.core.util.ThreadUtil
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.ListenableFutureTask
+import org.pirtch.core.util.ThreadUtil
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.s3.S3
 import java.io.File
 import java.util.Collections
@@ -115,7 +115,7 @@ object Fonts {
         }
 
         taskCache[fontDownloadKey] = newTask
-        SignalExecutors.BOUNDED.execute(newTask::run)
+        PirtchExecutors.BOUNDED.execute(newTask::run)
 
         FontResult.Async(
           future = newTask,

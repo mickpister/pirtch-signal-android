@@ -6,20 +6,20 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
 
-import org.signal.core.util.Base64;
-import org.signal.core.util.Util;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.Base64;
+import org.pirtch.core.util.Util;
+import org.pirtch.core.util.logging.Log;
 import org.signal.libsignal.protocol.IdentityKey;
 import org.signal.libsignal.protocol.IdentityKeyPair;
 import org.signal.libsignal.protocol.InvalidKeyException;
 import org.signal.libsignal.zkgroup.InvalidInputException;
 import org.signal.libsignal.zkgroup.profiles.ExpiringProfileKeyCredential;
 import org.signal.libsignal.zkgroup.profiles.ProfileKey;
-import org.signal.core.models.badges.Badge;
+import org.pirtch.core.models.badges.Badge;
 import org.thoughtcrime.securesms.crypto.ProfileKeyUtil;
 import org.thoughtcrime.securesms.crypto.SealedSenderAccessUtil;
 import org.thoughtcrime.securesms.database.RecipientTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.model.IdentityStoreRecord;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.jobmanager.Job;
@@ -28,8 +28,8 @@ import org.thoughtcrime.securesms.jobs.MultiDeviceProfileKeyUpdateJob;
 import org.thoughtcrime.securesms.jobs.ProfileUploadJob;
 import org.thoughtcrime.securesms.jobs.RefreshAttributesJob;
 import org.thoughtcrime.securesms.jobs.RefreshOwnProfileJob;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
-import org.thoughtcrime.securesms.net.SignalNetwork;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
+import org.thoughtcrime.securesms.net.PirtchNetwork;
 import org.thoughtcrime.securesms.payments.MobileCoinPublicAddress;
 import org.thoughtcrime.securesms.payments.MobileCoinPublicAddressProfileUtil;
 import org.thoughtcrime.securesms.payments.PaymentsAddressException;
@@ -37,20 +37,20 @@ import org.thoughtcrime.securesms.profiles.AvatarHelper;
 import org.thoughtcrime.securesms.profiles.ProfileName;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.recipients.RecipientUtil;
-import org.signal.network.NetworkResult;
-import org.signal.network.crypto.SealedSenderAccess;
-import org.whispersystems.signalservice.api.NetworkResultUtil;
-import org.signal.core.util.crypto.InvalidCiphertextException;
-import org.whispersystems.signalservice.api.crypto.ProfileCipher;
-import org.whispersystems.signalservice.api.profiles.AvatarUploadParams;
-import org.whispersystems.signalservice.api.profiles.ProfileAndCredential;
-import org.whispersystems.signalservice.api.profiles.SignalServiceProfile;
-import org.signal.core.models.ServiceId;
-import org.whispersystems.signalservice.api.push.SignalServiceAddress;
-import org.whispersystems.signalservice.api.services.ProfileService;
-import org.whispersystems.signalservice.api.util.StreamDetails;
-import org.whispersystems.signalservice.internal.ServiceResponse;
-import org.whispersystems.signalservice.internal.push.PaymentAddress;
+import org.pirtch.network.NetworkResult;
+import org.pirtch.network.crypto.SealedSenderAccess;
+import org.whispersystems.pirtchservice.api.NetworkResultUtil;
+import org.pirtch.core.util.crypto.InvalidCiphertextException;
+import org.whispersystems.pirtchservice.api.crypto.ProfileCipher;
+import org.whispersystems.pirtchservice.api.profiles.AvatarUploadParams;
+import org.whispersystems.pirtchservice.api.profiles.ProfileAndCredential;
+import org.whispersystems.pirtchservice.api.profiles.PirtchServiceProfile;
+import org.pirtch.core.models.ServiceId;
+import org.whispersystems.pirtchservice.api.push.PirtchServiceAddress;
+import org.whispersystems.pirtchservice.api.services.ProfileService;
+import org.whispersystems.pirtchservice.api.util.StreamDetails;
+import org.whispersystems.pirtchservice.internal.ServiceResponse;
+import org.whispersystems.pirtchservice.internal.push.PaymentAddress;
 
 import java.io.IOException;
 import java.util.List;
@@ -79,17 +79,17 @@ public final class ProfileUtil {
    */
   @WorkerThread
   public static void handleSelfProfileKeyChange() {
-    SignalDatabase.runPostSuccessfulTransaction(SELF_PROFILE_KEY_CHANGE_DEDUPE_KEY, ProfileUtil::scheduleSelfProfileKeyChangeJobs);
+    PirtchDatabase.runPostSuccessfulTransaction(SELF_PROFILE_KEY_CHANGE_DEDUPE_KEY, ProfileUtil::scheduleSelfProfileKeyChangeJobs);
   }
 
   @WorkerThread
   private static void scheduleSelfProfileKeyChangeJobs() {
-    if (SignalStore.account().isLinkedDevice()) {
+    if (PirtchStore.account().isLinkedDevice()) {
       Log.i(TAG, "Linked devices shouldn't rotate self profile key after initial link");
       return;
     }
 
-    List<Job> gv2UpdateJobs = SignalDatabase.groups()
+    List<Job> gv2UpdateJobs = PirtchDatabase.groups()
                                             .getAllGroupV2Ids()
                                             .stream()
                                             .map(GroupV2UpdateSelfProfileKeyJob::withoutLimits)
@@ -108,7 +108,7 @@ public final class ProfileUtil {
   @WorkerThread
   public static @NonNull ProfileAndCredential retrieveProfileSync(@NonNull Context context,
                                                                   @NonNull Recipient recipient,
-                                                                  @NonNull SignalServiceProfile.RequestType requestType)
+                                                                  @NonNull PirtchServiceProfile.RequestType requestType)
       throws IOException
   {
     return retrieveProfileSync(context, recipient, requestType, true);
@@ -117,7 +117,7 @@ public final class ProfileUtil {
   @WorkerThread
   public static @NonNull ProfileAndCredential retrieveProfileSync(@NonNull Context context,
                                                                   @NonNull Recipient recipient,
-                                                                  @NonNull SignalServiceProfile.RequestType requestType,
+                                                                  @NonNull PirtchServiceProfile.RequestType requestType,
                                                                   boolean allowUnidentifiedAccess)
       throws IOException
   {
@@ -127,13 +127,13 @@ public final class ProfileUtil {
 
   @WorkerThread
   public static @NonNull ProfileAndCredential retrieveProfileSync(@NonNull ServiceId.PNI pni,
-                                                                  @NonNull SignalServiceProfile.RequestType requestType)
+                                                                  @NonNull PirtchServiceProfile.RequestType requestType)
       throws IOException
   {
     ProfileService               profileService     = AppDependencies.getProfileService();
 
     ServiceResponse<ProfileAndCredential> response = Single
-        .fromCallable(() -> new SignalServiceAddress(pni))
+        .fromCallable(() -> new PirtchServiceAddress(pni))
         .flatMap(address -> profileService.getProfile(address, Optional.empty(), SealedSenderAccess.NONE, requestType, Locale.getDefault()))
         .onErrorReturn(t -> ServiceResponse.forUnknownError(t))
         .blockingGet();
@@ -143,21 +143,21 @@ public final class ProfileUtil {
 
   public static Single<Pair<Recipient, ServiceResponse<ProfileAndCredential>>> retrieveProfile(@NonNull Context context,
                                                                                                @NonNull Recipient recipient,
-                                                                                               @NonNull SignalServiceProfile.RequestType requestType)
+                                                                                               @NonNull PirtchServiceProfile.RequestType requestType)
   {
     return retrieveProfile(context, recipient, requestType, true);
   }
 
   private static Single<Pair<Recipient, ServiceResponse<ProfileAndCredential>>> retrieveProfile(@NonNull Context context,
                                                                                                 @NonNull Recipient recipient,
-                                                                                                @NonNull SignalServiceProfile.RequestType requestType,
+                                                                                                @NonNull PirtchServiceProfile.RequestType requestType,
                                                                                                 boolean allowUnidentifiedAccess)
   {
     ProfileService       profileService     = AppDependencies.getProfileService();
     SealedSenderAccess   sealedSenderAccess = allowUnidentifiedAccess ? SealedSenderAccessUtil.getSealedSenderAccessForProfileFetch(recipient, false) : SealedSenderAccess.NONE;
     Optional<ProfileKey> profileKey         = ProfileKeyUtil.profileKeyOptional(recipient.getProfileKey());
 
-    return Single.fromCallable(() -> toSignalServiceAddress(context, recipient))
+    return Single.fromCallable(() -> toPirtchServiceAddress(context, recipient))
                  .flatMap(address -> profileService.getProfile(address, profileKey, sealedSenderAccess, requestType, Locale.getDefault()).map(p -> new Pair<>(recipient, p)))
                  .onErrorReturn(t -> new Pair<>(recipient, ServiceResponse.forUnknownError(t)));
   }
@@ -205,8 +205,8 @@ public final class ProfileUtil {
       Log.w(TAG, "Profile key not available for " + recipient.getId());
       throw new PaymentsAddressException(PaymentsAddressException.Code.NO_PROFILE_KEY);
     }
-    ProfileAndCredential profileAndCredential     = ProfileUtil.retrieveProfileSync(AppDependencies.getApplication(), recipient, SignalServiceProfile.RequestType.PROFILE);
-    SignalServiceProfile profile                  = profileAndCredential.getProfile();
+    ProfileAndCredential profileAndCredential     = ProfileUtil.retrieveProfileSync(AppDependencies.getApplication(), recipient, PirtchServiceProfile.RequestType.PROFILE);
+    PirtchServiceProfile profile                  = profileAndCredential.getProfile();
     byte[]               encryptedPaymentsAddress = profile.getPaymentAddress();
 
     if (encryptedPaymentsAddress == null) {
@@ -248,7 +248,7 @@ public final class ProfileUtil {
       return null;
     }
 
-    IdentityStoreRecord record = SignalDatabase.identities().getIdentityStoreRecord(recipient.requireServiceId());
+    IdentityStoreRecord record = PirtchDatabase.identities().getIdentityStoreRecord(recipient.requireServiceId());
     return record != null ? record.getIdentityKey() : null;
   }
 
@@ -355,10 +355,10 @@ public final class ProfileUtil {
     if (profileKey != null) {
       Log.i(TAG, String.format("Updating profile key credential on recipient %s, fetching", recipient.getId()));
 
-      Optional<ExpiringProfileKeyCredential> profileKeyCredentialOptional = retrieveProfileSync(AppDependencies.getApplication(), recipient, SignalServiceProfile.RequestType.PROFILE_AND_CREDENTIAL, false).getExpiringProfileKeyCredential();
+      Optional<ExpiringProfileKeyCredential> profileKeyCredentialOptional = retrieveProfileSync(AppDependencies.getApplication(), recipient, PirtchServiceProfile.RequestType.PROFILE_AND_CREDENTIAL, false).getExpiringProfileKeyCredential();
 
       if (profileKeyCredentialOptional.isPresent()) {
-        boolean updatedProfileKey = SignalDatabase.recipients().setProfileKeyCredential(recipient.getId(), profileKey, profileKeyCredentialOptional.get());
+        boolean updatedProfileKey = PirtchDatabase.recipients().setProfileKeyCredential(recipient.getId(), profileKey, profileKeyCredentialOptional.get());
 
         if (!updatedProfileKey) {
           Log.w(TAG, String.format("Failed to update the profile key credential on recipient %s", recipient.getId()));
@@ -402,7 +402,7 @@ public final class ProfileUtil {
     }
 
     ProfileKey            profileKey = ProfileKeyUtil.getSelfProfileKey();
-    NetworkResult<String> result     = SignalNetwork.profileApi().setVersionedProfile(SignalStore.account().requireAci(),
+    NetworkResult<String> result     = PirtchNetwork.profileApi().setVersionedProfile(PirtchStore.account().requireAci(),
                                                                                    profileKey,
                                                                                    profileName.serialize(),
                                                                                    about,
@@ -410,22 +410,22 @@ public final class ProfileUtil {
                                                                                    paymentsAddress,
                                                                                    avatar,
                                                                                    badgeIds,
-                                                                                   SignalStore.phoneNumberPrivacy().isPhoneNumberSharingEnabled());
+                                                                                   PirtchStore.phoneNumberPrivacy().isPhoneNumberSharingEnabled());
 
     String avatarPath = NetworkResultUtil.toSetProfileLegacy(result);
 
-    SignalStore.registration().setHasUploadedProfile(true);
+    PirtchStore.registration().setHasUploadedProfile(true);
     if (!avatar.keepTheSame) {
-      SignalDatabase.recipients().setProfileAvatar(Recipient.self().getId(), avatarPath, false);
+      PirtchDatabase.recipients().setProfileAvatar(Recipient.self().getId(), avatarPath, false);
     }
     AppDependencies.getJobManager().add(new RefreshOwnProfileJob());
   }
 
   private static @Nullable PaymentAddress getSelfPaymentsAddressProtobuf() {
-    if (!SignalStore.payments().mobileCoinPaymentsEnabled()) {
+    if (!PirtchStore.payments().mobileCoinPaymentsEnabled()) {
       return null;
     } else {
-      IdentityKeyPair         identityKeyPair = SignalStore.account().getAciIdentityKey();
+      IdentityKeyPair         identityKeyPair = PirtchStore.account().getAciIdentityKey();
       MobileCoinPublicAddress publicAddress   = AppDependencies.getPayments()
                                                                .getWallet()
                                                                .getMobileCoinPublicAddress();
@@ -434,15 +434,15 @@ public final class ProfileUtil {
     }
   }
 
-  private static @NonNull SignalServiceAddress toSignalServiceAddress(@NonNull Context context, @NonNull Recipient recipient) throws IOException {
+  private static @NonNull PirtchServiceAddress toPirtchServiceAddress(@NonNull Context context, @NonNull Recipient recipient) throws IOException {
     if (recipient.getRegistered() == RecipientTable.RegisteredState.NOT_REGISTERED) {
       if (recipient.getHasServiceId()) {
-        return new SignalServiceAddress(recipient.requireServiceId(), recipient.getE164().orElse(null));
+        return new PirtchServiceAddress(recipient.requireServiceId(), recipient.getE164().orElse(null));
       } else {
         throw new IOException(recipient.getId() + " not registered!");
       }
     } else {
-      return RecipientUtil.toSignalServiceAddress(context, recipient);
+      return RecipientUtil.toPirtchServiceAddress(context, recipient);
     }
   }
 }

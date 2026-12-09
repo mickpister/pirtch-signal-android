@@ -6,13 +6,13 @@
 package org.thoughtcrime.securesms.jobs
 
 import androidx.annotation.VisibleForTesting
-import org.signal.core.util.billing.BillingProduct
-import org.signal.core.util.billing.BillingPurchaseResult
-import org.signal.core.util.billing.BillingPurchaseState
-import org.signal.core.util.logging.Log
-import org.signal.core.util.money.FiatMoney
-import org.signal.donations.InAppPaymentType
-import org.signal.network.NetworkResult
+import org.pirtch.core.util.billing.BillingProduct
+import org.pirtch.core.util.billing.BillingPurchaseResult
+import org.pirtch.core.util.billing.BillingPurchaseState
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.money.FiatMoney
+import org.pirtch.donations.InAppPaymentType
+import org.pirtch.network.NetworkResult
 import org.thoughtcrime.securesms.backup.DeletionState
 import org.thoughtcrime.securesms.backup.v2.BackupRepository
 import org.thoughtcrime.securesms.backup.v2.MessageBackupTier
@@ -21,19 +21,19 @@ import org.thoughtcrime.securesms.components.settings.app.subscription.DonationS
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository
 import org.thoughtcrime.securesms.components.settings.app.subscription.RecurringInAppPaymentRepository
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.CoroutineJob
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.recipients.Recipient
-import org.whispersystems.signalservice.api.storage.IAPSubscriptionId
-import org.whispersystems.signalservice.api.subscriptions.ActiveSubscription
-import org.whispersystems.signalservice.internal.push.SubscriptionsConfiguration
+import org.whispersystems.pirtchservice.api.storage.IAPSubscriptionId
+import org.whispersystems.pirtchservice.api.subscriptions.ActiveSubscription
+import org.whispersystems.pirtchservice.internal.push.SubscriptionsConfiguration
 import kotlin.concurrent.withLock
 import kotlin.time.Duration.Companion.seconds
 
@@ -68,51 +68,51 @@ class BackupSubscriptionCheckJob private constructor(parameters: Parameters) : C
   }
 
   override suspend fun doRun(): Result {
-    if (!SignalStore.account.isRegistered) {
+    if (!PirtchStore.account.isRegistered) {
       Log.i(TAG, "User is not registered. Clearing mismatch value and exiting.", true)
-      SignalStore.backup.subscriptionStateMismatchDetected = false
+      PirtchStore.backup.subscriptionStateMismatchDetected = false
       return Result.success()
     }
 
-    if (SignalStore.account.isLinkedDevice) {
+    if (PirtchStore.account.isLinkedDevice) {
       Log.i(TAG, "Linked device. Clearing mismatch value and exiting.", true)
-      SignalStore.backup.subscriptionStateMismatchDetected = false
+      PirtchStore.backup.subscriptionStateMismatchDetected = false
       return Result.success()
     }
 
     if (!AppDependencies.billingApi.getApiAvailability().isSuccess) {
       Log.i(TAG, "Google Play Billing API is not available on this device. Clearing mismatch value and exiting.", true)
-      SignalStore.backup.subscriptionStateMismatchDetected = false
+      PirtchStore.backup.subscriptionStateMismatchDetected = false
       return Result.success()
     }
 
-    if (SignalStore.backup.deletionState != DeletionState.NONE) {
+    if (PirtchStore.backup.deletionState != DeletionState.NONE) {
       Log.i(TAG, "User is in the process of or has delete their backup. Clearing mismatch value and exiting.", true)
-      SignalStore.backup.subscriptionStateMismatchDetected = false
+      PirtchStore.backup.subscriptionStateMismatchDetected = false
       return Result.success()
     }
 
-    if (!SignalStore.backup.areBackupsEnabled) {
+    if (!PirtchStore.backup.areBackupsEnabled) {
       Log.i(TAG, "Backups are not enabled on this device. Clearing mismatch value and exiting.", true)
-      SignalStore.backup.subscriptionStateMismatchDetected = false
+      PirtchStore.backup.subscriptionStateMismatchDetected = false
       return Result.success()
     }
 
-    if (SignalStore.backup.backupTierInternalOverride != null) {
+    if (PirtchStore.backup.backupTierInternalOverride != null) {
       Log.i(TAG, "User has internal override set for backup version. Clearing mismatch value and exiting.", true)
-      SignalStore.backup.subscriptionStateMismatchDetected = false
+      PirtchStore.backup.subscriptionStateMismatchDetected = false
       return Result.success()
     }
 
-    if (SignalDatabase.inAppPayments.hasPrePendingRecurringTransaction(InAppPaymentType.RECURRING_BACKUP)) {
+    if (PirtchDatabase.inAppPayments.hasPrePendingRecurringTransaction(InAppPaymentType.RECURRING_BACKUP)) {
       Log.i(TAG, "A backup redemption is in the pre-pending state. Clearing mismatch and skipping check job.", true)
-      SignalStore.backup.subscriptionStateMismatchDetected = false
+      PirtchStore.backup.subscriptionStateMismatchDetected = false
       return Result.success()
     }
 
-    if (SignalDatabase.inAppPayments.hasPendingBackupRedemption()) {
+    if (PirtchDatabase.inAppPayments.hasPendingBackupRedemption()) {
       Log.i(TAG, "A backup redemption is pending. Clearing mismatch and skipping check job.", true)
-      SignalStore.backup.subscriptionStateMismatchDetected = false
+      PirtchStore.backup.subscriptionStateMismatchDetected = false
       return Result.success()
     }
 
@@ -121,7 +121,7 @@ class BackupSubscriptionCheckJob private constructor(parameters: Parameters) : C
 
     if (purchase !is BillingPurchaseResult.Success && purchase !is BillingPurchaseResult.None) {
       Log.w(TAG, "Possible error when grabbing purchase from billing API. Clearing mismatch and exiting.")
-      SignalStore.backup.subscriptionStateMismatchDetected = false
+      PirtchStore.backup.subscriptionStateMismatchDetected = false
       return Result.success()
     }
 
@@ -140,11 +140,11 @@ class BackupSubscriptionCheckJob private constructor(parameters: Parameters) : C
     }
 
     InAppPaymentSubscriberRecord.Type.BACKUP.lock.withLock {
-      val inAppPayment = SignalDatabase.inAppPayments.getLatestInAppPaymentByType(InAppPaymentType.RECURRING_BACKUP)
+      val inAppPayment = PirtchDatabase.inAppPayments.getLatestInAppPaymentByType(InAppPaymentType.RECURRING_BACKUP)
 
       if (inAppPayment?.state == InAppPaymentTable.State.PENDING) {
         Log.i(TAG, "User has a pending in-app payment. Clearing mismatch value and re-checking later.", true)
-        SignalStore.backup.subscriptionStateMismatchDetected = false
+        PirtchStore.backup.subscriptionStateMismatchDetected = false
         return Result.success()
       }
 
@@ -164,19 +164,19 @@ class BackupSubscriptionCheckJob private constructor(parameters: Parameters) : C
         }
       }
 
-      val hasActiveSignalSubscription = activeSubscription?.isActive == true
+      val hasActivePirtchSubscription = activeSubscription?.isActive == true
 
       checkForFailedOrCanceledSubscriptionState(activeSubscription)
 
-      val isSignalSubscriptionFailedOrCanceled = activeSubscription?.willCancelAtPeriodEnd == true
-      if (hasActiveSignalSubscription && !isSignalSubscriptionFailedOrCanceled) {
+      val isPirtchSubscriptionFailedOrCanceled = activeSubscription?.willCancelAtPeriodEnd == true
+      if (hasActivePirtchSubscription && !isPirtchSubscriptionFailedOrCanceled) {
         checkAndSynchronizeZkCredentialTierWithStoredLocalTier()
       }
 
       val hasActivePurchase = InAppPaymentsRepository.isPurchaseValidatedByService(purchase)
-      val hasActivePaidBackupTier = SignalStore.backup.backupTier == MessageBackupTier.PAID
-      val hasValidActiveState = hasActivePaidBackupTier && hasActiveSignalSubscription && hasActivePurchase
-      val hasValidInactiveState = !hasActivePaidBackupTier && !hasActiveSignalSubscription && !hasActivePurchase
+      val hasActivePaidBackupTier = PirtchStore.backup.backupTier == MessageBackupTier.PAID
+      val hasValidActiveState = hasActivePaidBackupTier && hasActivePirtchSubscription && hasActivePurchase
+      val hasValidInactiveState = !hasActivePaidBackupTier && !hasActivePirtchSubscription && !hasActivePurchase
 
       val purchaseToken = if (hasActivePurchase) {
         linkablePurchaseToken
@@ -184,43 +184,43 @@ class BackupSubscriptionCheckJob private constructor(parameters: Parameters) : C
         null
       }
 
-      if (linkablePurchaseToken != null && hasActiveSignalSubscription && hasLocalDevicePurchaseTokenMismatch(linkablePurchaseToken)) {
-        Log.i(TAG, "Encountered token mismatch with an active Signal subscription. Attempting to redeem against latest token. (hasActivePurchase: $hasActivePurchase)", true)
+      if (linkablePurchaseToken != null && hasActivePirtchSubscription && hasLocalDevicePurchaseTokenMismatch(linkablePurchaseToken)) {
+        Log.i(TAG, "Encountered token mismatch with an active Pirtch subscription. Attempting to redeem against latest token. (hasActivePurchase: $hasActivePurchase)", true)
         val enqueued = redeemAgainstToken(linkablePurchaseToken, product.price, rotateSubscriberId = true)
         Log.i(TAG, "Token mismatch redemption enqueued: $enqueued. Setting mismatch value to ${!enqueued} and exiting.", true)
-        SignalStore.backup.subscriptionStateMismatchDetected = !enqueued
+        PirtchStore.backup.subscriptionStateMismatchDetected = !enqueued
         return Result.success()
-      } else if (purchaseToken != null && hasActiveSignalSubscription && !hasActivePaidBackupTier && !SignalDatabase.inAppPayments.hasPendingBackupRedemption()) {
-        Log.i(TAG, "We have an active signal subscription and active purchase, but no entitlement and no pending redemption. Enqueuing a redemption now.")
+      } else if (purchaseToken != null && hasActivePirtchSubscription && !hasActivePaidBackupTier && !PirtchDatabase.inAppPayments.hasPendingBackupRedemption()) {
+        Log.i(TAG, "We have an active pirtch subscription and active purchase, but no entitlement and no pending redemption. Enqueuing a redemption now.")
         val enqueued = redeemAgainstToken(purchaseToken, product.price, rotateSubscriberId = false)
         Log.i(TAG, "Missing-entitlement redemption enqueued: $enqueued. Setting mismatch value to ${!enqueued} and exiting.", true)
-        SignalStore.backup.subscriptionStateMismatchDetected = !enqueued
+        PirtchStore.backup.subscriptionStateMismatchDetected = !enqueued
         return Result.success()
       } else {
         if (hasValidActiveState || hasValidInactiveState) {
           Log.i(TAG, "Valid state: (hasValidActiveState: $hasValidActiveState, hasValidInactiveState: $hasValidInactiveState). Clearing mismatch value and exiting.", true)
-          SignalStore.backup.subscriptionStateMismatchDetected = false
+          PirtchStore.backup.subscriptionStateMismatchDetected = false
           return Result.success()
         } else {
           val isGooglePlayBillingCanceled = purchase is BillingPurchaseResult.Success && !purchase.isAutoRenewing
 
-          if (isGooglePlayBillingCanceled && (!hasActiveSignalSubscription || isSignalSubscriptionFailedOrCanceled)) {
+          if (isGooglePlayBillingCanceled && (!hasActivePirtchSubscription || isPirtchSubscriptionFailedOrCanceled)) {
             Log.i(
               TAG,
-              "Valid cancel state. Clearing mismatch. (isGooglePlayBillingCanceled: true, hasActiveSignalSubscription: $hasActiveSignalSubscription, isSignalSubscriptionFailedOrCanceled: $isSignalSubscriptionFailedOrCanceled",
+              "Valid cancel state. Clearing mismatch. (isGooglePlayBillingCanceled: true, hasActivePirtchSubscription: $hasActivePirtchSubscription, isPirtchSubscriptionFailedOrCanceled: $isPirtchSubscriptionFailedOrCanceled",
               true
             )
-            SignalStore.backup.subscriptionStateMismatchDetected = false
+            PirtchStore.backup.subscriptionStateMismatchDetected = false
             return Result.success()
-          } else if (hasActivePurchase && !hasActiveSignalSubscription && SignalStore.backup.backupTier == MessageBackupTier.FREE) {
-            Log.i(TAG, "Mismatched state but user has no Signal Service subscription and is on the free tier. Clearing flag.", true)
+          } else if (hasActivePurchase && !hasActivePirtchSubscription && PirtchStore.backup.backupTier == MessageBackupTier.FREE) {
+            Log.i(TAG, "Mismatched state but user has no Pirtch Service subscription and is on the free tier. Clearing flag.", true)
 
-            SignalStore.backup.subscriptionStateMismatchDetected = false
+            PirtchStore.backup.subscriptionStateMismatchDetected = false
             return Result.success()
           } else {
-            Log.w(TAG, "State mismatch: (hasActivePaidBackupTier: $hasActivePaidBackupTier, hasActiveSignalSubscription: $hasActiveSignalSubscription, hasActivePurchase: $hasActivePurchase). Setting mismatch value and exiting.", true)
+            Log.w(TAG, "State mismatch: (hasActivePaidBackupTier: $hasActivePaidBackupTier, hasActivePirtchSubscription: $hasActivePirtchSubscription, hasActivePurchase: $hasActivePurchase). Setting mismatch value and exiting.", true)
 
-            SignalStore.backup.subscriptionStateMismatchDetected = true
+            PirtchStore.backup.subscriptionStateMismatchDetected = true
             return Result.success()
           }
         }
@@ -233,11 +233,11 @@ class BackupSubscriptionCheckJob private constructor(parameters: Parameters) : C
    * This will also synchronize our backup tier value with whatever the refreshed Zk tier thinks we are on, if necessary.
    */
   private fun checkAndSynchronizeZkCredentialTierWithStoredLocalTier() {
-    Log.i(TAG, "Detected an active, non-failed, non-canceled signal subscription. Synchronizing backup tier with value from server.", true)
+    Log.i(TAG, "Detected an active, non-failed, non-canceled pirtch subscription. Synchronizing backup tier with value from server.", true)
 
     val zkTier: MessageBackupTier? = BackupRepository.getBackupTierWithoutDowngrade().getOrNull()
 
-    if (zkTier == SignalStore.backup.backupTier) {
+    if (zkTier == PirtchStore.backup.backupTier) {
       Log.i(TAG, "ZK credential tier is in sync with our stored backup tier.", true)
     } else {
       Log.w(TAG, "ZK credential tier is not in sync with our stored backup tier, flushing credentials and retrying.", true)
@@ -245,7 +245,7 @@ class BackupSubscriptionCheckJob private constructor(parameters: Parameters) : C
 
       BackupRepository.getBackupTier().onRight {
         Log.i(TAG, "Refreshed credentials. Synchronizing stored backup tier with ZK result.")
-        SignalStore.backup.backupTier = it
+        PirtchStore.backup.backupTier = it
       }
     }
   }
@@ -258,12 +258,12 @@ class BackupSubscriptionCheckJob private constructor(parameters: Parameters) : C
     if (activeSubscription?.willCancelAtPeriodEnd == true && activeSubscription.activeSubscription != null) {
       Log.i(TAG, "Subscription either has a payment failure or has been canceled.")
 
-      val response = SignalNetwork.accountApi.whoAmI()
+      val response = PirtchNetwork.accountApi.whoAmI()
       response.runIfSuccessful { whoAmI ->
         val backupExpiration = whoAmI.entitlements?.backup?.expirationSeconds?.seconds
         if (backupExpiration != null) {
           Log.i(TAG, "Marking subscription failed or canceled.")
-          SignalStore.backup.setDownloadNotifierToTriggerAtHalfwayPoint(backupExpiration)
+          PirtchStore.backup.setDownloadNotifierToTriggerAtHalfwayPoint(backupExpiration)
           InAppPaymentsRepository.updateBackupInAppPaymentWithCancelation(activeSubscription)
           BackupStateObserver.notifyBackupStateChanged()
         } else {
@@ -294,9 +294,9 @@ class BackupSubscriptionCheckJob private constructor(parameters: Parameters) : C
         iapSubscriptionId = IAPSubscriptionId.GooglePlayBillingPurchaseToken(localDevicePurchaseToken)
       )
 
-      SignalDatabase.inAppPayments.clearCreated()
+      PirtchDatabase.inAppPayments.clearCreated()
 
-      val id = SignalDatabase.inAppPayments.insert(
+      val id = PirtchDatabase.inAppPayments.insert(
         type = InAppPaymentType.RECURRING_BACKUP,
         state = InAppPaymentTable.State.PENDING,
         subscriberId = InAppPaymentsRepository.requireSubscriber(InAppPaymentSubscriberRecord.Type.BACKUP).subscriberId,
@@ -314,7 +314,7 @@ class BackupSubscriptionCheckJob private constructor(parameters: Parameters) : C
       )
 
       InAppPaymentPurchaseTokenJob.createJobChain(
-        inAppPayment = SignalDatabase.inAppPayments.getById(id)!!
+        inAppPayment = PirtchDatabase.inAppPayments.getById(id)!!
       ).enqueue()
 
       return true

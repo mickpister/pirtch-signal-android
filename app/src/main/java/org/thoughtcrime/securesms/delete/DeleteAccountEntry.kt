@@ -13,13 +13,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import org.signal.appsettings.deleteaccount.DeleteAccountAction
-import org.signal.appsettings.deleteaccount.DeleteAccountEvent
-import org.signal.appsettings.deleteaccount.DeleteAccountWithNumberScreen
-import org.signal.appsettings.deleteaccount.DeleteAccountWithoutNumberScreen
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.core.ui.compose.CollectActions
-import org.signal.core.ui.navigation.ResultEffect
+import org.pirtch.appsettings.deleteaccount.DeleteAccountAction
+import org.pirtch.appsettings.deleteaccount.DeleteAccountEvent
+import org.pirtch.appsettings.deleteaccount.DeleteAccountWithNumberScreen
+import org.pirtch.appsettings.deleteaccount.DeleteAccountWithoutNumberScreen
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.core.ui.compose.CollectActions
+import org.pirtch.core.ui.navigation.ResultEffect
 
 /**
  * Account deletion, showing whichever of the two screens fits the account, wired to its view model. The country the

@@ -3,13 +3,13 @@ package org.thoughtcrime.securesms.migrations;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.jobmanager.Job;
 import org.thoughtcrime.securesms.jobs.RefreshAttributesJob;
 import org.thoughtcrime.securesms.jobs.RefreshOwnProfileJob;
 import org.thoughtcrime.securesms.jobs.StorageForcePushJob;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 
 /**
  * We changed some details of what it means to opt-out of a PIN. This ensures that users who went
@@ -37,15 +37,15 @@ public final class PinOptOutMigration extends MigrationJob {
 
   @Override
   void performMigration() {
-    if (SignalStore.svr().hasOptedOut() && SignalStore.svr().hasPin()) {
+    if (PirtchStore.svr().hasOptedOut() && PirtchStore.svr().hasPin()) {
       Log.w(TAG, "Discovered a legacy opt-out user! Resetting the state.");
 
-      SignalStore.svr().optOut();
+      PirtchStore.svr().optOut();
       AppDependencies.getJobManager().startChain(new RefreshAttributesJob())
                      .then(new RefreshOwnProfileJob())
                      .then(new StorageForcePushJob())
                      .enqueue();
-    } else if (SignalStore.svr().hasOptedOut()) {
+    } else if (PirtchStore.svr().hasOptedOut()) {
       Log.i(TAG, "Discovered an opt-out user, but they're already in a good state. No action required.");
     } else {
       Log.i(TAG, "Discovered a normal PIN user. No action required.");

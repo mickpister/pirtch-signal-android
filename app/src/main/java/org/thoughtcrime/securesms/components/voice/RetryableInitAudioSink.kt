@@ -6,7 +6,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.audio.ForwardingAudioSink
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import java.nio.ByteBuffer
 
 /**

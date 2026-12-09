@@ -16,9 +16,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.database.update
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.util.logging.Log
+import org.pirtch.core.database.update
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.attachments.ArchivedAttachment
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.database.AttachmentTable.ArchiveTransferState
@@ -56,8 +56,8 @@ class AttachmentTableTest_pendingArchiveUpload {
     for (state in pendingStates) {
       val attachmentId = insertAttachment(state, dataSize = 100)
 
-      assertThat(SignalDatabase.attachments.areAnyAttachmentsPendingArchiveUpload(), state.name).isTrue()
-      assertThat(SignalDatabase.attachments.getPendingArchiveUploadBytes(), state.name).isEqualTo(100L)
+      assertThat(PirtchDatabase.attachments.areAnyAttachmentsPendingArchiveUpload(), state.name).isTrue()
+      assertThat(PirtchDatabase.attachments.getPendingArchiveUploadBytes(), state.name).isEqualTo(100L)
 
       setArchiveTransferState(attachmentId, ArchiveTransferState.FINISHED)
     }
@@ -68,8 +68,8 @@ class AttachmentTableTest_pendingArchiveUpload {
     insertAttachment(ArchiveTransferState.FINISHED, dataSize = 100)
     insertAttachment(ArchiveTransferState.PERMANENT_FAILURE, dataSize = 200)
 
-    assertThat(SignalDatabase.attachments.areAnyAttachmentsPendingArchiveUpload()).isFalse()
-    assertThat(SignalDatabase.attachments.getPendingArchiveUploadBytes()).isEqualTo(0L)
+    assertThat(PirtchDatabase.attachments.areAnyAttachmentsPendingArchiveUpload()).isFalse()
+    assertThat(PirtchDatabase.attachments.getPendingArchiveUploadBytes()).isEqualTo(0L)
   }
 
   @Test
@@ -79,22 +79,22 @@ class AttachmentTableTest_pendingArchiveUpload {
     insertAttachment(ArchiveTransferState.FINISHED, dataSize = 1000)
     insertAttachment(ArchiveTransferState.PERMANENT_FAILURE, dataSize = 5000)
 
-    assertThat(SignalDatabase.attachments.areAnyAttachmentsPendingArchiveUpload()).isTrue()
-    assertThat(SignalDatabase.attachments.getPendingArchiveUploadBytes()).isEqualTo(120L)
+    assertThat(PirtchDatabase.attachments.areAnyAttachmentsPendingArchiveUpload()).isTrue()
+    assertThat(PirtchDatabase.attachments.getPendingArchiveUploadBytes()).isEqualTo(120L)
   }
 
   @Test
   fun `attachments without local data do not count as pending`() {
     insertAttachment(ArchiveTransferState.NONE, dataSize = 100, hasLocalData = false)
 
-    assertThat(SignalDatabase.attachments.areAnyAttachmentsPendingArchiveUpload()).isFalse()
-    assertThat(SignalDatabase.attachments.getPendingArchiveUploadBytes()).isEqualTo(0L)
+    assertThat(PirtchDatabase.attachments.areAnyAttachmentsPendingArchiveUpload()).isFalse()
+    assertThat(PirtchDatabase.attachments.getPendingArchiveUploadBytes()).isEqualTo(0L)
   }
 
   private fun insertAttachment(state: ArchiveTransferState, dataSize: Long, hasLocalData: Boolean = true): AttachmentId {
     val attachmentId = insertArchivedAttachment()
 
-    SignalDatabase.attachments.writableDatabase
+    PirtchDatabase.attachments.writableDatabase
       .update(AttachmentTable.TABLE_NAME)
       .values(
         AttachmentTable.DATA_FILE to if (hasLocalData) "/fake/path/data-${attachmentId.id}" else null,
@@ -110,7 +110,7 @@ class AttachmentTableTest_pendingArchiveUpload {
   }
 
   private fun setArchiveTransferState(attachmentId: AttachmentId, state: ArchiveTransferState) {
-    SignalDatabase.attachments.writableDatabase
+    PirtchDatabase.attachments.writableDatabase
       .update(AttachmentTable.TABLE_NAME)
       .values(AttachmentTable.ARCHIVE_TRANSFER_STATE to state.value)
       .where("${AttachmentTable.ID} = ?", attachmentId.id)
@@ -119,7 +119,7 @@ class AttachmentTableTest_pendingArchiveUpload {
 
   private fun insertArchivedAttachment(): AttachmentId {
     val from = recipients.createRecipient("Some Contact")
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(from))
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(from))
 
     val message = IncomingMessage(
       type = MessageType.NORMAL,
@@ -131,8 +131,8 @@ class AttachmentTableTest_pendingArchiveUpload {
       attachments = listOf(createArchivedAttachment())
     )
 
-    val messageId = SignalDatabase.messages.insertMessageInbox(message, threadId).get().messageId
-    return SignalDatabase.attachments.getAttachmentsForMessage(messageId).first().attachmentId
+    val messageId = PirtchDatabase.messages.insertMessageInbox(message, threadId).get().messageId
+    return PirtchDatabase.attachments.getAttachmentsForMessage(messageId).first().attachmentId
   }
 
   private fun createArchivedAttachment(): Attachment {

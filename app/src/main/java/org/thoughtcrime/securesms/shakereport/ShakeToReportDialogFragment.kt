@@ -11,9 +11,9 @@ import androidx.compose.runtime.getValue
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.signal.core.ui.compose.CollectActions
-import org.signal.core.ui.compose.ComposeDialogFragment
-import org.signal.core.util.Util
+import org.pirtch.core.ui.compose.CollectActions
+import org.pirtch.core.ui.compose.ComposeDialogFragment
+import org.pirtch.core.util.Util
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.conversation.mutiselect.forward.MultiselectForwardFragment
 import org.thoughtcrime.securesms.conversation.mutiselect.forward.MultiselectForwardFragmentArgs

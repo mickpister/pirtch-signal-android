@@ -7,8 +7,8 @@ import java.util.stream.Collectors;
 
 import org.junit.BeforeClass;
 import org.junit.Test;
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.logging.Log;
 import org.signal.libsignal.protocol.util.ByteUtil;
 import org.thoughtcrime.securesms.payments.Direction;
 import org.thoughtcrime.securesms.payments.FailureReason;
@@ -19,8 +19,8 @@ import org.thoughtcrime.securesms.payments.State;
 import org.thoughtcrime.securesms.payments.proto.MobileCoinLedger;
 import org.thoughtcrime.securesms.payments.proto.PaymentMetaData;
 import org.thoughtcrime.securesms.testutil.LogRecorder;
-import org.whispersystems.signalservice.api.payments.Money;
-import org.signal.core.util.UuidUtil;
+import org.whispersystems.pirtchservice.api.payments.Money;
+import org.pirtch.core.util.UuidUtil;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;

@@ -3,7 +3,7 @@ package org.thoughtcrime.securesms.payments;
 import androidx.annotation.NonNull;
 
 import org.thoughtcrime.securesms.payments.proto.MobileCoinLedger;
-import org.whispersystems.signalservice.api.payments.Money;
+import org.whispersystems.pirtchservice.api.payments.Money;
 
 import java.math.BigInteger;
 import java.util.ArrayList;

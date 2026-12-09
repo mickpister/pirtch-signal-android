@@ -1,8 +1,8 @@
 package org.thoughtcrime.securesms.util
 
-import org.whispersystems.signalservice.api.crypto.EnvelopeMetadata
-import org.whispersystems.signalservice.internal.push.Content
-import org.whispersystems.signalservice.internal.push.Envelope
+import org.whispersystems.pirtchservice.api.crypto.EnvelopeMetadata
+import org.whispersystems.pirtchservice.internal.push.Content
+import org.whispersystems.pirtchservice.internal.push.Envelope
 
 /**
  * The tuple of information needed to process a message. Used to in [EarlyMessageCache]

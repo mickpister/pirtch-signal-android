@@ -15,17 +15,17 @@ import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 import androidx.annotation.WorkerThread;
 
-import org.signal.core.database.SqlUtil;
-import org.signal.core.models.media.Media;
-import org.signal.core.models.media.MediaFolder;
-import org.signal.core.models.media.TransformProperties;
-import org.signal.core.ui.util.StorageUtil;
-import org.signal.core.util.Stopwatch;
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.database.SqlUtil;
+import org.pirtch.core.models.media.Media;
+import org.pirtch.core.models.media.MediaFolder;
+import org.pirtch.core.models.media.TransformProperties;
+import org.pirtch.core.ui.util.StorageUtil;
+import org.pirtch.core.util.Stopwatch;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.mms.PartAuthority;
 import org.thoughtcrime.securesms.util.MediaUtil;
 
@@ -58,7 +58,7 @@ public class MediaRepository {
    * Retrieves a list of folders that contain media.
    */
   public void getFolders(@NonNull Context context, @NonNull Callback<List<MediaFolder>> callback) {
-    SignalExecutors.BOUNDED.execute(() -> callback.onComplete(getFoldersSync(context)));
+    PirtchExecutors.BOUNDED.execute(() -> callback.onComplete(getFoldersSync(context)));
   }
 
   @WorkerThread
@@ -94,7 +94,7 @@ public class MediaRepository {
    * Retrieves a list of media items (images and videos) that are present int he specified bucket.
    */
   public void getMediaInBucket(@NonNull Context context, @NonNull String bucketId, @NonNull Callback<List<Media>> callback) {
-    SignalExecutors.BOUNDED.execute(() -> callback.onComplete(getMediaInBucketSync(context, bucketId)));
+    PirtchExecutors.BOUNDED.execute(() -> callback.onComplete(getMediaInBucketSync(context, bucketId)));
   }
 
   @WorkerThread
@@ -124,7 +124,7 @@ public class MediaRepository {
     }
 
 
-    SignalExecutors.BOUNDED.execute(() -> callback.onComplete(getPopulatedMedia(context, media)));
+    PirtchExecutors.BOUNDED.execute(() -> callback.onComplete(getPopulatedMedia(context, media)));
   }
 
   void getMostRecentItem(@NonNull Context context, @NonNull Callback<Optional<Media>> callback) {
@@ -134,7 +134,7 @@ public class MediaRepository {
       return;
     }
 
-    SignalExecutors.BOUNDED.execute(() -> callback.onComplete(getMostRecentItem(context)));
+    PirtchExecutors.BOUNDED.execute(() -> callback.onComplete(getMostRecentItem(context)));
   }
 
   static void transformMedia(@NonNull Context context,
@@ -142,7 +142,7 @@ public class MediaRepository {
                              @NonNull Map<Media, MediaTransform> modelsToTransform,
                              @NonNull Callback<LinkedHashMap<Media, Media>> callback)
   {
-    SignalExecutors.BOUNDED.execute(() -> callback.onComplete(transformMediaSync(context, currentMedia, modelsToTransform)));
+    PirtchExecutors.BOUNDED.execute(() -> callback.onComplete(transformMediaSync(context, currentMedia, modelsToTransform)));
   }
 
   @VisibleForTesting
@@ -310,7 +310,7 @@ public class MediaRepository {
         long   size        = cursor.getLong(cursor.getColumnIndexOrThrow(Images.Media.SIZE));
         long   duration    = !isImage ? cursor.getInt(cursor.getColumnIndexOrThrow(Video.Media.DURATION)) : 0;
 
-        media.add(fixMimeType(context, new Media(uri, mimetype, date, width, height, size, duration, false, false, bucketId, null, TransformProperties.forSentMediaQuality(SignalStore.settings().getSentMediaQuality().code), null)));
+        media.add(fixMimeType(context, new Media(uri, mimetype, date, width, height, size, duration, false, false, bucketId, null, TransformProperties.forSentMediaQuality(PirtchStore.settings().getSentMediaQuality().code), null)));
       }
     }
 

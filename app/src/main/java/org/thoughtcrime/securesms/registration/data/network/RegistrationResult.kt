@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.registration.data.network
 
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 
 /**
  * This is a merging of the NetworkResult pattern and the Processor pattern of registration v1.

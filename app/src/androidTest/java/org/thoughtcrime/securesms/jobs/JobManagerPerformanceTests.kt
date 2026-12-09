@@ -10,15 +10,15 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Ignore
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.signal.core.util.EventTimer
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.EventTimer
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.database.JobDatabase.Companion.getInstance
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.JobManager
 import org.thoughtcrime.securesms.jobmanager.JobMigrator
 import org.thoughtcrime.securesms.jobmanager.JobTracker
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import java.util.concurrent.CountDownLatch
 import kotlin.random.Random
 
@@ -90,7 +90,7 @@ class JobManagerPerformanceTests {
       .setConstraintFactories(JobManagerFactories.getConstraintFactories(context))
       .setConstraintObservers(JobManagerFactories.getConstraintObservers(context))
       .setJobStorage(FastJobStorage(getInstance(context)))
-      .setJobMigrator(JobMigrator(SignalStore.misc.jobManagerVersion, JobManager.CURRENT_VERSION, JobManagerFactories.getJobMigrations(context)))
+      .setJobMigrator(JobMigrator(PirtchStore.misc.jobManagerVersion, JobManager.CURRENT_VERSION, JobManagerFactories.getJobMigrations(context)))
       .build()
 
     return JobManager(context, config)

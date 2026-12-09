@@ -6,7 +6,7 @@
 package org.thoughtcrime.securesms.components.settings.app.subscription.errors
 
 import androidx.annotation.StringRes
-import org.signal.donations.InAppPaymentType
+import org.pirtch.donations.InAppPaymentType
 import org.thoughtcrime.securesms.R
 
 /**

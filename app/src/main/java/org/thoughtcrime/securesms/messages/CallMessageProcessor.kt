@@ -1,8 +1,8 @@
 package org.thoughtcrime.securesms.messages
 
-import org.signal.core.models.ServiceId
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.orNull
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.orNull
 import org.signal.ringrtc.CallId
 import org.thoughtcrime.securesms.database.model.IdentityRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
@@ -19,14 +19,14 @@ import org.thoughtcrime.securesms.service.webrtc.WebRtcData.OfferMetadata
 import org.thoughtcrime.securesms.service.webrtc.WebRtcData.OpaqueMessageMetadata
 import org.thoughtcrime.securesms.service.webrtc.WebRtcData.ReceivedAnswerMetadata
 import org.thoughtcrime.securesms.service.webrtc.WebRtcData.ReceivedOfferMetadata
-import org.whispersystems.signalservice.api.crypto.EnvelopeMetadata
-import org.whispersystems.signalservice.api.messages.calls.HangupMessage
-import org.whispersystems.signalservice.api.messages.calls.OfferMessage
-import org.whispersystems.signalservice.internal.push.CallMessage
-import org.whispersystems.signalservice.internal.push.CallMessage.Offer
-import org.whispersystems.signalservice.internal.push.CallMessage.Opaque
-import org.whispersystems.signalservice.internal.push.Content
-import org.whispersystems.signalservice.internal.push.Envelope
+import org.whispersystems.pirtchservice.api.crypto.EnvelopeMetadata
+import org.whispersystems.pirtchservice.api.messages.calls.HangupMessage
+import org.whispersystems.pirtchservice.api.messages.calls.OfferMessage
+import org.whispersystems.pirtchservice.internal.push.CallMessage
+import org.whispersystems.pirtchservice.internal.push.CallMessage.Offer
+import org.whispersystems.pirtchservice.internal.push.CallMessage.Opaque
+import org.whispersystems.pirtchservice.internal.push.Content
+import org.whispersystems.pirtchservice.internal.push.Envelope
 import kotlin.time.Duration.Companion.milliseconds
 
 object CallMessageProcessor {
@@ -77,7 +77,7 @@ object CallMessageProcessor {
     val remotePeer = RemotePeer(senderRecipientId, CallId(offerId))
     val remoteIdentityKey = AppDependencies.protocolStore.get(metadata.destinationServiceId).identities().getIdentityRecord(senderRecipientId).map { (_, identityKey): IdentityRecord -> identityKey.serialize() }.orNull()
 
-    AppDependencies.signalCallManager
+    AppDependencies.pirtchCallManager
       .receivedOffer(
         CallMetadata(remotePeer, metadata.sourceDeviceId),
         OfferMetadata(offer.opaque?.toByteArray(), OfferMessage.Type.fromProto(offer.type!!)),
@@ -108,7 +108,7 @@ object CallMessageProcessor {
     val remotePeer = RemotePeer(senderRecipientId, CallId(answerId))
     val remoteIdentityKey = AppDependencies.protocolStore.aci().identities().getIdentityRecord(senderRecipientId).map { (_, identityKey): IdentityRecord -> identityKey.serialize() }.get()
 
-    AppDependencies.signalCallManager
+    AppDependencies.pirtchCallManager
       .receivedAnswer(
         CallMetadata(remotePeer, metadata.sourceDeviceId),
         AnswerMetadata(answer.opaque?.toByteArray()),
@@ -136,7 +136,7 @@ object CallMessageProcessor {
 
     if (iceCandidates.isNotEmpty()) {
       val remotePeer = RemotePeer(senderRecipientId, CallId(callId))
-      AppDependencies.signalCallManager
+      AppDependencies.pirtchCallManager
         .receivedIceCandidates(
           CallMetadata(remotePeer, metadata.sourceDeviceId),
           iceCandidates
@@ -162,7 +162,7 @@ object CallMessageProcessor {
     }
 
     val remotePeer = RemotePeer(senderRecipientId, CallId(hangupId))
-    AppDependencies.signalCallManager
+    AppDependencies.pirtchCallManager
       .receivedCallHangup(
         CallMetadata(remotePeer, metadata.sourceDeviceId),
         HangupMetadata(HangupMessage.Type.fromProto(hangup.type), hangupDeviceId ?: 0)
@@ -180,7 +180,7 @@ object CallMessageProcessor {
     }
 
     val remotePeer = RemotePeer(senderRecipientId, CallId(busyId))
-    AppDependencies.signalCallManager.receivedCallBusy(CallMetadata(remotePeer, metadata.sourceDeviceId))
+    AppDependencies.pirtchCallManager.receivedCallBusy(CallMetadata(remotePeer, metadata.sourceDeviceId))
   }
 
   private fun handleCallOpaqueMessage(envelope: Envelope, metadata: EnvelopeMetadata, opaque: Opaque, senderServiceId: ServiceId, serverDeliveredTimestamp: Long) {
@@ -198,7 +198,7 @@ object CallMessageProcessor {
       messageAgeSeconds = (serverDeliveredTimestamp - envelope.serverTimestamp!!).milliseconds.inWholeSeconds
     }
 
-    AppDependencies.signalCallManager
+    AppDependencies.pirtchCallManager
       .receivedOpaqueMessage(
         OpaqueMessageMetadata(
           senderServiceId.rawUuid,

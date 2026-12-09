@@ -3,11 +3,11 @@ package org.thoughtcrime.securesms.components.settings.app.chats.folders
 import android.content.Context
 import android.view.View
 import android.view.ViewGroup
-import org.signal.core.util.DimensionUnit
+import org.pirtch.core.util.DimensionUnit
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.menu.ActionItem
-import org.thoughtcrime.securesms.components.menu.SignalContextMenu
-import org.signal.core.ui.R as CoreUiR
+import org.thoughtcrime.securesms.components.menu.PirtchContextMenu
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * A context menu shown when long pressing on a chat folder.
@@ -94,9 +94,9 @@ object ChatFolderContextMenu {
       }
     }
 
-    SignalContextMenu.Builder(anchorView, rootView)
-      .preferredHorizontalPosition(SignalContextMenu.HorizontalPosition.START)
-      .preferredVerticalPosition(SignalContextMenu.VerticalPosition.BELOW)
+    PirtchContextMenu.Builder(anchorView, rootView)
+      .preferredHorizontalPosition(PirtchContextMenu.HorizontalPosition.START)
+      .preferredVerticalPosition(PirtchContextMenu.VerticalPosition.BELOW)
       .offsetY(DimensionUnit.DP.toPixels(8f).toInt())
       .show(actions)
   }

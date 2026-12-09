@@ -10,9 +10,9 @@ import android.content.Context
 import androidx.annotation.RequiresApi
 import androidx.annotation.VisibleForTesting
 import androidx.annotation.WorkerThread
-import org.signal.core.util.ServiceUtil
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.pirtch.core.util.ServiceUtil
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -31,7 +31,7 @@ object ProcessExitReasonTracker {
   @WorkerThread
   @JvmStatic
   fun recordNewExits(context: Context) {
-    val newExits = newMainProcessExits(getExits(context), context.packageName, SignalStore.misc.lastProcessExitTimestampSeen)
+    val newExits = newMainProcessExits(getExits(context), context.packageName, PirtchStore.misc.lastProcessExitTimestampSeen)
 
     if (newExits.isEmpty()) {
       Log.d(TAG, "No new process exits.")
@@ -42,11 +42,11 @@ object ProcessExitReasonTracker {
       Log.i(TAG, "Process exit: ${describe(exit)}")
 
       if (exit.reason == ApplicationExitInfo.REASON_USER_REQUESTED) {
-        SignalLocalMetrics.ProcessExit.onForceStop()
+        PirtchLocalMetrics.ProcessExit.onForceStop()
       }
     }
 
-    SignalStore.misc.lastProcessExitTimestampSeen = newExits.maxOf { it.timestamp }
+    PirtchStore.misc.lastProcessExitTimestampSeen = newExits.maxOf { it.timestamp }
   }
 
   @WorkerThread

@@ -24,38 +24,38 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.signal.core.util.billing.BillingProduct
-import org.signal.core.util.billing.BillingPurchaseResult
-import org.signal.core.util.billing.BillingPurchaseState
-import org.signal.core.util.billing.BillingResponseCode
-import org.signal.core.util.money.FiatMoney
-import org.signal.donations.InAppPaymentType
-import org.signal.network.NetworkResult
-import org.signal.network.exceptions.NonSuccessfulResponseCodeException
-import org.signal.network.service.ArchiveError
+import org.pirtch.core.util.billing.BillingProduct
+import org.pirtch.core.util.billing.BillingPurchaseResult
+import org.pirtch.core.util.billing.BillingPurchaseState
+import org.pirtch.core.util.billing.BillingResponseCode
+import org.pirtch.core.util.money.FiatMoney
+import org.pirtch.donations.InAppPaymentType
+import org.pirtch.network.NetworkResult
+import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException
+import org.pirtch.network.service.ArchiveError
 import org.thoughtcrime.securesms.backup.DeletionState
 import org.thoughtcrime.securesms.backup.v2.BackupRepository
 import org.thoughtcrime.securesms.backup.v2.MessageBackupTier
 import org.thoughtcrime.securesms.components.settings.app.backups.BackupStateObserver
 import org.thoughtcrime.securesms.components.settings.app.subscription.RecurringInAppPaymentRepository
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.testing.Flag
 import org.thoughtcrime.securesms.testing.RemoteConfigForTest
-import org.thoughtcrime.securesms.testing.SignalActivityRule
+import org.thoughtcrime.securesms.testing.PirtchActivityRule
 import org.thoughtcrime.securesms.testing.TestRemoteConfigFlag
-import org.whispersystems.signalservice.api.storage.IAPSubscriptionId
-import org.whispersystems.signalservice.api.subscriptions.ActiveSubscription
-import org.whispersystems.signalservice.api.subscriptions.ActiveSubscription.ChargeFailure
-import org.whispersystems.signalservice.api.subscriptions.SubscriberId
-import org.whispersystems.signalservice.internal.push.SubscriptionsConfiguration
-import org.whispersystems.signalservice.internal.push.WhoAmIResponse
+import org.whispersystems.pirtchservice.api.storage.IAPSubscriptionId
+import org.whispersystems.pirtchservice.api.subscriptions.ActiveSubscription
+import org.whispersystems.pirtchservice.api.subscriptions.ActiveSubscription.ChargeFailure
+import org.whispersystems.pirtchservice.api.subscriptions.SubscriberId
+import org.whispersystems.pirtchservice.internal.push.SubscriptionsConfiguration
+import org.whispersystems.pirtchservice.internal.push.WhoAmIResponse
 import java.math.BigDecimal
 import java.util.Currency
 import kotlin.time.Duration.Companion.days
@@ -70,7 +70,7 @@ class BackupSubscriptionCheckJobTest {
   }
 
   @get:Rule
-  val harness = SignalActivityRule()
+  val harness = PirtchActivityRule()
 
   @Before
   fun setUp() {
@@ -86,7 +86,7 @@ class BackupSubscriptionCheckJobTest {
 
     coEvery { AppDependencies.billingApi.queryProduct() } returns BillingProduct(price = FiatMoney(BigDecimal.ONE, Currency.getInstance("USD")))
 
-    SignalStore.backup.backupTier = MessageBackupTier.PAID
+    PirtchStore.backup.backupTier = MessageBackupTier.PAID
 
     mockkObject(RecurringInAppPaymentRepository)
     every { RecurringInAppPaymentRepository.getActiveSubscriptionSync(InAppPaymentSubscriberRecord.Type.BACKUP) } returns NetworkResult.Success(
@@ -104,7 +104,7 @@ class BackupSubscriptionCheckJobTest {
     mockkObject(BackupStateObserver)
     every { BackupStateObserver.notifyBackupStateChanged() } returns Unit
 
-    mockkObject(SignalNetwork)
+    mockkObject(PirtchNetwork)
     every { AppDependencies.accountApi.whoAmI() } returns NetworkResult.Success(
       WhoAmIResponse(
         number = "+1234567890"
@@ -131,7 +131,7 @@ class BackupSubscriptionCheckJobTest {
 
   @Test
   fun givenUserIsNotRegistered_whenIRun_thenIExpectSuccessAndEarlyExit() {
-    SignalStore.account.setRegistered(false)
+    PirtchStore.account.setRegistered(false)
 
     val job = BackupSubscriptionCheckJob.create()
     val result = job.run()
@@ -141,7 +141,7 @@ class BackupSubscriptionCheckJobTest {
 
   @Test
   fun givenIsLinkedDevice_whenIRun_thenIExpectSuccessAndEarlyExit() {
-    SignalStore.account.deviceId = 2
+    PirtchStore.account.deviceId = 2
 
     val job = BackupSubscriptionCheckJob.create()
     val result = job.run()
@@ -162,7 +162,7 @@ class BackupSubscriptionCheckJobTest {
   @Test
   fun givenDeletionStateIsNotNone_whenIRun_thenIExpectSuccessAndEarlyExit() {
     DeletionState.entries.filter { it != DeletionState.NONE }.forEach { deletionState ->
-      SignalStore.backup.deletionState = deletionState
+      PirtchStore.backup.deletionState = deletionState
 
       val job = BackupSubscriptionCheckJob.create()
       val result = job.run()
@@ -173,7 +173,7 @@ class BackupSubscriptionCheckJobTest {
 
   @Test
   fun givenBackupsAreNotEnabled_whenIRun_thenIExpectSuccessAndEarlyExit() {
-    SignalStore.backup.backupTier = null
+    PirtchStore.backup.backupTier = null
 
     val job = BackupSubscriptionCheckJob.create()
     val result = job.run()
@@ -199,7 +199,7 @@ class BackupSubscriptionCheckJobTest {
     val result = job.run()
 
     assertThat(result.isSuccess).isTrue()
-    assertThat(SignalStore.backup.subscriptionStateMismatchDetected).isFalse()
+    assertThat(PirtchStore.backup.subscriptionStateMismatchDetected).isFalse()
   }
 
   @Test
@@ -212,7 +212,7 @@ class BackupSubscriptionCheckJobTest {
     val result = job.run()
 
     assertThat(result.isSuccess).isTrue()
-    assertThat(SignalStore.backup.subscriptionStateMismatchDetected).isTrue()
+    assertThat(PirtchStore.backup.subscriptionStateMismatchDetected).isTrue()
   }
 
   @Test
@@ -249,7 +249,7 @@ class BackupSubscriptionCheckJobTest {
     val result = job.run()
 
     assertThat(result.isSuccess).isTrue()
-    assertThat(SignalStore.backup.subscriptionStateMismatchDetected).isTrue()
+    assertThat(PirtchStore.backup.subscriptionStateMismatchDetected).isTrue()
   }
 
   @Test
@@ -260,7 +260,7 @@ class BackupSubscriptionCheckJobTest {
     val result = job.run()
 
     assertThat(result.isSuccess).isTrue()
-    assertThat(SignalStore.backup.subscriptionStateMismatchDetected).isFalse()
+    assertThat(PirtchStore.backup.subscriptionStateMismatchDetected).isFalse()
   }
 
   @Test
@@ -277,7 +277,7 @@ class BackupSubscriptionCheckJobTest {
     val result = job.run()
 
     assertThat(result.isSuccess).isTrue()
-    assertThat(SignalStore.backup.subscriptionStateMismatchDetected).isTrue()
+    assertThat(PirtchStore.backup.subscriptionStateMismatchDetected).isTrue()
   }
 
   @Test
@@ -294,7 +294,7 @@ class BackupSubscriptionCheckJobTest {
     val result = job.run()
 
     assertThat(result.isSuccess).isTrue()
-    assertThat(SignalStore.backup.subscriptionStateMismatchDetected).isTrue()
+    assertThat(PirtchStore.backup.subscriptionStateMismatchDetected).isTrue()
   }
 
   @Test
@@ -303,17 +303,17 @@ class BackupSubscriptionCheckJobTest {
       ActiveSubscription.EMPTY
     )
 
-    SignalStore.backup.backupTier = MessageBackupTier.FREE
+    PirtchStore.backup.backupTier = MessageBackupTier.FREE
 
     val job = BackupSubscriptionCheckJob.create()
     val result = job.run()
 
     assertThat(result.isSuccess).isTrue()
-    assertThat(SignalStore.backup.subscriptionStateMismatchDetected).isFalse()
+    assertThat(PirtchStore.backup.subscriptionStateMismatchDetected).isFalse()
   }
 
   @Test
-  fun givenActiveSignalSubscriptionWithTokenMismatch_whenIRun_thenIExpectTokenRedemption() {
+  fun givenActivePirtchSubscriptionWithTokenMismatch_whenIRun_thenIExpectTokenRedemption() {
     mockActivePurchase()
     insertSubscriber("mismatch")
 
@@ -325,7 +325,7 @@ class BackupSubscriptionCheckJobTest {
     val result = job.run()
 
     assertThat(result.isSuccess).isTrue()
-    assertThat(SignalStore.backup.subscriptionStateMismatchDetected).isFalse()
+    assertThat(PirtchStore.backup.subscriptionStateMismatchDetected).isFalse()
     verify {
       RecurringInAppPaymentRepository.ensureSubscriberIdSync(
         eq(InAppPaymentSubscriberRecord.Type.BACKUP),
@@ -344,14 +344,14 @@ class BackupSubscriptionCheckJobTest {
     )
 
     // Set backup tier to FREE (no paid entitlement)
-    SignalStore.backup.backupTier = MessageBackupTier.FREE
+    PirtchStore.backup.backupTier = MessageBackupTier.FREE
 
     val job = BackupSubscriptionCheckJob.create()
 
     val result = job.run()
 
     assertThat(result.isSuccess).isTrue()
-    assertThat(SignalStore.backup.subscriptionStateMismatchDetected).isFalse()
+    assertThat(PirtchStore.backup.subscriptionStateMismatchDetected).isFalse()
     verify {
       RecurringInAppPaymentRepository.ensureSubscriberIdSync(
         eq(InAppPaymentSubscriberRecord.Type.BACKUP),
@@ -374,7 +374,7 @@ class BackupSubscriptionCheckJobTest {
     val result = job.run()
 
     assertThat(result.isSuccess).isTrue()
-    assertThat(SignalStore.backup.subscriptionStateMismatchDetected).isFalse()
+    assertThat(PirtchStore.backup.subscriptionStateMismatchDetected).isFalse()
     verify {
       RecurringInAppPaymentRepository.ensureSubscriberIdSync(
         eq(InAppPaymentSubscriberRecord.Type.BACKUP),
@@ -398,7 +398,7 @@ class BackupSubscriptionCheckJobTest {
     val result = job.run()
 
     assertThat(result.isSuccess).isTrue()
-    assertThat(SignalStore.backup.subscriptionStateMismatchDetected).isTrue()
+    assertThat(PirtchStore.backup.subscriptionStateMismatchDetected).isTrue()
   }
 
   @Test
@@ -414,7 +414,7 @@ class BackupSubscriptionCheckJobTest {
     val result = job.run()
 
     assertThat(result.isSuccess).isTrue()
-    assertThat(SignalStore.backup.subscriptionStateMismatchDetected).isTrue()
+    assertThat(PirtchStore.backup.subscriptionStateMismatchDetected).isTrue()
     verify(exactly = 0) { RecurringInAppPaymentRepository.ensureSubscriberIdSync(any(), any(), any()) }
   }
 
@@ -427,13 +427,13 @@ class BackupSubscriptionCheckJobTest {
       createActiveSubscription(isActive = true)
     )
 
-    SignalStore.backup.backupTier = MessageBackupTier.PAID
+    PirtchStore.backup.backupTier = MessageBackupTier.PAID
 
     val job = BackupSubscriptionCheckJob.create()
     val result = job.run()
 
     assertThat(result.isSuccess).isTrue()
-    assertThat(SignalStore.backup.subscriptionStateMismatchDetected).isFalse()
+    assertThat(PirtchStore.backup.subscriptionStateMismatchDetected).isFalse()
     verify(exactly = 0) { RecurringInAppPaymentRepository.ensureSubscriberIdSync(any(), any(), any()) }
   }
 
@@ -446,13 +446,13 @@ class BackupSubscriptionCheckJobTest {
       createActiveSubscription(isActive = true)
     )
 
-    SignalStore.backup.backupTier = MessageBackupTier.PAID
+    PirtchStore.backup.backupTier = MessageBackupTier.PAID
 
     val job = BackupSubscriptionCheckJob.create()
     val result = job.run()
 
     assertThat(result.isSuccess).isTrue()
-    assertThat(SignalStore.backup.subscriptionStateMismatchDetected).isTrue()
+    assertThat(PirtchStore.backup.subscriptionStateMismatchDetected).isTrue()
     verify(exactly = 0) { RecurringInAppPaymentRepository.ensureSubscriberIdSync(any(), any(), any()) }
   }
 
@@ -465,13 +465,13 @@ class BackupSubscriptionCheckJobTest {
       createActiveSubscription(isActive = true)
     )
 
-    SignalStore.backup.backupTier = MessageBackupTier.FREE
+    PirtchStore.backup.backupTier = MessageBackupTier.FREE
 
     val job = BackupSubscriptionCheckJob.create()
     val result = job.run()
 
     assertThat(result.isSuccess).isTrue()
-    assertThat(SignalStore.backup.subscriptionStateMismatchDetected).isFalse()
+    assertThat(PirtchStore.backup.subscriptionStateMismatchDetected).isFalse()
     verify {
       RecurringInAppPaymentRepository.ensureSubscriberIdSync(
         eq(InAppPaymentSubscriberRecord.Type.BACKUP),
@@ -489,13 +489,13 @@ class BackupSubscriptionCheckJobTest {
       createActiveSubscription(isActive = true)
     )
 
-    SignalStore.backup.backupTier = MessageBackupTier.PAID
+    PirtchStore.backup.backupTier = MessageBackupTier.PAID
 
     val job = BackupSubscriptionCheckJob.create()
     val result = job.run()
 
     assertThat(result.isSuccess).isTrue()
-    assertThat(SignalStore.backup.subscriptionStateMismatchDetected).isFalse()
+    assertThat(PirtchStore.backup.subscriptionStateMismatchDetected).isFalse()
   }
 
   @Test
@@ -507,17 +507,17 @@ class BackupSubscriptionCheckJobTest {
     )
 
     // Set up valid inactive state: no paid tier + no active subscription + no active purchase
-    SignalStore.backup.backupTier = MessageBackupTier.FREE
+    PirtchStore.backup.backupTier = MessageBackupTier.FREE
 
     val job = BackupSubscriptionCheckJob.create()
     val result = job.run()
 
     assertThat(result.isSuccess).isTrue()
-    assertThat(SignalStore.backup.subscriptionStateMismatchDetected).isFalse()
+    assertThat(PirtchStore.backup.subscriptionStateMismatchDetected).isFalse()
   }
 
   @Test
-  fun givenGooglePlayBillingCanceledWithoutActiveSignalSubscription_whenIRun_thenIExpectValidCancelState() {
+  fun givenGooglePlayBillingCanceledWithoutActivePirtchSubscription_whenIRun_thenIExpectValidCancelState() {
     mockCanceledPurchase()
 
     every { RecurringInAppPaymentRepository.getActiveSubscriptionSync(InAppPaymentSubscriberRecord.Type.BACKUP) } returns NetworkResult.Success(
@@ -528,11 +528,11 @@ class BackupSubscriptionCheckJobTest {
     val result = job.run()
 
     assertThat(result.isSuccess).isTrue()
-    assertThat(SignalStore.backup.subscriptionStateMismatchDetected).isFalse()
+    assertThat(PirtchStore.backup.subscriptionStateMismatchDetected).isFalse()
   }
 
   @Test
-  fun givenGooglePlayBillingCanceledWithFailedSignalSubscription_whenIRun_thenIExpectValidCancelState() {
+  fun givenGooglePlayBillingCanceledWithFailedPirtchSubscription_whenIRun_thenIExpectValidCancelState() {
     mockCanceledPurchase()
 
     every { RecurringInAppPaymentRepository.getActiveSubscriptionSync(InAppPaymentSubscriberRecord.Type.BACKUP) } returns NetworkResult.Success(
@@ -543,7 +543,7 @@ class BackupSubscriptionCheckJobTest {
     val result = job.run()
 
     assertThat(result.isSuccess).isTrue()
-    assertThat(SignalStore.backup.subscriptionStateMismatchDetected).isFalse()
+    assertThat(PirtchStore.backup.subscriptionStateMismatchDetected).isFalse()
   }
 
   @Test
@@ -555,13 +555,13 @@ class BackupSubscriptionCheckJobTest {
       createActiveSubscription(isActive = false)
     )
 
-    SignalStore.backup.backupTier = MessageBackupTier.PAID
+    PirtchStore.backup.backupTier = MessageBackupTier.PAID
 
     val job = BackupSubscriptionCheckJob.create()
     val result = job.run()
 
     assertThat(result.isSuccess).isTrue()
-    assertThat(SignalStore.backup.subscriptionStateMismatchDetected).isTrue()
+    assertThat(PirtchStore.backup.subscriptionStateMismatchDetected).isTrue()
   }
 
   @Test
@@ -573,7 +573,7 @@ class BackupSubscriptionCheckJobTest {
     )
 
     // Set up mismatched state: local tier is PAID but ZK tier is FREE
-    SignalStore.backup.backupTier = MessageBackupTier.PAID
+    PirtchStore.backup.backupTier = MessageBackupTier.PAID
     every { BackupRepository.getBackupTierWithoutDowngrade() } returns MessageBackupTier.FREE.right()
     every { BackupRepository.resetInitializedStateAndAuthCredentials() } returns Unit
 
@@ -594,7 +594,7 @@ class BackupSubscriptionCheckJobTest {
     )
 
     // Set up synced state: both local and ZK tiers are PAID
-    SignalStore.backup.backupTier = MessageBackupTier.PAID
+    PirtchStore.backup.backupTier = MessageBackupTier.PAID
     every { BackupRepository.getBackupTierWithoutDowngrade() } returns MessageBackupTier.PAID.right()
 
     val job = BackupSubscriptionCheckJob.create()
@@ -612,7 +612,7 @@ class BackupSubscriptionCheckJobTest {
       createActiveSubscription(isActive = true)
     )
 
-    SignalStore.backup.backupTier = MessageBackupTier.PAID
+    PirtchStore.backup.backupTier = MessageBackupTier.PAID
     // ZK credential fetch fails, should trigger refresh
     every { BackupRepository.getBackupTierWithoutDowngrade() } returns ArchiveError.NetworkError(IOException("Server error: 500")).left()
     every { BackupRepository.resetInitializedStateAndAuthCredentials() } returns Unit
@@ -637,7 +637,7 @@ class BackupSubscriptionCheckJobTest {
     val result = job.run()
 
     assertThat(result.isSuccess).isTrue()
-    assertThat(SignalStore.backup.subscriptionStateMismatchDetected).isFalse()
+    assertThat(PirtchStore.backup.subscriptionStateMismatchDetected).isFalse()
   }
 
   @Test
@@ -649,7 +649,7 @@ class BackupSubscriptionCheckJobTest {
       createActiveSubscription(isActive = true, cancelled = false)
     )
 
-    SignalStore.backup.backupTier = MessageBackupTier.PAID
+    PirtchStore.backup.backupTier = MessageBackupTier.PAID
 
     val job = BackupSubscriptionCheckJob.create()
     val result = job.run()
@@ -718,7 +718,7 @@ class BackupSubscriptionCheckJobTest {
   private fun insertSubscriber(token: String = IAP_TOKEN): SubscriberId {
     val subscriberId = SubscriberId.generate()
 
-    SignalDatabase.inAppPaymentSubscribers.insertOrReplace(
+    PirtchDatabase.inAppPaymentSubscribers.insertOrReplace(
       InAppPaymentSubscriberRecord(
         type = InAppPaymentSubscriberRecord.Type.BACKUP,
         iapSubscriptionId = IAPSubscriptionId.GooglePlayBillingPurchaseToken(token),
@@ -733,7 +733,7 @@ class BackupSubscriptionCheckJobTest {
   }
 
   private fun insertRedeemedInAppPayment(subscriberId: SubscriberId) {
-    SignalDatabase.inAppPayments.insert(
+    PirtchDatabase.inAppPayments.insert(
       type = InAppPaymentType.RECURRING_BACKUP,
       state = InAppPaymentTable.State.END,
       subscriberId = subscriberId,
@@ -745,7 +745,7 @@ class BackupSubscriptionCheckJobTest {
   }
 
   private fun insertAppleSubscriber() {
-    SignalDatabase.inAppPaymentSubscribers.insertOrReplace(
+    PirtchDatabase.inAppPaymentSubscribers.insertOrReplace(
       InAppPaymentSubscriberRecord(
         type = InAppPaymentSubscriberRecord.Type.BACKUP,
         iapSubscriptionId = IAPSubscriptionId.AppleIAPOriginalTransactionId(1000L),
@@ -758,7 +758,7 @@ class BackupSubscriptionCheckJobTest {
   }
 
   private fun insertPrePendingInAppPayment() {
-    SignalDatabase.inAppPayments.insert(
+    PirtchDatabase.inAppPayments.insert(
       type = InAppPaymentType.RECURRING_BACKUP,
       state = InAppPaymentTable.State.TRANSACTING,
       subscriberId = null,
@@ -768,7 +768,7 @@ class BackupSubscriptionCheckJobTest {
   }
 
   private fun insertPendingInAppPayment() {
-    SignalDatabase.inAppPayments.insert(
+    PirtchDatabase.inAppPayments.insert(
       type = InAppPaymentType.RECURRING_BACKUP,
       state = InAppPaymentTable.State.PENDING,
       subscriberId = null,
@@ -779,7 +779,7 @@ class BackupSubscriptionCheckJobTest {
 
   private fun assertEarlyExit(result: Job.Result) {
     assertThat(result.isSuccess).isTrue()
-    assertThat(SignalStore.backup.subscriptionStateMismatchDetected).isFalse()
+    assertThat(PirtchStore.backup.subscriptionStateMismatchDetected).isFalse()
     coVerify(atLeast = 0, atMost = 0) {
       AppDependencies.billingApi.queryPurchases()
     }
@@ -830,6 +830,6 @@ class BackupSubscriptionCheckJobTest {
   }
 
   private fun currentTierResult(): Either<ArchiveError.CredentialError, MessageBackupTier> {
-    return SignalStore.backup.backupTier?.right() ?: ArchiveError.CredentialError.NotFound(NonSuccessfulResponseCodeException(404)).left()
+    return PirtchStore.backup.backupTier?.right() ?: ArchiveError.CredentialError.NotFound(NonSuccessfulResponseCodeException(404)).left()
   }
 }

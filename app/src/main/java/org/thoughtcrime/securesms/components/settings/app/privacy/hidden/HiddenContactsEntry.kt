@@ -21,11 +21,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import org.signal.appsettings.hiddencontacts.HiddenContactsScreen
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.horizontalGutters
-import org.signal.remoteconfig.SelectionLimits
+import org.pirtch.appsettings.hiddencontacts.HiddenContactsScreen
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.horizontalGutters
+import org.pirtch.remoteconfig.SelectionLimits
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.avatar.AvatarImage
 import org.thoughtcrime.securesms.contacts.paged.ContactSearch
@@ -39,7 +39,7 @@ import org.thoughtcrime.securesms.contacts.paged.ContactSearchViewModel
 import org.thoughtcrime.securesms.conversation.RecipientSearchBar
 import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.search.SearchRepository
-import org.signal.appsettings.R as AppSettingsR
+import org.pirtch.appsettings.R as AppSettingsR
 
 /**
  * Hosts [HiddenContactsScreen]. The view model navigates by sending events to [parentEventEmitter], so this works from
@@ -82,7 +82,7 @@ fun HiddenContactsEntry(parentEventEmitter: (AppSettingsNavigationEvent) -> Unit
 }
 
 /**
- * A searchable list of the user's Signal contacts, which already leaves out anyone who is hidden or blocked.
+ * A searchable list of the user's Pirtch contacts, which already leaves out anyone who is hidden or blocked.
  */
 @Composable
 private fun HideableContactPicker(

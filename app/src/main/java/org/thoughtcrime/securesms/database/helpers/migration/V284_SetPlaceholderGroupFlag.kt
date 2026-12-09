@@ -7,10 +7,10 @@ package org.thoughtcrime.securesms.database.helpers.migration
 
 import android.app.Application
 import androidx.core.content.contentValuesOf
-import org.signal.core.util.logging.Log
-import org.signal.core.util.requireLong
-import org.signal.core.util.requireNonNullBlob
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroup
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.requireNonNullBlob
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 
 /**
@@ -18,7 +18,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * backups we want to be able to export those groups which require a non-negative revision. Migrates groups with a
  * revision of -1 to a group dummy revision of 0 but with the placeholder group state flag set.
  */
-object V284_SetPlaceholderGroupFlag : SignalDatabaseMigration {
+object V284_SetPlaceholderGroupFlag : PirtchDatabaseMigration {
   private val TAG = Log.tag(V284_SetPlaceholderGroupFlag::class)
 
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {

@@ -17,12 +17,12 @@
  */
 package org.thoughtcrime.securesms.crypto;
 
-import org.signal.core.util.Conversions;
-import org.signal.core.util.logging.Log;
-import org.signal.core.util.Hex;
+import org.pirtch.core.util.Conversions;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.core.util.Hex;
 import org.signal.libsignal.protocol.InvalidKeyException;
 import org.signal.libsignal.protocol.ecc.ECPublicKey;
-import org.signal.core.util.Util;
+import org.pirtch.core.util.Util;
 
 
 public class PublicKey {

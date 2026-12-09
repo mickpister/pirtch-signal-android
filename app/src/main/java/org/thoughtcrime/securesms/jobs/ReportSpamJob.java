@@ -3,22 +3,22 @@ package org.thoughtcrime.securesms.jobs;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.Base64;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.Base64;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.database.MessageTable.ReportSpamData;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.model.RecipientRecord;
 import org.thoughtcrime.securesms.jobmanager.Job;
 import org.thoughtcrime.securesms.jobmanager.JsonJobData;
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
-import org.thoughtcrime.securesms.net.SignalNetwork;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
+import org.thoughtcrime.securesms.net.PirtchNetwork;
 import org.thoughtcrime.securesms.recipients.Recipient;
-import org.whispersystems.signalservice.api.NetworkResultUtil;
-import org.signal.core.models.ServiceId;
-import org.signal.network.exceptions.NonSuccessfulResponseCodeException;
-import org.whispersystems.signalservice.api.push.exceptions.ServerRejectedException;
+import org.whispersystems.pirtchservice.api.NetworkResultUtil;
+import org.pirtch.core.models.ServiceId;
+import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException;
+import org.whispersystems.pirtchservice.api.push.exceptions.ServerRejectedException;
 
 import java.io.IOException;
 import java.util.List;
@@ -68,11 +68,11 @@ public class ReportSpamJob extends BaseJob {
 
   @Override
   public void onRun() throws IOException {
-    if (!SignalStore.account().isRegistered()) {
+    if (!PirtchStore.account().isRegistered()) {
       return;
     }
 
-    Recipient threadRecipient = SignalDatabase.threads().getRecipientForThreadId(threadId);
+    Recipient threadRecipient = PirtchDatabase.threads().getRecipientForThreadId(threadId);
     if (threadRecipient == null) {
       Log.w(TAG, "No recipient for thread");
       return;
@@ -81,33 +81,33 @@ public class ReportSpamJob extends BaseJob {
     List<ReportSpamData> reportSpamData;
 
     if (threadRecipient.isGroup()) {
-      Recipient inviter = SignalDatabase.groups().getGroupInviter(threadRecipient.requireGroupId());
+      Recipient inviter = PirtchDatabase.groups().getGroupInviter(threadRecipient.requireGroupId());
       if (inviter == null) {
         Log.w(TAG, "Unable to determine inviter to report");
         return;
       }
 
-      reportSpamData = SignalDatabase.messages().getGroupReportSpamMessageServerData(threadId, inviter.getId(), timestamp, MAX_MESSAGE_COUNT);
+      reportSpamData = PirtchDatabase.messages().getGroupReportSpamMessageServerData(threadId, inviter.getId(), timestamp, MAX_MESSAGE_COUNT);
     } else {
-      reportSpamData = SignalDatabase.messages().getReportSpamMessageServerData(threadId, timestamp, MAX_MESSAGE_COUNT);
+      reportSpamData = PirtchDatabase.messages().getReportSpamMessageServerData(threadId, timestamp, MAX_MESSAGE_COUNT);
     }
 
     int count = 0;
 
     for (ReportSpamData data : reportSpamData) {
       RecipientId     recipientId = data.getRecipientId();
-      RecipientRecord recipient   = SignalDatabase.recipients().getRecord(recipientId);
+      RecipientRecord recipient   = PirtchDatabase.recipients().getRecord(recipientId);
       ServiceId       serviceId   = recipient.getServiceId();
 
       if (serviceId != null && !serviceId.isUnknown()) {
         String reportingTokenEncoded = null;
 
-        byte[] reportingTokenBytes = SignalDatabase.recipients().getReportingToken(recipientId);
+        byte[] reportingTokenBytes = PirtchDatabase.recipients().getReportingToken(recipientId);
         if (reportingTokenBytes != null) {
           reportingTokenEncoded = Base64.encodeWithPadding(reportingTokenBytes);
         }
 
-        NetworkResultUtil.toBasicLegacy(SignalNetwork.messageApi().reportSpam(serviceId, data.getServerGuid(), reportingTokenEncoded));
+        NetworkResultUtil.toBasicLegacy(PirtchNetwork.messageApi().reportSpam(serviceId, data.getServerGuid(), reportingTokenEncoded));
         count++;
       } else {
         Log.w(TAG, "Unable to report spam without an ACI for " + recipientId);

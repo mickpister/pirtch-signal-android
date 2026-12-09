@@ -5,7 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:theme="@style/Theme.Signal.RoundedBottomSheet.Light">
+    tools:theme="@style/Theme.Pirtch.RoundedBottomSheet.Light">
 
     <TextView
         android:id="@+id/recaptcha_sheet_title"
@@ -15,8 +15,8 @@
         android:layout_marginTop="24dp"
         android:layout_marginEnd="20dp"
         android:text="@string/RecaptchaRequiredBottomSheetFragment_verify_to_continue_messaging"
-        android:textAppearance="@style/TextAppearance.Signal.Title2.Bold"
-        android:textColor="@color/signal_text_primary"
+        android:textAppearance="@style/TextAppearance.Pirtch.Title2.Bold"
+        android:textColor="@color/pirtch_text_primary"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0"
         app:layout_constraintStart_toStartOf="parent"
@@ -29,9 +29,9 @@
         android:layout_marginStart="20dp"
         android:layout_marginTop="20dp"
         android:layout_marginEnd="20dp"
-        android:text="@string/RecaptchaRequiredBottomSheetFragment_to_help_prevent_spam_on_signal"
-        android:textAppearance="@style/TextAppearance.Signal.Body2"
-        android:textColor="@color/signal_text_secondary"
+        android:text="@string/RecaptchaRequiredBottomSheetFragment_to_help_prevent_spam_on_pirtch"
+        android:textAppearance="@style/TextAppearance.Pirtch.Body2"
+        android:textColor="@color/pirtch_text_secondary"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0"
         app:layout_constraintStart_toStartOf="parent"
@@ -45,8 +45,8 @@
         android:layout_marginTop="20dp"
         android:layout_marginEnd="20dp"
         android:text="@string/RecaptchaRequiredBottomSheetFragment_after_verifying_you_can_continue_messaging"
-        android:textAppearance="@style/TextAppearance.Signal.Body2"
-        android:textColor="@color/signal_text_secondary"
+        android:textAppearance="@style/TextAppearance.Pirtch.Body2"
+        android:textColor="@color/pirtch_text_secondary"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0"
         app:layout_constraintStart_toStartOf="parent"
@@ -54,7 +54,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/recaptcha_sheet_ok_button"
-        style="@style/Signal.Widget.Button.Large.Primary"
+        style="@style/Pirtch.Widget.Button.Large.Primary"
         android:layout_width="match_parent"
         android:layout_height="64dp"
         android:layout_marginStart="32dp"

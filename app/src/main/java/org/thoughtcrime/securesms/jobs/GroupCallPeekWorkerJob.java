@@ -3,8 +3,8 @@ package org.thoughtcrime.securesms.jobs;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.jobmanager.Job;
 import org.thoughtcrime.securesms.jobmanager.JsonJobData;
@@ -41,13 +41,13 @@ final class GroupCallPeekWorkerJob extends BaseJob {
   protected void onRun() {
     RecipientId groupRecipientId = RecipientId.from(groupCallPeekJobData.groupRecipientId);
 
-    AppDependencies.getSignalCallManager().peekGroupCall(groupRecipientId, (peekInfo) -> {
+    AppDependencies.getPirtchCallManager().peekGroupCall(groupRecipientId, (peekInfo) -> {
       if (groupCallPeekJobData.senderRecipientId == RecipientId.UNKNOWN.toLong()) {
         return;
       }
 
       RecipientId senderRecipientId = RecipientId.from(groupCallPeekJobData.senderRecipientId);
-      SignalDatabase.calls().insertOrUpdateGroupCallFromLocalEvent(
+      PirtchDatabase.calls().insertOrUpdateGroupCallFromLocalEvent(
           groupRecipientId,
           senderRecipientId,
           groupCallPeekJobData.serverTimestamp,

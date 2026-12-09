@@ -12,7 +12,7 @@ import com.bumptech.glide.load.Options
 import com.bumptech.glide.load.engine.GlideException
 import org.junit.Assert.assertThrows
 import org.junit.Test
-import org.signal.glide.common.io.InputStreamFactory
+import org.pirtch.glide.common.io.InputStreamFactory
 import java.io.ByteArrayInputStream
 import java.io.InputStream
 

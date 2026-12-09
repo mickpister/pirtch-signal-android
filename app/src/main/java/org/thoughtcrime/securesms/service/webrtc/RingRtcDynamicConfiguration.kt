@@ -1,13 +1,13 @@
 package org.thoughtcrime.securesms.service.webrtc
 
 import android.os.Build
-import org.signal.core.util.asListContains
-import org.signal.core.util.isNotNullOrBlank
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.util.asListContains
+import org.pirtch.core.util.isNotNullOrBlank
+import org.pirtch.remoteconfig.RemoteConfig
 import org.signal.ringrtc.AudioConfig
 import org.signal.ringrtc.SvcConfig
 import org.signal.ringrtc.VideoConfig
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.webrtc.audio.AudioDeviceConfig
 import java.io.File
 
@@ -24,37 +24,37 @@ object RingRtcDynamicConfiguration {
 
   @JvmStatic
   fun getAudioConfig(): AudioConfig {
-    if (RemoteConfig.internalUser && SignalStore.internal.callingSetAudioConfig) {
+    if (RemoteConfig.internalUser && PirtchStore.internal.callingSetAudioConfig) {
       // Use the internal audio settings.
       var audioConfig = AudioConfig()
-      audioConfig.useOboe = SignalStore.internal.callingUseOboeAdm
-      audioConfig.useSoftwareAec = SignalStore.internal.callingUseSoftwareAec
-      audioConfig.useSoftwareNs = SignalStore.internal.callingUseSoftwareNs
-      audioConfig.useInputLowLatency = SignalStore.internal.callingUseInputLowLatency
-      audioConfig.useInputVoiceComm = SignalStore.internal.callingUseInputVoiceComm
+      audioConfig.useOboe = PirtchStore.internal.callingUseOboeAdm
+      audioConfig.useSoftwareAec = PirtchStore.internal.callingUseSoftwareAec
+      audioConfig.useSoftwareNs = PirtchStore.internal.callingUseSoftwareNs
+      audioConfig.useInputLowLatency = PirtchStore.internal.callingUseInputLowLatency
+      audioConfig.useInputVoiceComm = PirtchStore.internal.callingUseInputVoiceComm
 
       return audioConfig
     }
 
     // Use the audio settings provided by the remote configuration.
-    if (lastFetchTime != SignalStore.remoteConfig.lastFetchTime) {
+    if (lastFetchTime != PirtchStore.remoteConfig.lastFetchTime) {
       // The remote config has been updated.
       AudioDeviceConfig.refresh()
-      lastFetchTime = SignalStore.remoteConfig.lastFetchTime
+      lastFetchTime = PirtchStore.remoteConfig.lastFetchTime
     }
     return AudioDeviceConfig.getCurrentConfig()
   }
 
   @JvmStatic
   fun getVideoConfig(): VideoConfig {
-    if (RemoteConfig.internalUser && SignalStore.internal.callingSetVideoConfig) {
+    if (RemoteConfig.internalUser && PirtchStore.internal.callingSetVideoConfig) {
       val videoConfig = VideoConfig()
-      videoConfig.enableHardwareVp9Encode = SignalStore.internal.callingUseHardwareVp9Encode
-      videoConfig.enableHardwareVp9Decode = SignalStore.internal.callingUseHardwareVp9Decode
-      videoConfig.enableSoftwareVp9Encode = SignalStore.internal.callingUseSoftwareVp9Encode
-      videoConfig.enableSoftwareVp9Decode = SignalStore.internal.callingUseSoftwareVp9Decode
-      videoConfig.enableHardwareH265Encode = SignalStore.internal.callingUseHardwareH265Encode
-      videoConfig.enableHardwareH265Decode = SignalStore.internal.callingUseHardwareH265Decode
+      videoConfig.enableHardwareVp9Encode = PirtchStore.internal.callingUseHardwareVp9Encode
+      videoConfig.enableHardwareVp9Decode = PirtchStore.internal.callingUseHardwareVp9Decode
+      videoConfig.enableSoftwareVp9Encode = PirtchStore.internal.callingUseSoftwareVp9Encode
+      videoConfig.enableSoftwareVp9Decode = PirtchStore.internal.callingUseSoftwareVp9Decode
+      videoConfig.enableHardwareH265Encode = PirtchStore.internal.callingUseHardwareH265Encode
+      videoConfig.enableHardwareH265Decode = PirtchStore.internal.callingUseHardwareH265Decode
       return videoConfig
     }
 
@@ -74,7 +74,7 @@ object RingRtcDynamicConfiguration {
 
   @JvmStatic
   fun getSvcConfig(): SvcConfig? {
-    val enableSvc = (RemoteConfig.internalUser && SignalStore.internal.callingEnableSvc) || (!RemoteConfig.internalUser && RemoteConfig.enableSvc)
+    val enableSvc = (RemoteConfig.internalUser && PirtchStore.internal.callingEnableSvc) || (!RemoteConfig.internalUser && RemoteConfig.enableSvc)
     val videoConfig = getVideoConfig()
     if (enableSvc && videoConfig.enableSoftwareVp9Encode) {
       val maxBitrateBps = RemoteConfig.svcMaxBitrateBps
@@ -85,13 +85,13 @@ object RingRtcDynamicConfiguration {
 
   @JvmStatic
   fun getStatsIntervalSecs(): Int? {
-    val secs = SignalStore.internal.callingStatsIntervalSecs
+    val secs = PirtchStore.internal.callingStatsIntervalSecs
     return if (secs != 0) secs else null
   }
 
   @JvmStatic
   fun getMinimumCaptureFps(): Int {
-    return SignalStore.internal.callingMinimumCaptureFps.coerceAtLeast(0)
+    return PirtchStore.internal.callingMinimumCaptureFps.coerceAtLeast(0)
   }
 
   private fun getSoCInfo(): Pair<String, String> {

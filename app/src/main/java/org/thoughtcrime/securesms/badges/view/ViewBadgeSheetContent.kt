@@ -38,13 +38,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
-import org.signal.core.models.badges.Badge
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.PagerIndicators
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.SignalPreviewWrapper
-import org.signal.core.ui.compose.horizontalGutters
+import org.pirtch.core.models.badges.Badge
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.PagerIndicators
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.PirtchPreviewWrapper
+import org.pirtch.core.ui.compose.horizontalGutters
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.app.subscription.BadgeImageXLarge
 
@@ -125,9 +125,9 @@ fun ViewBadgeSheetContent(
         if (state.canDonateInApp) {
           Text(text = stringResource(R.string.ViewBadgeBottomSheetDialogFragment__donate_now))
         } else {
-          Text(text = stringResource(R.string.preferences__donate_to_signal))
+          Text(text = stringResource(R.string.preferences__donate_to_pirtch))
           Icon(
-            imageVector = SignalIcons.Open.imageVector,
+            imageVector = PirtchIcons.Open.imageVector,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
@@ -166,7 +166,7 @@ private fun BadgePage(
     )
 
     Text(
-      text = stringResource(R.string.ViewBadgeBottomSheetDialogFragment__s_supports_signal, shortName),
+      text = stringResource(R.string.ViewBadgeBottomSheetDialogFragment__s_supports_pirtch, shortName),
       style = MaterialTheme.typography.titleLarge,
       textAlign = TextAlign.Center,
       modifier = Modifier
@@ -209,9 +209,9 @@ private fun rememberLongestDescriptionLines(state: ViewBadgeSheetState, descript
 
 private fun description(resources: Resources, badge: Badge, shortName: String): String {
   return if (badge.isSubscription()) {
-    resources.getString(R.string.ViewBadgeBottomSheetDialogFragment__s_supports_signal_with_a_monthly, shortName)
+    resources.getString(R.string.ViewBadgeBottomSheetDialogFragment__s_supports_pirtch_with_a_monthly, shortName)
   } else {
-    resources.getString(R.string.ViewBadgeBottomSheetDialogFragment__s_supports_signal_with_a_donation, shortName)
+    resources.getString(R.string.ViewBadgeBottomSheetDialogFragment__s_supports_pirtch_with_a_donation, shortName)
   }
 }
 
@@ -230,33 +230,33 @@ private fun previewBadge(id: String, name: String): Badge {
 }
 
 private val previewState = ViewBadgeSheetState(
-  badges = listOf(previewBadge("star", "Signal Star"), previewBadge(Badge.BOOST_BADGE_ID, "Signal Boost"), previewBadge("planet", "Signal Planet")),
+  badges = listOf(previewBadge("star", "Pirtch Star"), previewBadge(Badge.BOOST_BADGE_ID, "Pirtch Boost"), previewBadge("planet", "Pirtch Planet")),
   shortName = "Alex"
 )
 
 @DayNightPreviews
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @Composable
 private fun ViewBadgeSheetContentPreview() {
   ViewBadgeSheetContent(state = previewState, onEvent = {})
 }
 
 @DayNightPreviews
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @Composable
 private fun ViewBadgeSheetContentSingleBadgePreview() {
   ViewBadgeSheetContent(state = previewState.copy(badges = previewState.badges.take(1)), onEvent = {})
 }
 
 @DayNightPreviews
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @Composable
 private fun ViewBadgeSheetContentNoInAppDonationsPreview() {
   ViewBadgeSheetContent(state = previewState.copy(canDonateInApp = false), onEvent = {})
 }
 
 @DayNightPreviews
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @Composable
 private fun ViewBadgeSheetContentOwnBadgesPreview() {
   ViewBadgeSheetContent(state = previewState.copy(showAction = false), onEvent = {})

@@ -1,8 +1,8 @@
 package org.thoughtcrime.securesms.profiles.manage
 
 import org.signal.libsignal.usernames.Username
-import org.whispersystems.signalservice.api.util.discriminator
-import org.whispersystems.signalservice.api.util.nickname
+import org.whispersystems.pirtchservice.api.util.discriminator
+import org.whispersystems.pirtchservice.api.util.nickname
 
 /**
  * Describes the state of the username suffix, which is a spanned CharSequence.

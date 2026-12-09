@@ -2,14 +2,14 @@ package org.thoughtcrime.securesms.database
 
 import android.database.Cursor
 import okio.ByteString
-import org.signal.core.util.UuidUtil
-import org.signal.core.util.requireBlob
-import org.signal.spinner.ColumnTransformer
-import org.signal.storageservice.storage.protos.groups.local.DecryptedBannedMember
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroup
-import org.signal.storageservice.storage.protos.groups.local.DecryptedMember
-import org.signal.storageservice.storage.protos.groups.local.DecryptedPendingMember
-import org.signal.storageservice.storage.protos.groups.local.DecryptedRequestingMember
+import org.pirtch.core.util.UuidUtil
+import org.pirtch.core.util.requireBlob
+import org.pirtch.spinner.ColumnTransformer
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedBannedMember
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedMember
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedPendingMember
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedRequestingMember
 
 object GV2Transformer : ColumnTransformer {
   override fun matches(tableName: String?, columnName: String): Boolean {

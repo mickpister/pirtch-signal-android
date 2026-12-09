@@ -1,16 +1,16 @@
 package org.thoughtcrime.securesms.database.helpers.migration
 
 import android.app.Application
-import org.signal.core.database.select
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToSingleLong
+import org.pirtch.core.database.select
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToSingleLong
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 
 /**
  * Previously, we weren't properly remapping quote authors when recipients were remapped. This repairs those scenarios the best we can.
  */
 @Suppress("ClassName")
-object V260_RemapQuoteAuthors : SignalDatabaseMigration {
+object V260_RemapQuoteAuthors : PirtchDatabaseMigration {
 
   private val TAG = Log.tag(V260_RemapQuoteAuthors::class)
 

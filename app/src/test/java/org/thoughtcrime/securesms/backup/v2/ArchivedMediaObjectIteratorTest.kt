@@ -7,12 +7,12 @@ import io.mockk.mockk
 import io.mockk.mockkObject
 import org.junit.Before
 import org.junit.Test
-import org.signal.core.models.backup.MediaRootBackupKey
-import org.signal.core.util.Base64
-import org.signal.core.util.Util
+import org.pirtch.core.models.backup.MediaRootBackupKey
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.Util
 import org.thoughtcrime.securesms.MockCursor
 import org.thoughtcrime.securesms.keyvalue.BackupValues
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 class ArchivedMediaObjectIteratorTest {
   private val cursor = mockk<MockCursor>(relaxed = true) {
@@ -29,8 +29,8 @@ class ArchivedMediaObjectIteratorTest {
     val mockBackupValues = mockk<BackupValues>()
     every { mockBackupValues.mediaRootBackupKey } returns MediaRootBackupKey(ByteArray(32))
 
-    mockkObject(SignalStore)
-    every { SignalStore.backup } returns mockBackupValues
+    mockkObject(PirtchStore)
+    every { PirtchStore.backup } returns mockBackupValues
   }
 
   @Test

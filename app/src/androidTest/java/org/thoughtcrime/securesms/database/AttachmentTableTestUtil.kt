@@ -5,21 +5,21 @@
 
 package org.thoughtcrime.securesms.database
 
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.util.Base64
-import org.signal.core.util.Util
-import org.signal.network.api.AttachmentUploadResult
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.Util
+import org.pirtch.network.api.AttachmentUploadResult
 import org.thoughtcrime.securesms.attachments.Cdn
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachmentRemoteId
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachmentRemoteId
 import kotlin.random.Random
 
 object AttachmentTableTestUtil {
 
   fun createUploadResult(attachmentId: AttachmentId, uploadTimestamp: Long = System.currentTimeMillis(), blurHash: String? = null): AttachmentUploadResult {
-    val databaseAttachment = SignalDatabase.attachments.getAttachment(attachmentId)!!
+    val databaseAttachment = PirtchDatabase.attachments.getAttachment(attachmentId)!!
 
     return AttachmentUploadResult(
-      remoteId = SignalServiceAttachmentRemoteId.V4("somewhere-${Random.nextLong()}"),
+      remoteId = PirtchServiceAttachmentRemoteId.V4("somewhere-${Random.nextLong()}"),
       cdnNumber = Cdn.CDN_3.cdnNumber,
       key = databaseAttachment.remoteKey?.let { Base64.decode(it) } ?: Util.getSecretBytes(64),
       digest = Random.nextBytes(32),

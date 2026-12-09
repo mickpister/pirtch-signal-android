@@ -14,13 +14,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import org.signal.appsettings.appearance.AppearanceSettingsAction
-import org.signal.appsettings.appearance.AppearanceSettingsEvent
-import org.signal.appsettings.appearance.AppearanceSettingsScreen
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.core.ui.compose.CollectActions
-import org.signal.core.util.PlayServicesUtil
-import org.signal.core.util.PlayStoreUtil
+import org.pirtch.appsettings.appearance.AppearanceSettingsAction
+import org.pirtch.appsettings.appearance.AppearanceSettingsEvent
+import org.pirtch.appsettings.appearance.AppearanceSettingsScreen
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.core.ui.compose.CollectActions
+import org.pirtch.core.util.PlayServicesUtil
+import org.pirtch.core.util.PlayStoreUtil
 import org.thoughtcrime.securesms.util.CommunicationActions
 import org.thoughtcrime.securesms.util.SplashScreenUtil
 

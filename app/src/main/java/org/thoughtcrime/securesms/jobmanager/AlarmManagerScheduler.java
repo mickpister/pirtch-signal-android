@@ -9,8 +9,8 @@ import android.content.Intent;
 
 import androidx.annotation.NonNull;
 
-import org.signal.core.util.PendingIntentFlags;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.PendingIntentFlags;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.BuildConfig;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 

@@ -21,8 +21,8 @@ import android.os.Bundle;
 
 import java.util.stream.Collectors;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.contacts.SelectedContact;
 
 import java.util.ArrayList;

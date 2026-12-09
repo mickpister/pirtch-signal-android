@@ -9,10 +9,10 @@ import io.reactivex.rxjava3.core.Maybe
 import io.reactivex.rxjava3.disposables.CompositeDisposable
 import io.reactivex.rxjava3.kotlin.plusAssign
 import io.reactivex.rxjava3.processors.BehaviorProcessor
-import org.signal.paging.ObservablePagedData
-import org.signal.paging.PagedData
-import org.signal.paging.PagingConfig
-import org.signal.paging.ProxyPagingController
+import org.pirtch.paging.ObservablePagedData
+import org.pirtch.paging.PagedData
+import org.pirtch.paging.PagingConfig
+import org.pirtch.paging.ProxyPagingController
 import org.thoughtcrime.securesms.util.rx.RxStore
 
 /**

@@ -3,8 +3,8 @@ package org.thoughtcrime.securesms.video
 import arrow.core.getOrElse
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
-import org.signal.core.util.logging.Log
-import org.signal.core.util.serialization.SignalJson
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.serialization.PirtchJson
 import org.thoughtcrime.securesms.video.videoconverter.utils.VideoConstants
 import kotlin.time.Duration
 
@@ -32,7 +32,7 @@ object TranscodingConfig {
   @JvmStatic
   fun getTranscodeConfig(serializedConfig: String, countryCode: Int): TranscodeConfig {
     val transcodeConfigs: List<TranscodeConfig> = if (serializedConfig.isNotEmpty()) {
-      SignalJson
+      PirtchJson
         .decode(ListSerializer(TranscodeConfig.serializer()), serializedConfig)
         .getOrElse {
           Log.e(TAG, "Failed to parse json!", it.cause)

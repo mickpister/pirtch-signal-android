@@ -1,8 +1,8 @@
 package org.thoughtcrime.securesms.database.model
 
 import android.text.SpannableString
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Util
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Util
 import org.thoughtcrime.securesms.components.mention.MentionAnnotation
 import org.thoughtcrime.securesms.mms.QuoteMissingState
 import org.thoughtcrime.securesms.mms.QuoteModel

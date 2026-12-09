@@ -14,7 +14,7 @@
         android:layout_height="2dp"
         android:layout_gravity="center_horizontal"
         android:layout_marginTop="16dp"
-        android:background="@color/signal_icon_tint_tab_unselected"
+        android:background="@color/pirtch_icon_tint_tab_unselected"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
@@ -28,7 +28,7 @@
         app:layout_constraintTop_toBottomOf="@id/anchor"
         android:layout_marginVertical="16dp"
         android:text="@string/PinnedMessage__pinned_messages"
-        android:textAppearance="@style/Signal.Text.TitleMedium" />
+        android:textAppearance="@style/Pirtch.Text.TitleMedium" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/pinned_list"
@@ -45,14 +45,14 @@
         android:id="@+id/unpin_all_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/signal_colorSurface"
+        android:background="@color/pirtch_colorSurface"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintBottom_toBottomOf="parent">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/unpin_all"
-            style="@style/Signal.Widget.Button.Large.Tonal"
+            style="@style/Pirtch.Widget.Button.Large.Tonal"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginVertical="8dp"

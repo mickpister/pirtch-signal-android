@@ -12,10 +12,10 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Signal">
+        android:theme="@style/Theme.Pirtch">
 
         <activity
-            android:name="org.signal.imageeditor.app.MainActivity"
+            android:name="org.pirtch.imageeditor.app.MainActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

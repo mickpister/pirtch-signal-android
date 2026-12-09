@@ -10,10 +10,10 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.database.AttachmentTable;
 import org.thoughtcrime.securesms.database.MessageTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.service.TimedEventManager;
 
@@ -30,8 +30,8 @@ public class ViewOnceMessageManager extends TimedEventManager<ViewOnceExpiration
   public ViewOnceMessageManager(@NonNull Application application) {
     super(application, "RevealableMessageManager");
 
-    this.mmsDatabase        = SignalDatabase.messages();
-    this.attachmentDatabase = SignalDatabase.attachments();
+    this.mmsDatabase        = PirtchDatabase.messages();
+    this.attachmentDatabase = PirtchDatabase.attachments();
     
     scheduleIfNecessary();
   }

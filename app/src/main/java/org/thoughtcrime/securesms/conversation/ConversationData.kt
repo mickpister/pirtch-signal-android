@@ -1,6 +1,6 @@
 package org.thoughtcrime.securesms.conversation
 
-import org.signal.core.models.ServiceId
+import org.pirtch.core.models.ServiceId
 import org.thoughtcrime.securesms.recipients.Recipient
 
 /**

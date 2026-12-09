@@ -30,7 +30,7 @@ public class OutlinedThumbnailView extends ThumbnailView {
     cornerMask = new CornerMask(this);
     outliner   = new Outliner();
 
-    int defaultOutlinerColor = ContextCompat.getColor(getContext(), R.color.signal_inverse_transparent_20);
+    int defaultOutlinerColor = ContextCompat.getColor(getContext(), R.color.pirtch_inverse_transparent_20);
     outliner.setColor(defaultOutlinerColor);
 
     int radius = 0;

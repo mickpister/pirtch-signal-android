@@ -27,7 +27,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.rx3.asFlow
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.components.webrtc.CallParticipantListUpdate
 import org.thoughtcrime.securesms.components.webrtc.CallParticipantsState
 import org.thoughtcrime.securesms.components.webrtc.InCallStatus
@@ -36,20 +36,20 @@ import org.thoughtcrime.securesms.components.webrtc.WebRtcCallRepository
 import org.thoughtcrime.securesms.components.webrtc.WebRtcControls
 import org.thoughtcrime.securesms.components.webrtc.WebRtcLocalRenderState
 import org.thoughtcrime.securesms.database.GroupTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.events.CallParticipant
 import org.thoughtcrime.securesms.events.CallParticipantId
 import org.thoughtcrime.securesms.events.GroupCallSpeechEvent
 import org.thoughtcrime.securesms.events.WebRtcViewModel
 import org.thoughtcrime.securesms.groups.ui.GroupMemberEntry
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.LiveRecipient
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.service.webrtc.PendingParticipantCollection
 import org.thoughtcrime.securesms.service.webrtc.state.WebRtcEphemeralState
 import org.thoughtcrime.securesms.util.NetworkUtil
-import org.thoughtcrime.securesms.webrtc.audio.SignalAudioManager
+import org.thoughtcrime.securesms.webrtc.audio.PirtchAudioManager
 import java.util.Collections
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -174,7 +174,7 @@ class WebRtcCallViewModel : ViewModel() {
       .flatMapLatest { Recipient.observable(it).asFlow() }
       .map {
         if (it.isActiveGroup) {
-          SignalDatabase.groups.getGroupMemberIds(it.requireGroupId(), GroupTable.MemberSet.FULL_MEMBERS_INCLUDING_SELF).size
+          PirtchDatabase.groups.getGroupMemberIds(it.requireGroupId(), GroupTable.MemberSet.FULL_MEMBERS_INCLUDING_SELF).size
         } else {
           0
         }
@@ -257,7 +257,7 @@ class WebRtcCallViewModel : ViewModel() {
   @MainThread
   fun setIsViewingFocusedParticipant(page: CallParticipantsState.SelectedPage) {
     if (page == CallParticipantsState.SelectedPage.FOCUSED) {
-      SignalStore.tooltips.markGroupCallSpeakerViewSeen()
+      PirtchStore.tooltips.markGroupCallSpeakerViewSeen()
     }
 
     val state = participantsState.value
@@ -293,7 +293,7 @@ class WebRtcCallViewModel : ViewModel() {
 
   fun onDismissedSwitchCameraTooltip() {
     canDisplaySwitchCameraTooltipIfNeeded = false
-    SignalStore.tooltips.markCallingSwitchCameraTooltipSeen()
+    PirtchStore.tooltips.markCallingSwitchCameraTooltipSeen()
   }
 
   @MainThread
@@ -423,7 +423,7 @@ class WebRtcCallViewModel : ViewModel() {
       // Set flag
 
       if (webRtcViewModel.ringGroup && webRtcViewModel.areRemoteDevicesInCall()) {
-        AppDependencies.signalCallManager.setRingGroup(false)
+        AppDependencies.pirtchCallManager.setRingGroup(false)
       }
     }
 
@@ -445,7 +445,7 @@ class WebRtcCallViewModel : ViewModel() {
       canDisplayPopupIfNeeded = true
     }
 
-    if (SignalStore.tooltips.showCallingSwitchCameraTooltip() &&
+    if (PirtchStore.tooltips.showCallingSwitchCameraTooltip() &&
       canDisplaySwitchCameraTooltipIfNeeded &&
       localParticipant.cameraState.isEnabled &&
       webRtcViewModel.state == WebRtcViewModel.State.CALL_CONNECTED &&
@@ -509,8 +509,8 @@ class WebRtcCallViewModel : ViewModel() {
     isRemoteVideoOffer: Boolean,
     isMoreThanOneCameraAvailable: Boolean,
     hasAtLeastOneRemote: Boolean,
-    activeDevice: SignalAudioManager.AudioDevice,
-    availableDevices: Set<SignalAudioManager.AudioDevice>,
+    activeDevice: PirtchAudioManager.AudioDevice,
+    availableDevices: Set<PirtchAudioManager.AudioDevice>,
     remoteDevicesCount: Long,
     participantLimit: Long?,
     isCallLink: Boolean,
@@ -570,7 +570,7 @@ class WebRtcCallViewModel : ViewModel() {
     return !state.isInPipMode &&
       state.remoteDevicesCount.orElse(0L) > 1L &&
       state.groupCallState.isConnected &&
-      !SignalStore.tooltips.hasSeenGroupCallSpeakerView()
+      !PirtchStore.tooltips.hasSeenGroupCallSpeakerView()
   }
 
   private fun startTimer() {

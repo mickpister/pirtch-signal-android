@@ -16,7 +16,7 @@ import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import org.signal.core.ui.logging.LoggingFragment
+import org.pirtch.core.ui.logging.LoggingFragment
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.util.Material3OnScrollHelper
 import org.thoughtcrime.securesms.util.SystemWindowInsetsSetter
@@ -120,7 +120,7 @@ abstract class DSLSettingsFragment(
     if (listScrollsBehindToolbar) {
       recyclerView?.let { recycler ->
         recycler.clipToPadding = false
-        recycler.updatePadding(top = recycler.paddingTop + resources.getDimensionPixelSize(R.dimen.signal_m3_toolbar_height))
+        recycler.updatePadding(top = recycler.paddingTop + resources.getDimensionPixelSize(R.dimen.pirtch_m3_toolbar_height))
       }
     }
 

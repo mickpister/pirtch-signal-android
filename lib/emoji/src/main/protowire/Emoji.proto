@@ -1,8 +1,8 @@
 syntax = "proto3";
 
-package signal;
+package pirtch;
 
-option java_package        = "org.signal.emoji.protos";
+option java_package        = "org.pirtch.emoji.protos";
 option java_multiple_files = true;
 
 message JumbomojiPack {

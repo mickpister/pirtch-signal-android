@@ -12,12 +12,12 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Signal">
+        android:theme="@style/Theme.Pirtch">
         <activity
-            android:name="org.signal.apng.MainActivity"
+            android:name="org.pirtch.apng.MainActivity"
             android:exported="true"
             android:label="@string/app_name"
-            android:theme="@style/Theme.Signal">
+            android:theme="@style/Theme.Pirtch">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -26,14 +26,14 @@
         </activity>
 
         <activity
-            android:name="org.signal.apng.DemoActivity"
+            android:name="org.pirtch.apng.DemoActivity"
             android:exported="false"
-            android:theme="@style/Theme.Signal" />
+            android:theme="@style/Theme.Pirtch" />
 
         <activity
-            android:name="org.signal.apng.PlayerActivity"
+            android:name="org.pirtch.apng.PlayerActivity"
             android:exported="false"
-            android:theme="@style/Theme.Signal" />
+            android:theme="@style/Theme.Pirtch" />
     </application>
 
 </manifest>

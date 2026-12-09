@@ -56,21 +56,21 @@
                 android:gravity="center_vertical"
                 android:padding="5dp"
                 android:text="@string/message_details_header__issues_need_your_attention"
-                android:textAppearance="@style/Signal.Text.BodyLarge"
+                android:textAppearance="@style/Pirtch.Text.BodyLarge"
                 android:visibility="gone"
                 app:drawableStartCompat="@drawable/symbol_info_24"
                 tools:visibility="visible" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/message_details_header_resend_button"
-                style="@style/Signal.Widget.Button.Medium.Tonal"
+                style="@style/Pirtch.Widget.Button.Medium.Tonal"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_vertical"
                 android:text="@string/message_recipients_list_item__resend"
                 android:visibility="gone"
                 app:icon="@drawable/symbol_refresh_24"
-                app:iconTint="@color/signal_colorOnPrimaryContainer"
+                app:iconTint="@color/pirtch_colorOnPrimaryContainer"
                 tools:visibility="visible" />
 
         </LinearLayout>
@@ -88,8 +88,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:textAppearance="@style/Signal.Text.BodyMedium"
-                android:textColor="@color/signal_colorOnSurfaceVariant"
+                android:textAppearance="@style/Pirtch.Text.BodyMedium"
+                android:textColor="@color/pirtch_colorOnSurfaceVariant"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
                 tools:text="@string/message_details_header_sent" />
@@ -100,8 +100,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:textAppearance="@style/Signal.Text.BodyMedium"
-                android:textColor="@color/signal_colorOnSurfaceVariant"
+                android:textAppearance="@style/Pirtch.Text.BodyMedium"
+                android:textColor="@color/pirtch_colorOnSurfaceVariant"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/message_details_header_sent_time"
                 tools:text="@string/message_details_header_received" />
@@ -111,8 +111,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:textAppearance="@style/Signal.Text.BodyMedium"
-                android:textColor="@color/signal_colorOnSurfaceVariant"
+                android:textAppearance="@style/Pirtch.Text.BodyMedium"
+                android:textColor="@color/pirtch_colorOnSurfaceVariant"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/message_details_header_received_time"
                 tools:text="@string/message_details_header_disappears" />
@@ -122,8 +122,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:textAppearance="@style/Signal.Text.BodyMedium"
-                android:textColor="@color/signal_colorOnSurfaceVariant"
+                android:textAppearance="@style/Pirtch.Text.BodyMedium"
+                android:textColor="@color/pirtch_colorOnSurfaceVariant"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/message_details_header_expires_in"
                 tools:text="@string/message_details_header_via" />
@@ -138,7 +138,7 @@
             android:text="Internal Details"
             android:layout_gravity="center"
             android:visibility="gone"
-            style="@style/Signal.Widget.Button.Medium.OutlinedButton"
+            style="@style/Pirtch.Widget.Button.Medium.OutlinedButton"
             tools:ignore="HardcodedText" />
 
         <include

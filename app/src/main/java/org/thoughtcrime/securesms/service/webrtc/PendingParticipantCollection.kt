@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.service.webrtc
 
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.recipients.Recipient
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds

@@ -28,7 +28,7 @@
                 android:orientation="vertical">
 
                 <TextView
-                    style="@style/TextAppearance.Signal.Subtitle2"
+                    style="@style/TextAppearance.Pirtch.Subtitle2"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"
@@ -39,7 +39,7 @@
 
                 <TextView
                     android:id="@+id/no_pending_from_you"
-                    style="@style/TextAppearance.Signal.Body2"
+                    style="@style/TextAppearance.Pirtch.Body2"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"
@@ -74,7 +74,7 @@
                 android:orientation="vertical">
 
                 <TextView
-                    style="@style/TextAppearance.Signal.Subtitle2"
+                    style="@style/TextAppearance.Pirtch.Subtitle2"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"
@@ -85,7 +85,7 @@
 
                 <TextView
                     android:id="@+id/no_pending_from_others"
-                    style="@style/TextAppearance.Signal.Body2"
+                    style="@style/TextAppearance.Pirtch.Body2"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"
@@ -105,7 +105,7 @@
                     tools:maxHeight="192dp" />
 
                 <TextView
-                    style="@style/TextAppearance.Signal.Caption"
+                    style="@style/TextAppearance.Pirtch.Caption"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"

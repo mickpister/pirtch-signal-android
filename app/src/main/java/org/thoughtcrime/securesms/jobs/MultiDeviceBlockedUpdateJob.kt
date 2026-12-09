@@ -1,18 +1,18 @@
 package org.thoughtcrime.securesms.jobs
 
 import okio.ByteString.Companion.toByteString
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.RecipientRecord
 import org.thoughtcrime.securesms.jobmanager.CoroutineJob
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.jobmanager.impl.SealedSenderConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.OutgoingContent
-import org.whispersystems.signalservice.internal.push.SyncMessage
+import org.whispersystems.pirtchservice.internal.push.SyncMessage
 import java.util.concurrent.TimeUnit
 
 class MultiDeviceBlockedUpdateJob private constructor(parameters: Parameters) : CoroutineJob(parameters) {
@@ -42,12 +42,12 @@ class MultiDeviceBlockedUpdateJob private constructor(parameters: Parameters) : 
       return Result.failure()
     }
 
-    if (!SignalStore.account.isMultiDevice) {
+    if (!PirtchStore.account.isMultiDevice) {
       Log.i(TAG, "Not multi device, aborting...")
       return Result.success()
     }
 
-    val blocked: List<RecipientRecord> = SignalDatabase.recipients.getBlocked()
+    val blocked: List<RecipientRecord> = PirtchDatabase.recipients.getBlocked()
     val blockedGroups = blocked.mapNotNull { record -> record.groupId?.decodedId?.let { record to it.toByteString() } }
     val blockedAcis = blocked.mapNotNull { record -> record.aci?.let { record to it.toByteString() } }
     val blockedE164s = blocked.mapNotNull { record -> record.e164?.let { record to it } }
@@ -61,7 +61,7 @@ class MultiDeviceBlockedUpdateJob private constructor(parameters: Parameters) : 
       blockedGroups = blockedGroups.map { (record, groupId) -> SyncMessage.Blocked.BlockedGroup(groupId = groupId, timestamp = record.blockedAt) }
     )
 
-    val result = SignalNetwork.messageService.sendSyncMessage(
+    val result = PirtchNetwork.messageService.sendSyncMessage(
       timestamp = System.currentTimeMillis(),
       envelopeContent = OutgoingContent.syncBlocked(blockedMessage),
       urgent = false,

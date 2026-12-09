@@ -6,25 +6,25 @@
 package org.thoughtcrime.securesms.backup.v2.importer
 
 import androidx.core.content.contentValuesOf
-import org.signal.archive.proto.Contact
-import org.signal.core.database.insertInto
-import org.signal.core.database.update
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.ServiceId.PNI
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Base64
-import org.signal.core.util.logging.Log
-import org.signal.core.util.toInt
+import org.pirtch.archive.proto.Contact
+import org.pirtch.core.database.insertInto
+import org.pirtch.core.database.update
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.ServiceId.PNI
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.toInt
 import org.thoughtcrime.securesms.backup.v2.ImportSkips
 import org.thoughtcrime.securesms.backup.v2.util.toLocal
 import org.thoughtcrime.securesms.database.IdentityTable
 import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.database.SQLiteDatabase
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.databaseprotos.RecipientExtras
 import org.thoughtcrime.securesms.profiles.ProfileName
 import org.thoughtcrime.securesms.recipients.Recipient
-import org.thoughtcrime.securesms.util.SignalE164Util
+import org.thoughtcrime.securesms.util.PirtchE164Util
 
 /**
  * Handles the importing of [Contact] models into the local database.
@@ -42,7 +42,7 @@ object ContactArchiveImporter {
       return null
     }
 
-    val id = SignalDatabase.recipients.getAndPossiblyMergePnpVerified(
+    val id = PirtchDatabase.recipients.getAndPossiblyMergePnpVerified(
       aci = aci,
       pni = pni,
       e164 = e164
@@ -88,7 +88,7 @@ object ContactArchiveImporter {
       values.put(RecipientTable.REGISTERED, RecipientTable.RegisteredState.NOT_REGISTERED.id)
     }
 
-    SignalDatabase.writableDatabase
+    PirtchDatabase.writableDatabase
       .update(RecipientTable.TABLE_NAME)
       .values(values)
       .where("${RecipientTable.ID} = ?", id)
@@ -96,7 +96,7 @@ object ContactArchiveImporter {
 
     val identityKey = contact.identityKey
     if (identityKey != null && (aci != null || pni != null)) {
-      SignalDatabase.writableDatabase
+      PirtchDatabase.writableDatabase
         .insertInto(IdentityTable.TABLE_NAME)
         .values(
           IdentityTable.ADDRESS to (aci ?: pni).toString(),
@@ -135,6 +135,6 @@ private fun Contact.toLocalExtras(): RecipientExtras {
 private val Contact.formattedE164: String?
   get() {
     return e164?.let {
-      SignalE164Util.formatAsE164("+$e164")
+      PirtchE164Util.formatAsE164("+$e164")
     }
   }

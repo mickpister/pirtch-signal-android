@@ -9,15 +9,15 @@ import androidx.core.telecom.CallsManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.logging.Log
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.logging.Log
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.components.webrtc.AudioOutputOption
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.util.TelephonyUtil
-import org.thoughtcrime.securesms.webrtc.audio.SignalAudioManager
+import org.thoughtcrime.securesms.webrtc.audio.PirtchAudioManager
 import java.util.concurrent.atomic.AtomicReference
 
 /**
@@ -48,7 +48,7 @@ object AndroidTelecomUtil {
     get() = appliedSystemMuteRef.get()?.muted
 
   /** Serial so each call's flow collectors and command loop never run concurrently and can share plain local state. */
-  private val scope = CoroutineScope(SupervisorJob() + SignalDispatchers.Default.limitedParallelism(1, "AndroidTelecomUtil"))
+  private val scope = CoroutineScope(SupervisorJob() + PirtchDispatchers.Default.limitedParallelism(1, "AndroidTelecomUtil"))
 
   private val callsManager: CallsManager by lazy { CallsManager(context) }
 
@@ -108,11 +108,11 @@ object AndroidTelecomUtil {
   }
 
   @JvmStatic
-  fun addOutgoingCall(recipientId: RecipientId, callId: Long, isVideoCall: Boolean, preferredEndpoint: SignalAudioManager.AudioDevice?) {
+  fun addOutgoingCall(recipientId: RecipientId, callId: Long, isVideoCall: Boolean, preferredEndpoint: PirtchAudioManager.AudioDevice?) {
     addCall(recipientId, callId, isVideoCall, isOutgoing = true, preferredEndpoint = preferredEndpoint)
   }
 
-  private fun addCall(recipientId: RecipientId, callId: Long, isVideoCall: Boolean, isOutgoing: Boolean, preferredEndpoint: SignalAudioManager.AudioDevice?) {
+  private fun addCall(recipientId: RecipientId, callId: Long, isVideoCall: Boolean, isOutgoing: Boolean, preferredEndpoint: PirtchAudioManager.AudioDevice?) {
     val direction = if (isOutgoing) "outgoing" else "incoming"
     Log.i(TAG, "addCall($direction, recipientId=$recipientId, callId=$callId, isVideoCall=$isVideoCall)")
     val controller = TelecomCallController(
@@ -143,7 +143,7 @@ object AndroidTelecomUtil {
             } else {
               systemRejected = true
             }
-            AppDependencies.signalCallManager.dropCall(callId, !isOutgoing && conflict)
+            AppDependencies.pirtchCallManager.dropCall(callId, !isOutgoing && conflict)
           }
         }
       } finally {
@@ -219,20 +219,20 @@ object AndroidTelecomUtil {
     }
   }
 
-  fun getActiveAudioDevice(recipientId: RecipientId): SignalAudioManager.AudioDevice {
+  fun getActiveAudioDevice(recipientId: RecipientId): PirtchAudioManager.AudioDevice {
     return synchronized(controllers) {
-      controllers[recipientId]?.currentAudioDevice ?: SignalAudioManager.AudioDevice.NONE
+      controllers[recipientId]?.currentAudioDevice ?: PirtchAudioManager.AudioDevice.NONE
     }
   }
 
   @JvmStatic
-  fun getActiveAudioDeviceForLogging(): SignalAudioManager.AudioDevice {
+  fun getActiveAudioDeviceForLogging(): PirtchAudioManager.AudioDevice {
     return synchronized(controllers) {
-      controllers.values.firstOrNull()?.currentAudioDevice ?: SignalAudioManager.AudioDevice.NONE
+      controllers.values.firstOrNull()?.currentAudioDevice ?: PirtchAudioManager.AudioDevice.NONE
     }
   }
 
-  fun selectAudioDevice(recipientId: RecipientId, device: SignalAudioManager.AudioDevice) {
+  fun selectAudioDevice(recipientId: RecipientId, device: PirtchAudioManager.AudioDevice) {
     synchronized(controllers) {
       val controller = controllers[recipientId]
       Log.i(TAG, "Selecting audio route: $device controller: ${controller != null}")
@@ -248,7 +248,7 @@ object AndroidTelecomUtil {
     }
   }
 
-  fun selectDefaultAudioDevice(recipientId: RecipientId, device: SignalAudioManager.AudioDevice) {
+  fun selectDefaultAudioDevice(recipientId: RecipientId, device: PirtchAudioManager.AudioDevice) {
     synchronized(controllers) {
       val controller = controllers[recipientId]
       Log.i(TAG, "Selecting default audio route: $device controller: ${controller != null}")
@@ -272,7 +272,7 @@ object AndroidTelecomUtil {
 
   private fun isTelecomAllowedForDevice(): Boolean {
     if (RemoteConfig.internalUser) {
-      return SignalStore.internal.callingUseTelecom
+      return PirtchStore.internal.callingUseTelecom
     }
 
     return RingRtcDynamicConfiguration.isTelecomAllowedForDevice()

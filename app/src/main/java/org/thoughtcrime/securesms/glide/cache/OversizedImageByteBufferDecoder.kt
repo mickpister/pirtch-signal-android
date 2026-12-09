@@ -6,7 +6,7 @@
 package org.thoughtcrime.securesms.glide.cache
 
 import com.bumptech.glide.util.ByteBufferUtil
-import org.signal.core.util.bitmaps.ImageSizeLimit
+import org.pirtch.core.util.bitmaps.ImageSizeLimit
 import java.nio.ByteBuffer
 
 class OversizedImageByteBufferDecoder<DecodeType : Any> : OversizedImageResourceDecoder<ByteBuffer, DecodeType>() {

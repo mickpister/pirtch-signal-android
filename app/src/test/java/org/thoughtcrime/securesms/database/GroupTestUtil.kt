@@ -1,26 +1,26 @@
 package org.thoughtcrime.securesms.database
 
 import okio.ByteString.Companion.toByteString
-import org.signal.core.models.ServiceId
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.recipients.RecipientId
 import org.signal.libsignal.zkgroup.groups.GroupMasterKey
-import org.signal.storageservice.storage.protos.groups.AccessControl
-import org.signal.storageservice.storage.protos.groups.GroupChange
-import org.signal.storageservice.storage.protos.groups.Member
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroup
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroupChange
-import org.signal.storageservice.storage.protos.groups.local.DecryptedMember
-import org.signal.storageservice.storage.protos.groups.local.DecryptedPendingMember
-import org.signal.storageservice.storage.protos.groups.local.DecryptedRequestingMember
-import org.signal.storageservice.storage.protos.groups.local.DecryptedString
-import org.signal.storageservice.storage.protos.groups.local.DecryptedTimer
-import org.signal.storageservice.storage.protos.groups.local.EnabledState
+import org.pirtch.storageservice.storage.protos.groups.AccessControl
+import org.pirtch.storageservice.storage.protos.groups.GroupChange
+import org.pirtch.storageservice.storage.protos.groups.Member
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroupChange
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedMember
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedPendingMember
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedRequestingMember
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedString
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedTimer
+import org.pirtch.storageservice.storage.protos.groups.local.EnabledState
 import org.thoughtcrime.securesms.database.model.GroupRecord
 import org.thoughtcrime.securesms.groups.GroupId
-import org.whispersystems.signalservice.api.groupsv2.DecryptedGroupChangeLog
-import org.whispersystems.signalservice.api.groupsv2.GroupHistoryPage
-import org.whispersystems.signalservice.api.groupsv2.GroupsV2Operations
-import org.whispersystems.signalservice.api.push.DistributionId
+import org.whispersystems.pirtchservice.api.groupsv2.DecryptedGroupChangeLog
+import org.whispersystems.pirtchservice.api.groupsv2.GroupHistoryPage
+import org.whispersystems.pirtchservice.api.groupsv2.GroupsV2Operations
+import org.whispersystems.pirtchservice.api.push.DistributionId
 import java.util.Optional
 
 fun DecryptedGroupChange.Builder.setNewDescription(description: String) {

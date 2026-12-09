@@ -1,43 +1,43 @@
 package org.thoughtcrime.securesms.conversation.colors.ui.custom
 
 import android.content.Context
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.concurrent.SignalExecutors
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.concurrent.PirtchExecutors
 import org.thoughtcrime.securesms.conversation.colors.ChatColors
-import org.thoughtcrime.securesms.database.SignalDatabase
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.wallpaper.ChatWallpaper
 
 class CustomChatColorCreatorRepository(private val context: Context) {
   fun loadColors(chatColorsId: ChatColors.Id, consumer: (ChatColors) -> Unit) {
-    SignalExecutors.BOUNDED.execute {
-      val chatColors = SignalDatabase.chatColors.getById(chatColorsId)
+    PirtchExecutors.BOUNDED.execute {
+      val chatColors = PirtchDatabase.chatColors.getById(chatColorsId)
       consumer(chatColors)
     }
   }
 
   fun getWallpaper(recipientId: RecipientId?, consumer: (ChatWallpaper?) -> Unit) {
-    SignalExecutors.BOUNDED.execute {
+    PirtchExecutors.BOUNDED.execute {
       if (recipientId != null) {
         val recipient = Recipient.resolved(recipientId)
         consumer(recipient.wallpaper)
       } else {
-        consumer(SignalStore.wallpaper.wallpaper)
+        consumer(PirtchStore.wallpaper.wallpaper)
       }
     }
   }
 
   fun setChatColors(chatColors: ChatColors, consumer: (ChatColors) -> Unit) {
-    SignalExecutors.BOUNDED.execute {
-      val savedColors = SignalDatabase.chatColors.saveChatColors(chatColors)
+    PirtchExecutors.BOUNDED.execute {
+      val savedColors = PirtchDatabase.chatColors.saveChatColors(chatColors)
       consumer(savedColors)
     }
   }
 
   fun getUsageCount(chatColorsId: ChatColors.Id, consumer: (Int) -> Unit) {
-    SignalExecutors.BOUNDED.execute {
-      val recipientsDatabase = SignalDatabase.recipients
+    PirtchExecutors.BOUNDED.execute {
+      val recipientsDatabase = PirtchDatabase.recipients
 
       consumer(recipientsDatabase.getColorUsageCount(chatColorsId))
     }

@@ -5,7 +5,7 @@ import android.view.View
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.shape.MaterialShapeDrawable
 import com.google.android.material.shape.ShapeAppearanceModel
-import org.signal.core.util.DimensionUnit
+import org.pirtch.core.util.DimensionUnit
 import org.thoughtcrime.securesms.R
 
 object StoryDialogs {
@@ -94,7 +94,7 @@ object StoryDialogs {
     onCancelled: () -> Unit = {},
     onHideStoryConfirmed: () -> Unit
   ) {
-    MaterialAlertDialogBuilder(context, R.style.ThemeOverlay_Signal_MaterialAlertDialog)
+    MaterialAlertDialogBuilder(context, R.style.ThemeOverlay_Pirtch_MaterialAlertDialog)
       .setTitle(R.string.StoriesLandingFragment__hide_story)
       .setMessage(context.getString(R.string.StoriesLandingFragment__new_story_updates, recipientName))
       .setPositiveButton(R.string.StoriesLandingFragment__hide) { _, _ ->

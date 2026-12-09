@@ -14,9 +14,9 @@ import android.text.style.StyleSpan
 import android.text.style.TypefaceSpan
 import android.text.style.URLSpan
 import androidx.core.text.getSpans
-import org.signal.uicomponents.styledtext.LinkRange
-import org.signal.uicomponents.styledtext.StyleRange
-import org.signal.uicomponents.styledtext.StyledString
+import org.pirtch.uicomponents.styledtext.LinkRange
+import org.pirtch.uicomponents.styledtext.StyleRange
+import org.pirtch.uicomponents.styledtext.StyledString
 import org.thoughtcrime.securesms.components.mention.MentionAnnotation
 import org.thoughtcrime.securesms.components.spoiler.SpoilerAnnotation
 

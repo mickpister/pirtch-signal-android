@@ -6,11 +6,11 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.BeforeClass
 import org.junit.Test
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.testutil.EmptyLogger
-import org.whispersystems.signalservice.api.storage.SignalFavoriteStickerRecord
-import org.whispersystems.signalservice.api.storage.StorageId
-import org.whispersystems.signalservice.internal.storage.protos.FavoriteStickerRecord
+import org.whispersystems.pirtchservice.api.storage.PirtchFavoriteStickerRecord
+import org.whispersystems.pirtchservice.api.storage.StorageId
+import org.whispersystems.pirtchservice.internal.storage.protos.FavoriteStickerRecord
 
 /**
  * Tests for [FavoriteStickerRecordProcessor]
@@ -144,7 +144,7 @@ class FavoriteStickerRecordProcessorTest {
     assertTrue(testSubject.compare(first, otherPack) != 0)
   }
 
-  private fun buildRecord(packId: ByteArray = PACK_ID, packKey: ByteArray = PACK_KEY, stickerId: Int = 1, favoritedAt: Long = 0L, deletedAtTimestamp: Long = 0L): SignalFavoriteStickerRecord {
+  private fun buildRecord(packId: ByteArray = PACK_ID, packKey: ByteArray = PACK_KEY, stickerId: Int = 1, favoritedAt: Long = 0L, deletedAtTimestamp: Long = 0L): PirtchFavoriteStickerRecord {
     val proto = FavoriteStickerRecord.Builder().apply {
       this.packId = packId.toByteString()
       this.stickerId = stickerId
@@ -157,6 +157,6 @@ class FavoriteStickerRecordProcessorTest {
       }
     }.build()
 
-    return SignalFavoriteStickerRecord(STORAGE_ID, proto)
+    return PirtchFavoriteStickerRecord(STORAGE_ID, proto)
   }
 }

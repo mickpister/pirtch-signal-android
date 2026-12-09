@@ -6,7 +6,7 @@
 package org.thoughtcrime.securesms.components.settings.app.subscription.receipts.list
 
 import androidx.annotation.StringRes
-import org.signal.core.models.badges.Badge
+import org.pirtch.core.models.badges.Badge
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.database.model.InAppPaymentReceiptRecord
 

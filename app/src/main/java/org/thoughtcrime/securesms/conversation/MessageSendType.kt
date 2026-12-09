@@ -8,7 +8,7 @@ import kotlinx.parcelize.Parcelize
 import org.thoughtcrime.securesms.R
 
 /**
- * The kinds of messages you can send, e.g. a plain Signal message, an SMS message, etc.
+ * The kinds of messages you can send, e.g. a plain Pirtch message, an SMS message, etc.
  */
 @Parcelize
 sealed class MessageSendType(
@@ -22,28 +22,28 @@ sealed class MessageSendType(
   val maxBodyByteSize: Int
 ) : Parcelable {
 
-  @get:JvmName("usesSignalTransport")
-  val usesSignalTransport
-    get() = transportType == TransportType.SIGNAL
+  @get:JvmName("usesPirtchTransport")
+  val usesPirtchTransport
+    get() = transportType == TransportType.PIRTCH
 
   open fun getTitle(context: Context): String {
     return context.getString(titleRes)
   }
 
   /**
-   * A type representing a basic Signal message.
+   * A type representing a basic Pirtch message.
    */
   @Parcelize
-  object SignalMessageSendType : MessageSendType(
+  object PirtchMessageSendType : MessageSendType(
     titleRes = R.string.ConversationActivity_send_message_content_description,
     composeHintRes = R.string.conversation_activity__type_message_push,
     buttonDrawableRes = R.drawable.ic_send_lock_24,
-    transportType = TransportType.SIGNAL,
+    transportType = TransportType.PIRTCH,
     maxBodyByteSize = 2048
   )
 
   enum class TransportType {
-    SIGNAL,
+    PIRTCH,
     SMS
   }
 }

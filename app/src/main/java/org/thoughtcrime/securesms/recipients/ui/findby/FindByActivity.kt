@@ -61,21 +61,21 @@ import androidx.navigation.compose.dialog
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import kotlinx.coroutines.launch
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.Animations.navHostSlideInTransition
-import org.signal.core.ui.compose.Animations.navHostSlideOutTransition
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.Dividers
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.TextFields
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.ui.viewModel
-import org.signal.core.util.E164Util
-import org.signal.core.util.getParcelableExtraCompat
-import org.signal.core.util.invite.InviteActions
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.Animations.navHostSlideInTransition
+import org.pirtch.core.ui.compose.Animations.navHostSlideOutTransition
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.Dividers
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.TextFields
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.ui.viewModel
+import org.pirtch.core.util.E164Util
+import org.pirtch.core.util.getParcelableExtraCompat
+import org.pirtch.core.util.invite.InviteActions
 import org.thoughtcrime.securesms.PassphraseRequiredActivity
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.app.usernamelinks.main.UsernameQrScannerActivity
@@ -84,10 +84,10 @@ import org.thoughtcrime.securesms.registration.ui.countrycode.Country
 import org.thoughtcrime.securesms.registration.ui.countrycode.CountryCodeSelectScreen
 import org.thoughtcrime.securesms.registration.ui.countrycode.CountryCodeState
 import org.thoughtcrime.securesms.util.DynamicNoActionBarTheme
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
- * Allows the user to look up another Signal user by phone number or username and
+ * Allows the user to look up another Pirtch user by phone number or username and
  * retrieve a RecipientId for that data.
  */
 class FindByActivity : PassphraseRequiredActivity() {
@@ -118,7 +118,7 @@ class FindByActivity : PassphraseRequiredActivity() {
 
       val navController = rememberNavController()
 
-      SignalTheme {
+      PirtchTheme {
         NavHost(
           navController = navController,
           startDestination = "find-by-content",
@@ -135,7 +135,7 @@ class FindByActivity : PassphraseRequiredActivity() {
             Scaffolds.Settings(
               title = stringResource(id = title),
               onNavigationClick = { finishAfterTransition() },
-              navigationIcon = SignalIcons.ArrowStart.imageVector
+              navigationIcon = PirtchIcons.ArrowStart.imageVector
             ) {
               Content(
                 paddingValues = it,
@@ -221,17 +221,17 @@ class FindByActivity : PassphraseRequiredActivity() {
             val title = if (state.mode == FindByMode.USERNAME) {
               stringResource(id = R.string.FindByActivity__username_not_found)
             } else {
-              stringResource(id = R.string.FindByActivity__invite_to_signal)
+              stringResource(id = R.string.FindByActivity__invite_to_pirtch)
             }
 
             val body = if (state.mode == FindByMode.USERNAME) {
-              stringResource(id = R.string.FindByActivity__s_is_not_a_signal_user, state.userEntry)
+              stringResource(id = R.string.FindByActivity__s_is_not_a_pirtch_user, state.userEntry)
             } else {
               val formattedNumber = remember(state.userEntry) {
                 val cleansed = state.userEntry.removePrefix(state.selectedCountry.countryCode.toString())
                 E164Util.formatAsE164WithCountryCodeForDisplay(state.selectedCountry.countryCode.toString(), cleansed)
               }
-              stringResource(id = R.string.FindByActivity__s_is_not_a_signal_user_would, formattedNumber)
+              stringResource(id = R.string.FindByActivity__s_is_not_a_pirtch_user_would, formattedNumber)
             }
 
             val confirm = if (state.mode == FindByMode.USERNAME) {
@@ -254,7 +254,7 @@ class FindByActivity : PassphraseRequiredActivity() {
               dismiss = dismiss,
               onConfirm = {
                 if (state.mode == FindByMode.PHONE_NUMBER) {
-                  InviteActions.inviteUserToSignal(
+                  InviteActions.inviteUserToPirtch(
                     context,
                     this@FindByActivity::startActivity
                   )
@@ -396,7 +396,7 @@ private fun Content(
         contentAlignment = Alignment.Center
       ) {
         Buttons.Small(onClick = onQrCodeScanClicked) {
-          Icon(painter = SignalIcons.QrCode.painter, contentDescription = stringResource(id = R.string.FindByActivity__qr_scan_button))
+          Icon(painter = PirtchIcons.QrCode.painter, contentDescription = stringResource(id = R.string.FindByActivity__qr_scan_button))
           Spacer(modifier = Modifier.width(10.dp))
           Text(
             text = stringResource(id = R.string.FindByActivity__qr_scan_button),

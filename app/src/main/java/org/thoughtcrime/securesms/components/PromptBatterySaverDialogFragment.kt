@@ -12,17 +12,17 @@ import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
 import androidx.fragment.app.FragmentManager
-import org.signal.core.ui.BottomSheetUtil
-import org.signal.core.ui.FixedRoundedCornerBottomSheetDialogFragment
-import org.signal.core.util.concurrent.LifecycleDisposable
-import org.signal.core.util.logging.Log
+import org.pirtch.core.ui.BottomSheetUtil
+import org.pirtch.core.ui.FixedRoundedCornerBottomSheetDialogFragment
+import org.pirtch.core.util.concurrent.LifecycleDisposable
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.databinding.PromptBatterySaverBottomSheetBinding
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.notifications.DeviceSpecificNotificationConfig
 import org.thoughtcrime.securesms.util.LocalMetrics
 import org.thoughtcrime.securesms.util.PowerManagerCompat
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 class PromptBatterySaverDialogFragment : FixedRoundedCornerBottomSheetDialogFragment() {
 
@@ -39,13 +39,13 @@ class PromptBatterySaverDialogFragment : FixedRoundedCornerBottomSheetDialogFrag
           )
         }
         BottomSheetUtil.show(fragmentManager, BottomSheetUtil.STANDARD_BOTTOM_SHEET_FRAGMENT_TAG, dialog)
-        SignalStore.uiHints.lastBatterySaverPrompt = System.currentTimeMillis()
+        PirtchStore.uiHints.lastBatterySaverPrompt = System.currentTimeMillis()
       }
     }
   }
 
   override val peekHeightPercentage: Float = 0.66f
-  override val themeResId: Int = R.style.Widget_Signal_FixedRoundedCorners_Messages
+  override val themeResId: Int = R.style.Widget_Pirtch_FixedRoundedCorners_Messages
 
   private val binding by ViewBinderDelegate(PromptBatterySaverBottomSheetBinding::bind)
 
@@ -60,19 +60,19 @@ class PromptBatterySaverDialogFragment : FixedRoundedCornerBottomSheetDialogFrag
 
     val learnMoreLink = arguments?.getString(ARG_LEARN_MORE_LINK) ?: getString(R.string.PromptBatterySaverBottomSheet__learn_more_url)
     binding.message.setLearnMoreVisible(true)
-    binding.message.setLinkColor(ContextCompat.getColor(requireContext(), CoreUiR.color.signal_colorPrimary))
+    binding.message.setLinkColor(ContextCompat.getColor(requireContext(), CoreUiR.color.pirtch_colorPrimary))
     binding.message.setLink(learnMoreLink)
 
     binding.continueButton.setOnClickListener {
       PowerManagerCompat.requestIgnoreBatteryOptimizations(requireContext())
       Log.i(TAG, "Requested to ignore battery optimizations, clearing local metrics.")
       LocalMetrics.clear()
-      SignalStore.uiHints.markDismissedBatterySaverPrompt()
+      PirtchStore.uiHints.markDismissedBatterySaverPrompt()
       dismiss()
     }
     binding.dismissButton.setOnClickListener {
       Log.i(TAG, "User denied request to ignore battery optimizations.")
-      SignalStore.uiHints.markDismissedBatterySaverPrompt()
+      PirtchStore.uiHints.markDismissedBatterySaverPrompt()
       dismiss()
     }
   }

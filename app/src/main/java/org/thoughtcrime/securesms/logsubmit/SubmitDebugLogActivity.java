@@ -28,9 +28,9 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import org.signal.core.util.Linkifier;
-import org.signal.core.util.ThreadUtil;
-import org.signal.debuglogsviewer.DebugLogsViewer;
+import org.pirtch.core.util.Linkifier;
+import org.pirtch.core.util.ThreadUtil;
+import org.pirtch.debuglogsviewer.DebugLogsViewer;
 import org.thoughtcrime.securesms.BaseActivity;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.components.ConversationSearchBottomBar;
@@ -39,8 +39,8 @@ import org.thoughtcrime.securesms.components.SearchView;
 import org.thoughtcrime.securesms.util.DynamicTheme;
 import org.thoughtcrime.securesms.util.LongClickCopySpan;
 import org.thoughtcrime.securesms.util.LongClickMovementMethod;
-import org.signal.core.ui.util.ThemeUtil;
-import org.signal.core.ui.util.ViewUtil;
+import org.pirtch.core.ui.util.ThemeUtil;
+import org.pirtch.core.ui.util.ViewUtil;
 import org.thoughtcrime.securesms.util.views.CircularProgressMaterialButton;
 
 import java.util.ArrayList;
@@ -100,7 +100,7 @@ public class SubmitDebugLogActivity extends BaseActivity {
     dynamicTheme.onCreate(this);
     setContentView(R.layout.submit_debug_log_activity);
     getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-    getSupportActionBar().setTitle(org.signal.appsettings.R.string.HelpSettingsFragment__debug_log);
+    getSupportActionBar().setTitle(org.pirtch.appsettings.R.string.HelpSettingsFragment__debug_log);
 
     // Insets are re-dispatched by appcompat's ActionBarOverlayLayout with the action bar height folded into the top inset.
     ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content), (v, insets) -> {
@@ -135,7 +135,7 @@ public class SubmitDebugLogActivity extends BaseActivity {
     this.searchUpButton      = findViewById(R.id.debug_log_search_up);
     this.searchDownButton    = findViewById(R.id.debug_log_search_down);
 
-    this.uncaughtButton = findViewById(R.id.debug_log_signalUncaughtException);
+    this.uncaughtButton = findViewById(R.id.debug_log_pirtchUncaughtException);
     this.verboseButton  = findViewById(R.id.debug_log_verbose);
     this.debugButton    = findViewById(R.id.debug_log_debug);
     this.infoButton     = findViewById(R.id.debug_log_info);
@@ -261,7 +261,7 @@ public class SubmitDebugLogActivity extends BaseActivity {
   }
 
   private void onFilterLevel(View view, boolean isChecked) {
-    view.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, (isChecked) ? R.color.transparent_black_25 : R.color.signal_background_secondary)));
+    view.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, (isChecked) ? R.color.transparent_black_25 : R.color.pirtch_background_secondary)));
 
     List<String> selectedLevels = new ArrayList<>();
 
@@ -270,7 +270,7 @@ public class SubmitDebugLogActivity extends BaseActivity {
     if (isInfo)     selectedLevels.add("\" I \"");
     if (isWarning)  selectedLevels.add("\" W \"");
     if (isError)    selectedLevels.add("\" E \"");
-    if (isUncaught) selectedLevels.add("\" SignalUncaughtException:\"");
+    if (isUncaught) selectedLevels.add("\" PirtchUncaughtException:\"");
 
     DebugLogsViewer.onFilterLevel(logWebView, "[" + String.join(",", selectedLevels) + "]");
     DebugLogsViewer.getSearchPosition(logWebView, position -> searchPosition.setText(position));
@@ -284,12 +284,12 @@ public class SubmitDebugLogActivity extends BaseActivity {
     isError    = false;
     isUncaught = false;
 
-    verboseButton.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.signal_background_secondary)));
-    debugButton.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.signal_background_secondary)));
-    infoButton.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.signal_background_secondary)));
-    warningButton.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.signal_background_secondary)));
-    errorButton.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.signal_background_secondary)));
-    uncaughtButton.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.signal_background_secondary)));
+    verboseButton.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.pirtch_background_secondary)));
+    debugButton.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.pirtch_background_secondary)));
+    infoButton.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.pirtch_background_secondary)));
+    warningButton.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.pirtch_background_secondary)));
+    errorButton.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.pirtch_background_secondary)));
+    uncaughtButton.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.pirtch_background_secondary)));
 
     DebugLogsViewer.onFilterLevel(logWebView, "[]");
   }
@@ -305,7 +305,7 @@ public class SubmitDebugLogActivity extends BaseActivity {
       Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
       intent.addCategory(Intent.CATEGORY_OPENABLE);
       intent.setType("application/zip");
-      intent.putExtra(Intent.EXTRA_TITLE, "signal-log-" + System.currentTimeMillis() + ".zip");
+      intent.putExtra(Intent.EXTRA_TITLE, "pirtch-log-" + System.currentTimeMillis() + ".zip");
 
       startActivityForResult(intent, CODE_SAVE);
     }

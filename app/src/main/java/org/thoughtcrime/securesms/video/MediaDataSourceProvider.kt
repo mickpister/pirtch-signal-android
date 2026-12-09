@@ -9,7 +9,7 @@ import android.content.Context
 import android.media.MediaDataSource
 import android.net.Uri
 import com.squareup.wire.internal.JvmStatic
-import org.signal.core.util.crypto.AttachmentSecretProvider
+import org.pirtch.core.util.crypto.AttachmentSecretProvider
 import org.thoughtcrime.securesms.crypto.AppAttachmentSecretStore
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import java.io.IOException

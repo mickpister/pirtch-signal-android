@@ -22,9 +22,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.ui.CoreUiDependenciesRule
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.theme.SignalTheme
+import org.pirtch.core.ui.CoreUiDependenciesRule
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.thoughtcrime.securesms.database.RecipientTable.VibrateState
 
 /**
@@ -178,7 +178,7 @@ class CustomNotificationsSettingsScreenTest {
     val events = mutableListOf<CustomNotificationsEvents>()
 
     composeTestRule.setContent {
-      SignalTheme {
+      PirtchTheme {
         CustomNotificationsSettingsScreen(
           state = state,
           ringtonePickerRequests = emptyFlow(),

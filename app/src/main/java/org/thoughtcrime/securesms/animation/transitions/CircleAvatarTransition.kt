@@ -14,9 +14,9 @@ import android.view.animation.AccelerateInterpolator
 import android.view.animation.DecelerateInterpolator
 import android.view.animation.Interpolator
 
-private const val POSITION_ON_SCREEN = "signal.circleavatartransition.positiononscreen"
-private const val WIDTH = "signal.circleavatartransition.width"
-private const val HEIGHT = "signal.circleavatartransition.height"
+private const val POSITION_ON_SCREEN = "pirtch.circleavatartransition.positiononscreen"
+private const val WIDTH = "pirtch.circleavatartransition.width"
+private const val HEIGHT = "pirtch.circleavatartransition.height"
 
 /**
  * Custom transition for Circular avatars, because once you have multiple things animating stuff was getting broken and weird.

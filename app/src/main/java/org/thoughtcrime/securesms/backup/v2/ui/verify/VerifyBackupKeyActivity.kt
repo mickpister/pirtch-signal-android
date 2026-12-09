@@ -21,14 +21,14 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.biometrics.rememberBiometricsAuthentication
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.theme.SignalTheme
+import org.pirtch.core.ui.biometrics.rememberBiometricsAuthentication
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.thoughtcrime.securesms.PassphraseRequiredActivity
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.backup.v2.ui.subscription.EnterKeyScreen
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.util.CommunicationActions
 import kotlin.random.Random
 import kotlin.random.nextInt
@@ -49,7 +49,7 @@ class VerifyBackupKeyActivity : PassphraseRequiredActivity() {
 
   override fun onCreate(savedInstanceState: Bundle?, ready: Boolean) {
     setContent {
-      SignalTheme {
+      PirtchTheme {
         val context = LocalContext.current
         val biometrics = rememberBiometricsAuthentication(
           promptTitle = stringResource(R.string.RemoteBackupsSettingsFragment__unlock_to_view_backup_key),
@@ -65,16 +65,16 @@ class VerifyBackupKeyActivity : PassphraseRequiredActivity() {
         )
 
         VerifyBackupPinScreen(
-          backupKey = SignalStore.account.accountEntropyPool.displayValue,
+          backupKey = PirtchStore.account.accountEntropyPool.displayValue,
           onForgotKeyClick = {
             biometrics.withBiometricsAuthentication {
               displayBackupKey()
             }
           },
           onNextClick = {
-            SignalStore.backup.lastVerifyKeyTime = System.currentTimeMillis()
-            SignalStore.backup.hasVerifiedBefore = true
-            SignalStore.backup.hasSnoozedVerified = false
+            PirtchStore.backup.lastVerifyKeyTime = System.currentTimeMillis()
+            PirtchStore.backup.hasVerifiedBefore = true
+            PirtchStore.backup.hasSnoozedVerified = false
             setResult(RESULT_OK)
             finish()
           }

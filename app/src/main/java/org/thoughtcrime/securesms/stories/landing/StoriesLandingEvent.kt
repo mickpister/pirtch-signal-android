@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.stories.landing
 
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 
 /**
  * Reminder that these events are logged, so don't include anything sensitive in the toString.

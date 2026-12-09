@@ -8,9 +8,9 @@ package org.thoughtcrime.securesms.components.webrtc.v2
 import android.Manifest
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import org.signal.core.ui.BottomSheetUtil
-import org.signal.core.ui.permissions.PermissionDeniedBottomSheet.Companion.showPermissionFragment
-import org.signal.core.ui.permissions.Permissions
+import org.pirtch.core.ui.BottomSheetUtil
+import org.pirtch.core.ui.permissions.PermissionDeniedBottomSheet.Companion.showPermissionFragment
+import org.pirtch.core.ui.permissions.Permissions
 import org.thoughtcrime.securesms.R
 
 /**
@@ -33,7 +33,7 @@ class CallPermissionsDialogController {
         .withRationaleDialog(activity.getString(R.string.WebRtcCallActivity__allow_access_camera), activity.getString(R.string.WebRtcCallActivity__to_enable_video_allow_camera), false, R.drawable.symbol_video_24)
         .onAnyResult { isAskingForPermission = false }
         .onAllGranted(onAllGranted)
-        .onAnyDenied { Toast.makeText(activity, R.string.WebRtcCallActivity__signal_needs_camera_access_enable_video, Toast.LENGTH_LONG).show() }
+        .onAnyDenied { Toast.makeText(activity, R.string.WebRtcCallActivity__pirtch_needs_camera_access_enable_video, Toast.LENGTH_LONG).show() }
         .onAnyPermanentlyDenied {
           showPermissionFragment(R.string.WebRtcCallActivity__allow_access_camera, R.string.WebRtcCallActivity__to_enable_video, false)
             .show(activity.supportFragmentManager, BottomSheetUtil.STANDARD_BOTTOM_SHEET_FRAGMENT_TAG)
@@ -56,7 +56,7 @@ class CallPermissionsDialogController {
         .onAnyResult { isAskingForPermission = false }
         .onAllGranted(onGranted)
         .onAnyDenied {
-          Toast.makeText(activity, R.string.WebRtcCallActivity__signal_needs_microphone_start_call, Toast.LENGTH_LONG).show()
+          Toast.makeText(activity, R.string.WebRtcCallActivity__pirtch_needs_microphone_start_call, Toast.LENGTH_LONG).show()
           onDenied.run()
         }
         .onAnyPermanentlyDenied {
@@ -122,10 +122,10 @@ class CallPermissionsDialogController {
         }
         .onSomeDenied { deniedPermissions: List<String?> ->
           if (deniedPermissions.contains(Manifest.permission.RECORD_AUDIO)) {
-            Toast.makeText(activity, R.string.WebRtcCallActivity__signal_needs_microphone_start_call, Toast.LENGTH_LONG).show()
+            Toast.makeText(activity, R.string.WebRtcCallActivity__pirtch_needs_microphone_start_call, Toast.LENGTH_LONG).show()
             onAudioDenied.run()
           } else {
-            Toast.makeText(activity, R.string.WebRtcCallActivity__signal_needs_camera_access_enable_video, Toast.LENGTH_LONG).show()
+            Toast.makeText(activity, R.string.WebRtcCallActivity__pirtch_needs_camera_access_enable_video, Toast.LENGTH_LONG).show()
           }
         }
         .execute()

@@ -5,15 +5,15 @@
 
 package org.thoughtcrime.securesms.components.settings.app.changenumber
 
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.keyvalue.keyboardType
 import org.thoughtcrime.securesms.lock.v2.PinKeyboardType
 import org.thoughtcrime.securesms.registration.data.network.Challenge
 import org.thoughtcrime.securesms.registration.data.network.VerificationCodeRequestResult
 import org.thoughtcrime.securesms.registration.ui.countrycode.Country
 import org.thoughtcrime.securesms.registration.viewmodel.NumberViewState
-import org.whispersystems.signalservice.api.svr.Svr3Credentials
-import org.whispersystems.signalservice.internal.push.AuthCredentials
+import org.whispersystems.pirtchservice.api.svr.Svr3Credentials
+import org.whispersystems.pirtchservice.internal.push.AuthCredentials
 
 /**
  * State holder for [ChangeNumberViewModel]
@@ -22,7 +22,7 @@ data class ChangeNumberState(
   val number: NumberViewState = NumberViewState.INITIAL,
   val enteredCode: String? = null,
   val enteredPin: String = "",
-  val pinKeyboardType: PinKeyboardType = SignalStore.pin.keyboardType,
+  val pinKeyboardType: PinKeyboardType = PirtchStore.pin.keyboardType,
   val oldPhoneNumber: NumberViewState = NumberViewState.INITIAL,
   val sessionId: String? = null,
   val changeNumberOutcome: ChangeNumberOutcome? = null,

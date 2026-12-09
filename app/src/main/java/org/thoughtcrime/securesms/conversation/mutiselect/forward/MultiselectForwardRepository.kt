@@ -2,11 +2,11 @@ package org.thoughtcrime.securesms.conversation.mutiselect.forward
 
 import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.schedulers.Schedulers
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.network.util.Preconditions
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.network.util.Preconditions
 import org.thoughtcrime.securesms.contacts.paged.ContactSearchKey
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.sharing.MultiShareArgs
 import org.thoughtcrime.securesms.sharing.MultiShareSender
@@ -45,7 +45,7 @@ object MultiselectForwardRepository {
     return Single.fromCallable {
       val recipient = Recipient.resolved(recipientId.get())
       if (recipient.isPushV2Group) {
-        val record = SignalDatabase.groups.getGroup(recipient.requireGroupId())
+        val record = PirtchDatabase.groups.getGroup(recipient.requireGroupId())
         !(record.isPresent && record.get().isAnnouncementGroup && !record.get().isAdmin(Recipient.self()))
       } else {
         true
@@ -59,7 +59,7 @@ object MultiselectForwardRepository {
     shareContacts: Set<ContactSearchKey>,
     resultHandlers: MultiselectForwardResultHandlers
   ) {
-    SignalExecutors.BOUNDED.execute {
+    PirtchExecutors.BOUNDED.execute {
       val filteredContacts: Set<ContactSearchKey> = shareContacts
         .asSequence()
         .filter { it is ContactSearchKey.RecipientSearchKey }

@@ -4,16 +4,16 @@ import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.schedulers.Schedulers
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.database.DatabaseObserver
 import org.thoughtcrime.securesms.database.GroupReceiptTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.MessageRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
-import org.whispersystems.signalservice.api.push.DistributionId
+import org.whispersystems.pirtchservice.api.push.DistributionId
 
 class StoryViewsRepository {
 
@@ -21,27 +21,27 @@ class StoryViewsRepository {
     private val TAG = Log.tag(StoryViewsRepository::class.java)
   }
 
-  fun isReadReceiptsEnabled(): Boolean = SignalStore.story.viewedReceiptsEnabled
+  fun isReadReceiptsEnabled(): Boolean = PirtchStore.story.viewedReceiptsEnabled
 
   fun getStoryRecipient(storyId: Long): Single<Recipient> {
     return Single.fromCallable {
-      SignalDatabase.messages.getMessageRecord(storyId).toRecipient
+      PirtchDatabase.messages.getMessageRecord(storyId).toRecipient
     }.subscribeOn(Schedulers.io())
   }
 
   fun getViews(storyId: Long): Observable<List<StoryViewItemData>> {
     return Observable.create<List<StoryViewItemData>> { emitter ->
-      val record: MessageRecord = SignalDatabase.messages.getMessageRecord(storyId)
+      val record: MessageRecord = PirtchDatabase.messages.getMessageRecord(storyId)
       val filterIds: Set<RecipientId> = if (record.toRecipient.isDistributionList) {
-        val distributionId: DistributionId = SignalDatabase.distributionLists.getDistributionId(record.toRecipient.requireDistributionListId())!!
-        SignalDatabase.storySends.getRecipientsForDistributionId(storyId, distributionId)
+        val distributionId: DistributionId = PirtchDatabase.distributionLists.getDistributionId(record.toRecipient.requireDistributionListId())!!
+        PirtchDatabase.storySends.getRecipientsForDistributionId(storyId, distributionId)
       } else {
         emptySet()
       }
 
       fun refresh() {
         emitter.onNext(
-          SignalDatabase.groupReceipts.getGroupReceiptInfo(storyId).filter {
+          PirtchDatabase.groupReceipts.getGroupReceiptInfo(storyId).filter {
             it.status == GroupReceiptTable.STATUS_VIEWED
           }.filter {
             filterIds.isEmpty() || it.recipientId in filterIds
@@ -67,9 +67,9 @@ class StoryViewsRepository {
 
   fun removeUserFromStory(user: Recipient, story: Recipient): Completable {
     return Completable.fromAction {
-      val distributionListRecord = SignalDatabase.distributionLists.getList(story.requireDistributionListId())!!
+      val distributionListRecord = PirtchDatabase.distributionLists.getList(story.requireDistributionListId())!!
       if (user.id in distributionListRecord.members) {
-        SignalDatabase.distributionLists.excludeFromStory(user.id, distributionListRecord)
+        PirtchDatabase.distributionLists.excludeFromStory(user.id, distributionListRecord)
       } else {
         Log.w(TAG, "User is no longer in the distribution list.")
       }

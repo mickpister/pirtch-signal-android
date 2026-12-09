@@ -16,15 +16,15 @@ import com.bumptech.glide.load.Options
 import com.bumptech.glide.load.ResourceDecoder
 import com.bumptech.glide.load.engine.Resource
 import com.bumptech.glide.load.resource.SimpleResource
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Base64
-import org.signal.core.util.ParcelUtil
-import org.signal.core.util.concurrent.safeBlockingGet
-import org.signal.core.util.readParcelableCompat
-import org.signal.glide.decryptableuri.DecryptableUri
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.ParcelUtil
+import org.pirtch.core.util.concurrent.safeBlockingGet
+import org.pirtch.core.util.readParcelableCompat
+import org.pirtch.glide.decryptableuri.DecryptableUri
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.conversation.colors.ChatColors
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.MessageRecord
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord
 import org.thoughtcrime.securesms.database.model.databaseprotos.BodyRangeList
@@ -118,9 +118,9 @@ data class StoryTextPostModel(
     override fun handles(source: StoryTextPostModel, options: Options): Boolean = true
 
     override fun decode(source: StoryTextPostModel, width: Int, height: Int, options: Options): Resource<Bitmap> {
-      val message = SignalDatabase.messages.getMessageFor(source.storySentAtMillis, source.storyAuthor).run {
+      val message = PirtchDatabase.messages.getMessageFor(source.storySentAtMillis, source.storyAuthor).run {
         if (this is MmsMessageRecord) {
-          this.withAttachments(SignalDatabase.attachments.getAttachmentsForMessage(this.id))
+          this.withAttachments(PirtchDatabase.attachments.getAttachmentsForMessage(this.id))
         } else {
           this
         }

@@ -11,7 +11,7 @@
 
         <argument
             android:name="recipient_ids"
-            app:argType="org.signal.core.models.recipients.RecipientId[]"
+            app:argType="org.pirtch.core.models.recipients.RecipientId[]"
             app:nullable="false" />
 
         <action
@@ -34,7 +34,7 @@
 
             <argument
                 android:name="group_avatar_media"
-                app:argType="org.signal.core.models.media.Media"
+                app:argType="org.pirtch.core.models.media.Media"
                 app:nullable="true" />
         </action>
 

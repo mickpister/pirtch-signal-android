@@ -18,14 +18,14 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.attachments.Cdn
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment
 import org.thoughtcrime.securesms.database.AttachmentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
-import org.thoughtcrime.securesms.testutil.MockSignalStoreRule
+import org.thoughtcrime.securesms.testutil.MockPirtchStoreRule
 import org.thoughtcrime.securesms.testutil.SystemOutLogger
 
 @RunWith(RobolectricTestRunner::class)
@@ -33,7 +33,7 @@ import org.thoughtcrime.securesms.testutil.SystemOutLogger
 class AttachmentDownloadJobTest {
 
   @get:Rule
-  val mockSignalStore = MockSignalStoreRule()
+  val mockPirtchStore = MockPirtchStoreRule()
 
   @get:Rule
   val appDependencies = MockAppDependenciesRule()
@@ -47,16 +47,16 @@ class AttachmentDownloadJobTest {
   fun setUp() {
     Log.initialize(SystemOutLogger())
 
-    every { mockSignalStore.account.isPrimaryDevice } returns true
+    every { mockPirtchStore.account.isPrimaryDevice } returns true
 
     attachments = mockk(relaxed = true)
-    mockkObject(SignalDatabase.Companion)
-    every { SignalDatabase.attachments } returns attachments
+    mockkObject(PirtchDatabase.Companion)
+    every { PirtchDatabase.attachments } returns attachments
   }
 
   @After
   fun tearDown() {
-    unmockkObject(SignalDatabase.Companion)
+    unmockkObject(PirtchDatabase.Companion)
   }
 
   @Test

@@ -9,12 +9,12 @@ import android.os.Bundle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.navigation.fragment.findNavController
-import org.signal.appsettings.account.TwoFactorMethod
-import org.signal.appsettings.account.TwoFactorMethodNamed
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.core.ui.compose.ComposeFragment
-import org.signal.core.ui.navigation.LocalResultEventBus
-import org.signal.core.ui.navigation.ResultEventBus
+import org.pirtch.appsettings.account.TwoFactorMethod
+import org.pirtch.appsettings.account.TwoFactorMethodNamed
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.core.ui.compose.ComposeFragment
+import org.pirtch.core.ui.navigation.LocalResultEventBus
+import org.pirtch.core.ui.navigation.ResultEventBus
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.app.account.twofactor.TwoFactorNameEntryFragment
 import org.thoughtcrime.securesms.components.settings.app.account.twofactor.TwoFactorNavArgs
@@ -51,7 +51,7 @@ class AccountSettingsFragment : ComposeFragment() {
   private fun navigateToScreen(route: AppSettingsRoute) {
     val navController = findNavController()
     when (route) {
-      AppSettingsRoute.AccountRoute.SignalLoginDetails -> navController.safeNavigate(R.id.action_accountSettingsFragment_to_settingsSignalLoginDetailsFragment)
+      AppSettingsRoute.AccountRoute.PirtchLoginDetails -> navController.safeNavigate(R.id.action_accountSettingsFragment_to_settingsPirtchLoginDetailsFragment)
       AppSettingsRoute.AccountRoute.TotpSetup -> navController.safeNavigate(R.id.action_accountSettingsFragment_to_authenticatorSetupFragment)
       AppSettingsRoute.AccountRoute.PasskeySetup -> navController.safeNavigate(R.id.action_accountSettingsFragment_to_passkeySetupFragment)
       is AppSettingsRoute.AccountRoute.RenameTwoFactorMethod -> navController.safeNavigate(

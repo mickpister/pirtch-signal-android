@@ -3,20 +3,20 @@ package org.thoughtcrime.securesms.messages
 import android.content.Context
 import androidx.annotation.WorkerThread
 import com.mobilecoin.lib.exceptions.SerializationException
-import org.signal.core.models.AccountEntropyPool
-import org.signal.core.models.ServiceId
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.ServiceId.PNI
-import org.signal.core.models.backup.MediaRootBackupKey
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Base64
-import org.signal.core.util.Hex
-import org.signal.core.util.Util
-import org.signal.core.util.UuidUtil
-import org.signal.core.util.groups.GroupChangeBusyException
-import org.signal.core.util.isNotEmpty
-import org.signal.core.util.orNull
-import org.signal.emoji.EmojiUtil
+import org.pirtch.core.models.AccountEntropyPool
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.ServiceId.PNI
+import org.pirtch.core.models.backup.MediaRootBackupKey
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.Hex
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.UuidUtil
+import org.pirtch.core.util.groups.GroupChangeBusyException
+import org.pirtch.core.util.isNotEmpty
+import org.pirtch.core.util.orNull
+import org.pirtch.emoji.EmojiUtil
 import org.signal.libsignal.net.KeyTransparency
 import org.signal.libsignal.protocol.IdentityKey
 import org.signal.libsignal.protocol.IdentityKeyPair
@@ -25,7 +25,7 @@ import org.signal.libsignal.protocol.ServiceId.Pni
 import org.signal.libsignal.protocol.SignalProtocolAddress
 import org.signal.libsignal.protocol.state.KyberPreKeyRecord
 import org.signal.libsignal.protocol.state.SignedPreKeyRecord
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.remoteconfig.RemoteConfig
 import org.signal.ringrtc.CallException
 import org.signal.ringrtc.CallId
 import org.signal.ringrtc.CallLinkRootKey
@@ -47,7 +47,7 @@ import org.thoughtcrime.securesms.database.NoSuchMessageException
 import org.thoughtcrime.securesms.database.PaymentMetaDataUtil
 import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.database.SentStorySyncManifest
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.DistributionListId
 import org.thoughtcrime.securesms.database.model.KeyTransparencyStore
 import org.thoughtcrime.securesms.database.model.Mention
@@ -89,27 +89,27 @@ import org.thoughtcrime.securesms.jobs.RefreshOwnProfileJob
 import org.thoughtcrime.securesms.jobs.StickerPackDownloadJob
 import org.thoughtcrime.securesms.jobs.StorageSyncJob
 import org.thoughtcrime.securesms.jobs.UploadAttachmentToArchiveJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.linkpreview.LinkPreview
 import org.thoughtcrime.securesms.messages.MessageContentProcessor.Companion.log
 import org.thoughtcrime.securesms.messages.MessageContentProcessor.Companion.warn
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.expireTimerDuration
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.groupId
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.groupMasterKey
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.hasGroupContext
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.hasRemoteDelete
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.isEmptyGroupV2Message
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.isExpirationUpdate
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.isGroupV2Update
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.isMediaMessage
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.isProfileKeyUpdate
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.isUnidentified
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.serviceIdsToUnidentifiedStatus
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.toMobileCoinMoney
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.toPointer
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.toPointersWithinLimit
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.toSignalServiceAttachmentPointer
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.type
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.expireTimerDuration
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.groupId
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.groupMasterKey
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.hasGroupContext
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.hasRemoteDelete
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.isEmptyGroupV2Message
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.isExpirationUpdate
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.isGroupV2Update
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.isMediaMessage
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.isProfileKeyUpdate
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.isUnidentified
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.serviceIdsToUnidentifiedStatus
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.toMobileCoinMoney
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.toPointer
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.toPointersWithinLimit
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.toPirtchServiceAttachmentPointer
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.type
 import org.thoughtcrime.securesms.mms.MmsException
 import org.thoughtcrime.securesms.mms.OutgoingMessage
 import org.thoughtcrime.securesms.mms.QuoteMissingState
@@ -123,40 +123,40 @@ import org.thoughtcrime.securesms.recipients.RecipientIds
 import org.thoughtcrime.securesms.recipients.RecipientUtil
 import org.thoughtcrime.securesms.service.webrtc.links.CallLinkCredentials
 import org.thoughtcrime.securesms.service.webrtc.links.CallLinkRoomId
-import org.thoughtcrime.securesms.service.webrtc.links.SignalCallLinkState
+import org.thoughtcrime.securesms.service.webrtc.links.PirtchCallLinkState
 import org.thoughtcrime.securesms.stories.Stories
 import org.thoughtcrime.securesms.util.EarlyMessageCacheEntry
 import org.thoughtcrime.securesms.util.IdentityUtil
 import org.thoughtcrime.securesms.util.MediaUtil
 import org.thoughtcrime.securesms.util.MessageConstraintsUtil
-import org.thoughtcrime.securesms.util.SignalE164Util
+import org.thoughtcrime.securesms.util.PirtchE164Util
 import org.thoughtcrime.securesms.util.hasGiftBadge
-import org.whispersystems.signalservice.api.crypto.EnvelopeMetadata
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachmentPointer
-import org.whispersystems.signalservice.api.push.DistributionId
-import org.whispersystems.signalservice.api.push.SignalServiceAddress
-import org.whispersystems.signalservice.internal.push.AddressableMessage
-import org.whispersystems.signalservice.internal.push.Content
-import org.whispersystems.signalservice.internal.push.ConversationIdentifier
-import org.whispersystems.signalservice.internal.push.DataMessage
-import org.whispersystems.signalservice.internal.push.EditMessage
-import org.whispersystems.signalservice.internal.push.Envelope
-import org.whispersystems.signalservice.internal.push.StoryMessage
-import org.whispersystems.signalservice.internal.push.SyncMessage
-import org.whispersystems.signalservice.internal.push.SyncMessage.AttachmentBackfillResponse
-import org.whispersystems.signalservice.internal.push.SyncMessage.Blocked
-import org.whispersystems.signalservice.internal.push.SyncMessage.CallLinkUpdate
-import org.whispersystems.signalservice.internal.push.SyncMessage.CallLogEvent
-import org.whispersystems.signalservice.internal.push.SyncMessage.Configuration
-import org.whispersystems.signalservice.internal.push.SyncMessage.DeleteContact
-import org.whispersystems.signalservice.internal.push.SyncMessage.FetchLatest
-import org.whispersystems.signalservice.internal.push.SyncMessage.MessageRequestResponse
-import org.whispersystems.signalservice.internal.push.SyncMessage.Read
-import org.whispersystems.signalservice.internal.push.SyncMessage.Request
-import org.whispersystems.signalservice.internal.push.SyncMessage.Sent
-import org.whispersystems.signalservice.internal.push.SyncMessage.StickerPackOperation
-import org.whispersystems.signalservice.internal.push.SyncMessage.ViewOnceOpen
-import org.whispersystems.signalservice.internal.push.Verified
+import org.whispersystems.pirtchservice.api.crypto.EnvelopeMetadata
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachmentPointer
+import org.whispersystems.pirtchservice.api.push.DistributionId
+import org.whispersystems.pirtchservice.api.push.PirtchServiceAddress
+import org.whispersystems.pirtchservice.internal.push.AddressableMessage
+import org.whispersystems.pirtchservice.internal.push.Content
+import org.whispersystems.pirtchservice.internal.push.ConversationIdentifier
+import org.whispersystems.pirtchservice.internal.push.DataMessage
+import org.whispersystems.pirtchservice.internal.push.EditMessage
+import org.whispersystems.pirtchservice.internal.push.Envelope
+import org.whispersystems.pirtchservice.internal.push.StoryMessage
+import org.whispersystems.pirtchservice.internal.push.SyncMessage
+import org.whispersystems.pirtchservice.internal.push.SyncMessage.AttachmentBackfillResponse
+import org.whispersystems.pirtchservice.internal.push.SyncMessage.Blocked
+import org.whispersystems.pirtchservice.internal.push.SyncMessage.CallLinkUpdate
+import org.whispersystems.pirtchservice.internal.push.SyncMessage.CallLogEvent
+import org.whispersystems.pirtchservice.internal.push.SyncMessage.Configuration
+import org.whispersystems.pirtchservice.internal.push.SyncMessage.DeleteContact
+import org.whispersystems.pirtchservice.internal.push.SyncMessage.FetchLatest
+import org.whispersystems.pirtchservice.internal.push.SyncMessage.MessageRequestResponse
+import org.whispersystems.pirtchservice.internal.push.SyncMessage.Read
+import org.whispersystems.pirtchservice.internal.push.SyncMessage.Request
+import org.whispersystems.pirtchservice.internal.push.SyncMessage.Sent
+import org.whispersystems.pirtchservice.internal.push.SyncMessage.StickerPackOperation
+import org.whispersystems.pirtchservice.internal.push.SyncMessage.ViewOnceOpen
+import org.whispersystems.pirtchservice.internal.push.Verified
 import java.io.IOException
 import java.util.UUID
 import java.util.concurrent.TimeUnit
@@ -164,7 +164,7 @@ import kotlin.jvm.optionals.getOrNull
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.seconds
-import org.whispersystems.signalservice.internal.util.Util as Utils
+import org.whispersystems.pirtchservice.internal.util.Util as Utils
 
 object SyncMessageProcessor {
 
@@ -228,13 +228,13 @@ object SyncMessageProcessor {
 
       if (sent.storyMessage != null || sent.storyMessageRecipients.isNotEmpty()) {
         handleSynchronizeSentStoryMessage(envelope, sent)
-        SignalStore.misc.lastSyncMessageSeenTimeMs = System.currentTimeMillis()
+        PirtchStore.misc.lastSyncMessageSeenTimeMs = System.currentTimeMillis()
         return
       }
 
       if (sent.editMessage != null) {
         handleSynchronizeSentEditMessage(context, envelope, sent, senderRecipient, earlyMessageCacheEntry, batchCache)
-        SignalStore.misc.lastSyncMessageSeenTimeMs = System.currentTimeMillis()
+        PirtchStore.misc.lastSyncMessageSeenTimeMs = System.currentTimeMillis()
         return
       }
 
@@ -262,7 +262,7 @@ object SyncMessageProcessor {
       when {
         dataMessage.isGroupV2Update -> {
           handleSynchronizeSentGv2Update(context, envelope, sent)
-          threadId = SignalDatabase.threads.getOrCreateThreadIdFor(getSyncMessageDestination(sent))
+          threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(getSyncMessageDestination(sent))
         }
         dataMessage.groupCallUpdate != null -> DataMessageProcessor.handleGroupCallUpdateMessage(envelope, senderRecipient.id, groupId, batchCache)
         dataMessage.isEmptyGroupV2Message && dataMessage.isViewOnce != true -> warn(envelope.clientTimestamp!!, "Empty GV2 message! Doing nothing.")
@@ -270,7 +270,7 @@ object SyncMessageProcessor {
         dataMessage.storyContext != null -> threadId = handleSynchronizeSentStoryReply(sent, envelope.clientTimestamp!!)
         dataMessage.reaction != null -> {
           DataMessageProcessor.handleReaction(context, envelope, dataMessage, senderRecipient.id, earlyMessageCacheEntry, batchCache)
-          threadId = SignalDatabase.threads.getOrCreateThreadIdFor(getSyncMessageDestination(sent))
+          threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(getSyncMessageDestination(sent))
         }
         dataMessage.hasRemoteDelete -> DataMessageProcessor.handleRemoteDelete(context, envelope, dataMessage, senderRecipient.id, earlyMessageCacheEntry, batchCache)
         dataMessage.payment != null -> log(envelope.clientTimestamp!!, "Ignoring payment notification/activation from sync transcript; payment row arrives via SyncMessage.OutgoingPayment.")
@@ -279,46 +279,46 @@ object SyncMessageProcessor {
         dataMessage.pollVote != null -> {
           val destination = getSyncMessageDestination(sent)
           DataMessageProcessor.handlePollVote(context, envelope, dataMessage, senderRecipient, destination, earlyMessageCacheEntry, batchCache)
-          threadId = SignalDatabase.threads.getOrCreateThreadIdFor(getSyncMessageDestination(sent))
+          threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(getSyncMessageDestination(sent))
         }
         dataMessage.pollTerminate != null -> threadId = handleSynchronizedPollEnd(envelope, dataMessage, sent, senderRecipient, earlyMessageCacheEntry, batchCache)
         dataMessage.pinMessage != null -> threadId = handleSynchronizedPinMessage(envelope, dataMessage, sent, senderRecipient, earlyMessageCacheEntry, batchCache)
         dataMessage.unpinMessage != null -> {
           val destination = getSyncMessageDestination(sent)
           DataMessageProcessor.handleUnpinMessage(envelope, dataMessage, senderRecipient, destination, earlyMessageCacheEntry, batchCache)
-          threadId = SignalDatabase.threads.getOrCreateThreadIdFor(destination)
+          threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(destination)
         }
         dataMessage.adminDelete != null -> {
           DataMessageProcessor.handleAdminRemoteDelete(context, envelope, dataMessage, senderRecipient, threadRecipient, earlyMessageCacheEntry, batchCache)
-          threadId = SignalDatabase.threads.getOrCreateThreadIdFor(getSyncMessageDestination(sent))
+          threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(getSyncMessageDestination(sent))
         }
         dataMessage.isProfileKeyUpdate -> log(envelope.clientTimestamp!!, "Sent transcript for a profile key update. Nothing to insert.")
         !dataMessage.body.isNullOrEmpty() -> threadId = handleSynchronizeSentTextMessage(sent, envelope.clientTimestamp!!)
         else -> warn(envelope.clientTimestamp!!, "Sent transcript has no content we know how to handle. Ignoring. Flags: ${dataMessage.flags}")
       }
 
-      if (groupId != null && SignalDatabase.groups.isUnknownGroup(groupId)) {
+      if (groupId != null && PirtchDatabase.groups.isUnknownGroup(groupId)) {
         DataMessageProcessor.handleUnknownGroupMessage(envelope.clientTimestamp!!, dataMessage.groupV2!!)
       }
 
       if (dataMessage.profileKey.isNotEmpty()) {
         val recipient: Recipient = getSyncMessageDestination(sent)
         if (!recipient.isSystemContact && !recipient.isProfileSharing) {
-          SignalDatabase.recipients.setProfileSharing(recipient.id, true)
+          PirtchDatabase.recipients.setProfileSharing(recipient.id, true)
         }
       }
 
       if (threadId != -1L) {
-        SignalDatabase.threads.setRead(threadId)
+        PirtchDatabase.threads.setRead(threadId)
         AppDependencies.messageNotifier.updateNotification(context)
       }
 
-      if (SignalStore.rateLimit.needsRecaptcha()) {
+      if (PirtchStore.rateLimit.needsRecaptcha()) {
         log(envelope.clientTimestamp!!, "Got a sent transcript while in reCAPTCHA mode. Assuming we're good to message again.")
         RateLimitUtil.retryAllRateLimitedMessages()
       }
 
-      SignalStore.misc.lastSyncMessageSeenTimeMs = System.currentTimeMillis()
+      PirtchStore.misc.lastSyncMessageSeenTimeMs = System.currentTimeMillis()
     } catch (e: MmsException) {
       throw StorageFailedException(e, metadata.sourceServiceId.toString(), metadata.sourceDeviceId)
     }
@@ -335,7 +335,7 @@ object SyncMessageProcessor {
         continue
       }
 
-      val address = SignalProtocolAddress(pni.toString(), SignalServiceAddress.DEFAULT_DEVICE_ID)
+      val address = SignalProtocolAddress(pni.toString(), PirtchServiceAddress.DEFAULT_DEVICE_ID)
 
       if (AppDependencies.protocolStore.aci().identities().getIdentity(address) != null) {
         log(envelope.clientTimestamp!!, "Ignoring identity on sent transcript for $pni because we already have one.")
@@ -356,7 +356,7 @@ object SyncMessageProcessor {
     return if (message.message.hasGroupContext) {
       Recipient.externalPossiblyMigratedGroup(GroupId.v2(message.message!!.groupV2!!.groupMasterKey))
     } else {
-      Recipient.externalPush(SignalServiceAddress(ServiceId.parseOrThrow(message.destinationServiceId, message.destinationServiceIdBinary), message.destinationE164))
+      Recipient.externalPush(PirtchServiceAddress(ServiceId.parseOrThrow(message.destinationServiceId, message.destinationServiceIdBinary), message.destinationE164))
     }
   }
 
@@ -371,7 +371,7 @@ object SyncMessageProcessor {
   ) {
     val editMessage: EditMessage = sent.editMessage!!
     val targetSentTimestamp: Long = editMessage.targetSentTimestamp!!
-    val targetMessage: MessageRecord? = SignalDatabase.messages.getMessageFor(targetSentTimestamp, senderRecipient.id)
+    val targetMessage: MessageRecord? = PirtchDatabase.messages.getMessageFor(targetSentTimestamp, senderRecipient.id)
     val senderRecipientId = senderRecipient.id
 
     if (targetMessage == null) {
@@ -415,7 +415,7 @@ object SyncMessageProcessor {
     val body = message.body ?: ""
     val bodyRanges = message.bodyRanges.filter { Utils.allAreNull(it.mentionAci, it.mentionAciBinary) }.toBodyRangeList()
 
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(toRecipient)
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(toRecipient)
     val isGroup = toRecipient.isGroup
     val messageId: Long
 
@@ -431,7 +431,7 @@ object SyncMessageProcessor {
         messageToEdit = targetMessage.id
       )
 
-      messageId = SignalDatabase.messages.insertMessageOutbox(outgoingMessage, threadId, false, GroupReceiptTable.STATUS_UNKNOWN, null).messageId
+      messageId = PirtchDatabase.messages.insertMessageOutbox(outgoingMessage, threadId, false, GroupReceiptTable.STATUS_UNKNOWN, null).messageId
       updateGroupReceiptStatus(sent, messageId, toRecipient.requireGroupId())
     } else {
       val outgoingTextMessage = OutgoingMessage(
@@ -445,19 +445,19 @@ object SyncMessageProcessor {
         bodyRanges = bodyRanges,
         messageToEdit = targetMessage.id
       )
-      messageId = SignalDatabase.messages.insertMessageOutbox(outgoingTextMessage, threadId, false, null).messageId
-      SignalDatabase.messages.markUnidentified(messageId, sent.isUnidentified(toRecipient.serviceId.orNull()))
+      messageId = PirtchDatabase.messages.insertMessageOutbox(outgoingTextMessage, threadId, false, null).messageId
+      PirtchDatabase.messages.markUnidentified(messageId, sent.isUnidentified(toRecipient.serviceId.orNull()))
     }
 
-    SignalDatabase.messages.markAsSent(messageId)
+    PirtchDatabase.messages.markAsSent(messageId)
     if (targetMessage.expireStarted > 0) {
-      SignalDatabase.messages.markExpireStarted(messageId, targetMessage.expireStarted)
+      PirtchDatabase.messages.markExpireStarted(messageId, targetMessage.expireStarted)
       AppDependencies.expiringMessageManager.scheduleDeletion(messageId, true, targetMessage.expireStarted, targetMessage.expireStarted)
     }
 
     if (toRecipient.isSelf) {
-      SignalDatabase.messages.incrementDeliveryReceiptCount(sent.timestamp!!, toRecipient.id, System.currentTimeMillis())
-      SignalDatabase.messages.incrementReadReceiptCount(sent.timestamp!!, toRecipient.id, System.currentTimeMillis())
+      PirtchDatabase.messages.incrementDeliveryReceiptCount(sent.timestamp!!, toRecipient.id, System.currentTimeMillis())
+      PirtchDatabase.messages.incrementReadReceiptCount(sent.timestamp!!, toRecipient.id, System.currentTimeMillis())
     }
   }
 
@@ -496,7 +496,7 @@ object SyncMessageProcessor {
       MediaUtil.SlideType.LONG_TEXT == MediaUtil.getSlideTypeFromContentType(it.contentType)
     }
 
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(toRecipient)
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(toRecipient)
     val mediaMessage = OutgoingMessage(
       recipient = toRecipient,
       body = message.body ?: "",
@@ -513,30 +513,30 @@ object SyncMessageProcessor {
       messageToEdit = targetMessage.id
     )
 
-    val messageId: Long = SignalDatabase.messages.insertMessageOutbox(mediaMessage, threadId, false, GroupReceiptTable.STATUS_UNKNOWN, null).messageId
+    val messageId: Long = PirtchDatabase.messages.insertMessageOutbox(mediaMessage, threadId, false, GroupReceiptTable.STATUS_UNKNOWN, null).messageId
 
     if (toRecipient.isGroup) {
       updateGroupReceiptStatus(sent, messageId, toRecipient.requireGroupId())
     } else {
-      SignalDatabase.messages.markUnidentified(messageId, sent.isUnidentified(toRecipient.serviceId.orNull()))
+      PirtchDatabase.messages.markUnidentified(messageId, sent.isUnidentified(toRecipient.serviceId.orNull()))
     }
 
-    SignalDatabase.messages.markAsSent(messageId)
+    PirtchDatabase.messages.markAsSent(messageId)
 
-    val attachments: List<DatabaseAttachment> = SignalDatabase.attachments.getAttachmentsForMessage(messageId)
+    val attachments: List<DatabaseAttachment> = PirtchDatabase.attachments.getAttachmentsForMessage(messageId)
 
     if (targetMessage.expireStarted > 0) {
-      SignalDatabase.messages.markExpireStarted(messageId, targetMessage.expireStarted)
+      PirtchDatabase.messages.markExpireStarted(messageId, targetMessage.expireStarted)
       AppDependencies.expiringMessageManager.scheduleDeletion(messageId, true, targetMessage.expireStarted, targetMessage.expireStarted)
     }
 
     if (toRecipient.isSelf) {
-      SignalDatabase.messages.incrementDeliveryReceiptCount(sent.timestamp!!, toRecipient.id, System.currentTimeMillis())
-      SignalDatabase.messages.incrementReadReceiptCount(sent.timestamp!!, toRecipient.id, System.currentTimeMillis())
+      PirtchDatabase.messages.incrementDeliveryReceiptCount(sent.timestamp!!, toRecipient.id, System.currentTimeMillis())
+      PirtchDatabase.messages.incrementReadReceiptCount(sent.timestamp!!, toRecipient.id, System.currentTimeMillis())
     }
 
     if (syncAttachments.isNotEmpty()) {
-      SignalDatabase.runPostSuccessfulTransaction {
+      PirtchDatabase.runPostSuccessfulTransaction {
         val downloadJobs: List<AttachmentDownloadJob> = attachments.map { AttachmentDownloadJob(messageId = messageId, attachmentId = it.attachmentId, forceDownload = it.isSticker) }
         AppDependencies.jobManager.addAll(downloadJobs)
       }
@@ -551,14 +551,14 @@ object SyncMessageProcessor {
 
     if (sent.isRecipientUpdate == true) {
       log(envelope.clientTimestamp!!, "Processing recipient update for story message and exiting...")
-      SignalDatabase.storySends.applySentStoryManifest(manifest, sent.timestamp!!)
+      PirtchDatabase.storySends.applySentStoryManifest(manifest, sent.timestamp!!)
       return
     }
 
     val storyMessage: StoryMessage = sent.storyMessage!!
     val distributionIds: Set<DistributionId> = manifest.getDistributionIdSet()
     val groupId: GroupId.V2? = storyMessage.group?.groupId
-    val groupRecipient: Recipient? = groupId?.let { SignalDatabase.recipients.getByGroupId(groupId) }?.map { Recipient.resolved(it) }?.orElse(null)
+    val groupRecipient: Recipient? = groupId?.let { PirtchDatabase.recipients.getByGroupId(groupId) }?.map { Recipient.resolved(it) }?.orElse(null)
     val textStoryBody: String? = StoryMessageProcessor.serializeTextAttachment(storyMessage)
     val bodyRanges: BodyRangeList? = storyMessage.bodyRanges.toBodyRangeList()
     val storyType: StoryType = storyMessage.type
@@ -577,7 +577,7 @@ object SyncMessageProcessor {
     val attachments: List<Attachment> = listOfNotNull(storyMessage.fileAttachment?.toPointer())
 
     for (distributionId in distributionIds) {
-      val distributionRecipientId = SignalDatabase.distributionLists.getOrCreateByDistributionId(distributionId, manifest)
+      val distributionRecipientId = PirtchDatabase.distributionLists.getOrCreateByDistributionId(distributionId, manifest)
       val distributionListRecipient = Recipient.resolved(distributionRecipientId)
       insertSentStoryMessage(sent, distributionListRecipient, null, textStoryBody, attachments, sent.timestamp!!, storyType, linkPreviews, bodyRanges)
     }
@@ -586,7 +586,7 @@ object SyncMessageProcessor {
       insertSentStoryMessage(sent, groupRecipient, groupId, textStoryBody, attachments, sent.timestamp!!, storyType, linkPreviews, bodyRanges)
     }
 
-    SignalDatabase.storySends.applySentStoryManifest(manifest, sent.timestamp!!)
+    PirtchDatabase.storySends.applySentStoryManifest(manifest, sent.timestamp!!)
   }
 
   @Throws(MmsException::class)
@@ -601,7 +601,7 @@ object SyncMessageProcessor {
     linkPreviews: List<LinkPreview>,
     bodyRanges: BodyRangeList?
   ) {
-    if (SignalDatabase.messages.isOutgoingStoryAlreadyInDatabase(recipient.id, sentAtTimestamp)) {
+    if (PirtchDatabase.messages.isOutgoingStoryAlreadyInDatabase(recipient.id, sentAtTimestamp)) {
       warn(sentAtTimestamp, "Already inserted this story.")
       return
     }
@@ -617,28 +617,28 @@ object SyncMessageProcessor {
       isSecure = true
     )
 
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(recipient)
-    val messageId: Long = SignalDatabase.messages.insertMessageOutbox(mediaMessage, threadId, false, GroupReceiptTable.STATUS_UNDELIVERED, null).messageId
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(recipient)
+    val messageId: Long = PirtchDatabase.messages.insertMessageOutbox(mediaMessage, threadId, false, GroupReceiptTable.STATUS_UNDELIVERED, null).messageId
 
     if (groupId != null) {
       updateGroupReceiptStatus(sent, messageId, recipient.requireGroupId())
     } else if (recipient.distributionListId.isPresent) {
       updateGroupReceiptStatusForDistributionList(sent, messageId, recipient.distributionListId.get())
     } else {
-      SignalDatabase.messages.markUnidentified(messageId, sent.isUnidentified(recipient.serviceId.orNull()))
+      PirtchDatabase.messages.markUnidentified(messageId, sent.isUnidentified(recipient.serviceId.orNull()))
     }
 
-    SignalDatabase.messages.markAsSent(messageId)
+    PirtchDatabase.messages.markAsSent(messageId)
 
-    val allAttachments = SignalDatabase.attachments.getAttachmentsForMessage(messageId)
+    val allAttachments = PirtchDatabase.attachments.getAttachmentsForMessage(messageId)
     val attachments: List<DatabaseAttachment> = allAttachments.filterNot { it.isSticker }
 
     if (recipient.isSelf) {
-      SignalDatabase.messages.incrementDeliveryReceiptCount(sent.timestamp!!, recipient.id, System.currentTimeMillis())
-      SignalDatabase.messages.incrementReadReceiptCount(sent.timestamp!!, recipient.id, System.currentTimeMillis())
+      PirtchDatabase.messages.incrementDeliveryReceiptCount(sent.timestamp!!, recipient.id, System.currentTimeMillis())
+      PirtchDatabase.messages.incrementReadReceiptCount(sent.timestamp!!, recipient.id, System.currentTimeMillis())
     }
 
-    SignalDatabase.runPostSuccessfulTransaction {
+    PirtchDatabase.runPostSuccessfulTransaction {
       val downloadJobs: List<AttachmentDownloadJob> = attachments.map { AttachmentDownloadJob(messageId = messageId, attachmentId = it.attachmentId, forceDownload = false) }
       AppDependencies.jobManager.addAll(downloadJobs)
     }
@@ -653,7 +653,7 @@ object SyncMessageProcessor {
       return
     }
 
-    val record = SignalDatabase.messages.getMessageFor(sent.timestamp!!, Recipient.self().id)
+    val record = PirtchDatabase.messages.getMessageFor(sent.timestamp!!, Recipient.self().id)
     if (record == null) {
       warn("Got recipient update for non-existing message! Skipping.")
       return
@@ -664,38 +664,38 @@ object SyncMessageProcessor {
 
   private fun updateGroupReceiptStatus(sent: Sent, messageId: Long, groupString: GroupId) {
     val messageRecipientIds: Map<RecipientId, Boolean> = sent.serviceIdsToUnidentifiedStatus.mapKeys { RecipientIds.from(it.key) }
-    val members: List<RecipientId> = SignalDatabase.groups.getGroupMembers(groupString, GroupTable.MemberSet.FULL_MEMBERS_EXCLUDING_SELF).map { it.id }
-    val localReceipts: Map<RecipientId, Int> = SignalDatabase.groupReceipts.getGroupReceiptInfo(messageId).associate { it.recipientId to it.status }
+    val members: List<RecipientId> = PirtchDatabase.groups.getGroupMembers(groupString, GroupTable.MemberSet.FULL_MEMBERS_EXCLUDING_SELF).map { it.id }
+    val localReceipts: Map<RecipientId, Int> = PirtchDatabase.groupReceipts.getGroupReceiptInfo(messageId).associate { it.recipientId to it.status }
 
     for (messageRecipientId in messageRecipientIds.keys) {
       if ((localReceipts[messageRecipientId] ?: GroupReceiptTable.STATUS_UNKNOWN) < GroupReceiptTable.STATUS_UNDELIVERED) {
-        SignalDatabase.groupReceipts.update(messageRecipientId, messageId, GroupReceiptTable.STATUS_UNDELIVERED, sent.timestamp!!)
+        PirtchDatabase.groupReceipts.update(messageRecipientId, messageId, GroupReceiptTable.STATUS_UNDELIVERED, sent.timestamp!!)
       } else if (!localReceipts.containsKey(messageRecipientId)) {
-        SignalDatabase.groupReceipts.insert(listOf(messageRecipientId), messageId, GroupReceiptTable.STATUS_UNDELIVERED, sent.timestamp!!)
+        PirtchDatabase.groupReceipts.insert(listOf(messageRecipientId), messageId, GroupReceiptTable.STATUS_UNDELIVERED, sent.timestamp!!)
       }
     }
 
     val unidentifiedStatus = members.map { Pair(it, messageRecipientIds[it] ?: false) }
 
-    SignalDatabase.groupReceipts.setUnidentified(unidentifiedStatus, messageId)
+    PirtchDatabase.groupReceipts.setUnidentified(unidentifiedStatus, messageId)
   }
 
   private fun updateGroupReceiptStatusForDistributionList(sent: Sent, messageId: Long, distributionListId: DistributionListId) {
     val messageRecipientIds: Map<RecipientId, Boolean> = sent.serviceIdsToUnidentifiedStatus.mapKeys { RecipientIds.from(it.key) }
-    val members: List<RecipientId> = SignalDatabase.distributionLists.getMembers(distributionListId)
-    val localReceipts: Map<RecipientId, Int> = SignalDatabase.groupReceipts.getGroupReceiptInfo(messageId).associate { it.recipientId to it.status }
+    val members: List<RecipientId> = PirtchDatabase.distributionLists.getMembers(distributionListId)
+    val localReceipts: Map<RecipientId, Int> = PirtchDatabase.groupReceipts.getGroupReceiptInfo(messageId).associate { it.recipientId to it.status }
 
     for (messageRecipientId in messageRecipientIds.keys) {
       if ((localReceipts[messageRecipientId] ?: GroupReceiptTable.STATUS_UNKNOWN) < GroupReceiptTable.STATUS_UNDELIVERED) {
-        SignalDatabase.groupReceipts.update(messageRecipientId, messageId, GroupReceiptTable.STATUS_UNDELIVERED, sent.timestamp!!)
+        PirtchDatabase.groupReceipts.update(messageRecipientId, messageId, GroupReceiptTable.STATUS_UNDELIVERED, sent.timestamp!!)
       } else if (!localReceipts.containsKey(messageRecipientId)) {
-        SignalDatabase.groupReceipts.insert(listOf(messageRecipientId), messageId, GroupReceiptTable.STATUS_UNDELIVERED, sent.timestamp!!)
+        PirtchDatabase.groupReceipts.insert(listOf(messageRecipientId), messageId, GroupReceiptTable.STATUS_UNDELIVERED, sent.timestamp!!)
       }
     }
 
     val unidentifiedStatus = members.map { Pair(it, messageRecipientIds[it] ?: false) }
 
-    SignalDatabase.groupReceipts.setUnidentified(unidentifiedStatus, messageId)
+    PirtchDatabase.groupReceipts.setUnidentified(unidentifiedStatus, messageId)
   }
 
   @Throws(IOException::class, GroupChangeBusyException::class)
@@ -710,7 +710,7 @@ object SyncMessageProcessor {
       return
     }
 
-    if (MessageContentProcessor.updateGv2GroupFromServerOrP2PChange(context, envelope.clientTimestamp!!, dataMessage.groupV2!!, SignalDatabase.groups.getGroup(groupId), triggeringMessage = TriggeringMessage(serverGuid = null, receivedTime = null, sentBySelf = true, sender = SignalStore.account.requireAci(), deleteData = dataMessage.groupV2!!.deleteData)) == null) {
+    if (MessageContentProcessor.updateGv2GroupFromServerOrP2PChange(context, envelope.clientTimestamp!!, dataMessage.groupV2!!, PirtchDatabase.groups.getGroup(groupId), triggeringMessage = TriggeringMessage(serverGuid = null, receivedTime = null, sentBySelf = true, sender = PirtchStore.account.requireAci(), deleteData = dataMessage.groupV2!!.deleteData)) == null) {
       log(envelope.clientTimestamp!!, "Ignoring GV2 message for group we are not currently in $groupId")
     }
   }
@@ -727,7 +727,7 @@ object SyncMessageProcessor {
     }
 
     val recipient: Recipient = getSyncMessageDestination(sent)
-    val threadId: Long = SignalDatabase.threads.getOrCreateThreadIdFor(recipient)
+    val threadId: Long = PirtchDatabase.threads.getOrCreateThreadIdFor(recipient)
     val expirationUpdateMessage: OutgoingMessage = OutgoingMessage.expirationUpdateMessage(
       threadRecipient = recipient,
       sentTimeMillis = if (sideEffect) sent.timestamp!! - 1 else sent.timestamp!!,
@@ -737,16 +737,16 @@ object SyncMessageProcessor {
 
     if (sent.message?.expireTimerVersion == null) {
       // TODO [expireVersion] After unsupported builds expire, we can remove this branch
-      SignalDatabase.recipients.setExpireMessagesWithoutIncrementingVersion(recipient.id, sent.message!!.expireTimerDuration.inWholeSeconds.toInt())
-      val messageId: Long = SignalDatabase.messages.insertMessageOutbox(expirationUpdateMessage, threadId, false, null).messageId
-      SignalDatabase.messages.markAsSent(messageId)
+      PirtchDatabase.recipients.setExpireMessagesWithoutIncrementingVersion(recipient.id, sent.message!!.expireTimerDuration.inWholeSeconds.toInt())
+      val messageId: Long = PirtchDatabase.messages.insertMessageOutbox(expirationUpdateMessage, threadId, false, null).messageId
+      PirtchDatabase.messages.markAsSent(messageId)
     } else if (sent.message!!.expireTimerVersion!! >= recipient.expireTimerVersion) {
-      SignalDatabase.recipients.setExpireMessages(recipient.id, sent.message!!.expireTimerDuration.inWholeSeconds.toInt(), sent.message!!.expireTimerVersion!!)
+      PirtchDatabase.recipients.setExpireMessages(recipient.id, sent.message!!.expireTimerDuration.inWholeSeconds.toInt(), sent.message!!.expireTimerVersion!!)
 
       if (sent.message!!.expireTimerDuration != recipient.expiresInSeconds.seconds) {
         log(sent.timestamp!!, "Inserting update message as timer value changed")
-        val messageId: Long = SignalDatabase.messages.insertMessageOutbox(expirationUpdateMessage, threadId, false, null).messageId
-        SignalDatabase.messages.markAsSent(messageId)
+        val messageId: Long = PirtchDatabase.messages.insertMessageOutbox(expirationUpdateMessage, threadId, false, null).messageId
+        PirtchDatabase.messages.markAsSent(messageId)
       }
     } else {
       warn(sent.timestamp!!, "[SynchronizeExpiration] Ignoring expire timer update with old version. Received: ${sent.message!!.expireTimerVersion}, Current: ${recipient.expireTimerVersion}")
@@ -771,10 +771,10 @@ object SyncMessageProcessor {
       var quoteModel: QuoteModel? = null
       var expiresInMillis = 0L
       val storyAuthorRecipient: RecipientId = RecipientIds.from(authorServiceId)
-      val storyMessageId: Long = SignalDatabase.messages.getStoryId(storyAuthorRecipient, sentTimestamp).id
-      val story: MmsMessageRecord = SignalDatabase.messages.getMessageRecord(storyMessageId).withAttachments() as MmsMessageRecord
-      val threadRecipientId: RecipientId? = SignalDatabase.threads.getRecipientForThreadId(story.threadId)?.id
-      val groupStory: Boolean = threadRecipientId != null && (SignalDatabase.groups.getGroup(threadRecipientId).orNull()?.isActive ?: false)
+      val storyMessageId: Long = PirtchDatabase.messages.getStoryId(storyAuthorRecipient, sentTimestamp).id
+      val story: MmsMessageRecord = PirtchDatabase.messages.getMessageRecord(storyMessageId).withAttachments() as MmsMessageRecord
+      val threadRecipientId: RecipientId? = PirtchDatabase.threads.getRecipientForThreadId(story.threadId)?.id
+      val groupStory: Boolean = threadRecipientId != null && (PirtchDatabase.groups.getGroup(threadRecipientId).orNull()?.isActive ?: false)
       var bodyRanges: BodyRangeList? = null
 
       val body: String? = if (EmojiUtil.isEmoji(reaction?.emoji)) {
@@ -821,26 +821,26 @@ object SyncMessageProcessor {
         handleSynchronizeSentExpirationUpdate(sent, sideEffect = true)
       }
 
-      val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(recipient)
-      val messageId: Long = SignalDatabase.messages.insertMessageOutbox(mediaMessage, threadId, false, GroupReceiptTable.STATUS_UNKNOWN, null).messageId
+      val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(recipient)
+      val messageId: Long = PirtchDatabase.messages.insertMessageOutbox(mediaMessage, threadId, false, GroupReceiptTable.STATUS_UNKNOWN, null).messageId
 
       if (recipient.isGroup) {
         updateGroupReceiptStatus(sent, messageId, recipient.requireGroupId())
       } else {
-        SignalDatabase.messages.markUnidentified(messageId, sent.isUnidentified(recipient.serviceId.orNull()))
+        PirtchDatabase.messages.markUnidentified(messageId, sent.isUnidentified(recipient.serviceId.orNull()))
       }
 
-      SignalDatabase.messages.markAsSent(messageId)
+      PirtchDatabase.messages.markAsSent(messageId)
       if (dataMessage.expireTimerDuration > Duration.ZERO) {
-        SignalDatabase.messages.markExpireStarted(messageId, sent.expirationStartTimestamp ?: 0)
+        PirtchDatabase.messages.markExpireStarted(messageId, sent.expirationStartTimestamp ?: 0)
 
         AppDependencies
           .expiringMessageManager
           .scheduleDeletion(messageId, true, sent.expirationStartTimestamp ?: 0, dataMessage.expireTimerDuration.inWholeMilliseconds)
       }
       if (recipient.isSelf) {
-        SignalDatabase.messages.incrementDeliveryReceiptCount(sent.timestamp!!, recipient.id, System.currentTimeMillis())
-        SignalDatabase.messages.incrementReadReceiptCount(sent.timestamp!!, recipient.id, System.currentTimeMillis())
+        PirtchDatabase.messages.incrementDeliveryReceiptCount(sent.timestamp!!, recipient.id, System.currentTimeMillis())
+        PirtchDatabase.messages.incrementReadReceiptCount(sent.timestamp!!, recipient.id, System.currentTimeMillis())
       }
 
       return threadId
@@ -886,30 +886,30 @@ object SyncMessageProcessor {
       handleSynchronizeSentExpirationUpdate(sent, sideEffect = true)
     }
 
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(syncDestinationRecipient)
-    val insertResult = SignalDatabase.messages.insertMessageOutbox(mediaMessage, threadId, false, GroupReceiptTable.STATUS_UNKNOWN, null)
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(syncDestinationRecipient)
+    val insertResult = PirtchDatabase.messages.insertMessageOutbox(mediaMessage, threadId, false, GroupReceiptTable.STATUS_UNKNOWN, null)
     val messageId = insertResult.messageId
     log(envelopeTimestamp, "Inserted sync message as messageId $messageId")
 
     if (syncDestinationRecipient.isGroup) {
       updateGroupReceiptStatus(sent, messageId, syncDestinationRecipient.requireGroupId())
     } else {
-      SignalDatabase.messages.markUnidentified(messageId, sent.isUnidentified(syncDestinationRecipient.serviceId.orNull()))
+      PirtchDatabase.messages.markUnidentified(messageId, sent.isUnidentified(syncDestinationRecipient.serviceId.orNull()))
     }
 
-    SignalDatabase.messages.markAsSent(messageId)
+    PirtchDatabase.messages.markAsSent(messageId)
 
     if (dataMessage.expireTimerDuration > Duration.ZERO) {
-      SignalDatabase.messages.markExpireStarted(messageId, sent.expirationStartTimestamp ?: 0)
+      PirtchDatabase.messages.markExpireStarted(messageId, sent.expirationStartTimestamp ?: 0)
 
       AppDependencies.expiringMessageManager.scheduleDeletion(messageId, true, sent.expirationStartTimestamp ?: 0, dataMessage.expireTimerDuration.inWholeMilliseconds)
     }
     if (syncDestinationRecipient.isSelf) {
-      SignalDatabase.messages.incrementDeliveryReceiptCount(sent.timestamp!!, syncDestinationRecipient.id, System.currentTimeMillis())
-      SignalDatabase.messages.incrementReadReceiptCount(sent.timestamp!!, syncDestinationRecipient.id, System.currentTimeMillis())
+      PirtchDatabase.messages.incrementDeliveryReceiptCount(sent.timestamp!!, syncDestinationRecipient.id, System.currentTimeMillis())
+      PirtchDatabase.messages.incrementReadReceiptCount(sent.timestamp!!, syncDestinationRecipient.id, System.currentTimeMillis())
     }
 
-    SignalDatabase.runPostSuccessfulTransaction {
+    PirtchDatabase.runPostSuccessfulTransaction {
       if (insertResult.insertedAttachments != null) {
         val downloadJobs: List<AttachmentDownloadJob> = insertResult.insertedAttachments.mapNotNull { (attachment, attachmentId) ->
           if (attachment.isSticker) {
@@ -925,8 +925,8 @@ object SyncMessageProcessor {
         AppDependencies.jobManager.addAll(downloadJobs)
       }
 
-      if (insertResult.quoteAttachmentId != null && SignalStore.backup.backsUpMedia) {
-        SignalDatabase.attachments.createRemoteKeyIfNecessary(insertResult.quoteAttachmentId)
+      if (insertResult.quoteAttachmentId != null && PirtchStore.backup.backsUpMedia) {
+        PirtchDatabase.attachments.createRemoteKeyIfNecessary(insertResult.quoteAttachmentId)
         AppDependencies.jobManager.add(UploadAttachmentToArchiveJob(insertResult.quoteAttachmentId))
       }
     }
@@ -948,7 +948,7 @@ object SyncMessageProcessor {
       handleSynchronizeSentExpirationUpdate(sent, sideEffect = true)
     }
 
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(recipient)
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(recipient)
     val isGroup = recipient.isGroup
     val messageId: Long
 
@@ -962,33 +962,33 @@ object SyncMessageProcessor {
         bodyRanges = bodyRanges
       )
 
-      messageId = SignalDatabase.messages.insertMessageOutbox(outgoingMessage, threadId, false, GroupReceiptTable.STATUS_UNKNOWN, null).messageId
+      messageId = PirtchDatabase.messages.insertMessageOutbox(outgoingMessage, threadId, false, GroupReceiptTable.STATUS_UNKNOWN, null).messageId
       updateGroupReceiptStatus(sent, messageId, recipient.requireGroupId())
     } else {
       val outgoingTextMessage = OutgoingMessage.text(threadRecipient = recipient, body = body, expiresIn = expiresInMillis, sentTimeMillis = sent.timestamp!!, bodyRanges = bodyRanges)
-      messageId = SignalDatabase.messages.insertMessageOutbox(outgoingTextMessage, threadId, false, null).messageId
-      SignalDatabase.messages.markUnidentified(messageId, sent.isUnidentified(recipient.serviceId.orNull()))
+      messageId = PirtchDatabase.messages.insertMessageOutbox(outgoingTextMessage, threadId, false, null).messageId
+      PirtchDatabase.messages.markUnidentified(messageId, sent.isUnidentified(recipient.serviceId.orNull()))
     }
 
     log(envelopeTimestamp, "Inserted sync message as messageId $messageId")
 
-    SignalDatabase.messages.markAsSent(messageId)
+    PirtchDatabase.messages.markAsSent(messageId)
 
     if (expiresInMillis > 0) {
-      SignalDatabase.messages.markExpireStarted(messageId, sent.expirationStartTimestamp ?: 0)
+      PirtchDatabase.messages.markExpireStarted(messageId, sent.expirationStartTimestamp ?: 0)
       AppDependencies.expiringMessageManager.scheduleDeletion(messageId, isGroup, sent.expirationStartTimestamp ?: 0, expiresInMillis)
     }
 
     if (recipient.isSelf) {
-      SignalDatabase.messages.incrementDeliveryReceiptCount(sent.timestamp!!, recipient.id, System.currentTimeMillis())
-      SignalDatabase.messages.incrementReadReceiptCount(sent.timestamp!!, recipient.id, System.currentTimeMillis())
+      PirtchDatabase.messages.incrementDeliveryReceiptCount(sent.timestamp!!, recipient.id, System.currentTimeMillis())
+      PirtchDatabase.messages.incrementReadReceiptCount(sent.timestamp!!, recipient.id, System.currentTimeMillis())
     }
 
     return threadId
   }
 
   private fun handleSynchronizeRequestMessage(message: Request, envelopeTimestamp: Long) {
-    if (SignalStore.account.isPrimaryDevice) {
+    if (PirtchStore.account.isPrimaryDevice) {
       log(envelopeTimestamp, "Synchronize request message.")
     } else {
       log(envelopeTimestamp, "Linked device ignoring synchronize request message.")
@@ -1001,10 +1001,10 @@ object SyncMessageProcessor {
       Request.Type.CONFIGURATION -> {
         AppDependencies.jobManager.add(
           MultiDeviceConfigurationUpdateJob(
-            SignalStore.settings.isReadReceiptsEnabled,
-            SignalStore.settings.isTypingIndicatorsEnabled,
-            SignalStore.settings.isShowUnidentifiedDeliveryIndicatorsEnabled,
-            SignalStore.settings.isLinkPreviewsEnabled
+            PirtchStore.settings.isReadReceiptsEnabled,
+            PirtchStore.settings.isTypingIndicatorsEnabled,
+            PirtchStore.settings.isShowUnidentifiedDeliveryIndicatorsEnabled,
+            PirtchStore.settings.isLinkPreviewsEnabled
           )
         )
         AppDependencies.jobManager.add(MultiDeviceStickerPackSyncJob())
@@ -1024,11 +1024,11 @@ object SyncMessageProcessor {
     log(envelopeTimestamp, "Synchronize read message. Count: ${readMessages.size}, Timestamps: ${readMessages.map { it.timestamp }}")
 
     val threadToLatestRead: MutableMap<Long, Long> = HashMap()
-    val unhandled: Collection<MessageTable.SyncMessageId> = SignalDatabase.messages.setTimestampReadFromSyncMessage(readMessages, envelopeTimestamp, threadToLatestRead)
-    val markedMessages: List<MarkedMessageInfo> = SignalDatabase.threads.setReadSince(threadToLatestRead)
+    val unhandled: Collection<MessageTable.SyncMessageId> = PirtchDatabase.messages.setTimestampReadFromSyncMessage(readMessages, envelopeTimestamp, threadToLatestRead)
+    val markedMessages: List<MarkedMessageInfo> = PirtchDatabase.threads.setReadSince(threadToLatestRead)
 
     if (Util.hasItems(markedMessages)) {
-      log("Updating past SignalDatabase.messages: " + markedMessages.size)
+      log("Updating past PirtchDatabase.messages: " + markedMessages.size)
       MarkReadReceiver.process(markedMessages)
     }
 
@@ -1043,7 +1043,7 @@ object SyncMessageProcessor {
       batchCache.requiresEarlyMessageProcessing()
     }
 
-    SignalStore.misc.lastSyncMessageSeenTimeMs = System.currentTimeMillis()
+    PirtchStore.misc.lastSyncMessageSeenTimeMs = System.currentTimeMillis()
 
     AppDependencies
       .messageNotifier
@@ -1060,7 +1060,7 @@ object SyncMessageProcessor {
       .mapNotNull { message ->
         val author = Recipient.externalPush(ACI.parseOrThrow(message.senderAci, message.senderAciBinary)).id
         if (message.timestamp != null) {
-          SignalDatabase.messages.getMessageFor(message.timestamp!!, author)
+          PirtchDatabase.messages.getMessageFor(message.timestamp!!, author)
         } else {
           warn(envelopeTimestamp, "Message timestamp null")
           null
@@ -1077,10 +1077,10 @@ object SyncMessageProcessor {
       Stories.enqueueAttachmentsFromStoryForDownloadSync(mediaMmsMessageRecord, false)
     }
 
-    SignalDatabase.messages.setIncomingMessagesViewed(toMarkViewed)
-    SignalDatabase.messages.setOutgoingGiftsRevealed(toMarkViewed)
+    PirtchDatabase.messages.setIncomingMessagesViewed(toMarkViewed)
+    PirtchDatabase.messages.setOutgoingGiftsRevealed(toMarkViewed)
 
-    SignalStore.misc.lastSyncMessageSeenTimeMs = System.currentTimeMillis()
+    PirtchStore.misc.lastSyncMessageSeenTimeMs = System.currentTimeMillis()
 
     AppDependencies.messageNotifier.apply {
       cancelDelayedNotifications()
@@ -1098,10 +1098,10 @@ object SyncMessageProcessor {
       warn(envelopeTimestamp, "Open message missing timestamp")
       return
     }
-    val record: MessageRecord? = SignalDatabase.messages.getMessageFor(timestamp, author)
+    val record: MessageRecord? = PirtchDatabase.messages.getMessageFor(timestamp, author)
 
     if (record != null) {
-      SignalDatabase.attachments.deleteAttachmentFilesForViewOnceMessage(record.id)
+      PirtchDatabase.attachments.deleteAttachmentFilesForViewOnceMessage(record.id)
     } else {
       warn(envelopeTimestamp.toString(), "Got a view-once open message for a message we don't have!")
       if (earlyMessageCacheEntry != null) {
@@ -1110,7 +1110,7 @@ object SyncMessageProcessor {
       }
     }
 
-    SignalStore.misc.lastSyncMessageSeenTimeMs = System.currentTimeMillis()
+    PirtchStore.misc.lastSyncMessageSeenTimeMs = System.currentTimeMillis()
 
     AppDependencies.messageNotifier.apply {
       cancelDelayedNotifications()
@@ -1136,7 +1136,7 @@ object SyncMessageProcessor {
 
         when (operation.type!!) {
           StickerPackOperation.Type.INSTALL -> jobManager.add(StickerPackDownloadJob.forInstall(packId, packKey, false))
-          StickerPackOperation.Type.REMOVE -> SignalDatabase.stickers.uninstallPacks(setOf(StickerPackId(packId)))
+          StickerPackOperation.Type.REMOVE -> PirtchDatabase.stickers.uninstallPacks(setOf(StickerPackId(packId)))
         }
       } else {
         warn("Received incomplete sticker pack operation sync.")
@@ -1148,19 +1148,19 @@ object SyncMessageProcessor {
     log(envelopeTimestamp, "Synchronize configuration message.")
 
     if (configurationMessage.readReceipts != null) {
-      SignalStore.settings.isReadReceiptsEnabled = configurationMessage.readReceipts!!
+      PirtchStore.settings.isReadReceiptsEnabled = configurationMessage.readReceipts!!
     }
 
     if (configurationMessage.unidentifiedDeliveryIndicators != null) {
-      SignalStore.settings.isShowUnidentifiedDeliveryIndicatorsEnabled = configurationMessage.unidentifiedDeliveryIndicators!!
+      PirtchStore.settings.isShowUnidentifiedDeliveryIndicatorsEnabled = configurationMessage.unidentifiedDeliveryIndicators!!
     }
 
     if (configurationMessage.typingIndicators != null) {
-      SignalStore.settings.isTypingIndicatorsEnabled = configurationMessage.typingIndicators!!
+      PirtchStore.settings.isTypingIndicatorsEnabled = configurationMessage.typingIndicators!!
     }
 
     if (configurationMessage.linkPreviews != null) {
-      SignalStore.settings.isLinkPreviewsEnabled = configurationMessage.linkPreviews!!
+      PirtchStore.settings.isLinkPreviewsEnabled = configurationMessage.linkPreviews!!
     }
   }
 
@@ -1191,7 +1191,7 @@ object SyncMessageProcessor {
 
     log(envelopeTimestamp, "Synchronize block message. Counts: (ACI: ${blockedAcis.size}, E164: ${blockedE164s.size}, Group: ${blockedGroups.size})")
 
-    SignalDatabase.recipients.applyBlockedUpdate(blockedE164s, blockedAcis, blockedGroups)
+    PirtchDatabase.recipients.applyBlockedUpdate(blockedE164s, blockedAcis, blockedGroups)
   }
 
   private fun handleSynchronizeFetchMessage(fetchType: FetchLatest.Type, envelopeTimestamp: Long) {
@@ -1218,64 +1218,64 @@ object SyncMessageProcessor {
       return
     }
 
-    val threadId: Long = SignalDatabase.threads.getOrCreateThreadIdFor(recipient)
+    val threadId: Long = PirtchDatabase.threads.getOrCreateThreadIdFor(recipient)
 
     when (response.type) {
       MessageRequestResponse.Type.ACCEPT -> {
         val wasBlocked = recipient.isBlocked
-        SignalDatabase.recipients.setProfileSharing(recipient.id, true)
-        SignalDatabase.recipients.setBlocked(recipient.id, false, 0)
+        PirtchDatabase.recipients.setProfileSharing(recipient.id, true)
+        PirtchDatabase.recipients.setBlocked(recipient.id, false, 0)
         if (recipient.isPushV2Group) {
           log("Message request for a GV2 group was accepted on another device. Ensuring our profile key is up to date in the group.")
           AppDependencies.jobManager.add(GroupV2UpdateSelfProfileKeyJob.withoutLimits(recipient.requireGroupId().requireV2()))
         }
         if (wasBlocked) {
-          SignalDatabase.messages.insertMessageOutbox(
+          PirtchDatabase.messages.insertMessageOutbox(
             message = OutgoingMessage.unblockedMessage(recipient, System.currentTimeMillis(), TimeUnit.SECONDS.toMillis(recipient.expiresInSeconds.toLong())),
             threadId = threadId
           )
         } else {
-          SignalDatabase.messages.insertMessageOutbox(
+          PirtchDatabase.messages.insertMessageOutbox(
             message = OutgoingMessage.messageRequestAcceptMessage(recipient, System.currentTimeMillis(), TimeUnit.SECONDS.toMillis(recipient.expiresInSeconds.toLong())),
             threadId = threadId
           )
         }
       }
       MessageRequestResponse.Type.DELETE -> {
-        SignalDatabase.recipients.setProfileSharing(recipient.id, false)
+        PirtchDatabase.recipients.setProfileSharing(recipient.id, false)
         if (threadId > 0) {
-          SignalDatabase.threads.deleteConversation(threadId, syncThreadDelete = false)
+          PirtchDatabase.threads.deleteConversation(threadId, syncThreadDelete = false)
         }
       }
       MessageRequestResponse.Type.BLOCK -> {
-        SignalDatabase.recipients.setBlocked(recipient.id, true, envelopeTimestamp)
+        PirtchDatabase.recipients.setBlocked(recipient.id, true, envelopeTimestamp)
         RecipientUtil.updateProfileSharingAfterBlock(recipient, true)
-        SignalDatabase.messages.insertMessageOutbox(
+        PirtchDatabase.messages.insertMessageOutbox(
           message = OutgoingMessage.blockedMessage(recipient, System.currentTimeMillis(), TimeUnit.SECONDS.toMillis(recipient.expiresInSeconds.toLong())),
           threadId = threadId
         )
       }
       MessageRequestResponse.Type.BLOCK_AND_DELETE -> {
-        SignalDatabase.recipients.setBlocked(recipient.id, true, envelopeTimestamp)
+        PirtchDatabase.recipients.setBlocked(recipient.id, true, envelopeTimestamp)
         RecipientUtil.updateProfileSharingAfterBlock(recipient, true)
         if (threadId > 0) {
-          SignalDatabase.threads.deleteConversation(threadId, syncThreadDelete = false)
+          PirtchDatabase.threads.deleteConversation(threadId, syncThreadDelete = false)
         }
       }
       MessageRequestResponse.Type.SPAM -> {
-        SignalDatabase.messages.insertMessageOutbox(
+        PirtchDatabase.messages.insertMessageOutbox(
           message = OutgoingMessage.reportSpamMessage(recipient, System.currentTimeMillis(), TimeUnit.SECONDS.toMillis(recipient.expiresInSeconds.toLong())),
           threadId = threadId
         )
       }
       MessageRequestResponse.Type.BLOCK_AND_SPAM -> {
-        SignalDatabase.recipients.setBlocked(recipient.id, true, envelopeTimestamp)
+        PirtchDatabase.recipients.setBlocked(recipient.id, true, envelopeTimestamp)
         RecipientUtil.updateProfileSharingAfterBlock(recipient, true)
-        SignalDatabase.messages.insertMessageOutbox(
+        PirtchDatabase.messages.insertMessageOutbox(
           message = OutgoingMessage.reportSpamMessage(recipient, System.currentTimeMillis(), TimeUnit.SECONDS.toMillis(recipient.expiresInSeconds.toLong())),
           threadId = threadId
         )
-        SignalDatabase.messages.insertMessageOutbox(
+        PirtchDatabase.messages.insertMessageOutbox(
           message = OutgoingMessage.blockedMessage(recipient, System.currentTimeMillis(), TimeUnit.SECONDS.toMillis(recipient.expiresInSeconds.toLong())),
           threadId = threadId
         )
@@ -1315,7 +1315,7 @@ object SyncMessageProcessor {
 
     val uuid = UUID.randomUUID()
     try {
-      SignalDatabase.payments
+      PirtchDatabase.payments
         .createSuccessfulPayment(
           uuid,
           recipientId,
@@ -1336,7 +1336,7 @@ object SyncMessageProcessor {
   }
 
   private fun handleSynchronizeKeys(keys: SyncMessage.Keys, envelopeTimestamp: Long) {
-    if (SignalStore.account.isLinkedDevice) {
+    if (PirtchStore.account.isLinkedDevice) {
       log(envelopeTimestamp, "Synchronize keys.")
     } else {
       log(envelopeTimestamp, "Primary device ignores synchronize keys.")
@@ -1344,17 +1344,17 @@ object SyncMessageProcessor {
     }
 
     if (keys.accountEntropyPool != null) {
-      SignalStore.account.setAccountEntropyPoolFromPrimaryDevice(AccountEntropyPool(keys.accountEntropyPool!!))
+      PirtchStore.account.setAccountEntropyPoolFromPrimaryDevice(AccountEntropyPool(keys.accountEntropyPool!!))
     }
 
     if (keys.mediaRootBackupKey != null) {
-      SignalStore.backup.mediaRootBackupKey = MediaRootBackupKey(keys.mediaRootBackupKey!!.toByteArray())
+      PirtchStore.backup.mediaRootBackupKey = MediaRootBackupKey(keys.mediaRootBackupKey!!.toByteArray())
     }
   }
 
   @Throws(IOException::class)
   private fun handleSynchronizeContacts(contactsMessage: SyncMessage.Contacts, envelopeTimestamp: Long) {
-    if (SignalStore.account.isLinkedDevice) {
+    if (PirtchStore.account.isLinkedDevice) {
       log(envelopeTimestamp, "Synchronize contacts.")
     } else {
       log(envelopeTimestamp, "Primary device ignores synchronize contacts.")
@@ -1366,7 +1366,7 @@ object SyncMessageProcessor {
       return
     }
 
-    val attachment: SignalServiceAttachmentPointer = contactsMessage.blob!!.toSignalServiceAttachmentPointer()
+    val attachment: PirtchServiceAttachmentPointer = contactsMessage.blob!!.toPirtchServiceAttachmentPointer()
 
     AppDependencies.jobManager.add(MultiDeviceContactSyncJob(attachment))
   }
@@ -1389,12 +1389,12 @@ object SyncMessageProcessor {
     val callId = callLogEvent.callId?.let { CallId(it) }
     val peer: RecipientId? = callLogEvent.conversationId?.let { byteString ->
       ACI.parseOrNull(byteString)?.let { RecipientIds.from(it) }
-        ?: GroupId.pushOrNull(byteString.toByteArray())?.let { SignalDatabase.recipients.getByGroupId(it).orNull() }
-        ?: CallLinkRoomId.fromBytes(byteString.toByteArray()).let { SignalDatabase.recipients.getByCallLinkRoomId(it).orNull() }
+        ?: GroupId.pushOrNull(byteString.toByteArray())?.let { PirtchDatabase.recipients.getByGroupId(it).orNull() }
+        ?: CallLinkRoomId.fromBytes(byteString.toByteArray()).let { PirtchDatabase.recipients.getByCallLinkRoomId(it).orNull() }
     }
 
     if (callId != null && peer != null) {
-      val call = SignalDatabase.calls.getCallById(callId.longValue(), peer)
+      val call = PirtchDatabase.calls.getCallById(callId.longValue(), peer)
 
       if (call != null) {
         log(envelopeTimestamp, "Synchronizing call log event with exact call data.")
@@ -1414,12 +1414,12 @@ object SyncMessageProcessor {
   private fun synchronizeCallLogEventViaTimestamp(envelopeTimestamp: Long, eventType: CallLogEvent.Type?, timestamp: Long, peer: RecipientId?) {
     when (eventType) {
       CallLogEvent.Type.CLEAR -> {
-        SignalDatabase.calls.deleteNonAdHocCallEventsOnOrBefore(timestamp)
-        SignalDatabase.callLinks.deleteNonAdminCallLinksOnOrBefore(timestamp)
+        PirtchDatabase.calls.deleteNonAdHocCallEventsOnOrBefore(timestamp)
+        PirtchDatabase.callLinks.deleteNonAdminCallLinksOnOrBefore(timestamp)
       }
 
       CallLogEvent.Type.MARKED_AS_READ -> {
-        SignalDatabase.calls.markAllCallEventsRead(timestamp, envelopeTimestamp)
+        PirtchDatabase.calls.markAllCallEventsRead(timestamp, envelopeTimestamp)
       }
 
       CallLogEvent.Type.MARKED_AS_READ_IN_CONVERSATION -> {
@@ -1428,7 +1428,7 @@ object SyncMessageProcessor {
           return
         }
 
-        SignalDatabase.calls.markAllCallEventsWithPeerBeforeTimestampRead(peer, timestamp, envelopeTimestamp)
+        PirtchDatabase.calls.markAllCallEventsWithPeerBeforeTimestampRead(peer, timestamp, envelopeTimestamp)
       }
 
       else -> log(envelopeTimestamp, "Synchronize call log event has an invalid type $eventType, ignoring.")
@@ -1450,9 +1450,9 @@ object SyncMessageProcessor {
 
     val roomId = CallLinkRoomId.fromCallLinkRootKey(callLinkRootKey)
 
-    if (SignalDatabase.callLinks.callLinkExists(roomId)) {
+    if (PirtchDatabase.callLinks.callLinkExists(roomId)) {
       log(envelopeTimestamp, "Synchronize call link for a link we already know about. Updating credentials.")
-      SignalDatabase.callLinks.updateCallLinkCredentials(
+      PirtchDatabase.callLinks.updateCallLinkCredentials(
         roomId,
         CallLinkCredentials(
           callLinkUpdate.rootKey!!.toByteArray(),
@@ -1461,7 +1461,7 @@ object SyncMessageProcessor {
       )
     } else {
       log(envelopeTimestamp, "Synchronize call link for a link we do not know about. Inserting.")
-      SignalDatabase.callLinks.insertCallLink(
+      PirtchDatabase.callLinks.insertCallLink(
         CallLinkTable.CallLink(
           recipientId = RecipientId.UNKNOWN,
           roomId = roomId,
@@ -1469,7 +1469,7 @@ object SyncMessageProcessor {
             linkKeyBytes = callLinkRootKey.keyBytes,
             adminPassBytes = callLinkUpdate.adminPasskey?.toByteArray()
           ),
-          state = SignalCallLinkState(),
+          state = PirtchCallLinkState(),
           deletionTimestamp = 0L
         )
       )
@@ -1497,7 +1497,7 @@ object SyncMessageProcessor {
 
     log(envelopeTimestamp, "Synchronize call event call: $callId")
 
-    val call = SignalDatabase.calls.getCallById(callId, recipientId)
+    val call = PirtchDatabase.calls.getCallById(callId, recipientId)
     if (call != null) {
       val typeMismatch = call.type != type
       val directionMismatch = call.direction != direction
@@ -1506,14 +1506,14 @@ object SyncMessageProcessor {
       if (typeMismatch || directionMismatch || peerMismatch) {
         warn(envelopeTimestamp, "Call event sync message is not valid for existing call record, ignoring. type: $type direction: $direction event: $event peerMismatch: $peerMismatch")
       } else if (event == CallTable.Event.DELETE) {
-        SignalDatabase.calls.markCallDeletedFromSyncEvent(call)
+        PirtchDatabase.calls.markCallDeletedFromSyncEvent(call)
       } else {
-        SignalDatabase.calls.updateOneToOneCall(callId, event)
+        PirtchDatabase.calls.updateOneToOneCall(callId, event)
       }
     } else if (event == CallTable.Event.DELETE) {
-      SignalDatabase.calls.insertDeletedCallFromSyncEvent(callId, recipientId, type, direction, timestamp)
+      PirtchDatabase.calls.insertDeletedCallFromSyncEvent(callId, recipientId, type, direction, timestamp)
     } else {
-      SignalDatabase.calls.insertOneToOneCall(callId, timestamp, recipientId, type, direction, event, fromSync = true)
+      PirtchDatabase.calls.insertOneToOneCall(callId, timestamp, recipientId, type, direction, event, fromSync = true)
     }
   }
 
@@ -1534,7 +1534,7 @@ object SyncMessageProcessor {
       }
 
       val recipient = resolveCallLinkRecipient(callEvent)
-      SignalDatabase.calls.insertOrUpdateAdHocCallFromRemoteObserveEvent(
+      PirtchDatabase.calls.insertOrUpdateAdHocCallFromRemoteObserveEvent(
         callRecipient = recipient,
         timestamp = callEvent.timestamp!!,
         callId = callId
@@ -1567,7 +1567,7 @@ object SyncMessageProcessor {
       return
     }
 
-    val call = SignalDatabase.calls.getCallById(callId, recipient.id)
+    val call = PirtchDatabase.calls.getCallById(callId, recipient.id)
 
     if (call != null) {
       if (call.type !== type) {
@@ -1575,23 +1575,23 @@ object SyncMessageProcessor {
         return
       }
       when (event) {
-        CallTable.Event.DELETE -> SignalDatabase.calls.markCallDeletedFromSyncEvent(call)
+        CallTable.Event.DELETE -> PirtchDatabase.calls.markCallDeletedFromSyncEvent(call)
         CallTable.Event.ACCEPTED -> {
           if (call.timestamp > timestamp) {
-            SignalDatabase.calls.setTimestamp(call.callId, recipient.id, timestamp)
+            PirtchDatabase.calls.setTimestamp(call.callId, recipient.id, timestamp)
           }
           if (direction == CallTable.Direction.INCOMING) {
-            SignalDatabase.calls.acceptIncomingGroupCall(call)
+            PirtchDatabase.calls.acceptIncomingGroupCall(call)
           } else {
-            SignalDatabase.calls.acceptOutgoingGroupCall(call)
+            PirtchDatabase.calls.acceptOutgoingGroupCall(call)
           }
         }
         CallTable.Event.NOT_ACCEPTED -> {
           if (call.timestamp > timestamp) {
-            SignalDatabase.calls.setTimestamp(call.callId, recipient.id, timestamp)
+            PirtchDatabase.calls.setTimestamp(call.callId, recipient.id, timestamp)
           }
           if (callEvent.direction == SyncMessage.CallEvent.Direction.INCOMING) {
-            SignalDatabase.calls.declineIncomingGroupCall(call)
+            PirtchDatabase.calls.declineIncomingGroupCall(call)
           } else {
             warn(envelopeTimestamp, "Invalid direction OUTGOING for event NOT_ACCEPTED")
           }
@@ -1600,11 +1600,11 @@ object SyncMessageProcessor {
       }
     } else {
       when (event) {
-        CallTable.Event.DELETE -> SignalDatabase.calls.insertDeletedCallFromSyncEvent(callEvent.callId!!, recipient.id, type, direction, timestamp)
-        CallTable.Event.ACCEPTED -> SignalDatabase.calls.insertAcceptedGroupCall(callEvent.callId!!, recipient.id, direction, timestamp)
+        CallTable.Event.DELETE -> PirtchDatabase.calls.insertDeletedCallFromSyncEvent(callEvent.callId!!, recipient.id, type, direction, timestamp)
+        CallTable.Event.ACCEPTED -> PirtchDatabase.calls.insertAcceptedGroupCall(callEvent.callId!!, recipient.id, direction, timestamp)
         CallTable.Event.NOT_ACCEPTED -> {
           if (callEvent.direction == SyncMessage.CallEvent.Direction.INCOMING) {
-            SignalDatabase.calls.insertDeclinedGroupCall(callEvent.callId!!, recipient.id, timestamp)
+            PirtchDatabase.calls.insertDeclinedGroupCall(callEvent.callId!!, recipient.id, timestamp)
           } else {
             warn(envelopeTimestamp, "Invalid direction OUTGOING for event NOT_ACCEPTED for non-existing call")
           }
@@ -1616,7 +1616,7 @@ object SyncMessageProcessor {
 
   private fun resolveCallLinkRecipient(callEvent: SyncMessage.CallEvent): Recipient {
     val callLinkRoomId = CallLinkRoomId.fromBytes(callEvent.conversationId!!.toByteArray())
-    val callLink = SignalDatabase.callLinks.getOrCreateCallLinkByRoomId(callLinkRoomId)
+    val callLink = PirtchDatabase.callLinks.getOrCreateCallLinkByRoomId(callLinkRoomId)
     return Recipient.resolved(callLink.recipientId)
   }
 
@@ -1650,7 +1650,7 @@ object SyncMessageProcessor {
       .mapNotNull { it.toSyncMessageId(envelopeTimestamp) }
       .toList()
 
-    val unhandled: List<MessageTable.SyncMessageId> = SignalDatabase.messages.deleteMessages(messagesToDelete)
+    val unhandled: List<MessageTable.SyncMessageId> = PirtchDatabase.messages.deleteMessages(messagesToDelete)
 
     for (syncMessage in unhandled) {
       warn(envelopeTimestamp, "[handleSynchronizeDeleteForMe] Could not find matching message! timestamp: ${syncMessage.timetamp}  author: ${syncMessage.recipientId}")
@@ -1673,24 +1673,24 @@ object SyncMessageProcessor {
         continue
       }
 
-      val threadId = SignalDatabase.threads.getThreadIdFor(threadRecipientId)
+      val threadId = PirtchDatabase.threads.getThreadIdFor(threadRecipientId)
       if (threadId == null) {
         log(envelopeTimestamp, "[handleSynchronizeDeleteForMe] No thread for matching conversation for recipient: $threadRecipientId")
         continue
       }
 
-      var latestReceivedAt = SignalDatabase.messages.getLatestReceivedAt(threadId, delete.mostRecentMessages.mapNotNull { it.toSyncMessageId(envelopeTimestamp) })
+      var latestReceivedAt = PirtchDatabase.messages.getLatestReceivedAt(threadId, delete.mostRecentMessages.mapNotNull { it.toSyncMessageId(envelopeTimestamp) })
 
       if (latestReceivedAt == null && delete.mostRecentNonExpiringMessages.isNotEmpty()) {
         log(envelopeTimestamp, "[handleSynchronizeDeleteForMe] Using backup non-expiring messages")
-        latestReceivedAt = SignalDatabase.messages.getLatestReceivedAt(threadId, delete.mostRecentNonExpiringMessages.mapNotNull { it.toSyncMessageId(envelopeTimestamp) })
+        latestReceivedAt = PirtchDatabase.messages.getLatestReceivedAt(threadId, delete.mostRecentNonExpiringMessages.mapNotNull { it.toSyncMessageId(envelopeTimestamp) })
       }
 
       if (latestReceivedAt != null) {
-        SignalDatabase.threads.trimThread(threadId = threadId, syncThreadTrimDeletes = false, trimBeforeDate = latestReceivedAt, inclusive = true)
+        PirtchDatabase.threads.trimThread(threadId = threadId, syncThreadTrimDeletes = false, trimBeforeDate = latestReceivedAt, inclusive = true)
 
         if (delete.isFullDelete == true) {
-          val deleted = SignalDatabase.threads.deleteConversationIfContainsOnlyLocal(threadId)
+          val deleted = PirtchDatabase.threads.deleteConversationIfContainsOnlyLocal(threadId)
 
           if (deleted) {
             log(envelopeTimestamp, "[handleSynchronizeDeleteForMe] Deleted thread with only local remaining")
@@ -1711,13 +1711,13 @@ object SyncMessageProcessor {
         continue
       }
 
-      val threadId = SignalDatabase.threads.getThreadIdFor(threadRecipientId)
+      val threadId = PirtchDatabase.threads.getThreadIdFor(threadRecipientId)
       if (threadId == null) {
         log(envelopeTimestamp, "[handleSynchronizeDeleteForMe] No thread for matching conversation for recipient: $threadRecipientId")
         continue
       }
 
-      val deleted = SignalDatabase.threads.deleteConversationIfContainsOnlyLocal(threadId)
+      val deleted = PirtchDatabase.threads.deleteConversationIfContainsOnlyLocal(threadId)
       if (!deleted) {
         log(envelopeTimestamp, "[handleSynchronizeDeleteForMe] Thread is not local only or already empty recipient: $threadRecipientId thread: $threadId")
       }
@@ -1730,7 +1730,7 @@ object SyncMessageProcessor {
         delete.toSyncAttachmentId(delete.targetMessage?.toSyncMessageId(envelopeTimestamp), envelopeTimestamp)
       }
 
-    val unhandled: List<MessageTable.SyncMessageId> = SignalDatabase.attachments.deleteAttachments(toDelete)
+    val unhandled: List<MessageTable.SyncMessageId> = PirtchDatabase.attachments.deleteAttachments(toDelete)
 
     for (syncMessage in unhandled) {
       warn(envelopeTimestamp, "[handleSynchronizeDeleteForMe] Could not find matching message for attachment delete! timestamp: ${syncMessage.timetamp}  author: ${syncMessage.recipientId}")
@@ -1745,7 +1745,7 @@ object SyncMessageProcessor {
   }
 
   private fun handleSynchronizeAttachmentBackfillRequest(request: SyncMessage.AttachmentBackfillRequest, timestamp: Long) {
-    if (SignalStore.account.isLinkedDevice) {
+    if (PirtchStore.account.isLinkedDevice) {
       log(timestamp, "[AttachmentBackfillRequest] Linked device ignores attachment backfill request.")
       return
     }
@@ -1769,14 +1769,14 @@ object SyncMessageProcessor {
       return
     }
 
-    val threadId = SignalDatabase.threads.getThreadIdFor(conversationRecipientId)
+    val threadId = PirtchDatabase.threads.getThreadIdFor(conversationRecipientId)
     if (threadId == null) {
       warn(timestamp, "[AttachmentBackfillRequest] No thread exists for the conversation! Enqueuing a 'missing' response.")
       MultiDeviceAttachmentBackfillMissingJob.enqueue(request.targetMessage!!, request.targetConversation!!)
       return
     }
 
-    val messageId: Long? = SignalDatabase.messages.getMessageIdOrNull(syncMessageId, threadId)
+    val messageId: Long? = PirtchDatabase.messages.getMessageIdOrNull(syncMessageId, threadId)
     if (messageId == null) {
       warn(timestamp, "[AttachmentBackfillRequest] Unable to find message! Enqueuing a 'missing' response.")
       MultiDeviceAttachmentBackfillMissingJob.enqueue(request.targetMessage!!, request.targetConversation!!)
@@ -1806,7 +1806,7 @@ object SyncMessageProcessor {
   }
 
   private fun handleSynchronizeAttachmentBackfillResponse(response: AttachmentBackfillResponse, timestamp: Long) {
-    if (SignalStore.account.isPrimaryDevice) {
+    if (PirtchStore.account.isPrimaryDevice) {
       log(timestamp, "[AttachmentBackfillResponse] Primary device ignores attachment backfill response.")
       return
     }
@@ -1828,13 +1828,13 @@ object SyncMessageProcessor {
       return
     }
 
-    val threadId = SignalDatabase.threads.getThreadIdFor(conversationRecipientId)
+    val threadId = PirtchDatabase.threads.getThreadIdFor(conversationRecipientId)
     if (threadId == null) {
       warn(timestamp, "[AttachmentBackfillResponse] No thread for conversation; dropping.")
       return
     }
 
-    val messageId = SignalDatabase.messages.getMessageIdOrNull(syncMessageId, threadId)
+    val messageId = PirtchDatabase.messages.getMessageIdOrNull(syncMessageId, threadId)
     if (messageId == null) {
       warn(timestamp, "[AttachmentBackfillResponse] Unable to find local message; dropping.")
       return
@@ -1845,7 +1845,7 @@ object SyncMessageProcessor {
       val attachments = AttachmentBackfill.backfillAttachmentsForMessage(messageId)
         .filterNot { it.transferState == AttachmentTable.TRANSFER_PROGRESS_DONE }
       for (attachment in attachments) {
-        SignalDatabase.attachments.setTransferProgressFailed(attachment.attachmentId, messageId)
+        PirtchDatabase.attachments.setTransferProgressFailed(attachment.attachmentId, messageId)
       }
       AttachmentBackfill.onResponseMessageNotFound(messageId, threadId)
       return
@@ -1901,23 +1901,23 @@ object SyncMessageProcessor {
   private fun handleSynchronizePniChangeNumber(envelope: Envelope, metadata: EnvelopeMetadata, pniChangeNumber: SyncMessage.PniChangeNumber) {
     val timestamp = envelope.clientTimestamp!!
 
-    if (SignalStore.account.isPrimaryDevice) {
+    if (PirtchStore.account.isPrimaryDevice) {
       warn(timestamp, "Received a PniChangeNumber sync message on the primary device. Bailing.")
       return
     }
 
-    if (metadata.sourceDeviceId != SignalServiceAddress.DEFAULT_DEVICE_ID) {
+    if (metadata.sourceDeviceId != PirtchServiceAddress.DEFAULT_DEVICE_ID) {
       warn(timestamp, "Received a PniChangeNumber sync message from a non-primary device (${metadata.sourceDeviceId}). Bailing.")
       return
     }
 
-    if (SignalStore.account.aci == null) {
+    if (PirtchStore.account.aci == null) {
       warn(timestamp, "Received a PniChangeNumber sync message but no local ACI is set. Bailing.")
       return
     }
 
     val envelopeServerTimestamp = envelope.serverTimestamp ?: 0L
-    val lastAppliedServerTimestamp = SignalStore.misc.lastAppliedPniChangeServerTimestamp
+    val lastAppliedServerTimestamp = PirtchStore.misc.lastAppliedPniChangeServerTimestamp
     if (envelopeServerTimestamp <= lastAppliedServerTimestamp) {
       warn(timestamp, "PniChangeNumber sync serverTimestamp ($envelopeServerTimestamp) is not newer than the last applied ($lastAppliedServerTimestamp). Treating as a replay and bailing.")
       return
@@ -1943,7 +1943,7 @@ object SyncMessageProcessor {
     val registrationId = pniChangeNumber.registrationId
     val newE164 = pniChangeNumber.newE164
 
-    if (identityKeyPairBytes == null || signedPreKeyBytes == null || registrationId == null || registrationId <= 0 || newE164.isNullOrEmpty() || !SignalE164Util.isPotentialE164(newE164)) {
+    if (identityKeyPairBytes == null || signedPreKeyBytes == null || registrationId == null || registrationId <= 0 || newE164.isNullOrEmpty() || !PirtchE164Util.isPotentialE164(newE164)) {
       warn(timestamp, "PniChangeNumber sync message is missing or has an invalid required field. Bailing.")
       return
     }
@@ -1973,17 +1973,17 @@ object SyncMessageProcessor {
 
     // The primary already submitted these per-device prekeys to the server as part of the
     // change-number request, so they are registered server-side from this device's perspective.
-    val pniMetadataStore = SignalStore.account.pniPreKeys
+    val pniMetadataStore = PirtchStore.account.pniPreKeys
     pniMetadataStore.isSignedPreKeyRegistered = true
     if (pniLastResortKyberPreKey != null) {
       pniMetadataStore.lastResortKyberPreKeyId = pniLastResortKyberPreKey.id
     }
 
     // Rotate the primary-generated keys as soon as possible so we don't rely on them long-term.
-    SignalStore.misc.forcePniSignedPreKeyRotation = true
+    PirtchStore.misc.forcePniSignedPreKeyRotation = true
     AppDependencies.jobManager.add(PreKeysSyncJob.create(forceRotationRequested = true))
 
-    SignalStore.misc.lastAppliedPniChangeServerTimestamp = envelopeServerTimestamp
+    PirtchStore.misc.lastAppliedPniChangeServerTimestamp = envelopeServerTimestamp
   }
 
   private fun applyAttachmentData(
@@ -2000,19 +2000,19 @@ object SyncMessageProcessor {
     }
 
     if (remote.status == AttachmentBackfillResponse.AttachmentData.Status.TERMINAL_ERROR) {
-      SignalDatabase.attachments.setTransferProgressPermanentFailure(local.attachmentId, messageId)
+      PirtchDatabase.attachments.setTransferProgressPermanentFailure(local.attachmentId, messageId)
       return BackfillApplyResult.TERMINAL
     }
 
     val attachment = remote.attachment?.toPointer() ?: return BackfillApplyResult.SKIPPED
 
-    val updated = SignalDatabase.attachments.updatePointerFromBackfill(local.attachmentId, attachment)
+    val updated = PirtchDatabase.attachments.updatePointerFromBackfill(local.attachmentId, attachment)
     if (!updated) {
-      SignalDatabase.attachments.setTransferProgressPermanentFailure(local.attachmentId, messageId)
+      PirtchDatabase.attachments.setTransferProgressPermanentFailure(local.attachmentId, messageId)
       return BackfillApplyResult.TERMINAL
     }
 
-    SignalDatabase.runPostSuccessfulTransaction {
+    PirtchDatabase.runPostSuccessfulTransaction {
       AppDependencies.jobManager.add(
         AttachmentDownloadJob(
           messageId = messageId,
@@ -2035,7 +2035,7 @@ object SyncMessageProcessor {
     log(envelope.clientTimestamp!!, "Synchronize sent poll creation message.")
 
     val recipient = getSyncMessageDestination(sent)
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(recipient)
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(recipient)
 
     val expiresInMillis = message.expireTimerDuration.inWholeMilliseconds
     if (recipient.expiresInSeconds != message.expireTimerDuration.inWholeSeconds.toInt() || ((message.expireTimerVersion ?: -1) > recipient.expireTimerVersion)) {
@@ -2057,7 +2057,7 @@ object SyncMessageProcessor {
     )
 
     val receiptStatus = if (recipient.isGroup) GroupReceiptTable.STATUS_UNKNOWN else GroupReceiptTable.STATUS_UNDELIVERED
-    val messageId = SignalDatabase.messages.insertMessageOutbox(outgoingMessage, threadId, false, receiptStatus, null).messageId
+    val messageId = PirtchDatabase.messages.insertMessageOutbox(outgoingMessage, threadId, false, receiptStatus, null).messageId
 
     if (recipient.isGroup) {
       updateGroupReceiptStatus(sent, messageId, recipient.requireGroupId())
@@ -2065,10 +2065,10 @@ object SyncMessageProcessor {
 
     log(envelope.clientTimestamp!!, "Inserted sync poll create message as messageId $messageId")
 
-    SignalDatabase.messages.markAsSent(messageId)
+    PirtchDatabase.messages.markAsSent(messageId)
 
     if (expiresInMillis > 0) {
-      SignalDatabase.messages.markExpireStarted(messageId, sent.expirationStartTimestamp ?: sent.timestamp!!)
+      PirtchDatabase.messages.markExpireStarted(messageId, sent.expirationStartTimestamp ?: sent.timestamp!!)
       AppDependencies.expiringMessageManager.scheduleDeletion(messageId, recipient.isGroup, sent.expirationStartTimestamp ?: sent.timestamp!!, expiresInMillis)
     }
 
@@ -2086,7 +2086,7 @@ object SyncMessageProcessor {
     log(envelope.clientTimestamp!!, "Synchronize sent poll terminate message")
 
     val recipient = getSyncMessageDestination(sent)
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(recipient)
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(recipient)
 
     val expiresInMillis = message.expireTimerDuration.inWholeMilliseconds
     if (recipient.expiresInSeconds != message.expireTimerDuration.inWholeSeconds.toInt() || ((message.expireTimerVersion ?: -1) > recipient.expireTimerVersion)) {
@@ -2094,7 +2094,7 @@ object SyncMessageProcessor {
     }
 
     val pollTerminate = message.pollTerminate!!
-    val targetMessage = SignalDatabase.messages.getMessageFor(pollTerminate.targetSentTimestamp!!, Recipient.self().id)
+    val targetMessage = PirtchDatabase.messages.getMessageFor(pollTerminate.targetSentTimestamp!!, Recipient.self().id)
     if (targetMessage == null) {
       warn(envelope.clientTimestamp!!, "Unable to find target message for poll termination. Putting in early message cache.")
       if (earlyMessageCacheEntry != null) {
@@ -2104,13 +2104,13 @@ object SyncMessageProcessor {
       return -1
     }
 
-    val targetThreadId = SignalDatabase.threads.getRecipientIdForThreadId(targetMessage.threadId)
+    val targetThreadId = PirtchDatabase.threads.getRecipientIdForThreadId(targetMessage.threadId)
     if (threadId != targetMessage.threadId) {
       warn(envelope.clientTimestamp!!, "Target thread does not match. $threadId $targetThreadId")
       return -1
     }
 
-    val poll = SignalDatabase.polls.getPoll(targetMessage.id)
+    val poll = PirtchDatabase.polls.getPoll(targetMessage.id)
     if (poll == null) {
       warn(envelope.clientTimestamp!!, "Unable to find poll for poll termination. Dropping.")
       return -1
@@ -2130,13 +2130,13 @@ object SyncMessageProcessor {
     )
 
     val receiptStatus = if (recipient.isGroup) GroupReceiptTable.STATUS_UNKNOWN else GroupReceiptTable.STATUS_UNDELIVERED
-    val messageId = SignalDatabase.messages.insertMessageOutbox(outgoingMessage, threadId, false, receiptStatus, null).messageId
-    SignalDatabase.messages.markAsSent(messageId)
+    val messageId = PirtchDatabase.messages.insertMessageOutbox(outgoingMessage, threadId, false, receiptStatus, null).messageId
+    PirtchDatabase.messages.markAsSent(messageId)
 
     log(envelope.clientTimestamp!!, "Inserted sync poll end message as messageId $messageId")
 
     if (expiresInMillis > 0) {
-      SignalDatabase.messages.markExpireStarted(messageId, sent.expirationStartTimestamp ?: sent.timestamp!!)
+      PirtchDatabase.messages.markExpireStarted(messageId, sent.expirationStartTimestamp ?: sent.timestamp!!)
       AppDependencies.expiringMessageManager.scheduleDeletion(messageId, recipient.isGroup, sent.expirationStartTimestamp ?: sent.timestamp!!, expiresInMillis)
     }
 
@@ -2154,7 +2154,7 @@ object SyncMessageProcessor {
     log(envelope.clientTimestamp!!, "Synchronize pinned message")
 
     val recipient = getSyncMessageDestination(sent)
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(recipient)
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(recipient)
 
     val expiresInMillis = message.expireTimerDuration.inWholeMilliseconds
     if (recipient.expiresInSeconds != message.expireTimerDuration.inWholeSeconds.toInt() || ((message.expireTimerVersion ?: -1) > recipient.expireTimerVersion)) {
@@ -2169,7 +2169,7 @@ object SyncMessageProcessor {
     }
 
     val targetAuthor = Recipient.externalPush(targetAuthorServiceId)
-    val targetMessage = SignalDatabase.messages.getMessageFor(pinMessage.targetSentTimestamp!!, targetAuthor.id)
+    val targetMessage = PirtchDatabase.messages.getMessageFor(pinMessage.targetSentTimestamp!!, targetAuthor.id)
     if (targetMessage == null) {
       warn(envelope.clientTimestamp!!, "Unable to find target message for sync message. Putting in early message cache.")
       if (earlyMessageCacheEntry != null) {
@@ -2198,13 +2198,13 @@ object SyncMessageProcessor {
       messageExtras = MessageExtras(pinnedMessage = PinnedMessage(pinnedMessageId = targetMessageId, targetAuthorAci = pinMessage.targetAuthorAciBinary!!, targetTimestamp = pinMessage.targetSentTimestamp!!, pinDurationInSeconds = duration))
     )
 
-    val messageId = SignalDatabase.messages.insertMessageOutbox(outgoingMessage, threadId, false, GroupReceiptTable.STATUS_UNKNOWN, null).messageId
-    SignalDatabase.messages.markAsSent(messageId)
+    val messageId = PirtchDatabase.messages.insertMessageOutbox(outgoingMessage, threadId, false, GroupReceiptTable.STATUS_UNKNOWN, null).messageId
+    PirtchDatabase.messages.markAsSent(messageId)
 
     log(envelope.clientTimestamp!!, "Inserted sync pin message as messageId $messageId")
 
     if (expiresInMillis > 0) {
-      SignalDatabase.messages.markExpireStarted(messageId, sent.expirationStartTimestamp ?: sent.timestamp!!)
+      PirtchDatabase.messages.markExpireStarted(messageId, sent.expirationStartTimestamp ?: sent.timestamp!!)
       AppDependencies.expiringMessageManager.scheduleDeletion(messageId, recipient.isGroup, sent.expirationStartTimestamp ?: sent.timestamp!!, expiresInMillis)
     }
 
@@ -2214,7 +2214,7 @@ object SyncMessageProcessor {
   private fun handleSynchronizeUsernameChange(timestamp: Long) {
     log(timestamp, "[handleSynchronizeUsernameChange] Synchronize username change. Resetting KT.")
 
-    KeyTransparencyApi.reset(aci = SignalStore.account.requireAci().libSignalAci, field = KeyTransparency.AccountDataField.USERNAME_HASH, keyTransparencyStore = KeyTransparencyStore)
+    KeyTransparencyApi.reset(aci = PirtchStore.account.requireAci().libSignalAci, field = KeyTransparency.AccountDataField.USERNAME_HASH, keyTransparencyStore = KeyTransparencyStore)
   }
 
   private fun handleSynchronizeDeleteContact(context: Context, deleteContact: DeleteContact, timestamp: Long) {
@@ -2229,7 +2229,7 @@ object SyncMessageProcessor {
       return
     }
 
-    val recipientId = SignalDatabase.recipients.getByServiceId(serviceId).getOrNull()
+    val recipientId = PirtchDatabase.recipients.getByServiceId(serviceId).getOrNull()
     if (recipientId == null) {
       log(timestamp, "[handleSynchronizeDeleteContact] No recipient for $serviceId. Nothing to delete.")
       return
@@ -2256,12 +2256,12 @@ object SyncMessageProcessor {
       }
 
       threadServiceId != null -> {
-        SignalDatabase.recipients.getOrInsertFromServiceId(threadServiceId)
+        PirtchDatabase.recipients.getOrInsertFromServiceId(threadServiceId)
       }
 
       threadE164 != null -> {
-        SignalE164Util.formatAsE164(threadE164!!)?.let {
-          SignalDatabase.recipients.getOrInsertFromE164(threadE164!!)
+        PirtchE164Util.formatAsE164(threadE164!!)?.let {
+          PirtchDatabase.recipients.getOrInsertFromE164(threadE164!!)
         }
       }
 
@@ -2273,9 +2273,9 @@ object SyncMessageProcessor {
     return if (this.sentTimestamp != null && (Utils.anyNotNull(this.authorServiceId, this.authorServiceIdBinary) || this.authorE164 != null)) {
       val serviceId = ServiceId.parseOrNull(this.authorServiceId, this.authorServiceIdBinary)
       val id = if (serviceId != null) {
-        SignalDatabase.recipients.getOrInsertFromServiceId(serviceId)
+        PirtchDatabase.recipients.getOrInsertFromServiceId(serviceId)
       } else {
-        SignalDatabase.recipients.getOrInsertFromE164(this.authorE164!!)
+        PirtchDatabase.recipients.getOrInsertFromE164(this.authorE164!!)
       }
 
       MessageTable.SyncMessageId(id, this.sentTimestamp!!)

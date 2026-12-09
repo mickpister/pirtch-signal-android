@@ -7,17 +7,17 @@ syntax = "proto2";
 
 package textsecure;
 
-import "SignalService.proto";
+import "PirtchService.proto";
 
-option java_package        = "org.whispersystems.signalservice.internal.serialize.protos";
+option java_package        = "org.whispersystems.pirtchservice.internal.serialize.protos";
 option java_multiple_files = true;
 
-message SignalServiceContentProto {
+message PirtchServiceContentProto {
   optional AddressProto  localAddress = 1;
   optional MetadataProto metadata     = 2;
   oneof data {
-     signalservice.DataMessage legacyDataMessage = 3;
-     signalservice.Content     content           = 4;
+     pirtchservice.DataMessage legacyDataMessage = 3;
+     pirtchservice.Content     content           = 4;
   }
 }
 

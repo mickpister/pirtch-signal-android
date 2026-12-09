@@ -27,14 +27,14 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import kotlinx.coroutines.launch
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.appsettings.routes.navigateBack
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.Launchers
-import org.signal.core.ui.compose.requireFragmentActivity
-import org.signal.core.ui.navigation.ResultEffect
-import org.signal.core.ui.util.StorageUtil
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.Launchers
+import org.pirtch.core.ui.compose.requireFragmentActivity
+import org.pirtch.core.ui.navigation.ResultEffect
+import org.pirtch.core.ui.util.StorageUtil
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.backup.v2.ui.subscription.MessageBackupsKeyEducationScreen
 import org.thoughtcrime.securesms.backup.v2.ui.subscription.MessageBackupsKeyEducationScreenMode
@@ -42,7 +42,7 @@ import org.thoughtcrime.securesms.backup.v2.ui.subscription.MessageBackupsKeyRec
 import org.thoughtcrime.securesms.backup.v2.ui.subscription.MessageBackupsKeyRecordScreen
 import org.thoughtcrime.securesms.backup.v2.ui.subscription.MessageBackupsKeyVerifyScreen
 import org.thoughtcrime.securesms.components.settings.app.backups.remote.BackupKeyRotated
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.util.Environment
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -51,9 +51,9 @@ import kotlin.time.Duration.Companion.milliseconds
  * users still on the old local backup format.
  */
 fun AppSettingsRoute.BackupsRoute.Local.usesOnDeviceBackupsScreen(): Boolean {
-  return SignalStore.account.isLinkedDevice ||
-    SignalStore.backup.newLocalBackupsEnabled ||
-    (Environment.Backups.isNewFormatSupportedForLocalBackup() && (!SignalStore.settings.isBackupEnabled || triggerUpdateFlow))
+  return PirtchStore.account.isLinkedDevice ||
+    PirtchStore.backup.newLocalBackupsEnabled ||
+    (Environment.Backups.isNewFormatSupportedForLocalBackup() && (!PirtchStore.settings.isBackupEnabled || triggerUpdateFlow))
 }
 
 /**
@@ -126,7 +126,7 @@ fun LocalBackupsEntry(
             onNextClick = { backstack.add(LocalBackupsNavKey.RECORD_RECOVERY_KEY) },
             mode = if (triggerUpdateFlow) {
               MessageBackupsKeyEducationScreenMode.LOCAL_BACKUP_UPGRADE
-            } else if (SignalStore.backup.areBackupsEnabled) {
+            } else if (PirtchStore.backup.areBackupsEnabled) {
               MessageBackupsKeyEducationScreenMode.LOCAL_WITH_REMOTE_ENABLED
             } else {
               MessageBackupsKeyEducationScreenMode.DEFAULT

@@ -8,7 +8,7 @@
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/input_layout"
-        style="@style/Widget.Signal.TextInputLayout.FilledBox"
+        style="@style/Widget.Pirtch.TextInputLayout.FilledBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         tools:hint="Add a message">
@@ -34,6 +34,6 @@
         android:contentDescription="@string/conversation_activity__emoji_toggle_description"
         android:scaleType="centerInside"
         app:srcCompat="@drawable/ic_emoji"
-        app:tint="@color/signal_icon_tint_primary" />
+        app:tint="@color/pirtch_icon_tint_primary" />
 
 </FrameLayout>

@@ -9,4 +9,4 @@
     android:maxLines="2"
     android:ellipsize="end"
     android:id="@+id/separator_title"
-    style="@style/Signal.Text.TitleSmall"/>
+    style="@style/Pirtch.Text.TitleSmall"/>

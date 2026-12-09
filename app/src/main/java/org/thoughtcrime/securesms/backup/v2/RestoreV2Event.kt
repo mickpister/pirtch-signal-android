@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.backup.v2
 
-import org.signal.core.util.ByteSize
+import org.pirtch.core.util.ByteSize
 
 class RestoreV2Event(val type: Type, val count: ByteSize, val estimatedTotalCount: ByteSize) {
   enum class Type {

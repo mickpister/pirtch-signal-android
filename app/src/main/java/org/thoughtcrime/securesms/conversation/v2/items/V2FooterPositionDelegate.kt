@@ -8,10 +8,10 @@ package org.thoughtcrime.securesms.conversation.v2.items
 import android.view.View
 import android.widget.Space
 import android.widget.TextView
-import org.signal.core.ui.util.ViewUtil
-import org.signal.core.ui.view.Stub
-import org.signal.core.util.BidiUtil
-import org.signal.core.util.dp
+import org.pirtch.core.ui.util.ViewUtil
+import org.pirtch.core.ui.view.Stub
+import org.pirtch.core.util.BidiUtil
+import org.pirtch.core.util.dp
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.emoji.EmojiTextView
 import org.thoughtcrime.securesms.util.padding

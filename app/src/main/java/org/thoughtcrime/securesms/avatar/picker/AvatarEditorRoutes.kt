@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.avatar.picker
 
-import org.signal.appsettings.routes.AppSettingsRoute
+import org.pirtch.appsettings.routes.AppSettingsRoute
 import org.thoughtcrime.securesms.avatar.Avatar
 import org.thoughtcrime.securesms.avatar.Avatars
 

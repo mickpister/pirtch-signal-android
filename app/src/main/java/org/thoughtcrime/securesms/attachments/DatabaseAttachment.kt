@@ -3,10 +3,10 @@ package org.thoughtcrime.securesms.attachments
 import android.net.Uri
 import android.os.Parcel
 import androidx.core.os.ParcelCompat
-import org.signal.blurhash.BlurHash
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.models.media.TransformProperties
-import org.signal.core.util.ParcelUtil
+import org.pirtch.blurhash.BlurHash
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.models.media.TransformProperties
+import org.pirtch.core.util.ParcelUtil
 import org.thoughtcrime.securesms.audio.AudioHash
 import org.thoughtcrime.securesms.database.AttachmentTable
 import org.thoughtcrime.securesms.mms.PartAuthority

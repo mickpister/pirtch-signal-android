@@ -31,10 +31,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.signal.core.models.badges.Badge
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.models.recipients.RecipientId
-import org.signal.uicomponents.recentmediarail.RecentMediaRailEvents
+import org.pirtch.core.models.badges.Badge
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.uicomponents.recentmediarail.RecentMediaRailEvents
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.attachments.Cdn
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment
@@ -51,7 +51,7 @@ import org.thoughtcrime.securesms.groups.ui.GroupChangeFailureReason
 import org.thoughtcrime.securesms.groups.ui.GroupChangeResult
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.testing.CoroutineDispatcherRule
-import org.signal.core.util.Result as CoreResult
+import org.pirtch.core.util.Result as CoreResult
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class IndividualSettingsViewModelTest {

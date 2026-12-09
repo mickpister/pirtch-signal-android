@@ -15,8 +15,8 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.ui.viewModel
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.ui.viewModel
 import org.thoughtcrime.securesms.PassphraseRequiredActivity
 import org.thoughtcrime.securesms.util.DynamicNoActionBarTheme
 
@@ -51,7 +51,7 @@ class ClockSkewActivity : PassphraseRequiredActivity() {
     setContent {
       val state by viewModel.state.collectAsStateWithLifecycle()
 
-      SignalTheme {
+      PirtchTheme {
         ClockSkewScreen(
           state = state,
           onEvent = viewModel::onEvent

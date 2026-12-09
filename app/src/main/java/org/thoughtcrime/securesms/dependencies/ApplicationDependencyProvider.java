@@ -10,18 +10,18 @@ import androidx.annotation.VisibleForTesting;
 import androidx.media3.exoplayer.ExoPlayer;
 
 import org.jetbrains.annotations.NotNull;
-import org.signal.billing.BillingFactory;
-import org.signal.core.models.ServiceId.ACI;
-import org.signal.core.models.ServiceId.PNI;
-import org.signal.core.util.AppForegroundObserver;
-import org.signal.core.util.ByteUnit;
-import org.signal.core.util.SleepTimer;
-import org.signal.core.util.ThreadUtil;
-import org.signal.core.util.billing.BillingApi;
-import org.signal.core.util.concurrent.DeadlockDetector;
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.contentproviders.BlobProvider;
-import org.signal.donations.permits.DonationPermitsRepository;
+import org.pirtch.billing.BillingFactory;
+import org.pirtch.core.models.ServiceId.ACI;
+import org.pirtch.core.models.ServiceId.PNI;
+import org.pirtch.core.util.AppForegroundObserver;
+import org.pirtch.core.util.ByteUnit;
+import org.pirtch.core.util.SleepTimer;
+import org.pirtch.core.util.ThreadUtil;
+import org.pirtch.core.util.billing.BillingApi;
+import org.pirtch.core.util.concurrent.DeadlockDetector;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.contentproviders.BlobProvider;
+import org.pirtch.donations.permits.DonationPermitsRepository;
 import org.signal.libsignal.net.Network;
 import org.signal.libsignal.protocol.SignalProtocolAddress;
 import org.signal.libsignal.zkgroup.GenericServerPublicParams;
@@ -29,55 +29,55 @@ import org.signal.libsignal.zkgroup.InvalidInputException;
 import org.signal.libsignal.zkgroup.ServerPublicParams;
 import org.signal.libsignal.zkgroup.profiles.ClientZkProfileOperations;
 import org.signal.libsignal.zkgroup.receipts.ClientZkReceiptOperations;
-import org.signal.locale.LanguageSplitRepository;
-import org.signal.network.api.AccountApiV2;
-import org.signal.network.api.ArchiveApiV2;
-import org.signal.network.api.AttachmentApi;
-import org.signal.network.api.CallingApi;
-import org.signal.network.api.CdnApi;
-import org.signal.network.api.CdsApi;
-import org.signal.network.api.CertificateApi;
-import org.signal.network.api.KeysApiV2;
-import org.signal.network.api.LinkDeviceApi;
-import org.signal.network.api.MessageApiV2;
-import org.signal.network.api.PaymentsApi;
-import org.signal.network.api.ProfileApi;
-import org.signal.network.api.ProvisioningApi;
-import org.signal.network.api.RateLimitChallengeApi;
-import org.signal.network.api.RegistrationApiV2;
-import org.signal.network.api.RemoteConfigApi;
-import org.signal.network.api.SvrBApi;
-import org.signal.network.api.UsernameApi;
-import org.signal.network.config.LibSignalNetworkExtensions;
-import org.signal.network.config.NetworkProxyState;
-import org.signal.network.config.ProxyConfig;
-import org.signal.network.config.SignalServiceConfiguration;
-import org.signal.network.rest.SignalRestClient;
-import org.signal.network.util.Tls12SocketFactory;
-import org.signal.network.service.ArchiveService;
-import org.signal.network.service.CdnService;
-import org.signal.network.service.GroupMessageService;
-import org.signal.network.service.IndividualMessageService;
-import org.signal.network.service.MessageService;
-import org.signal.network.service.StorageServiceService;
-import org.signal.network.service.TwoFactorMethodService;
-import org.signal.network.service.UsernameService;
-import org.signal.remoteconfig.RemoteConfig;
-import org.signal.video.exo.ExoPlayerPool;
+import org.pirtch.locale.LanguageSplitRepository;
+import org.pirtch.network.api.AccountApiV2;
+import org.pirtch.network.api.ArchiveApiV2;
+import org.pirtch.network.api.AttachmentApi;
+import org.pirtch.network.api.CallingApi;
+import org.pirtch.network.api.CdnApi;
+import org.pirtch.network.api.CdsApi;
+import org.pirtch.network.api.CertificateApi;
+import org.pirtch.network.api.KeysApiV2;
+import org.pirtch.network.api.LinkDeviceApi;
+import org.pirtch.network.api.MessageApiV2;
+import org.pirtch.network.api.PaymentsApi;
+import org.pirtch.network.api.ProfileApi;
+import org.pirtch.network.api.ProvisioningApi;
+import org.pirtch.network.api.RateLimitChallengeApi;
+import org.pirtch.network.api.RegistrationApiV2;
+import org.pirtch.network.api.RemoteConfigApi;
+import org.pirtch.network.api.SvrBApi;
+import org.pirtch.network.api.UsernameApi;
+import org.pirtch.network.config.LibSignalNetworkExtensions;
+import org.pirtch.network.config.NetworkProxyState;
+import org.pirtch.network.config.ProxyConfig;
+import org.pirtch.network.config.PirtchServiceConfiguration;
+import org.pirtch.network.rest.PirtchRestClient;
+import org.pirtch.network.util.Tls12SocketFactory;
+import org.pirtch.network.service.ArchiveService;
+import org.pirtch.network.service.CdnService;
+import org.pirtch.network.service.GroupMessageService;
+import org.pirtch.network.service.IndividualMessageService;
+import org.pirtch.network.service.MessageService;
+import org.pirtch.network.service.StorageServiceService;
+import org.pirtch.network.service.TwoFactorMethodService;
+import org.pirtch.network.service.UsernameService;
+import org.pirtch.remoteconfig.RemoteConfig;
+import org.pirtch.video.exo.ExoPlayerPool;
 import org.thoughtcrime.securesms.BuildConfig;
-import org.thoughtcrime.securesms.backup.v2.SignalStoreArchiveCacheStore;
+import org.thoughtcrime.securesms.backup.v2.PirtchStoreArchiveCacheStore;
 import org.thoughtcrime.securesms.components.TypingStatusRepository;
 import org.thoughtcrime.securesms.components.TypingStatusSender;
 import org.thoughtcrime.securesms.components.settings.app.subscription.permits.DonationPermits;
 import org.thoughtcrime.securesms.components.settings.app.subscription.permits.NetworkDonationPermitIssuer;
 import org.thoughtcrime.securesms.crypto.AppAttachmentSecretStore;
 import org.thoughtcrime.securesms.crypto.ReentrantSessionLock;
-import org.thoughtcrime.securesms.crypto.storage.SignalBaseIdentityKeyStore;
-import org.thoughtcrime.securesms.crypto.storage.SignalIdentityKeyStore;
-import org.thoughtcrime.securesms.crypto.storage.SignalKyberPreKeyStore;
-import org.thoughtcrime.securesms.crypto.storage.SignalSenderKeyStore;
-import org.thoughtcrime.securesms.crypto.storage.SignalServiceAccountDataStoreImpl;
-import org.thoughtcrime.securesms.crypto.storage.SignalServiceDataStoreImpl;
+import org.thoughtcrime.securesms.crypto.storage.PirtchBaseIdentityKeyStore;
+import org.thoughtcrime.securesms.crypto.storage.PirtchIdentityKeyStore;
+import org.thoughtcrime.securesms.crypto.storage.PirtchKyberPreKeyStore;
+import org.thoughtcrime.securesms.crypto.storage.PirtchSenderKeyStore;
+import org.thoughtcrime.securesms.crypto.storage.PirtchServiceAccountDataStoreImpl;
+import org.thoughtcrime.securesms.crypto.storage.PirtchServiceDataStoreImpl;
 import org.thoughtcrime.securesms.crypto.storage.TextSecurePreKeyStore;
 import org.thoughtcrime.securesms.crypto.storage.TextSecureSessionStore;
 import org.thoughtcrime.securesms.database.DatabaseObserver;
@@ -100,19 +100,19 @@ import org.thoughtcrime.securesms.jobs.PushProcessMessageJob;
 import org.thoughtcrime.securesms.jobs.ReactionSendJob;
 import org.thoughtcrime.securesms.jobs.SendDeliveryReceiptJob;
 import org.thoughtcrime.securesms.jobs.TypingSendJob;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.megaphone.MegaphoneRepository;
 import org.thoughtcrime.securesms.messages.AppMessageSendDependencies;
 import org.thoughtcrime.securesms.messages.IncomingMessageObserver;
 import org.thoughtcrime.securesms.net.DeviceTransferBlockingInterceptor;
-import org.thoughtcrime.securesms.net.SignalWebSocketHealthMonitor;
+import org.thoughtcrime.securesms.net.PirtchWebSocketHealthMonitor;
 import org.thoughtcrime.securesms.net.StandardUserAgentInterceptor;
 import org.thoughtcrime.securesms.notifications.MessageNotifier;
 import org.thoughtcrime.securesms.notifications.OptimizedMessageNotifier;
 import org.thoughtcrime.securesms.payments.MobileCoinConfig;
 import org.thoughtcrime.securesms.payments.Payments;
 import org.thoughtcrime.securesms.push.SecurityEventListener;
-import org.thoughtcrime.securesms.push.SignalServiceNetworkAccess;
+import org.thoughtcrime.securesms.push.PirtchServiceNetworkAccess;
 import org.thoughtcrime.securesms.recipients.LiveRecipientCache;
 import org.thoughtcrime.securesms.revealable.ViewOnceMessageManager;
 import org.thoughtcrime.securesms.service.DeletedCallEventManager;
@@ -124,7 +124,7 @@ import org.thoughtcrime.securesms.service.PinnedMessageManager;
 import org.thoughtcrime.securesms.service.ScheduledMessageManager;
 import org.thoughtcrime.securesms.service.TrimThreadsByDateManager;
 import org.thoughtcrime.securesms.service.UnreadReminderManager;
-import org.thoughtcrime.securesms.service.webrtc.SignalCallManager;
+import org.thoughtcrime.securesms.service.webrtc.PirtchCallManager;
 import org.thoughtcrime.securesms.shakereport.ShakeToReport;
 import org.thoughtcrime.securesms.stories.Stories;
 import org.thoughtcrime.securesms.util.AdaptiveSleepTimer;
@@ -135,33 +135,33 @@ import org.thoughtcrime.securesms.util.PreKeyBatcher;
 import org.thoughtcrime.securesms.video.exo.GiphyMp4Cache;
 import org.thoughtcrime.securesms.video.exo.SimpleExoPlayerPool;
 import org.thoughtcrime.securesms.webrtc.audio.AudioManagerCompat;
-import org.whispersystems.signalservice.api.SignalServiceAccountDataStore;
-import org.whispersystems.signalservice.api.SignalServiceAccountManager;
-import org.whispersystems.signalservice.api.SignalServiceDataStore;
-import org.whispersystems.signalservice.api.SignalServiceMessageReceiver;
-import org.whispersystems.signalservice.api.SignalServiceMessageSender;
-import org.whispersystems.signalservice.api.account.AccountApi;
-import org.whispersystems.signalservice.api.crypto.SignalServiceCipher;
-import org.whispersystems.signalservice.api.donations.DonationsApi;
-import org.whispersystems.signalservice.api.groupsv2.ClientZkOperations;
-import org.whispersystems.signalservice.api.groupsv2.GroupAvatarUploader;
-import org.whispersystems.signalservice.api.groupsv2.GroupsV2Operations;
-import org.whispersystems.signalservice.api.keys.KeysApi;
-import org.whispersystems.signalservice.api.keys.PreKeyRepository;
-import org.whispersystems.signalservice.api.message.MessageApi;
-import org.whispersystems.signalservice.api.messages.AttachmentUploader;
-import org.whispersystems.signalservice.api.push.SignalServiceAddress;
-import org.whispersystems.signalservice.api.registration.RegistrationApi;
-import org.whispersystems.signalservice.api.services.DonationsService;
-import org.whispersystems.signalservice.api.services.ProfileService;
-import org.whispersystems.signalservice.api.storage.StorageServiceApi;
-import org.whispersystems.signalservice.api.util.CredentialsProvider;
-import org.whispersystems.signalservice.api.websocket.SignalWebSocket;
-import org.whispersystems.signalservice.api.websocket.WebSocketFactory;
-import org.whispersystems.signalservice.api.websocket.WebSocketUnavailableException;
-import org.whispersystems.signalservice.internal.push.PushServiceSocket;
-import org.whispersystems.signalservice.internal.util.BlacklistingTrustManager;
-import org.whispersystems.signalservice.internal.websocket.LibSignalChatConnection;
+import org.whispersystems.pirtchservice.api.PirtchServiceAccountDataStore;
+import org.whispersystems.pirtchservice.api.PirtchServiceAccountManager;
+import org.whispersystems.pirtchservice.api.PirtchServiceDataStore;
+import org.whispersystems.pirtchservice.api.PirtchServiceMessageReceiver;
+import org.whispersystems.pirtchservice.api.PirtchServiceMessageSender;
+import org.whispersystems.pirtchservice.api.account.AccountApi;
+import org.whispersystems.pirtchservice.api.crypto.PirtchServiceCipher;
+import org.whispersystems.pirtchservice.api.donations.DonationsApi;
+import org.whispersystems.pirtchservice.api.groupsv2.ClientZkOperations;
+import org.whispersystems.pirtchservice.api.groupsv2.GroupAvatarUploader;
+import org.whispersystems.pirtchservice.api.groupsv2.GroupsV2Operations;
+import org.whispersystems.pirtchservice.api.keys.KeysApi;
+import org.whispersystems.pirtchservice.api.keys.PreKeyRepository;
+import org.whispersystems.pirtchservice.api.message.MessageApi;
+import org.whispersystems.pirtchservice.api.messages.AttachmentUploader;
+import org.whispersystems.pirtchservice.api.push.PirtchServiceAddress;
+import org.whispersystems.pirtchservice.api.registration.RegistrationApi;
+import org.whispersystems.pirtchservice.api.services.DonationsService;
+import org.whispersystems.pirtchservice.api.services.ProfileService;
+import org.whispersystems.pirtchservice.api.storage.StorageServiceApi;
+import org.whispersystems.pirtchservice.api.util.CredentialsProvider;
+import org.whispersystems.pirtchservice.api.websocket.PirtchWebSocket;
+import org.whispersystems.pirtchservice.api.websocket.WebSocketFactory;
+import org.whispersystems.pirtchservice.api.websocket.WebSocketUnavailableException;
+import org.whispersystems.pirtchservice.internal.push.PushServiceSocket;
+import org.whispersystems.pirtchservice.internal.util.BlacklistingTrustManager;
+import org.whispersystems.pirtchservice.internal.websocket.LibSignalChatConnection;
 
 import java.security.KeyManagementException;
 import java.security.NoSuchAlgorithmException;
@@ -187,29 +187,29 @@ public class ApplicationDependencyProvider implements AppDependencies.Provider {
     this.context = context;
   }
 
-  private @NonNull ClientZkOperations provideClientZkOperations(@NonNull SignalServiceConfiguration signalServiceConfiguration) {
-    return ClientZkOperations.create(signalServiceConfiguration);
+  private @NonNull ClientZkOperations provideClientZkOperations(@NonNull PirtchServiceConfiguration pirtchServiceConfiguration) {
+    return ClientZkOperations.create(pirtchServiceConfiguration);
   }
 
   @Override
-  public @NonNull PushServiceSocket providePushServiceSocket(@NonNull SignalServiceConfiguration signalServiceConfiguration,
-                                                             @NonNull SignalServiceConfiguration uncensoredConfiguration,
+  public @NonNull PushServiceSocket providePushServiceSocket(@NonNull PirtchServiceConfiguration pirtchServiceConfiguration,
+                                                             @NonNull PirtchServiceConfiguration uncensoredConfiguration,
                                                              @NonNull BooleanSupplier preferDirectRoute,
                                                              @NonNull GroupsV2Operations groupsV2Operations) {
-    return new PushServiceSocket(signalServiceConfiguration,
+    return new PushServiceSocket(pirtchServiceConfiguration,
                                  uncensoredConfiguration,
                                  preferDirectRoute,
                                  new DynamicCredentialsProvider(),
-                                 BuildConfig.SIGNAL_AGENT,
+                                 BuildConfig.PIRTCH_AGENT,
                                  RemoteConfig.okHttpAutomaticRetry());
   }
 
   @Override
-  public @NonNull SignalRestClient provideSignalRestClient(@NonNull SignalServiceConfiguration signalServiceConfiguration,
-                                                           @NonNull SignalServiceConfiguration uncensoredConfiguration,
+  public @NonNull PirtchRestClient providePirtchRestClient(@NonNull PirtchServiceConfiguration pirtchServiceConfiguration,
+                                                           @NonNull PirtchServiceConfiguration uncensoredConfiguration,
                                                            @NonNull BooleanSupplier preferDirectRoute) {
-    return new SignalRestClient(signalServiceConfiguration,
-                                BuildConfig.SIGNAL_AGENT,
+    return new PirtchRestClient(pirtchServiceConfiguration,
+                                BuildConfig.PIRTCH_AGENT,
                                 new DynamicCredentialsProvider(),
                                 RemoteConfig.okHttpAutomaticRetry(),
                                 uncensoredConfiguration,
@@ -217,28 +217,28 @@ public class ApplicationDependencyProvider implements AppDependencies.Provider {
   }
 
   @Override
-  public @NonNull GroupsV2Operations provideGroupsV2Operations(@NonNull SignalServiceConfiguration signalServiceConfiguration) {
-    return new GroupsV2Operations(provideClientZkOperations(signalServiceConfiguration), RemoteConfig.groupLimits().getHardLimit());
+  public @NonNull GroupsV2Operations provideGroupsV2Operations(@NonNull PirtchServiceConfiguration pirtchServiceConfiguration) {
+    return new GroupsV2Operations(provideClientZkOperations(pirtchServiceConfiguration), RemoteConfig.groupLimits().getHardLimit());
   }
 
   @Override
-  public @NonNull SignalServiceAccountManager provideSignalServiceAccountManager(@NonNull SignalWebSocket.AuthenticatedWebSocket authWebSocket, @NonNull AccountApi accountApi, @NonNull PushServiceSocket pushServiceSocket, @NonNull GroupAvatarUploader groupAvatarUploader, @NonNull GroupsV2Operations groupsV2Operations) {
-    return new SignalServiceAccountManager(authWebSocket, accountApi, pushServiceSocket, groupAvatarUploader, groupsV2Operations);
+  public @NonNull PirtchServiceAccountManager providePirtchServiceAccountManager(@NonNull PirtchWebSocket.AuthenticatedWebSocket authWebSocket, @NonNull AccountApi accountApi, @NonNull PushServiceSocket pushServiceSocket, @NonNull GroupAvatarUploader groupAvatarUploader, @NonNull GroupsV2Operations groupsV2Operations) {
+    return new PirtchServiceAccountManager(authWebSocket, accountApi, pushServiceSocket, groupAvatarUploader, groupsV2Operations);
   }
 
   @Override
-  public @NonNull SignalServiceMessageSender provideSignalServiceMessageSender(@NonNull SignalServiceDataStore protocolStore,
+  public @NonNull PirtchServiceMessageSender providePirtchServiceMessageSender(@NonNull PirtchServiceDataStore protocolStore,
                                                                                @NonNull PushServiceSocket pushServiceSocket,
                                                                                @NonNull MessageApi messageApi,
                                                                                @NonNull KeysApi keysApi,
                                                                                @NonNull AttachmentUploader attachmentUploader) {
-      return new SignalServiceMessageSender(pushServiceSocket,
+      return new PirtchServiceMessageSender(pushServiceSocket,
                                             protocolStore,
                                             ReentrantSessionLock.INSTANCE,
                                             messageApi,
                                             keysApi,
                                             Optional.of(new SecurityEventListener(context)),
-                                            SignalExecutors.newCachedBoundedExecutor("signal-messages", ThreadUtil.PRIORITY_IMPORTANT_BACKGROUND_THREAD, 1, 16, 30),
+                                            PirtchExecutors.newCachedBoundedExecutor("pirtch-messages", ThreadUtil.PRIORITY_IMPORTANT_BACKGROUND_THREAD, 1, 16, 30),
                                             RemoteConfig.maxEnvelopeSizeBytes(),
                                             RemoteConfig.maxIncrementalMacsPerEnvelope(),
                                             RemoteConfig::useMessageSendRestFallback,
@@ -255,12 +255,12 @@ public class ApplicationDependencyProvider implements AppDependencies.Provider {
   }
 
   @Override
-  public @NonNull MessageService provideMessageService(@NonNull SignalServiceDataStore protocolStore,
+  public @NonNull MessageService provideMessageService(@NonNull PirtchServiceDataStore protocolStore,
                                                        @NonNull MessageApiV2 messageApiV2,
                                                        @NonNull KeysApiV2 keysApiV2) {
-    SignalServiceAccountDataStore store        = protocolStore.aci();
+    PirtchServiceAccountDataStore store        = protocolStore.aci();
     AppMessageSendDependencies    dependencies = new AppMessageSendDependencies(context);
-    SignalServiceCipher           cipher       = new SignalServiceCipher(new SignalServiceAddress(dependencies.getLocalAci()), dependencies.getLocalDeviceId(), store, ReentrantSessionLock.INSTANCE, null);
+    PirtchServiceCipher           cipher       = new PirtchServiceCipher(new PirtchServiceAddress(dependencies.getLocalAci()), dependencies.getLocalDeviceId(), store, ReentrantSessionLock.INSTANCE, null);
     IndividualMessageService      individual   = new IndividualMessageService(messageApiV2, keysApiV2, store, ReentrantSessionLock.INSTANCE, cipher, dependencies);
     GroupMessageService           group        = new GroupMessageService(individual, messageApiV2, store, ReentrantSessionLock.INSTANCE, cipher, dependencies);
 
@@ -268,13 +268,13 @@ public class ApplicationDependencyProvider implements AppDependencies.Provider {
   }
 
   @Override
-  public @NonNull SignalServiceMessageReceiver provideSignalServiceMessageReceiver(@NonNull PushServiceSocket pushServiceSocket) {
-    return new SignalServiceMessageReceiver(pushServiceSocket);
+  public @NonNull PirtchServiceMessageReceiver providePirtchServiceMessageReceiver(@NonNull PushServiceSocket pushServiceSocket) {
+    return new PirtchServiceMessageReceiver(pushServiceSocket);
   }
 
   @Override
-  public @NonNull SignalServiceNetworkAccess provideSignalServiceNetworkAccess() {
-    return new SignalServiceNetworkAccess(context);
+  public @NonNull PirtchServiceNetworkAccess providePirtchServiceNetworkAccess() {
+    return new PirtchServiceNetworkAccess(context);
   }
 
   @Override
@@ -294,7 +294,7 @@ public class ApplicationDependencyProvider implements AppDependencies.Provider {
                                        .setConstraintFactories(JobManagerFactories.getConstraintFactories(context))
                                        .setConstraintObservers(JobManagerFactories.getConstraintObservers(context))
                                        .setJobStorage(new FastJobStorage(JobDatabase.getInstance(context)))
-                                       .setJobMigrator(new JobMigrator(SignalStore.misc().getJobManagerVersion(), JobManager.CURRENT_VERSION, JobManagerFactories.getJobMigrations(context)))
+                                       .setJobMigrator(new JobMigrator(PirtchStore.misc().getJobManagerVersion(), JobManager.CURRENT_VERSION, JobManagerFactories.getJobMigrations(context)))
                                        .addReservedJobRunner(new FactoryJobPredicate(PushProcessMessageJob.KEY, MarkerJob.KEY))
                                        .addReservedJobRunner(new FactoryJobPredicate(AttachmentUploadJob.KEY, AttachmentCompressionJob.KEY))
                                        .addReservedJobRunner(new FactoryJobPredicate(
@@ -329,7 +329,7 @@ public class ApplicationDependencyProvider implements AppDependencies.Provider {
   }
 
   @Override
-  public @NonNull IncomingMessageObserver provideIncomingMessageObserver(@NonNull SignalWebSocket.AuthenticatedWebSocket webSocket, @NonNull SignalWebSocket.UnauthenticatedWebSocket unauthWebSocket) {
+  public @NonNull IncomingMessageObserver provideIncomingMessageObserver(@NonNull PirtchWebSocket.AuthenticatedWebSocket webSocket, @NonNull PirtchWebSocket.UnauthenticatedWebSocket unauthWebSocket) {
     return new IncomingMessageObserver(context, webSocket, unauthWebSocket);
   }
 
@@ -384,11 +384,11 @@ public class ApplicationDependencyProvider implements AppDependencies.Provider {
   }
 
   @Override
-  public @NonNull Network provideLibsignalNetwork(@NonNull SignalServiceConfiguration config, @NonNull NetworkProxyState proxyState) {
+  public @NonNull Network provideLibsignalNetwork(@NonNull PirtchServiceConfiguration config, @NonNull NetworkProxyState proxyState) {
     Network network = new Network(BuildConfig.LIBSIGNAL_NET_ENV, StandardUserAgentInterceptor.USER_AGENT, RemoteConfig.getLibsignalConfigs(), Network.BuildVariant.PRODUCTION);
     LibSignalNetworkExtensions.applyConfiguration(network, config);
 
-    ProxyConfig proxyConfig = ProxyConfig.resolve(config, BuildConfig.SIGNAL_URL);
+    ProxyConfig proxyConfig = ProxyConfig.resolve(config, BuildConfig.PIRTCH_URL);
     LibSignalNetworkExtensions.configureProxy(network, proxyConfig);
     proxyState.update(proxyConfig);
 
@@ -428,8 +428,8 @@ public class ApplicationDependencyProvider implements AppDependencies.Provider {
   }
 
   @Override
-  public @NonNull SignalCallManager provideSignalCallManager() {
-    return new SignalCallManager(context);
+  public @NonNull PirtchCallManager providePirtchCallManager() {
+    return new PirtchCallManager(context);
   }
 
   @Override
@@ -443,9 +443,9 @@ public class ApplicationDependencyProvider implements AppDependencies.Provider {
   }
 
   @Override
-  public @NonNull SignalWebSocket.AuthenticatedWebSocket provideAuthWebSocket(@NonNull Supplier<SignalServiceConfiguration> signalServiceConfigurationSupplier, @NonNull Supplier<Network> libSignalNetworkSupplier) {
+  public @NonNull PirtchWebSocket.AuthenticatedWebSocket provideAuthWebSocket(@NonNull Supplier<PirtchServiceConfiguration> pirtchServiceConfigurationSupplier, @NonNull Supplier<Network> libSignalNetworkSupplier) {
     SleepTimer                   sleepTimer    = new AdaptiveSleepTimer(context);
-    SignalWebSocketHealthMonitor healthMonitor = new SignalWebSocketHealthMonitor(sleepTimer, true);
+    PirtchWebSocketHealthMonitor healthMonitor = new PirtchWebSocketHealthMonitor(sleepTimer, true);
 
     WebSocketFactory authFactory = () -> {
       DynamicCredentialsProvider credentialsProvider = new DynamicCredentialsProvider();
@@ -462,12 +462,12 @@ public class ApplicationDependencyProvider implements AppDependencies.Provider {
                                          healthMonitor);
     };
 
-    SignalWebSocket.AuthenticatedWebSocket webSocket = new SignalWebSocket.AuthenticatedWebSocket(authFactory,
-                                                                                                  () -> !SignalStore.misc().isClientDeprecated() && SignalStore.account().isRegistered() && !SignalStore.account().isUnauthorizedReceived() && !DeviceTransferBlockingInterceptor.getInstance().isBlockingNetwork() && !Environment.IS_INSTRUMENTATION,
+    PirtchWebSocket.AuthenticatedWebSocket webSocket = new PirtchWebSocket.AuthenticatedWebSocket(authFactory,
+                                                                                                  () -> !PirtchStore.misc().isClientDeprecated() && PirtchStore.account().isRegistered() && !PirtchStore.account().isUnauthorizedReceived() && !DeviceTransferBlockingInterceptor.getInstance().isBlockingNetwork() && !Environment.IS_INSTRUMENTATION,
                                                                                                   sleepTimer,
                                                                                                   TimeUnit.SECONDS.toMillis(30));
     if (AppForegroundObserver.isForegrounded()) {
-      webSocket.registerKeepAliveToken(SignalWebSocket.FOREGROUND_KEEPALIVE);
+      webSocket.registerKeepAliveToken(PirtchWebSocket.FOREGROUND_KEEPALIVE);
     }
 
     healthMonitor.monitor(webSocket);
@@ -476,9 +476,9 @@ public class ApplicationDependencyProvider implements AppDependencies.Provider {
   }
 
   @Override
-  public @NonNull SignalWebSocket.UnauthenticatedWebSocket provideUnauthWebSocket(@NonNull Supplier<SignalServiceConfiguration> signalServiceConfigurationSupplier, @NonNull Supplier<Network> libSignalNetworkSupplier) {
+  public @NonNull PirtchWebSocket.UnauthenticatedWebSocket provideUnauthWebSocket(@NonNull Supplier<PirtchServiceConfiguration> pirtchServiceConfigurationSupplier, @NonNull Supplier<Network> libSignalNetworkSupplier) {
     SleepTimer                   sleepTimer    = new AdaptiveSleepTimer(context);
-    SignalWebSocketHealthMonitor healthMonitor = new SignalWebSocketHealthMonitor(sleepTimer, false);
+    PirtchWebSocketHealthMonitor healthMonitor = new PirtchWebSocketHealthMonitor(sleepTimer, false);
 
     WebSocketFactory unauthFactory = () -> {
       Network network = libSignalNetworkSupplier.get();
@@ -489,12 +489,12 @@ public class ApplicationDependencyProvider implements AppDependencies.Provider {
                                          healthMonitor);
     };
 
-    SignalWebSocket.UnauthenticatedWebSocket webSocket = new SignalWebSocket.UnauthenticatedWebSocket(unauthFactory,
-                                                                                                      () -> !SignalStore.misc().isClientDeprecated() && !DeviceTransferBlockingInterceptor.getInstance().isBlockingNetwork() && !Environment.IS_INSTRUMENTATION,
+    PirtchWebSocket.UnauthenticatedWebSocket webSocket = new PirtchWebSocket.UnauthenticatedWebSocket(unauthFactory,
+                                                                                                      () -> !PirtchStore.misc().isClientDeprecated() && !DeviceTransferBlockingInterceptor.getInstance().isBlockingNetwork() && !Environment.IS_INSTRUMENTATION,
                                                                                                       sleepTimer,
                                                                                                       TimeUnit.SECONDS.toMillis(30));
     if (AppForegroundObserver.isForegrounded()) {
-      webSocket.registerKeepAliveToken(SignalWebSocket.FOREGROUND_KEEPALIVE);
+      webSocket.registerKeepAliveToken(PirtchWebSocket.FOREGROUND_KEEPALIVE);
     }
 
     healthMonitor.monitor(webSocket);
@@ -502,9 +502,9 @@ public class ApplicationDependencyProvider implements AppDependencies.Provider {
   }
 
   @Override
-  public @NonNull SignalServiceDataStoreImpl provideProtocolStore() {
-    ACI localAci = SignalStore.account().getAci();
-    PNI localPni = SignalStore.account().getPni();
+  public @NonNull PirtchServiceDataStoreImpl provideProtocolStore() {
+    ACI localAci = PirtchStore.account().getAci();
+    PNI localPni = PirtchStore.account().getPni();
 
     if (localAci == null) {
       throw new IllegalStateException("No ACI set!");
@@ -512,13 +512,13 @@ public class ApplicationDependencyProvider implements AppDependencies.Provider {
 
     boolean needsPreKeyJob = false;
 
-    if (!SignalStore.account().hasAciIdentityKey()) {
-      SignalStore.account().generateAciIdentityKeyIfNecessary();
+    if (!PirtchStore.account().hasAciIdentityKey()) {
+      PirtchStore.account().generateAciIdentityKeyIfNecessary();
       needsPreKeyJob = true;
     }
 
-    if (localPni != null && !SignalStore.account().hasPniIdentityKey()) {
-      SignalStore.account().generatePniIdentityKeyIfNecessary();
+    if (localPni != null && !PirtchStore.account().hasPniIdentityKey()) {
+      PirtchStore.account().generatePniIdentityKeyIfNecessary();
       needsPreKeyJob = true;
     }
 
@@ -526,26 +526,26 @@ public class ApplicationDependencyProvider implements AppDependencies.Provider {
       PreKeysSyncJob.enqueueIfNeeded();
     }
 
-    SignalBaseIdentityKeyStore baseIdentityStore = new SignalBaseIdentityKeyStore(context);
+    PirtchBaseIdentityKeyStore baseIdentityStore = new PirtchBaseIdentityKeyStore(context);
 
-    SignalServiceAccountDataStoreImpl aciStore = new SignalServiceAccountDataStoreImpl(context,
+    PirtchServiceAccountDataStoreImpl aciStore = new PirtchServiceAccountDataStoreImpl(context,
                                                                                        new TextSecurePreKeyStore(localAci),
-                                                                                       new SignalKyberPreKeyStore(localAci),
-                                                                                       new SignalIdentityKeyStore(baseIdentityStore, () -> SignalStore.account().getAciIdentityKey()),
+                                                                                       new PirtchKyberPreKeyStore(localAci),
+                                                                                       new PirtchIdentityKeyStore(baseIdentityStore, () -> PirtchStore.account().getAciIdentityKey()),
                                                                                        new TextSecureSessionStore(localAci),
-                                                                                       new SignalSenderKeyStore(context));
+                                                                                       new PirtchSenderKeyStore(context));
 
-    SignalServiceAccountDataStoreImpl pniStore = null;
+    PirtchServiceAccountDataStoreImpl pniStore = null;
     if (localPni != null) {
-      pniStore = new SignalServiceAccountDataStoreImpl(context,
+      pniStore = new PirtchServiceAccountDataStoreImpl(context,
                                                        new TextSecurePreKeyStore(localPni),
-                                                       new SignalKyberPreKeyStore(localPni),
-                                                       new SignalIdentityKeyStore(baseIdentityStore, () -> SignalStore.account().getPniIdentityKey()),
+                                                       new PirtchKyberPreKeyStore(localPni),
+                                                       new PirtchIdentityKeyStore(baseIdentityStore, () -> PirtchStore.account().getPniIdentityKey()),
                                                        new TextSecureSessionStore(localPni),
-                                                       new SignalSenderKeyStore(context));
+                                                       new PirtchSenderKeyStore(context));
     }
 
-    return new SignalServiceDataStoreImpl(context, aciStore, pniStore);
+    return new PirtchServiceDataStoreImpl(context, aciStore, pniStore);
   }
 
   @Override
@@ -579,22 +579,22 @@ public class ApplicationDependencyProvider implements AppDependencies.Provider {
 
   @Override
   public @NonNull ProfileService provideProfileService(@NonNull ClientZkProfileOperations clientZkProfileOperations,
-                                                       @NonNull SignalWebSocket.AuthenticatedWebSocket authWebSocket,
-                                                       @NonNull SignalWebSocket.UnauthenticatedWebSocket unauthWebSocket)
+                                                       @NonNull PirtchWebSocket.AuthenticatedWebSocket authWebSocket,
+                                                       @NonNull PirtchWebSocket.UnauthenticatedWebSocket unauthWebSocket)
   {
     return new ProfileService(clientZkProfileOperations, authWebSocket, unauthWebSocket);
   }
 
   @Override
   public @NonNull DeadlockDetector provideDeadlockDetector() {
-    HandlerThread handlerThread = new HandlerThread("signal-DeadlockDetector", ThreadUtil.PRIORITY_BACKGROUND_THREAD);
+    HandlerThread handlerThread = new HandlerThread("pirtch-DeadlockDetector", ThreadUtil.PRIORITY_BACKGROUND_THREAD);
     handlerThread.start();
     return new DeadlockDetector(new Handler(handlerThread.getLooper()), TimeUnit.SECONDS.toMillis(5));
   }
 
   @Override
-  public @NonNull ClientZkReceiptOperations provideClientZkReceiptOperations(@NonNull SignalServiceConfiguration signalServiceConfiguration) {
-    return provideClientZkOperations(signalServiceConfiguration).getReceiptOperations();
+  public @NonNull ClientZkReceiptOperations provideClientZkReceiptOperations(@NonNull PirtchServiceConfiguration pirtchServiceConfiguration) {
+    return provideClientZkOperations(pirtchServiceConfiguration).getReceiptOperations();
   }
 
   @Override
@@ -608,7 +608,7 @@ public class ApplicationDependencyProvider implements AppDependencies.Provider {
       return new OkHttpClient.Builder()
           .sslSocketFactory(new Tls12SocketFactory(sslContext.getSocketFactory()), trustManager)
           .addInterceptor(new StandardUserAgentInterceptor())
-          .dns(SignalServiceNetworkAccess.DNS)
+          .dns(PirtchServiceNetworkAccess.DNS)
           .build();
     } catch (NoSuchAlgorithmException | KeyManagementException e) {
       throw new AssertionError(e);
@@ -621,9 +621,9 @@ public class ApplicationDependencyProvider implements AppDependencies.Provider {
   }
 
   @Override
-  public @NonNull ArchiveApiV2 provideArchiveApiV2(@NonNull SignalWebSocket.AuthenticatedWebSocket authWebSocket, @NonNull SignalWebSocket.UnauthenticatedWebSocket unauthWebSocket, @NonNull SignalServiceConfiguration signalServiceConfiguration) {
+  public @NonNull ArchiveApiV2 provideArchiveApiV2(@NonNull PirtchWebSocket.AuthenticatedWebSocket authWebSocket, @NonNull PirtchWebSocket.UnauthenticatedWebSocket unauthWebSocket, @NonNull PirtchServiceConfiguration pirtchServiceConfiguration) {
     try {
-      return new ArchiveApiV2(authWebSocket, unauthWebSocket, new GenericServerPublicParams(signalServiceConfiguration.getBackupServerPublicParams()));
+      return new ArchiveApiV2(authWebSocket, unauthWebSocket, new GenericServerPublicParams(pirtchServiceConfiguration.getBackupServerPublicParams()));
     } catch (InvalidInputException e) {
       throw new RuntimeException(e);
     }
@@ -631,41 +631,41 @@ public class ApplicationDependencyProvider implements AppDependencies.Provider {
 
   @Override
   public @NonNull ArchiveService provideArchiveService(@NonNull ArchiveApiV2 archiveApi) {
-    return new ArchiveService(archiveApi, SignalStoreArchiveCacheStore.INSTANCE);
+    return new ArchiveService(archiveApi, PirtchStoreArchiveCacheStore.INSTANCE);
   }
 
   @Override
   public @NonNull CdnService provideCdnService(@NonNull CdnApi cdnApi, @NonNull AttachmentApi attachmentApi) {
-    return new CdnService(cdnApi, attachmentApi, () -> AppDependencies.getSignalServiceNetworkAccess().isCensored() ? RemoteConfig.censoredUploadChunkSizeBytes() : null);
+    return new CdnService(cdnApi, attachmentApi, () -> AppDependencies.getPirtchServiceNetworkAccess().isCensored() ? RemoteConfig.censoredUploadChunkSizeBytes() : null);
   }
 
   @Override
-  public @NonNull KeysApi provideKeysApi(@NonNull SignalWebSocket.AuthenticatedWebSocket authWebSocket, @NonNull SignalWebSocket.UnauthenticatedWebSocket unauthWebSocket) {
+  public @NonNull KeysApi provideKeysApi(@NonNull PirtchWebSocket.AuthenticatedWebSocket authWebSocket, @NonNull PirtchWebSocket.UnauthenticatedWebSocket unauthWebSocket) {
     return new KeysApi(authWebSocket, unauthWebSocket);
   }
 
   @Override
-  public @NonNull KeysApiV2 provideKeysApiV2(@NonNull SignalWebSocket.AuthenticatedWebSocket authWebSocket, @NonNull SignalWebSocket.UnauthenticatedWebSocket unauthWebSocket) {
+  public @NonNull KeysApiV2 provideKeysApiV2(@NonNull PirtchWebSocket.AuthenticatedWebSocket authWebSocket, @NonNull PirtchWebSocket.UnauthenticatedWebSocket unauthWebSocket) {
     return new KeysApiV2(authWebSocket, unauthWebSocket);
   }
 
   @Override
-  public @NonNull MessageApiV2 provideMessageApiV2(@NonNull SignalWebSocket.AuthenticatedWebSocket authWebSocket, @NonNull SignalWebSocket.UnauthenticatedWebSocket unauthWebSocket) {
+  public @NonNull MessageApiV2 provideMessageApiV2(@NonNull PirtchWebSocket.AuthenticatedWebSocket authWebSocket, @NonNull PirtchWebSocket.UnauthenticatedWebSocket unauthWebSocket) {
     return new MessageApiV2(authWebSocket, unauthWebSocket);
   }
 
   @Override
-  public @NonNull AttachmentApi provideAttachmentApi(@NonNull SignalWebSocket.AuthenticatedWebSocket authWebSocket) {
+  public @NonNull AttachmentApi provideAttachmentApi(@NonNull PirtchWebSocket.AuthenticatedWebSocket authWebSocket) {
     return new AttachmentApi(authWebSocket);
   }
 
   @Override
-  public @NonNull CdnApi provideCdnApi(@NonNull SignalRestClient signalRestClient) {
-    return new CdnApi(signalRestClient);
+  public @NonNull CdnApi provideCdnApi(@NonNull PirtchRestClient pirtchRestClient) {
+    return new CdnApi(pirtchRestClient);
   }
 
   @Override
-  public @NonNull LinkDeviceApi provideLinkDeviceApi(@NonNull SignalWebSocket.AuthenticatedWebSocket authWebSocket) {
+  public @NonNull LinkDeviceApi provideLinkDeviceApi(@NonNull PirtchWebSocket.AuthenticatedWebSocket authWebSocket) {
     return new LinkDeviceApi(authWebSocket);
   }
 
@@ -675,12 +675,12 @@ public class ApplicationDependencyProvider implements AppDependencies.Provider {
   }
 
   @Override
-  public @NonNull RegistrationApiV2 provideRegistrationApiV2(@NonNull SignalRestClient signalRestClient) {
-    return new RegistrationApiV2(signalRestClient, Environment.PHONENUMBERLESS_REGISTRATION);
+  public @NonNull RegistrationApiV2 provideRegistrationApiV2(@NonNull PirtchRestClient pirtchRestClient) {
+    return new RegistrationApiV2(pirtchRestClient, Environment.PHONENUMBERLESS_REGISTRATION);
   }
 
   @Override
-  public @NonNull StorageServiceApi provideStorageServiceApi(@NonNull SignalWebSocket.AuthenticatedWebSocket authWebSocket, @NonNull PushServiceSocket pushServiceSocket) {
+  public @NonNull StorageServiceApi provideStorageServiceApi(@NonNull PirtchWebSocket.AuthenticatedWebSocket authWebSocket, @NonNull PushServiceSocket pushServiceSocket) {
     return new StorageServiceApi(authWebSocket, pushServiceSocket);
   }
 
@@ -690,12 +690,12 @@ public class ApplicationDependencyProvider implements AppDependencies.Provider {
   }
 
   @Override
-  public @NonNull AccountApi provideAccountApi(@NonNull SignalWebSocket.AuthenticatedWebSocket authWebSocket) {
+  public @NonNull AccountApi provideAccountApi(@NonNull PirtchWebSocket.AuthenticatedWebSocket authWebSocket) {
     return new AccountApi(authWebSocket);
   }
 
   @Override
-  public @NonNull AccountApiV2 provideAccountApiV2(@NonNull SignalWebSocket.AuthenticatedWebSocket authWebSocket) {
+  public @NonNull AccountApiV2 provideAccountApiV2(@NonNull PirtchWebSocket.AuthenticatedWebSocket authWebSocket) {
     return new AccountApiV2(authWebSocket);
   }
 
@@ -710,57 +710,57 @@ public class ApplicationDependencyProvider implements AppDependencies.Provider {
   }
 
   @Override
-  public @NonNull UsernameApi provideUsernameApi(@NonNull SignalWebSocket.UnauthenticatedWebSocket unauthWebSocket) {
+  public @NonNull UsernameApi provideUsernameApi(@NonNull PirtchWebSocket.UnauthenticatedWebSocket unauthWebSocket) {
     return new UsernameApi(unauthWebSocket);
   }
 
   @Override
-  public @NonNull CallingApi provideCallingApi(@NonNull SignalWebSocket.AuthenticatedWebSocket authWebSocket, @NonNull SignalWebSocket.UnauthenticatedWebSocket unauthWebSocket, @NonNull PushServiceSocket pushServiceSocket) {
+  public @NonNull CallingApi provideCallingApi(@NonNull PirtchWebSocket.AuthenticatedWebSocket authWebSocket, @NonNull PirtchWebSocket.UnauthenticatedWebSocket unauthWebSocket, @NonNull PushServiceSocket pushServiceSocket) {
     return new CallingApi(authWebSocket, unauthWebSocket, pushServiceSocket);
   }
 
   @Override
-  public @NonNull PaymentsApi providePaymentsApi(@NonNull SignalWebSocket.AuthenticatedWebSocket authWebSocket) {
+  public @NonNull PaymentsApi providePaymentsApi(@NonNull PirtchWebSocket.AuthenticatedWebSocket authWebSocket) {
     return new PaymentsApi(authWebSocket);
   }
 
   @Override
-  public @NonNull CdsApi provideCdsApi(@NonNull SignalWebSocket.AuthenticatedWebSocket authWebSocket) {
+  public @NonNull CdsApi provideCdsApi(@NonNull PirtchWebSocket.AuthenticatedWebSocket authWebSocket) {
     return new CdsApi(authWebSocket);
   }
 
   @Override
-  public @NonNull RateLimitChallengeApi provideRateLimitChallengeApi(@NonNull SignalWebSocket.AuthenticatedWebSocket authWebSocket) {
+  public @NonNull RateLimitChallengeApi provideRateLimitChallengeApi(@NonNull PirtchWebSocket.AuthenticatedWebSocket authWebSocket) {
     return new RateLimitChallengeApi(authWebSocket);
   }
 
   @Override
-  public @NonNull MessageApi provideMessageApi(@NonNull SignalWebSocket.AuthenticatedWebSocket authWebSocket, @NonNull SignalWebSocket.UnauthenticatedWebSocket unauthWebSocket) {
+  public @NonNull MessageApi provideMessageApi(@NonNull PirtchWebSocket.AuthenticatedWebSocket authWebSocket, @NonNull PirtchWebSocket.UnauthenticatedWebSocket unauthWebSocket) {
     return new MessageApi(authWebSocket, unauthWebSocket);
   }
 
   @Override
-  public @NonNull ProvisioningApi provideProvisioningApi(@NonNull SignalWebSocket.AuthenticatedWebSocket authWebSocket, @NonNull SignalWebSocket.UnauthenticatedWebSocket unauthWebSocket) {
+  public @NonNull ProvisioningApi provideProvisioningApi(@NonNull PirtchWebSocket.AuthenticatedWebSocket authWebSocket, @NonNull PirtchWebSocket.UnauthenticatedWebSocket unauthWebSocket) {
     return new ProvisioningApi(authWebSocket, unauthWebSocket);
   }
 
   @Override
-  public @NonNull CertificateApi provideCertificateApi(@NonNull SignalWebSocket.AuthenticatedWebSocket authWebSocket) {
+  public @NonNull CertificateApi provideCertificateApi(@NonNull PirtchWebSocket.AuthenticatedWebSocket authWebSocket) {
     return new CertificateApi(authWebSocket);
   }
 
   @Override
-  public @NonNull ProfileApi provideProfileApi(@NonNull SignalWebSocket.AuthenticatedWebSocket authWebSocket, @NonNull SignalWebSocket.UnauthenticatedWebSocket unauthWebSocket, @NonNull CdnApi cdnApi, @NonNull ClientZkProfileOperations clientZkProfileOperations) {
+  public @NonNull ProfileApi provideProfileApi(@NonNull PirtchWebSocket.AuthenticatedWebSocket authWebSocket, @NonNull PirtchWebSocket.UnauthenticatedWebSocket unauthWebSocket, @NonNull CdnApi cdnApi, @NonNull ClientZkProfileOperations clientZkProfileOperations) {
     return new ProfileApi(authWebSocket, unauthWebSocket, cdnApi, clientZkProfileOperations);
   }
 
   @Override
-  public @NonNull RemoteConfigApi provideRemoteConfigApi(@NonNull SignalWebSocket.AuthenticatedWebSocket authWebSocket) {
+  public @NonNull RemoteConfigApi provideRemoteConfigApi(@NonNull PirtchWebSocket.AuthenticatedWebSocket authWebSocket) {
     return new RemoteConfigApi(authWebSocket);
   }
 
   @Override
-  public @NonNull DonationsApi provideDonationsApi(@NonNull SignalWebSocket.AuthenticatedWebSocket authWebSocket, @NonNull SignalWebSocket.UnauthenticatedWebSocket unauthWebSocket) {
+  public @NonNull DonationsApi provideDonationsApi(@NonNull PirtchWebSocket.AuthenticatedWebSocket authWebSocket, @NonNull PirtchWebSocket.UnauthenticatedWebSocket unauthWebSocket) {
     return new DonationsApi(authWebSocket, unauthWebSocket);
   }
 
@@ -770,7 +770,7 @@ public class ApplicationDependencyProvider implements AppDependencies.Provider {
   }
 
   @Override
-  public @NonNull KeyTransparencyApi provideKeyTransparencyApi(@NonNull SignalWebSocket.UnauthenticatedWebSocket unauthWebSocket) {
+  public @NonNull KeyTransparencyApi provideKeyTransparencyApi(@NonNull PirtchWebSocket.UnauthenticatedWebSocket unauthWebSocket) {
     return new KeyTransparencyApi(unauthWebSocket);
   }
 
@@ -783,27 +783,27 @@ public class ApplicationDependencyProvider implements AppDependencies.Provider {
 
     @Override
     public ACI getAci() {
-      return SignalStore.account().getAci();
+      return PirtchStore.account().getAci();
     }
 
     @Override
     public PNI getPni() {
-      return SignalStore.account().getPni();
+      return PirtchStore.account().getPni();
     }
 
     @Override
     public String getE164() {
-      return SignalStore.account().getE164();
+      return PirtchStore.account().getE164();
     }
 
     @Override
     public String getPassword() {
-      return SignalStore.account().getServicePassword();
+      return PirtchStore.account().getServicePassword();
     }
 
     @Override
     public int getDeviceId() {
-      return SignalStore.account().getDeviceId();
+      return PirtchStore.account().getDeviceId();
     }
   }
 }

@@ -9,8 +9,8 @@ import android.app.Activity
 import android.app.Application.ActivityLifecycleCallbacks
 import android.content.Intent
 import android.os.Bundle
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 /**
  * Application subclass for the quickstart build variant.
@@ -25,7 +25,7 @@ class QuickstartApplicationContext : ApplicationContext() {
 
   override fun onCreate() {
     super.onCreate()
-    if (!SignalStore.account.isRegistered) {
+    if (!PirtchStore.account.isRegistered) {
       Log.i(TAG, "Account not registered, attempting quickstart initialization...")
       QuickstartInitializer.initialize(this)
 

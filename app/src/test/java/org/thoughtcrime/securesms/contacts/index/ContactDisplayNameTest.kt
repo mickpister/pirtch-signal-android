@@ -13,8 +13,8 @@ import org.junit.Test
 class ContactDisplayNameTest {
 
   @Test
-  fun `signal contact prefers nickname over everything`() {
-    val name = ContactDisplayName.forSignalContact(
+  fun `pirtch contact prefers nickname over everything`() {
+    val name = ContactDisplayName.forPirtchContact(
       nickname = "Nickname",
       systemName = "System Name",
       profileName = "Profile Name",
@@ -27,8 +27,8 @@ class ContactDisplayNameTest {
   }
 
   @Test
-  fun `signal contact prefers system name over profile name`() {
-    val name = ContactDisplayName.forSignalContact(
+  fun `pirtch contact prefers system name over profile name`() {
+    val name = ContactDisplayName.forPirtchContact(
       nickname = null,
       systemName = "System Name",
       profileName = "Profile Name",
@@ -41,8 +41,8 @@ class ContactDisplayNameTest {
   }
 
   @Test
-  fun `signal contact falls through blanks`() {
-    val name = ContactDisplayName.forSignalContact(
+  fun `pirtch contact falls through blanks`() {
+    val name = ContactDisplayName.forPirtchContact(
       nickname = "",
       systemName = "   ",
       profileName = null,
@@ -55,8 +55,8 @@ class ContactDisplayNameTest {
   }
 
   @Test
-  fun `signal contact with nothing to show has no name`() {
-    val name = ContactDisplayName.forSignalContact(null, null, null, null, null, null)
+  fun `pirtch contact with nothing to show has no name`() {
+    val name = ContactDisplayName.forPirtchContact(null, null, null, null, null, null)
 
     assertThat(name).isNull()
   }

@@ -7,9 +7,9 @@ package org.thoughtcrime.securesms.components.settings.app.help
 
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.core.ui.compose.split.detailEntry
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.core.ui.compose.split.detailEntry
 import org.thoughtcrime.securesms.help.HelpEntry
 
 /**

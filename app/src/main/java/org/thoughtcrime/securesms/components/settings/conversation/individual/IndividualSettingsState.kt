@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.components.settings.conversation.individual
 
-import org.signal.uicomponents.recentmediarail.RecentMediaRailState
+import org.pirtch.uicomponents.recentmediarail.RecentMediaRailState
 import org.thoughtcrime.securesms.components.settings.conversation.shared.CallBarState
 import org.thoughtcrime.securesms.components.settings.conversation.shared.CallEntry
 import org.thoughtcrime.securesms.components.settings.conversation.shared.CollapsibleList

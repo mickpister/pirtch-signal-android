@@ -21,7 +21,7 @@ import android.os.Bundle;
 
 import org.thoughtcrime.securesms.crypto.MasterSecret;
 import org.thoughtcrime.securesms.crypto.MasterSecretUtil;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.util.VersionTracker;
 
 /**
@@ -61,9 +61,9 @@ public class PassphraseCreateActivity extends PassphraseActivity {
                                                                 passphrase);
 
       MasterSecretUtil.generateAsymmetricMasterSecret(PassphraseCreateActivity.this, masterSecret);
-      SignalStore.account().generateAciIdentityKeyIfNecessary();
-      if (SignalStore.account().getPni() != null) {
-        SignalStore.account().generatePniIdentityKeyIfNecessary();
+      PirtchStore.account().generateAciIdentityKeyIfNecessary();
+      if (PirtchStore.account().getPni() != null) {
+        PirtchStore.account().generatePniIdentityKeyIfNecessary();
       }
       VersionTracker.updateLastSeenVersion();
 

@@ -1,7 +1,7 @@
 package org.thoughtcrime.securesms.logsubmit
 
 import android.content.Context
-import org.signal.video.exo.ExoPlayerPool
+import org.pirtch.video.exo.ExoPlayerPool
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 
 /**

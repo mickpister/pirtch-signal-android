@@ -1,6 +1,6 @@
 package org.thoughtcrime.securesms.subscription
 
-import org.whispersystems.signalservice.api.subscriptions.IdempotencyKey
+import org.whispersystems.pirtchservice.api.subscriptions.IdempotencyKey
 import java.io.Closeable
 
 /**

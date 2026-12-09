@@ -9,38 +9,38 @@ import android.content.ContentResolver
 import android.webkit.MimeTypeMap
 import androidx.documentfile.provider.DocumentFile
 import okio.ByteString.Companion.toByteString
-import org.signal.archive.local.ArchivedFilesWriter
-import org.signal.archive.local.proto.FilesFrame
-import org.signal.archive.local.proto.Metadata
-import org.signal.archive.stream.EncryptedBackupReader
-import org.signal.core.models.backup.BackupId
-import org.signal.core.models.backup.MediaName
-import org.signal.core.models.backup.MessageBackupKey
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.StreamUtil
-import org.signal.core.util.Util
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readFully
-import org.signal.core.util.toJson
+import org.pirtch.archive.local.ArchivedFilesWriter
+import org.pirtch.archive.local.proto.FilesFrame
+import org.pirtch.archive.local.proto.Metadata
+import org.pirtch.archive.stream.EncryptedBackupReader
+import org.pirtch.core.models.backup.BackupId
+import org.pirtch.core.models.backup.MediaName
+import org.pirtch.core.models.backup.MessageBackupKey
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.StreamUtil
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readFully
+import org.pirtch.core.util.toJson
 import org.signal.libsignal.crypto.Aes256Ctr32
 import org.thoughtcrime.securesms.backup.LocalExportProgress
 import org.thoughtcrime.securesms.backup.v2.BackupRepository
 import org.thoughtcrime.securesms.backup.v2.ImportResult
 import org.thoughtcrime.securesms.database.AttachmentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.keyvalue.protos.LocalBackupCreationProgress
-import org.whispersystems.signalservice.api.crypto.AttachmentCipherOutputStream
-import org.whispersystems.signalservice.api.crypto.AttachmentCipherStreamUtil
-import org.whispersystems.signalservice.internal.crypto.PaddingInputStream
+import org.whispersystems.pirtchservice.api.crypto.AttachmentCipherOutputStream
+import org.whispersystems.pirtchservice.api.crypto.AttachmentCipherStreamUtil
+import org.whispersystems.pirtchservice.internal.crypto.PaddingInputStream
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.util.Collections
 
-typealias ArchiveResult = org.signal.core.util.Result<LocalArchiver.ArchiveSuccess, LocalArchiver.ArchiveFailure>
-typealias RestoreResult = org.signal.core.util.Result<LocalArchiver.RestoreSuccess, LocalArchiver.RestoreFailure>
+typealias ArchiveResult = org.pirtch.core.util.Result<LocalArchiver.ArchiveSuccess, LocalArchiver.ArchiveFailure>
+typealias RestoreResult = org.pirtch.core.util.Result<LocalArchiver.RestoreSuccess, LocalArchiver.RestoreFailure>
 
 /**
  * Handle importing and exporting folder-based archives using backupv2 format.
@@ -205,7 +205,7 @@ object LocalArchiver {
               }
             val mediaFile = prefixDir.createFile("application/octet-stream", "${mediaName.name}$ext") ?: continue
             contentResolver.openOutputStream(mediaFile.uri)?.use { out ->
-              SignalDatabase.attachments.getAttachmentStream(attachment).use { input ->
+              PirtchDatabase.attachments.getAttachmentStream(attachment).use { input ->
                 StreamUtil.copy(input, out, false, false)
               }
             }
@@ -229,9 +229,9 @@ object LocalArchiver {
   }
 
   private fun getEncryptedBackupId(): Metadata.EncryptedBackupId {
-    val metadataKey = SignalStore.backup.messageBackupKey.deriveLocalBackupMetadataKey()
+    val metadataKey = PirtchStore.backup.messageBackupKey.deriveLocalBackupMetadataKey()
     val iv = Util.getSecretBytes(12)
-    val backupId = SignalStore.backup.messageBackupKey.deriveBackupId(SignalStore.account.requireAci())
+    val backupId = PirtchStore.backup.messageBackupKey.deriveBackupId(PirtchStore.account.requireAci())
     val cipherText = applyCipher(backupId.value, metadataKey, iv)
 
     return Metadata.EncryptedBackupId(iv = iv.toByteString(), encryptedId = cipherText.toByteString())

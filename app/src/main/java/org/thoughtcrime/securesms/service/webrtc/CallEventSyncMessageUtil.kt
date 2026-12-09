@@ -2,10 +2,10 @@ package org.thoughtcrime.securesms.service.webrtc
 
 import okio.ByteString
 import okio.ByteString.Companion.toByteString
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.ringrtc.RemotePeer
-import org.whispersystems.signalservice.internal.push.SyncMessage.CallEvent
+import org.whispersystems.pirtchservice.internal.push.SyncMessage.CallEvent
 
 /**
  * Helper for creating call event sync messages.

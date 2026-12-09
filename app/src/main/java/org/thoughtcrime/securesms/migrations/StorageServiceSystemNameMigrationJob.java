@@ -3,7 +3,7 @@ package org.thoughtcrime.securesms.migrations;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.jobmanager.Job;
 import org.thoughtcrime.securesms.storage.StorageSyncHelper;
 
@@ -35,7 +35,7 @@ public final class StorageServiceSystemNameMigrationJob extends MigrationJob {
 
   @Override
   public void performMigration() {
-    SignalDatabase.recipients().markAllSystemContactsNeedsSync();
+    PirtchDatabase.recipients().markAllSystemContactsNeedsSync();
     StorageSyncHelper.scheduleSyncForDataChange();
   }
 

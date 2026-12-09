@@ -7,12 +7,12 @@ package org.thoughtcrime.securesms.recipients.ui.findby
 
 import com.google.i18n.phonenumbers.NumberParseException
 import com.google.i18n.phonenumbers.PhoneNumberUtil
-import org.signal.core.util.orNull
+import org.pirtch.core.util.orNull
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.registration.ui.countrycode.Country
 import org.thoughtcrime.securesms.registration.ui.countrycode.CountryUtils
 import java.util.Locale
-import org.signal.registration.screens.countrycode.CountryUtils as RegistrationCountryUtils
+import org.pirtch.registration.screens.countrycode.CountryUtils as RegistrationCountryUtils
 
 /**
  * State for driving find by number/username screen.

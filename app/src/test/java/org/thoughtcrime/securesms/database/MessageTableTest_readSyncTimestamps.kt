@@ -14,11 +14,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.mms.IncomingMessage
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
-import org.whispersystems.signalservice.internal.push.SyncMessage
+import org.whispersystems.pirtchservice.internal.push.SyncMessage
 
 /**
  * Verifies that read syncs from a linked device mark the whole thread read up to the synced message, including when
@@ -33,7 +33,7 @@ class MessageTableTest_readSyncTimestamps {
   val recipients = RecipientTestRule()
 
   private val messages: MessageTable
-    get() = SignalDatabase.messages
+    get() = PirtchDatabase.messages
 
   private lateinit var senderId: RecipientId
   private var threadId: Long = 0
@@ -41,7 +41,7 @@ class MessageTableTest_readSyncTimestamps {
   @Before
   fun setUp() {
     senderId = recipients.createRecipient("Sender Name")
-    threadId = SignalDatabase.threads.getOrCreateThreadIdFor(senderId, false, ThreadTable.DistributionTypes.DEFAULT)
+    threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(senderId, false, ThreadTable.DistributionTypes.DEFAULT)
   }
 
   @Test
@@ -98,7 +98,7 @@ class MessageTableTest_readSyncTimestamps {
   private fun syncRead(sentTime: Long) {
     val threadToLatestRead: MutableMap<Long, Long> = mutableMapOf()
     messages.setTimestampReadFromSyncMessage(listOf(readSync(sentTime)), sentTime, threadToLatestRead)
-    SignalDatabase.threads.setReadSince(threadToLatestRead)
+    PirtchDatabase.threads.setReadSince(threadToLatestRead)
   }
 
   private fun readSync(sentTime: Long): SyncMessage.Read {

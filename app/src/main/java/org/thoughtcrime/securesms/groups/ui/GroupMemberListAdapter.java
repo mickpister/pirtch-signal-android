@@ -23,7 +23,7 @@ import org.thoughtcrime.securesms.conversation.colors.NameColor;
 import org.thoughtcrime.securesms.groups.memberlabel.MemberLabel;
 import org.thoughtcrime.securesms.groups.memberlabel.MemberLabelPillView;
 import org.thoughtcrime.securesms.recipients.Recipient;
-import org.signal.core.util.Util;
+import org.pirtch.core.util.Util;
 
 import java.util.ArrayList;
 import java.util.HashSet;

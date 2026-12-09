@@ -3,9 +3,9 @@ package org.thoughtcrime.securesms.safety
 import android.content.Context
 import android.os.Bundle
 import androidx.fragment.app.FragmentManager
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.getParcelableCompat
-import org.signal.network.util.Preconditions
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.getParcelableCompat
+import org.pirtch.network.util.Preconditions
 import org.thoughtcrime.securesms.contacts.paged.ContactSearchKey
 import org.thoughtcrime.securesms.conversation.ui.error.SafetyNumberChangeDialog
 import org.thoughtcrime.securesms.database.model.IdentityRecord

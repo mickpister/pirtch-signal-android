@@ -18,7 +18,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/confirm_payment_status_confirm"
-            style="@style/Signal.Widget.Button.Large.Primary"
+            style="@style/Pirtch.Widget.Button.Large.Primary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/ConfirmPayment__confirm_payment"
@@ -64,8 +64,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
-        android:textAppearance="@style/TextAppearance.Signal.Body1"
-        android:textColor="@color/signal_text_secondary"
+        android:textAppearance="@style/TextAppearance.Pirtch.Body1"
+        android:textColor="@color/pirtch_text_secondary"
         tools:text="Balance: 520 MOB" />
 
 </LinearLayout>

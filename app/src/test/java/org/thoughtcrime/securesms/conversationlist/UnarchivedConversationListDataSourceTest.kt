@@ -20,12 +20,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.components.settings.app.chats.folders.ChatFolderRecord
 import org.thoughtcrime.securesms.conversationlist.ConversationListDataSource.UnarchivedConversationListDataSource
 import org.thoughtcrime.securesms.conversationlist.model.ConversationFilter
 import org.thoughtcrime.securesms.conversationlist.model.ConversationReader
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.ThreadTable
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
 
@@ -47,8 +47,8 @@ class UnarchivedConversationListDataSourceTest {
     every { RemoteConfig.init() } just runs
     every { RemoteConfig.inlinePinnedChats } returns true
 
-    mockkObject(SignalDatabase)
-    every { SignalDatabase.threads } returns threadTable
+    mockkObject(PirtchDatabase)
+    every { PirtchDatabase.threads } returns threadTable
 
     allChatsFolder = setupAllChatsFolder()
     testSubject = UnarchivedConversationListDataSource(allChatsFolder, ConversationFilter.OFF, false)

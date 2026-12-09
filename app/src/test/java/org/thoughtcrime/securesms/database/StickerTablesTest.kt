@@ -21,29 +21,29 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.database.deleteAll
-import org.signal.core.database.select
-import org.signal.core.models.database.FavoriteStickerSyncRecord
-import org.signal.core.models.database.StickerRecord
-import org.signal.core.util.Hex
-import org.signal.core.util.readToSingleObject
-import org.signal.core.util.requireNonNullString
+import org.pirtch.core.database.deleteAll
+import org.pirtch.core.database.select
+import org.pirtch.core.models.database.FavoriteStickerSyncRecord
+import org.pirtch.core.models.database.StickerRecord
+import org.pirtch.core.util.Hex
+import org.pirtch.core.util.readToSingleObject
+import org.pirtch.core.util.requireNonNullString
 import org.thoughtcrime.securesms.database.model.IncomingSticker
 import org.thoughtcrime.securesms.database.model.StickerPackId
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
 import org.thoughtcrime.securesms.storage.StorageSyncModels
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
-import org.whispersystems.signalservice.api.storage.SignalFavoriteStickerRecord
-import org.whispersystems.signalservice.api.storage.SignalHiddenStickerPackRecord
-import org.whispersystems.signalservice.api.storage.SignalInstalledStickerPackRecord
-import org.whispersystems.signalservice.api.storage.StorageId
-import org.whispersystems.signalservice.internal.storage.protos.FavoriteStickerRecord
+import org.whispersystems.pirtchservice.api.storage.PirtchFavoriteStickerRecord
+import org.whispersystems.pirtchservice.api.storage.PirtchHiddenStickerPackRecord
+import org.whispersystems.pirtchservice.api.storage.PirtchInstalledStickerPackRecord
+import org.whispersystems.pirtchservice.api.storage.StorageId
+import org.whispersystems.pirtchservice.internal.storage.protos.FavoriteStickerRecord
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.util.concurrent.TimeUnit
 import org.thoughtcrime.securesms.database.model.StickerPackRecord as LocalStickerPackRecord
-import org.whispersystems.signalservice.internal.storage.protos.HiddenStickerPackRecord as RemoteHiddenStickerPackRecord
-import org.whispersystems.signalservice.internal.storage.protos.InstalledStickerPackRecord as RemoteInstalledStickerPackRecord
+import org.whispersystems.pirtchservice.internal.storage.protos.HiddenStickerPackRecord as RemoteHiddenStickerPackRecord
+import org.whispersystems.pirtchservice.internal.storage.protos.InstalledStickerPackRecord as RemoteInstalledStickerPackRecord
 
 @RunWith(RobolectricTestRunner::class)
 @Config(manifest = Config.NONE, application = Application::class)
@@ -61,15 +61,15 @@ class StickerTablesTest {
 
   @Before
   fun setUp() {
-    SignalDatabase.stickers.writableDatabase.deleteAll(StickerTables.Sticker.TABLE_NAME)
-    SignalDatabase.stickers.writableDatabase.deleteAll(StickerTables.Pack.TABLE_NAME)
+    PirtchDatabase.stickers.writableDatabase.deleteAll(StickerTables.Sticker.TABLE_NAME)
+    PirtchDatabase.stickers.writableDatabase.deleteAll(StickerTables.Pack.TABLE_NAME)
   }
 
   @Test
   fun `given an installed pack, when I get it for storage sync, then I expect a storage id and no tombstone`() {
     installPack(packId1, packKey1)
 
-    val pack = SignalDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId1))!!
+    val pack = PirtchDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId1))!!
 
     assertThat(pack.installed).isTrue()
     assertThat(pack.deletedTimestampMs).isEqualTo(0)
@@ -81,8 +81,8 @@ class StickerTablesTest {
     installPack(packId1, packKey1)
     installPack(packId2, packKey2)
 
-    val pack1 = SignalDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId1))!!
-    val pack2 = SignalDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId2))!!
+    val pack1 = PirtchDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId1))!!
+    val pack2 = PirtchDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId2))!!
 
     assertThat(pack2.position).isEqualTo(pack1.position + 1)
   }
@@ -90,11 +90,11 @@ class StickerTablesTest {
   @Test
   fun `given an installed pack, when I uninstall it, then I expect a tombstone with a rotated storage id`() {
     installPack(packId1, packKey1)
-    val originalId = SignalDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId1))!!.storageServiceId!!
+    val originalId = PirtchDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId1))!!.storageServiceId!!
 
-    SignalDatabase.stickers.uninstallPack(packId1)
+    PirtchDatabase.stickers.uninstallPack(packId1)
 
-    val pack = SignalDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId1))!!
+    val pack = PirtchDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId1))!!
     assertThat(pack.installed).isFalse()
     assertThat(pack.deletedTimestampMs).isNotEqualTo(0)
     assertThat(pack.position).isEqualTo(0)
@@ -106,12 +106,12 @@ class StickerTablesTest {
   fun `given a tombstoned pack, when I reinstall it, then I expect the tombstone cleared and the max position`() {
     installPack(packId1, packKey1)
     installPack(packId2, packKey2)
-    SignalDatabase.stickers.uninstallPack(packId1)
+    PirtchDatabase.stickers.uninstallPack(packId1)
 
-    SignalDatabase.stickers.markPackAsInstalled(packId1, notify = false)
+    PirtchDatabase.stickers.markPackAsInstalled(packId1, notify = false)
 
-    val pack1 = SignalDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId1))!!
-    val pack2 = SignalDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId2))!!
+    val pack1 = PirtchDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId1))!!
+    val pack2 = PirtchDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId2))!!
     assertThat(pack1.installed).isTrue()
     assertThat(pack1.deletedTimestampMs).isEqualTo(0)
     assertThat(pack1.position).isEqualTo(pack2.position + 1)
@@ -119,7 +119,7 @@ class StickerTablesTest {
 
   @Test
   fun `given a remote record, when I insert it locally, then I expect an installed pack with the remote storage id`() {
-    val remoteRecord = SignalInstalledStickerPackRecord(
+    val remoteRecord = PirtchInstalledStickerPackRecord(
       StorageId.forStickerPack(byteArrayOf(1, 2, 3)),
       RemoteInstalledStickerPackRecord(
         packId = Hex.fromStringCondensed(packId1).toByteString(),
@@ -128,9 +128,9 @@ class StickerTablesTest {
       )
     )
 
-    SignalDatabase.stickers.insertInstalledStickerPackFromStorageSync(remoteRecord)
+    PirtchDatabase.stickers.insertInstalledStickerPackFromStorageSync(remoteRecord)
 
-    val pack = SignalDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId1))!!
+    val pack = PirtchDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId1))!!
     assertThat(pack.installed).isTrue()
     assertThat(pack.position).isEqualTo(7)
     assertThat(pack.packKey.value).isEqualTo(packKey1)
@@ -139,7 +139,7 @@ class StickerTablesTest {
 
   @Test
   fun `given a deleted remote record, when I insert it locally, then I expect a tombstone`() {
-    val remoteRecord = SignalInstalledStickerPackRecord(
+    val remoteRecord = PirtchInstalledStickerPackRecord(
       StorageId.forStickerPack(byteArrayOf(1, 2, 3)),
       RemoteInstalledStickerPackRecord(
         packId = Hex.fromStringCondensed(packId1).toByteString(),
@@ -147,9 +147,9 @@ class StickerTablesTest {
       )
     )
 
-    SignalDatabase.stickers.insertInstalledStickerPackFromStorageSync(remoteRecord)
+    PirtchDatabase.stickers.insertInstalledStickerPackFromStorageSync(remoteRecord)
 
-    val pack = SignalDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId1))!!
+    val pack = PirtchDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId1))!!
     assertThat(pack.installed).isFalse()
     assertThat(pack.deletedTimestampMs).isEqualTo(1000L)
     assertThat(pack.storageServiceId).isEqualTo(remoteRecord.id)
@@ -159,7 +159,7 @@ class StickerTablesTest {
   fun `given an installed pack, when I apply a deleted remote record, then I expect it to be uninstalled`() {
     installPack(packId1, packKey1)
 
-    val remoteRecord = SignalInstalledStickerPackRecord(
+    val remoteRecord = PirtchInstalledStickerPackRecord(
       StorageId.forStickerPack(byteArrayOf(1, 2, 3)),
       RemoteInstalledStickerPackRecord(
         packId = Hex.fromStringCondensed(packId1).toByteString(),
@@ -167,9 +167,9 @@ class StickerTablesTest {
       )
     )
 
-    SignalDatabase.stickers.updateInstalledStickerPackFromStorageSync(remoteRecord)
+    PirtchDatabase.stickers.updateInstalledStickerPackFromStorageSync(remoteRecord)
 
-    val pack = SignalDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId1))!!
+    val pack = PirtchDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId1))!!
     assertThat(pack.installed).isFalse()
     assertThat(pack.deletedTimestampMs).isEqualTo(1000L)
     assertThat(pack.packKey.value).isEqualTo(packKey1)
@@ -179,9 +179,9 @@ class StickerTablesTest {
   @Test
   fun `given a tombstoned pack, when I apply an active remote record, then I expect it to be reinstalled`() {
     installPack(packId1, packKey1)
-    SignalDatabase.stickers.uninstallPack(packId1)
+    PirtchDatabase.stickers.uninstallPack(packId1)
 
-    val remoteRecord = SignalInstalledStickerPackRecord(
+    val remoteRecord = PirtchInstalledStickerPackRecord(
       StorageId.forStickerPack(byteArrayOf(1, 2, 3)),
       RemoteInstalledStickerPackRecord(
         packId = Hex.fromStringCondensed(packId1).toByteString(),
@@ -190,9 +190,9 @@ class StickerTablesTest {
       )
     )
 
-    SignalDatabase.stickers.updateInstalledStickerPackFromStorageSync(remoteRecord)
+    PirtchDatabase.stickers.updateInstalledStickerPackFromStorageSync(remoteRecord)
 
-    val pack = SignalDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId1))!!
+    val pack = PirtchDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId1))!!
     assertThat(pack.installed).isTrue()
     assertThat(pack.deletedTimestampMs).isEqualTo(0)
     assertThat(pack.position).isEqualTo(5)
@@ -204,11 +204,11 @@ class StickerTablesTest {
     installPack(packId1, packKey1)
     installPack(packId2, packKey2)
 
-    val existingMap = SignalDatabase.stickers.getInstalledStorageSyncIdsMap()
+    val existingMap = PirtchDatabase.stickers.getInstalledStorageSyncIdsMap()
     existingMap.forEach { (id, _) ->
-      SignalDatabase.stickers.applyStorageIdUpdate(id, StorageId.forStickerPack(StorageSyncHelper.generateKey()))
+      PirtchDatabase.stickers.applyStorageIdUpdate(id, StorageId.forStickerPack(StorageSyncHelper.generateKey()))
     }
-    val updatedMap = SignalDatabase.stickers.getInstalledStorageSyncIdsMap()
+    val updatedMap = PirtchDatabase.stickers.getInstalledStorageSyncIdsMap()
 
     existingMap.forEach { (id, storageId) ->
       assertThat(updatedMap[id]).isNotEqualTo(storageId)
@@ -218,12 +218,12 @@ class StickerTablesTest {
   @Test
   fun `given a pack deleted longer than the message queue time, when I clean up, then I expect it to not have a storage id`() {
     installPack(packId1, packKey1)
-    SignalDatabase.stickers.uninstallPack(packId1)
+    PirtchDatabase.stickers.uninstallPack(packId1)
 
-    SignalDatabase.stickers.removeStorageIdsFromOldDeletedPacks(System.currentTimeMillis() + TimeUnit.DAYS.toMillis(1))
+    PirtchDatabase.stickers.removeStorageIdsFromOldDeletedPacks(System.currentTimeMillis() + TimeUnit.DAYS.toMillis(1))
 
-    assertThat(SignalDatabase.stickers.getInstalledStorageSyncIds()).isEmpty()
-    assertThat(SignalDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId1))!!.storageServiceId).isNull()
+    assertThat(PirtchDatabase.stickers.getInstalledStorageSyncIds()).isEmpty()
+    assertThat(PirtchDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId1))!!.storageServiceId).isNull()
   }
 
   @Test
@@ -231,9 +231,9 @@ class StickerTablesTest {
     installPack(packId1, packKey1)
     installPack(packId2, packKey2)
     installPack(packId3, packKey3)
-    val originalIds = SignalDatabase.stickers.getInstalledStorageSyncIdsMap()
+    val originalIds = PirtchDatabase.stickers.getInstalledStorageSyncIdsMap()
 
-    SignalDatabase.stickers.updatePackPositions(
+    PirtchDatabase.stickers.updatePackPositions(
       listOf(
         localRecord(packId3, packKey3),
         localRecord(packId1, packKey1),
@@ -241,15 +241,15 @@ class StickerTablesTest {
       )
     )
 
-    val pack1 = SignalDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId1))!!
-    val pack2 = SignalDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId2))!!
-    val pack3 = SignalDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId3))!!
+    val pack1 = PirtchDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId1))!!
+    val pack2 = PirtchDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId2))!!
+    val pack3 = PirtchDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId3))!!
 
     assertThat(pack3.position).isEqualTo(0)
     assertThat(pack1.position).isEqualTo(1)
     assertThat(pack2.position).isEqualTo(2)
 
-    val updatedIds = SignalDatabase.stickers.getInstalledStorageSyncIdsMap()
+    val updatedIds = PirtchDatabase.stickers.getInstalledStorageSyncIdsMap()
     originalIds.forEach { (id, storageId) ->
       assertThat(updatedIds[id]).isNotEqualTo(storageId)
     }
@@ -270,7 +270,7 @@ class StickerTablesTest {
     installPack(packId2, packKey2)
     installPack(packId3, packKey3)
 
-    SignalDatabase.stickers.updatePackPositions(
+    PirtchDatabase.stickers.updatePackPositions(
       listOf(
         localRecord(packId1, packKey1),
         localRecord(packId3, packKey3),
@@ -287,7 +287,7 @@ class StickerTablesTest {
 
     insertSticker(packId1, packKey1, stickerId = 1, emoji = null)
 
-    assertThat(SignalDatabase.stickers.getSticker(packId1, 1, false)!!.emoji).isEqualTo("")
+    assertThat(PirtchDatabase.stickers.getSticker(packId1, 1, false)!!.emoji).isEqualTo("")
   }
 
   @Test
@@ -296,7 +296,7 @@ class StickerTablesTest {
     insertSticker(packId1, packKey1, stickerId = 1, emoji = null)
     insertSticker(packId1, packKey1, stickerId = 2, emoji = "\uD83D\uDC4D")
 
-    val results = StickerTables.StickerRecordReader(SignalDatabase.stickers.getStickersByEmoji("\uD83D\uDC4D")).use { reader ->
+    val results = StickerTables.StickerRecordReader(PirtchDatabase.stickers.getStickersByEmoji("\uD83D\uDC4D")).use { reader ->
       generateSequence { reader.getNext() }.map { it.stickerId }.toList()
     }
 
@@ -311,7 +311,7 @@ class StickerTablesTest {
     installPack(packId2, packKey2)
     insertSticker(packId2, packKey2, stickerId = 3, emoji = "")
 
-    assertThat(SignalDatabase.stickers.getDownloadedStickerIds(packId1)).isEqualTo(setOf(1, 2))
+    assertThat(PirtchDatabase.stickers.getDownloadedStickerIds(packId1)).isEqualTo(setOf(1, 2))
   }
 
   @Test
@@ -320,7 +320,7 @@ class StickerTablesTest {
     insertSticker(packId1, packKey1, stickerId = 1, emoji = "")
     insertSticker(packId1, packKey1, stickerId = 2, emoji = "")
 
-    val filePath = SignalDatabase.stickers.readableDatabase
+    val filePath = PirtchDatabase.stickers.readableDatabase
       .select(StickerTables.Sticker.FILE_PATH)
       .from(StickerTables.Sticker.TABLE_NAME)
       .where("${StickerTables.Sticker.PACK_ID} = ? AND ${StickerTables.Sticker.STICKER_ID} = ? AND ${StickerTables.Sticker.COVER} = 0", packId1, "2")
@@ -328,37 +328,37 @@ class StickerTablesTest {
       .readToSingleObject { it.requireNonNullString(StickerTables.Sticker.FILE_PATH) }!!
     File(filePath).delete()
 
-    assertThat(SignalDatabase.stickers.getDownloadedStickerIds(packId1)).isEqualTo(setOf(1))
+    assertThat(PirtchDatabase.stickers.getDownloadedStickerIds(packId1)).isEqualTo(setOf(1))
   }
 
   @Test
   fun `given a pack with no stickers, when I get downloaded sticker ids, then I expect none`() {
     installPack(packId1, packKey1)
 
-    assertThat(SignalDatabase.stickers.getDownloadedStickerIds(packId1)).isEmpty()
+    assertThat(PirtchDatabase.stickers.getDownloadedStickerIds(packId1)).isEmpty()
   }
 
   @Test
   fun `given an installed pack, when I insert a pack reference for it, then I expect it listed once`() {
     installPack(packId1, packKey1)
 
-    SignalDatabase.stickers.insertPackReference(packId1, packKey1)
+    PirtchDatabase.stickers.insertPackReference(packId1, packKey1)
 
     assertThat(installedPackIds()).isEqualTo(listOf(packId1))
   }
 
   @Test
   fun `given a pack reference, when I insert it again, then I expect the pack listed once`() {
-    SignalDatabase.stickers.insertPackReference(packId1, packKey1)
+    PirtchDatabase.stickers.insertPackReference(packId1, packKey1)
 
-    SignalDatabase.stickers.insertPackReference(packId1, packKey1)
+    PirtchDatabase.stickers.insertPackReference(packId1, packKey1)
 
     assertThat(installedPackIds()).isEqualTo(listOf(packId1))
   }
 
   @Test
   fun `given a sticker that is not stored, when I check if it is favorited, then I expect null`() {
-    assertThat(SignalDatabase.stickers.isFavorite(packId1, 1)).isNull()
+    assertThat(PirtchDatabase.stickers.isFavorite(packId1, 1)).isNull()
   }
 
   @Test
@@ -366,10 +366,10 @@ class StickerTablesTest {
     installPack(packId1, packKey1)
     insertSticker(packId1, packKey1, stickerId = 1, emoji = "")
 
-    SignalDatabase.stickers.setFavorite(packId1, 1, isFavorite = true)
+    PirtchDatabase.stickers.setFavorite(packId1, 1, isFavorite = true)
 
-    val favorite = SignalDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 1)!!
-    assertThat(SignalDatabase.stickers.isFavorite(packId1, 1)).isEqualTo(true)
+    val favorite = PirtchDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 1)!!
+    assertThat(PirtchDatabase.stickers.isFavorite(packId1, 1)).isEqualTo(true)
     assertThat(favorite.favoritedAt).isNotEqualTo(0L)
     assertThat(favorite.unfavoritedAt).isEqualTo(0L)
     assertThat(favorite.storageId).isNotNull()
@@ -379,12 +379,12 @@ class StickerTablesTest {
   fun `given a favorited sticker, when I unfavorite it, then I expect a tombstone with a rotated storage id`() {
     installPack(packId1, packKey1)
     insertFavoritedSticker(packId1, packKey1, stickerId = 1)
-    val originalStorageId = SignalDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 1)!!.storageId
+    val originalStorageId = PirtchDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 1)!!.storageId
 
-    SignalDatabase.stickers.setFavorite(packId1, 1, isFavorite = false)
+    PirtchDatabase.stickers.setFavorite(packId1, 1, isFavorite = false)
 
-    val favorite = SignalDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 1)!!
-    assertThat(SignalDatabase.stickers.isFavorite(packId1, 1)).isEqualTo(false)
+    val favorite = PirtchDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 1)!!
+    assertThat(PirtchDatabase.stickers.isFavorite(packId1, 1)).isEqualTo(false)
     assertThat(favorite.favoritedAt).isEqualTo(0L)
     assertThat(favorite.unfavoritedAt).isNotEqualTo(0L)
     assertThat(favorite.storageId).isNotNull()
@@ -398,35 +398,35 @@ class StickerTablesTest {
     insertUnfavoritedSticker(packId1, packKey1, stickerId = 2)
     insertSticker(packId1, packKey1, stickerId = 3, emoji = "")
 
-    SignalDatabase.stickers.uninstallPack(packId1)
+    PirtchDatabase.stickers.uninstallPack(packId1)
 
-    assertThat(SignalDatabase.stickers.getSticker(packId1, 1, false)).isNotNull()
-    assertThat(SignalDatabase.stickers.getSticker(packId1, 2, false)).isNotNull()
-    assertThat(SignalDatabase.stickers.getSticker(packId1, 3, false)).isNull()
+    assertThat(PirtchDatabase.stickers.getSticker(packId1, 1, false)).isNotNull()
+    assertThat(PirtchDatabase.stickers.getSticker(packId1, 2, false)).isNotNull()
+    assertThat(PirtchDatabase.stickers.getSticker(packId1, 3, false)).isNull()
   }
 
   @Test
   fun `given an unfavorited sticker whose tombstone expired, when I uninstall the pack, then I expect it deleted`() {
     installPack(packId1, packKey1)
     insertUnfavoritedSticker(packId1, packKey1, stickerId = 1)
-    SignalDatabase.stickers.removeStorageIdsFromOldUnfavoritedStickers(System.currentTimeMillis() + TimeUnit.DAYS.toMillis(1))
+    PirtchDatabase.stickers.removeStorageIdsFromOldUnfavoritedStickers(System.currentTimeMillis() + TimeUnit.DAYS.toMillis(1))
 
-    SignalDatabase.stickers.uninstallPack(packId1)
+    PirtchDatabase.stickers.uninstallPack(packId1)
 
-    assertThat(SignalDatabase.stickers.getSticker(packId1, 1, false)).isNull()
+    assertThat(PirtchDatabase.stickers.getSticker(packId1, 1, false)).isNull()
   }
 
   @Test
   fun `given an unfavorited sticker in an uninstalled pack, when I reinstall the pack, then I expect it to keep its tombstone`() {
     installPack(packId1, packKey1)
     insertUnfavoritedSticker(packId1, packKey1, stickerId = 1)
-    val original = SignalDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 1)!!
-    SignalDatabase.stickers.uninstallPack(packId1)
+    val original = PirtchDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 1)!!
+    PirtchDatabase.stickers.uninstallPack(packId1)
 
     installPack(packId1, packKey1)
     insertSticker(packId1, packKey1, stickerId = 1, emoji = "")
 
-    val favorite = SignalDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 1)!!
+    val favorite = PirtchDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 1)!!
     assertThat(favorite.rowId).isEqualTo(original.rowId)
     assertThat(favorite.unfavoritedAt).isEqualTo(original.unfavoritedAt)
     assertThat(favorite.storageId).isEqualTo(original.storageId)
@@ -436,12 +436,12 @@ class StickerTablesTest {
   fun `given a favorited sticker in an uninstalled pack, when I reinstall the pack, then I expect it to remain favorited`() {
     installPack(packId1, packKey1)
     insertFavoritedSticker(packId1, packKey1, stickerId = 1)
-    SignalDatabase.stickers.uninstallPack(packId1)
+    PirtchDatabase.stickers.uninstallPack(packId1)
 
     installPack(packId1, packKey1)
     insertSticker(packId1, packKey1, stickerId = 1, emoji = "")
 
-    assertThat(SignalDatabase.stickers.isFavorite(packId1, 1)).isEqualTo(true)
+    assertThat(PirtchDatabase.stickers.isFavorite(packId1, 1)).isEqualTo(true)
   }
 
   @Test
@@ -452,26 +452,26 @@ class StickerTablesTest {
     insertUnfavoritedSticker(packId2, packKey2, stickerId = 1)
     installPack(packId3, packKey3)
     insertSticker(packId3, packKey3, stickerId = 1, emoji = "")
-    SignalDatabase.stickers.uninstallPacks(setOf(StickerPackId(packId1), StickerPackId(packId2), StickerPackId(packId3)))
-    SignalDatabase.stickers.removeStorageIdsFromOldDeletedPacks(Long.MAX_VALUE)
-    SignalDatabase.stickers.removeStorageIdsFromOldUnfavoritedStickers(Long.MAX_VALUE)
+    PirtchDatabase.stickers.uninstallPacks(setOf(StickerPackId(packId1), StickerPackId(packId2), StickerPackId(packId3)))
+    PirtchDatabase.stickers.removeStorageIdsFromOldDeletedPacks(Long.MAX_VALUE)
+    PirtchDatabase.stickers.removeStorageIdsFromOldUnfavoritedStickers(Long.MAX_VALUE)
 
-    SignalDatabase.stickers.deleteOrphanedPacks()
+    PirtchDatabase.stickers.deleteOrphanedPacks()
 
-    assertThat(SignalDatabase.stickers.getStickerPack(packId1)).isNotNull()
-    assertThat(SignalDatabase.stickers.getSticker(packId1, 1, false)).isNotNull()
-    assertThat(SignalDatabase.stickers.getStickerPack(packId2)).isNull()
-    assertThat(SignalDatabase.stickers.getStickerPack(packId3)).isNull()
+    assertThat(PirtchDatabase.stickers.getStickerPack(packId1)).isNotNull()
+    assertThat(PirtchDatabase.stickers.getSticker(packId1, 1, false)).isNotNull()
+    assertThat(PirtchDatabase.stickers.getStickerPack(packId2)).isNull()
+    assertThat(PirtchDatabase.stickers.getStickerPack(packId3)).isNull()
   }
 
   @Test
   fun `given an unknown pack, when I insert a favorited sticker, then I expect it favorited in an uninstalled pack`() {
     insertDownloadedFavorite(packId1, packKey1, stickerId = 1)
 
-    val favorite = SignalDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 1)!!
+    val favorite = PirtchDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 1)!!
     assertThat(favorite.favoritedAt).isNotEqualTo(0L)
     assertThat(favorite.storageId).isNotNull()
-    assertThat(SignalDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId1))!!.installed).isFalse()
+    assertThat(PirtchDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId1))!!.installed).isFalse()
     assertThat(installedPackIds()).isEmpty()
   }
 
@@ -479,23 +479,23 @@ class StickerTablesTest {
   fun `given an unfavorited sticker, when I insert it as favorited, then I expect it favorited again`() {
     installPack(packId1, packKey1)
     insertSticker(packId1, packKey1, stickerId = 1, emoji = "")
-    SignalDatabase.stickers.setFavorite(packId1, 1, isFavorite = false)
+    PirtchDatabase.stickers.setFavorite(packId1, 1, isFavorite = false)
 
     insertDownloadedFavorite(packId1, packKey1, stickerId = 1)
 
-    val favorite = SignalDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 1)!!
+    val favorite = PirtchDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 1)!!
     assertThat(favorite.favoritedAt).isNotEqualTo(0L)
     assertThat(favorite.unfavoritedAt).isEqualTo(0L)
-    assertThat(SignalDatabase.stickers.isPackInstalled(packId1)).isTrue()
+    assertThat(PirtchDatabase.stickers.isPackInstalled(packId1)).isTrue()
   }
 
   @Test
   fun `given a favorited sticker from an unknown pack, when I delete orphaned packs, then I expect it to be kept`() {
     insertDownloadedFavorite(packId1, packKey1, stickerId = 1)
 
-    SignalDatabase.stickers.deleteOrphanedPacks()
+    PirtchDatabase.stickers.deleteOrphanedPacks()
 
-    assertThat(SignalDatabase.stickers.getSticker(packId1, 1, false)).isNotNull()
+    assertThat(PirtchDatabase.stickers.getSticker(packId1, 1, false)).isNotNull()
   }
 
   @Test
@@ -505,7 +505,7 @@ class StickerTablesTest {
     insertUnfavoritedSticker(packId1, packKey1, stickerId = 2)
     insertSticker(packId1, packKey1, stickerId = 3, emoji = "")
 
-    assertThat(SignalDatabase.stickers.getFavoriteCount()).isEqualTo(1)
+    assertThat(PirtchDatabase.stickers.getFavoriteCount()).isEqualTo(1)
   }
 
   @Test
@@ -515,11 +515,11 @@ class StickerTablesTest {
     insertUnfavoritedSticker(packId1, packKey1, stickerId = 2)
     insertSticker(packId1, packKey1, stickerId = 3, emoji = "")
 
-    val ids = SignalDatabase.stickers.getFavoriteStorageSyncIds()
+    val ids = PirtchDatabase.stickers.getFavoriteStorageSyncIds()
 
     assertThat(ids).hasSize(2)
-    assertThat(ids).contains(SignalDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 1)!!.storageId)
-    assertThat(ids).contains(SignalDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 2)!!.storageId)
+    assertThat(ids).contains(PirtchDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 1)!!.storageId)
+    assertThat(ids).contains(PirtchDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 2)!!.storageId)
   }
 
   @Test
@@ -528,11 +528,11 @@ class StickerTablesTest {
     insertFavoritedSticker(packId1, packKey1, stickerId = 1)
     insertFavoritedSticker(packId1, packKey1, stickerId = 2)
 
-    val existingMap = SignalDatabase.stickers.getFavoriteStorageSyncIdsMap()
+    val existingMap = PirtchDatabase.stickers.getFavoriteStorageSyncIdsMap()
     existingMap.forEach { (rowId, _) ->
-      SignalDatabase.stickers.applyFavoriteStorageIdUpdate(rowId, StorageId.forFavoriteSticker(StorageSyncHelper.generateKey()))
+      PirtchDatabase.stickers.applyFavoriteStorageIdUpdate(rowId, StorageId.forFavoriteSticker(StorageSyncHelper.generateKey()))
     }
-    val updatedMap = SignalDatabase.stickers.getFavoriteStorageSyncIdsMap()
+    val updatedMap = PirtchDatabase.stickers.getFavoriteStorageSyncIdsMap()
 
     assertThat(updatedMap).hasSize(2)
     existingMap.forEach { (rowId, storageId) ->
@@ -544,15 +544,15 @@ class StickerTablesTest {
   fun `given a remote favorite for an unknown pack, when I insert it locally, then I expect a placeholder favorite in an uninstalled pack`() {
     val remoteRecord = remoteFavorite(packId1, packKey1, stickerId = 4, favoritedAt = 1000L)
 
-    SignalDatabase.stickers.insertFavoriteFromStorageSync(remoteRecord)
+    PirtchDatabase.stickers.insertFavoriteFromStorageSync(remoteRecord)
 
-    val favorite = SignalDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 4)!!
+    val favorite = PirtchDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 4)!!
     assertThat(favorite.favoritedAt).isEqualTo(1000L)
     assertThat(favorite.unfavoritedAt).isEqualTo(0L)
     assertThat(favorite.packKey).isEqualTo(packKey1)
     assertThat(favorite.storageId).isEqualTo(remoteRecord.id)
-    assertThat(SignalDatabase.stickers.isFavorite(packId1, 4)).isEqualTo(true)
-    assertThat(SignalDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId1))!!.installed).isFalse()
+    assertThat(PirtchDatabase.stickers.isFavorite(packId1, 4)).isEqualTo(true)
+    assertThat(PirtchDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId1))!!.installed).isFalse()
     assertThat(favoriteStickerIds()).isEmpty()
   }
 
@@ -560,78 +560,78 @@ class StickerTablesTest {
   fun `given a deleted remote favorite for an unknown pack, when I insert it locally, then I expect a tombstone`() {
     val remoteRecord = remoteFavorite(packId1, packKey = null, stickerId = 4, deletedAt = 1000L)
 
-    SignalDatabase.stickers.insertFavoriteFromStorageSync(remoteRecord)
+    PirtchDatabase.stickers.insertFavoriteFromStorageSync(remoteRecord)
 
-    val favorite = SignalDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 4)!!
+    val favorite = PirtchDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 4)!!
     assertThat(favorite.favoritedAt).isEqualTo(0L)
     assertThat(favorite.unfavoritedAt).isEqualTo(1000L)
     assertThat(favorite.storageId).isEqualTo(remoteRecord.id)
-    assertThat(SignalDatabase.stickers.isFavorite(packId1, 4)).isEqualTo(false)
+    assertThat(PirtchDatabase.stickers.isFavorite(packId1, 4)).isEqualTo(false)
   }
 
   @Test
   fun `given a placeholder from a deleted remote favorite, when I check for a file, then I expect none`() {
-    SignalDatabase.stickers.insertFavoriteFromStorageSync(remoteFavorite(packId1, packKey = null, stickerId = 4, deletedAt = 1000L))
+    PirtchDatabase.stickers.insertFavoriteFromStorageSync(remoteFavorite(packId1, packKey = null, stickerId = 4, deletedAt = 1000L))
 
-    assertThat(SignalDatabase.stickers.hasStickerFile(packId1, 4)).isFalse()
+    assertThat(PirtchDatabase.stickers.hasStickerFile(packId1, 4)).isFalse()
   }
 
   @Test
   fun `given a placeholder from a deleted remote favorite, when I insert it as favorited, then I expect it filled in with the pack key`() {
-    SignalDatabase.stickers.insertFavoriteFromStorageSync(remoteFavorite(packId1, packKey = null, stickerId = 4, deletedAt = 1000L))
-    val rowId = SignalDatabase.stickers.getSticker(packId1, 4, false)!!.rowId
+    PirtchDatabase.stickers.insertFavoriteFromStorageSync(remoteFavorite(packId1, packKey = null, stickerId = 4, deletedAt = 1000L))
+    val rowId = PirtchDatabase.stickers.getSticker(packId1, 4, false)!!.rowId
 
     insertDownloadedFavorite(packId1, packKey1, stickerId = 4, emoji = "\uD83D\uDE00")
 
-    val favorite = SignalDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 4)!!
+    val favorite = PirtchDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 4)!!
     assertThat(favorite.rowId).isEqualTo(rowId)
     assertThat(favorite.favoritedAt).isNotEqualTo(0L)
     assertThat(favorite.unfavoritedAt).isEqualTo(0L)
     assertThat(favorite.packKey).isEqualTo(packKey1)
-    assertThat(SignalDatabase.stickers.hasStickerFile(packId1, 4)).isTrue()
+    assertThat(PirtchDatabase.stickers.hasStickerFile(packId1, 4)).isTrue()
     assertThat(favoriteStickerIds()).isEqualTo(listOf(4))
   }
 
   @Test
   fun `given favorites over the limit, when I unfavorite the newest, then I expect the newest unfavorited with new storage ids`() {
-    SignalDatabase.stickers.insertFavoriteFromStorageSync(remoteFavorite(packId1, packKey1, stickerId = 1, favoritedAt = 1000L))
-    SignalDatabase.stickers.insertFavoriteFromStorageSync(remoteFavorite(packId1, packKey1, stickerId = 2, favoritedAt = 3000L))
-    SignalDatabase.stickers.insertFavoriteFromStorageSync(remoteFavorite(packId1, packKey1, stickerId = 3, favoritedAt = 2000L))
-    val originalStorageId = SignalDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 2)!!.storageId
+    PirtchDatabase.stickers.insertFavoriteFromStorageSync(remoteFavorite(packId1, packKey1, stickerId = 1, favoritedAt = 1000L))
+    PirtchDatabase.stickers.insertFavoriteFromStorageSync(remoteFavorite(packId1, packKey1, stickerId = 2, favoritedAt = 3000L))
+    PirtchDatabase.stickers.insertFavoriteFromStorageSync(remoteFavorite(packId1, packKey1, stickerId = 3, favoritedAt = 2000L))
+    val originalStorageId = PirtchDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 2)!!.storageId
 
-    val unfavorited = SignalDatabase.stickers.unfavoriteNewestOverLimit(limit = 2)
+    val unfavorited = PirtchDatabase.stickers.unfavoriteNewestOverLimit(limit = 2)
 
-    val newest = SignalDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 2)!!
+    val newest = PirtchDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 2)!!
     assertThat(unfavorited).isEqualTo(1)
-    assertThat(SignalDatabase.stickers.getFavoriteCount()).isEqualTo(2)
+    assertThat(PirtchDatabase.stickers.getFavoriteCount()).isEqualTo(2)
     assertThat(newest.favoritedAt).isEqualTo(0L)
     assertThat(newest.unfavoritedAt).isNotEqualTo(0L)
     assertThat(newest.storageId).isNotEqualTo(originalStorageId)
-    assertThat(SignalDatabase.stickers.isFavorite(packId1, 1)).isEqualTo(true)
-    assertThat(SignalDatabase.stickers.isFavorite(packId1, 3)).isEqualTo(true)
+    assertThat(PirtchDatabase.stickers.isFavorite(packId1, 1)).isEqualTo(true)
+    assertThat(PirtchDatabase.stickers.isFavorite(packId1, 3)).isEqualTo(true)
   }
 
   @Test
   fun `given favorites at the limit, when I unfavorite the newest, then I expect nothing unfavorited`() {
-    SignalDatabase.stickers.insertFavoriteFromStorageSync(remoteFavorite(packId1, packKey1, stickerId = 1, favoritedAt = 1000L))
-    SignalDatabase.stickers.insertFavoriteFromStorageSync(remoteFavorite(packId1, packKey1, stickerId = 2, favoritedAt = 2000L))
+    PirtchDatabase.stickers.insertFavoriteFromStorageSync(remoteFavorite(packId1, packKey1, stickerId = 1, favoritedAt = 1000L))
+    PirtchDatabase.stickers.insertFavoriteFromStorageSync(remoteFavorite(packId1, packKey1, stickerId = 2, favoritedAt = 2000L))
 
-    val unfavorited = SignalDatabase.stickers.unfavoriteNewestOverLimit(limit = 2)
+    val unfavorited = PirtchDatabase.stickers.unfavoriteNewestOverLimit(limit = 2)
 
     assertThat(unfavorited).isEqualTo(0)
-    assertThat(SignalDatabase.stickers.getFavoriteCount()).isEqualTo(2)
+    assertThat(PirtchDatabase.stickers.getFavoriteCount()).isEqualTo(2)
   }
 
   @Test
   fun `given a downloaded sticker, when I apply a remote favorite, then I expect it favorited in place`() {
     installPack(packId1, packKey1)
     insertSticker(packId1, packKey1, stickerId = 1, emoji = "")
-    val rowId = SignalDatabase.stickers.getSticker(packId1, 1, false)!!.rowId
+    val rowId = PirtchDatabase.stickers.getSticker(packId1, 1, false)!!.rowId
 
     val remoteRecord = remoteFavorite(packId1, packKey1, stickerId = 1, favoritedAt = 1000L)
-    SignalDatabase.stickers.updateFavoriteFromStorageSync(remoteRecord)
+    PirtchDatabase.stickers.updateFavoriteFromStorageSync(remoteRecord)
 
-    val favorite = SignalDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 1)!!
+    val favorite = PirtchDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 1)!!
     assertThat(favorite.rowId).isEqualTo(rowId)
     assertThat(favorite.favoritedAt).isEqualTo(1000L)
     assertThat(favorite.storageId).isEqualTo(remoteRecord.id)
@@ -644,9 +644,9 @@ class StickerTablesTest {
     insertFavoritedSticker(packId1, packKey1, stickerId = 1)
 
     val remoteRecord = remoteFavorite(packId1, packKey = null, stickerId = 1, deletedAt = 1000L)
-    SignalDatabase.stickers.updateFavoriteFromStorageSync(remoteRecord)
+    PirtchDatabase.stickers.updateFavoriteFromStorageSync(remoteRecord)
 
-    val favorite = SignalDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 1)!!
+    val favorite = PirtchDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 1)!!
     assertThat(favorite.favoritedAt).isEqualTo(0L)
     assertThat(favorite.unfavoritedAt).isEqualTo(1000L)
     assertThat(favorite.packKey).isEqualTo(packKey1)
@@ -659,23 +659,23 @@ class StickerTablesTest {
     insertFavoritedSticker(packId1, packKey1, stickerId = 1)
     insertUnfavoritedSticker(packId1, packKey1, stickerId = 2)
 
-    val removed = SignalDatabase.stickers.removeStorageIdsFromOldUnfavoritedStickers(System.currentTimeMillis() + TimeUnit.DAYS.toMillis(1))
+    val removed = PirtchDatabase.stickers.removeStorageIdsFromOldUnfavoritedStickers(System.currentTimeMillis() + TimeUnit.DAYS.toMillis(1))
 
     assertThat(removed).isEqualTo(1)
-    assertThat(SignalDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 1)!!.storageId).isNotNull()
-    assertThat(SignalDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 2)!!.storageId).isNull()
+    assertThat(PirtchDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 1)!!.storageId).isNotNull()
+    assertThat(PirtchDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 2)!!.storageId).isNull()
   }
 
   @Test
   fun `given an unfavorited sticker in an uninstalled pack, when I clean up old tombstones, then I expect it deleted`() {
     installPack(packId1, packKey1)
     insertUnfavoritedSticker(packId1, packKey1, stickerId = 1)
-    SignalDatabase.stickers.uninstallPack(packId1)
+    PirtchDatabase.stickers.uninstallPack(packId1)
 
-    val removed = SignalDatabase.stickers.removeStorageIdsFromOldUnfavoritedStickers(System.currentTimeMillis() + TimeUnit.DAYS.toMillis(1))
+    val removed = PirtchDatabase.stickers.removeStorageIdsFromOldUnfavoritedStickers(System.currentTimeMillis() + TimeUnit.DAYS.toMillis(1))
 
     assertThat(removed).isEqualTo(1)
-    assertThat(SignalDatabase.stickers.getSticker(packId1, 1, false)).isNull()
+    assertThat(PirtchDatabase.stickers.getSticker(packId1, 1, false)).isNull()
   }
 
   @Test
@@ -684,11 +684,11 @@ class StickerTablesTest {
     insertFavoritedSticker(packId1, packKey1, stickerId = 1)
     insertUnfavoritedSticker(packId1, packKey1, stickerId = 2)
 
-    val removed = SignalDatabase.stickers.removeStorageIdsFromLocalOnlyUnfavoritedStickers(SignalDatabase.stickers.getFavoriteStorageSyncIds())
+    val removed = PirtchDatabase.stickers.removeStorageIdsFromLocalOnlyUnfavoritedStickers(PirtchDatabase.stickers.getFavoriteStorageSyncIds())
 
     assertThat(removed).isEqualTo(1)
-    assertThat(SignalDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 1)!!.storageId).isNotNull()
-    assertThat(SignalDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 2)!!.storageId).isNull()
+    assertThat(PirtchDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 1)!!.storageId).isNotNull()
+    assertThat(PirtchDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 2)!!.storageId).isNull()
   }
 
   @Test
@@ -696,9 +696,9 @@ class StickerTablesTest {
     installPack(packId1, packKey1)
     insertFavoritedSticker(packId1, packKey1, stickerId = 1, emoji = "\uD83D\uDE00")
     insertUnfavoritedSticker(packId1, packKey1, stickerId = 2, emoji = "\uD83D\uDE00")
-    SignalDatabase.stickers.uninstallPack(packId1)
+    PirtchDatabase.stickers.uninstallPack(packId1)
 
-    val results = StickerTables.StickerRecordReader(SignalDatabase.stickers.getStickersByEmoji("\uD83D\uDE00")).use { reader ->
+    val results = StickerTables.StickerRecordReader(PirtchDatabase.stickers.getStickersByEmoji("\uD83D\uDE00")).use { reader ->
       reader.asSequence().map { it.stickerId }.toList()
     }
 
@@ -714,9 +714,9 @@ class StickerTablesTest {
     val base = remoteFavorite(packId1, packKey1, stickerId = 4, favoritedAt = 1000L)
     val remoteRecord = base.copy(proto = base.proto.newBuilder().addUnknownFields(unknownFields).build())
 
-    SignalDatabase.stickers.insertFavoriteFromStorageSync(remoteRecord)
+    PirtchDatabase.stickers.insertFavoriteFromStorageSync(remoteRecord)
 
-    val local = SignalDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 4)!!
+    val local = PirtchDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 4)!!
     val roundTripped = StorageSyncModels.localToRemoteFavoriteSticker(local, remoteRecord.id.raw)
     assertThat(local.storageServiceProto).isNotNull()
     assertThat(roundTripped.proto.unknownFields).isEqualTo(unknownFields)
@@ -726,19 +726,19 @@ class StickerTablesTest {
 
   @Test
   fun `given a synced favorite placeholder, when its image is downloaded with manifest details, then I expect it filled in place`() {
-    SignalDatabase.stickers.insertFavoriteFromStorageSync(remoteFavorite(packId1, packKey1, stickerId = 4, favoritedAt = 1000L))
-    val placeholder = SignalDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 4)!!
+    PirtchDatabase.stickers.insertFavoriteFromStorageSync(remoteFavorite(packId1, packKey1, stickerId = 4, favoritedAt = 1000L))
+    val placeholder = PirtchDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 4)!!
     assertThat(favoriteStickerIds()).isEmpty()
 
-    SignalDatabase.stickers.insertSticker(
+    PirtchDatabase.stickers.insertSticker(
       sticker = IncomingSticker(packId1, packKey1, "", "", 4, "\uD83D\uDE00", "image/apng", false, false),
       dataStream = ByteArrayInputStream(byteArrayOf(1, 2, 3, 4)),
       notify = false,
       updatePack = false
     )
 
-    val sticker = SignalDatabase.stickers.getSticker(packId1, 4, false)!!
-    val favorite = SignalDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 4)!!
+    val sticker = PirtchDatabase.stickers.getSticker(packId1, 4, false)!!
+    val favorite = PirtchDatabase.stickers.getFavoriteForStorageSync(StickerPackId(packId1), 4)!!
     assertThat(sticker.rowId).isEqualTo(placeholder.rowId)
     assertThat(sticker.emoji).isEqualTo("\uD83D\uDE00")
     assertThat(sticker.contentType).isEqualTo("image/apng")
@@ -751,13 +751,13 @@ class StickerTablesTest {
     get() = storageServiceId?.let { StorageId.forFavoriteSticker(it) }
 
   private fun favoriteStickerIds(): List<Int> {
-    return StickerTables.StickerRecordReader(SignalDatabase.stickers.getFavoriteStickers()).use { reader ->
+    return StickerTables.StickerRecordReader(PirtchDatabase.stickers.getFavoriteStickers()).use { reader ->
       reader.asSequence().map { it.stickerId }.toList()
     }
   }
 
-  private fun remoteFavorite(packId: String, packKey: String?, stickerId: Int, favoritedAt: Long = 0L, deletedAt: Long = 0L): SignalFavoriteStickerRecord {
-    return SignalFavoriteStickerRecord(
+  private fun remoteFavorite(packId: String, packKey: String?, stickerId: Int, favoritedAt: Long = 0L, deletedAt: Long = 0L): PirtchFavoriteStickerRecord {
+    return PirtchFavoriteStickerRecord(
       StorageId.forFavoriteSticker(StorageSyncHelper.generateKey()),
       FavoriteStickerRecord(
         packId = Hex.fromStringCondensed(packId).toByteString(),
@@ -772,19 +772,19 @@ class StickerTablesTest {
   @Test
   fun `given an uninstalled pack, when I hide it, then I expect it hidden`() {
     installPack(packId1, packKey1)
-    SignalDatabase.stickers.uninstallPack(packId1)
-    SignalDatabase.stickers.hidePack(StickerPackId(packId1))
+    PirtchDatabase.stickers.uninstallPack(packId1)
+    PirtchDatabase.stickers.hidePack(StickerPackId(packId1))
 
-    assertThat(SignalDatabase.stickers.getStickerPack(packId1)!!.isHidden).isTrue()
+    assertThat(PirtchDatabase.stickers.getStickerPack(packId1)!!.isHidden).isTrue()
   }
 
   @Test
   fun `given an installed pack, when I hide it, then I expect it uninstalled and hidden`() {
     installPack(packId1, packKey1)
 
-    val uninstalled = SignalDatabase.stickers.hidePack(StickerPackId(packId1))
+    val uninstalled = PirtchDatabase.stickers.hidePack(StickerPackId(packId1))
 
-    val pack = SignalDatabase.stickers.getStickerPack(packId1)!!
+    val pack = PirtchDatabase.stickers.getStickerPack(packId1)!!
     assertThat(uninstalled).isTrue()
     assertThat(pack.isInstalled).isFalse()
     assertThat(pack.isHidden).isTrue()
@@ -793,35 +793,35 @@ class StickerTablesTest {
   @Test
   fun `given a hidden pack, when I unhide it, then I expect it not hidden`() {
     installPack(packId1, packKey1)
-    SignalDatabase.stickers.uninstallPack(packId1)
-    SignalDatabase.stickers.hidePack(StickerPackId(packId1))
-    SignalDatabase.stickers.unhidePack(StickerPackId(packId1))
+    PirtchDatabase.stickers.uninstallPack(packId1)
+    PirtchDatabase.stickers.hidePack(StickerPackId(packId1))
+    PirtchDatabase.stickers.unhidePack(StickerPackId(packId1))
 
-    assertThat(SignalDatabase.stickers.getStickerPack(packId1)!!.isHidden).isFalse()
+    assertThat(PirtchDatabase.stickers.getStickerPack(packId1)!!.isHidden).isFalse()
   }
 
   @Test
   fun `given a hidden pack, when I install it, then I expect it not hidden`() {
     installPack(packId1, packKey1)
-    SignalDatabase.stickers.uninstallPack(packId1)
-    SignalDatabase.stickers.hidePack(StickerPackId(packId1))
+    PirtchDatabase.stickers.uninstallPack(packId1)
+    PirtchDatabase.stickers.hidePack(StickerPackId(packId1))
 
-    SignalDatabase.stickers.markPackAsInstalled(packId1, notify = false)
+    PirtchDatabase.stickers.markPackAsInstalled(packId1, notify = false)
 
-    assertThat(SignalDatabase.stickers.getStickerPack(packId1)!!.isHidden).isFalse()
+    assertThat(PirtchDatabase.stickers.getStickerPack(packId1)!!.isHidden).isFalse()
   }
 
   @Test
   fun `given a hidden pack, when I install it, then I expect an unhidden tombstone and an unchanged installed storage id`() {
     installPack(packId1, packKey1)
-    SignalDatabase.stickers.uninstallPack(packId1)
-    SignalDatabase.stickers.hidePack(StickerPackId(packId1))
-    val originalHiddenId = SignalDatabase.stickers.getHiddenPackForStorageSync(StickerPackId(packId1))!!.storageServiceId!!
+    PirtchDatabase.stickers.uninstallPack(packId1)
+    PirtchDatabase.stickers.hidePack(StickerPackId(packId1))
+    val originalHiddenId = PirtchDatabase.stickers.getHiddenPackForStorageSync(StickerPackId(packId1))!!.storageServiceId!!
 
-    SignalDatabase.stickers.markPackAsInstalled(packId1, notify = false)
+    PirtchDatabase.stickers.markPackAsInstalled(packId1, notify = false)
 
-    val hidden = SignalDatabase.stickers.getHiddenPackForStorageSync(StickerPackId(packId1))!!
-    val installed = SignalDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId1))!!
+    val hidden = PirtchDatabase.stickers.getHiddenPackForStorageSync(StickerPackId(packId1))!!
+    val installed = PirtchDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId1))!!
     assertThat(hidden.hidden).isFalse()
     assertThat(hidden.unhiddenTimestampMs).isNotEqualTo(0)
     assertThat(hidden.storageServiceId).isNotEqualTo(originalHiddenId)
@@ -832,18 +832,18 @@ class StickerTablesTest {
   @Test
   fun `given a pack that was never hidden, when I install it, then I expect no hidden storage id`() {
     installPack(packId1, packKey1)
-    SignalDatabase.stickers.uninstallPack(packId1)
+    PirtchDatabase.stickers.uninstallPack(packId1)
 
-    SignalDatabase.stickers.markPackAsInstalled(packId1, notify = false)
+    PirtchDatabase.stickers.markPackAsInstalled(packId1, notify = false)
 
-    val hidden = SignalDatabase.stickers.getHiddenPackForStorageSync(StickerPackId(packId1))!!
+    val hidden = PirtchDatabase.stickers.getHiddenPackForStorageSync(StickerPackId(packId1))!!
     assertThat(hidden.unhiddenTimestampMs).isEqualTo(0)
     assertThat(hidden.storageServiceId).isNull()
   }
 
   @Test
   fun `given an unknown pack, when I insert a remote hidden record, then I expect a hidden placeholder that is not listed or downloaded`() {
-    val remoteRecord = SignalHiddenStickerPackRecord(
+    val remoteRecord = PirtchHiddenStickerPackRecord(
       StorageId.forHiddenStickerPack(byteArrayOf(1, 2, 3)),
       RemoteHiddenStickerPackRecord(
         packId = Hex.fromStringCondensed(packId1).toByteString(),
@@ -851,22 +851,22 @@ class StickerTablesTest {
       )
     )
 
-    SignalDatabase.stickers.insertHiddenPackFromStorageSync(remoteRecord)
+    PirtchDatabase.stickers.insertHiddenPackFromStorageSync(remoteRecord)
 
-    val hidden = SignalDatabase.stickers.getHiddenPackForStorageSync(StickerPackId(packId1))!!
+    val hidden = PirtchDatabase.stickers.getHiddenPackForStorageSync(StickerPackId(packId1))!!
     assertThat(hidden.hidden).isTrue()
     assertThat(hidden.packKey.value).isEqualTo(packKey1)
     assertThat(hidden.storageServiceId).isEqualTo(remoteRecord.id)
-    assertThat(SignalDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId1))!!.installed).isFalse()
-    assertThat(SignalDatabase.stickers.getStickerPack(packId1)).isNull()
+    assertThat(PirtchDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId1))!!.installed).isFalse()
+    assertThat(PirtchDatabase.stickers.getStickerPack(packId1)).isNull()
   }
 
   @Test
   fun `given an installed pack, when I insert a remote hidden record, then I expect it uninstalled and hidden with a rotated installed storage id`() {
     installPack(packId1, packKey1)
-    val originalInstalledId = SignalDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId1))!!.storageServiceId
+    val originalInstalledId = PirtchDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId1))!!.storageServiceId
 
-    val remoteRecord = SignalHiddenStickerPackRecord(
+    val remoteRecord = PirtchHiddenStickerPackRecord(
       StorageId.forHiddenStickerPack(byteArrayOf(1, 2, 3)),
       RemoteHiddenStickerPackRecord(
         packId = Hex.fromStringCondensed(packId1).toByteString(),
@@ -874,14 +874,14 @@ class StickerTablesTest {
       )
     )
 
-    SignalDatabase.stickers.insertHiddenPackFromStorageSync(remoteRecord)
+    PirtchDatabase.stickers.insertHiddenPackFromStorageSync(remoteRecord)
 
-    val installed = SignalDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId1))!!
+    val installed = PirtchDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId1))!!
     assertThat(installed.installed).isFalse()
     assertThat(installed.deletedTimestampMs).isNotEqualTo(0L)
     assertThat(installed.storageServiceId).isNotEqualTo(originalInstalledId)
 
-    val hidden = SignalDatabase.stickers.getHiddenPackForStorageSync(StickerPackId(packId1))!!
+    val hidden = PirtchDatabase.stickers.getHiddenPackForStorageSync(StickerPackId(packId1))!!
     assertThat(hidden.hidden).isTrue()
     assertThat(hidden.storageServiceId).isEqualTo(remoteRecord.id)
   }
@@ -889,9 +889,9 @@ class StickerTablesTest {
   @Test
   fun `given an uninstalled pack, when I insert a remote hidden record, then I expect it hidden with the remote storage id`() {
     installPack(packId1, packKey1)
-    SignalDatabase.stickers.uninstallPack(packId1)
+    PirtchDatabase.stickers.uninstallPack(packId1)
 
-    val remoteRecord = SignalHiddenStickerPackRecord(
+    val remoteRecord = PirtchHiddenStickerPackRecord(
       StorageId.forHiddenStickerPack(byteArrayOf(1, 2, 3)),
       RemoteHiddenStickerPackRecord(
         packId = Hex.fromStringCondensed(packId1).toByteString(),
@@ -899,9 +899,9 @@ class StickerTablesTest {
       )
     )
 
-    SignalDatabase.stickers.insertHiddenPackFromStorageSync(remoteRecord)
+    PirtchDatabase.stickers.insertHiddenPackFromStorageSync(remoteRecord)
 
-    val hidden = SignalDatabase.stickers.getHiddenPackForStorageSync(StickerPackId(packId1))!!
+    val hidden = PirtchDatabase.stickers.getHiddenPackForStorageSync(StickerPackId(packId1))!!
     assertThat(hidden.hidden).isTrue()
     assertThat(hidden.storageServiceId).isEqualTo(remoteRecord.id)
   }
@@ -910,7 +910,7 @@ class StickerTablesTest {
   fun `given an installed pack, when I apply an unhidden remote record, then I expect it to stay installed`() {
     installPack(packId1, packKey1)
 
-    val remoteRecord = SignalHiddenStickerPackRecord(
+    val remoteRecord = PirtchHiddenStickerPackRecord(
       StorageId.forHiddenStickerPack(byteArrayOf(1, 2, 3)),
       RemoteHiddenStickerPackRecord(
         packId = Hex.fromStringCondensed(packId1).toByteString(),
@@ -918,26 +918,26 @@ class StickerTablesTest {
       )
     )
 
-    SignalDatabase.stickers.updateHiddenPackFromStorageSync(remoteRecord)
+    PirtchDatabase.stickers.updateHiddenPackFromStorageSync(remoteRecord)
 
-    assertThat(SignalDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId1))!!.installed).isTrue()
-    assertThat(SignalDatabase.stickers.getHiddenPackForStorageSync(StickerPackId(packId1))!!.hidden).isFalse()
+    assertThat(PirtchDatabase.stickers.getInstalledPackForStorageSync(StickerPackId(packId1))!!.installed).isTrue()
+    assertThat(PirtchDatabase.stickers.getHiddenPackForStorageSync(StickerPackId(packId1))!!.hidden).isFalse()
   }
 
   @Test
   fun `given a hidden placeholder, when the pack is later received, then I expect it to stay hidden`() {
-    val remoteRecord = SignalHiddenStickerPackRecord(
+    val remoteRecord = PirtchHiddenStickerPackRecord(
       StorageId.forHiddenStickerPack(byteArrayOf(1, 2, 3)),
       RemoteHiddenStickerPackRecord(
         packId = Hex.fromStringCondensed(packId1).toByteString(),
         packKey = Hex.fromStringCondensed(packKey1).toByteString()
       )
     )
-    SignalDatabase.stickers.insertHiddenPackFromStorageSync(remoteRecord)
+    PirtchDatabase.stickers.insertHiddenPackFromStorageSync(remoteRecord)
 
     insertSticker(packId1, packKey1, stickerId = 0, emoji = "", isCover = true, isInstalled = false)
 
-    val pack = SignalDatabase.stickers.getStickerPack(packId1)!!
+    val pack = PirtchDatabase.stickers.getStickerPack(packId1)!!
     assertThat(pack.isHidden).isTrue()
     assertThat(pack.isInstalled).isFalse()
     assertThat(pack.title).isEqualTo("Title")
@@ -946,10 +946,10 @@ class StickerTablesTest {
   @Test
   fun `given a hidden pack, when I apply an unhidden remote record, then I expect it unhidden with the remote storage id`() {
     installPack(packId1, packKey1)
-    SignalDatabase.stickers.uninstallPack(packId1)
-    SignalDatabase.stickers.hidePack(StickerPackId(packId1))
+    PirtchDatabase.stickers.uninstallPack(packId1)
+    PirtchDatabase.stickers.hidePack(StickerPackId(packId1))
 
-    val remoteRecord = SignalHiddenStickerPackRecord(
+    val remoteRecord = PirtchHiddenStickerPackRecord(
       StorageId.forHiddenStickerPack(byteArrayOf(1, 2, 3)),
       RemoteHiddenStickerPackRecord(
         packId = Hex.fromStringCondensed(packId1).toByteString(),
@@ -957,9 +957,9 @@ class StickerTablesTest {
       )
     )
 
-    SignalDatabase.stickers.updateHiddenPackFromStorageSync(remoteRecord)
+    PirtchDatabase.stickers.updateHiddenPackFromStorageSync(remoteRecord)
 
-    val hidden = SignalDatabase.stickers.getHiddenPackForStorageSync(StickerPackId(packId1))!!
+    val hidden = PirtchDatabase.stickers.getHiddenPackForStorageSync(StickerPackId(packId1))!!
     assertThat(hidden.hidden).isFalse()
     assertThat(hidden.unhiddenTimestampMs).isEqualTo(1000L)
     assertThat(hidden.packKey.value).isEqualTo(packKey1)
@@ -969,9 +969,9 @@ class StickerTablesTest {
   @Test
   fun `given a hidden pack, when I apply a deleted remote installed record, then I expect it to stay hidden`() {
     installPack(packId1, packKey1)
-    SignalDatabase.stickers.hidePack(StickerPackId(packId1))
+    PirtchDatabase.stickers.hidePack(StickerPackId(packId1))
 
-    val remoteRecord = SignalInstalledStickerPackRecord(
+    val remoteRecord = PirtchInstalledStickerPackRecord(
       StorageId.forStickerPack(byteArrayOf(1, 2, 3)),
       RemoteInstalledStickerPackRecord(
         packId = Hex.fromStringCondensed(packId1).toByteString(),
@@ -979,17 +979,17 @@ class StickerTablesTest {
       )
     )
 
-    SignalDatabase.stickers.updateInstalledStickerPackFromStorageSync(remoteRecord)
+    PirtchDatabase.stickers.updateInstalledStickerPackFromStorageSync(remoteRecord)
 
-    assertThat(SignalDatabase.stickers.getHiddenPackForStorageSync(StickerPackId(packId1))!!.hidden).isTrue()
+    assertThat(PirtchDatabase.stickers.getHiddenPackForStorageSync(StickerPackId(packId1))!!.hidden).isTrue()
   }
 
   @Test
   fun `given a hidden pack, when I apply an active remote installed record, then I expect an unhidden tombstone`() {
     installPack(packId1, packKey1)
-    SignalDatabase.stickers.hidePack(StickerPackId(packId1))
+    PirtchDatabase.stickers.hidePack(StickerPackId(packId1))
 
-    val remoteRecord = SignalInstalledStickerPackRecord(
+    val remoteRecord = PirtchInstalledStickerPackRecord(
       StorageId.forStickerPack(byteArrayOf(1, 2, 3)),
       RemoteInstalledStickerPackRecord(
         packId = Hex.fromStringCondensed(packId1).toByteString(),
@@ -998,9 +998,9 @@ class StickerTablesTest {
       )
     )
 
-    SignalDatabase.stickers.updateInstalledStickerPackFromStorageSync(remoteRecord)
+    PirtchDatabase.stickers.updateInstalledStickerPackFromStorageSync(remoteRecord)
 
-    val hidden = SignalDatabase.stickers.getHiddenPackForStorageSync(StickerPackId(packId1))!!
+    val hidden = PirtchDatabase.stickers.getHiddenPackForStorageSync(StickerPackId(packId1))!!
     assertThat(hidden.hidden).isFalse()
     assertThat(hidden.unhiddenTimestampMs).isNotEqualTo(0)
   }
@@ -1009,14 +1009,14 @@ class StickerTablesTest {
   fun `given hidden packs, when I update their hidden storage sync ids, then I expect an updated map`() {
     installPack(packId1, packKey1)
     installPack(packId2, packKey2)
-    SignalDatabase.stickers.hidePack(StickerPackId(packId1))
-    SignalDatabase.stickers.hidePack(StickerPackId(packId2))
+    PirtchDatabase.stickers.hidePack(StickerPackId(packId1))
+    PirtchDatabase.stickers.hidePack(StickerPackId(packId2))
 
-    val existingMap = SignalDatabase.stickers.getHiddenPacksStorageSyncIdsMap()
+    val existingMap = PirtchDatabase.stickers.getHiddenPacksStorageSyncIdsMap()
     existingMap.forEach { (id, _) ->
-      SignalDatabase.stickers.applyHiddenPackStorageIdUpdate(id, StorageId.forHiddenStickerPack(StorageSyncHelper.generateKey()))
+      PirtchDatabase.stickers.applyHiddenPackStorageIdUpdate(id, StorageId.forHiddenStickerPack(StorageSyncHelper.generateKey()))
     }
-    val updatedMap = SignalDatabase.stickers.getHiddenPacksStorageSyncIdsMap()
+    val updatedMap = PirtchDatabase.stickers.getHiddenPacksStorageSyncIdsMap()
 
     assertThat(existingMap.keys).isEqualTo(setOf(StickerPackId(packId1), StickerPackId(packId2)))
     existingMap.forEach { (id, storageId) ->
@@ -1028,53 +1028,53 @@ class StickerTablesTest {
   fun `given an unhidden pack, when I clean up old tombstones, then I expect only it to not have a hidden storage id`() {
     installPack(packId1, packKey1)
     installPack(packId2, packKey2)
-    SignalDatabase.stickers.hidePack(StickerPackId(packId1))
-    SignalDatabase.stickers.hidePack(StickerPackId(packId2))
-    SignalDatabase.stickers.unhidePack(StickerPackId(packId2))
+    PirtchDatabase.stickers.hidePack(StickerPackId(packId1))
+    PirtchDatabase.stickers.hidePack(StickerPackId(packId2))
+    PirtchDatabase.stickers.unhidePack(StickerPackId(packId2))
 
-    val removed = SignalDatabase.stickers.removeStorageIdsFromOldUnhiddenPacks(System.currentTimeMillis() + TimeUnit.DAYS.toMillis(1))
+    val removed = PirtchDatabase.stickers.removeStorageIdsFromOldUnhiddenPacks(System.currentTimeMillis() + TimeUnit.DAYS.toMillis(1))
 
     assertThat(removed).isEqualTo(1)
-    assertThat(SignalDatabase.stickers.getHiddenPackForStorageSync(StickerPackId(packId1))!!.storageServiceId).isNotNull()
-    assertThat(SignalDatabase.stickers.getHiddenPackForStorageSync(StickerPackId(packId2))!!.storageServiceId).isNull()
+    assertThat(PirtchDatabase.stickers.getHiddenPackForStorageSync(StickerPackId(packId1))!!.storageServiceId).isNotNull()
+    assertThat(PirtchDatabase.stickers.getHiddenPackForStorageSync(StickerPackId(packId2))!!.storageServiceId).isNull()
   }
 
   @Test
   fun `given an unhidden pack missing from the remote manifest, when I remove local only tombstones, then I expect only it cleared`() {
     installPack(packId1, packKey1)
     installPack(packId2, packKey2)
-    SignalDatabase.stickers.hidePack(StickerPackId(packId1))
-    SignalDatabase.stickers.hidePack(StickerPackId(packId2))
-    SignalDatabase.stickers.unhidePack(StickerPackId(packId2))
+    PirtchDatabase.stickers.hidePack(StickerPackId(packId1))
+    PirtchDatabase.stickers.hidePack(StickerPackId(packId2))
+    PirtchDatabase.stickers.unhidePack(StickerPackId(packId2))
 
-    val removed = SignalDatabase.stickers.removeStorageIdsFromLocalOnlyUnhiddenPacks(SignalDatabase.stickers.getHiddenPacksStorageSyncIds())
+    val removed = PirtchDatabase.stickers.removeStorageIdsFromLocalOnlyUnhiddenPacks(PirtchDatabase.stickers.getHiddenPacksStorageSyncIds())
 
     assertThat(removed).isEqualTo(1)
-    assertThat(SignalDatabase.stickers.getHiddenPackForStorageSync(StickerPackId(packId1))!!.storageServiceId).isNotNull()
-    assertThat(SignalDatabase.stickers.getHiddenPackForStorageSync(StickerPackId(packId2))!!.storageServiceId).isNull()
+    assertThat(PirtchDatabase.stickers.getHiddenPackForStorageSync(StickerPackId(packId1))!!.storageServiceId).isNotNull()
+    assertThat(PirtchDatabase.stickers.getHiddenPackForStorageSync(StickerPackId(packId2))!!.storageServiceId).isNull()
   }
 
   @Test
   fun `given a hidden pack with no references, when I delete orphaned packs, then I expect it kept`() {
-    val remoteRecord = SignalHiddenStickerPackRecord(
+    val remoteRecord = PirtchHiddenStickerPackRecord(
       StorageId.forHiddenStickerPack(byteArrayOf(1, 2, 3)),
       RemoteHiddenStickerPackRecord(
         packId = Hex.fromStringCondensed(packId1).toByteString(),
         packKey = Hex.fromStringCondensed(packKey1).toByteString()
       )
     )
-    SignalDatabase.stickers.insertHiddenPackFromStorageSync(remoteRecord)
+    PirtchDatabase.stickers.insertHiddenPackFromStorageSync(remoteRecord)
 
-    SignalDatabase.stickers.deleteOrphanedPacks()
+    PirtchDatabase.stickers.deleteOrphanedPacks()
 
-    assertThat(SignalDatabase.stickers.getHiddenPackForStorageSync(StickerPackId(packId1))).isNotNull()
+    assertThat(PirtchDatabase.stickers.getHiddenPackForStorageSync(StickerPackId(packId1))).isNotNull()
   }
 
   @Test
   fun `given a hidden pack, when I convert it to a remote record, then I expect the pack key and no unhidden timestamp`() {
     installPack(packId1, packKey1)
-    SignalDatabase.stickers.hidePack(StickerPackId(packId1))
-    val local = SignalDatabase.stickers.getHiddenPackForStorageSync(StickerPackId(packId1))!!
+    PirtchDatabase.stickers.hidePack(StickerPackId(packId1))
+    val local = PirtchDatabase.stickers.getHiddenPackForStorageSync(StickerPackId(packId1))!!
 
     val remote = StorageSyncModels.localToRemoteHiddenStickerPack(local, local.storageServiceId!!.raw)
 
@@ -1086,9 +1086,9 @@ class StickerTablesTest {
   @Test
   fun `given an unhidden pack, when I convert it to a remote record, then I expect no pack key and an unhidden timestamp`() {
     installPack(packId1, packKey1)
-    SignalDatabase.stickers.hidePack(StickerPackId(packId1))
-    SignalDatabase.stickers.unhidePack(StickerPackId(packId1))
-    val local = SignalDatabase.stickers.getHiddenPackForStorageSync(StickerPackId(packId1))!!
+    PirtchDatabase.stickers.hidePack(StickerPackId(packId1))
+    PirtchDatabase.stickers.unhidePack(StickerPackId(packId1))
+    val local = PirtchDatabase.stickers.getHiddenPackForStorageSync(StickerPackId(packId1))!!
 
     val remote = StorageSyncModels.localToRemoteHiddenStickerPack(local, local.storageServiceId!!.raw)
 
@@ -1097,7 +1097,7 @@ class StickerTablesTest {
   }
 
   private fun installedPackIds(): List<String> {
-    return StickerTables.StickerPackRecordReader(SignalDatabase.stickers.getInstalledStickerPacks()).use { reader ->
+    return StickerTables.StickerPackRecordReader(PirtchDatabase.stickers.getInstalledStickerPacks()).use { reader ->
       reader.asSequence().map { it.packId }.toList()
     }
   }
@@ -1107,7 +1107,7 @@ class StickerTablesTest {
   }
 
   private fun insertSticker(packId: String, packKey: String, stickerId: Int, emoji: String?, isCover: Boolean = false, isInstalled: Boolean = true) {
-    SignalDatabase.stickers.insertSticker(
+    PirtchDatabase.stickers.insertSticker(
       sticker = IncomingSticker(
         packId = packId,
         packKey = packKey,
@@ -1126,16 +1126,16 @@ class StickerTablesTest {
 
   private fun insertFavoritedSticker(packId: String, packKey: String, stickerId: Int, emoji: String = "") {
     insertSticker(packId, packKey, stickerId, emoji)
-    SignalDatabase.stickers.setFavorite(packId, stickerId, isFavorite = true)
+    PirtchDatabase.stickers.setFavorite(packId, stickerId, isFavorite = true)
   }
 
   private fun insertUnfavoritedSticker(packId: String, packKey: String, stickerId: Int, emoji: String = "") {
     insertFavoritedSticker(packId, packKey, stickerId, emoji)
-    SignalDatabase.stickers.setFavorite(packId, stickerId, isFavorite = false)
+    PirtchDatabase.stickers.setFavorite(packId, stickerId, isFavorite = false)
   }
 
   private fun insertDownloadedFavorite(packId: String, packKey: String, stickerId: Int, emoji: String = "") {
-    SignalDatabase.stickers.insertFavorite(packId, packKey, stickerId, emoji, contentType = "image/webp", dataStream = ByteArrayInputStream(byteArrayOf(1, 2, 3, 4)))
+    PirtchDatabase.stickers.insertFavorite(packId, packKey, stickerId, emoji, contentType = "image/webp", dataStream = ByteArrayInputStream(byteArrayOf(1, 2, 3, 4)))
   }
 
   private fun localRecord(packId: String, packKey: String): LocalStickerPackRecord {

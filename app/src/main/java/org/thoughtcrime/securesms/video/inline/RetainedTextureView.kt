@@ -10,7 +10,7 @@ import android.graphics.Matrix
 import android.graphics.SurfaceTexture
 import android.util.AttributeSet
 import android.view.TextureView
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import kotlin.math.max
 
 /**

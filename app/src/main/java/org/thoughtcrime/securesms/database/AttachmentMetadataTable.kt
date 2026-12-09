@@ -7,18 +7,18 @@ package org.thoughtcrime.securesms.database
 
 import android.content.Context
 import android.database.Cursor
-import org.signal.core.database.SqlUtil
-import org.signal.core.database.delete
-import org.signal.core.database.insertInto
-import org.signal.core.database.select
-import org.signal.core.database.update
-import org.signal.core.database.withinTransaction
-import org.signal.core.util.Util
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToList
-import org.signal.core.util.readToSingleLongOrNull
-import org.signal.core.util.requireBlob
-import org.signal.core.util.requireNonNullString
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.database.delete
+import org.pirtch.core.database.insertInto
+import org.pirtch.core.database.select
+import org.pirtch.core.database.update
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.readToSingleLongOrNull
+import org.pirtch.core.util.requireBlob
+import org.pirtch.core.util.requireNonNullString
 import org.thoughtcrime.securesms.attachments.AttachmentMetadata
 import org.thoughtcrime.securesms.attachments.LocalBackupKey
 
@@ -26,7 +26,7 @@ import org.thoughtcrime.securesms.attachments.LocalBackupKey
  * Metadata for various attachments. There is a many-to-one relationship with the Attachment table as this metadata
  * represents data about a specific data file (plaintext hash).
  */
-class AttachmentMetadataTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTable(context, databaseHelper) {
+class AttachmentMetadataTable(context: Context, databaseHelper: PirtchDatabase) : DatabaseTable(context, databaseHelper) {
   companion object {
     private val TAG = Log.tag(AttachmentMetadataTable::class)
 

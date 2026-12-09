@@ -5,8 +5,8 @@
 
 package org.thoughtcrime.securesms.components.settings.conversation.shared
 
-import org.signal.core.util.Result
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.Result
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.components.settings.conversation.ConversationSettingsAction
 import org.thoughtcrime.securesms.components.settings.conversation.ConversationSettingsRepository
 import org.thoughtcrime.securesms.database.model.StoryViewState

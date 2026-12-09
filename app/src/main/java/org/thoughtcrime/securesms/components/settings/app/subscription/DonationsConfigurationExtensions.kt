@@ -1,14 +1,14 @@
 package org.thoughtcrime.securesms.components.settings.app.subscription
 
-import org.signal.core.models.badges.Badge
-import org.signal.core.util.money.FiatMoney
-import org.signal.core.util.money.PlatformCurrencyUtil
+import org.pirtch.core.models.badges.Badge
+import org.pirtch.core.util.money.FiatMoney
+import org.pirtch.core.util.money.PlatformCurrencyUtil
 import org.thoughtcrime.securesms.badges.Badges
-import org.whispersystems.signalservice.internal.push.SubscriptionsConfiguration
-import org.whispersystems.signalservice.internal.push.SubscriptionsConfiguration.Companion.BOOST_LEVEL
-import org.whispersystems.signalservice.internal.push.SubscriptionsConfiguration.Companion.GIFT_LEVEL
-import org.whispersystems.signalservice.internal.push.SubscriptionsConfiguration.Companion.SUBSCRIPTION_LEVELS
-import org.whispersystems.signalservice.internal.push.SubscriptionsConfiguration.LevelConfiguration
+import org.whispersystems.pirtchservice.internal.push.SubscriptionsConfiguration
+import org.whispersystems.pirtchservice.internal.push.SubscriptionsConfiguration.Companion.BOOST_LEVEL
+import org.whispersystems.pirtchservice.internal.push.SubscriptionsConfiguration.Companion.GIFT_LEVEL
+import org.whispersystems.pirtchservice.internal.push.SubscriptionsConfiguration.Companion.SUBSCRIPTION_LEVELS
+import org.whispersystems.pirtchservice.internal.push.SubscriptionsConfiguration.LevelConfiguration
 import java.math.BigDecimal
 import java.util.Currency
 

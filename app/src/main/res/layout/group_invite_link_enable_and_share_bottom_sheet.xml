@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:paddingBottom="32dp"
-    tools:theme="@style/Theme.Signal.RoundedBottomSheet.Light">
+    tools:theme="@style/Theme.Pirtch.RoundedBottomSheet.Light">
 
     <ImageView
         android:id="@+id/handle"
@@ -23,12 +23,12 @@
 
     <TextView
         android:id="@+id/group_link_enable_and_share_title"
-        style="@style/Signal.Text.TitleLarge"
+        style="@style/Pirtch.Text.TitleLarge"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="30dp"
         android:text="@string/GroupInviteLinkEnableAndShareBottomSheetDialogFragment_invite_friends"
-        android:textColor="@color/signal_text_primary"
+        android:textColor="@color/pirtch_text_primary"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toStartOf="parent"
@@ -36,7 +36,7 @@
 
     <TextView
         android:id="@+id/group_link_enable_and_share_explain"
-        style="@style/Signal.Text.BodyMedium"
+        style="@style/Pirtch.Text.BodyMedium"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/dsl_settings_gutter"
@@ -44,7 +44,7 @@
         android:layout_marginEnd="@dimen/dsl_settings_gutter"
         android:text="@string/GroupInviteLinkEnableAndShareBottomSheetDialogFragment_share_a_link_with_friends_to_let_them_quickly_join_this_group"
         android:textAlignment="center"
-        android:textColor="@color/signal_colorOnSurfaceVariant"
+        android:textColor="@color/pirtch_colorOnSurfaceVariant"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toStartOf="parent"
@@ -79,14 +79,14 @@
         android:gravity="center_vertical|start"
         android:text="@string/ShareableGroupLinkDialogFragment__require_admin_approval"
         android:textAlignment="viewStart"
-        android:textAppearance="@style/Signal.Text.BodyLarge"
+        android:textAppearance="@style/Pirtch.Text.BodyLarge"
         android:textColor="@color/text_color_primary_enabled_selector"
         app:layout_constraintEnd_toStartOf="@id/group_link_enable_and_share_approve_new_members_switch"
         app:layout_constraintStart_toStartOf="@id/group_link_enable_and_share_approve_outline"
         app:layout_constraintTop_toTopOf="@id/group_link_enable_and_share_approve_outline" />
 
     <com.google.android.material.materialswitch.MaterialSwitch
-        style="@style/Widget.Signal.CompoundButton.MaterialSwitch"
+        style="@style/Widget.Pirtch.CompoundButton.MaterialSwitch"
         android:id="@+id/group_link_enable_and_share_approve_new_members_switch"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -107,7 +107,7 @@
         android:gravity="center_vertical|start"
         android:text="@string/ShareableGroupLinkDialogFragment__require_an_admin_to_approve_new_members_joining_via_the_group_link"
         android:textAlignment="viewStart"
-        android:textAppearance="@style/Signal.Text.BodyMedium"
+        android:textAppearance="@style/Pirtch.Text.BodyMedium"
         android:textColor="@color/text_color_secondary_enabled_selector"
         app:layout_constraintBottom_toBottomOf="@id/group_link_enable_and_share_approve_outline"
         app:layout_constraintEnd_toStartOf="@id/group_link_enable_and_share_approve_new_members_switch"
@@ -124,7 +124,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/group_link_enable_and_share_button"
-        style="@style/Signal.Widget.Button.Large.Tonal"
+        style="@style/Pirtch.Widget.Button.Large.Tonal"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
@@ -140,7 +140,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/group_link_share_button"
-        style="@style/Signal.Widget.Button.Large.Tonal"
+        style="@style/Pirtch.Widget.Button.Large.Tonal"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
@@ -156,7 +156,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/group_link_enable_and_share_cancel_button"
-        style="@style/Signal.Widget.Button.Large.Secondary"
+        style="@style/Pirtch.Widget.Button.Large.Secondary"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"

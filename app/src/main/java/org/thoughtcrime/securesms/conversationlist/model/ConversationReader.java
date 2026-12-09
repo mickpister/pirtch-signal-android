@@ -8,7 +8,7 @@ import org.thoughtcrime.securesms.database.ThreadTable;
 import org.thoughtcrime.securesms.database.model.ThreadWithRecipient;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.recipients.Recipient;
-import org.signal.core.util.CursorUtil;
+import org.pirtch.core.util.CursorUtil;
 
 public class ConversationReader extends ThreadTable.StaticReader {
 

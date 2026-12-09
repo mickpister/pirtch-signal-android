@@ -7,7 +7,7 @@ package org.thoughtcrime.securesms.service.webrtc
 
 import android.content.Context
 import okio.IOException
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.signal.ringrtc.CallException
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.s3.S3
@@ -53,7 +53,7 @@ object CallingAssets {
       try {
         val content = getFromFile(entry.name) ?: return@forEach
         if (verify(content, entry)) {
-          AppDependencies.signalCallManager.addAsset(entry.assetGroup, content)
+          AppDependencies.pirtchCallManager.addAsset(entry.assetGroup, content)
           registeredLog.add(entry.name)
           Log.i(TAG, "Registered calling asset: ${entry.name}")
         } else {

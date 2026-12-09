@@ -6,13 +6,13 @@
 
 syntax = "proto3";
 
-package signal;
+package pirtch;
 
 option java_package        = "org.thoughtcrime.securesms.database.model.databaseprotos";
 option java_multiple_files = true;
 
 import "Backup.proto";
-import "SignalServiceLegacy.proto";
+import "PirtchServiceLegacy.proto";
 
 // DEPRECATED -- only here for database migrations
 message ReactionList {
@@ -43,11 +43,11 @@ message BadgeList {
     repeated Badge badges = 1;
 }
 
-import "SignalService.proto";
+import "PirtchService.proto";
 import "DecryptedGroups.proto";
 
 message DecryptedGroupV2Context {
-    signalservice.GroupContextV2 context            = 1;
+    pirtchservice.GroupContextV2 context            = 1;
     DecryptedGroupChange         change             = 2;
     DecryptedGroup               groupState         = 3;
     DecryptedGroup               previousGroupState = 4;
@@ -530,7 +530,7 @@ message ExternalLaunchTransactionState {
 message MessageExtras {
     oneof extra {
         GV2UpdateDescription gv2UpdateDescription = 1;
-        signalservice.GroupContext gv1Context = 2;
+        pirtchservice.GroupContext gv1Context = 2;
         ProfileChangeDetails profileChangeDetails = 3;
         PaymentTombstone paymentTombstone = 4;
         PollTerminate pollTerminate = 5;

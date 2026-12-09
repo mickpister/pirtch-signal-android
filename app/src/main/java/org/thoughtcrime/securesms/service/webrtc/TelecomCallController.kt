@@ -21,25 +21,25 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.permissions.Permissions
-import org.signal.core.util.ServiceUtil
-import org.signal.core.util.logging.Log
-import org.signal.core.util.logging.Scrubber
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.permissions.Permissions
+import org.pirtch.core.util.ServiceUtil
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.logging.Scrubber
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.webrtc.AudioOutputOption
 import org.thoughtcrime.securesms.components.webrtc.v2.CallIntent
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.webrtc.audio.AudioDeviceMapping
-import org.thoughtcrime.securesms.webrtc.audio.SignalAudioManager
+import org.thoughtcrime.securesms.webrtc.audio.PirtchAudioManager
 import java.util.concurrent.CopyOnWriteArrayList
 
 sealed class TelecomCommand {
   data class Activate(val acceptWithVideo: Boolean) : TelecomCommand()
   data class Disconnect(val cause: Int) : TelecomCommand()
-  data class ChangeEndpoint(val device: SignalAudioManager.AudioDevice, val isDefault: Boolean = false, val identifier: ParcelUuid? = null) : TelecomCommand()
+  data class ChangeEndpoint(val device: PirtchAudioManager.AudioDevice, val isDefault: Boolean = false, val identifier: ParcelUuid? = null) : TelecomCommand()
 }
 
 @RequiresApi(26)
@@ -50,14 +50,14 @@ class TelecomCallController(
   private val isVideoCall: Boolean,
   private val isOutgoing: Boolean,
   private val callsManager: CallsManager,
-  @Volatile private var preferredEndpoint: SignalAudioManager.AudioDevice? = null
+  @Volatile private var preferredEndpoint: PirtchAudioManager.AudioDevice? = null
 ) {
 
   companion object {
     private val TAG: String = Log.tag(TelecomCallController::class.java)
     private const val PREFERRED_ENDPOINT_SETTLE_MS = 2000L
 
-    private val HEADSET_DEVICES = setOf(SignalAudioManager.AudioDevice.BLUETOOTH, SignalAudioManager.AudioDevice.WIRED_HEADSET)
+    private val HEADSET_DEVICES = setOf(PirtchAudioManager.AudioDevice.BLUETOOTH, PirtchAudioManager.AudioDevice.WIRED_HEADSET)
 
     /** The name core-telecom's legacy backend gives a bluetooth endpoint it can't read, and then can only route to generically. */
     private const val UNNAMED_BLUETOOTH_ENDPOINT = "Bluetooth Device"
@@ -65,7 +65,7 @@ class TelecomCallController(
     @VisibleForTesting
     fun endpointKey(endpoint: CallEndpointCompat, endpoints: List<CallEndpointCompat>): String {
       val device = endpoint.type.toAudioDevice()
-      return if (device == SignalAudioManager.AudioDevice.BLUETOOTH && endpoints.none { it.isUnnamedBluetooth() }) {
+      return if (device == PirtchAudioManager.AudioDevice.BLUETOOTH && endpoints.none { it.isUnnamedBluetooth() }) {
         "endpoint:${endpoint.identifier}"
       } else {
         "device:$device"
@@ -85,7 +85,7 @@ class TelecomCallController(
     }
 
     @VisibleForTesting
-    fun shouldSkipDefaultEndpoint(command: TelecomCommand.ChangeEndpoint, available: Set<SignalAudioManager.AudioDevice>): Boolean {
+    fun shouldSkipDefaultEndpoint(command: TelecomCommand.ChangeEndpoint, available: Set<PirtchAudioManager.AudioDevice>): Boolean {
       return command.isDefault && command.device !in HEADSET_DEVICES && available.any { it in HEADSET_DEVICES }
     }
 
@@ -113,7 +113,7 @@ class TelecomCallController(
   private val commandChannel = Channel<TelecomCommand>(Channel.BUFFERED)
 
   @Volatile
-  var currentAudioDevice: SignalAudioManager.AudioDevice = SignalAudioManager.AudioDevice.NONE
+  var currentAudioDevice: PirtchAudioManager.AudioDevice = PirtchAudioManager.AudioDevice.NONE
     private set
 
   @Volatile
@@ -141,7 +141,7 @@ class TelecomCallController(
     val endpoints = cachedEndpoints
     val unnamedBluetoothName by lazy { unnamedBluetoothName(endpoints) }
     return endpoints
-      .filterNot { it.type.toAudioDevice() == SignalAudioManager.AudioDevice.NONE }
+      .filterNot { it.type.toAudioDevice() == PirtchAudioManager.AudioDevice.NONE }
       .distinctBy { endpointKey(it, endpoints) }
       .map {
         val name = if (it.isUnnamedBluetooth()) unnamedBluetoothName else it.name.toString()
@@ -167,7 +167,7 @@ class TelecomCallController(
       return emptyList()
     }
     return AppDependencies.androidCallAudioManager.availableCommunicationDevices
-      .filter { AudioDeviceMapping.fromPlatformType(it.type) == SignalAudioManager.AudioDevice.BLUETOOTH }
+      .filter { AudioDeviceMapping.fromPlatformType(it.type) == PirtchAudioManager.AudioDevice.BLUETOOTH }
       .map { it.productName.toString() }
   }
 
@@ -187,7 +187,7 @@ class TelecomCallController(
     commandChannel.trySend(TelecomCommand.Disconnect(cause))
   }
 
-  fun requestEndpointChange(device: SignalAudioManager.AudioDevice) {
+  fun requestEndpointChange(device: PirtchAudioManager.AudioDevice) {
     Log.i(TAG, "requestEndpointChange($device) recipientId=$recipientId")
     preferredEndpoint = null
     commandChannel.trySend(TelecomCommand.ChangeEndpoint(device))
@@ -206,7 +206,7 @@ class TelecomCallController(
     commandChannel.trySend(TelecomCommand.ChangeEndpoint(device, identifier = endpoint.identifier))
   }
 
-  fun requestDefaultEndpoint(device: SignalAudioManager.AudioDevice) {
+  fun requestDefaultEndpoint(device: PirtchAudioManager.AudioDevice) {
     val preferred = preferredEndpoint
     if (preferred != null) {
       Log.i(TAG, "requestDefaultEndpoint($device) ignored, preferred endpoint $preferred is pending for recipientId=$recipientId")
@@ -232,14 +232,14 @@ class TelecomCallController(
 
   private suspend fun addCallToTelecom() {
     val recipient = Recipient.resolved(recipientId)
-    val displayContact = SignalStore.settings.messageNotificationsPrivacy.isDisplayContact
-    val displayName = if (displayContact) recipient.getDisplayName(context) else context.getString(R.string.Recipient_signal_call)
+    val displayContact = PirtchStore.settings.messageNotificationsPrivacy.isDisplayContact
+    val displayName = if (displayContact) recipient.getDisplayName(context) else context.getString(R.string.Recipient_pirtch_call)
 
     // Handsfree devices reduce the handle to dialable characters, so only an E164 survives to be displayed or phonebook matched.
     val (address, handleMode) = if (displayContact && recipient.shouldShowE164) {
       Uri.fromParts("tel", recipient.requireE164(), null) to HandleMode.TEL
     } else {
-      Uri.fromParts("sip", "signalcall", null) to HandleMode.SIP_OPAQUE
+      Uri.fromParts("sip", "pirtchcall", null) to HandleMode.SIP_OPAQUE
     }
 
     val direction = if (isOutgoing) CallAttributesCompat.DIRECTION_OUTGOING else CallAttributesCompat.DIRECTION_INCOMING
@@ -303,11 +303,11 @@ class TelecomCallController(
     Log.i(TAG, "addCall block entered, callControlScope active for callId=$callId")
 
     approved = true
-    AppDependencies.signalCallManager.setTelecomApproved(callId, recipientId)
+    AppDependencies.pirtchCallManager.setTelecomApproved(callId, recipientId)
     Log.i(TAG, "setTelecomApproved fired for callId=$callId recipientId=$recipientId")
 
     var needToResetAudioRoute = isOutgoing && !isVideoCall
-    var initialEndpoint: SignalAudioManager.AudioDevice? = null
+    var initialEndpoint: PirtchAudioManager.AudioDevice? = null
     var preferredRequested = false
     var preferredApplied = false
     var activated = false
@@ -321,13 +321,13 @@ class TelecomCallController(
         currentEndpoint = endpoint
 
         val available = cachedEndpoints.map { it.type.toAudioDevice() }.toSet()
-        AppDependencies.signalCallManager.onAudioDeviceChanged(activeDevice, available)
+        AppDependencies.pirtchCallManager.onAudioDeviceChanged(activeDevice, available)
 
         val preferred = preferredEndpoint
         if (preferred != null && preferredRequested) {
           if (activeDevice == preferred) {
             preferredApplied = true
-          } else if (preferredApplied && activeDevice == SignalAudioManager.AudioDevice.EARPIECE) {
+          } else if (preferredApplied && activeDevice == PirtchAudioManager.AudioDevice.EARPIECE) {
             Log.i(TAG, "Telecom moved to EARPIECE, re-applying preferred endpoint $preferred for callId=$callId")
             preferredEndpoint = null
             commandChannel.trySend(TelecomCommand.ChangeEndpoint(preferred))
@@ -337,7 +337,7 @@ class TelecomCallController(
         if (needToResetAudioRoute) {
           if (initialEndpoint == null) {
             initialEndpoint = activeDevice
-          } else if (activeDevice == SignalAudioManager.AudioDevice.SPEAKER_PHONE) {
+          } else if (activeDevice == PirtchAudioManager.AudioDevice.SPEAKER_PHONE) {
             Log.i(TAG, "Resetting audio route from SPEAKER_PHONE to $initialEndpoint")
             val resetTarget = cachedEndpoints.firstOrNull { it.type.toAudioDevice() == initialEndpoint }
             if (resetTarget != null) {
@@ -357,7 +357,7 @@ class TelecomCallController(
           Log.i(TAG, "isMuted=$muted ignored for callId=$callId applied=$applied system=$systemMuted source=telecom")
         } else {
           Log.i(TAG, "isMuted changed: $muted for callId=$callId source=telecom")
-          AppDependencies.signalCallManager.setMuteAudio(muted)
+          AppDependencies.pirtchCallManager.setMuteAudio(muted)
         }
       }
     }
@@ -367,7 +367,7 @@ class TelecomCallController(
         cachedEndpoints = endpoints
         val available = endpoints.map { it.type.toAudioDevice() }.toSet()
         Log.i(TAG, "availableEndpoints changed: $available (${endpoints.size} endpoints)")
-        AppDependencies.signalCallManager.onAudioDeviceChanged(currentAudioDevice, available)
+        AppDependencies.pirtchCallManager.onAudioDeviceChanged(currentAudioDevice, available)
 
         val preferred = preferredEndpoint
         if (preferred != null && !preferredRequested && preferred in available) {
@@ -459,11 +459,11 @@ class TelecomCallController(
     answeredByTelecomCallType = callType
 
     if (hasRecordAudio) {
-      AppDependencies.signalCallManager.acceptCall(false)
+      AppDependencies.pirtchCallManager.acceptCall(false)
       openCallScreenIfUnlocked()
     } else {
       Log.w(TAG, "Answered without RECORD_AUDIO permission for callId=$callId, opening the call screen to request it before accepting")
-      ActiveCallManager.promptToOpenCallScreen(context, R.string.CallNotificationBuilder__to_answer_this_call_allow_signal_access_to_your_microphone, answerCall = true)
+      ActiveCallManager.promptToOpenCallScreen(context, R.string.CallNotificationBuilder__to_answer_this_call_allow_pirtch_access_to_your_microphone, answerCall = true)
     }
   }
 
@@ -498,7 +498,7 @@ class TelecomCallController(
       DisconnectCause.REMOTE,
       DisconnectCause.MISSED,
       DisconnectCause.CANCELED -> {
-        Log.i(TAG, "Remote/missed/canceled disconnect, no action needed (handled by Signal processors)")
+        Log.i(TAG, "Remote/missed/canceled disconnect, no action needed (handled by Pirtch processors)")
       }
       DisconnectCause.ERROR -> {
         Log.w(TAG, "Disconnect due to error, performing local hangup as fallback")
@@ -526,14 +526,14 @@ class TelecomCallController(
 }
 
 @RequiresApi(26)
-private fun Int.toAudioDevice(): SignalAudioManager.AudioDevice {
+private fun Int.toAudioDevice(): PirtchAudioManager.AudioDevice {
   return when (this) {
-    CallEndpointCompat.TYPE_EARPIECE -> SignalAudioManager.AudioDevice.EARPIECE
-    CallEndpointCompat.TYPE_SPEAKER -> SignalAudioManager.AudioDevice.SPEAKER_PHONE
-    CallEndpointCompat.TYPE_BLUETOOTH -> SignalAudioManager.AudioDevice.BLUETOOTH
-    CallEndpointCompat.TYPE_WIRED_HEADSET -> SignalAudioManager.AudioDevice.WIRED_HEADSET
-    CallEndpointCompat.TYPE_STREAMING -> SignalAudioManager.AudioDevice.SPEAKER_PHONE
-    else -> SignalAudioManager.AudioDevice.EARPIECE
+    CallEndpointCompat.TYPE_EARPIECE -> PirtchAudioManager.AudioDevice.EARPIECE
+    CallEndpointCompat.TYPE_SPEAKER -> PirtchAudioManager.AudioDevice.SPEAKER_PHONE
+    CallEndpointCompat.TYPE_BLUETOOTH -> PirtchAudioManager.AudioDevice.BLUETOOTH
+    CallEndpointCompat.TYPE_WIRED_HEADSET -> PirtchAudioManager.AudioDevice.WIRED_HEADSET
+    CallEndpointCompat.TYPE_STREAMING -> PirtchAudioManager.AudioDevice.SPEAKER_PHONE
+    else -> PirtchAudioManager.AudioDevice.EARPIECE
   }
 }
 

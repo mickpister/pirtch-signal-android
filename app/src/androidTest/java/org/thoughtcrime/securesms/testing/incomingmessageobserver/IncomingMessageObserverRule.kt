@@ -3,13 +3,13 @@ package org.thoughtcrime.securesms.testing.incomingmessageobserver
 import okio.ByteString.Companion.toByteString
 import org.junit.Assume
 import org.junit.rules.ExternalResource
-import org.signal.benchmark.setup.Generator
-import org.signal.benchmark.setup.Harness
-import org.signal.benchmark.setup.OtherClient
-import org.signal.benchmark.setup.TestUsers
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
-import org.signal.network.websocket.WebSocketRequestMessage
+import org.pirtch.benchmark.setup.Generator
+import org.pirtch.benchmark.setup.Harness
+import org.pirtch.benchmark.setup.OtherClient
+import org.pirtch.benchmark.setup.TestUsers
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.websocket.WebSocketRequestMessage
 import org.thoughtcrime.securesms.IncomingMessageObserverInstrumentationApplicationContext
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.groups.GroupId
@@ -18,8 +18,8 @@ import org.thoughtcrime.securesms.jobmanager.JobTracker
 import org.thoughtcrime.securesms.jobs.MarkerJob
 import org.thoughtcrime.securesms.jobs.PushProcessMessageJob
 import org.thoughtcrime.securesms.recipients.Recipient
-import org.whispersystems.signalservice.internal.push.Envelope
-import org.whispersystems.signalservice.internal.websocket.BenchmarkWebSocketConnection
+import org.whispersystems.pirtchservice.internal.push.Envelope
+import org.whispersystems.pirtchservice.internal.websocket.BenchmarkWebSocketConnection
 import java.util.concurrent.CopyOnWriteArraySet
 import kotlin.random.Random
 import kotlin.time.Duration
@@ -28,7 +28,7 @@ import kotlin.time.Duration.Companion.seconds
 /**
  * JUnit rule that drives [org.thoughtcrime.securesms.messages.IncomingMessageObserver] from
  * instrumentation tests. Sets up self, registers [peerCount] simulated peers from
- * [Harness.otherClients], establishes a Signal double-ratchet session with each, and exposes a
+ * [Harness.otherClients], establishes a Pirtch double-ratchet session with each, and exposes a
  * small DSL for delivering encrypted envelopes through the real ingest pipeline:
  *
  * ```
@@ -41,7 +41,7 @@ import kotlin.time.Duration.Companion.seconds
  * ```
  *
  * Run with `-PimoTests`; tests are skipped under the default runner. Throws on drain timeout.
- * Mutually exclusive with `SignalDatabaseRule` / `SignalActivityRule` — all three claim the
+ * Mutually exclusive with `PirtchDatabaseRule` / `PirtchActivityRule` — all three claim the
  * local identity.
  */
 class IncomingMessageObserverRule(

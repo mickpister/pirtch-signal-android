@@ -10,25 +10,25 @@ import android.content.Context
 import android.database.Cursor
 import androidx.annotation.VisibleForTesting
 import androidx.core.content.contentValuesOf
-import org.signal.core.database.DatabaseSerializer
-import org.signal.core.database.insertInto
-import org.signal.core.database.select
-import org.signal.core.database.update
-import org.signal.core.database.withinTransaction
-import org.signal.core.util.Serializer
-import org.signal.core.util.isNotNullOrBlank
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToSingleObject
-import org.signal.core.util.requireBoolean
-import org.signal.core.util.requireInt
-import org.signal.core.util.requireLongOrNull
-import org.signal.core.util.requireNonNullString
-import org.signal.core.util.requireString
+import org.pirtch.core.database.DatabaseSerializer
+import org.pirtch.core.database.insertInto
+import org.pirtch.core.database.select
+import org.pirtch.core.database.update
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.util.Serializer
+import org.pirtch.core.util.isNotNullOrBlank
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToSingleObject
+import org.pirtch.core.util.requireBoolean
+import org.pirtch.core.util.requireInt
+import org.pirtch.core.util.requireLongOrNull
+import org.pirtch.core.util.requireNonNullString
+import org.pirtch.core.util.requireString
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.whispersystems.signalservice.api.storage.IAPSubscriptionId
-import org.whispersystems.signalservice.api.subscriptions.SubscriberId
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.whispersystems.pirtchservice.api.storage.IAPSubscriptionId
+import org.whispersystems.pirtchservice.api.subscriptions.SubscriberId
 import java.util.Currency
 
 /**
@@ -36,7 +36,7 @@ import java.util.Currency
  */
 class InAppPaymentSubscriberTable(
   context: Context,
-  databaseHelper: SignalDatabase
+  databaseHelper: PirtchDatabase
 ) : DatabaseTable(context, databaseHelper) {
 
   companion object {
@@ -107,7 +107,7 @@ class InAppPaymentSubscriberTable(
         .run(conflictStrategy = SQLiteDatabase.CONFLICT_REPLACE)
 
       if (inAppPaymentSubscriberRecord.type == InAppPaymentSubscriberRecord.Type.DONATION) {
-        SignalStore.inAppPayments.setRecurringDonationCurrency(
+        PirtchStore.inAppPayments.setRecurringDonationCurrency(
           inAppPaymentSubscriberRecord.currency!!
         )
       }
@@ -196,7 +196,7 @@ class InAppPaymentSubscriberTable(
       return currencyCode?.let {
         Currency.getInstance(currencyCode)
       } ?: if (type == InAppPaymentSubscriberRecord.Type.DONATION) {
-        SignalStore.inAppPayments.getRecurringDonationCurrency()
+        PirtchStore.inAppPayments.getRecurringDonationCurrency()
       } else {
         null
       }

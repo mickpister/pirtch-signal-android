@@ -4,16 +4,16 @@ import androidx.annotation.NonNull;
 
 import java.util.stream.Collectors;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.recipients.Recipient;
-import org.signal.core.util.Base64;
-import org.signal.core.util.SetUtil;
-import org.signal.core.models.ServiceId;
-import org.whispersystems.signalservice.api.storage.SignalStorageManifest;
-import org.whispersystems.signalservice.api.storage.SignalStorageRecord;
-import org.whispersystems.signalservice.api.storage.StorageId;
-import org.whispersystems.signalservice.internal.storage.protos.ContactRecord;
-import org.whispersystems.signalservice.internal.storage.protos.ManifestRecord;
+import org.pirtch.core.util.Base64;
+import org.pirtch.core.util.SetUtil;
+import org.pirtch.core.models.ServiceId;
+import org.whispersystems.pirtchservice.api.storage.PirtchStorageManifest;
+import org.whispersystems.pirtchservice.api.storage.PirtchStorageRecord;
+import org.whispersystems.pirtchservice.api.storage.StorageId;
+import org.whispersystems.pirtchservice.internal.storage.protos.ContactRecord;
+import org.whispersystems.pirtchservice.internal.storage.protos.ManifestRecord;
 
 import java.nio.ByteBuffer;
 import java.util.HashSet;
@@ -27,7 +27,7 @@ public final class StorageSyncValidations {
   private StorageSyncValidations() {}
 
   public static void validate(@NonNull StorageSyncHelper.WriteOperationResult result,
-                              @NonNull SignalStorageManifest previousManifest,
+                              @NonNull PirtchStorageManifest previousManifest,
                               boolean forcePushPending,
                               @NonNull Recipient self)
   {
@@ -97,11 +97,11 @@ public final class StorageSyncValidations {
   }
 
 
-  public static void validateForcePush(@NonNull SignalStorageManifest manifest, @NonNull List<SignalStorageRecord> inserts, @NonNull Recipient self) {
+  public static void validateForcePush(@NonNull PirtchStorageManifest manifest, @NonNull List<PirtchStorageRecord> inserts, @NonNull Recipient self) {
     validateManifestAndInserts(manifest, inserts, self);
   }
 
-  private static void validateManifestAndInserts(@NonNull SignalStorageManifest manifest, @NonNull List<SignalStorageRecord> inserts, @NonNull Recipient self) {
+  private static void validateManifestAndInserts(@NonNull PirtchStorageManifest manifest, @NonNull List<PirtchStorageRecord> inserts, @NonNull Recipient self) {
     int accountCount = 0;
     for (StorageId id : manifest.storageIds) {
       accountCount += id.getType() == ManifestRecord.Identifier.Type.ACCOUNT.getValue() ? 1 : 0;
@@ -116,7 +116,7 @@ public final class StorageSyncValidations {
     }
 
     Set<StorageId>  allSet    = new HashSet<>(manifest.storageIds);
-    Set<StorageId>  insertSet = new HashSet<>(inserts.stream().map(SignalStorageRecord::getId).collect(Collectors.toList()));
+    Set<StorageId>  insertSet = new HashSet<>(inserts.stream().map(PirtchStorageRecord::getId).collect(Collectors.toList()));
     Set<ByteBuffer> rawIdSet  = allSet.stream().map(id -> ByteBuffer.wrap(id.getRaw())).collect(Collectors.toSet());
 
     if (allSet.size() != manifest.storageIds.size()) {
@@ -182,7 +182,7 @@ public final class StorageSyncValidations {
     }
 
 
-    for (SignalStorageRecord insert : inserts) {
+    for (PirtchStorageRecord insert : inserts) {
       if (!allSet.contains(insert.getId())) {
         throw new InsertNotPresentInFullIdSetError();
       }

@@ -6,8 +6,8 @@
 package org.thoughtcrime.securesms.database.helpers.migration
 
 import android.app.Application
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 
 /**
@@ -16,7 +16,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * is now based on the combination of (accountId, keyId). This migration fixes that by removing the unique
  * address from the keyId column itself.
  */
-object V220_PreKeyConstraints : SignalDatabaseMigration {
+object V220_PreKeyConstraints : PirtchDatabaseMigration {
 
   private val TAG = Log.tag(V220_PreKeyConstraints::class.java)
 

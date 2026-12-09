@@ -17,18 +17,18 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.signal.core.util.PlayServicesUtil
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.PlayServicesUtil
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.keyvalue.SettingsValues.ForceWebsocketMode
-import org.thoughtcrime.securesms.testutil.MockSignalStoreRule
+import org.thoughtcrime.securesms.testutil.MockPirtchStoreRule
 import org.thoughtcrime.securesms.testutil.SystemOutLogger
 import kotlin.time.Duration.Companion.days
 
 class FcmRefreshJobTest {
 
   @get:Rule
-  val signalStore = MockSignalStoreRule()
+  val pirtchStore = MockPirtchStoreRule()
 
   @Before
   fun setUp() {
@@ -41,7 +41,7 @@ class FcmRefreshJobTest {
     every { AppDependencies.resetNetwork() } just runs
     every { AppDependencies.startNetwork() } just runs
 
-    every { signalStore.account.fcmTokenLastSetTime } returns System.currentTimeMillis() - 4.days.inWholeMilliseconds
+    every { pirtchStore.account.fcmTokenLastSetTime } returns System.currentTimeMillis() - 4.days.inWholeMilliseconds
   }
 
   @After
@@ -52,21 +52,21 @@ class FcmRefreshJobTest {
 
   @Test
   fun `given fcm has failed for days and the mode is disabled automatically, when the job fails, then forced websocket mode is enabled automatically`() {
-    every { signalStore.settings.forceWebsocketMode } returns ForceWebsocketMode.DISABLED_AUTOMATICALLY
+    every { pirtchStore.settings.forceWebsocketMode } returns ForceWebsocketMode.DISABLED_AUTOMATICALLY
 
     createJob().onFailure()
 
-    verify { signalStore.settings.forceWebsocketMode = ForceWebsocketMode.ENABLED_AUTOMATICALLY }
+    verify { pirtchStore.settings.forceWebsocketMode = ForceWebsocketMode.ENABLED_AUTOMATICALLY }
     verify { AppDependencies.startNetwork() }
   }
 
   @Test
   fun `given fcm has failed for days and the user disabled the mode, when the job fails, then forced websocket mode is left alone`() {
-    every { signalStore.settings.forceWebsocketMode } returns ForceWebsocketMode.DISABLED_BY_USER
+    every { pirtchStore.settings.forceWebsocketMode } returns ForceWebsocketMode.DISABLED_BY_USER
 
     createJob().onFailure()
 
-    verify(exactly = 0) { signalStore.settings.forceWebsocketMode = any() }
+    verify(exactly = 0) { pirtchStore.settings.forceWebsocketMode = any() }
     verify(exactly = 0) { AppDependencies.startNetwork() }
   }
 

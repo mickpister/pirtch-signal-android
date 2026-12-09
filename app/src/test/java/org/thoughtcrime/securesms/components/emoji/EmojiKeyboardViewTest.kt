@@ -21,8 +21,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.emoji.EmojiEventListener
-import org.signal.mediakeyboard.screens.emojikeyboard.EmojiKeyboardAction
+import org.pirtch.emoji.EmojiEventListener
+import org.pirtch.mediakeyboard.screens.emojikeyboard.EmojiKeyboardAction
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)

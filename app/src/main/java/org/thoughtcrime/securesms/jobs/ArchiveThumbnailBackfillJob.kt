@@ -5,11 +5,11 @@
 
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import kotlin.time.Duration.Companion.days
 
 /**
@@ -36,12 +36,12 @@ class ArchiveThumbnailBackfillJob private constructor(parameters: Parameters) : 
   override fun getFactoryKey(): String = KEY
 
   override fun run(): Result {
-    if (!SignalStore.backup.backsUpMedia) {
-      Log.w(TAG, "This user doesn't back up media! Skipping. Tier: ${SignalStore.backup.backupTier}")
+    if (!PirtchStore.backup.backsUpMedia) {
+      Log.w(TAG, "This user doesn't back up media! Skipping. Tier: ${PirtchStore.backup.backupTier}")
       return Result.success()
     }
 
-    val jobs = SignalDatabase.attachments.getThumbnailsThatNeedArchiveUpload()
+    val jobs = PirtchDatabase.attachments.getThumbnailsThatNeedArchiveUpload()
       .map { attachmentId -> ArchiveThumbnailUploadJob(attachmentId) }
 
     if (!isCanceled) {

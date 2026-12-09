@@ -22,9 +22,9 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.signal.core.models.backup.MediaName
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.util.Base64.decodeBase64OrThrow
+import org.pirtch.core.models.backup.MediaName
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.util.Base64.decodeBase64OrThrow
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.attachments.PointerAttachment
 import org.thoughtcrime.securesms.backup.v2.ArchivedMediaObject
@@ -32,13 +32,13 @@ import org.thoughtcrime.securesms.backup.v2.MessageBackupTier
 import org.thoughtcrime.securesms.database.AttachmentTable
 import org.thoughtcrime.securesms.database.BackupMediaSnapshotTable.MediaEntry
 import org.thoughtcrime.securesms.database.MessageType
-import org.thoughtcrime.securesms.database.SignalDatabase
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.mms.IncomingMessage
-import org.thoughtcrime.securesms.testing.SignalActivityRule
+import org.thoughtcrime.securesms.testing.PirtchActivityRule
 import org.thoughtcrime.securesms.util.MediaUtil
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachmentPointer
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachmentRemoteId
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachmentPointer
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachmentRemoteId
 import java.io.ByteArrayInputStream
 import java.util.Optional
 import kotlin.random.Random
@@ -49,7 +49,7 @@ import kotlin.time.Duration.Companion.days
 class ArchiveCommitAttachmentDeletesJobTest {
 
   @get:Rule
-  val harness = SignalActivityRule()
+  val harness = PirtchActivityRule()
 
   private val deletedFromCdn = slot<Set<ArchivedMediaObject>>()
 
@@ -57,8 +57,8 @@ class ArchiveCommitAttachmentDeletesJobTest {
 
   @Before
   fun setUp() {
-    SignalStore.backup.backupTier = MessageBackupTier.PAID
-    SignalStore.backup.lastUsedMessageCutoffTime = 0
+    PirtchStore.backup.backupTier = MessageBackupTier.PAID
+    PirtchStore.backup.lastUsedMessageCutoffTime = 0
 
     mockkObject(ArchiveCommitAttachmentDeletesJob)
     coEvery { ArchiveCommitAttachmentDeletesJob.deleteMediaObjectsFromCdn(any(), capture(deletedFromCdn), any(), any()) } returns null
@@ -171,7 +171,7 @@ class ArchiveCommitAttachmentDeletesJobTest {
   fun givenMediaWhoseMessagePredatesTheMessageCutoff_whenIRun_thenIExpectItDeletedFromTheCdn() {
     val attachmentId = seedFinalizedAttachment(byteArrayOf(1, 1, 2, 3, 5), receivedAt = 10.days)
     val agedOut = entryFor(attachmentId)
-    SignalStore.backup.lastUsedMessageCutoffTime = 30.days.inWholeMilliseconds
+    PirtchStore.backup.lastUsedMessageCutoffTime = 30.days.inWholeMilliseconds
 
     commit(agedOut)
     commit(randomEntry())
@@ -189,7 +189,7 @@ class ArchiveCommitAttachmentDeletesJobTest {
   fun givenMediaWhoseMessageIsExactlyAtTheMessageCutoff_whenIRun_thenIExpectItRetained() {
     val attachmentId = seedFinalizedAttachment(byteArrayOf(2, 2, 2, 2, 2), receivedAt = 30.days)
     val boundary = entryFor(attachmentId)
-    SignalStore.backup.lastUsedMessageCutoffTime = 30.days.inWholeMilliseconds
+    PirtchStore.backup.lastUsedMessageCutoffTime = 30.days.inWholeMilliseconds
 
     commit(boundary)
     commit(randomEntry())
@@ -206,9 +206,9 @@ class ArchiveCommitAttachmentDeletesJobTest {
    */
   @Test
   fun givenAWallpaperAndAMessageCutoff_whenIRun_thenIExpectItRetained() {
-    val attachmentId = SignalDatabase.attachments.insertWallpaper(ByteArrayInputStream(byteArrayOf(7, 7, 7, 7, 7)))
+    val attachmentId = PirtchDatabase.attachments.insertWallpaper(ByteArrayInputStream(byteArrayOf(7, 7, 7, 7, 7)))
     val wallpaper = entryFor(attachmentId)
-    SignalStore.backup.lastUsedMessageCutoffTime = 30.days.inWholeMilliseconds
+    PirtchStore.backup.lastUsedMessageCutoffTime = 30.days.inWholeMilliseconds
 
     commit(wallpaper)
     commit(randomEntry())
@@ -249,7 +249,7 @@ class ArchiveCommitAttachmentDeletesJobTest {
     val shared = entryFor(agedOutId)
     assertThat(entryFor(currentId).mediaId).isEqualTo(shared.mediaId)
 
-    SignalStore.backup.lastUsedMessageCutoffTime = 30.days.inWholeMilliseconds
+    PirtchStore.backup.lastUsedMessageCutoffTime = 30.days.inWholeMilliseconds
 
     commit(shared)
     commit(randomEntry())
@@ -283,7 +283,7 @@ class ArchiveCommitAttachmentDeletesJobTest {
    */
   @Test
   fun givenAWallpaperThumbnail_whenIRun_thenIExpectOnlyTheThumbnailDeletedFromTheCdn() {
-    val attachmentId = SignalDatabase.attachments.insertWallpaper(ByteArrayInputStream(byteArrayOf(6, 2, 6, 2, 6)))
+    val attachmentId = PirtchDatabase.attachments.insertWallpaper(ByteArrayInputStream(byteArrayOf(6, 2, 6, 2, 6)))
     val thumbnail = entryFor(attachmentId, isThumbnail = true)
     val fullSize = entryFor(attachmentId)
 
@@ -304,7 +304,7 @@ class ArchiveCommitAttachmentDeletesJobTest {
   fun givenAThumbnailWhoseMessagePredatesTheMessageCutoff_whenIRun_thenIExpectItDeletedFromTheCdn() {
     val attachmentId = seedFinalizedAttachment(byteArrayOf(7, 3, 7, 3, 7), receivedAt = 10.days)
     val thumbnail = entryFor(attachmentId, isThumbnail = true)
-    SignalStore.backup.lastUsedMessageCutoffTime = 30.days.inWholeMilliseconds
+    PirtchStore.backup.lastUsedMessageCutoffTime = 30.days.inWholeMilliseconds
 
     commit(thumbnail)
     commit(randomEntry())
@@ -315,7 +315,7 @@ class ArchiveCommitAttachmentDeletesJobTest {
   }
 
   private fun entryFor(attachmentId: AttachmentId, isThumbnail: Boolean = false): MediaEntry {
-    val attachment = SignalDatabase.attachments.getAttachment(attachmentId)!!
+    val attachment = PirtchDatabase.attachments.getAttachment(attachmentId)!!
     val plaintextHash = attachment.dataHash!!.decodeBase64OrThrow()
     val remoteKey = attachment.remoteKey!!.decodeBase64OrThrow()
 
@@ -326,7 +326,7 @@ class ArchiveCommitAttachmentDeletesJobTest {
     }
 
     return MediaEntry(
-      mediaId = mediaName.toMediaId(SignalStore.backup.mediaRootBackupKey).encode(),
+      mediaId = mediaName.toMediaId(PirtchStore.backup.mediaRootBackupKey).encode(),
       cdn = 3,
       plaintextHash = plaintextHash,
       remoteKey = remoteKey,
@@ -339,7 +339,7 @@ class ArchiveCommitAttachmentDeletesJobTest {
     val remoteKey = Random.nextBytes(32)
 
     return MediaEntry(
-      mediaId = MediaName.fromPlaintextHashAndRemoteKey(plaintextHash, remoteKey).toMediaId(SignalStore.backup.mediaRootBackupKey).encode(),
+      mediaId = MediaName.fromPlaintextHashAndRemoteKey(plaintextHash, remoteKey).toMediaId(PirtchStore.backup.mediaRootBackupKey).encode(),
       cdn = cdn,
       plaintextHash = plaintextHash,
       remoteKey = remoteKey,
@@ -352,20 +352,20 @@ class ArchiveCommitAttachmentDeletesJobTest {
   }
 
   private fun commit(entries: List<MediaEntry>) {
-    SignalDatabase.backupMediaSnapshots.writePendingMediaEntries(entries)
-    SignalDatabase.backupMediaSnapshots.commitPendingRows()
+    PirtchDatabase.backupMediaSnapshots.writePendingMediaEntries(entries)
+    PirtchDatabase.backupMediaSnapshots.commitPendingRows()
   }
 
   private fun remainingOldMediaIds(): List<String> {
-    return SignalDatabase.backupMediaSnapshots.getPageOfOldMediaEntries(pageSize = (jobPageSize * 3)).map { it.mediaId }
+    return PirtchDatabase.backupMediaSnapshots.getPageOfOldMediaEntries(pageSize = (jobPageSize * 3)).map { it.mediaId }
   }
 
   private fun seedFinalizedAttachment(data: ByteArray, receivedAt: Duration = 0.days): AttachmentId {
     val attachment = createAttachmentPointer(Random.nextBytes(32), data.size)
-    val messageResult = SignalDatabase.messages.insertMessageInbox(createIncomingMessage(serverTime = receivedAt, attachment = attachment)).get()
+    val messageResult = PirtchDatabase.messages.insertMessageInbox(createIncomingMessage(serverTime = receivedAt, attachment = attachment)).get()
     val attachmentId = messageResult.insertedAttachments!![attachment]!!
-    SignalDatabase.attachments.setTransferState(messageResult.messageId, attachmentId, AttachmentTable.TRANSFER_PROGRESS_STARTED)
-    SignalDatabase.attachments.finalizeAttachmentAfterDownload(messageResult.messageId, attachmentId, ByteArrayInputStream(data))
+    PirtchDatabase.attachments.setTransferState(messageResult.messageId, attachmentId, AttachmentTable.TRANSFER_PROGRESS_STARTED)
+    PirtchDatabase.attachments.finalizeAttachmentAfterDownload(messageResult.messageId, attachmentId, ByteArrayInputStream(data))
     return attachmentId
   }
 
@@ -384,9 +384,9 @@ class ArchiveCommitAttachmentDeletesJobTest {
   private fun createAttachmentPointer(key: ByteArray, size: Int): Attachment {
     return PointerAttachment.forPointer(
       pointer = Optional.of(
-        SignalServiceAttachmentPointer(
+        PirtchServiceAttachmentPointer(
           cdnNumber = 3,
-          remoteId = SignalServiceAttachmentRemoteId.V4("asdf"),
+          remoteId = PirtchServiceAttachmentRemoteId.V4("asdf"),
           contentType = MediaUtil.IMAGE_JPEG,
           key = key,
           size = Optional.of(size),

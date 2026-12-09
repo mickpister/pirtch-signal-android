@@ -5,9 +5,9 @@
 
 package org.thoughtcrime.securesms.dependencies
 
-import org.signal.core.ui.CoreUiDependencies
+import org.pirtch.core.ui.CoreUiDependencies
 import org.thoughtcrime.securesms.BuildConfig
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 object CoreUiDependenciesProvider : CoreUiDependencies.Provider {
   override fun providePackageId(): String {
@@ -15,10 +15,10 @@ object CoreUiDependenciesProvider : CoreUiDependencies.Provider {
   }
 
   override fun provideIsIncognitoKeyboardEnabled(): Boolean {
-    return SignalStore.settings.isIncognitoKeyboardEnabled
+    return PirtchStore.settings.isIncognitoKeyboardEnabled
   }
 
   override fun provideIsScreenSecurityEnabled(): Boolean {
-    return SignalStore.settings.isScreenSecurityEnabled
+    return PirtchStore.settings.isScreenSecurityEnabled
   }
 }

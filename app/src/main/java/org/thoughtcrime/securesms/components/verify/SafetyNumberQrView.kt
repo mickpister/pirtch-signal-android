@@ -29,16 +29,16 @@ import androidx.core.graphics.drawable.toBitmap
 import androidx.core.widget.ImageViewCompat
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import com.google.android.material.button.MaterialButton
-import org.signal.core.ui.util.ViewUtil
-import org.signal.core.util.dp
-import org.signal.core.util.requireDrawable
+import org.pirtch.core.ui.util.ViewUtil
+import org.pirtch.core.util.dp
+import org.pirtch.core.util.requireDrawable
 import org.signal.libsignal.protocol.fingerprint.Fingerprint
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.qr.QrCodeUtil
 import org.thoughtcrime.securesms.util.visible
 import java.nio.charset.Charset
 import java.util.Locale
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 class SafetyNumberQrView : ConstraintLayout {
 
@@ -110,10 +110,10 @@ class SafetyNumberQrView : ConstraintLayout {
 
     clipToOutline = true
 
-    ImageViewCompat.setImageTintList(shareButton, ColorStateList.valueOf(ContextCompat.getColor(context, CoreUiR.color.signal_dark_colorOnSurface)))
+    ImageViewCompat.setImageTintList(shareButton, ColorStateList.valueOf(ContextCompat.getColor(context, CoreUiR.color.pirtch_dark_colorOnSurface)))
     setBackgroundColor(ContextCompat.getColor(context, R.color.safety_number_card_blue))
     codes.forEach {
-      it.setTextColor(ContextCompat.getColor(context, CoreUiR.color.signal_light_colorOnPrimary))
+      it.setTextColor(ContextCompat.getColor(context, CoreUiR.color.pirtch_light_colorOnPrimary))
     }
   }
 

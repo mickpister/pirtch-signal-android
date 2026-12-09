@@ -7,7 +7,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.whispersystems.signalservice.api.messages.SignalServiceMessageLimits
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceMessageLimits
 
 @Suppress("ClassName")
 @RunWith(RobolectricTestRunner::class)
@@ -16,7 +16,7 @@ class LinkPreviewUtilTest_findComposerPreviewUrl {
 
   companion object {
     private const val URL = "https://signal.org"
-    private val LIMIT = SignalServiceMessageLimits.MAX_INLINE_BODY_SIZE_BYTES
+    private val LIMIT = PirtchServiceMessageLimits.MAX_INLINE_BODY_SIZE_BYTES
   }
 
   @Test

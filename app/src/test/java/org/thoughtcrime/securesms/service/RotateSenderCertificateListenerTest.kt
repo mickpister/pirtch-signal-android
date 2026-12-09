@@ -9,7 +9,7 @@ import assertk.assertThat
 import assertk.assertions.isEqualTo
 import org.junit.BeforeClass
 import org.junit.Test
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.testutil.EmptyLogger
 import java.util.concurrent.TimeUnit
 

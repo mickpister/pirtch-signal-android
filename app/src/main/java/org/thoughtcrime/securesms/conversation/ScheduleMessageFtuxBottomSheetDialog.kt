@@ -10,17 +10,17 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
-import org.signal.core.ui.FixedRoundedCornerBottomSheetDialogFragment
-import org.signal.core.util.ServiceUtil
+import org.pirtch.core.ui.FixedRoundedCornerBottomSheetDialogFragment
+import org.pirtch.core.util.ServiceUtil
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.ViewBinderDelegate
 import org.thoughtcrime.securesms.databinding.ScheduleMessageFtuxBottomSheetBinding
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.util.fragments.findListener
 
 class ScheduleMessageFtuxBottomSheetDialog : FixedRoundedCornerBottomSheetDialogFragment() {
   override val peekHeightPercentage: Float = 0.66f
-  override val themeResId: Int = R.style.Widget_Signal_FixedRoundedCorners_Messages
+  override val themeResId: Int = R.style.Widget_Pirtch_FixedRoundedCorners_Messages
 
   private val binding by ViewBinderDelegate(ScheduleMessageFtuxBottomSheetBinding::bind)
 
@@ -40,7 +40,7 @@ class ScheduleMessageFtuxBottomSheetDialog : FixedRoundedCornerBottomSheetDialog
       }
 
       binding.enableScheduledMessagesGoToSettings.setOnClickListener {
-        SignalStore.uiHints.markHasSeenScheduledMessagesInfoSheet()
+        PirtchStore.uiHints.markHasSeenScheduledMessagesInfoSheet()
         launcher.launch(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + requireContext().packageName)))
       }
     } else {
@@ -51,7 +51,7 @@ class ScheduleMessageFtuxBottomSheetDialog : FixedRoundedCornerBottomSheetDialog
   }
 
   private fun proceedWithScheduledSend() {
-    SignalStore.uiHints.markHasSeenScheduledMessagesInfoSheet()
+    PirtchStore.uiHints.markHasSeenScheduledMessagesInfoSheet()
     findListener<ScheduleMessageDialogCallback>()?.onSchedulePermissionsGranted(
       requireArguments().getString(ScheduleMessageDialogCallback.ARGUMENT_METRIC_ID),
       requireArguments().getLong(ScheduleMessageDialogCallback.ARGUMENT_SCHEDULED_DATE)

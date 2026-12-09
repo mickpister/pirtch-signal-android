@@ -12,7 +12,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Adds necessary fields to the recipeints table for the nickname & notes feature.
  */
 @Suppress("ClassName")
-object V223_AddNicknameAndNoteFieldsToRecipientTable : SignalDatabaseMigration {
+object V223_AddNicknameAndNoteFieldsToRecipientTable : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("ALTER TABLE recipient ADD COLUMN nickname_given_name TEXT DEFAULT NULL")
     db.execSQL("ALTER TABLE recipient ADD COLUMN nickname_family_name TEXT DEFAULT NULL")

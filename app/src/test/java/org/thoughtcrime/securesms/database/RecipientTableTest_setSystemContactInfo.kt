@@ -14,8 +14,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Base64
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Base64
 import org.thoughtcrime.securesms.profiles.ProfileName
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
@@ -36,7 +36,7 @@ class RecipientTableTest_setSystemContactInfo {
     setSystemContactInfo(id, contactUri = URI_2)
 
     assertThat(storageIdOf(id)).isEqualTo(storageId)
-    assertThat(SignalDatabase.recipients.getRecord(id).systemContactUri).isEqualTo(URI_2)
+    assertThat(PirtchDatabase.recipients.getRecord(id).systemContactUri).isEqualTo(URI_2)
   }
 
   @Test
@@ -62,7 +62,7 @@ class RecipientTableTest_setSystemContactInfo {
   @Test
   fun `linking a contact for the first time rotates the storage id`() {
     val id = recipients.createRecipient("Alice Anderson", profileSharing = false)
-    SignalDatabase.recipients.updateStorageId(id, StorageSyncHelper.generateKey())
+    PirtchDatabase.recipients.updateStorageId(id, StorageSyncHelper.generateKey())
     val storageId = storageIdOf(id)
 
     setSystemContactInfo(id, contactUri = URI_1)
@@ -83,7 +83,7 @@ class RecipientTableTest_setSystemContactInfo {
   private fun createLinkedContact(): RecipientId {
     val id = recipients.createRecipient("Alice Anderson", profileSharing = false)
     setSystemContactInfo(id)
-    SignalDatabase.recipients.updateStorageId(id, StorageSyncHelper.generateKey())
+    PirtchDatabase.recipients.updateStorageId(id, StorageSyncHelper.generateKey())
     return id
   }
 
@@ -95,7 +95,7 @@ class RecipientTableTest_setSystemContactInfo {
     type: Int = 2,
     contactUri: String = URI_1
   ) {
-    val handle = SignalDatabase.recipients.beginBulkSystemContactUpdate(clearInfoForMissingContacts = false)
+    val handle = PirtchDatabase.recipients.beginBulkSystemContactUpdate(clearInfoForMissingContacts = false)
     try {
       handle.setSystemContactInfo(
         id = id,
@@ -112,7 +112,7 @@ class RecipientTableTest_setSystemContactInfo {
   }
 
   private fun storageIdOf(id: RecipientId): String? {
-    return SignalDatabase.recipients.getRecord(id).storageId?.let { Base64.encodeWithPadding(it) }
+    return PirtchDatabase.recipients.getRecord(id).storageId?.let { Base64.encodeWithPadding(it) }
   }
 
   companion object {

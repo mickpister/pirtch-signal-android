@@ -3,12 +3,12 @@ package org.thoughtcrime.securesms.crypto;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.signal.libsignal.zkgroup.InvalidInputException;
 import org.signal.libsignal.zkgroup.profiles.ProfileKey;
 import org.thoughtcrime.securesms.recipients.Recipient;
-import org.signal.core.util.Base64;
-import org.signal.core.util.Util;
+import org.pirtch.core.util.Base64;
+import org.pirtch.core.util.Util;
 
 import java.io.IOException;
 import java.util.Locale;

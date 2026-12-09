@@ -4,16 +4,16 @@ import android.graphics.Bitmap
 import android.net.Uri
 import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.schedulers.Schedulers
-import org.signal.core.util.Base64
-import org.signal.core.util.ThreadUtil
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.ThreadUtil
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.contacts.paged.ContactSearchKey
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.StoryType
 import org.thoughtcrime.securesms.database.model.databaseprotos.StoryTextPost
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.fonts.TextFont
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.keyvalue.StorySend
 import org.thoughtcrime.securesms.linkpreview.LinkPreview
 import org.thoughtcrime.securesms.mediasend.v2.UntrustedRecords
@@ -67,11 +67,11 @@ class TextStoryPostSendRepository {
         val isStory = contact.requireRecipientSearchKey().isStory || recipient.isDistributionList
 
         if (isStory && !recipient.isMyStory) {
-          SignalStore.story.setLatestStorySend(StorySend.newSend(recipient))
+          PirtchStore.story.setLatestStorySend(StorySend.newSend(recipient))
         }
 
         val storyType: StoryType = when {
-          recipient.isDistributionList -> SignalDatabase.distributionLists.getStoryType(recipient.requireDistributionListId())
+          recipient.isDistributionList -> PirtchDatabase.distributionLists.getStoryType(recipient.requireDistributionListId())
           isStory -> StoryType.STORY_WITH_REPLIES
           else -> StoryType.NONE
         }

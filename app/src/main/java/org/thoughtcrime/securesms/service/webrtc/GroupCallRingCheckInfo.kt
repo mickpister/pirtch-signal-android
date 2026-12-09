@@ -1,7 +1,7 @@
 package org.thoughtcrime.securesms.service.webrtc
 
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.recipients.RecipientId
 import org.signal.ringrtc.CallManager
 import org.thoughtcrime.securesms.groups.GroupId
 

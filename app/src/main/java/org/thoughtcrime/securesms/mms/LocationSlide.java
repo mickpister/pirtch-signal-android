@@ -5,7 +5,7 @@ import android.net.Uri;
 
 import androidx.annotation.NonNull;
 
-import org.thoughtcrime.securesms.components.location.SignalPlace;
+import org.thoughtcrime.securesms.components.location.PirtchPlace;
 
 import java.util.Optional;
 
@@ -13,9 +13,9 @@ import java.util.Optional;
 public class LocationSlide extends ImageSlide {
 
   @NonNull
-  private final SignalPlace place;
+  private final PirtchPlace place;
 
-  public LocationSlide(@NonNull  Context context, @NonNull  Uri uri, long size, @NonNull SignalPlace place)
+  public LocationSlide(@NonNull  Context context, @NonNull  Uri uri, long size, @NonNull PirtchPlace place)
   {
     super(context, uri, size, 0, 0, null);
     this.place = place;
@@ -28,7 +28,7 @@ public class LocationSlide extends ImageSlide {
   }
 
   @NonNull
-  public SignalPlace getPlace() {
+  public PirtchPlace getPlace() {
     return place;
   }
 

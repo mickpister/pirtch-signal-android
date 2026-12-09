@@ -3,22 +3,22 @@ package org.thoughtcrime.securesms.database
 import android.content.Context
 import android.net.Uri
 import androidx.core.content.contentValuesOf
-import org.signal.core.database.SqlUtil
-import org.signal.core.database.delete
-import org.signal.core.database.deleteAll
-import org.signal.core.database.select
-import org.signal.core.database.update
-import org.signal.core.database.withinTransaction
-import org.signal.core.util.Base64
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToList
-import org.signal.core.util.requireLong
-import org.signal.core.util.requireNonNullString
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.database.delete
+import org.pirtch.core.database.deleteAll
+import org.pirtch.core.database.select
+import org.pirtch.core.database.update
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.requireNonNullString
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.database.model.databaseprotos.BodyRangeList
 import java.util.LinkedList
 
-class DraftTable(context: Context?, databaseHelper: SignalDatabase?) : DatabaseTable(context, databaseHelper), ThreadIdDatabaseReference {
+class DraftTable(context: Context?, databaseHelper: PirtchDatabase?) : DatabaseTable(context, databaseHelper), ThreadIdDatabaseReference {
   companion object {
     private val TAG = Log.tag(DraftTable::class.java)
     const val TABLE_NAME = "drafts"

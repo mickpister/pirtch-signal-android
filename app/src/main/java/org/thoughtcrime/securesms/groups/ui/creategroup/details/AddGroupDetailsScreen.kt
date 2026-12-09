@@ -62,20 +62,20 @@ import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.AllDevicePreviews
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.CircularProgressWrapper
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.Dividers
-import org.signal.core.ui.compose.Rows
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalPreviewWrapper
-import org.signal.core.ui.compose.TextFields
-import org.signal.core.ui.compose.Texts
-import org.signal.core.ui.util.ExpirationUtil
-import org.signal.emoji.EmojiText
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.AllDevicePreviews
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.CircularProgressWrapper
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.Dividers
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.PirtchPreviewWrapper
+import org.pirtch.core.ui.compose.TextFields
+import org.pirtch.core.ui.compose.Texts
+import org.pirtch.core.ui.util.ExpirationUtil
+import org.pirtch.emoji.EmojiText
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.avatar.AvatarImage
 import org.thoughtcrime.securesms.database.RecipientTable
@@ -431,14 +431,14 @@ internal object AddGroupDetailsPreviewData {
   }
 }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @AllDevicePreviews
 @Composable
 private fun AddGroupDetailsScreenEmptyPreview() {
   AddGroupDetailsScreen(state = AddGroupDetailsState(), onEvent = {})
 }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @DayNightPreviews
 @Composable
 private fun AddGroupDetailsScreenPopulatedPreview() {
@@ -453,7 +453,7 @@ private fun AddGroupDetailsScreenPopulatedPreview() {
   )
 }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @DayNightPreviews
 @Composable
 private fun AddGroupDetailsScreenCreatingPreview() {
@@ -463,7 +463,7 @@ private fun AddGroupDetailsScreenCreatingPreview() {
   )
 }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @DayNightPreviews
 @Composable
 private fun AddGroupDetailsScreenRemoveMemberPreview() {
@@ -476,7 +476,7 @@ private fun AddGroupDetailsScreenRemoveMemberPreview() {
   )
 }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @DayNightPreviews
 @Composable
 private fun AddGroupDetailsScreenDiscardPreview() {

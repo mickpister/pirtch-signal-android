@@ -5,7 +5,7 @@ import androidx.annotation.VisibleForTesting;
 
 import java.util.stream.Collectors;
 
-import org.signal.core.util.SetUtil;
+import org.pirtch.core.util.SetUtil;
 import org.thoughtcrime.securesms.events.CallParticipant;
 import org.thoughtcrime.securesms.events.CallParticipantId;
 

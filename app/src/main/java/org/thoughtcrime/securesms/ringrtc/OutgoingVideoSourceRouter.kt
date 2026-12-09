@@ -2,8 +2,8 @@ package org.thoughtcrime.securesms.ringrtc
 
 import android.content.Context
 import android.content.Intent
-import org.signal.core.util.logging.Log
-import org.signal.core.util.logging.Log.tag
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.logging.Log.tag
 import org.signal.ringrtc.CameraControl
 import org.thoughtcrime.securesms.components.webrtc.EglBaseWrapper
 import org.webrtc.CapturerObserver

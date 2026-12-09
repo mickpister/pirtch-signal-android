@@ -9,20 +9,20 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.signal.appsettings.privacy.PrivacySettingsAction
-import org.signal.appsettings.privacy.PrivacySettingsEvent
-import org.signal.appsettings.privacy.PrivacySettingsState
-import org.signal.appsettings.privacy.PrivacySettingsState.Dialog
-import org.signal.appsettings.privacy.PrivacySettingsState.Snackbar
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.appsettings.routes.navigateBack
-import org.signal.appsettings.routes.navigateTo
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.logging.Log
+import org.pirtch.appsettings.privacy.PrivacySettingsAction
+import org.pirtch.appsettings.privacy.PrivacySettingsEvent
+import org.pirtch.appsettings.privacy.PrivacySettingsState
+import org.pirtch.appsettings.privacy.PrivacySettingsState.Dialog
+import org.pirtch.appsettings.privacy.PrivacySettingsState.Snackbar
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.appsettings.routes.navigateTo
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.logging.Log
 
 /**
- * Drives [org.signal.appsettings.privacy.PrivacySettingsScreen]. Navigation goes straight to [parentEventEmitter].
+ * Drives [org.pirtch.appsettings.privacy.PrivacySettingsScreen]. Navigation goes straight to [parentEventEmitter].
  */
 class PrivacySettingsViewModel(
   private val parentEventEmitter: (AppSettingsNavigationEvent) -> Unit,

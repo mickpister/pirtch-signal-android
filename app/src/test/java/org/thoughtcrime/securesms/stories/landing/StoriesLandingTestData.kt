@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.stories.landing
 
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.database.model.StoryViewState
 import org.thoughtcrime.securesms.stories.landing.StoriesLandingState.StoryRow
 

@@ -15,11 +15,11 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.launch
-import org.signal.appsettings.routes.navigateBack
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.viewModel
-import org.signal.core.util.dp
-import org.signal.remoteconfig.SelectionLimits
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.viewModel
+import org.pirtch.core.util.dp
+import org.pirtch.remoteconfig.SelectionLimits
 import org.thoughtcrime.securesms.ContactSelectionListFragment
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.app.appSettingsRouter

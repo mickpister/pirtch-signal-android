@@ -9,8 +9,8 @@ import com.bumptech.glide.load.Options
 import com.bumptech.glide.load.ResourceDecoder
 import com.bumptech.glide.load.engine.GlideException
 import com.bumptech.glide.load.engine.Resource
-import org.signal.core.util.bitmaps.ImageSizeLimit
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.bitmaps.ImageSizeLimit
+import org.pirtch.core.util.logging.Log
 
 /**
  * Blocks images whose header dimensions exceed [ImageSizeLimit]. Must be registered ahead of the real decoders for the same data and resource type.

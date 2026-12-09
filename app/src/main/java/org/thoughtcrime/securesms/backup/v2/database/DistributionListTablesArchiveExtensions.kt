@@ -5,9 +5,9 @@
 
 package org.thoughtcrime.securesms.backup.v2.database
 
-import org.signal.core.database.select
-import org.signal.core.database.withinTransaction
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.database.select
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.backup.v2.ExportState
 import org.thoughtcrime.securesms.backup.v2.exporters.DistributionListArchiveExporter
 import org.thoughtcrime.securesms.database.DistributionListTables

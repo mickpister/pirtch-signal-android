@@ -23,10 +23,10 @@ import io.mockk.slot
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
-import org.signal.core.models.database.AttachmentId
-import org.signal.mediaoverview.MediaOverviewItem
-import org.signal.mediaoverview.MediaOverviewState.Sorting
-import org.signal.mediaoverview.MediaOverviewState.Tab
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.mediaoverview.MediaOverviewItem
+import org.pirtch.mediaoverview.MediaOverviewState.Sorting
+import org.pirtch.mediaoverview.MediaOverviewState.Tab
 import org.thoughtcrime.securesms.database.MediaTable
 
 class MediaOverviewPagingSourceTest {

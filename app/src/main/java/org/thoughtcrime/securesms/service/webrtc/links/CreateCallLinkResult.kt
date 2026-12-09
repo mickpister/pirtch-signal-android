@@ -11,7 +11,7 @@ package org.thoughtcrime.securesms.service.webrtc.links
 sealed interface CreateCallLinkResult {
   data class Success(
     val credentials: CallLinkCredentials,
-    val state: SignalCallLinkState
+    val state: PirtchCallLinkState
   ) : CreateCallLinkResult
 
   data class Failure(

@@ -14,14 +14,14 @@
         android:layout_height="2dp"
         android:layout_gravity="center_horizontal"
         android:layout_marginTop="16dp"
-        android:background="@color/signal_icon_tint_tab_unselected"
+        android:background="@color/pirtch_icon_tint_tab_unselected"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
 
     <TextView
         android:id="@+id/title"
-        style="@style/Signal.Text.TitleMedium"
+        style="@style/Pirtch.Text.TitleMedium"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         app:layout_constraintTop_toBottomOf="@id/anchor"

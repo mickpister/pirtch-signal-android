@@ -6,7 +6,7 @@
 package org.thoughtcrime.securesms.glide.cache
 
 import com.bumptech.glide.load.Options
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import java.io.InputStream
 
 /**

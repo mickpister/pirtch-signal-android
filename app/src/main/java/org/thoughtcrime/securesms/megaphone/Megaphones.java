@@ -13,30 +13,30 @@ import androidx.core.app.NotificationManagerCompat;
 
 import com.bumptech.glide.Glide;
 
-import org.signal.core.util.DiskUtil;
-import org.signal.core.util.MapUtil;
-import org.signal.core.util.SetUtil;
-import org.signal.core.util.TranslationDetection;
-import org.signal.core.util.logging.Log;
-import org.signal.remoteconfig.RemoteConfig;
+import org.pirtch.core.util.DiskUtil;
+import org.pirtch.core.util.MapUtil;
+import org.pirtch.core.util.SetUtil;
+import org.pirtch.core.util.TranslationDetection;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.remoteconfig.RemoteConfig;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.backup.v2.MessageBackupTier;
 import org.thoughtcrime.securesms.backup.v2.ui.BackupUpsellBottomSheet;
 import org.thoughtcrime.securesms.backup.v2.ui.verify.VerifyBackupKeyActivity;
 import org.thoughtcrime.securesms.components.settings.app.AppSettingsActivity;
-import org.thoughtcrime.securesms.components.settings.app.account.signallogin.verify.SignalLoginVerifyActivity;
+import org.thoughtcrime.securesms.components.settings.app.account.pirtchlogin.verify.PirtchLoginVerifyActivity;
 import org.thoughtcrime.securesms.components.settings.app.account.twofactor.verify.TwoFactorVerifyActivity;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.model.MegaphoneRecord;
 import org.thoughtcrime.securesms.database.model.RemoteMegaphoneRecord;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint;
-import org.signal.storage.keyvalue.PhoneNumberPrivacyValues.PhoneNumberDiscoverabilityMode;
+import org.pirtch.storage.keyvalue.PhoneNumberPrivacyValues.PhoneNumberDiscoverabilityMode;
 import org.thoughtcrime.securesms.keyvalue.PinValuesUtil;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.keyvalue.protos.LeastActiveLinkedDevice;
-import org.thoughtcrime.securesms.lock.SignalPinReminderDialog;
-import org.thoughtcrime.securesms.lock.SignalPinReminders;
+import org.thoughtcrime.securesms.lock.PirtchPinReminderDialog;
+import org.thoughtcrime.securesms.lock.PirtchPinReminders;
 import org.thoughtcrime.securesms.lock.v2.CreateSvrPinActivity;
 import org.thoughtcrime.securesms.lock.v2.SvrMigrationActivity;
 import org.thoughtcrime.securesms.notifications.NotificationChannels;
@@ -46,13 +46,13 @@ import org.thoughtcrime.securesms.profiles.manage.EditProfileActivity;
 import org.thoughtcrime.securesms.profiles.username.NewWaysToConnectDialogFragment;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.storage.StorageSyncHelper;
-import org.signal.core.util.ByteUnit;
+import org.pirtch.core.util.ByteUnit;
 import org.thoughtcrime.securesms.util.CommunicationActions;
 import org.thoughtcrime.securesms.util.DateUtils;
 import org.thoughtcrime.securesms.util.Environment;
-import org.signal.core.util.ServiceUtil;
+import org.pirtch.core.util.ServiceUtil;
 import org.thoughtcrime.securesms.util.VersionTracker;
-import org.signal.locale.AppLocale;
+import org.pirtch.locale.AppLocale;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -120,7 +120,7 @@ public final class Megaphones {
   private static Map<Event, MegaphoneSchedule> buildDisplayOrder(@NonNull Context context, @NonNull Map<Event, MegaphoneRecord> records) {
     return new LinkedHashMap<>() {{
       put(Event.PINS_FOR_ALL, new PinsForAllSchedule());
-      put(Event.CLIENT_DEPRECATED, SignalStore.misc().isClientDeprecated() ? ALWAYS : NEVER);
+      put(Event.CLIENT_DEPRECATED, PirtchStore.misc().isClientDeprecated() ? ALWAYS : NEVER);
       put(Event.NEW_LINKED_DEVICE, shouldShowNewLinkedDeviceMegaphone() ? ALWAYS : NEVER);
       put(Event.NOTIFICATIONS, shouldShowNotificationsMegaphone(context) ? RecurringSchedule.every(TimeUnit.DAYS.toMillis(30)) : NEVER);
       put(Event.GRANT_FULL_SCREEN_INTENT, shouldShowGrantFullScreenIntentPermission(context) ? RecurringSchedule.every(TimeUnit.DAYS.toMillis(3)) : NEVER);
@@ -137,11 +137,11 @@ public final class Megaphones {
       put(Event.BACKUPS_GENERIC_UPSELL, shouldShowGenericBackupsMegaphone(context) ? new BackupUpsellSchedule(records, TimeUnit.DAYS.toMillis(60)) : NEVER);
       put(Event.VERIFY_BACKUP_KEY, new VerifyBackupKeyReminderSchedule());
       put(Event.TWO_FACTOR_REMINDER, new TwoFactorReminderSchedule());
-      put(Event.SIGNAL_LOGIN_REMINDER, new SignalLoginReminderSchedule());
+      put(Event.PIRTCH_LOGIN_REMINDER, new PirtchLoginReminderSchedule());
       put(Event.USE_NEW_ON_DEVICE_BACKUPS, shouldShowUseNewOnDeviceBackupsMegaphone() ? RecurringSchedule.every(TimeUnit.DAYS.toMillis(7)) : NEVER);
 
       // The Great Wall of PIN Reminder -- megaphones below this may not be seen by users who never do reminders
-      put(Event.PIN_REMINDER, new SignalPinReminderSchedule());
+      put(Event.PIN_REMINDER, new PirtchPinReminderSchedule());
 
       // Feature-introduction megaphones should *probably* be added below this divider
       put(Event.SET_UP_YOUR_USERNAME, shouldShowSetUpYourUsernameMegaphone(records) ? ALWAYS : NEVER);
@@ -152,11 +152,11 @@ public final class Megaphones {
   }
 
   private static boolean shouldShowLinkedDeviceInactiveMegaphone() {
-    if (SignalStore.account().isLinkedDevice()) {
+    if (PirtchStore.account().isLinkedDevice()) {
       return false;
     }
 
-    LeastActiveLinkedDevice device = SignalStore.misc().getLeastActiveLinkedDevice();
+    LeastActiveLinkedDevice device = PirtchStore.misc().getLeastActiveLinkedDevice();
     if (device == null) {
       return false;
     }
@@ -209,8 +209,8 @@ public final class Megaphones {
         return buildVerifyBackupKeyMegaphone();
       case TWO_FACTOR_REMINDER:
         return buildTwoFactorReminderMegaphone();
-      case SIGNAL_LOGIN_REMINDER:
-        return buildSignalLoginReminderMegaphone();
+      case PIRTCH_LOGIN_REMINDER:
+        return buildPirtchLoginReminderMegaphone();
       case USE_NEW_ON_DEVICE_BACKUPS:
         return buildUseNewOnDeviceBackupsMegaphone();
       case INACTIVE_PRIMARY:
@@ -221,7 +221,7 @@ public final class Megaphones {
   }
 
   private static Megaphone buildLinkedDeviceInactiveMegaphone(Context context) {
-    LeastActiveLinkedDevice device = SignalStore.misc().getLeastActiveLinkedDevice();
+    LeastActiveLinkedDevice device = PirtchStore.misc().getLeastActiveLinkedDevice();
     if (device == null) {
       throw new IllegalStateException("No linked device to show");
     }
@@ -257,7 +257,7 @@ public final class Megaphones {
       return new Megaphone.Builder(Event.PINS_FOR_ALL, Megaphone.Style.BASIC)
           .setImage(R.drawable.kbs_pin_megaphone)
           .setTitle(R.string.KbsMegaphone__create_a_pin)
-          .setBody(R.string.KbsMegaphone__pins_keep_information_thats_stored_with_signal_encrytped)
+          .setBody(R.string.KbsMegaphone__pins_keep_information_thats_stored_with_pirtch_encrytped)
           .setActionButton(R.string.KbsMegaphone__create_pin, (megaphone, listener) -> {
             Intent intent = CreateSvrPinActivity.getIntentForPinCreate(AppDependencies.getApplication());
 
@@ -270,31 +270,31 @@ public final class Megaphones {
   @SuppressWarnings("CodeBlock2Expr")
   private static @NonNull Megaphone buildPinReminderMegaphone(@NonNull Context context) {
     return new Megaphone.Builder(Event.PIN_REMINDER, Megaphone.Style.BASIC)
-        .setTitle(R.string.Megaphones_verify_your_signal_pin)
+        .setTitle(R.string.Megaphones_verify_your_pirtch_pin)
         .setBody(R.string.Megaphones_well_occasionally_ask_you_to_verify_your_pin)
         .setImage(R.drawable.kbs_pin_megaphone)
         .setActionButton(R.string.Megaphones_verify_pin, (megaphone, controller) -> {
-          SignalPinReminderDialog.show(controller.getMegaphoneActivity(), controller::onMegaphoneNavigationRequested, new SignalPinReminderDialog.Callback() {
+          PirtchPinReminderDialog.show(controller.getMegaphoneActivity(), controller::onMegaphoneNavigationRequested, new PirtchPinReminderDialog.Callback() {
             @Override
             public void onReminderDismissed(boolean includedFailure) {
               Log.i(TAG, "[PinReminder] onReminderDismissed(" + includedFailure + ")");
 
-              PinValuesUtil.onEntrySkip(SignalStore.pin(), includedFailure);
+              PinValuesUtil.onEntrySkip(PirtchStore.pin(), includedFailure);
               controller.onMegaphoneSnooze(Event.PIN_REMINDER);
-              controller.onMegaphoneToastRequested(controller.getMegaphoneActivity().getString(SignalPinReminders.getSkipReminderString(SignalStore.pin().getNextReminderInterval())));
+              controller.onMegaphoneToastRequested(controller.getMegaphoneActivity().getString(PirtchPinReminders.getSkipReminderString(PirtchStore.pin().getNextReminderInterval())));
             }
 
             @Override
             public void onReminderCompleted(@NonNull String pin, boolean includedFailure) {
               Log.i(TAG, "[PinReminder] onReminderCompleted(" + includedFailure + ")");
               if (includedFailure) {
-                PinValuesUtil.onEntrySuccessWithWrongGuess(SignalStore.pin(), pin);
+                PinValuesUtil.onEntrySuccessWithWrongGuess(PirtchStore.pin(), pin);
               } else {
-                PinValuesUtil.onEntrySuccess(SignalStore.pin(), pin);
+                PinValuesUtil.onEntrySuccess(PirtchStore.pin(), pin);
               }
 
               controller.onMegaphoneSnooze(Event.PIN_REMINDER);
-              controller.onMegaphoneToastRequested(controller.getMegaphoneActivity().getString(SignalPinReminders.getReminderString(SignalStore.pin().getNextReminderInterval())));
+              controller.onMegaphoneToastRequested(controller.getMegaphoneActivity().getString(PirtchPinReminders.getReminderString(PirtchStore.pin().getNextReminderInterval())));
             }
           });
         })
@@ -345,14 +345,14 @@ public final class Megaphones {
   }
 
   private static @NonNull Megaphone buildNewLinkedDeviceMegaphone(@NonNull Context context) {
-    String createdAt = DateUtils.getDateTimeString(context, Locale.getDefault(), SignalStore.misc().getNewLinkedDeviceCreatedTime());
+    String createdAt = DateUtils.getDateTimeString(context, Locale.getDefault(), PirtchStore.misc().getNewLinkedDeviceCreatedTime());
     return new Megaphone.Builder(Event.NEW_LINKED_DEVICE, Megaphone.Style.BASIC)
         .setTitle(R.string.NewLinkedDeviceNotification__you_linked_new_device)
         .setBody(context.getString(R.string.NewLinkedDeviceMegaphone__a_new_device_was_linked, createdAt))
         .setImage(R.drawable.symbol_linked_device)
         .setActionButton(R.string.NewLinkedDeviceMegaphone__ok, (megaphone, listener) -> {
-          SignalStore.misc().setNewLinkedDeviceId(0);
-          SignalStore.misc().setNewLinkedDeviceCreatedTime(0);
+          PirtchStore.misc().setNewLinkedDeviceId(0);
+          PirtchStore.misc().setNewLinkedDeviceCreatedTime(0);
           listener.onMegaphoneSnooze(Event.NEW_LINKED_DEVICE);
         })
         .setSecondaryButton(R.string.NewLinkedDeviceMegaphone__view_device, (megaphone, listener) -> {
@@ -365,9 +365,9 @@ public final class Megaphones {
     return new Megaphone.Builder(Event.TURN_OFF_CENSORSHIP_CIRCUMVENTION, Megaphone.Style.BASIC)
         .setTitle(R.string.CensorshipCircumventionMegaphone_turn_off_censorship_circumvention)
         .setImage(R.drawable.ic_censorship_megaphone_64)
-        .setBody(R.string.CensorshipCircumventionMegaphone_you_can_now_connect_to_the_signal_service)
+        .setBody(R.string.CensorshipCircumventionMegaphone_you_can_now_connect_to_the_pirtch_service)
         .setActionButton(R.string.CensorshipCircumventionMegaphone_turn_off, (megaphone, listener) -> {
-          SignalStore.settings().setCensorshipCircumventionEnabled(false);
+          PirtchStore.settings().setCensorshipCircumventionEnabled(false);
           listener.onMegaphoneSnooze(Event.TURN_OFF_CENSORSHIP_CIRCUMVENTION);
         })
         .setSecondaryButton(R.string.CensorshipCircumventionMegaphone_no_thanks, (megaphone, listener) -> {
@@ -453,15 +453,15 @@ public final class Megaphones {
           controller.onMegaphoneDialogFragmentRequested(new NewWaysToConnectDialogFragment());
           controller.onMegaphoneCompleted(Event.PNP_LAUNCH);
 
-          SignalStore.uiHints().setHasCompletedUsernameOnboarding(true);
-          SignalDatabase.recipients().markNeedsSync(Recipient.self().getId());
+          PirtchStore.uiHints().setHasCompletedUsernameOnboarding(true);
+          PirtchDatabase.recipients().markNeedsSync(Recipient.self().getId());
           StorageSyncHelper.scheduleSyncForDataChange();
         })
         .setSecondaryButton(R.string.PnpLaunchMegaphone_dismiss, (megaphone, controller) -> {
           controller.onMegaphoneCompleted(Event.PNP_LAUNCH);
 
-          SignalStore.uiHints().setHasCompletedUsernameOnboarding(true);
-          SignalDatabase.recipients().markNeedsSync(Recipient.self().getId());
+          PirtchStore.uiHints().setHasCompletedUsernameOnboarding(true);
+          PirtchDatabase.recipients().markNeedsSync(Recipient.self().getId());
           StorageSyncHelper.scheduleSyncForDataChange();
         })
         .build();
@@ -485,16 +485,16 @@ public final class Megaphones {
   public static @NonNull Megaphone buildBackupGenericUpsellMegaphone() {
     return new Megaphone.Builder(Event.BACKUPS_GENERIC_UPSELL, Megaphone.Style.BASIC)
         .setImage(R.drawable.backups_megaphone_image)
-        .setTitle(R.string.TurnOnSignalBackups__title)
-        .setBody(R.string.TurnOnSignalBackups__body)
-        .setActionButton(R.string.TurnOnSignalBackups__turn_on, (megaphone, controller) -> {
+        .setTitle(R.string.TurnOnPirtchBackups__title)
+        .setBody(R.string.TurnOnPirtchBackups__body)
+        .setActionButton(R.string.TurnOnPirtchBackups__turn_on, (megaphone, controller) -> {
           Intent intent = AppSettingsActivity.backupsSettings(controller.getMegaphoneActivity(), true);
 
           controller.onMegaphoneNavigationRequested(intent);
           controller.onMegaphoneSnooze(Event.BACKUPS_GENERIC_UPSELL);
         })
-        .setSecondaryButton(R.string.TurnOnSignalBackups__not_now, (megaphone, controller) -> {
-          controller.onMegaphoneToastRequested(controller.getMegaphoneActivity().getString(R.string.TurnOnSignalBackups__toast_not_now));
+        .setSecondaryButton(R.string.TurnOnPirtchBackups__not_now, (megaphone, controller) -> {
+          controller.onMegaphoneToastRequested(controller.getMegaphoneActivity().getString(R.string.TurnOnPirtchBackups__toast_not_now));
           controller.onMegaphoneSnooze(Event.BACKUPS_GENERIC_UPSELL);
         })
         .build();
@@ -502,7 +502,7 @@ public final class Megaphones {
 
   public static @NonNull Megaphone buildVerifyBackupKeyMegaphone() {
     Megaphone.Builder builder = new Megaphone.Builder(Event.VERIFY_BACKUP_KEY, Megaphone.Style.BASIC)
-        .setImage(R.drawable.image_signal_backups_key)
+        .setImage(R.drawable.image_pirtch_backups_key)
         .setTitle(R.string.VerifyBackupKey__title)
         .setBody(R.string.VerifyBackupKey__body)
         .setActionButton(R.string.VerifyBackupKey__verify, (megaphone, controller) -> {
@@ -511,9 +511,9 @@ public final class Megaphones {
           controller.onMegaphoneNavigationRequested(intent, VerifyBackupKeyActivity.REQUEST_CODE);
         });
 
-    if (!SignalStore.backup().getHasSnoozedVerified()) {
+    if (!PirtchStore.backup().getHasSnoozedVerified()) {
       builder.setSecondaryButton(R.string.VerifyBackupKey__not_now, (megaphone, controller) -> {
-        SignalStore.backup().setHasSnoozedVerified(true);
+        PirtchStore.backup().setHasSnoozedVerified(true);
         controller.onMegaphoneToastRequested(controller.getMegaphoneActivity().getString(R.string.VerifyBackupKey__we_will_ask_again));
         controller.onMegaphoneSnooze(Event.VERIFY_BACKUP_KEY);
       });
@@ -533,9 +533,9 @@ public final class Megaphones {
           controller.onMegaphoneNavigationRequested(intent, TwoFactorVerifyActivity.REQUEST_CODE);
         });
 
-    if (!SignalStore.uiHints().hasSnoozedTwoFactorReminder()) {
+    if (!PirtchStore.uiHints().hasSnoozedTwoFactorReminder()) {
       builder.setSecondaryButton(R.string.TwoFactorReminderMegaphone__not_now, (megaphone, controller) -> {
-        SignalStore.uiHints().setHasSnoozedTwoFactorReminder(true);
+        PirtchStore.uiHints().setHasSnoozedTwoFactorReminder(true);
         controller.onMegaphoneSnooze(Event.TWO_FACTOR_REMINDER);
       });
     }
@@ -543,21 +543,21 @@ public final class Megaphones {
     return builder.build();
   }
 
-  public static @NonNull Megaphone buildSignalLoginReminderMegaphone() {
-    Megaphone.Builder builder = new Megaphone.Builder(Event.SIGNAL_LOGIN_REMINDER, Megaphone.Style.BASIC)
-        .setImage(org.signal.registration.R.drawable.image_signal_login_ring)
-        .setTitle(R.string.SignalLoginReminderMegaphone__verify_your_signal_login)
-        .setBody(R.string.SignalLoginReminderMegaphone__well_occasionally_ask_you_to_verify)
-        .setActionButton(R.string.SignalLoginReminderMegaphone__verify, (megaphone, controller) -> {
-          Intent intent = SignalLoginVerifyActivity.createIntent(controller.getMegaphoneActivity());
+  public static @NonNull Megaphone buildPirtchLoginReminderMegaphone() {
+    Megaphone.Builder builder = new Megaphone.Builder(Event.PIRTCH_LOGIN_REMINDER, Megaphone.Style.BASIC)
+        .setImage(org.pirtch.registration.R.drawable.image_pirtch_login_ring)
+        .setTitle(R.string.PirtchLoginReminderMegaphone__verify_your_pirtch_login)
+        .setBody(R.string.PirtchLoginReminderMegaphone__well_occasionally_ask_you_to_verify)
+        .setActionButton(R.string.PirtchLoginReminderMegaphone__verify, (megaphone, controller) -> {
+          Intent intent = PirtchLoginVerifyActivity.createIntent(controller.getMegaphoneActivity());
 
-          controller.onMegaphoneNavigationRequested(intent, SignalLoginVerifyActivity.REQUEST_CODE);
+          controller.onMegaphoneNavigationRequested(intent, PirtchLoginVerifyActivity.REQUEST_CODE);
         });
 
-    if (!SignalStore.uiHints().hasSnoozedSignalLoginReminder()) {
-      builder.setSecondaryButton(R.string.SignalLoginReminderMegaphone__not_now, (megaphone, controller) -> {
-        SignalStore.uiHints().setHasSnoozedSignalLoginReminder(true);
-        controller.onMegaphoneSnooze(Event.SIGNAL_LOGIN_REMINDER);
+    if (!PirtchStore.uiHints().hasSnoozedPirtchLoginReminder()) {
+      builder.setSecondaryButton(R.string.PirtchLoginReminderMegaphone__not_now, (megaphone, controller) -> {
+        PirtchStore.uiHints().setHasSnoozedPirtchLoginReminder(true);
+        controller.onMegaphoneSnooze(Event.PIRTCH_LOGIN_REMINDER);
       });
     }
 
@@ -594,20 +594,20 @@ public final class Megaphones {
   }
 
   private static boolean shouldShowOnboardingMegaphone(@NonNull Context context) {
-    return SignalStore.account().isPrimaryDevice() && SignalStore.onboarding().hasOnboarding();
+    return PirtchStore.account().isPrimaryDevice() && PirtchStore.onboarding().hasOnboarding();
   }
 
   private static boolean shouldShowNewLinkedDeviceMegaphone() {
-    return SignalStore.account().isPrimaryDevice() && SignalStore.misc().getNewLinkedDeviceId() > 0 && !NotificationChannels.getInstance().areNotificationsEnabled();
+    return PirtchStore.account().isPrimaryDevice() && PirtchStore.misc().getNewLinkedDeviceId() > 0 && !NotificationChannels.getInstance().areNotificationsEnabled();
   }
 
   private static boolean shouldShowTurnOffCircumventionMegaphone() {
-    return AppDependencies.getSignalServiceNetworkAccess().isCensored() &&
-           SignalStore.misc().isServiceReachableWithoutCircumvention();
+    return AppDependencies.getPirtchServiceNetworkAccess().isCensored() &&
+           PirtchStore.misc().isServiceReachableWithoutCircumvention();
   }
 
   private static boolean shouldShowNotificationsMegaphone(@NonNull Context context) {
-    boolean shouldShow = !SignalStore.settings().isMessageNotificationsEnabled() ||
+    boolean shouldShow = !PirtchStore.settings().isMessageNotificationsEnabled() ||
                          !NotificationChannels.getInstance().isMessageChannelEnabled() ||
                          !NotificationChannels.getInstance().isMessagesChannelGroupEnabled() ||
                          !NotificationChannels.getInstance().areNotificationsEnabled();
@@ -627,13 +627,13 @@ public final class Megaphones {
   }
 
   private static boolean shouldShowAddAProfilePhotoMegaphone(@NonNull Context context) {
-    if (SignalStore.misc().getHasEverHadAnAvatar()) {
+    if (PirtchStore.misc().getHasEverHadAnAvatar()) {
       return false;
     }
 
     boolean hasAnAvatar = AvatarHelper.hasAvatar(context, Recipient.self().getId());
     if (hasAnAvatar) {
-      SignalStore.misc().setHasEverHadAnAvatar(true);
+      PirtchStore.misc().setHasEverHadAnAvatar(true);
       return false;
     }
 
@@ -644,12 +644,12 @@ public final class Megaphones {
    * Prompt megaphone 3 days after turning off phone number discovery when no username is set.
    */
   private static boolean shouldShowSetUpYourUsernameMegaphone(@NonNull Map<Event, MegaphoneRecord> records) {
-    boolean                        hasUsername                    = SignalStore.account().isRegistered() && SignalStore.account().getUsername() != null;
+    boolean                        hasUsername                    = PirtchStore.account().isRegistered() && PirtchStore.account().getUsername() != null;
     boolean                        hasCompleted                   = MapUtil.mapOrDefault(records, Event.SET_UP_YOUR_USERNAME, MegaphoneRecord::getFinished, false);
-    long                           phoneNumberDiscoveryDisabledAt = SignalStore.phoneNumberPrivacy().getPhoneNumberDiscoverabilityModeTimestamp();
-    PhoneNumberDiscoverabilityMode listingMode                    = SignalStore.phoneNumberPrivacy().getPhoneNumberDiscoverabilityMode();
+    long                           phoneNumberDiscoveryDisabledAt = PirtchStore.phoneNumberPrivacy().getPhoneNumberDiscoverabilityModeTimestamp();
+    PhoneNumberDiscoverabilityMode listingMode                    = PirtchStore.phoneNumberPrivacy().getPhoneNumberDiscoverabilityMode();
 
-    return SignalStore.account().isPrimaryDevice() &&
+    return PirtchStore.account().isPrimaryDevice() &&
            !hasUsername &&
            listingMode == PhoneNumberDiscoverabilityMode.NOT_DISCOVERABLE &&
            !hasCompleted &&
@@ -658,11 +658,11 @@ public final class Megaphones {
   }
 
   private static boolean shouldShowPnpLaunchMegaphone() {
-    return SignalStore.account().isPrimaryDevice() && TextUtils.isEmpty(SignalStore.account().getUsername()) && !SignalStore.uiHints().hasCompletedUsernameOnboarding();
+    return PirtchStore.account().isPrimaryDevice() && TextUtils.isEmpty(PirtchStore.account().getUsername()) && !PirtchStore.uiHints().hasCompletedUsernameOnboarding();
   }
 
   private static boolean shouldShowInactivePrimaryMegaphone() {
-    return SignalStore.account().isLinkedDevice() && SignalStore.account().hasInactivePrimaryDeviceAlert();
+    return PirtchStore.account().isLinkedDevice() && PirtchStore.account().hasInactivePrimaryDeviceAlert();
   }
 
   private static boolean shouldShowGenericBackupsMegaphone(@NonNull Context context) {
@@ -670,11 +670,11 @@ public final class Megaphones {
       return false;
     }
 
-    if (SignalStore.backup().getLatestBackupTier() != null) {
+    if (PirtchStore.backup().getLatestBackupTier() != null) {
       return false;
     }
 
-    if (!SignalStore.account().isRegistered() || SignalStore.account().isUnauthorizedReceived() || SignalStore.account().isLinkedDevice()) {
+    if (!PirtchStore.account().isRegistered() || PirtchStore.account().isUnauthorizedReceived() || PirtchStore.account().isLinkedDevice()) {
       return false;
     }
 
@@ -682,7 +682,7 @@ public final class Megaphones {
   }
 
   private static boolean shouldShowUseNewOnDeviceBackupsMegaphone() {
-    return SignalStore.account().isPrimaryDevice() && Environment.Backups.isNewFormatSupportedForLocalBackup() && SignalStore.settings().isBackupEnabled() && RemoteConfig.upgradeToNewLocalBackupsMegaphone();
+    return PirtchStore.account().isPrimaryDevice() && Environment.Backups.isNewFormatSupportedForLocalBackup() && PirtchStore.settings().isBackupEnabled() && RemoteConfig.upgradeToNewLocalBackupsMegaphone();
   }
 
   private static boolean shouldShowGrantFullScreenIntentPermission(@NonNull Context context) {
@@ -696,8 +696,8 @@ public final class Megaphones {
   }
 
   private static boolean shouldShowBackupSchedulePermissionMegaphone(@NonNull Context context) {
-    boolean backupsEnabled = SignalStore.settings().isBackupEnabled() || SignalStore.backup().getAreBackupsEnabled();
-    return SignalStore.account().isPrimaryDevice() && Build.VERSION.SDK_INT >= 31 && backupsEnabled && !ServiceUtil.getAlarmManager(context).canScheduleExactAlarms();
+    boolean backupsEnabled = PirtchStore.settings().isBackupEnabled() || PirtchStore.backup().getAreBackupsEnabled();
+    return PirtchStore.account().isPrimaryDevice() && Build.VERSION.SDK_INT >= 31 && backupsEnabled && !ServiceUtil.getAlarmManager(context).canScheduleExactAlarms();
   }
 
   /**
@@ -718,35 +718,35 @@ public final class Megaphones {
   }
 
   private static boolean shouldShowBackupMessageCountUpsell() {
-    if (!SignalStore.account().isRegistered() || SignalStore.account().isUnauthorizedReceived() || SignalStore.account().isLinkedDevice()) {
+    if (!PirtchStore.account().isRegistered() || PirtchStore.account().isUnauthorizedReceived() || PirtchStore.account().isLinkedDevice()) {
       return false;
     }
 
-    if (SignalStore.backup().getLatestBackupTier() != null) {
+    if (PirtchStore.backup().getLatestBackupTier() != null) {
       return false;
     }
 
-    return SignalDatabase.messages().getApproximateTotalMessageCount() > 1000;
+    return PirtchDatabase.messages().getApproximateTotalMessageCount() > 1000;
   }
 
   private static boolean shouldShowBackupMediaSizeUpsell() {
-    if (!SignalStore.account().isRegistered() || SignalStore.account().isLinkedDevice() || !Environment.Backups.supportsGooglePlayBilling()) {
+    if (!PirtchStore.account().isRegistered() || PirtchStore.account().isLinkedDevice() || !Environment.Backups.supportsGooglePlayBilling()) {
       return false;
     }
 
-    if (SignalStore.backup().getLatestBackupTier() != MessageBackupTier.FREE) {
+    if (PirtchStore.backup().getLatestBackupTier() != MessageBackupTier.FREE) {
       return false;
     }
 
-    return SignalDatabase.attachments().getApproximateTotalMediaSize() > ByteUnit.GIGABYTES.toBytes(1);
+    return PirtchDatabase.attachments().getApproximateTotalMediaSize() > ByteUnit.GIGABYTES.toBytes(1);
   }
 
   private static boolean shouldShowBackupLowStorageUpsell(@NonNull Context context) {
-    if (!SignalStore.account().isRegistered() || SignalStore.account().isUnauthorizedReceived() || SignalStore.account().isLinkedDevice() || !Environment.Backups.supportsGooglePlayBilling()) {
+    if (!PirtchStore.account().isRegistered() || PirtchStore.account().isUnauthorizedReceived() || PirtchStore.account().isLinkedDevice() || !Environment.Backups.supportsGooglePlayBilling()) {
       return false;
     }
 
-    if (SignalStore.backup().getLatestBackupTier() == MessageBackupTier.PAID) {
+    if (PirtchStore.backup().getLatestBackupTier() == MessageBackupTier.PAID) {
       return false;
     }
 
@@ -788,7 +788,7 @@ public final class Megaphones {
   }
 
   private static @NonNull Megaphone buildBackupLowStorageUpsellMegaphone() {
-    boolean hasBackups = SignalStore.backup().getLatestBackupTier() != null;
+    boolean hasBackups = PirtchStore.backup().getLatestBackupTier() != null;
 
     return new Megaphone.Builder(Event.BACKUP_LOW_STORAGE_UPSELL, Megaphone.Style.BASIC)
         .setImage(R.drawable.megaphone_backup_storage_low)
@@ -821,7 +821,7 @@ public final class Megaphones {
     PNP_LAUNCH("pnp_launch"),
     GRANT_FULL_SCREEN_INTENT("grant_full_screen_intent"),
     NEW_LINKED_DEVICE("new_linked_device"),
-    BACKUPS_GENERIC_UPSELL("turn_on_signal_backups"),
+    BACKUPS_GENERIC_UPSELL("turn_on_pirtch_backups"),
     BACKUP_MESSAGE_COUNT_UPSELL("backup_messages_upsell"),
     BACKUP_MEDIA_SIZE_UPSELL("backup_media_upsell"),
     BACKUP_LOW_STORAGE_UPSELL("backup_storage_upsell"),
@@ -829,7 +829,7 @@ public final class Megaphones {
     USE_NEW_ON_DEVICE_BACKUPS("use_new_on_device_backups"),
     INACTIVE_PRIMARY("inactive_primary"),
     TWO_FACTOR_REMINDER("two_factor_reminder"),
-    SIGNAL_LOGIN_REMINDER("signal_login_reminder");
+    PIRTCH_LOGIN_REMINDER("pirtch_login_reminder");
 
     private final String key;
 

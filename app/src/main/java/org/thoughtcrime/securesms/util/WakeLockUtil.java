@@ -8,8 +8,8 @@ import android.os.SystemClock;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.logging.Log;
-import org.signal.core.util.ServiceUtil;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.core.util.ServiceUtil;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -25,7 +25,7 @@ public class WakeLockUtil {
   /**
    * Run a runnable with a wake lock. Ensures that the lock is safely acquired and released.
    *
-   * @param tag will be prefixed with "signal:" if it does not already start with it.
+   * @param tag will be prefixed with "pirtch:" if it does not already start with it.
    */
   public static void runWithLock(@NonNull Context context, int lockType, long timeout, @NonNull String tag, @NonNull Runnable task) {
     WakeLock wakeLock = null;
@@ -40,7 +40,7 @@ public class WakeLockUtil {
   }
 
   /**
-   * @param tag will be prefixed with "signal:" if it does not already start with it.
+   * @param tag will be prefixed with "pirtch:" if it does not already start with it.
    */
   public static WakeLock acquire(@NonNull Context context, int lockType, long timeout, @NonNull String tag) {
     tag = prefixTag(tag);
@@ -60,7 +60,7 @@ public class WakeLockUtil {
   }
 
   /**
-   * @param tag will be prefixed with "signal:" if it does not already start with it.
+   * @param tag will be prefixed with "pirtch:" if it does not already start with it.
    */
   public static void release(@Nullable WakeLock wakeLock, @NonNull String tag) {
     tag = prefixTag(tag);
@@ -112,7 +112,7 @@ public class WakeLockUtil {
   }
 
   private static String prefixTag(@NonNull String tag) {
-    return tag.startsWith("signal:") ? tag : "signal:" + tag;
+    return tag.startsWith("pirtch:") ? tag : "pirtch:" + tag;
   }
 
   private static final class Acquisition {

@@ -16,13 +16,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.signal.libsignal.zkgroup.VerificationFailedException
-import org.signal.network.service.ArchiveError
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.network.service.ArchiveError
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.backup.v2.BackupRepository
 import org.thoughtcrime.securesms.backup.v2.MessageBackupTier
-import org.thoughtcrime.securesms.testutil.MockSignalStoreRule
+import org.thoughtcrime.securesms.testutil.MockPirtchStoreRule
 import org.thoughtcrime.securesms.testutil.SystemOutLogger
 import java.io.IOException
 import kotlin.time.Duration.Companion.minutes
@@ -34,15 +34,15 @@ class BackupTierDowngradeCheckJobTest {
   }
 
   @get:Rule
-  val signalStore = MockSignalStoreRule()
+  val pirtchStore = MockPirtchStoreRule()
 
   @Before
   fun setUp() {
     Log.initialize(SystemOutLogger())
 
-    every { signalStore.account.isRegistered } returns true
-    every { signalStore.account.isPrimaryDevice } returns false
-    every { signalStore.backup.backupTier } returns MessageBackupTier.PAID
+    every { pirtchStore.account.isRegistered } returns true
+    every { pirtchStore.account.isPrimaryDevice } returns false
+    every { pirtchStore.backup.backupTier } returns MessageBackupTier.PAID
 
     mockkObject(BackupRepository)
     mockkObject(RemoteConfig)
@@ -62,7 +62,7 @@ class BackupTierDowngradeCheckJobTest {
     val result = BackupTierDowngradeCheckJob.create(FREE_TIER).run()
 
     assertTrue(result.isSuccess)
-    verify { signalStore.backup.backupTier = MessageBackupTier.PAID }
+    verify { pirtchStore.backup.backupTier = MessageBackupTier.PAID }
   }
 
   @Test
@@ -72,7 +72,7 @@ class BackupTierDowngradeCheckJobTest {
     val result = BackupTierDowngradeCheckJob.create(FREE_TIER).run()
 
     assertTrue(result.isSuccess)
-    verify { signalStore.backup.backupTier = MessageBackupTier.FREE }
+    verify { pirtchStore.backup.backupTier = MessageBackupTier.FREE }
   }
 
   @Test
@@ -82,7 +82,7 @@ class BackupTierDowngradeCheckJobTest {
     val result = BackupTierDowngradeCheckJob.create(FREE_TIER).run()
 
     assertTrue(result.isRetry)
-    verify(exactly = 0) { signalStore.backup.backupTier = any() }
+    verify(exactly = 0) { pirtchStore.backup.backupTier = any() }
   }
 
   @Test
@@ -92,7 +92,7 @@ class BackupTierDowngradeCheckJobTest {
     val result = BackupTierDowngradeCheckJob.create(FREE_TIER).run()
 
     assertTrue(result.isSuccess)
-    verify { signalStore.backup.backupTier = MessageBackupTier.FREE }
+    verify { pirtchStore.backup.backupTier = MessageBackupTier.FREE }
   }
 
   @Test
@@ -102,7 +102,7 @@ class BackupTierDowngradeCheckJobTest {
     val result = BackupTierDowngradeCheckJob.create(null).run()
 
     assertTrue(result.isSuccess)
-    verify { signalStore.backup.backupTier = null }
+    verify { pirtchStore.backup.backupTier = null }
   }
 
   @Test
@@ -112,7 +112,7 @@ class BackupTierDowngradeCheckJobTest {
     val result = BackupTierDowngradeCheckJob.create(null).run()
 
     assertTrue(result.isSuccess)
-    verify { signalStore.backup.backupTier = null }
+    verify { pirtchStore.backup.backupTier = null }
   }
 
   @Test
@@ -125,26 +125,26 @@ class BackupTierDowngradeCheckJobTest {
     val result = restored.run()
 
     assertTrue(result.isSuccess)
-    verify { signalStore.backup.backupTier = MessageBackupTier.FREE }
+    verify { pirtchStore.backup.backupTier = MessageBackupTier.FREE }
   }
 
   @Test
   fun `given we are not registered, when I run, then I leave our tier alone`() {
-    every { signalStore.account.isRegistered } returns false
+    every { pirtchStore.account.isRegistered } returns false
 
     val result = BackupTierDowngradeCheckJob.create(FREE_TIER).run()
 
     assertTrue(result.isSuccess)
-    verify(exactly = 0) { signalStore.backup.backupTier = any() }
+    verify(exactly = 0) { pirtchStore.backup.backupTier = any() }
   }
 
   @Test
   fun `given we are the primary, when I run, then I leave our tier alone`() {
-    every { signalStore.account.isPrimaryDevice } returns true
+    every { pirtchStore.account.isPrimaryDevice } returns true
 
     val result = BackupTierDowngradeCheckJob.create(FREE_TIER).run()
 
     assertTrue(result.isSuccess)
-    verify(exactly = 0) { signalStore.backup.backupTier = any() }
+    verify(exactly = 0) { pirtchStore.backup.backupTier = any() }
   }
 }

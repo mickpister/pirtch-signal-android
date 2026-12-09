@@ -11,11 +11,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import org.signal.core.ui.compose.AllDevicePreviews
-import org.signal.core.ui.compose.Dividers
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Rows
-import org.signal.core.ui.compose.Texts
+import org.pirtch.core.ui.compose.AllDevicePreviews
+import org.pirtch.core.ui.compose.Dividers
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.Texts
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.conversation.individual.IndividualSettingsState.Dialog
 import org.thoughtcrime.securesms.components.settings.conversation.shared.BlockRow
@@ -29,11 +29,11 @@ import org.thoughtcrime.securesms.components.settings.conversation.shared.Unmute
 import org.thoughtcrime.securesms.components.settings.conversation.shared.previewRecipient
 import org.thoughtcrime.securesms.profiles.ProfileName
 import org.thoughtcrime.securesms.recipients.Recipient
-import org.signal.appsettings.R as AppSettingsR
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.appsettings.R as AppSettingsR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
- * Settings for the Signal release notes chat.
+ * Settings for the Pirtch release notes chat.
  */
 @Composable
 fun ReleaseNotesSettingsScreen(
@@ -135,7 +135,7 @@ fun ReleaseNotesSettingsScreen(
 
     item {
       Rows.TextRow(
-        text = stringResource(R.string.preferences__donate_to_signal),
+        text = stringResource(R.string.preferences__donate_to_pirtch),
         icon = painterResource(R.drawable.symbol_heart_24),
         onClick = { onEvent(IndividualSettingsEvent.DonateClicked) }
       )
@@ -183,7 +183,7 @@ private fun ReleaseNotesSettingsScreenPreview() {
   Previews.Preview {
     ReleaseNotesSettingsScreen(
       state = IndividualSettingsState(
-        recipient = previewRecipient(1L, profileName = ProfileName.fromParts("Signal", null), isReleaseNotes = true),
+        recipient = previewRecipient(1L, profileName = ProfileName.fromParts("Pirtch", null), isReleaseNotes = true),
         threadId = 1L,
         canModifyBlockedState = true,
         callBar = CallBarState(isMuteAvailable = true, isSearchAvailable = true)

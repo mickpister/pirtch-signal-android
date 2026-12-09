@@ -8,7 +8,7 @@ import android.view.Window;
 import androidx.annotation.NonNull;
 import androidx.core.view.WindowInsetsControllerCompat;
 
-import org.signal.core.ui.util.ThemeUtil;
+import org.pirtch.core.ui.util.ThemeUtil;
 
 public final class WindowUtil {
 
@@ -16,7 +16,7 @@ public final class WindowUtil {
   }
 
   public static void initializeScreenshotSecurity(@NonNull Context context, @NonNull Window window) {
-    org.signal.core.ui.WindowExtensionsKt.initializeScreenshotSecurity(window);
+    org.pirtch.core.ui.WindowExtensionsKt.initializeScreenshotSecurity(window);
   }
 
   public static void setLightNavigationBarFromTheme(@NonNull Activity activity) {

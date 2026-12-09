@@ -6,8 +6,8 @@
 package org.thoughtcrime.securesms.megaphone
 
 import android.net.Uri
-import org.signal.core.models.badges.Badge
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.models.badges.Badge
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.RemoteMegaphoneRecord
 import org.thoughtcrime.securesms.recipients.Recipient
 import java.util.UUID
@@ -38,7 +38,7 @@ fun donorBadge(): Badge {
   return Badge(
     id = "test-donor-badge",
     category = Badge.Category.Donor,
-    name = "Signal Sustainer",
+    name = "Pirtch Sustainer",
     description = "",
     imageUrl = Uri.EMPTY,
     imageDensity = "xxhdpi",
@@ -49,6 +49,6 @@ fun donorBadge(): Badge {
 }
 
 fun setSelfBadges(badges: List<Badge>) {
-  SignalDatabase.recipients.setBadges(Recipient.self().id, badges)
+  PirtchDatabase.recipients.setBadges(Recipient.self().id, badges)
   Recipient.self().fresh()
 }

@@ -10,9 +10,9 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
 import org.thoughtcrime.securesms.R
 
 @Composable
@@ -27,10 +27,10 @@ fun IdealWeroButton(
     enabled = enabled,
     modifier = modifier,
     colors = ButtonColors(
-      containerColor = colorResource(org.signal.core.ui.R.color.signal_light_colorPrimaryContainer),
-      contentColor = colorResource(org.signal.core.ui.R.color.signal_light_colorOnPrimaryContainer),
-      disabledContainerColor = colorResource(org.signal.core.ui.R.color.signal_light_colorPrimaryContainer),
-      disabledContentColor = colorResource(org.signal.core.ui.R.color.signal_light_colorOnPrimaryContainer)
+      containerColor = colorResource(org.pirtch.core.ui.R.color.pirtch_light_colorPrimaryContainer),
+      contentColor = colorResource(org.pirtch.core.ui.R.color.pirtch_light_colorOnPrimaryContainer),
+      disabledContainerColor = colorResource(org.pirtch.core.ui.R.color.pirtch_light_colorPrimaryContainer),
+      disabledContentColor = colorResource(org.pirtch.core.ui.R.color.pirtch_light_colorOnPrimaryContainer)
     )
   ) {
     Image(

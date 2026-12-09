@@ -1,14 +1,14 @@
 plugins {
-    id("signal-sample-app")
+    id("pirtch-sample-app")
     id("com.google.devtools.ksp")
     alias(libs.plugins.compose.compiler)
 }
 
 android {
-    namespace = "org.signal.imageeditor.app"
+    namespace = "org.pirtch.imageeditor.app"
 
     defaultConfig {
-        applicationId = "org.signal.imageeditor.app"
+        applicationId = "org.pirtch.imageeditor.app"
     }
 
     lint {

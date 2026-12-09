@@ -15,7 +15,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.signal.ringrtc.CallLinkState
 import org.thoughtcrime.securesms.calls.links.CallLinks
 import org.thoughtcrime.securesms.calls.links.UpdateCallLinkRepository
@@ -70,7 +70,7 @@ class CallLinkDetailsViewModel(
       .map { it.id }
       .distinctUntilChanged()
       .flatMap { recipientId ->
-        AppDependencies.signalCallManager.peekInfoCache
+        AppDependencies.pirtchCallManager.peekInfoCache
           .distinctUntilChanged()
           .filter { it.containsKey(recipientId) }
           .map { it[recipientId]!! }

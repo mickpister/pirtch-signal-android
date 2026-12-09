@@ -12,11 +12,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
-import org.signal.chatsettings.screens.sharablegrouplink.ShareableGroupLinkEvents
-import org.signal.chatsettings.screens.sharablegrouplink.ShareableGroupLinkState
-import org.signal.chatsettings.screens.sharablegrouplink.ShareableGroupLinkState.Dialog
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.logging.Log
+import org.pirtch.chatsettings.screens.sharablegrouplink.ShareableGroupLinkEvents
+import org.pirtch.chatsettings.screens.sharablegrouplink.ShareableGroupLinkState
+import org.pirtch.chatsettings.screens.sharablegrouplink.ShareableGroupLinkState.Dialog
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.groups.GroupId
 import org.thoughtcrime.securesms.groups.ui.GroupChangeResult
 import org.thoughtcrime.securesms.groups.ui.GroupErrors

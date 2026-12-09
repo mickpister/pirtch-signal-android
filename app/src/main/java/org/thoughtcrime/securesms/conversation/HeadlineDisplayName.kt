@@ -27,12 +27,12 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.LargeFontPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.fonts.SignalSymbols
-import org.signal.core.ui.fonts.SignalSymbols.SignalSymbol
-import org.signal.emoji.Emojifier
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.LargeFontPreviews
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.fonts.PirtchSymbols
+import org.pirtch.core.ui.fonts.PirtchSymbols.PirtchSymbol
+import org.pirtch.emoji.Emojifier
 import org.thoughtcrime.securesms.R
 
 private const val VERIFIED_BADGE_ID = "verified_badge"
@@ -49,7 +49,7 @@ fun HeadlineDisplayName(
   modifier: Modifier = Modifier
 ) {
   val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
-  val chevronGlyph = if (isLtr) SignalSymbols.Glyph.CHEVRON_RIGHT else SignalSymbols.Glyph.CHEVRON_LEFT
+  val chevronGlyph = if (isLtr) PirtchSymbols.Glyph.CHEVRON_RIGHT else PirtchSymbols.Glyph.CHEVRON_LEFT
   val outlineColor = MaterialTheme.colorScheme.outline
   val badgeOffset = with(LocalDensity.current) { (-1).sp.toDp() }
 
@@ -57,14 +57,14 @@ fun HeadlineDisplayName(
     val styledText = buildAnnotatedString {
       if (!isLtr) {
         if (showChevron) {
-          SignalSymbol(chevronGlyph, fontSize = 18.sp, color = outlineColor, baselineShift = BaselineShift(0.1f))
+          PirtchSymbol(chevronGlyph, fontSize = 18.sp, color = outlineColor, baselineShift = BaselineShift(0.1f))
           append("\u00A0")
         }
         if (showVerified) {
           appendInlineContent(VERIFIED_BADGE_ID)
           append("\u00A0")
         } else if (isSystemContact) {
-          SignalSymbol(SignalSymbols.Glyph.PERSON_CIRCLE, fontSize = 18.sp, baselineShift = BaselineShift(0.1f))
+          PirtchSymbol(PirtchSymbols.Glyph.PERSON_CIRCLE, fontSize = 18.sp, baselineShift = BaselineShift(0.1f))
           append("\u00A0")
         }
       }
@@ -77,11 +77,11 @@ fun HeadlineDisplayName(
           appendInlineContent(VERIFIED_BADGE_ID)
         } else if (isSystemContact) {
           append("\u00A0")
-          SignalSymbol(SignalSymbols.Glyph.PERSON_CIRCLE, fontSize = 18.sp, baselineShift = BaselineShift(0.1f))
+          PirtchSymbol(PirtchSymbols.Glyph.PERSON_CIRCLE, fontSize = 18.sp, baselineShift = BaselineShift(0.1f))
         }
         if (showChevron) {
           append("\u00A0")
-          SignalSymbol(chevronGlyph, fontSize = 18.sp, color = outlineColor, baselineShift = BaselineShift(0.1f))
+          PirtchSymbol(chevronGlyph, fontSize = 18.sp, color = outlineColor, baselineShift = BaselineShift(0.1f))
         }
       }
     }

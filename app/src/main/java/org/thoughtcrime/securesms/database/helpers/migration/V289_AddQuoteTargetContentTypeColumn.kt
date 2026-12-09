@@ -13,7 +13,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * to populate this field with their current content_type.
  */
 @Suppress("ClassName")
-object V289_AddQuoteTargetContentTypeColumn : SignalDatabaseMigration {
+object V289_AddQuoteTargetContentTypeColumn : PirtchDatabaseMigration {
 
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("ALTER TABLE attachment ADD COLUMN quote_target_content_type TEXT DEFAULT NULL;")

@@ -5,14 +5,14 @@
 
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
-import org.signal.donations.InAppPaymentType
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
+import org.pirtch.donations.InAppPaymentType
 import org.thoughtcrime.securesms.badges.gifts.Gifts
 import org.thoughtcrime.securesms.contacts.paged.ContactSearchKey
 import org.thoughtcrime.securesms.database.InAppPaymentTable
 import org.thoughtcrime.securesms.database.RecipientTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.databaseprotos.GiftBadge
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
 import org.thoughtcrime.securesms.jobmanager.Job
@@ -52,10 +52,10 @@ class InAppPaymentGiftSendJob private constructor(
   override fun onFailure() {
     warning("Failed to send gift.")
 
-    val inAppPayment = SignalDatabase.inAppPayments.getById(inAppPaymentId)
+    val inAppPayment = PirtchDatabase.inAppPayments.getById(inAppPaymentId)
     if (inAppPayment != null && inAppPayment.data.error == null) {
       warn(TAG, "Marking an unknown error. Check logs for more details.")
-      SignalDatabase.inAppPayments.update(
+      PirtchDatabase.inAppPayments.update(
         inAppPayment.copy(
           notified = true,
           state = InAppPaymentTable.State.END,
@@ -70,7 +70,7 @@ class InAppPaymentGiftSendJob private constructor(
   }
 
   override fun onRun() {
-    val inAppPayment = SignalDatabase.inAppPayments.getById(inAppPaymentId)
+    val inAppPayment = PirtchDatabase.inAppPayments.getById(inAppPaymentId)
 
     requireNotNull(inAppPayment, "Not found.")
     check(inAppPayment!!.type == InAppPaymentType.ONE_TIME_GIFT, "Invalid type: ${inAppPayment.type}")
@@ -82,7 +82,7 @@ class InAppPaymentGiftSendJob private constructor(
     val token = requireNotNull(inAppPayment.data.redemption.receiptCredentialPresentation, "No presentation present on data.")
 
     if (!recipient.isIndividual || recipient.registered != RecipientTable.RegisteredState.REGISTERED) {
-      SignalDatabase.inAppPayments.update(
+      PirtchDatabase.inAppPayments.update(
         inAppPayment.copy(
           notified = false,
           state = InAppPaymentTable.State.END,
@@ -97,7 +97,7 @@ class InAppPaymentGiftSendJob private constructor(
       throw Exception("Invalid recipient ${recipient.id} for gift send.")
     }
 
-    val thread = SignalDatabase.threads.getOrCreateThreadIdFor(recipient)
+    val thread = PirtchDatabase.threads.getOrCreateThreadIdFor(recipient)
     val outgoingMessage = Gifts.createOutgoingGiftMessage(
       recipient = recipient,
       expiresIn = recipient.expiresInSeconds.toLong().seconds.inWholeMilliseconds,
@@ -107,7 +107,7 @@ class InAppPaymentGiftSendJob private constructor(
 
     info("Sending gift badge to ${recipient.id}")
     var didInsert = false
-    MessageSender.send(context, outgoingMessage, thread, MessageSender.SendType.SIGNAL, null) {
+    MessageSender.send(context, outgoingMessage, thread, MessageSender.SendType.PIRTCH, null) {
       didInsert = true
     }
 
@@ -132,7 +132,7 @@ class InAppPaymentGiftSendJob private constructor(
       warning("Failed to insert outbox message for gift.")
     }
 
-    SignalDatabase.inAppPayments.update(
+    PirtchDatabase.inAppPayments.update(
       inAppPayment = inAppPayment.copy(
         state = InAppPaymentTable.State.END
       )

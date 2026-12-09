@@ -5,15 +5,15 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import androidx.annotation.WorkerThread
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.transport.UndeliverableMessageException
 import org.thoughtcrime.securesms.util.GroupUtil
 import org.thoughtcrime.securesms.util.NetworkUtil
-import org.whispersystems.signalservice.api.messages.SignalServiceDataMessage
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceDataMessage
 
 /**
  * Manages waking up and unpinning pinned messages at the correct time
@@ -26,7 +26,7 @@ class PinnedMessageManager(
     private val TAG = Log.tag(PinnedMessageManager::class.java)
   }
 
-  private val messagesTable = SignalDatabase.messages
+  private val messagesTable = PirtchDatabase.messages
 
   init {
     scheduleIfNecessary()
@@ -52,16 +52,16 @@ class PinnedMessageManager(
     val pinnedMessagesToUnpin = messagesTable.getPinnedMessagesBefore(System.currentTimeMillis())
     for (record in pinnedMessagesToUnpin) {
       messagesTable.unpinMessage(messageId = record.id, threadId = record.threadId)
-      val dataMessageBuilder = SignalServiceDataMessage.newBuilder()
+      val dataMessageBuilder = PirtchServiceDataMessage.newBuilder()
         .withTimestamp(System.currentTimeMillis())
         .withUnpinnedMessage(
-          SignalServiceDataMessage.UnpinnedMessage(
+          PirtchServiceDataMessage.UnpinnedMessage(
             targetAuthor = record.fromRecipient.requireServiceId(),
             targetSentTimestamp = record.dateSent
           )
         )
 
-      val conversationRecipient = SignalDatabase.threads.getRecipientForThreadId(record.threadId) ?: continue
+      val conversationRecipient = PirtchDatabase.threads.getRecipientForThreadId(record.threadId) ?: continue
       if (conversationRecipient.isGroup) {
         try {
           GroupUtil.setDataMessageGroupContext(application, dataMessageBuilder, conversationRecipient.requireGroupId().requirePush())
@@ -74,7 +74,7 @@ class PinnedMessageManager(
       // Best-effort attempt so that messages expire at the same time across devices but if it fails, we can ignore.
       if (NetworkUtil.isConnected(application)) {
         try {
-          AppDependencies.signalServiceMessageSender.sendSyncMessage(dataMessageBuilder.build())
+          AppDependencies.pirtchServiceMessageSender.sendSyncMessage(dataMessageBuilder.build())
         } catch (e: Exception) {
           Log.w(TAG, "Failed to send unpin sync message for message ${record.id}. Other devices will expire the pin independently.", e)
         }

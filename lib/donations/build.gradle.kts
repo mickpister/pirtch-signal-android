@@ -1,11 +1,11 @@
 plugins {
-  id("signal-library")
+  id("pirtch-library")
   id("kotlin-parcelize")
   alias(libs.plugins.compose.compiler)
 }
 
 android {
-  namespace = "org.signal.donations"
+  namespace = "org.pirtch.donations"
 
   buildFeatures {
     buildConfig = true

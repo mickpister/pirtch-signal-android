@@ -15,7 +15,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import org.thoughtcrime.securesms.R;
-import org.signal.core.util.Util;
+import org.pirtch.core.util.Util;
 
 public class ArcProgressBar extends View {
 

@@ -20,7 +20,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import org.signal.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.Dialogs
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.backup.v2.ui.subscription.DownloadMediaDialog
 import org.thoughtcrime.securesms.backup.v2.ui.subscription.KeyLimitExceededDialog

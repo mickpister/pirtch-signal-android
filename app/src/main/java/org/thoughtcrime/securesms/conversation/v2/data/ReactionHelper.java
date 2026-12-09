@@ -2,11 +2,11 @@ package org.thoughtcrime.securesms.conversation.v2.data;
 
 import androidx.annotation.NonNull;
 
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord;
 import org.thoughtcrime.securesms.database.model.MessageRecord;
 import org.thoughtcrime.securesms.database.model.ReactionRecord;
-import org.signal.core.util.Util;
+import org.pirtch.core.util.Util;
 
 import java.util.Collection;
 import java.util.HashMap;
@@ -31,7 +31,7 @@ public class ReactionHelper {
   }
 
   public void fetchReactions() {
-    messageIdToReactions = SignalDatabase.reactions().getReactionsForMessages(messageIds);
+    messageIdToReactions = PirtchDatabase.reactions().getReactionsForMessages(messageIds);
   }
 
   public @NonNull List<MessageRecord> buildUpdatedModels(@NonNull List<MessageRecord> records) {

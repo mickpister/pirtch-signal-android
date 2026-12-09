@@ -9,9 +9,9 @@ import android.widget.TextView
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.text.HtmlCompat
 import com.google.android.material.button.MaterialButton
-import org.signal.core.ui.fonts.SignalSymbols
-import org.signal.core.util.Debouncer
-import org.signal.core.util.dp
+import org.pirtch.core.ui.fonts.PirtchSymbols
+import org.pirtch.core.util.Debouncer
+import org.pirtch.core.util.dp
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.messagerequests.MessageRequestBarColorTheme.Companion.resolveTheme
 import org.thoughtcrime.securesms.recipients.Recipient
@@ -119,11 +119,11 @@ class MessageRequestsBottomView @JvmOverloads constructor(context: Context, attr
   private fun updateTitleVisibility(messageState: MessageRequestState) {
     title.visible = !messageState.isBlocked
     if (title.visible) {
-      title.text = SignalSymbols.getSignalSymbolText(
+      title.text = PirtchSymbols.getPirtchSymbolText(
         context = context,
         text = context.getString(R.string.AboutSheet__review_requests_carefully),
-        glyphStart = SignalSymbols.Glyph.ERROR_TRIANGLE,
-        glyphStartWeight = SignalSymbols.Weight.REGULAR,
+        glyphStart = PirtchSymbols.Glyph.ERROR_TRIANGLE,
+        glyphStartWeight = PirtchSymbols.Weight.REGULAR,
         glyphStartSizeSp = 14
       )
       question.padding(top = 0)

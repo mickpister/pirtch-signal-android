@@ -33,19 +33,19 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.signal.appsettings.managestorage.ChatLengthLimitSettingsState
-import org.signal.appsettings.managestorage.ManageStorageSettingsAction
-import org.signal.appsettings.managestorage.ManageStorageSettingsEvent
-import org.signal.appsettings.managestorage.ManageStorageSettingsState
-import org.signal.appsettings.managestorage.ManageStorageSettingsState.Dialog
-import org.signal.appsettings.managestorage.ManageStorageSettingsState.OnDeviceStorageOptimizationState
-import org.signal.appsettings.managestorage.StorageUsage
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.core.models.storage.KeepMessagesDuration
+import org.pirtch.appsettings.managestorage.ChatLengthLimitSettingsState
+import org.pirtch.appsettings.managestorage.ManageStorageSettingsAction
+import org.pirtch.appsettings.managestorage.ManageStorageSettingsEvent
+import org.pirtch.appsettings.managestorage.ManageStorageSettingsState
+import org.pirtch.appsettings.managestorage.ManageStorageSettingsState.Dialog
+import org.pirtch.appsettings.managestorage.ManageStorageSettingsState.OnDeviceStorageOptimizationState
+import org.pirtch.appsettings.managestorage.StorageUsage
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.core.models.storage.KeepMessagesDuration
 import org.thoughtcrime.securesms.backup.v2.MessageBackupTier
 import org.thoughtcrime.securesms.testing.CoroutineDispatcherRule
-import org.thoughtcrime.securesms.testutil.MockSignalStoreRule
+import org.thoughtcrime.securesms.testutil.MockPirtchStoreRule
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ManageStorageSettingsViewModelTest {
@@ -56,7 +56,7 @@ class ManageStorageSettingsViewModelTest {
   val dispatcherRule = CoroutineDispatcherRule(testDispatcher)
 
   @get:Rule
-  val signalStore = MockSignalStoreRule()
+  val pirtchStore = MockPirtchStoreRule()
 
   private val repository = mockk<ManageStorageSettingsRepository>(relaxUnitFun = true)
   private val storageUsageRepository = mockk<StorageUsageRepository>(relaxUnitFun = true)
@@ -70,14 +70,14 @@ class ManageStorageSettingsViewModelTest {
 
     every { storageUsageRepository.usage } returns storageUsage
     every { repository.observeIsPaidTierPending() } returns isPaidTierPending
-    every { signalStore.settings.keepMessagesDuration } returns KeepMessagesDuration.FOREVER
+    every { pirtchStore.settings.keepMessagesDuration } returns KeepMessagesDuration.FOREVER
     every { repository.getLengthLimit() } returns ChatLengthLimitSettingsState.NO_LIMIT
-    every { signalStore.settings.syncThreadTrimDeletes } returns false
-    every { signalStore.account.isPrimaryDevice } returns true
-    every { signalStore.account.isMultiDevice } returns false
-    every { signalStore.backup.newLocalBackupsEnabled } returns false
-    every { signalStore.backup.optimizeStorage } returns false
-    every { signalStore.backup.backupTier } returns MessageBackupTier.PAID
+    every { pirtchStore.settings.syncThreadTrimDeletes } returns false
+    every { pirtchStore.account.isPrimaryDevice } returns true
+    every { pirtchStore.account.isMultiDevice } returns false
+    every { pirtchStore.backup.newLocalBackupsEnabled } returns false
+    every { pirtchStore.backup.optimizeStorage } returns false
+    every { pirtchStore.backup.backupTier } returns MessageBackupTier.PAID
     coEvery { repository.isOptimizeStorageAvailable() } returns true
   }
 
@@ -88,12 +88,12 @@ class ManageStorageSettingsViewModelTest {
 
   @Test
   fun `initial state is read out of the store and repository`() = runTest(testDispatcher) {
-    every { signalStore.settings.keepMessagesDuration } returns KeepMessagesDuration.SIX_MONTHS
+    every { pirtchStore.settings.keepMessagesDuration } returns KeepMessagesDuration.SIX_MONTHS
     every { repository.getLengthLimit() } returns 500
-    every { signalStore.settings.syncThreadTrimDeletes } returns true
-    every { signalStore.account.isPrimaryDevice } returns false
-    every { signalStore.account.isMultiDevice } returns true
-    every { signalStore.backup.backupTier } returns MessageBackupTier.FREE
+    every { pirtchStore.settings.syncThreadTrimDeletes } returns true
+    every { pirtchStore.account.isPrimaryDevice } returns false
+    every { pirtchStore.account.isMultiDevice } returns true
+    every { pirtchStore.backup.backupTier } returns MessageBackupTier.FREE
 
     val viewModel = createViewModel()
 
@@ -130,7 +130,7 @@ class ManageStorageSettingsViewModelTest {
   @Test
   fun `ScreenResumed picks up chat limits changed on the sub-screens`() = runTest(testDispatcher) {
     val viewModel = createViewModel()
-    every { signalStore.settings.keepMessagesDuration } returns KeepMessagesDuration.THIRTY_DAYS
+    every { pirtchStore.settings.keepMessagesDuration } returns KeepMessagesDuration.THIRTY_DAYS
     every { repository.getLengthLimit() } returns 500
 
     viewModel.onEvent(ManageStorageSettingsEvent.ScreenResumed)
@@ -177,7 +177,7 @@ class ManageStorageSettingsViewModelTest {
 
     viewModel.onEvent(ManageStorageSettingsEvent.SyncTrimDeletesToggled(true))
 
-    verify { signalStore.settings.syncThreadTrimDeletes = true }
+    verify { pirtchStore.settings.syncThreadTrimDeletes = true }
     assertThat(viewModel.state.value.syncTrimDeletes).isTrue()
   }
 
@@ -216,49 +216,49 @@ class ManageStorageSettingsViewModelTest {
 
     viewModel.onEvent(ManageStorageSettingsEvent.OptimizeStorageToggled(true))
 
-    verify { signalStore.backup.optimizeStorage = true }
+    verify { pirtchStore.backup.optimizeStorage = true }
     assertThat(viewModel.state.value.onDeviceStorageOptimizationState).isEqualTo(OnDeviceStorageOptimizationState.ENABLED)
   }
 
   @Test
   fun `turning on optimized storage with local backups asks for confirmation first`() = runTest(testDispatcher) {
-    every { signalStore.backup.newLocalBackupsEnabled } returns true
+    every { pirtchStore.backup.newLocalBackupsEnabled } returns true
     val viewModel = createViewModel()
 
     viewModel.onEvent(ManageStorageSettingsEvent.OptimizeStorageToggled(true))
     assertThat(viewModel.state.value.dialog).isEqualTo(Dialog.ConfirmOptimizeStorageWithLocalBackup)
-    verify(exactly = 0) { signalStore.backup.optimizeStorage = any() }
+    verify(exactly = 0) { pirtchStore.backup.optimizeStorage = any() }
 
     viewModel.onEvent(ManageStorageSettingsEvent.OptimizeStorageWithLocalBackupConfirmed)
 
-    verify { signalStore.backup.optimizeStorage = true }
+    verify { pirtchStore.backup.optimizeStorage = true }
     assertThat(viewModel.state.value.onDeviceStorageOptimizationState).isEqualTo(OnDeviceStorageOptimizationState.ENABLED)
     assertThat(viewModel.state.value.dialog).isEqualTo(Dialog.None)
   }
 
   @Test
   fun `dismissing the local backup confirmation leaves optimized storage off`() = runTest(testDispatcher) {
-    every { signalStore.backup.newLocalBackupsEnabled } returns true
+    every { pirtchStore.backup.newLocalBackupsEnabled } returns true
     val viewModel = createViewModel()
 
     viewModel.onEvent(ManageStorageSettingsEvent.OptimizeStorageToggled(true))
     viewModel.onEvent(ManageStorageSettingsEvent.DialogDismissed)
     viewModel.onEvent(ManageStorageSettingsEvent.OptimizeStorageWithLocalBackupConfirmed)
 
-    verify(exactly = 0) { signalStore.backup.optimizeStorage = any() }
+    verify(exactly = 0) { pirtchStore.backup.optimizeStorage = any() }
     assertThat(viewModel.state.value.onDeviceStorageOptimizationState).isEqualTo(OnDeviceStorageOptimizationState.DISABLED)
     assertThat(viewModel.state.value.dialog).isEqualTo(Dialog.None)
   }
 
   @Test
   fun `turning off optimized storage with local backups does not ask`() = runTest(testDispatcher) {
-    every { signalStore.backup.newLocalBackupsEnabled } returns true
-    every { signalStore.backup.optimizeStorage } returns true
+    every { pirtchStore.backup.newLocalBackupsEnabled } returns true
+    every { pirtchStore.backup.optimizeStorage } returns true
     val viewModel = createViewModel()
 
     viewModel.onEvent(ManageStorageSettingsEvent.OptimizeStorageToggled(false))
 
-    verify { signalStore.backup.optimizeStorage = false }
+    verify { pirtchStore.backup.optimizeStorage = false }
     assertThat(viewModel.state.value.onDeviceStorageOptimizationState).isEqualTo(OnDeviceStorageOptimizationState.DISABLED)
     assertThat(viewModel.state.value.dialog).isEqualTo(Dialog.None)
   }
@@ -271,41 +271,41 @@ class ManageStorageSettingsViewModelTest {
     viewModel.onEvent(ManageStorageSettingsEvent.OptimizeStorageToggled(true))
 
     assertThat(viewModel.state.value.dialog).isEqualTo(Dialog.PaidTierPending)
-    verify(exactly = 0) { signalStore.backup.optimizeStorage = any() }
+    verify(exactly = 0) { pirtchStore.backup.optimizeStorage = any() }
   }
 
   @Test
   fun `toggling optimized storage without the paid tier offers the upgrade`() = runTest(testDispatcher) {
-    every { signalStore.backup.backupTier } returns MessageBackupTier.FREE
+    every { pirtchStore.backup.backupTier } returns MessageBackupTier.FREE
     val viewModel = createViewModel()
     val actions = collectActions(viewModel.actions)
 
     viewModel.onEvent(ManageStorageSettingsEvent.OptimizeStorageToggled(true))
 
     assertThat(actions).containsExactly(ManageStorageSettingsAction.ShowUpgradeToEnableOptimizedStorage)
-    verify(exactly = 0) { signalStore.backup.optimizeStorage = any() }
+    verify(exactly = 0) { pirtchStore.backup.optimizeStorage = any() }
   }
 
   @Test
   fun `PaidTierUpgradeCompleted turns on optimized storage once the user is eligible`() = runTest(testDispatcher) {
-    every { signalStore.backup.backupTier } returns MessageBackupTier.FREE
+    every { pirtchStore.backup.backupTier } returns MessageBackupTier.FREE
     val viewModel = createViewModel()
-    every { signalStore.backup.backupTier } returns MessageBackupTier.PAID
+    every { pirtchStore.backup.backupTier } returns MessageBackupTier.PAID
 
     viewModel.onEvent(ManageStorageSettingsEvent.PaidTierUpgradeCompleted)
 
-    verify { signalStore.backup.optimizeStorage = true }
+    verify { pirtchStore.backup.optimizeStorage = true }
     assertThat(viewModel.state.value.onDeviceStorageOptimizationState).isEqualTo(OnDeviceStorageOptimizationState.ENABLED)
   }
 
   @Test
   fun `PaidTierUpgradeCompleted does nothing while the user is still not on the paid tier`() = runTest(testDispatcher) {
-    every { signalStore.backup.backupTier } returns MessageBackupTier.FREE
+    every { pirtchStore.backup.backupTier } returns MessageBackupTier.FREE
     val viewModel = createViewModel()
 
     viewModel.onEvent(ManageStorageSettingsEvent.PaidTierUpgradeCompleted)
 
-    verify(exactly = 0) { signalStore.backup.optimizeStorage = any() }
+    verify(exactly = 0) { pirtchStore.backup.optimizeStorage = any() }
     assertThat(viewModel.state.value.onDeviceStorageOptimizationState).isEqualTo(OnDeviceStorageOptimizationState.REQUIRES_PAID_TIER)
   }
 
@@ -327,10 +327,10 @@ class ManageStorageSettingsViewModelTest {
 
   @Test
   fun `ScreenResumed picks up a paid tier upgrade made elsewhere`() = runTest(testDispatcher) {
-    every { signalStore.backup.backupTier } returns MessageBackupTier.FREE
+    every { pirtchStore.backup.backupTier } returns MessageBackupTier.FREE
     val viewModel = createViewModel()
     assertThat(viewModel.state.value.onDeviceStorageOptimizationState).isEqualTo(OnDeviceStorageOptimizationState.REQUIRES_PAID_TIER)
-    every { signalStore.backup.backupTier } returns MessageBackupTier.PAID
+    every { pirtchStore.backup.backupTier } returns MessageBackupTier.PAID
 
     viewModel.onEvent(ManageStorageSettingsEvent.ScreenResumed)
 
@@ -350,7 +350,7 @@ class ManageStorageSettingsViewModelTest {
 
   @Test
   fun `leaving after turning off optimized storage restores the offloaded media`() = runTest(testDispatcher) {
-    every { signalStore.backup.optimizeStorage } returns true
+    every { pirtchStore.backup.optimizeStorage } returns true
     val (store, viewModel) = createStoredViewModel()
 
     viewModel.onEvent(ManageStorageSettingsEvent.OptimizeStorageToggled(false))

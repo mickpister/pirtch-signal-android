@@ -12,17 +12,17 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import org.signal.core.models.backup.MediaName
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Base64
-import org.signal.core.util.logging.Log
-import org.signal.network.util.JsonUtil
+import org.pirtch.core.models.backup.MediaName
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.util.JsonUtil
 import org.thoughtcrime.securesms.backup.v2.ArchivedMediaObject
 import org.thoughtcrime.securesms.database.AttachmentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.jobs.ArchiveCommitAttachmentDeletesJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 class InternalMessageDetailsViewModel(val messageId: Long) : ViewModel() {
 
@@ -49,7 +49,7 @@ class InternalMessageDetailsViewModel(val messageId: Long) : ViewModel() {
    */
   fun offloadLocalData(attachmentId: Long) {
     runAction("Offloaded local data") {
-      SignalDatabase.attachments.debugOffloadAttachment(AttachmentId(attachmentId))
+      PirtchDatabase.attachments.debugOffloadAttachment(AttachmentId(attachmentId))
     }
   }
 
@@ -60,7 +60,7 @@ class InternalMessageDetailsViewModel(val messageId: Long) : ViewModel() {
     val label = if (thumbnail) "Deleted thumbnail from CDN" else "Deleted full-size from CDN"
 
     runAction(label) {
-      val attachment = SignalDatabase.attachments.getAttachment(AttachmentId(attachmentId)) ?: error("Attachment is gone")
+      val attachment = PirtchDatabase.attachments.getAttachment(AttachmentId(attachmentId)) ?: error("Attachment is gone")
       val plaintextHash = attachment.dataHash?.let { Base64.decode(it) } ?: error("No plaintext hash")
       val remoteKey = attachment.remoteKey?.let { Base64.decode(it) } ?: error("No remote key")
       val cdn = attachment.archiveCdn ?: error("No archive CDN, so nothing is up there")
@@ -72,7 +72,7 @@ class InternalMessageDetailsViewModel(val messageId: Long) : ViewModel() {
       }
 
       val mediaObject = ArchivedMediaObject(
-        mediaId = mediaName.toMediaId(SignalStore.backup.mediaRootBackupKey).encode(),
+        mediaId = mediaName.toMediaId(PirtchStore.backup.mediaRootBackupKey).encode(),
         cdn = cdn
       )
 
@@ -110,8 +110,8 @@ class InternalMessageDetailsViewModel(val messageId: Long) : ViewModel() {
   }
 
   private fun loadState() {
-    val messageRecord = SignalDatabase.messages.getMessageRecord(messageId)
-    val attachments = SignalDatabase.attachments.getAttachmentsForMessage(messageId)
+    val messageRecord = PirtchDatabase.messages.getMessageRecord(messageId)
+    val attachments = PirtchDatabase.attachments.getAttachmentsForMessage(messageId)
 
     _state.value = ViewState(
       id = messageRecord.id,
@@ -121,7 +121,7 @@ class InternalMessageDetailsViewModel(val messageId: Long) : ViewModel() {
       from = messageRecord.fromRecipient.id,
       to = messageRecord.toRecipient.id,
       attachments = attachments.map { attachment ->
-        val info = SignalDatabase.attachments.getDataFileInfo(attachment.attachmentId)
+        val info = PirtchDatabase.attachments.getDataFileInfo(attachment.attachmentId)
 
         AttachmentInfo(
           id = attachment.attachmentId.id,

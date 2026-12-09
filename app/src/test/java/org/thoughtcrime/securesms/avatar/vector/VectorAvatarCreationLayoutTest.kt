@@ -6,11 +6,11 @@
 package org.thoughtcrime.securesms.avatar.vector
 
 import org.junit.Test
-import org.signal.core.ui.SignalLayoutStressTest
+import org.pirtch.core.ui.PirtchLayoutStressTest
 import org.thoughtcrime.securesms.avatar.Avatar
 import org.thoughtcrime.securesms.avatar.Avatars
 
-class VectorAvatarCreationLayoutTest : SignalLayoutStressTest() {
+class VectorAvatarCreationLayoutTest : PirtchLayoutStressTest() {
 
   @Test
   fun `default avatar`() = assertPassesLayoutChecks {

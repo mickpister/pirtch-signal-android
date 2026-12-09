@@ -27,17 +27,17 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.DropdownMenus
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.DropdownMenus
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.PirtchIcons
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.database.model.DistributionListId
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.recipients.rememberRecipientField
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Full-screen review of all recipients with safety number changes, grouped by destination bucket.
@@ -151,7 +151,7 @@ private fun SafetyNumberBucketHeader(
       Box {
         IconButton(onClick = { menuController.show() }) {
           Icon(
-            imageVector = SignalIcons.MoreVertical.imageVector,
+            imageVector = PirtchIcons.MoreVertical.imageVector,
             contentDescription = stringResource(R.string.SafetyNumberRecipientRowItem__open_context_menu),
             tint = MaterialTheme.colorScheme.onSurfaceVariant
           )

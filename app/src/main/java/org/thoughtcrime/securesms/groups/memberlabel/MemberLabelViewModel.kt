@@ -12,12 +12,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.StringUtil
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.groups.GroupInsufficientRightsException
-import org.signal.core.util.isNotNullOrBlank
-import org.signal.network.NetworkResult
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.StringUtil
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.groups.GroupInsufficientRightsException
+import org.pirtch.core.util.isNotNullOrBlank
+import org.pirtch.network.NetworkResult
 import org.thoughtcrime.securesms.conversation.colors.NameColor
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.groups.GroupId
@@ -50,7 +50,7 @@ class MemberLabelViewModel(
   }
 
   private fun loadInitialState() {
-    viewModelScope.launch(SignalDispatchers.Default) {
+    viewModelScope.launch(PirtchDispatchers.Default) {
       val recipient = memberLabelRepo.getRecipient(recipientId)
       val memberLabel = memberLabelRepo.getLabel(groupId, recipient)
       originalLabelEmoji = memberLabel?.emoji.orEmpty()
@@ -107,7 +107,7 @@ class MemberLabelViewModel(
       return
     }
 
-    viewModelScope.launch(SignalDispatchers.IO) {
+    viewModelScope.launch(PirtchDispatchers.IO) {
       internalUiState.update {
         it.copy(saveState = SaveState.InProgress)
       }

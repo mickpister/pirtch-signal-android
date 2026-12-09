@@ -22,9 +22,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import org.signal.appsettings.editprofile.AvatarPreviewEvent
-import org.signal.appsettings.editprofile.AvatarPreviewScreen
-import org.signal.core.ui.compose.theme.SignalTheme
+import org.pirtch.appsettings.editprofile.AvatarPreviewEvent
+import org.pirtch.appsettings.editprofile.AvatarPreviewScreen
+import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.recipients.rememberRecipientField
 
@@ -74,7 +74,7 @@ fun AvatarPreviewOverlay(
     }
   }
 
-  SignalTheme(isDarkMode = true) {
+  PirtchTheme(isDarkMode = true) {
     AvatarPreviewScreen(
       title = title,
       toolbarVisible = toolbarVisible,

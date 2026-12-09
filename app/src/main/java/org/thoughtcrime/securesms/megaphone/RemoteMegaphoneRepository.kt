@@ -6,20 +6,20 @@ import androidx.annotation.AnyThread
 import androidx.annotation.WorkerThread
 import org.json.JSONArray
 import org.json.JSONException
-import org.signal.core.models.badges.Badge
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.logging.Log
-import org.signal.donations.InAppPaymentType
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.models.badges.Badge
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.logging.Log
+import org.pirtch.donations.InAppPaymentType
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppDonations
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository
 import org.thoughtcrime.securesms.components.settings.app.subscription.donate.CheckoutFlowActivity
 import org.thoughtcrime.securesms.database.RemoteMegaphoneTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.RemoteMegaphoneRecord
 import org.thoughtcrime.securesms.database.model.RemoteMegaphoneRecord.ActionId
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.LocaleRemoteConfig
 import org.thoughtcrime.securesms.util.VersionTracker
@@ -34,19 +34,19 @@ object RemoteMegaphoneRepository {
 
   private val TAG = Log.tag(RemoteMegaphoneRepository::class.java)
 
-  private val db: RemoteMegaphoneTable = SignalDatabase.remoteMegaphones
+  private val db: RemoteMegaphoneTable = PirtchDatabase.remoteMegaphones
   private val context: Application = AppDependencies.application
 
   private val snooze: Action = Action { _, controller, remote ->
     controller.onMegaphoneSnooze(Megaphones.Event.REMOTE_MEGAPHONE)
-    SignalExecutors.BOUNDED_IO.execute {
+    PirtchExecutors.BOUNDED_IO.execute {
       db.snooze(remote)
     }
   }
 
   private val finish: Action = Action { context, controller, remote ->
     controller.onMegaphoneSnooze(Megaphones.Event.REMOTE_MEGAPHONE)
-    SignalExecutors.BOUNDED_IO.execute {
+    PirtchExecutors.BOUNDED_IO.execute {
       db.markFinished(remote.uuid)
       if (remote.imageUri != null) {
         AppDependencies.blobs.delete(context, remote.imageUri)
@@ -106,7 +106,7 @@ object RemoteMegaphoneRepository {
   @AnyThread
   @JvmStatic
   fun markShown(uuid: String) {
-    SignalExecutors.BOUNDED_IO.execute {
+    PirtchExecutors.BOUNDED_IO.execute {
       db.markShown(uuid)
     }
   }
@@ -132,7 +132,7 @@ object RemoteMegaphoneRepository {
 
   private fun shouldShowDonateMegaphone(): Boolean {
     return VersionTracker.getDaysSinceFirstInstalled(context) >= 7 &&
-      SignalStore.account.isRegistered &&
+      PirtchStore.account.isRegistered &&
       InAppDonations.hasAtLeastOnePaymentMethodAvailable() &&
       !InAppPaymentsRepository.hasPendingDonation() &&
       Recipient.self()

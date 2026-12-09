@@ -1,8 +1,8 @@
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.JsonJobData
 import org.thoughtcrime.securesms.mms.OutgoingMessage
@@ -55,7 +55,7 @@ class PaymentNotificationSendJobV2 private constructor(
       return
     }
 
-    val payment = SignalDatabase.payments.getPayment(uuid)
+    val payment = PirtchDatabase.payments.getPayment(uuid)
     if (payment == null) {
       Log.w(TAG, "Could not find payment, cannot send notification $uuid")
       return
@@ -69,8 +69,8 @@ class PaymentNotificationSendJobV2 private constructor(
         System.currentTimeMillis(),
         recipient.expiresInSeconds.seconds.inWholeMilliseconds
       ),
-      SignalDatabase.threads.getOrCreateThreadIdFor(recipient),
-      MessageSender.SendType.SIGNAL,
+      PirtchDatabase.threads.getOrCreateThreadIdFor(recipient),
+      MessageSender.SendType.PIRTCH,
       null,
       null
     )

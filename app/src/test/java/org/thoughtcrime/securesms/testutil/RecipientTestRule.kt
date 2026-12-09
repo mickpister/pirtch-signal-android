@@ -15,19 +15,19 @@ import org.junit.rules.RuleChain
 import org.junit.rules.TestRule
 import org.junit.runner.Description
 import org.junit.runners.model.Statement
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.recipients.RecipientId
 import org.signal.libsignal.zkgroup.groups.GroupMasterKey
 import org.signal.libsignal.zkgroup.profiles.ProfileKey
-import org.signal.remoteconfig.RemoteConfig
-import org.signal.storage.keyvalue.NotificationProfileValues
-import org.signal.storage.keyvalue.ReleaseChannelValues
-import org.signal.storageservice.storage.protos.groups.Member
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroup
-import org.signal.storageservice.storage.protos.groups.local.DecryptedMember
+import org.pirtch.remoteconfig.RemoteConfig
+import org.pirtch.storage.keyvalue.NotificationProfileValues
+import org.pirtch.storage.keyvalue.ReleaseChannelValues
+import org.pirtch.storageservice.storage.protos.groups.Member
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedMember
 import org.thoughtcrime.securesms.database.GroupReceiptTable
 import org.thoughtcrime.securesms.database.MessageType
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.groups.GroupId
 import org.thoughtcrime.securesms.keyvalue.SettingsValues
@@ -36,8 +36,8 @@ import org.thoughtcrime.securesms.mms.OutgoingMessage
 import org.thoughtcrime.securesms.profiles.ProfileName
 import org.thoughtcrime.securesms.recipients.LiveRecipientCache
 import org.thoughtcrime.securesms.recipients.Recipient
-import org.whispersystems.signalservice.api.profiles.SignalServiceProfile
-import org.whispersystems.signalservice.api.push.ServiceIds
+import org.whispersystems.pirtchservice.api.profiles.PirtchServiceProfile
+import org.whispersystems.pirtchservice.api.push.ServiceIds
 import java.util.UUID
 import kotlin.random.Random
 
@@ -47,8 +47,8 @@ import kotlin.random.Random
  */
 class RecipientTestRule : TestRule {
 
-  val signalStore = MockSignalStoreRule(relaxed = setOf(SettingsValues::class, ReleaseChannelValues::class, NotificationProfileValues::class))
-  val signalDatabase = SignalDatabaseRule()
+  val pirtchStore = MockPirtchStoreRule(relaxed = setOf(SettingsValues::class, ReleaseChannelValues::class, NotificationProfileValues::class))
+  val pirtchDatabase = PirtchDatabaseRule()
   val appDependencies = MockAppDependenciesRule()
 
   val selfAci: ACI = ACI.from(UUID.randomUUID())
@@ -64,19 +64,19 @@ class RecipientTestRule : TestRule {
 
       mockkObject(RemoteConfig)
 
-      every { signalStore.account.aci } returns selfAci
-      every { signalStore.account.requireAci() } returns selfAci
-      every { signalStore.account.getServiceIds() } returns ServiceIds(selfAci, null)
-      every { signalStore.account.e164 } returns selfE164
-      every { signalStore.account.requireE164() } returns selfE164
-      every { signalStore.account.isRegistered } returns true
-      every { signalStore.account.isUnauthorizedReceived } returns false
-      every { signalStore.account.deviceId } returns 1
-      every { signalStore.account.isMultiDevice } returns false
-      every { signalStore.account.isLinkedDevice } returns false
-      every { signalStore.account.isPrimaryDevice } returns true
+      every { pirtchStore.account.aci } returns selfAci
+      every { pirtchStore.account.requireAci() } returns selfAci
+      every { pirtchStore.account.getServiceIds() } returns ServiceIds(selfAci, null)
+      every { pirtchStore.account.e164 } returns selfE164
+      every { pirtchStore.account.requireE164() } returns selfE164
+      every { pirtchStore.account.isRegistered } returns true
+      every { pirtchStore.account.isUnauthorizedReceived } returns false
+      every { pirtchStore.account.deviceId } returns 1
+      every { pirtchStore.account.isMultiDevice } returns false
+      every { pirtchStore.account.isLinkedDevice } returns false
+      every { pirtchStore.account.isPrimaryDevice } returns true
 
-      every { signalStore.registration.isRegistrationComplete } returns true
+      every { pirtchStore.registration.isRegistrationComplete } returns true
 
       self = insertRecipient(selfAci, ProfileName.fromParts("Tester", "McTesterson"), e164 = selfE164)
     }
@@ -89,8 +89,8 @@ class RecipientTestRule : TestRule {
 
   override fun apply(base: Statement, description: Description): Statement {
     return RuleChain
-      .outerRule(signalStore)
-      .around(signalDatabase)
+      .outerRule(pirtchStore)
+      .around(pirtchDatabase)
       .around(appDependencies)
       .around(extras)
       .apply(base, description)
@@ -114,7 +114,7 @@ class RecipientTestRule : TestRule {
    */
   fun insertOutgoingMessage(id: RecipientId, body: String = "body", sentTimeMillis: Long = System.currentTimeMillis()): Long {
     val recipient = Recipient.resolved(id)
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(recipient)
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(recipient)
     val message = OutgoingMessage(
       recipient = recipient,
       body = body,
@@ -125,7 +125,7 @@ class RecipientTestRule : TestRule {
   }
 
   fun insertOutgoingMessage(message: OutgoingMessage, threadId: Long): Long {
-    return SignalDatabase.messages.insertMessageOutbox(
+    return PirtchDatabase.messages.insertMessageOutbox(
       message = message,
       threadId = threadId,
       forceSms = false,
@@ -138,8 +138,8 @@ class RecipientTestRule : TestRule {
    * Create a thread for [id] if necessary and insert a single normal incoming message.
    */
   fun insertIncomingMessage(id: RecipientId) {
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(id, false)
-    SignalDatabase.messages.insertMessageInbox(
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(id, false)
+    PirtchDatabase.messages.insertMessageInbox(
       IncomingMessage(
         type = MessageType.NORMAL,
         from = id,
@@ -168,28 +168,28 @@ class RecipientTestRule : TestRule {
       .title("Test group")
       .build()
 
-    val groupId: GroupId.V2 = SignalDatabase.groups.create(masterKey, decryptedGroup, null)!!
-    val groupRecipientId = SignalDatabase.recipients.getOrInsertFromGroupId(groupId)
-    SignalDatabase.recipients.setProfileSharing(groupRecipientId, true)
+    val groupId: GroupId.V2 = PirtchDatabase.groups.create(masterKey, decryptedGroup, null)!!
+    val groupRecipientId = PirtchDatabase.recipients.getOrInsertFromGroupId(groupId)
+    PirtchDatabase.recipients.setProfileSharing(groupRecipientId, true)
     return TestGroupInfo(groupId, masterKey, groupRecipientId)
   }
 
   fun setProfileName(id: RecipientId, name: ProfileName) {
-    SignalDatabase.recipients.setProfileName(id, name)
+    PirtchDatabase.recipients.setProfileName(id, name)
     Recipient.live(id).refresh()
   }
 
   private fun insertRecipient(aci: ACI, profileName: ProfileName, profileSharing: Boolean = true, e164: String? = null): RecipientId {
     val id = if (e164 != null) {
-      SignalDatabase.recipients.getAndPossiblyMerge(aci, e164)
+      PirtchDatabase.recipients.getAndPossiblyMerge(aci, e164)
     } else {
-      SignalDatabase.recipients.getOrInsertFromServiceId(aci)
+      PirtchDatabase.recipients.getOrInsertFromServiceId(aci)
     }
-    SignalDatabase.recipients.setProfileName(id, profileName)
-    SignalDatabase.recipients.setProfileKeyIfAbsent(id, ProfileKey(Random.nextBytes(32)))
-    SignalDatabase.recipients.setCapabilities(id, SignalServiceProfile.Capabilities(storage = true, storageServiceEncryptionV2 = true, usernameSyncMessages = true, optionalPhoneNumber = false, adminRemoveAndDelete = true))
-    SignalDatabase.recipients.setProfileSharing(id, profileSharing)
-    SignalDatabase.recipients.markRegistered(id, aci)
+    PirtchDatabase.recipients.setProfileName(id, profileName)
+    PirtchDatabase.recipients.setProfileKeyIfAbsent(id, ProfileKey(Random.nextBytes(32)))
+    PirtchDatabase.recipients.setCapabilities(id, PirtchServiceProfile.Capabilities(storage = true, storageServiceEncryptionV2 = true, usernameSyncMessages = true, optionalPhoneNumber = false, adminRemoveAndDelete = true))
+    PirtchDatabase.recipients.setProfileSharing(id, profileSharing)
+    PirtchDatabase.recipients.markRegistered(id, aci)
     return id
   }
 

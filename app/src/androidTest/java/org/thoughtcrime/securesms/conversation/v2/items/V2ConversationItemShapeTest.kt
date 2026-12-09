@@ -18,7 +18,7 @@ import com.bumptech.glide.RequestManager
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.signal.ringrtc.CallLinkRootKey
 import org.thoughtcrime.securesms.components.voice.VoiceNotePlaybackState
 import org.thoughtcrime.securesms.contactshare.Contact
@@ -41,13 +41,13 @@ import org.thoughtcrime.securesms.mms.StickerSlide
 import org.thoughtcrime.securesms.polls.PollOption
 import org.thoughtcrime.securesms.polls.PollRecord
 import org.thoughtcrime.securesms.recipients.Recipient
-import org.thoughtcrime.securesms.testing.SignalActivityRule
+import org.thoughtcrime.securesms.testing.PirtchActivityRule
 import kotlin.time.Duration.Companion.minutes
 
 class V2ConversationItemShapeTest {
 
   @get:Rule
-  val harness = SignalActivityRule(othersCount = 10)
+  val harness = PirtchActivityRule(othersCount = 10)
 
   @Test
   fun givenNextAndPreviousMessageDoNotExist_whenISetMessageShape_thenIExpectSingle() {
@@ -311,7 +311,7 @@ class V2ConversationItemShapeTest {
 
     override fun onRecipientNameClicked(target: RecipientId) = Unit
 
-    override fun onInviteToSignalClicked() = Unit
+    override fun onInviteToPirtchClicked() = Unit
 
     override fun onActivatePaymentsClicked() = Unit
 
@@ -352,7 +352,7 @@ class V2ConversationItemShapeTest {
 
     override fun onShowUnverifiedProfileSheet(forGroup: Boolean) = Unit
 
-    override fun onUpdateSignalClicked() = Unit
+    override fun onUpdatePirtchClicked() = Unit
 
     override fun onViewResultsClicked(pollId: Long) = Unit
 

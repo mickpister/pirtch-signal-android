@@ -19,15 +19,15 @@ import androidx.navigation.Navigation;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import org.signal.core.util.logging.Log;
-import org.signal.core.ui.logging.LoggingFragment;
-import org.signal.remoteconfig.RemoteConfig;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.core.ui.logging.LoggingFragment;
+import org.pirtch.remoteconfig.RemoteConfig;
 import org.thoughtcrime.securesms.MainActivity;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.jobs.ProfileUploadJob;
-import org.signal.storage.keyvalue.RestoreDecisionStateUtil;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.pirtch.storage.keyvalue.RestoreDecisionStateUtil;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.lock.v2.SvrConstants;
 import org.thoughtcrime.securesms.profiles.AvatarHelper;
 import org.thoughtcrime.securesms.profiles.edit.CreateProfileActivity;
@@ -36,7 +36,7 @@ import org.thoughtcrime.securesms.registration.fragments.RegistrationViewDelegat
 import org.thoughtcrime.securesms.registration.util.RegistrationUtil;
 import org.thoughtcrime.securesms.util.CommunicationActions;
 import org.thoughtcrime.securesms.util.SupportEmailUtil;
-import org.signal.core.ui.util.ViewUtil;
+import org.pirtch.core.ui.util.ViewUtil;
 import org.thoughtcrime.securesms.util.navigation.SafeNavigation;
 import org.thoughtcrime.securesms.util.views.CircularProgressMaterialButton;
 
@@ -186,12 +186,12 @@ public class PinRestoreEntryFragment extends LoggingFragment {
         }))
         .setNeutralButton(R.string.PinRestoreEntryFragment_contact_support, (dialog, which) -> {
           String body = SupportEmailUtil.generateSupportEmailBody(requireContext(),
-                                                                  R.string.PinRestoreEntryFragment_signal_registration_need_help_with_pin,
+                                                                  R.string.PinRestoreEntryFragment_pirtch_registration_need_help_with_pin,
                                                                   null,
                                                                   null);
           CommunicationActions.openEmail(requireContext(),
                                          SupportEmailUtil.getSupportEmailAddress(requireContext()),
-                                         getString(R.string.PinRestoreEntryFragment_signal_registration_need_help_with_pin),
+                                         getString(R.string.PinRestoreEntryFragment_pirtch_registration_need_help_with_pin),
                                          body);
         })
         .setNegativeButton(R.string.PinRestoreEntryFragment_cancel, null)
@@ -217,11 +217,11 @@ public class PinRestoreEntryFragment extends LoggingFragment {
 
   private void handleSuccess() {
     pinButton.cancelSpinning();
-    SignalStore.onboarding().clearAll();
+    PirtchStore.onboarding().clearAll();
 
     Activity activity = requireActivity();
 
-    if (RestoreDecisionStateUtil.isDecisionPending(SignalStore.registration().getRestoreDecisionState())) {
+    if (RestoreDecisionStateUtil.isDecisionPending(PirtchStore.registration().getRestoreDecisionState())) {
       startActivity(MainActivity.clearTop(activity));
     } else if (Recipient.self().getProfileName().isEmpty() || !AvatarHelper.hasAvatar(activity, Recipient.self().getId())) {
       final Intent main    = MainActivity.clearTop(activity);

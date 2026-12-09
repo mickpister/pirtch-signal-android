@@ -30,9 +30,9 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
-import org.signal.core.ui.navigation.TransitionSpecs
-import org.signal.core.util.logging.AndroidLogger
-import org.signal.core.util.logging.Log
+import org.pirtch.core.ui.navigation.TransitionSpecs
+import org.pirtch.core.util.logging.AndroidLogger
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.video.app.batch.BatchTranscodeViewModel
 import org.thoughtcrime.video.app.batch.composables.BatchConfigScreen
 import org.thoughtcrime.video.app.batch.composables.BatchProfileConfigScreen
@@ -42,7 +42,7 @@ import org.thoughtcrime.video.app.transcode.composables.ConfigureEncodingParamet
 import org.thoughtcrime.video.app.transcode.composables.HomeScreen
 import org.thoughtcrime.video.app.transcode.composables.TranscodingScreen
 import org.thoughtcrime.video.app.transcode.composables.VideoSelectionScreen
-import org.thoughtcrime.video.app.ui.theme.SignalTheme
+import org.thoughtcrime.video.app.ui.theme.PirtchTheme
 
 enum class Screen : NavKey {
   Home,
@@ -60,7 +60,7 @@ class MainActivity : ComponentActivity() {
     enableEdgeToEdge()
     Log.initialize(AndroidLogger)
     setContent {
-      SignalTheme {
+      PirtchTheme {
         Surface(
           modifier = Modifier
             .fillMaxSize()

@@ -10,8 +10,8 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/ConversationFragment_dont_show_again"
-        style="@style/Signal.Text.BodyMedium"
-        android:textColor="@color/signal_colorOnSurfaceVariant"
+        style="@style/Pirtch.Text.BodyMedium"
+        android:textColor="@color/pirtch_colorOnSurfaceVariant"
         android:layout_marginStart="24dp"
         android:layout_marginTop="12dp" />
 

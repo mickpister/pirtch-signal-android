@@ -66,7 +66,7 @@ fun BatchProfileConfigScreen(
         onCheckedChange = { useAutoTranscodingSettings = it }
       )
       Text(
-        text = "Match Signal App Transcoding Settings",
+        text = "Match Pirtch App Transcoding Settings",
         style = MaterialTheme.typography.bodySmall
       )
     }

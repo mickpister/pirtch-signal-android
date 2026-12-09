@@ -36,11 +36,11 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.signal.appsettings.notifications.NotificationsSettingsAction
-import org.signal.appsettings.notifications.NotificationsSettingsEvent
-import org.signal.appsettings.notifications.NotificationsSettingsState
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
+import org.pirtch.appsettings.notifications.NotificationsSettingsAction
+import org.pirtch.appsettings.notifications.NotificationsSettingsEvent
+import org.pirtch.appsettings.notifications.NotificationsSettingsState
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
 import org.thoughtcrime.securesms.testing.CoroutineDispatcherRule
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -55,7 +55,7 @@ class NotificationsSettingsViewModelTest {
   private val selfChanges = MutableSharedFlow<Unit>()
 
   /** What the repository reports as stored, so that a test can change a setting and watch it be read back. */
-  private var storedNotifyWhenContactJoinsSignal = false
+  private var storedNotifyWhenContactJoinsPirtch = false
 
   @Before
   fun setUp() {
@@ -66,7 +66,7 @@ class NotificationsSettingsViewModelTest {
     every { NotificationsSettingsRepository.observeSelfChanges() } returns selfChanges
     coEvery { NotificationsSettingsRepository.isTroubleshootingRecommended() } returns false
     every { NotificationsSettingsRepository.getState(any()) } answers {
-      firstArg<NotificationsSettingsState>().copy(notifyWhenContactJoinsSignal = storedNotifyWhenContactJoinsSignal)
+      firstArg<NotificationsSettingsState>().copy(notifyWhenContactJoinsPirtch = storedNotifyWhenContactJoinsPirtch)
     }
 
     every { NotificationsSettingsRepository.setMessageNotificationsEnabled(any()) } just Runs
@@ -81,7 +81,7 @@ class NotificationsSettingsViewModelTest {
     every { NotificationsSettingsRepository.setCallNotificationsEnabled(any()) } just Runs
     every { NotificationsSettingsRepository.setCallRingtone(any()) } just Runs
     every { NotificationsSettingsRepository.setCallVibrateEnabled(any()) } just Runs
-    coEvery { NotificationsSettingsRepository.setNotifyWhenContactJoinsSignal(any()) } answers { storedNotifyWhenContactJoinsSignal = firstArg() }
+    coEvery { NotificationsSettingsRepository.setNotifyWhenContactJoinsPirtch(any()) } answers { storedNotifyWhenContactJoinsPirtch = firstArg() }
     coEvery { NotificationsSettingsRepository.setReactionNotificationsEnabled(any()) } just Runs
     coEvery { NotificationsSettingsRepository.setUnreadReminderEnabled(any()) } just Runs
     coEvery { NotificationsSettingsRepository.resetSettings() } just Runs
@@ -122,31 +122,31 @@ class NotificationsSettingsViewModelTest {
   @Test
   fun `a change to the local user's recipient reads the settings back`() = runTest(testDispatcher) {
     val viewModel = createViewModel()
-    storedNotifyWhenContactJoinsSignal = true
+    storedNotifyWhenContactJoinsPirtch = true
 
     selfChanges.emit(Unit)
 
-    assertThat(viewModel.state.value.notifyWhenContactJoinsSignal).isTrue()
+    assertThat(viewModel.state.value.notifyWhenContactJoinsPirtch).isTrue()
   }
 
   @Test
   fun `ScreenResumed reads the settings back`() = runTest(testDispatcher) {
     val viewModel = createViewModel()
-    storedNotifyWhenContactJoinsSignal = true
+    storedNotifyWhenContactJoinsPirtch = true
 
     viewModel.onEvent(NotificationsSettingsEvent.ScreenResumed)
 
-    assertThat(viewModel.state.value.notifyWhenContactJoinsSignal).isTrue()
+    assertThat(viewModel.state.value.notifyWhenContactJoinsPirtch).isTrue()
   }
 
   @Test
   fun `changing a setting stores it and reads it back`() = runTest(testDispatcher) {
     val viewModel = createViewModel()
 
-    viewModel.onEvent(NotificationsSettingsEvent.ContactJoinsSignalToggled(true))
+    viewModel.onEvent(NotificationsSettingsEvent.ContactJoinsPirtchToggled(true))
 
-    coVerify { NotificationsSettingsRepository.setNotifyWhenContactJoinsSignal(true) }
-    assertThat(viewModel.state.value.notifyWhenContactJoinsSignal).isTrue()
+    coVerify { NotificationsSettingsRepository.setNotifyWhenContactJoinsPirtch(true) }
+    assertThat(viewModel.state.value.notifyWhenContactJoinsPirtch).isTrue()
   }
 
   @Test

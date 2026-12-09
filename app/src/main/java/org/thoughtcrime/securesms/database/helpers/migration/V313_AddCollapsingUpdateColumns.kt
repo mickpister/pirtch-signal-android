@@ -7,7 +7,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Adds the columns and indexes necessary for collapsing updates
  */
 @Suppress("ClassName")
-object V313_AddCollapsingUpdateColumns : SignalDatabaseMigration {
+object V313_AddCollapsingUpdateColumns : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("ALTER TABLE message ADD COLUMN collapsed_state INTEGER DEFAULT 0")
     db.execSQL("ALTER TABLE message ADD COLUMN collapsed_head_id INTEGER DEFAULT 0")

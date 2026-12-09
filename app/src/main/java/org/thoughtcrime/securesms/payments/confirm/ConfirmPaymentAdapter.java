@@ -11,12 +11,12 @@ import com.airbnb.lottie.LottieAnimationView;
 
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.payments.confirm.ConfirmPaymentState.Status;
-import org.signal.core.ui.util.SpanUtil;
+import org.pirtch.core.ui.util.SpanUtil;
 import org.thoughtcrime.securesms.util.adapter.mapping.MappingAdapter;
 import org.thoughtcrime.securesms.util.adapter.mapping.MappingModel;
 import org.thoughtcrime.securesms.util.adapter.mapping.MappingViewHolder;
-import org.whispersystems.signalservice.api.payments.FormatterOptions;
-import org.whispersystems.signalservice.api.payments.Money;
+import org.whispersystems.pirtchservice.api.payments.FormatterOptions;
+import org.whispersystems.pirtchservice.api.payments.Money;
 
 public class ConfirmPaymentAdapter extends MappingAdapter {
   public ConfirmPaymentAdapter(@NonNull Callbacks callbacks) {
@@ -124,7 +124,7 @@ public class ConfirmPaymentAdapter extends MappingAdapter {
         case SUBMITTING: return context.getString(R.string.ConfirmPayment__submitting_payment);
         case PROCESSING: return context.getString(R.string.ConfirmPayment__processing_payment);
         case DONE:       return context.getString(R.string.ConfirmPayment__payment_complete);
-        case ERROR:      return SpanUtil.color(ContextCompat.getColor(context, R.color.signal_alert_primary), context.getString(R.string.ConfirmPayment__payment_failed));
+        case ERROR:      return SpanUtil.color(ContextCompat.getColor(context, R.color.pirtch_alert_primary), context.getString(R.string.ConfirmPayment__payment_failed));
         case TIMEOUT:    return context.getString(R.string.ConfirmPayment__payment_will_continue_processing);
       }
       throw new AssertionError();

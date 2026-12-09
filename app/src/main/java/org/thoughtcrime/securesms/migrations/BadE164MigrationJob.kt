@@ -1,16 +1,16 @@
 package org.thoughtcrime.securesms.migrations
 
 import android.database.sqlite.SQLiteConstraintException
-import org.signal.core.database.delete
-import org.signal.core.database.select
-import org.signal.core.database.update
-import org.signal.core.database.withinTransaction
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToList
-import org.signal.core.util.requireLong
-import org.signal.core.util.requireNonNullString
+import org.pirtch.core.database.delete
+import org.pirtch.core.database.select
+import org.pirtch.core.database.update
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.requireNonNullString
 import org.thoughtcrime.securesms.database.MessageTable
 import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.database.RecipientTable.Companion.ACI_COLUMN
@@ -18,9 +18,9 @@ import org.thoughtcrime.securesms.database.RecipientTable.Companion.E164
 import org.thoughtcrime.securesms.database.RecipientTable.Companion.ID
 import org.thoughtcrime.securesms.database.RecipientTable.Companion.PNI_COLUMN
 import org.thoughtcrime.securesms.database.RecipientTable.Companion.TABLE_NAME
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.jobmanager.Job
-import org.thoughtcrime.securesms.util.SignalE164Util
+import org.thoughtcrime.securesms.util.PirtchE164Util
 
 /**
  * Through testing, we've discovered that some badly-formatted e164's wound up in the e164 column of the recipient table.
@@ -64,15 +64,15 @@ internal class BadE164MigrationJob(
   override fun performMigration() {
     val stopwatch = Stopwatch("bad-e164")
 
-    val invalidWithOtherIdentifiersCount = SignalDatabase.recipients.removeInvalidE164sFromRecipientsWithOtherIdentifiers()
+    val invalidWithOtherIdentifiersCount = PirtchDatabase.recipients.removeInvalidE164sFromRecipientsWithOtherIdentifiers()
     Log.d(TAG, "Removed $invalidWithOtherIdentifiersCount invalid e164's from recipients that had another identifier.")
     stopwatch.split("alt-id")
 
-    val invalidWithNoMessagesCount = SignalDatabase.recipients.deleteRecipientsWithInvalidE164sAndNoMessages()
+    val invalidWithNoMessagesCount = PirtchDatabase.recipients.deleteRecipientsWithInvalidE164sAndNoMessages()
     Log.d(TAG, "Deleted $invalidWithNoMessagesCount recipients with invalid e164's and no messages.")
     stopwatch.split("no-msg")
 
-    val invalidEntries = SignalDatabase.recipients.getRecipientsWithInvalidE164s()
+    val invalidEntries = PirtchDatabase.recipients.getRecipientsWithInvalidE164s()
     stopwatch.split("fetch-invalid")
     if (invalidEntries.isEmpty()) {
       Log.d(TAG, "No more invalid e164s, we're done.")
@@ -89,7 +89,7 @@ internal class BadE164MigrationJob(
         continue
       }
 
-      val formattedNumber = SignalE164Util.formatAsE164(entry.e164)
+      val formattedNumber = PirtchE164Util.formatAsE164(entry.e164)
       if (formattedNumber == null) {
         Log.w(TAG, "We have encountered an e164-only recipient, with messages, whose value characters are all valid, but still remains completely unparsable.")
         continue
@@ -100,7 +100,7 @@ internal class BadE164MigrationJob(
         continue
       }
 
-      SignalDatabase.recipients.updateE164(entry.id, entry.e164)
+      PirtchDatabase.recipients.updateE164(entry.id, entry.e164)
       Log.w(TAG, "Update the E164 to the new, formatted number.")
     }
 

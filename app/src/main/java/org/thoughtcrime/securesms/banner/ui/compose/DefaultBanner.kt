@@ -33,12 +33,12 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.util.isNotNullOrBlank
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.util.isNotNullOrBlank
 import org.thoughtcrime.securesms.R
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * A layout intended to display an in-app notification at the top of their screen,
@@ -64,7 +64,7 @@ fun DefaultBanner(
       .clip(RoundedCornerShape(24.dp))
       .background(
         color = when (importance) {
-          Importance.NORMAL -> colorResource(CoreUiR.color.signal_colorSurface2)
+          Importance.NORMAL -> colorResource(CoreUiR.color.pirtch_colorSurface2)
           Importance.ERROR -> colorResource(id = R.color.reminder_background)
         }
       )
@@ -86,7 +86,7 @@ fun DefaultBanner(
                 text = title,
                 color = when (importance) {
                   Importance.NORMAL -> MaterialTheme.colorScheme.onSurface
-                  Importance.ERROR -> if (isDarkTheme) Color(0xFFC79869) else colorResource(id = CoreUiR.color.signal_light_colorOnSurface)
+                  Importance.ERROR -> if (isDarkTheme) Color(0xFFC79869) else colorResource(id = CoreUiR.color.pirtch_light_colorOnSurface)
                 },
                 style = MaterialTheme.typography.bodyLarge
               )
@@ -96,7 +96,7 @@ fun DefaultBanner(
               text = body,
               color = when (importance) {
                 Importance.NORMAL -> MaterialTheme.colorScheme.onSurfaceVariant
-                Importance.ERROR -> if (isDarkTheme) Color(0xFFC79869) else colorResource(id = CoreUiR.color.signal_light_colorOnSurface)
+                Importance.ERROR -> if (isDarkTheme) Color(0xFFC79869) else colorResource(id = CoreUiR.color.pirtch_light_colorOnSurface)
               },
               style = MaterialTheme.typography.bodyMedium
             )
@@ -107,7 +107,7 @@ fun DefaultBanner(
                   progress = { progressPercent / 100f },
                   color = when (importance) {
                     Importance.NORMAL -> MaterialTheme.colorScheme.primary
-                    Importance.ERROR -> colorResource(id = CoreUiR.color.signal_light_colorPrimary)
+                    Importance.ERROR -> colorResource(id = CoreUiR.color.pirtch_light_colorPrimary)
                   },
                   trackColor = MaterialTheme.colorScheme.primaryContainer,
                   modifier = Modifier
@@ -118,7 +118,7 @@ fun DefaultBanner(
                 LinearProgressIndicator(
                   color = when (importance) {
                     Importance.NORMAL -> MaterialTheme.colorScheme.primary
-                    Importance.ERROR -> colorResource(id = CoreUiR.color.signal_light_colorPrimary)
+                    Importance.ERROR -> colorResource(id = CoreUiR.color.pirtch_light_colorPrimary)
                   },
                   trackColor = MaterialTheme.colorScheme.primaryContainer,
                   modifier = Modifier.padding(vertical = 12.dp)
@@ -130,7 +130,7 @@ fun DefaultBanner(
               style = MaterialTheme.typography.bodySmall,
               color = when (importance) {
                 Importance.NORMAL -> MaterialTheme.colorScheme.onSurfaceVariant
-                Importance.ERROR -> if (isDarkTheme) Color(0xFFC79869) else colorResource(id = CoreUiR.color.signal_light_colorOnSurface)
+                Importance.ERROR -> if (isDarkTheme) Color(0xFFC79869) else colorResource(id = CoreUiR.color.pirtch_light_colorOnSurface)
               }
             )
           }
@@ -145,11 +145,11 @@ fun DefaultBanner(
                 modifier = Modifier.size(40.dp)
               ) {
                 Icon(
-                  imageVector = SignalIcons.X.imageVector,
+                  imageVector = PirtchIcons.X.imageVector,
                   contentDescription = stringResource(id = R.string.DefaultBanner__cancel),
                   tint = when (importance) {
                     Importance.NORMAL -> MaterialTheme.colorScheme.onSurfaceVariant
-                    Importance.ERROR -> colorResource(id = CoreUiR.color.signal_colorOnSurface)
+                    Importance.ERROR -> colorResource(id = CoreUiR.color.pirtch_colorOnSurface)
                   }
                 )
               }
@@ -167,12 +167,12 @@ fun DefaultBanner(
               onClick = action.onClick,
               colors = when (importance) {
                 Importance.NORMAL -> ButtonDefaults.textButtonColors(
-                  containerColor = colorResource(CoreUiR.color.signal_colorSurface5),
+                  containerColor = colorResource(CoreUiR.color.pirtch_colorSurface5),
                   contentColor = MaterialTheme.colorScheme.onSurface
                 )
                 Importance.ERROR -> ButtonDefaults.textButtonColors(
                   containerColor = if (isDarkTheme) Color(0xFF392D22) else Color(0xFFF5E1B8),
-                  contentColor = if (isDarkTheme) Color(0xFFC79869) else colorResource(id = CoreUiR.color.signal_colorNeutralInverse)
+                  contentColor = if (isDarkTheme) Color(0xFFC79869) else colorResource(id = CoreUiR.color.pirtch_colorNeutralInverse)
                 )
               },
               modifier = Modifier.padding(horizontal = 8.dp)
@@ -223,7 +223,7 @@ private fun ForcedUpgradePreview() {
   Previews.Preview {
     DefaultBanner(
       title = null,
-      body = stringResource(id = R.string.OutdatedBuildReminder_your_version_of_signal_will_expire_today),
+      body = stringResource(id = R.string.OutdatedBuildReminder_your_version_of_pirtch_will_expire_today),
       importance = Importance.ERROR,
       onDismissListener = {},
       onHideListener = { },

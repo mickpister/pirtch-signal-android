@@ -7,9 +7,9 @@ import androidx.appcompat.app.AlertDialog;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.components.settings.app.AppSettingsActivity;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 
 public class DeviceProvisioningActivity extends PassphraseRequiredActivity {
 
@@ -22,7 +22,7 @@ public class DeviceProvisioningActivity extends PassphraseRequiredActivity {
 
   @Override
   protected void onCreate(Bundle bundle, boolean ready) {
-    if (SignalStore.account().isLinkedDevice()) {
+    if (PirtchStore.account().isLinkedDevice()) {
       Log.i(TAG, "Cannot link a device from a linked device. Ignoring provisioning intent.");
       startActivity(MainActivity.clearTop(this));
       finish();
@@ -30,8 +30,8 @@ public class DeviceProvisioningActivity extends PassphraseRequiredActivity {
     }
 
     AlertDialog dialog = new MaterialAlertDialogBuilder(this)
-        .setTitle(getString(R.string.DeviceProvisioningActivity_link_a_signal_device))
-        .setMessage(getString(R.string.DeviceProvisioningActivity_to_link_a_desktop_or_ipad_to_this_signal_account))
+        .setTitle(getString(R.string.DeviceProvisioningActivity_link_a_pirtch_device))
+        .setMessage(getString(R.string.DeviceProvisioningActivity_to_link_a_desktop_or_ipad_to_this_pirtch_account))
         .setPositiveButton(R.string.DeviceProvisioningActivity_continue, (dialog1, which) -> {
           startActivity(AppSettingsActivity.linkedDevices(this));
           finish();

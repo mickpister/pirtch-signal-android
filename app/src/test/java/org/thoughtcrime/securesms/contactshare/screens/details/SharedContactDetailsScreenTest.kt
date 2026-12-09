@@ -23,9 +23,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.CoreUiDependenciesRule
-import org.signal.core.ui.compose.theme.SignalTheme
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.CoreUiDependenciesRule
+import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.thoughtcrime.securesms.contactshare.screens.details.SharedContactDetailsState.ContactAction
 import org.thoughtcrime.securesms.contactshare.screens.details.SharedContactDetailsState.ContextMenu
 import org.thoughtcrime.securesms.contactshare.screens.details.SharedContactDetailsState.DetailAction
@@ -67,7 +67,7 @@ class SharedContactDetailsScreenTest {
 
   @Test
   fun `call buttons only render for a contact that can be reached`() {
-    setContent(createState(isOnSignal = true))
+    setContent(createState(isOnPirtch = true))
 
     composeTestRule.onNodeWithTag(SharedContactDetailsTestTags.MESSAGE_BUTTON).assertIsDisplayed()
     composeTestRule.onNodeWithTag(SharedContactDetailsTestTags.VIDEO_CALL_BUTTON).assertIsDisplayed()
@@ -76,7 +76,7 @@ class SharedContactDetailsScreenTest {
 
   @Test
   fun `call buttons are hidden when no number matched a recipient`() {
-    setContent(createState(isOnSignal = false))
+    setContent(createState(isOnPirtch = false))
 
     assertNotRendered(SharedContactDetailsTestTags.MESSAGE_BUTTON)
     assertNotRendered(SharedContactDetailsTestTags.VIDEO_CALL_BUTTON)
@@ -85,7 +85,7 @@ class SharedContactDetailsScreenTest {
 
   @Test
   fun `the call buttons emit their own events`() {
-    val events = setContent(createState(isOnSignal = true))
+    val events = setContent(createState(isOnPirtch = true))
 
     composeTestRule.onNodeWithTag(SharedContactDetailsTestTags.MESSAGE_BUTTON).performClick()
     composeTestRule.onNodeWithTag(SharedContactDetailsTestTags.VIDEO_CALL_BUTTON).performClick()
@@ -116,9 +116,9 @@ class SharedContactDetailsScreenTest {
 
   @Test
   fun `the company renders under the name rather than as a row`() {
-    setContent(createState(organization = "Signal Messenger"))
+    setContent(createState(organization = "Pirtch Messenger"))
 
-    composeTestRule.onNodeWithText("Signal Messenger").assertIsDisplayed()
+    composeTestRule.onNodeWithText("Pirtch Messenger").assertIsDisplayed()
   }
 
   @Test
@@ -140,7 +140,7 @@ class SharedContactDetailsScreenTest {
     val emitted = mutableListOf<SharedContactDetailsEvent>()
 
     composeTestRule.setContent {
-      SignalTheme {
+      PirtchTheme {
         SharedContactDetailsScreen(state = state, onEvent = { emitted += it })
       }
     }
@@ -149,14 +149,14 @@ class SharedContactDetailsScreenTest {
   }
 
   private fun createState(
-    isOnSignal: Boolean = false,
+    isOnPirtch: Boolean = false,
     organization: String? = null,
     contextMenu: ContextMenu? = null
   ): SharedContactDetailsState {
     return SharedContactDetailsState(
       displayName = "Paige Hall",
       organization = organization,
-      signalRecipientId = if (isOnSignal) RecipientId.from(1L) else null,
+      pirtchRecipientId = if (isOnPirtch) RecipientId.from(1L) else null,
       actions = listOf(ContactAction.ADD_TO_PHONE_CONTACTS),
       details = listOf(
         DetailRow("phone:0", listOf("+1 510-123-4567"), "Mobile", DetailKind.PHONE),

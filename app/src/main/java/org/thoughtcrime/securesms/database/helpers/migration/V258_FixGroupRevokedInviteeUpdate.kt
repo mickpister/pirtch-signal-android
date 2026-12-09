@@ -8,12 +8,12 @@ package org.thoughtcrime.securesms.database.helpers.migration
 import android.app.Application
 import androidx.core.content.contentValuesOf
 import okio.IOException
-import org.signal.archive.proto.GroupInvitationRevokedUpdate
-import org.signal.core.models.ServiceId
-import org.signal.core.util.forEach
-import org.signal.core.util.logging.Log
-import org.signal.core.util.requireBlob
-import org.signal.core.util.requireLong
+import org.pirtch.archive.proto.GroupInvitationRevokedUpdate
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.util.forEach
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.requireBlob
+import org.pirtch.core.util.requireLong
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 import org.thoughtcrime.securesms.database.model.databaseprotos.MessageExtras
 
@@ -22,7 +22,7 @@ import org.thoughtcrime.securesms.database.model.databaseprotos.MessageExtras
  * [GroupInvitationRevokedUpdate.Invitee] in [GroupInvitationRevokedUpdate].
  */
 @Suppress("ClassName")
-object V258_FixGroupRevokedInviteeUpdate : SignalDatabaseMigration {
+object V258_FixGroupRevokedInviteeUpdate : PirtchDatabaseMigration {
 
   private val TAG = Log.tag(V258_FixGroupRevokedInviteeUpdate::class)
 

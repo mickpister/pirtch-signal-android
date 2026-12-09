@@ -23,8 +23,8 @@ import androidx.core.widget.ImageViewCompat;
 import com.bumptech.glide.RequestManager;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.glide.decryptableuri.DecryptableUri;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.glide.decryptableuri.DecryptableUri;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.contactshare.Contact;
 import org.thoughtcrime.securesms.contactshare.ContactUtil;
@@ -36,7 +36,7 @@ import org.thoughtcrime.securesms.database.RecipientTable;
 import org.thoughtcrime.securesms.recipients.LiveRecipient;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.recipients.RecipientForeverObserver;
-import org.signal.core.ui.util.ViewUtil;
+import org.pirtch.core.ui.util.ViewUtil;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -313,7 +313,7 @@ public class SharedContactView extends LinearLayout implements RecipientForeverO
     addToGroupButtonView.setVisibility(GONE);
     addToGroupButtonView.setOnClickListener(null);
 
-    if (presentation.isOnSignal()) {
+    if (presentation.isOnPirtch()) {
       actionButtonView.setText(R.string.SharedContactView_message_button);
       actionButtonView.setOnClickListener(v -> {
         if (eventListener != null) {
@@ -330,7 +330,7 @@ public class SharedContactView extends LinearLayout implements RecipientForeverO
         });
       }
     } else if (isSystemContact) {
-      actionButtonView.setText(R.string.SharedContactView_invite_to_signal);
+      actionButtonView.setText(R.string.SharedContactView_invite_to_pirtch);
       actionButtonView.setOnClickListener(v -> {
         if (eventListener != null) {
           eventListener.onInviteClicked(contact);

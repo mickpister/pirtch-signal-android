@@ -2,7 +2,7 @@ package org.thoughtcrime.securesms.util
 
 import android.content.Context
 import android.text.format.DateFormat
-import org.signal.locale.AppLocale
+import org.pirtch.locale.AppLocale
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale

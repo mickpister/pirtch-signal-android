@@ -7,7 +7,7 @@ import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.setFragmentResult
-import org.signal.core.ui.enableEdgeToEdge
+import org.pirtch.core.ui.enableEdgeToEdge
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.stories.Stories
 import org.thoughtcrime.securesms.util.fragments.findListener
@@ -17,7 +17,7 @@ class MultiselectForwardFullScreenDialogFragment : DialogFragment(), Multiselect
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
 
-    setStyle(STYLE_NO_FRAME, R.style.Signal_DayNight_Dialog_FullScreen)
+    setStyle(STYLE_NO_FRAME, R.style.Pirtch_DayNight_Dialog_FullScreen)
   }
 
   override fun onGetLayoutInflater(savedInstanceState: Bundle?): LayoutInflater {
@@ -46,7 +46,7 @@ class MultiselectForwardFullScreenDialogFragment : DialogFragment(), Multiselect
   }
 
   override fun getDialogBackgroundColor(): Int {
-    return ContextCompat.getColor(requireContext(), R.color.signal_background_primary)
+    return ContextCompat.getColor(requireContext(), R.color.pirtch_background_primary)
   }
 
   override fun getStorySendRequirements(): Stories.MediaTransform.SendRequirements? {

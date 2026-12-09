@@ -20,9 +20,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.util.logging.Log
-import org.signal.donations.InAppPaymentType
-import org.signal.donations.PaymentSourceType
+import org.pirtch.core.util.logging.Log
+import org.pirtch.donations.InAppPaymentType
+import org.pirtch.donations.PaymentSourceType
 import org.thoughtcrime.securesms.backup.v2.BackupRepository
 import org.thoughtcrime.securesms.backup.v2.MessageBackupTier
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository
@@ -30,7 +30,7 @@ import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaym
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsTestRule
 import org.thoughtcrime.securesms.database.InAppPaymentTable
 import org.thoughtcrime.securesms.database.RecipientTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.database.model.databaseprotos.BadgeList
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
@@ -38,12 +38,12 @@ import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
-import org.thoughtcrime.securesms.testutil.MockSignalStoreRule
+import org.thoughtcrime.securesms.testutil.MockPirtchStoreRule
 import org.thoughtcrime.securesms.testutil.SystemOutLogger
-import org.whispersystems.signalservice.api.subscriptions.ActiveSubscription
-import org.whispersystems.signalservice.api.subscriptions.ActiveSubscription.ChargeFailure
-import org.whispersystems.signalservice.api.subscriptions.SubscriberId
-import org.whispersystems.signalservice.internal.push.WhoAmIResponse
+import org.whispersystems.pirtchservice.api.subscriptions.ActiveSubscription
+import org.whispersystems.pirtchservice.api.subscriptions.ActiveSubscription.ChargeFailure
+import org.whispersystems.pirtchservice.api.subscriptions.SubscriberId
+import org.whispersystems.pirtchservice.internal.push.WhoAmIResponse
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -52,7 +52,7 @@ import kotlin.time.Duration.Companion.milliseconds
 class InAppPaymentRecurringContextJobTest {
 
   @get:Rule
-  val mockSignalStore = MockSignalStoreRule()
+  val mockPirtchStore = MockPirtchStoreRule()
 
   @get:Rule
   val appDependencies = MockAppDependenciesRule()
@@ -66,12 +66,12 @@ class InAppPaymentRecurringContextJobTest {
   fun setUp() {
     Log.initialize(SystemOutLogger())
 
-    every { mockSignalStore.account.isRegistered } returns true
-    every { mockSignalStore.account.isLinkedDevice } returns false
-    every { mockSignalStore.inAppPayments.setLastEndOfPeriod(any()) } returns Unit
+    every { mockPirtchStore.account.isRegistered } returns true
+    every { mockPirtchStore.account.isLinkedDevice } returns false
+    every { mockPirtchStore.inAppPayments.setLastEndOfPeriod(any()) } returns Unit
 
     recipientTable = mockk(relaxed = true)
-    every { SignalDatabase.recipients } returns recipientTable
+    every { PirtchDatabase.recipients } returns recipientTable
 
     mockkObject(Recipient)
     every { Recipient.self() } returns Recipient()
@@ -105,7 +105,7 @@ class InAppPaymentRecurringContextJobTest {
 
   @Test
   fun `Given user is unregistered, when I run then I expect failure`() {
-    every { mockSignalStore.account.isRegistered } returns true
+    every { mockPirtchStore.account.isRegistered } returns true
 
     val iap = insertInAppPayment()
     val job = InAppPaymentRecurringContextJob.create(iap)
@@ -121,7 +121,7 @@ class InAppPaymentRecurringContextJobTest {
     val job = InAppPaymentRecurringContextJob.create(iap)
 
     job.onAdded()
-    val updatedIap = SignalDatabase.inAppPayments.getById(iap.id)
+    val updatedIap = PirtchDatabase.inAppPayments.getById(iap.id)
 
     assertThat(updatedIap?.state).isEqualTo(InAppPaymentTable.State.PENDING)
   }
@@ -132,7 +132,7 @@ class InAppPaymentRecurringContextJobTest {
     val job = InAppPaymentRecurringContextJob.create(iap)
 
     job.onFailure()
-    val updatedIap = SignalDatabase.inAppPayments.getById(iap.id)
+    val updatedIap = PirtchDatabase.inAppPayments.getById(iap.id)
 
     assertThat(updatedIap?.state).isEqualTo(InAppPaymentTable.State.END)
     assertThat(updatedIap?.data?.error).isNotNull()
@@ -173,7 +173,7 @@ class InAppPaymentRecurringContextJobTest {
 
   @Test
   fun `Given a linked device, when I run for a donation, then I expect success`() {
-    every { mockSignalStore.account.isLinkedDevice } returns true
+    every { mockPirtchStore.account.isLinkedDevice } returns true
 
     val activeSubscription = inAppPaymentsTestRule.createActiveSubscription()
     inAppPaymentsTestRule.initializeActiveSubscriptionMock(activeSubscription = activeSubscription)
@@ -188,7 +188,7 @@ class InAppPaymentRecurringContextJobTest {
 
   @Test
   fun `Given a linked device, when I run for a backup, then I expect failure`() {
-    every { mockSignalStore.account.isLinkedDevice } returns true
+    every { mockPirtchStore.account.isLinkedDevice } returns true
 
     val activeSubscription = inAppPaymentsTestRule.createActiveSubscription()
     inAppPaymentsTestRule.initializeActiveSubscriptionMock(activeSubscription = activeSubscription)
@@ -325,7 +325,7 @@ class InAppPaymentRecurringContextJobTest {
     inAppPaymentsTestRule.initializeActiveSubscriptionMock(activeSubscription = sub)
 
     val result = job.run()
-    val updatedIap = SignalDatabase.inAppPayments.getById(iap.id)
+    val updatedIap = PirtchDatabase.inAppPayments.getById(iap.id)
 
     assertThat(updatedIap?.data?.error?.data_).isEqualTo(InAppPaymentKeepAliveJob.KEEP_ALIVE)
     assertThat(updatedIap?.state).isEqualTo(InAppPaymentTable.State.PENDING)
@@ -346,7 +346,7 @@ class InAppPaymentRecurringContextJobTest {
 
     val result = job.run()
 
-    val updatedIap = SignalDatabase.inAppPayments.getById(iap.id)
+    val updatedIap = PirtchDatabase.inAppPayments.getById(iap.id)
     assertThat(updatedIap?.data?.error?.data_).isEqualTo("past_due")
     assertThat(updatedIap?.state).isEqualTo(InAppPaymentTable.State.END)
     assertThat(result.isFailure).isTrue()
@@ -370,7 +370,7 @@ class InAppPaymentRecurringContextJobTest {
 
     val result = job.run()
 
-    val updatedIap = SignalDatabase.inAppPayments.getById(iap.id)
+    val updatedIap = PirtchDatabase.inAppPayments.getById(iap.id)
     assertThat(updatedIap?.data?.error?.data_).isEqualTo("test")
     assertThat(updatedIap?.state).isEqualTo(InAppPaymentTable.State.END)
     assertThat(result.isFailure).isTrue()
@@ -391,7 +391,7 @@ class InAppPaymentRecurringContextJobTest {
     inAppPaymentsTestRule.initializeActiveSubscriptionMock(activeSubscription = sub)
 
     val result = job.run()
-    val updatedIap = SignalDatabase.inAppPayments.getById(iap.id)
+    val updatedIap = PirtchDatabase.inAppPayments.getById(iap.id)
 
     assertThat(updatedIap?.data?.error).isNull()
     assertThat(updatedIap?.state).isEqualTo(InAppPaymentTable.State.PENDING)
@@ -412,7 +412,7 @@ class InAppPaymentRecurringContextJobTest {
     inAppPaymentsTestRule.initializeActiveSubscriptionMock(activeSubscription = sub)
 
     val result = job.run()
-    val updatedIap = SignalDatabase.inAppPayments.getById(iap.id)
+    val updatedIap = PirtchDatabase.inAppPayments.getById(iap.id)
 
     assertThat(updatedIap?.data?.error?.data_).isEqualTo("test")
     assertThat(updatedIap?.state).isEqualTo(InAppPaymentTable.State.END)
@@ -439,7 +439,7 @@ class InAppPaymentRecurringContextJobTest {
     inAppPaymentsTestRule.initializeActiveSubscriptionMock(activeSubscription = sub)
 
     val result = job.run()
-    val updatedIap = SignalDatabase.inAppPayments.getById(iap.id)
+    val updatedIap = PirtchDatabase.inAppPayments.getById(iap.id)
 
     assertThat(updatedIap?.data?.cancellation?.reason).isEqualTo(InAppPaymentData.Cancellation.Reason.CANCELED)
     assertThat(updatedIap?.data?.cancellation?.chargeFailure).isEqualTo(chargeFailure.toInAppPaymentDataChargeFailure())
@@ -452,7 +452,7 @@ class InAppPaymentRecurringContextJobTest {
     val activeSubscription = inAppPaymentsTestRule.createActiveSubscription()
     inAppPaymentsTestRule.initializeActiveSubscriptionMock(activeSubscription = activeSubscription)
 
-    every { AppDependencies.signalServiceAccountManager.whoAmI } returns mockk {
+    every { AppDependencies.pirtchServiceAccountManager.whoAmI } returns mockk {
       every { entitlements } returns WhoAmIResponse.Entitlements(
         badges = listOf(WhoAmIResponse.BadgeEntitlement("2000", false, Long.MAX_VALUE))
       )
@@ -475,7 +475,7 @@ class InAppPaymentRecurringContextJobTest {
     val activeSubscription = inAppPaymentsTestRule.createActiveSubscription()
     inAppPaymentsTestRule.initializeActiveSubscriptionMock(activeSubscription = activeSubscription)
 
-    every { AppDependencies.signalServiceAccountManager.whoAmI } returns mockk {
+    every { AppDependencies.pirtchServiceAccountManager.whoAmI } returns mockk {
       every { entitlements } returns WhoAmIResponse.Entitlements(
         backup = WhoAmIResponse.BackupEntitlement(201L, Long.MAX_VALUE)
       )
@@ -484,7 +484,7 @@ class InAppPaymentRecurringContextJobTest {
     mockkObject(BackupRepository)
     every { BackupRepository.getBackupTier() } returns MessageBackupTier.PAID.right()
     every { BackupRepository.resetInitializedStateAndAuthCredentials() } returns Unit
-    every { mockSignalStore.backup.backupTier } returns null
+    every { mockPirtchStore.backup.backupTier } returns null
 
     val iap = insertInAppPayment(
       type = InAppPaymentType.RECURRING_BACKUP
@@ -512,7 +512,7 @@ class InAppPaymentRecurringContextJobTest {
     assertThat(result.isRetry).isTrue()
     verify(atLeast = 0, atMost = 0) { AppDependencies.clientZkReceiptOperations.receiveReceiptCredential(any(), any()) }
 
-    val updatedIap = SignalDatabase.inAppPayments.getById(iap.id)
+    val updatedIap = PirtchDatabase.inAppPayments.getById(iap.id)
     assertThat(updatedIap?.state).isEqualTo(InAppPaymentTable.State.PENDING)
     assertThat(updatedIap?.data?.error?.type).isNull()
   }
@@ -531,7 +531,7 @@ class InAppPaymentRecurringContextJobTest {
     assertThat(result.isFailure).isTrue()
     verify(atLeast = 0, atMost = 0) { AppDependencies.clientZkReceiptOperations.receiveReceiptCredential(any(), any()) }
 
-    val updatedIap = SignalDatabase.inAppPayments.getById(iap.id)
+    val updatedIap = PirtchDatabase.inAppPayments.getById(iap.id)
     assertThat(updatedIap?.state).isEqualTo(InAppPaymentTable.State.END)
     assertThat(updatedIap?.data?.error?.type).isEqualTo(InAppPaymentData.Error.Type.REDEMPTION)
   }
@@ -550,7 +550,7 @@ class InAppPaymentRecurringContextJobTest {
     assertThat(result.isRetry).isTrue()
     verify(atLeast = 0, atMost = 0) { AppDependencies.clientZkReceiptOperations.receiveReceiptCredential(any(), any()) }
 
-    val updatedIap = SignalDatabase.inAppPayments.getById(iap.id)
+    val updatedIap = PirtchDatabase.inAppPayments.getById(iap.id)
     assertThat(updatedIap?.state).isEqualTo(InAppPaymentTable.State.PENDING)
     assertThat(updatedIap?.data?.error?.type).isNull()
   }
@@ -569,7 +569,7 @@ class InAppPaymentRecurringContextJobTest {
     assertThat(result.isFailure).isTrue()
     verify(atLeast = 0, atMost = 0) { AppDependencies.clientZkReceiptOperations.receiveReceiptCredential(any(), any()) }
 
-    val updatedIap = SignalDatabase.inAppPayments.getById(iap.id)
+    val updatedIap = PirtchDatabase.inAppPayments.getById(iap.id)
     assertThat(updatedIap?.state).isEqualTo(InAppPaymentTable.State.END)
     assertThat(updatedIap?.data?.error?.type).isEqualTo(InAppPaymentData.Error.Type.REDEMPTION)
   }
@@ -588,7 +588,7 @@ class InAppPaymentRecurringContextJobTest {
     assertThat(result.isFailure).isTrue()
     verify(atLeast = 0, atMost = 0) { AppDependencies.clientZkReceiptOperations.receiveReceiptCredential(any(), any()) }
 
-    val updatedIap = SignalDatabase.inAppPayments.getById(iap.id)
+    val updatedIap = PirtchDatabase.inAppPayments.getById(iap.id)
     assertThat(updatedIap?.state).isEqualTo(InAppPaymentTable.State.END)
     assertThat(updatedIap?.data?.error?.type).isEqualTo(InAppPaymentData.Error.Type.REDEMPTION)
   }
@@ -607,7 +607,7 @@ class InAppPaymentRecurringContextJobTest {
     assertThat(result.isFailure).isTrue()
     verify(atLeast = 0, atMost = 0) { AppDependencies.clientZkReceiptOperations.receiveReceiptCredential(any(), any()) }
 
-    val updatedIap = SignalDatabase.inAppPayments.getById(iap.id)
+    val updatedIap = PirtchDatabase.inAppPayments.getById(iap.id)
     assertThat(updatedIap?.state).isEqualTo(InAppPaymentTable.State.END)
     assertThat(updatedIap?.data?.error?.type).isEqualTo(InAppPaymentData.Error.Type.REDEMPTION)
     assertThat(updatedIap?.data?.error?.data_).isEqualTo("409")
@@ -625,7 +625,7 @@ class InAppPaymentRecurringContextJobTest {
     )
   ): InAppPaymentTable.InAppPayment {
     val iap = inAppPaymentsTestRule.createInAppPayment(type, paymentSourceType)
-    SignalDatabase.inAppPayments.insert(
+    PirtchDatabase.inAppPayments.insert(
       type = iap.type,
       state = state,
       subscriberId = subscriberId,

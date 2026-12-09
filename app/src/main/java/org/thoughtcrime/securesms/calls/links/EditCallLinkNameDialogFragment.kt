@@ -42,17 +42,17 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.ComposeDialogFragment
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.enableEdgeToEdge
-import org.signal.core.ui.rememberIsSplitPane
-import org.signal.core.util.BreakIteratorCompat
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.ComposeDialogFragment
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.enableEdgeToEdge
+import org.pirtch.core.ui.rememberIsSplitPane
+import org.pirtch.core.util.BreakIteratorCompat
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.calls.links.details.CallLinkDetailsViewModel
 import org.thoughtcrime.securesms.service.webrtc.links.CallLinkRoomId
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 class EditCallLinkNameDialogFragment : ComposeDialogFragment() {
 
@@ -67,7 +67,7 @@ class EditCallLinkNameDialogFragment : ComposeDialogFragment() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
 
-    setStyle(STYLE_NO_FRAME, R.style.Signal_DayNight_Dialog_FullScreen)
+    setStyle(STYLE_NO_FRAME, R.style.Pirtch_DayNight_Dialog_FullScreen)
   }
 
   override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
@@ -145,7 +145,7 @@ private fun EditCallLinkNameScreen(
     title = stringResource(id = R.string.EditCallLinkNameDialogFragment__edit_call_name),
     onNavigationClick = onNavigationClick,
     navigationIcon = if (showNavigationIcon) {
-      SignalIcons.ArrowStart.imageVector
+      PirtchIcons.ArrowStart.imageVector
     } else {
       null
     },
@@ -163,7 +163,7 @@ private fun EditCallLinkNameScreen(
       Column(
         modifier = Modifier
           .padding(
-            horizontal = dimensionResource(id = org.signal.core.ui.R.dimen.gutter)
+            horizontal = dimensionResource(id = org.pirtch.core.ui.R.dimen.gutter)
           )
           .padding(top = 20.dp, bottom = 16.dp)
       ) {

@@ -12,7 +12,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Creates the LastResortKeyTuple table if missed getting created on backup or device transfer import.
  */
 @Suppress("ClassName")
-object V295_AddLastRestoreKeyTypeTableIfMissingMigration : SignalDatabaseMigration {
+object V295_AddLastRestoreKeyTypeTableIfMissingMigration : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL(
       """

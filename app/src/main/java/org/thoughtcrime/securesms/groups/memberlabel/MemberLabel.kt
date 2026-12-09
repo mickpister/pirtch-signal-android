@@ -6,10 +6,10 @@
 package org.thoughtcrime.securesms.groups.memberlabel
 
 import androidx.annotation.ColorInt
-import org.signal.core.util.BidiUtil
-import org.signal.core.util.BreakIteratorCompat
-import org.signal.core.util.StringUtil
-import org.signal.emoji.EmojiUtil
+import org.pirtch.core.util.BidiUtil
+import org.pirtch.core.util.BreakIteratorCompat
+import org.pirtch.core.util.StringUtil
+import org.pirtch.emoji.EmojiUtil
 import org.thoughtcrime.securesms.conversation.colors.NameColor
 import org.thoughtcrime.securesms.recipients.Recipient
 

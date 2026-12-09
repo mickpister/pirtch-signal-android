@@ -4,13 +4,13 @@ import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
 import assertk.assertions.isTrue
-import org.signal.benchmark.setup.OtherClient
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.benchmark.setup.OtherClient
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.database.MessageTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.MessageRecord
 import org.thoughtcrime.securesms.recipients.Recipient
-import org.whispersystems.signalservice.api.push.SignalServiceAddress
+import org.whispersystems.pirtchservice.api.push.PirtchServiceAddress
 
 /**
  * Reads database state produced by [IncomingMessageObserverRule]-driven tests. Import members
@@ -19,18 +19,18 @@ import org.whispersystems.signalservice.api.push.SignalServiceAddress
  */
 object IncomingMessageObserverAssertions {
 
-  fun OtherClient.recipientId(): RecipientId = Recipient.externalPush(SignalServiceAddress(serviceId, e164)).id
+  fun OtherClient.recipientId(): RecipientId = Recipient.externalPush(PirtchServiceAddress(serviceId, e164)).id
 
   fun findIncomingMessage(from: OtherClient, body: String): MessageRecord? {
-    val threadId = SignalDatabase.threads.getThreadIdFor(from.recipientId()) ?: return null
-    return SignalDatabase.messages.getConversation(threadId).use { cursor ->
+    val threadId = PirtchDatabase.threads.getThreadIdFor(from.recipientId()) ?: return null
+    return PirtchDatabase.messages.getConversation(threadId).use { cursor ->
       MessageTable.MmsReader(cursor).use { reader -> reader.firstOrNull { it.body == body } }
     }
   }
 
   fun findIncomingGroupMessage(from: OtherClient, group: GroupHandle, body: String): MessageRecord? {
-    val threadId = SignalDatabase.threads.getThreadIdFor(group.recipientId) ?: return null
-    return SignalDatabase.messages.getConversation(threadId).use { cursor ->
+    val threadId = PirtchDatabase.threads.getThreadIdFor(group.recipientId) ?: return null
+    return PirtchDatabase.messages.getConversation(threadId).use { cursor ->
       MessageTable.MmsReader(cursor).use { reader ->
         reader.firstOrNull { it.body == body && it.fromRecipient.id == from.recipientId() }
       }
@@ -54,18 +54,18 @@ object IncomingMessageObserverAssertions {
   }
 
   fun assertNoMessagesInThread(recipientId: RecipientId) {
-    val threadId = SignalDatabase.threads.getThreadIdFor(recipientId) ?: return
-    val count = SignalDatabase.messages.getConversation(threadId).use { cursor -> cursor.count }
+    val threadId = PirtchDatabase.threads.getThreadIdFor(recipientId) ?: return
+    val count = PirtchDatabase.messages.getConversation(threadId).use { cursor -> cursor.count }
     assertThat(count, "expected thread for $recipientId to be empty, but message count was").isEqualTo(0)
   }
 
   fun assertDeliveryReceipt(outgoingMessageId: Long) {
-    val record = SignalDatabase.messages.getMessageRecord(outgoingMessageId)
+    val record = PirtchDatabase.messages.getMessageRecord(outgoingMessageId)
     assertThat(record.hasDeliveryReceipt(), "expected delivery receipt on outgoing message $outgoingMessageId, but none recorded").isTrue()
   }
 
   fun assertReadReceipt(outgoingMessageId: Long) {
-    val record = SignalDatabase.messages.getMessageRecord(outgoingMessageId)
+    val record = PirtchDatabase.messages.getMessageRecord(outgoingMessageId)
     assertThat(record.hasReadReceipt(), "expected read receipt on outgoing message $outgoingMessageId, but none recorded").isTrue()
   }
 }

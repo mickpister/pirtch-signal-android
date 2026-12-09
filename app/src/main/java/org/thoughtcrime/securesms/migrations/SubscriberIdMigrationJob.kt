@@ -6,10 +6,10 @@
 package org.thoughtcrime.securesms.migrations
 
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository.toPaymentMethodType
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.jobmanager.Job
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import java.util.Currency
 
 /**
@@ -31,16 +31,16 @@ internal class SubscriberIdMigrationJob(
 
   override fun performMigration() {
     Currency.getAvailableCurrencies().forEach { currency ->
-      val subscriber = SignalStore.inAppPayments.getSubscriber(currency)
+      val subscriber = PirtchStore.inAppPayments.getSubscriber(currency)
 
       if (subscriber != null) {
-        SignalDatabase.inAppPaymentSubscribers.insertOrReplace(
+        PirtchDatabase.inAppPaymentSubscribers.insertOrReplace(
           InAppPaymentSubscriberRecord(
             subscriberId = subscriber.subscriberId,
             currency = subscriber.currency,
             type = InAppPaymentSubscriberRecord.Type.DONATION,
-            requiresCancel = SignalStore.inAppPayments.shouldCancelSubscriptionBeforeNextSubscribeAttempt,
-            paymentMethodType = SignalStore.inAppPayments.getSubscriptionPaymentSourceType().toPaymentMethodType(),
+            requiresCancel = PirtchStore.inAppPayments.shouldCancelSubscriptionBeforeNextSubscribeAttempt,
+            paymentMethodType = PirtchStore.inAppPayments.getSubscriptionPaymentSourceType().toPaymentMethodType(),
             iapSubscriptionId = null
           )
         )

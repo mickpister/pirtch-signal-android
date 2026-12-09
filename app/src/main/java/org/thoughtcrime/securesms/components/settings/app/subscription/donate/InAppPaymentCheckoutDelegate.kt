@@ -20,12 +20,12 @@ import io.reactivex.rxjava3.kotlin.subscribeBy
 import io.reactivex.rxjava3.schedulers.Schedulers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.signal.core.util.concurrent.LifecycleDisposable
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.getParcelableCompat
-import org.signal.core.util.logging.Log
-import org.signal.donations.GooglePayApi
-import org.signal.donations.InAppPaymentType
+import org.pirtch.core.util.concurrent.LifecycleDisposable
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.getParcelableCompat
+import org.pirtch.core.util.logging.Log
+import org.pirtch.donations.GooglePayApi
+import org.pirtch.donations.InAppPaymentType
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.app.subscription.DonationSerializationHelper.toFiatMoney
 import org.thoughtcrime.securesms.components.settings.app.subscription.GooglePayComponent
@@ -41,7 +41,7 @@ import org.thoughtcrime.securesms.components.settings.app.subscription.errors.Do
 import org.thoughtcrime.securesms.components.settings.app.subscription.errors.DonationErrorDialogs
 import org.thoughtcrime.securesms.components.settings.app.subscription.errors.DonationErrorParams
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
 import org.thoughtcrime.securesms.util.fragments.requireListener
 import java.util.Currency
@@ -136,10 +136,10 @@ class InAppPaymentCheckoutDelegate(
       callback.onSubscriptionCancelled(InAppPaymentType.RECURRING_DONATION)
     } else {
       fragment.lifecycleScope.launch {
-        val inAppPayment = withContext(SignalDispatchers.Default) {
-          val inAppPayment = SignalDatabase.inAppPayments.getById(result.inAppPaymentId!!)!!
+        val inAppPayment = withContext(PirtchDispatchers.Default) {
+          val inAppPayment = PirtchDatabase.inAppPayments.getById(result.inAppPaymentId!!)!!
           if (inAppPayment.state == InAppPaymentTable.State.END && inAppPayment.data.error == null && !inAppPayment.notified) {
-            SignalDatabase.inAppPayments.update(inAppPayment.copy(notified = true))
+            PirtchDatabase.inAppPayments.update(inAppPayment.copy(notified = true))
           }
 
           inAppPayment
@@ -265,7 +265,7 @@ class InAppPaymentCheckoutDelegate(
       disposables += inAppPaymentIdSource
         .switchMap { filterUnnotifiedErrors(it) }
         .doOnNext {
-          SignalDatabase.inAppPayments.update(it.copy(notified = true))
+          PirtchDatabase.inAppPayments.update(it.copy(notified = true))
         }
         .subscribeOn(Schedulers.io())
         .observeOn(AndroidSchedulers.mainThread())
@@ -276,7 +276,7 @@ class InAppPaymentCheckoutDelegate(
       disposables += inAppPaymentIdSource
         .switchMap { InAppPaymentsRepository.observeTemporaryErrors(it) }
         .onBackpressureLatest()
-        .concatMapSingle { (id, err) -> Single.fromCallable { SignalDatabase.inAppPayments.getById(id)!! to err } }
+        .concatMapSingle { (id, err) -> Single.fromCallable { PirtchDatabase.inAppPayments.getById(id)!! to err } }
         .subscribeOn(Schedulers.io())
         .observeOn(AndroidSchedulers.mainThread())
         .subscribeBy { (inAppPayment, error) ->

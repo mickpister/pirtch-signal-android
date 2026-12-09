@@ -11,7 +11,7 @@ import java.util.Optional;
 
 /**
  * Local model that represents the data present in the libsignal model
- * {@link org.whispersystems.signalservice.api.messages.SignalServiceStickerManifest}.
+ * {@link org.whispersystems.pirtchservice.api.messages.PirtchServiceStickerManifest}.
  */
 public final class StickerManifest {
 

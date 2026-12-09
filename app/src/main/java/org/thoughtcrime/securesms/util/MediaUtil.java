@@ -25,15 +25,15 @@ import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.bumptech.glide.load.resource.gif.GifDrawable;
 
-import org.signal.core.models.database.AttachmentId;
-import org.signal.core.models.media.Media;
-import org.signal.core.util.ContentTypeUtil;
-import org.signal.core.util.bitmaps.BitmapDecodingException;
-import org.signal.core.util.bitmaps.BitmapUtil;
-import org.signal.core.util.logging.Log;
-import org.signal.glide.decryptableuri.DecryptableUri;
+import org.pirtch.core.models.database.AttachmentId;
+import org.pirtch.core.models.media.Media;
+import org.pirtch.core.util.ContentTypeUtil;
+import org.pirtch.core.util.bitmaps.BitmapDecodingException;
+import org.pirtch.core.util.bitmaps.BitmapUtil;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.glide.decryptableuri.DecryptableUri;
 import org.thoughtcrime.securesms.attachments.Attachment;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.mms.AudioSlide;
 import org.thoughtcrime.securesms.mms.DocumentSlide;
@@ -300,7 +300,7 @@ public class MediaUtil {
           MediaDataSource source = MediaDataSourceProvider.getMediaDataSource(context, uri);
           retriever.setDataSource(source);
         } else if (PartAuthority.isAttachmentUri(uri)) {
-          MediaDataSource source = SignalDatabase.attachments().mediaDataSourceFor(PartAuthority.requireAttachmentId(uri), false);
+          MediaDataSource source = PirtchDatabase.attachments().mediaDataSourceFor(PartAuthority.requireAttachmentId(uri), false);
           if (source == null) {
             throw new IOException("No media data source for attachment URI");
           }
@@ -533,7 +533,7 @@ public class MediaUtil {
     {
       try {
         AttachmentId    attachmentId = PartAuthority.requireAttachmentId(uri);
-        MediaDataSource source       = SignalDatabase.attachments().mediaDataSourceFor(attachmentId, false);
+        MediaDataSource source       = PirtchDatabase.attachments().mediaDataSourceFor(attachmentId, false);
         return extractFrame(source, timeUs);
       } catch (IOException e) {
         Log.w(TAG, "Failed to extract frame for URI: " + uri, e);

@@ -7,8 +7,8 @@ import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.disposables.CompositeDisposable
 import io.reactivex.rxjava3.kotlin.plusAssign
 import io.reactivex.rxjava3.schedulers.Schedulers
-import org.signal.core.models.recipients.RecipientId
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.models.recipients.RecipientId
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.GroupRecord
 import org.thoughtcrime.securesms.recipients.Recipient
 import java.util.Optional
@@ -29,7 +29,7 @@ class ConversationRecipientRepository(threadId: Long, val recipientId: Recipient
       .switchMapSingle {
         Single.fromCallable {
           if (it.isGroup) {
-            SignalDatabase.groups.getGroup(it.id)
+            PirtchDatabase.groups.getGroup(it.id)
           } else {
             Optional.empty()
           }
@@ -43,7 +43,7 @@ class ConversationRecipientRepository(threadId: Long, val recipientId: Recipient
   init {
     disposables += Completable
       .fromAction {
-        val threadRecipientId = SignalDatabase.threads.getRecipientIdForThreadId(threadId)
+        val threadRecipientId = PirtchDatabase.threads.getRecipientIdForThreadId(threadId)
         val resolvedRecipientId = Recipient.resolved(recipientId).id
         check(threadRecipientId == resolvedRecipientId) {
           "Thread $threadId belongs to $threadRecipientId, but the conversation was opened for $recipientId (resolved to $resolvedRecipientId)."

@@ -1,19 +1,19 @@
 package org.thoughtcrime.securesms.testing
 
 import org.json.JSONObject
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.remoteconfig.RemoteConfig
 import kotlin.reflect.KProperty0
 import kotlin.reflect.jvm.isAccessible
 
 /**
- * Declares remote config values a test needs. The [SignalTestRunner] reads this off the
+ * Declares remote config values a test needs. The [PirtchTestRunner] reads this off the
  * about-to-run test (class and/or method) and stages the values into [TestRemoteConfig], which
- * [org.thoughtcrime.securesms.SignalInstrumentationApplicationContext] seeds into the real
+ * [org.thoughtcrime.securesms.PirtchInstrumentationApplicationContext] seeds into the real
  * [RemoteConfig] before the startup `init()` runs.
  *
  * Method-level annotations override class-level ones for the same key. Values are strings, matching
  * how the service delivers config; `"true"`/`"false"` are decoded into real booleans on the way into
- * the store (same as [org.signal.network.api.RemoteConfigApi]), other values stay strings.
+ * the store (same as [org.pirtch.network.api.RemoteConfigApi]), other values stay strings.
  *
  * Prefer the typed [Flag] (which resolves its key from the actual [RemoteConfig] property); use
  * [RawFlag] for keys that don't have a [TestRemoteConfigFlag] entry.
@@ -60,8 +60,8 @@ enum class TestRemoteConfigFlag(private val property: KProperty0<*>) {
 }
 
 /**
- * Process-static bridge between [SignalTestRunner] (which knows the running test) and
- * [org.thoughtcrime.securesms.SignalInstrumentationApplicationContext] (which seeds the config).
+ * Process-static bridge between [PirtchTestRunner] (which knows the running test) and
+ * [org.thoughtcrime.securesms.PirtchInstrumentationApplicationContext] (which seeds the config).
  * Safe because Orchestrator runs each test in a fresh process.
  */
 object TestRemoteConfig {
@@ -69,8 +69,8 @@ object TestRemoteConfig {
   var pending: Map<String, Any> = emptyMap()
 
   /**
-   * The staged config as a JSON string ready to write into `SignalStore.remoteConfig`. Mirrors
-   * [org.signal.network.api.RemoteConfigApi]'s decode so `"true"`/`"false"` land as real booleans
+   * The staged config as a JSON string ready to write into `PirtchStore.remoteConfig`. Mirrors
+   * [org.pirtch.network.api.RemoteConfigApi]'s decode so `"true"`/`"false"` land as real booleans
    * (like the server path) while other values stay strings.
    */
   val json: String

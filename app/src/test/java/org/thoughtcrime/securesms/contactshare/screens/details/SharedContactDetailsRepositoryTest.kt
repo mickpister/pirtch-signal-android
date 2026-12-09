@@ -28,14 +28,14 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.contactshare.Contact
 import org.thoughtcrime.securesms.database.RecipientTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.keyvalue.AccountValues
 import org.thoughtcrime.securesms.profiles.ProfileName
 import org.thoughtcrime.securesms.recipients.Recipient
-import org.thoughtcrime.securesms.testutil.MockSignalStoreRule
+import org.thoughtcrime.securesms.testutil.MockPirtchStoreRule
 import java.util.Locale
 import java.util.Optional
 
@@ -52,7 +52,7 @@ class SharedContactDetailsRepositoryTest {
   }
 
   @get:Rule
-  val signalStore = MockSignalStoreRule(relaxed = setOf(AccountValues::class))
+  val pirtchStore = MockPirtchStoreRule(relaxed = setOf(AccountValues::class))
 
   private val repository = SharedContactDetailsRepository(
     context = ApplicationProvider.getApplicationContext(),
@@ -62,10 +62,10 @@ class SharedContactDetailsRepositoryTest {
   @Before
   fun setUp() {
     // A relaxed AccountValues hands back "" rather than null, which the number formatter cannot parse.
-    every { signalStore.account.e164 } returns "+15105550000"
+    every { pirtchStore.account.e164 } returns "+15105550000"
 
-    mockkObject(SignalDatabase)
-    every { SignalDatabase.recipients } returns mockk {
+    mockkObject(PirtchDatabase)
+    every { PirtchDatabase.recipients } returns mockk {
       every { getByE164(any()) } returns Optional.empty()
     }
 
@@ -76,16 +76,16 @@ class SharedContactDetailsRepositoryTest {
 
   @After
   fun tearDown() {
-    unmockkObject(SignalDatabase)
+    unmockkObject(PirtchDatabase)
     unmockkObject(Recipient.Companion)
   }
 
   @Test
   fun `a company alongside a name is offered under the name`() = runTest {
-    val state = repository.loadState(contact(name = name("Paige", "Hall"), organization = "Signal Messenger"))
+    val state = repository.loadState(contact(name = name("Paige", "Hall"), organization = "Pirtch Messenger"))
 
     assertThat(state.displayName).isEqualTo("Paige Hall")
-    assertThat(state.organization).isEqualTo("Signal Messenger")
+    assertThat(state.organization).isEqualTo("Pirtch Messenger")
   }
 
   @Test
@@ -122,10 +122,10 @@ class SharedContactDetailsRepositoryTest {
   }
 
   @Test
-  fun `a card with no matched recipient is not on Signal`() = runTest {
+  fun `a card with no matched recipient is not on Pirtch`() = runTest {
     val state = repository.loadState(contact(name = name("Paige", "Hall"), phones = listOf("+15105550101")))
 
-    assertThat(state.isOnSignal).isFalse()
+    assertThat(state.isOnPirtch).isFalse()
     assertThat(state.showCallButtons).isFalse()
   }
 
@@ -137,12 +137,12 @@ class SharedContactDetailsRepositoryTest {
   }
 
   @Test
-  fun `a card carrying only an ACI is on Signal and is not offered an invite`() = runTest {
+  fun `a card carrying only an ACI is on Pirtch and is not offered an invite`() = runTest {
     stubRecipients(byAci = Optional.empty(), insertedFromAci = RecipientId.from(7))
 
     val state = repository.loadState(contact(name = name("Paige", "Hall"), aci = ACI_STRING))
 
-    assertThat(state.actions).doesNotContain(SharedContactDetailsState.ContactAction.INVITE_TO_SIGNAL)
+    assertThat(state.actions).doesNotContain(SharedContactDetailsState.ContactAction.INVITE_TO_PIRTCH)
   }
 
   /** Browsing a card must not write a row, so the recipient is only created once something is pressed. */
@@ -152,7 +152,7 @@ class SharedContactDetailsRepositoryTest {
 
     val state = repository.loadState(contact(name = name("Paige", "Hall"), aci = ACI_STRING))
 
-    assertThat(state.signalRecipientId).isNull()
+    assertThat(state.pirtchRecipientId).isNull()
     verify(exactly = 0) { recipients.getOrInsertFromServiceId(any()) }
   }
 
@@ -201,17 +201,17 @@ class SharedContactDetailsRepositoryTest {
 
     val state = repository.loadState(contact(name = name("Paige", "Hall"), aci = ACI_STRING))
 
-    assertThat(state.signalRecipientId).isEqualTo(existing)
+    assertThat(state.pirtchRecipientId).isEqualTo(existing)
     verify(exactly = 0) { recipients.getOrInsertFromServiceId(any()) }
-    assertThat(state.actions).doesNotContain(SharedContactDetailsState.ContactAction.INVITE_TO_SIGNAL)
+    assertThat(state.actions).doesNotContain(SharedContactDetailsState.ContactAction.INVITE_TO_PIRTCH)
   }
 
   @Test
   fun `a card with neither an ACI nor a known number is offered an invite`() = runTest {
     val state = repository.loadState(contact(name = name("Paige", "Hall"), phones = listOf("+15105550101")))
 
-    assertThat(state.signalRecipientId).isNull()
-    assertThat(state.actions).contains(SharedContactDetailsState.ContactAction.INVITE_TO_SIGNAL)
+    assertThat(state.pirtchRecipientId).isNull()
+    assertThat(state.actions).contains(SharedContactDetailsState.ContactAction.INVITE_TO_PIRTCH)
   }
 
   @Test
@@ -220,7 +220,7 @@ class SharedContactDetailsRepositoryTest {
       contact(
         name = name("Paige", "Hall"),
         phones = listOf("+15105550101"),
-        nickname = Contact.SignalNickname("Paige", "H"),
+        nickname = Contact.PirtchNickname("Paige", "H"),
         note = "Met in 2017"
       )
     )
@@ -246,7 +246,7 @@ class SharedContactDetailsRepositoryTest {
     val state = repository.loadState(
       contact(
         name = name("Paige", "Hall"),
-        nickname = Contact.SignalNickname(null, null),
+        nickname = Contact.PirtchNickname(null, null),
         note = "   "
       )
     )
@@ -262,7 +262,7 @@ class SharedContactDetailsRepositoryTest {
       every { setSharedName(any(), any()) } returns Unit
     }
 
-    every { SignalDatabase.recipients } returns recipients
+    every { PirtchDatabase.recipients } returns recipients
 
     return recipients
   }
@@ -276,7 +276,7 @@ class SharedContactDetailsRepositoryTest {
     emails: List<String> = emptyList(),
     addresses: List<String> = emptyList(),
     aci: String? = null,
-    nickname: Contact.SignalNickname? = null,
+    nickname: Contact.PirtchNickname? = null,
     note: String? = null
   ): Contact {
     return Contact(

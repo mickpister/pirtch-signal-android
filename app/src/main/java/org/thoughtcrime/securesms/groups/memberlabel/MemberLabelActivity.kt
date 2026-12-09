@@ -8,7 +8,7 @@ package org.thoughtcrime.securesms.groups.memberlabel
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import org.signal.core.util.getParcelableExtraCompat
+import org.pirtch.core.util.getParcelableExtraCompat
 import org.thoughtcrime.securesms.PassphraseRequiredActivity
 import org.thoughtcrime.securesms.groups.GroupId
 

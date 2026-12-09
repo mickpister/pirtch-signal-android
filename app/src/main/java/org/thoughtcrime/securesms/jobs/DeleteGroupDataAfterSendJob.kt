@@ -6,9 +6,9 @@
 package org.thoughtcrime.securesms.jobs
 
 import okio.ByteString.Companion.toByteString
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.groups.GroupId
 import org.thoughtcrime.securesms.jobmanager.Job
@@ -52,7 +52,7 @@ class DeleteGroupDataAfterSendJob private constructor(
 
   override fun run(): Result {
     Log.i(TAG, "Deleting group send data for $groupId after send")
-    SignalDatabase.groups.deleteGroupSendData(groupId)
+    PirtchDatabase.groups.deleteGroupSendData(groupId)
     return Result.success()
   }
 

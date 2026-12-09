@@ -11,7 +11,7 @@
     android:layout_height="match_parent"
     android:layout_gravity="center"
     android:orientation="vertical"
-    tools:background="@color/signal_dark_colorOutline"
+    tools:background="@color/pirtch_dark_colorOutline"
     tools:parentTag="android.widget.FrameLayout"
     tools:viewBindingIgnore="true">
 

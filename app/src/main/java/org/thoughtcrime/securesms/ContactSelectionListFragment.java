@@ -45,14 +45,14 @@ import androidx.transition.TransitionManager;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import org.jetbrains.annotations.NotNull;
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.ui.logging.LoggingFragment;
-import org.signal.core.ui.permissions.Permissions;
-import org.signal.core.util.UsernameUtil;
-import org.signal.core.util.concurrent.LifecycleDisposable;
-import org.signal.core.util.concurrent.SimpleTask;
-import org.signal.core.util.logging.Log;
-import org.signal.remoteconfig.SelectionLimits;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.ui.logging.LoggingFragment;
+import org.pirtch.core.ui.permissions.Permissions;
+import org.pirtch.core.util.UsernameUtil;
+import org.pirtch.core.util.concurrent.LifecycleDisposable;
+import org.pirtch.core.util.concurrent.SimpleTask;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.remoteconfig.SelectionLimits;
 import org.thoughtcrime.securesms.calls.YouAreAlreadyInACallSnackbar;
 import org.thoughtcrime.securesms.contacts.ContactChipViewModel;
 import org.thoughtcrime.securesms.contacts.ContactSelectionDisplayMode;
@@ -75,13 +75,13 @@ import org.thoughtcrime.securesms.contacts.selection.ContactSelectionArguments;
 import org.thoughtcrime.securesms.contacts.sync.ContactDiscovery;
 import org.thoughtcrime.securesms.database.RecipientTable;
 import org.thoughtcrime.securesms.groups.ui.GroupLimitDialog;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.profiles.manage.UsernameRepository;
 import org.thoughtcrime.securesms.profiles.manage.UsernameRepository.UsernameAciFetchResult;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.search.SearchRepository;
 import org.thoughtcrime.securesms.util.CommunicationActions;
-import org.signal.core.ui.util.ViewUtil;
+import org.pirtch.core.ui.util.ViewUtil;
 import org.thoughtcrime.securesms.util.adapter.mapping.MappingAdapter;
 import org.thoughtcrime.securesms.util.adapter.mapping.MappingModelList;
 import org.thoughtcrime.securesms.util.views.SimpleProgressDialog;
@@ -221,7 +221,7 @@ public final class ContactSelectionListFragment extends LoggingFragment {
   public void onStart() {
     super.onStart();
 
-    if (hasContactsPermissions(requireContext()) && !SignalStore.misc().getHasSuccessfullyRetrievedDirectory()) {
+    if (hasContactsPermissions(requireContext()) && !PirtchStore.misc().getHasSuccessfullyRetrievedDirectory()) {
       handleContactPermissionGranted();
     } else {
       requireActivity().getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
@@ -309,7 +309,7 @@ public final class ContactSelectionListFragment extends LoggingFragment {
               }
 
               @Override
-              public void onInviteToSignalClicked() {
+              public void onInviteToPirtchClicked() {
                 if (newConversationCallback != null) {
                   newConversationCallback.onInvite();
                 }
@@ -326,7 +326,7 @@ public final class ContactSelectionListFragment extends LoggingFragment {
 
               @Override
               public void onDismissFindContactsBannerClicked() {
-                SignalStore.uiHints().markDismissedContactsPermissionBanner();
+                PirtchStore.uiHints().markDismissedContactsPermissionBanner();
                 contactSearchViewModel.refresh();
               }
 
@@ -440,7 +440,7 @@ public final class ContactSelectionListFragment extends LoggingFragment {
                .ifNecessary()
                .onAllGranted(() -> {
                  contactSearchView.setAlpha(0.5f);
-                 if (!SignalStore.misc().getHasSuccessfullyRetrievedDirectory()) {
+                 if (!PirtchStore.misc().getHasSuccessfullyRetrievedDirectory()) {
                    handleContactPermissionGranted();
                  } else {
                    contactSearchViewModel.refresh();
@@ -451,7 +451,7 @@ public final class ContactSelectionListFragment extends LoggingFragment {
                  }
                })
                .onAnyDenied(() -> contactSearchViewModel.refresh())
-               .withPermanentDenialDialog(getString(R.string.ContactSelectionListFragment_signal_requires_the_contacts_permission_in_order_to_display_your_contacts), null, R.string.ContactSelectionListFragment_allow_access_contacts, R.string.ContactSelectionListFragment_to_find_people, getParentFragmentManager())
+               .withPermanentDenialDialog(getString(R.string.ContactSelectionListFragment_pirtch_requires_the_contacts_permission_in_order_to_display_your_contacts), null, R.string.ContactSelectionListFragment_allow_access_contacts, R.string.ContactSelectionListFragment_to_find_people, getParentFragmentManager())
                .execute();
   }
 
@@ -670,7 +670,7 @@ public final class ContactSelectionListFragment extends LoggingFragment {
             } else {
               new MaterialAlertDialogBuilder(requireContext())
                   .setTitle(R.string.ContactSelectionListFragment_username_not_found)
-                  .setMessage(getString(R.string.ContactSelectionListFragment_s_is_not_a_signal_user, username))
+                  .setMessage(getString(R.string.ContactSelectionListFragment_s_is_not_a_pirtch_user, username))
                   .setPositiveButton(android.R.string.ok, (dialog, which) -> dialog.dismiss())
                   .show();
             }
@@ -841,7 +841,7 @@ public final class ContactSelectionListFragment extends LoggingFragment {
 
       if ((newConversationCallback != null || findByCallback != null) &&
           !hasContactsPermissions(requireContext()) &&
-          !SignalStore.uiHints().getDismissedContactsPermissionBanner() &&
+          !PirtchStore.uiHints().getDismissedContactsPermissionBanner() &&
           !hasQuery)
       {
         builder.arbitrary(ContactSelectionListModels.ArbitraryRow.FIND_CONTACTS_BANNER.getCode());
@@ -933,10 +933,10 @@ public final class ContactSelectionListFragment extends LoggingFragment {
     builder.arbitrary(ContactSelectionListModels.ArbitraryRow.MORE_HEADING.getCode());
     if (hasContactsPermissions(requireContext())) {
       builder.arbitrary(ContactSelectionListModels.ArbitraryRow.REFRESH_CONTACTS.getCode());
-    } else if (SignalStore.uiHints().getDismissedContactsPermissionBanner()) {
+    } else if (PirtchStore.uiHints().getDismissedContactsPermissionBanner()) {
       builder.arbitrary(ContactSelectionListModels.ArbitraryRow.FIND_CONTACTS.getCode());
     }
-    builder.arbitrary(ContactSelectionListModels.ArbitraryRow.INVITE_TO_SIGNAL.getCode());
+    builder.arbitrary(ContactSelectionListModels.ArbitraryRow.INVITE_TO_PIRTCH.getCode());
   }
 
   private static @Nullable ContactSearchConfiguration.TransportType resolveTransportType(boolean includePushContacts, boolean includeSmsContacts) {

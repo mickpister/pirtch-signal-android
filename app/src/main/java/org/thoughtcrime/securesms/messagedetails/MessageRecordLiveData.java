@@ -3,11 +3,11 @@ package org.thoughtcrime.securesms.messagedetails;
 import androidx.annotation.WorkerThread;
 import androidx.lifecycle.LiveData;
 
-import org.signal.core.util.concurrent.SignalExecutors;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
 import org.thoughtcrime.securesms.database.DatabaseObserver;
 import org.thoughtcrime.securesms.database.MessageTable;
 import org.thoughtcrime.securesms.database.NoSuchMessageException;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.model.MessageId;
 import org.thoughtcrime.securesms.database.model.MessageRecord;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
@@ -24,7 +24,7 @@ final class MessageRecordLiveData extends LiveData<MessageRecord> {
 
   @Override
   protected void onActive() {
-    SignalExecutors.BOUNDED_IO.execute(this::retrieveMessageRecordActual);
+    PirtchExecutors.BOUNDED_IO.execute(this::retrieveMessageRecordActual);
   }
 
   @Override
@@ -35,10 +35,10 @@ final class MessageRecordLiveData extends LiveData<MessageRecord> {
   @WorkerThread
   private synchronized void retrieveMessageRecordActual() {
     try {
-      MessageRecord record = MessageTable.withAttachmentData(SignalDatabase.messages().getMessageRecord(messageId.getId()));
+      MessageRecord record = MessageTable.withAttachmentData(PirtchDatabase.messages().getMessageRecord(messageId.getId()));
 
       if (record.isPaymentNotification()) {
-        record = SignalDatabase.payments().updateMessageWithPayment(record);
+        record = PirtchDatabase.payments().updateMessageWithPayment(record);
       }
 
       postValue(record);

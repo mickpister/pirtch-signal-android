@@ -24,15 +24,15 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import org.signal.core.ui.compose.Snackbars;
+import org.pirtch.core.ui.compose.Snackbars;
 import androidx.recyclerview.widget.RecyclerView;
 
-import org.signal.core.util.concurrent.LifecycleDisposable;
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.ui.view.Stub;
+import org.pirtch.core.util.concurrent.LifecycleDisposable;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.ui.view.Stub;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.components.snackbars.SnackbarState;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.main.MainListRoute;
 import org.thoughtcrime.securesms.main.MainNavigationEvents;
 import org.thoughtcrime.securesms.main.MainSnackbarHostKey;
@@ -68,7 +68,7 @@ public class ConversationListArchiveFragment extends ConversationListFragment
 
     lifecycleDisposable.bindTo(getViewLifecycleOwner());
 
-    coordinator = view.findViewById(org.signal.core.ui.R.id.coordinator);
+    coordinator = view.findViewById(org.pirtch.core.ui.R.id.coordinator);
     list        = view.findViewById(R.id.list);
     emptyState  = new Stub<>(view.findViewById(R.id.empty_state));
     foldersList = view.findViewById(R.id.chat_folder_list);
@@ -111,7 +111,7 @@ public class ConversationListArchiveFragment extends ConversationListFragment
     lifecycleDisposable.add(
         Completable
             .fromAction(() -> {
-              SignalDatabase.threads().unarchiveConversation(threadId);
+              PirtchDatabase.threads().unarchiveConversation(threadId);
               ConversationUtil.refreshRecipientShortcuts();
             })
             .subscribeOn(Schedulers.io())
@@ -123,8 +123,8 @@ public class ConversationListArchiveFragment extends ConversationListFragment
                       getString(R.string.ConversationListFragment_undo),
                       R.color.amber_500,
                       () -> {
-                        SignalExecutors.BOUNDED_IO.execute(() -> {
-                          SignalDatabase.threads().archiveConversation(threadId);
+                        PirtchExecutors.BOUNDED_IO.execute(() -> {
+                          PirtchDatabase.threads().archiveConversation(threadId);
                           ConversationUtil.refreshRecipientShortcuts();
                         });
 

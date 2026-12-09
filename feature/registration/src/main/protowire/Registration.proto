@@ -5,9 +5,9 @@
 
 syntax = "proto3";
 
-package signal;
+package pirtch;
 
-option java_package = "org.signal.registration.proto";
+option java_package = "org.pirtch.registration.proto";
 
 message RegistrationData {
   // Should only be persisted in the app-layer a single time during registration
@@ -24,11 +24,11 @@ message RegistrationData {
   ProvisioningData provisioningData = 10;
   string flowStateJson = 11;
   int64 lastUpdatedMillis = 12;
-  SignalLoginPurchase signalLoginPurchase = 13;
+  PirtchLoginPurchase pirtchLoginPurchase = 13;
 }
 
-// A Signal Login purchase that has been paid for with Google Play but not yet redeemed into an account.
-message SignalLoginPurchase {
+// A Pirtch Login purchase that has been paid for with Google Play but not yet redeemed into an account.
+message PirtchLoginPurchase {
   // The Google Play purchase token, which the service verifies the purchase with.
   string purchaseToken = 1;
   // The zkgroup receipt credential request context. The service rejects a retry that uses a different one, so this

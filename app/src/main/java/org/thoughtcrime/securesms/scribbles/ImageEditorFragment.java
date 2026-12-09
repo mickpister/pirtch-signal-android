@@ -32,40 +32,40 @@ import com.bumptech.glide.request.RequestListener;
 import com.bumptech.glide.request.target.Target;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import org.signal.core.ui.permissions.Permissions;
-import org.signal.core.util.FontUtil;
-import org.signal.core.util.ParcelUtil;
-import org.signal.core.util.ThrottledDebouncer;
-import org.signal.core.util.concurrent.LifecycleDisposable;
-import org.signal.core.util.concurrent.SimpleTask;
-import org.signal.core.util.logging.Log;
-import org.signal.imageeditor.core.AndroidFaceDetector;
-import org.signal.imageeditor.core.ColorableRenderer;
-import org.signal.imageeditor.core.FaceDetector;
-import org.signal.imageeditor.core.ImageEditorView;
-import org.signal.imageeditor.core.Renderer;
-import org.signal.imageeditor.core.SelectableRenderer;
-import org.signal.imageeditor.core.TappableRenderer;
-import org.signal.imageeditor.core.model.EditorElement;
-import org.signal.imageeditor.core.model.EditorModel;
-import org.signal.imageeditor.core.renderers.BezierDrawingRenderer;
-import org.signal.imageeditor.core.renderers.MultiLineTextRenderer;
-import org.signal.imageeditor.core.renderers.UriGlideRenderer;
-import org.signal.mediasend.MediaConstraints;
-import org.signal.core.models.media.SentMediaQuality;
+import org.pirtch.core.ui.permissions.Permissions;
+import org.pirtch.core.util.FontUtil;
+import org.pirtch.core.util.ParcelUtil;
+import org.pirtch.core.util.ThrottledDebouncer;
+import org.pirtch.core.util.concurrent.LifecycleDisposable;
+import org.pirtch.core.util.concurrent.SimpleTask;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.imageeditor.core.AndroidFaceDetector;
+import org.pirtch.imageeditor.core.ColorableRenderer;
+import org.pirtch.imageeditor.core.FaceDetector;
+import org.pirtch.imageeditor.core.ImageEditorView;
+import org.pirtch.imageeditor.core.Renderer;
+import org.pirtch.imageeditor.core.SelectableRenderer;
+import org.pirtch.imageeditor.core.TappableRenderer;
+import org.pirtch.imageeditor.core.model.EditorElement;
+import org.pirtch.imageeditor.core.model.EditorModel;
+import org.pirtch.imageeditor.core.renderers.BezierDrawingRenderer;
+import org.pirtch.imageeditor.core.renderers.MultiLineTextRenderer;
+import org.pirtch.imageeditor.core.renderers.UriGlideRenderer;
+import org.pirtch.mediasend.MediaConstraints;
+import org.pirtch.core.models.media.SentMediaQuality;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.animation.ResizeAnimation;
 import org.thoughtcrime.securesms.attachments.AttachmentSaver;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.fonts.FontTypefaceProvider;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.mediasend.v2.MediaAnimations;
 import org.thoughtcrime.securesms.mms.PushMediaConstraints;
 import org.thoughtcrime.securesms.stickers.search.StickerSearchContract;
 import org.thoughtcrime.securesms.util.MediaUtil;
 import org.thoughtcrime.securesms.util.SaveAttachmentUtil;
 import org.thoughtcrime.securesms.util.SystemWindowInsetsSetter;
-import org.signal.core.ui.util.ViewUtil;
+import org.pirtch.core.ui.util.ViewUtil;
 import org.thoughtcrime.securesms.util.views.SimpleProgressDialog;
 
 import java.io.ByteArrayOutputStream;
@@ -262,7 +262,7 @@ public final class ImageEditorFragment extends Fragment implements ImageEditorHu
       restoredModel = null;
     }
 
-    @ColorInt int blackoutColor = ContextCompat.getColor(requireContext(), org.signal.core.ui.R.color.signal_colorBackground);
+    @ColorInt int blackoutColor = ContextCompat.getColor(requireContext(), org.pirtch.core.ui.R.color.pirtch_colorBackground);
     if (editorModel == null) {
       switch (mode) {
         case AVATAR_EDIT:
@@ -297,9 +297,9 @@ public final class ImageEditorFragment extends Fragment implements ImageEditorHu
 
     imageEditorView.setModel(editorModel);
 
-    if (!SignalStore.tooltips().hasSeenBlurHudIconTooltip()) {
+    if (!PirtchStore.tooltips().hasSeenBlurHudIconTooltip()) {
       imageEditorHud.showBlurHudTooltip();
-      SignalStore.tooltips().markBlurHudIconTooltipSeen();
+      PirtchStore.tooltips().markBlurHudIconTooltipSeen();
     }
 
     onDrawingChanged(false, false);
@@ -357,7 +357,7 @@ public final class ImageEditorFragment extends Fragment implements ImageEditorHu
     TextEntryDialogFragment.Companion.show(
         getChildFragmentManager(),
         textElement,
-        SignalStore.settings().isIncognitoKeyboardEnabled(),
+        PirtchStore.settings().isIncognitoKeyboardEnabled(),
         selectAll,
         imageEditorHud.getColorIndex()
     );

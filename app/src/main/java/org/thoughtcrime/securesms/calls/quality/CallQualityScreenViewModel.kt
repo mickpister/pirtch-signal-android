@@ -9,8 +9,8 @@ import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
-import org.signal.core.util.logging.Log
-import org.signal.storageservice.protos.calls.quality.SubmitCallQualitySurveyRequest
+import org.pirtch.core.util.logging.Log
+import org.pirtch.storageservice.protos.calls.quality.SubmitCallQualitySurveyRequest
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.jobs.CallQualitySurveySubmissionJob

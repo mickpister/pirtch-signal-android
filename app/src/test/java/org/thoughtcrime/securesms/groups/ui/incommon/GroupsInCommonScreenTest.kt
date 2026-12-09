@@ -29,9 +29,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.CoreUiDependenciesRule
-import org.signal.core.ui.compose.theme.SignalTheme
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.CoreUiDependenciesRule
+import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.thoughtcrime.securesms.groups.GroupInCommon
 import org.thoughtcrime.securesms.recipients.Recipient
 
@@ -122,7 +122,7 @@ class GroupsInCommonScreenTest {
     composeTestRule.setContent {
       // AvatarImage observes the live recipient outside of inspection mode, which needs the full app dependency graph.
       CompositionLocalProvider(LocalInspectionMode provides true) {
-        SignalTheme {
+        PirtchTheme {
           GroupsInCommonScreen(state = state, onEvent = { emitted += it })
         }
       }

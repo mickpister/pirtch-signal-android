@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.backup
 
-import org.signal.core.util.LongSerializer
+import org.pirtch.core.util.LongSerializer
 
 /**
  * Denotes the deletion state for backups.

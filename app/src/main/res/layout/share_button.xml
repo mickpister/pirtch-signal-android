@@ -6,7 +6,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/share_button"
-        style="@style/Signal.Widget.Button.Medium.Tonal"
+        style="@style/Pirtch.Widget.Button.Medium.Tonal"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"

@@ -7,9 +7,9 @@ package org.thoughtcrime.securesms.conversation.colors
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.ServiceId.PNI
-import org.signal.core.util.Base64
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.ServiceId.PNI
+import org.pirtch.core.util.Base64
 import org.thoughtcrime.securesms.groups.GroupId
 
 class AvatarColorHashTest {

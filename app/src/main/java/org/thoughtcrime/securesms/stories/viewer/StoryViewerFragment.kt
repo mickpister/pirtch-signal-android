@@ -14,14 +14,14 @@ import androidx.viewpager2.widget.ViewPager2
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.disposables.Disposable
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.concurrent.LifecycleDisposable
-import org.signal.core.util.getParcelableArrayListCompat
-import org.signal.core.util.getParcelableCompat
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.concurrent.LifecycleDisposable
+import org.pirtch.core.util.getParcelableArrayListCompat
+import org.pirtch.core.util.getParcelableCompat
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.spoiler.SpoilerAnnotation
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.stories.StoryViewerArgs
 import org.thoughtcrime.securesms.stories.viewer.first.StoryFirstTimeNavigationFragment
@@ -146,7 +146,7 @@ class StoryViewerFragment :
     } else {
       viewModel.refresh()
 
-      if (!SignalStore.story.userHasSeenFirstNavView && !SignalStore.story.userHasViewedOnboardingStory) {
+      if (!PirtchStore.story.userHasSeenFirstNavView && !PirtchStore.story.userHasViewedOnboardingStory) {
         StoryFirstTimeNavigationFragment().show(childFragmentManager, null)
       }
     }

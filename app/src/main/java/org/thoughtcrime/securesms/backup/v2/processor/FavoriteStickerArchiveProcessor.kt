@@ -6,15 +6,15 @@
 package org.thoughtcrime.securesms.backup.v2.processor
 
 import okio.ByteString.Companion.toByteString
-import org.signal.archive.proto.FavoriteStickerList
-import org.signal.archive.proto.Frame
-import org.signal.archive.stream.BackupFrameEmitter
-import org.signal.core.models.database.StickerRecord
-import org.signal.core.util.Hex
-import org.signal.core.util.logging.Log
+import org.pirtch.archive.proto.FavoriteStickerList
+import org.pirtch.archive.proto.Frame
+import org.pirtch.archive.stream.BackupFrameEmitter
+import org.pirtch.core.models.database.StickerRecord
+import org.pirtch.core.util.Hex
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.backup.v2.ExportSkips
 import org.thoughtcrime.securesms.backup.v2.ImportSkips
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.StickerTables
 import java.io.IOException
 
@@ -28,7 +28,7 @@ object FavoriteStickerArchiveProcessor {
   private const val PACK_ID_LENGTH = 16
   private const val PACK_KEY_LENGTH = 32
 
-  fun export(db: SignalDatabase, emitter: BackupFrameEmitter) {
+  fun export(db: PirtchDatabase, emitter: BackupFrameEmitter) {
     val favorites = StickerTables.StickerRecordReader(db.stickerTables.getFavoriteStickersForBackup()).use { reader ->
       reader
         .asSequence()
@@ -68,7 +68,7 @@ object FavoriteStickerArchiveProcessor {
       .sortedByDescending { it.favoritedAt }
       .take(StickerTables.MAX_FAVORITES)
 
-    SignalDatabase.stickers.insertFavoritesFromArchive(favorites)
+    PirtchDatabase.stickers.insertFavoritesFromArchive(favorites)
   }
 
   private fun StickerRecord.toFavoriteSticker(): FavoriteStickerList.FavoriteSticker? {

@@ -18,8 +18,8 @@ import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.groups.GroupMigrationMembershipChange;
 import org.thoughtcrime.securesms.groups.ui.GroupMemberListView;
 import org.thoughtcrime.securesms.recipients.Recipient;
-import org.signal.core.ui.BottomSheetUtil;
-import org.signal.core.ui.util.ThemeUtil;
+import org.pirtch.core.ui.BottomSheetUtil;
+import org.pirtch.core.ui.util.ThemeUtil;
 import org.thoughtcrime.securesms.util.WindowUtil;
 
 import java.util.List;
@@ -52,8 +52,8 @@ public final class GroupsV1MigrationInfoBottomSheetDialogFragment extends Bottom
   @Override
   public void onCreate(@Nullable Bundle savedInstanceState) {
     setStyle(DialogFragment.STYLE_NORMAL,
-             ThemeUtil.isDarkTheme(requireContext()) ? R.style.Theme_Signal_RoundedBottomSheet
-                                                     : R.style.Theme_Signal_RoundedBottomSheet_Light);
+             ThemeUtil.isDarkTheme(requireContext()) ? R.style.Theme_Pirtch_RoundedBottomSheet
+                                                     : R.style.Theme_Pirtch_RoundedBottomSheet_Light);
 
     super.onCreate(savedInstanceState);
   }

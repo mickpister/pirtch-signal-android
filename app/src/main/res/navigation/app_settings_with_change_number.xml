@@ -217,8 +217,8 @@
             app:popEnterAnim="@anim/fragment_close_enter"
             app:popExitAnim="@anim/fragment_close_exit" />
         <action
-            android:id="@+id/action_accountSettingsFragment_to_settingsSignalLoginDetailsFragment"
-            app:destination="@id/settingsSignalLoginDetailsFragment"
+            android:id="@+id/action_accountSettingsFragment_to_settingsPirtchLoginDetailsFragment"
+            app:destination="@id/settingsPirtchLoginDetailsFragment"
             app:enterAnim="@anim/fragment_open_enter"
             app:exitAnim="@anim/fragment_open_exit"
             app:popEnterAnim="@anim/fragment_close_enter"
@@ -260,11 +260,11 @@
     </fragment>
 
     <fragment
-        android:id="@+id/settingsSignalLoginDetailsFragment"
-        android:name="org.thoughtcrime.securesms.components.settings.app.account.signallogin.SettingsSignalLoginDetailsFragment"
-        android:label="settings_signal_login_details_fragment">
+        android:id="@+id/settingsPirtchLoginDetailsFragment"
+        android:name="org.thoughtcrime.securesms.components.settings.app.account.pirtchlogin.SettingsPirtchLoginDetailsFragment"
+        android:label="settings_pirtch_login_details_fragment">
         <action
-            android:id="@+id/action_settingsSignalLoginDetailsFragment_to_backupKeyDisplayFragment"
+            android:id="@+id/action_settingsPirtchLoginDetailsFragment_to_backupKeyDisplayFragment"
             app:destination="@id/backupKeyDisplayFragment"
             app:enterAnim="@anim/fragment_open_enter"
             app:exitAnim="@anim/fragment_open_exit"
@@ -522,8 +522,8 @@
             app:popExitAnim="@anim/fragment_close_exit" />
 
         <action
-            android:id="@+id/action_localBackupsFragment_to_settingsSignalLoginDetailsFragment"
-            app:destination="@id/settingsSignalLoginDetailsFragment"
+            android:id="@+id/action_localBackupsFragment_to_settingsPirtchLoginDetailsFragment"
+            app:destination="@id/settingsPirtchLoginDetailsFragment"
             app:enterAnim="@anim/fragment_open_enter"
             app:exitAnim="@anim/fragment_open_exit"
             app:popEnterAnim="@anim/fragment_close_enter"
@@ -807,7 +807,7 @@
         <argument
             android:name="direct_to_checkout_type"
             android:defaultValue="UNKNOWN"
-            app:argType="org.signal.donations.InAppPaymentType" />
+            app:argType="org.pirtch.donations.InAppPaymentType" />
     </action>
 
     <action
@@ -880,7 +880,7 @@
         <argument
             android:name="mode"
             android:defaultValue="RECOVERY"
-            app:argType="org.signal.appsettings.routes.UsernameEditMode" />
+            app:argType="org.pirtch.appsettings.routes.UsernameEditMode" />
     </action>
 
     <action
@@ -1138,7 +1138,7 @@
         <argument
             android:name="direct_to_checkout_type"
             android:defaultValue="UNKNOWN"
-            app:argType="org.signal.donations.InAppPaymentType" />
+            app:argType="org.pirtch.donations.InAppPaymentType" />
     </fragment>
 
     <fragment
@@ -1253,7 +1253,7 @@
         <argument
             android:name="currentSelection"
             android:defaultValue="@null"
-            app:argType="org.signal.core.models.recipients.RecipientId[]"
+            app:argType="org.pirtch.core.models.recipients.RecipientId[]"
             app:nullable="true" />
 
     </fragment>
@@ -1343,7 +1343,7 @@
         <argument
             android:name="mode"
             android:defaultValue="NORMAL"
-            app:argType="org.signal.appsettings.routes.UsernameEditMode" />
+            app:argType="org.pirtch.appsettings.routes.UsernameEditMode" />
     </fragment>
 
     <fragment
@@ -1394,8 +1394,8 @@
             app:popExitAnim="@anim/fragment_close_exit" />
 
         <action
-            android:id="@+id/action_remoteBackupsSettingsFragment_to_settingsSignalLoginDetailsFragment"
-            app:destination="@id/settingsSignalLoginDetailsFragment"
+            android:id="@+id/action_remoteBackupsSettingsFragment_to_settingsPirtchLoginDetailsFragment"
+            app:destination="@id/settingsPirtchLoginDetailsFragment"
             app:enterAnim="@anim/fragment_open_enter"
             app:exitAnim="@anim/fragment_open_exit"
             app:popEnterAnim="@anim/fragment_close_enter"

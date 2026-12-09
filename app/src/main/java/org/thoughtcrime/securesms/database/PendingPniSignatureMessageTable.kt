@@ -2,15 +2,15 @@ package org.thoughtcrime.securesms.database
 
 import android.content.Context
 import androidx.core.content.contentValuesOf
-import org.signal.core.database.delete
-import org.signal.core.database.deleteAll
-import org.signal.core.database.exists
-import org.signal.core.database.update
-import org.signal.core.database.withinTransaction
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.LRUCache
-import org.signal.core.util.logging.Log
-import org.whispersystems.signalservice.api.messages.SendMessageResult
+import org.pirtch.core.database.delete
+import org.pirtch.core.database.deleteAll
+import org.pirtch.core.database.exists
+import org.pirtch.core.database.update
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.LRUCache
+import org.pirtch.core.util.logging.Log
+import org.whispersystems.pirtchservice.api.messages.SendMessageResult
 import java.util.concurrent.locks.ReentrantReadWriteLock
 import kotlin.concurrent.withLock
 
@@ -19,7 +19,7 @@ import kotlin.concurrent.withLock
  * When we receive delivery receipts for these messages, we remove entries from the table and can clear
  * the `needsPniSignature` flag on the recipient when all are delivered.
  */
-class PendingPniSignatureMessageTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTable(context, databaseHelper), RecipientIdDatabaseReference {
+class PendingPniSignatureMessageTable(context: Context, databaseHelper: PirtchDatabase) : DatabaseTable(context, databaseHelper), RecipientIdDatabaseReference {
 
   companion object {
     private val TAG = Log.tag(PendingPniSignatureMessageTable::class.java)
@@ -101,7 +101,7 @@ class PendingPniSignatureMessageTable(context: Context, databaseHelper: SignalDa
 
         if (!stillPending) {
           Log.i(TAG, "All devices for ($recipientId, $sentTimestamps) have acked the PNI signature message. Clearing flag and removing any other pending receipts.")
-          SignalDatabase.recipients.clearNeedsPniSignature(recipientId)
+          PirtchDatabase.recipients.clearNeedsPniSignature(recipientId)
 
           db
             .delete(TABLE_NAME)

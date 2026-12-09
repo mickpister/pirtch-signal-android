@@ -33,13 +33,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.compose.ClearableTextField
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Rows
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
+import org.pirtch.core.ui.compose.ClearableTextField
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.PirtchIcons
 
 /** Lists every remote config flag, with a filter, and lets an internal user override any of them. */
 @Composable
@@ -56,11 +56,11 @@ fun InternalRemoteConfigScreen(
   Scaffolds.Settings(
     title = "Remote config",
     onNavigationClick = { onEvent(InternalRemoteConfigEvent.BackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = PirtchIcons.ArrowStart.imageVector,
     actions = {
       if (state.overrideCount > 0) {
         IconButton(onClick = { onEvent(InternalRemoteConfigEvent.ClearAllClicked) }) {
-          Icon(painter = SignalIcons.Trash.painter, contentDescription = "Clear all overrides")
+          Icon(painter = PirtchIcons.Trash.painter, contentDescription = "Clear all overrides")
         }
       }
     }

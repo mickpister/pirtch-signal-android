@@ -1,8 +1,8 @@
 package org.thoughtcrime.securesms.mms
 
-import org.signal.core.models.media.SentMediaQuality
-import org.signal.remoteconfig.RemoteConfig
-import org.thoughtcrime.securesms.util.SignalE164Util
+import org.pirtch.core.models.media.SentMediaQuality
+import org.pirtch.remoteconfig.RemoteConfig
+import org.thoughtcrime.securesms.util.PirtchE164Util
 import org.thoughtcrime.securesms.video.TranscodingConfig
 import org.thoughtcrime.securesms.video.videoconverter.utils.VideoConstants
 import kotlin.time.Duration
@@ -13,7 +13,7 @@ import kotlin.time.Duration
 object TranscodingConfigProvider {
   @JvmStatic
   fun getAllConfigs(): TranscodingConfig.TranscodeConfig {
-    return TranscodingConfig.getTranscodeConfig(RemoteConfig.transcodeConfig, SignalE164Util.getRemoteConfigCountryCode())
+    return TranscodingConfig.getTranscodeConfig(RemoteConfig.transcodeConfig, PirtchE164Util.getRemoteConfigCountryCode())
   }
 
   /**

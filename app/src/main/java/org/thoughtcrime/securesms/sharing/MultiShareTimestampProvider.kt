@@ -1,7 +1,7 @@
 package org.thoughtcrime.securesms.sharing
 
 import androidx.annotation.Discouraged
-import org.signal.core.util.ThreadUtil
+import org.pirtch.core.util.ThreadUtil
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 

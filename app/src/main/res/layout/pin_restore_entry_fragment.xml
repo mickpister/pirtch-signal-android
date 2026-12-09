@@ -18,7 +18,7 @@
             android:layout_marginTop="32dp"
             android:layout_marginEnd="24dp"
             android:text="@string/RegistrationLockFragment__enter_your_pin"
-            android:textAppearance="@style/Signal.Text.HeadlineMedium"
+            android:textAppearance="@style/Pirtch.Text.HeadlineMedium"
             app:layout_constraintBottom_toTopOf="@id/pin_restore_pin_description"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -34,8 +34,8 @@
             android:layout_marginEnd="24dp"
             android:minHeight="66dp"
             android:text="@string/RegistrationLockFragment__enter_the_pin_you_created"
-            android:textAppearance="@style/Signal.Text.BodyLarge"
-            android:textColor="@color/signal_colorOnSurfaceVariant"
+            android:textAppearance="@style/Pirtch.Text.BodyLarge"
+            android:textColor="@color/pirtch_colorOnSurfaceVariant"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/pin_restore_pin_title" />
@@ -43,7 +43,7 @@
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/edit_kbs_textinputlayout"
-            style="@style/Widget.Signal.TextInputLayout"
+            style="@style/Widget.Pirtch.TextInputLayout"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="24dp"
@@ -53,7 +53,7 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/pin_restore_pin_description"
-            app:materialThemeOverlay="@style/Signal.ThemeOverlay.TextInputLayout">
+            app:materialThemeOverlay="@style/Pirtch.ThemeOverlay.TextInputLayout">
 
             <org.thoughtcrime.securesms.components.NoAutofillEditText
                 android:id="@+id/pin_restore_pin_input"
@@ -71,7 +71,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:gravity="center_horizontal"
-            android:textAppearance="@style/Signal.Text.BodyMedium"
+            android:textAppearance="@style/Pirtch.Text.BodyMedium"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/edit_kbs_textinputlayout"
@@ -79,7 +79,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/pin_restore_forgot_pin"
-            style="@style/Signal.Widget.Button.Large.Secondary"
+            style="@style/Pirtch.Widget.Button.Large.Secondary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="32dp"
@@ -93,7 +93,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/pin_restore_keyboard_toggle"
-            style="@style/Signal.Widget.Button.Large.Secondary"
+            style="@style/Pirtch.Widget.Button.Large.Secondary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/RegistrationLockFragment__switch_keyboard"
@@ -106,7 +106,7 @@
 
         <org.thoughtcrime.securesms.util.views.CircularProgressMaterialButton
             android:id="@+id/pin_restore_pin_confirm"
-            style="@style/Signal.Widget.Button.Large.Tonal"
+            style="@style/Pirtch.Widget.Button.Large.Tonal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="32dp"
@@ -117,15 +117,15 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="1.0"
             app:layout_constraintStart_toStartOf="parent"
-            app:materialThemeOverlay="@style/ThemeOverlay.Signal.CircularProgressIndicator.Tonal" />
+            app:materialThemeOverlay="@style/ThemeOverlay.Pirtch.CircularProgressIndicator.Tonal" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/pin_restore_skip_button"
-            style="@style/Signal.Widget.Button.Large.Secondary"
+            style="@style/Pirtch.Widget.Button.Large.Secondary"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/PinRestoreEntryFragment_skip"
-            android:textColor="@color/signal_colorOnSurfaceVariant"
+            android:textColor="@color/pirtch_colorOnSurfaceVariant"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             tools:visibility="visible" />

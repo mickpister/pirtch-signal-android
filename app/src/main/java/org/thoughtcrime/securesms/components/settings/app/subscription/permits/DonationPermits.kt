@@ -6,12 +6,12 @@
 package org.thoughtcrime.securesms.components.settings.app.subscription.permits
 
 import androidx.annotation.WorkerThread
-import org.signal.core.util.Base64
-import org.signal.donations.permits.DonationPermitError
+import org.pirtch.core.util.Base64
+import org.pirtch.donations.permits.DonationPermitError
 import org.signal.libsignal.net.RequestResult
-import org.signal.network.rest.RestStatusCodeError
+import org.pirtch.network.rest.RestStatusCodeError
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.whispersystems.signalservice.api.donations.DonationPermitProvider
+import org.whispersystems.pirtchservice.api.donations.DonationPermitProvider
 import java.io.IOException
 
 /**

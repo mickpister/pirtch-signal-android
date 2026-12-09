@@ -8,12 +8,12 @@ import androidx.preference.PreferenceManager;
 
 import com.bumptech.glide.Glide;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment;
 import org.thoughtcrime.securesms.database.AttachmentTable;
 import org.thoughtcrime.securesms.database.MessageTable;
 import org.thoughtcrime.securesms.database.MessageTable.MmsReader;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.model.MessageRecord;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.jobmanager.Job;
@@ -21,7 +21,7 @@ import org.thoughtcrime.securesms.jobs.AttachmentDownloadJob;
 import org.thoughtcrime.securesms.jobs.DirectoryRefreshJob;
 import org.thoughtcrime.securesms.jobs.PreKeysSyncJob;
 import org.thoughtcrime.securesms.jobs.RefreshAttributesJob;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.transport.RetryLaterException;
 import org.thoughtcrime.securesms.util.FileUtils;
 import org.thoughtcrime.securesms.util.VersionTracker;
@@ -150,7 +150,7 @@ public class LegacyMigrationJob extends MigrationJob {
 
     if (lastSeenVersion < SCREENSHOTS) {
       boolean screenSecurity = PreferenceManager.getDefaultSharedPreferences(context).getBoolean("pref_screen_security", true);
-      SignalStore.settings().setScreenSecurityEnabled(screenSecurity);
+      PirtchStore.settings().setScreenSecurityEnabled(screenSecurity);
     }
 
     if (lastSeenVersion < PERSISTENT_BLOBS) {
@@ -164,8 +164,8 @@ public class LegacyMigrationJob extends MigrationJob {
     }
 
     if (lastSeenVersion < INTERNALIZE_CONTACTS) {
-      if (SignalStore.account().isRegistered()) {
-        SignalStore.misc().setHasSuccessfullyRetrievedDirectory(true);
+      if (PirtchStore.account().isRegistered()) {
+        PirtchStore.misc().setHasSuccessfullyRetrievedDirectory(true);
       }
     }
 
@@ -208,7 +208,7 @@ public class LegacyMigrationJob extends MigrationJob {
 //    if (lastSeenVersion < COLOR_MIGRATION) {
 //      long startTime = System.currentTimeMillis();
 //      //noinspection deprecation
-//      SignalDatabase.recipients().updateSystemContactColors();
+//      PirtchDatabase.recipients().updateSystemContactColors();
 //      Log.i(TAG, "Color migration took " + (System.currentTimeMillis() - startTime) + " ms");
 //    }
 
@@ -229,9 +229,9 @@ public class LegacyMigrationJob extends MigrationJob {
   }
 
   private void schedulePendingIncomingParts(Context context) {
-    final AttachmentTable          attachmentDb       = SignalDatabase.attachments();
-    final MessageTable             mmsDb              = SignalDatabase.messages();
-    final List<DatabaseAttachment> pendingAttachments = SignalDatabase.attachments().getPendingAttachments();
+    final AttachmentTable          attachmentDb       = PirtchDatabase.attachments();
+    final MessageTable             mmsDb              = PirtchDatabase.messages();
+    final List<DatabaseAttachment> pendingAttachments = PirtchDatabase.attachments().getPendingAttachments();
 
     Log.i(TAG, pendingAttachments.size() + " pending parts.");
     for (DatabaseAttachment attachment : pendingAttachments) {
@@ -250,11 +250,11 @@ public class LegacyMigrationJob extends MigrationJob {
   }
 
 //  private static void scheduleMessagesInPushDatabase(@NonNull Context context) {
-//    PushTable  pushDatabase = SignalDatabase.push();
+//    PushTable  pushDatabase = PirtchDatabase.push();
 //    JobManager jobManager   = ApplicationDependencies.getJobManager();
 //
 //    try (PushTable.Reader pushReader = pushDatabase.readerFor(pushDatabase.getPending())) {
-//      SignalServiceEnvelope envelope;
+//      PirtchServiceEnvelope envelope;
 //      while ((envelope = pushReader.getNext()) != null) {
 //        jobManager.add(new PushDecryptMessageJob(envelope));
 //      }

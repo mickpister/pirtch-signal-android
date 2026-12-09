@@ -7,18 +7,18 @@ import androidx.annotation.WorkerThread;
 
 import java.util.stream.Collectors;
 
-import org.signal.core.models.database.StickerRecord;
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.database.StickerRecord;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.logging.Log;
 import org.signal.libsignal.protocol.InvalidMessageException;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.StickerTables;
 import org.thoughtcrime.securesms.database.model.StickerPackRecord;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
-import org.signal.core.util.Hex;
+import org.pirtch.core.util.Hex;
 import org.thoughtcrime.securesms.stickers.StickerManifest;
-import org.whispersystems.signalservice.api.SignalServiceMessageReceiver;
-import org.whispersystems.signalservice.api.messages.SignalServiceStickerManifest;
+import org.whispersystems.pirtchservice.api.PirtchServiceMessageReceiver;
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceStickerManifest;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -30,18 +30,18 @@ public final class StickerPackPreviewRepository {
   private static final String TAG = Log.tag(StickerPackPreviewRepository.class);
 
   private final StickerTables                stickerDatabase;
-  private final SignalServiceMessageReceiver receiver;
+  private final PirtchServiceMessageReceiver receiver;
 
   public StickerPackPreviewRepository() {
-    this.receiver        = AppDependencies.getSignalServiceMessageReceiver();
-    this.stickerDatabase = SignalDatabase.stickers();
+    this.receiver        = AppDependencies.getPirtchServiceMessageReceiver();
+    this.stickerDatabase = PirtchDatabase.stickers();
   }
 
   public void getStickerManifest(@NonNull String packId,
                                  @NonNull String packKey,
                                  @NonNull Callback<Optional<StickerManifestResult>> callback)
   {
-    SignalExecutors.UNBOUNDED.execute(() -> {
+    PirtchExecutors.UNBOUNDED.execute(() -> {
       Optional<StickerManifestResult> localManifest = getManifestFromDatabase(packId);
 
       if (localManifest.isPresent()) {
@@ -80,7 +80,7 @@ public final class StickerPackPreviewRepository {
     try {
       byte[]                       packIdBytes    = Hex.fromStringCondensed(packId);
       byte[]                       packKeyBytes   = Hex.fromStringCondensed(packKey);
-      SignalServiceStickerManifest remoteManifest = receiver.retrieveStickerManifest(packIdBytes, packKeyBytes);
+      PirtchServiceStickerManifest remoteManifest = receiver.retrieveStickerManifest(packIdBytes, packKeyBytes);
       StickerManifest              localManifest  = new StickerManifest(packId,
                                                                         packKey,
                                                                         remoteManifest.getTitle(),
@@ -116,7 +116,7 @@ public final class StickerPackPreviewRepository {
 
   private Optional<StickerManifest.Sticker> toOptionalSticker(@NonNull String packId,
                                                               @NonNull String packKey,
-                                                              @NonNull Optional<SignalServiceStickerManifest.StickerInfo> remoteSticker)
+                                                              @NonNull Optional<PirtchServiceStickerManifest.StickerInfo> remoteSticker)
   {
     return remoteSticker.isPresent() ? Optional.of(toSticker(packId, packKey, remoteSticker.get()))
                                      : Optional.empty();
@@ -124,7 +124,7 @@ public final class StickerPackPreviewRepository {
 
   private StickerManifest.Sticker toSticker(@NonNull String packId,
                                             @NonNull String packKey,
-                                            @NonNull SignalServiceStickerManifest.StickerInfo remoteSticker)
+                                            @NonNull PirtchServiceStickerManifest.StickerInfo remoteSticker)
   {
     return new StickerManifest.Sticker(packId, packKey, remoteSticker.getId(), remoteSticker.getEmoji(), remoteSticker.getContentType());
   }

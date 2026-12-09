@@ -19,18 +19,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.navigateBack
-import org.signal.core.models.badges.Badge
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.ComposeFragment
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Rows
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.donations.StripeDeclineCode
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.core.models.badges.Badge
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.ComposeFragment
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.donations.StripeDeclineCode
 import org.thoughtcrime.securesms.components.settings.app.appSettingsRouter
 import org.thoughtcrime.securesms.components.settings.app.subscription.errors.UnexpectedSubscriptionCancellation
 
@@ -57,7 +57,7 @@ fun InternalDonorErrorConfigurationEntry(parentEventEmitter: (AppSettingsNavigat
   val state by viewModel.state.collectAsStateWithLifecycle()
   val callback = remember(viewModel, activity, parentEventEmitter) { DefaultInternalDonorErrorConfigurationCallback(viewModel, activity, parentEventEmitter) }
 
-  SignalTheme {
+  PirtchTheme {
     InternalDonorErrorConfigurationScreen(
       state = state,
       callback = callback
@@ -118,7 +118,7 @@ fun InternalDonorErrorConfigurationScreen(
   Scaffolds.Settings(
     title = "Donor Error Configuration",
     onNavigationClick = callback::onNavigationClick,
-    navigationIcon = SignalIcons.ArrowStart.imageVector
+    navigationIcon = PirtchIcons.ArrowStart.imageVector
   ) { paddingValues ->
     Column(
       modifier = Modifier

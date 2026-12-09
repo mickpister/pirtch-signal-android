@@ -8,7 +8,7 @@ package org.thoughtcrime.securesms.main
 import androidx.annotation.RawRes
 import androidx.annotation.StringRes
 import kotlinx.serialization.Serializable
-import org.signal.core.ui.compose.split.ListNavKey
+import org.pirtch.core.ui.compose.split.ListNavKey
 import org.thoughtcrime.securesms.R
 
 /**

@@ -40,9 +40,9 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.RequestManager;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.logging.Log;
-import org.signal.paging.PagingController;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.paging.PagingController;
 import org.thoughtcrime.securesms.BindableConversationItem;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.conversation.colors.Colorizable;
@@ -54,8 +54,8 @@ import org.thoughtcrime.securesms.util.CachedInflater;
 import org.thoughtcrime.securesms.util.DateUtils;
 import org.thoughtcrime.securesms.util.ProjectionList;
 import org.thoughtcrime.securesms.util.StickyHeaderDecoration;
-import org.signal.core.ui.util.ThemeUtil;
-import org.signal.core.ui.util.ViewUtil;
+import org.pirtch.core.ui.util.ThemeUtil;
+import org.pirtch.core.ui.util.ViewUtil;
 
 import java.util.Calendar;
 import java.util.HashSet;
@@ -373,9 +373,9 @@ public class ConversationAdapter
     }
 
     if (hasWallpaper && ThemeUtil.isDarkTheme(context)) {
-      viewHolder.setTextColor(ContextCompat.getColor(context, org.signal.core.ui.R.color.signal_colorNeutralInverse));
+      viewHolder.setTextColor(ContextCompat.getColor(context, org.pirtch.core.ui.R.color.pirtch_colorNeutralInverse));
     } else {
-      viewHolder.setTextColor(ContextCompat.getColor(context, org.signal.core.ui.R.color.signal_colorOnSurfaceVariant));
+      viewHolder.setTextColor(ContextCompat.getColor(context, org.pirtch.core.ui.R.color.pirtch_colorOnSurfaceVariant));
     }
   }
 
@@ -452,7 +452,7 @@ public class ConversationAdapter
       viewHolder.setDividerColor(viewHolder.itemView.getResources().getColor(R.color.transparent_black_80));
     } else {
       viewHolder.clearBackground();
-      viewHolder.setDividerColor(viewHolder.itemView.getResources().getColor(org.signal.core.ui.R.color.core_grey_45));
+      viewHolder.setDividerColor(viewHolder.itemView.getResources().getColor(org.pirtch.core.ui.R.color.core_grey_45));
     }
   }
 

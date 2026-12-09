@@ -17,8 +17,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.core.content.ContextCompat
-import org.signal.emoji.EmojiProvider
-import org.signal.emoji.EmojiUtil
+import org.pirtch.emoji.EmojiProvider
+import org.pirtch.emoji.EmojiUtil
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.conversation.ConversationContextMenu
 import org.thoughtcrime.securesms.conversation.ConversationMessage
@@ -27,7 +27,7 @@ import org.thoughtcrime.securesms.conversation.ReactionMenu
 import org.thoughtcrime.securesms.conversation.ReactionOverlayPlacement
 import org.thoughtcrime.securesms.conversation.ReactionScrubber
 import org.thoughtcrime.securesms.database.model.MessageRecord
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.keyvalue.getPreferredVariation
 import org.thoughtcrime.securesms.keyvalue.reactions
 import org.thoughtcrime.securesms.recipients.Recipient
@@ -259,7 +259,7 @@ class ChatReactionOverlayController(
       onCustomReactionSelected(record, strip.customSlotHasEmoji)
     } else {
       strip.emojiStrings.getOrNull(index)?.let { emoji ->
-        onReactionSelected(record, SignalStore.emoji.getPreferredVariation(emoji))
+        onReactionSelected(record, PirtchStore.emoji.getPreferredVariation(emoji))
       }
     }
   }
@@ -271,7 +271,7 @@ class ChatReactionOverlayController(
 
   /** A reaction not in the strip takes over the last slot in place of the picker. */
   private fun buildStrip(record: MessageRecord): Strip {
-    val emojiStrings = SignalStore.emoji.reactions
+    val emojiStrings = PirtchStore.emoji.reactions
     val applied = ReactionMenu.appliedEmoji(record)
     val customIndex = REACTION_EMOJI_COUNT - 1
 
@@ -297,12 +297,12 @@ class ChatReactionOverlayController(
           customSlotHasEmoji = true
           drawables += EmojiProvider.getEmojiDrawable(context, applied, true)
         } else {
-          drawables += EmojiProvider.getEmojiDrawable(context, SignalStore.emoji.getPreferredVariation(stripEmoji!!), true)
+          drawables += EmojiProvider.getEmojiDrawable(context, PirtchStore.emoji.getPreferredVariation(stripEmoji!!), true)
         }
       } else if (isCustomSlot) {
         drawables += ContextCompat.getDrawable(context, R.drawable.ic_any_emoji_32)
       } else {
-        drawables += stripEmoji?.let { EmojiProvider.getEmojiDrawable(context, SignalStore.emoji.getPreferredVariation(it), true) }
+        drawables += stripEmoji?.let { EmojiProvider.getEmojiDrawable(context, PirtchStore.emoji.getPreferredVariation(it), true) }
       }
     }
 

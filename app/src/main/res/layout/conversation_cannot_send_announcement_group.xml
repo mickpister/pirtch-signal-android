@@ -7,6 +7,6 @@
     android:layout_height="wrap_content"
     android:gravity="center"
     android:padding="17dp"
-    style="@style/Signal.Text.Preview"
+    style="@style/Pirtch.Text.Preview"
     tools:text="Only admins can send messages."
-    android:textColor="@color/signal_text_secondary" />
+    android:textColor="@color/pirtch_text_secondary" />

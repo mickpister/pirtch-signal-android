@@ -29,10 +29,10 @@ import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 import androidx.core.content.ContextCompat;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.ServiceUtil;
-import org.signal.core.util.StringUtil;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.ServiceUtil;
+import org.pirtch.core.util.StringUtil;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.components.emoji.EmojiEditText;
 import org.thoughtcrime.securesms.components.mention.MentionAnnotation;
@@ -47,7 +47,7 @@ import org.thoughtcrime.securesms.conversation.ui.inlinequery.InlineQueryChanged
 import org.thoughtcrime.securesms.conversation.ui.inlinequery.InlineQueryReplacement;
 import org.thoughtcrime.securesms.database.model.Mention;
 import org.thoughtcrime.securesms.database.model.databaseprotos.BodyRangeList;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 
 import java.util.List;
 import java.util.Objects;
@@ -274,7 +274,7 @@ public class ComposeText extends EmojiEditText {
   public InputConnection onCreateInputConnection(EditorInfo editorInfo) {
     InputConnection inputConnection = super.onCreateInputConnection(editorInfo);
 
-    if (SignalStore.settings().isEnterKeySends()) {
+    if (PirtchStore.settings().isEnterKeySends()) {
       editorInfo.imeOptions &= ~EditorInfo.IME_FLAG_NO_ENTER_ACTION;
     }
 
@@ -335,7 +335,7 @@ public class ComposeText extends EmojiEditText {
       setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
     }
 
-    if (SignalStore.settings().isIncognitoKeyboardEnabled()) {
+    if (PirtchStore.settings().isIncognitoKeyboardEnabled()) {
       setImeOptions(getImeOptions() | 16777216);
     }
 
@@ -539,7 +539,7 @@ public class ComposeText extends EmojiEditText {
   }
 
   @Override
-  protected boolean shouldPersistSignalStylingWhenPasting() {
+  protected boolean shouldPersistPirtchStylingWhenPasting() {
     return true;
   }
 

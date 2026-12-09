@@ -23,7 +23,7 @@ import androidx.fragment.compose.rememberFragmentState
 import androidx.navigation.fragment.NavHostFragment
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
-import org.signal.core.ui.compose.Fragments
+import org.pirtch.core.ui.compose.Fragments
 import org.thoughtcrime.securesms.R
 
 /**

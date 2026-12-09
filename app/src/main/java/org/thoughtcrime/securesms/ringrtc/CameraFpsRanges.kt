@@ -6,7 +6,7 @@ import android.hardware.camera2.CameraManager
 import android.hardware.camera2.CameraMetadata
 import android.util.Range
 import androidx.core.content.ContextCompat
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 
 /**
  * Exposes [captureCameraRangesDescription], which lists the fps ranges of the front and back camera

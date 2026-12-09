@@ -26,17 +26,17 @@ import io.reactivex.rxjava3.kotlin.subscribeBy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.signal.camera.CameraDisplay
-import org.signal.core.ui.WindowBreakpoint
-import org.signal.core.ui.activityViewModel
-import org.signal.core.ui.compose.horizontalGutters
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.ui.getWindowBreakpoint
-import org.signal.core.util.concurrent.LifecycleDisposable
-import org.signal.core.util.dp
-import org.signal.mediasend.screens.capture.TextStoryBarEvents
-import org.signal.mediasend.screens.capture.TextStoryHorizontalBar
-import org.signal.mediasend.screens.capture.TextStoryVerticalBar
+import org.pirtch.camera.CameraDisplay
+import org.pirtch.core.ui.WindowBreakpoint
+import org.pirtch.core.ui.activityViewModel
+import org.pirtch.core.ui.compose.horizontalGutters
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.ui.getWindowBreakpoint
+import org.pirtch.core.util.concurrent.LifecycleDisposable
+import org.pirtch.core.util.dp
+import org.pirtch.mediasend.screens.capture.TextStoryBarEvents
+import org.pirtch.mediasend.screens.capture.TextStoryHorizontalBar
+import org.pirtch.mediasend.screens.capture.TextStoryVerticalBar
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.contacts.paged.ContactSearchKey
 import org.thoughtcrime.securesms.conversation.colors.ChatColors
@@ -234,8 +234,8 @@ class TextStoryPostCreationFragment : Fragment(R.layout.stories_text_post_creati
       }
 
       setContent {
-        SignalTheme {
-          val background = textStoryBackground ?: return@SignalTheme
+        PirtchTheme {
+          val background = textStoryBackground ?: return@PirtchTheme
           if (isSmallScreen) {
             TextStoryHorizontalBar(
               background = background.chatBubbleBrush,

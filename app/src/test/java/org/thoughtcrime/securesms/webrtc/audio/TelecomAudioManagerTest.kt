@@ -24,7 +24,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
 import org.thoughtcrime.securesms.testutil.SystemOutLogger
@@ -47,7 +47,7 @@ class TelecomAudioManagerTest {
   @get:Rule
   val appDependencies = MockAppDependenciesRule()
 
-  private lateinit var eventListener: SignalAudioManager.EventListener
+  private lateinit var eventListener: PirtchAudioManager.EventListener
 
   @Before
   fun setUp() {
@@ -63,7 +63,7 @@ class TelecomAudioManagerTest {
     val manager = TelecomAudioManager(AppDependencies.application, eventListener)
 
     try {
-      manager.setStateForTesting(SignalAudioManager.State.PREINITIALIZED, AudioManager.MODE_RINGTONE)
+      manager.setStateForTesting(PirtchAudioManager.State.PREINITIALIZED, AudioManager.MODE_RINGTONE)
 
       manager.handleCommand(AudioManagerCommand.PrepareForAccept())
       idleAudioHandler(manager, TelecomAudioManager.TELECOM_ACCEPT_GATE_TIMEOUT_MS / 2)
@@ -84,7 +84,7 @@ class TelecomAudioManagerTest {
     val manager = TelecomAudioManager(AppDependencies.application, eventListener)
 
     try {
-      manager.setStateForTesting(SignalAudioManager.State.PREINITIALIZED, AudioManager.MODE_RINGTONE)
+      manager.setStateForTesting(PirtchAudioManager.State.PREINITIALIZED, AudioManager.MODE_RINGTONE)
 
       manager.handleCommand(AudioManagerCommand.PrepareForAccept())
       idleAudioHandler(manager, 0)
@@ -106,7 +106,7 @@ class TelecomAudioManagerTest {
     val manager = TelecomAudioManager(AppDependencies.application, eventListener)
 
     try {
-      manager.setStateForTesting(SignalAudioManager.State.PREINITIALIZED, AudioManager.MODE_IN_COMMUNICATION)
+      manager.setStateForTesting(PirtchAudioManager.State.PREINITIALIZED, AudioManager.MODE_IN_COMMUNICATION)
 
       manager.handleCommand(AudioManagerCommand.PrepareForAccept())
       idleAudioHandler(manager, 0)
@@ -122,7 +122,7 @@ class TelecomAudioManagerTest {
     val manager = TelecomAudioManager(AppDependencies.application, eventListener)
 
     try {
-      manager.setStateForTesting(SignalAudioManager.State.PREINITIALIZED, AudioManager.MODE_RINGTONE)
+      manager.setStateForTesting(PirtchAudioManager.State.PREINITIALIZED, AudioManager.MODE_RINGTONE)
 
       manager.handleCommand(AudioManagerCommand.PrepareForAccept(waitForBluetooth = true))
       idleAudioHandler(manager, 0)
@@ -145,7 +145,7 @@ class TelecomAudioManagerTest {
     val manager = TelecomAudioManager(AppDependencies.application, eventListener)
 
     try {
-      manager.setStateForTesting(SignalAudioManager.State.PREINITIALIZED, AudioManager.MODE_RINGTONE)
+      manager.setStateForTesting(PirtchAudioManager.State.PREINITIALIZED, AudioManager.MODE_RINGTONE)
 
       manager.handleCommand(AudioManagerCommand.PrepareForAccept(waitForBluetooth = true))
       idleAudioHandler(manager, 0)
@@ -165,7 +165,7 @@ class TelecomAudioManagerTest {
     val manager = TelecomAudioManager(AppDependencies.application, eventListener)
 
     try {
-      manager.setStateForTesting(SignalAudioManager.State.PREINITIALIZED, AudioManager.MODE_RINGTONE)
+      manager.setStateForTesting(PirtchAudioManager.State.PREINITIALIZED, AudioManager.MODE_RINGTONE)
 
       manager.handleCommand(AudioManagerCommand.PrepareForAccept(waitForBluetooth = true))
       idleAudioHandler(manager, 0)
@@ -184,7 +184,7 @@ class TelecomAudioManagerTest {
     val manager = TelecomAudioManager(AppDependencies.application, eventListener)
 
     try {
-      manager.setStateForTesting(SignalAudioManager.State.PREINITIALIZED, AudioManager.MODE_RINGTONE)
+      manager.setStateForTesting(PirtchAudioManager.State.PREINITIALIZED, AudioManager.MODE_RINGTONE)
 
       manager.handleCommand(AudioManagerCommand.PrepareForAccept())
       idleAudioHandler(manager, TelecomAudioManager.TELECOM_ACCEPT_GATE_TIMEOUT_MS / 2)
@@ -202,7 +202,7 @@ class TelecomAudioManagerTest {
     val manager = TelecomAudioManager(AppDependencies.application, eventListener)
 
     try {
-      manager.setStateForTesting(SignalAudioManager.State.PREINITIALIZED, AudioManager.MODE_RINGTONE)
+      manager.setStateForTesting(PirtchAudioManager.State.PREINITIALIZED, AudioManager.MODE_RINGTONE)
 
       manager.handleCommand(AudioManagerCommand.StartIncomingRinger(null, false))
       manager.handleCommand(AudioManagerCommand.Stop(false))
@@ -225,7 +225,7 @@ class TelecomAudioManagerTest {
   }
 
   private fun shutdownManager(manager: TelecomAudioManager) {
-    manager.setStateForTesting(SignalAudioManager.State.UNINITIALIZED, AudioManager.MODE_INVALID)
+    manager.setStateForTesting(PirtchAudioManager.State.UNINITIALIZED, AudioManager.MODE_INVALID)
     val stopped = CountDownLatch(1)
     manager.shutdown { stopped.countDown() }
     assertThat(stopped.await(5, TimeUnit.SECONDS)).isTrue()

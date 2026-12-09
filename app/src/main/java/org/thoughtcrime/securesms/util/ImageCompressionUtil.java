@@ -15,9 +15,9 @@ import com.bumptech.glide.load.engine.GlideException;
 import com.bumptech.glide.request.RequestListener;
 import com.bumptech.glide.request.target.Target;
 
-import org.signal.core.util.ByteSize;
-import org.signal.core.util.bitmaps.BitmapDecodingException;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.ByteSize;
+import org.pirtch.core.util.bitmaps.BitmapDecodingException;
+import org.pirtch.core.util.logging.Log;
 
 import java.io.ByteArrayOutputStream;
 import java.util.List;

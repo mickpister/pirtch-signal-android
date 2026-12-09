@@ -17,15 +17,15 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.database.update
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.ServiceId.PNI
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Hex
+import org.pirtch.core.database.update
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.ServiceId.PNI
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Hex
 import org.signal.libsignal.zkgroup.groups.GroupMasterKey
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroup
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroupChange
-import org.signal.storageservice.storage.protos.groups.local.DecryptedString
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroupChange
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedString
 import org.thoughtcrime.securesms.database.MessageTable.InsertResult
 import org.thoughtcrime.securesms.database.documents.NetworkFailure
 import org.thoughtcrime.securesms.database.model.GroupsV2UpdateMessageConverter
@@ -43,12 +43,12 @@ import org.thoughtcrime.securesms.database.model.databaseprotos.pendingMember
 import org.thoughtcrime.securesms.groups.GroupId
 import org.thoughtcrime.securesms.groups.stripGroupStateForStorage
 import org.thoughtcrime.securesms.isAbsent
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.mms.IncomingMessage
 import org.thoughtcrime.securesms.mms.OutgoingMessage
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
-import org.whispersystems.signalservice.api.push.ServiceIds
+import org.whispersystems.pirtchservice.api.push.ServiceIds
 import java.util.UUID
 
 @Suppress("ClassName", "TestFunctionName")
@@ -72,10 +72,10 @@ class MessageTableTest_groupUpdates {
 
   @Before
   fun setUp() {
-    recipients = SignalDatabase.recipients
-    sms = SignalDatabase.messages
+    recipients = PirtchDatabase.recipients
+    sms = PirtchDatabase.messages
 
-    every { recipientRule.signalStore.account.getServiceIds() } returns ServiceIds(localAci, localPni)
+    every { recipientRule.pirtchStore.account.getServiceIds() } returns ServiceIds(localAci, localPni)
 
     alice = recipients.getOrInsertFromServiceId(aliceServiceId)
     bob = recipients.getOrInsertFromServiceId(bobServiceId)
@@ -375,7 +375,7 @@ class MessageTableTest_groupUpdates {
 
     val stored = sms.getMessageRecord(messageId).messageExtras!!.gv2UpdateDescription!!
     assertThat(stored.gv2ChangeDescription).isEqualTo(context.stripGroupStateForStorage())
-    assertThat(stored.groupChangeUpdate).isEqualTo(GroupsV2UpdateMessageConverter.translateDecryptedChange(SignalStore.account.getServiceIds(), context))
+    assertThat(stored.groupChangeUpdate).isEqualTo(GroupsV2UpdateMessageConverter.translateDecryptedChange(PirtchStore.account.getServiceIds(), context))
   }
 
   @Test
@@ -389,10 +389,10 @@ class MessageTableTest_groupUpdates {
     }
     val description = GV2UpdateDescription(
       gv2ChangeDescription = context,
-      groupChangeUpdate = GroupsV2UpdateMessageConverter.translateDecryptedChange(SignalStore.account.getServiceIds(), context)
+      groupChangeUpdate = GroupsV2UpdateMessageConverter.translateDecryptedChange(PirtchStore.account.getServiceIds(), context)
     )
     val groupRecipient = Recipient.resolved(recipients.getOrInsertFromGroupId(groupId))
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(groupRecipient)
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(groupRecipient)
 
     val messageId = sms.insertMessageOutbox(OutgoingMessage.groupUpdateMessage(groupRecipient, description, 2_000L, isSelfGroupAdd = false), threadId).messageId
 
@@ -400,7 +400,7 @@ class MessageTableTest_groupUpdates {
     assertThat(stored.gv2ChangeDescription).isEqualTo(context.stripGroupStateForStorage())
     assertThat(stored.groupChangeUpdate).isEqualTo(description.groupChangeUpdate)
 
-    val receiptRecipients = SignalDatabase.groupReceipts.getGroupReceiptInfo(messageId).map { it.recipientId }
+    val receiptRecipients = PirtchDatabase.groupReceipts.getGroupReceiptInfo(messageId).map { it.recipientId }
     assertThat(receiptRecipients).containsExactlyInAnyOrder(
       alice,
       bob,
@@ -481,7 +481,7 @@ class MessageTableTest_groupUpdates {
       groupState = DecryptedGroup(revision = 6, pendingMembers = listOf(pendingMember(localAci)))
     }
     val messageId = sms.insertMessageInbox(groupUpdateMessage(sender = alice, groupContext = legacyContext)).get().messageId
-    SignalDatabase.writableDatabase.update(MessageTable.TABLE_NAME)
+    PirtchDatabase.writableDatabase.update(MessageTable.TABLE_NAME)
       .values(MessageTable.MESSAGE_EXTRAS to MessageExtras(gv2UpdateDescription = GV2UpdateDescription(gv2ChangeDescription = legacyContext)).encode())
       .where("${MessageTable.ID} = ?", messageId)
       .run()
@@ -526,10 +526,10 @@ class MessageTableTest_groupUpdates {
 
     val updateDescription = GV2UpdateDescription(
       gv2ChangeDescription = updateContext,
-      groupChangeUpdate = GroupsV2UpdateMessageConverter.translateDecryptedChangeUpdate(SignalStore.account.getServiceIds(), updateContext)
+      groupChangeUpdate = GroupsV2UpdateMessageConverter.translateDecryptedChangeUpdate(PirtchStore.account.getServiceIds(), updateContext)
     )
 
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(alice, false, ThreadTable.DistributionTypes.DEFAULT)
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(alice, false, ThreadTable.DistributionTypes.DEFAULT)
     val outgoing = OutgoingMessage.groupUpdateMessage(Recipient.resolved(alice), updateDescription, 1_000L, false)
     val messageId = sms.insertMessageOutbox(outgoing, threadId).messageId
 
@@ -551,7 +551,7 @@ class MessageTableTest_groupUpdates {
 
     val updateDescription = GV2UpdateDescription(
       gv2ChangeDescription = updateContext,
-      groupChangeUpdate = GroupsV2UpdateMessageConverter.translateDecryptedChangeUpdate(SignalStore.account.getServiceIds(), updateContext)
+      groupChangeUpdate = GroupsV2UpdateMessageConverter.translateDecryptedChangeUpdate(PirtchStore.account.getServiceIds(), updateContext)
     )
 
     return IncomingMessage.groupUpdate(
@@ -584,7 +584,7 @@ class MessageTableTest_groupUpdates {
 
     val updateDescription = GV2UpdateDescription(
       gv2ChangeDescription = groupContext,
-      groupChangeUpdate = GroupsV2UpdateMessageConverter.translateDecryptedChangeUpdate(SignalStore.account.getServiceIds(), groupContext)
+      groupChangeUpdate = GroupsV2UpdateMessageConverter.translateDecryptedChangeUpdate(PirtchStore.account.getServiceIds(), groupContext)
     )
 
     return IncomingMessage.groupUpdate(

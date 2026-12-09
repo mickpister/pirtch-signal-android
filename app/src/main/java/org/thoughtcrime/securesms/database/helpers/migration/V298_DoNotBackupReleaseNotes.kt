@@ -6,13 +6,13 @@
 package org.thoughtcrime.securesms.database.helpers.migration
 
 import android.app.Application
-import org.signal.core.database.SqlUtil
-import org.signal.core.util.logging.Log
-import org.signal.core.util.requireLong
-import org.signal.storage.keyvalue.KeyValueDatabase
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.requireLong
+import org.pirtch.storage.keyvalue.KeyValueDatabase
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 
-object V298_DoNotBackupReleaseNotes : SignalDatabaseMigration {
+object V298_DoNotBackupReleaseNotes : PirtchDatabaseMigration {
 
   private val TAG = Log.tag(V298_DoNotBackupReleaseNotes::class.java)
 

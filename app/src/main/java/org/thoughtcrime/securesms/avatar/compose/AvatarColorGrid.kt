@@ -30,10 +30,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.WindowBreakpoint
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.SignalPreviewWrapper
-import org.signal.core.ui.rememberWindowBreakpoint
+import org.pirtch.core.ui.WindowBreakpoint
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.PirtchPreviewWrapper
+import org.pirtch.core.ui.rememberWindowBreakpoint
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.avatar.Avatars
 
@@ -105,7 +105,7 @@ private fun ColorSwatch(
 }
 
 @DayNightPreviews
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @Composable
 private fun AvatarColorGridPreview() {
   AvatarColorGrid(

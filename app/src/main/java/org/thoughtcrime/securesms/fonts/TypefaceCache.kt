@@ -4,8 +4,8 @@ import android.content.Context
 import android.graphics.Typeface
 import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.schedulers.Schedulers
-import org.signal.core.util.FutureTaskListener
-import org.signal.locale.AppLocale
+import org.pirtch.core.util.FutureTaskListener
+import org.pirtch.locale.AppLocale
 import java.util.Collections
 import java.util.concurrent.ExecutionException
 

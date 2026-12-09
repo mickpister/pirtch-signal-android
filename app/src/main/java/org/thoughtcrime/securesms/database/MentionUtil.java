@@ -10,12 +10,12 @@ import androidx.annotation.WorkerThread;
 
 import java.util.function.Function;
 
-import org.signal.core.models.recipients.RecipientId;
+import org.pirtch.core.models.recipients.RecipientId;
 import org.thoughtcrime.securesms.database.model.Mention;
 import org.thoughtcrime.securesms.database.model.MessageRecord;
 import org.thoughtcrime.securesms.database.model.databaseprotos.BodyRangeList;
 import org.thoughtcrime.securesms.recipients.Recipient;
-import org.signal.core.models.ServiceId;
+import org.pirtch.core.models.ServiceId;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -40,7 +40,7 @@ public final class MentionUtil {
 
   @WorkerThread
   public static @NonNull UpdatedBodyAndMentions updateBodyWithDisplayNames(@NonNull Context context, @NonNull MessageRecord messageRecord, @NonNull CharSequence body) {
-    List<Mention> mentions = SignalDatabase.mentions().getMentionsForMessage(messageRecord.getId());
+    List<Mention> mentions = PirtchDatabase.mentions().getMentionsForMessage(messageRecord.getId());
     return updateBodyAndMentionsWithDisplayNames(context, body, mentions);
   }
 
@@ -120,7 +120,7 @@ public final class MentionUtil {
                               .filter(bodyRange -> bodyRange.mentionUuid != null)
                               .map(mention -> {
                      ServiceId   serviceId = ServiceId.parseOrThrow(mention.mentionUuid);
-                     RecipientId id        = ServiceId.ACI.DELETED_CONTACT.equals(serviceId) ? SignalDatabase.recipients().getOrCreateDeletedContactId()
+                     RecipientId id        = ServiceId.ACI.DELETED_CONTACT.equals(serviceId) ? PirtchDatabase.recipients().getOrCreateDeletedContactId()
                                                                                              : Recipient.externalPush(serviceId).getId();
                      return new Mention(id, mention.start, mention.length);
                    }).collect(Collectors.toList());

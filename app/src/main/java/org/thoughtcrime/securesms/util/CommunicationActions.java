@@ -24,16 +24,16 @@ import androidx.lifecycle.Lifecycle;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.ui.permissions.Permissions;
-import org.signal.core.ui.view.DialogExtensionsKt;
-import org.signal.core.util.LinkActions;
-import org.signal.core.util.LinkActions.OpenUrlError;
-import org.signal.core.util.Util;
-import org.signal.core.util.concurrent.JvmRxExtensions;
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.concurrent.SimpleTask;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.ui.permissions.Permissions;
+import org.pirtch.core.ui.view.DialogExtensionsKt;
+import org.pirtch.core.util.LinkActions;
+import org.pirtch.core.util.LinkActions.OpenUrlError;
+import org.pirtch.core.util.Util;
+import org.pirtch.core.util.concurrent.JvmRxExtensions;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.concurrent.SimpleTask;
+import org.pirtch.core.util.logging.Log;
 import org.signal.ringrtc.CallLinkRootKey;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.calls.links.CallLinks;
@@ -41,7 +41,7 @@ import org.thoughtcrime.securesms.components.webrtc.v2.CallIntent;
 import org.thoughtcrime.securesms.contacts.sync.ContactDiscovery;
 import org.thoughtcrime.securesms.conversation.ConversationIntents;
 import org.thoughtcrime.securesms.database.CallLinkTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.model.GroupRecord;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.groups.GroupId;
@@ -56,7 +56,7 @@ import org.thoughtcrime.securesms.service.webrtc.ActiveCallData;
 import org.thoughtcrime.securesms.service.webrtc.links.CallLinkRoomId;
 import org.thoughtcrime.securesms.sms.MessageSender;
 import org.thoughtcrime.securesms.util.views.SimpleProgressDialog;
-import org.whispersystems.signalservice.api.push.UsernameLinkComponents;
+import org.whispersystems.pirtchservice.api.push.UsernameLinkComponents;
 
 import io.reactivex.rxjava3.core.Single;
 import kotlin.Pair;
@@ -87,7 +87,7 @@ public class CommunicationActions {
 
   private static void startVoiceCall(@NonNull CallContext callContext, @NonNull Recipient recipient, @NonNull OnUserAlreadyInAnotherCall onUserAlreadyInAnotherCall) {
     if (recipient.isRegistered()) {
-      AppDependencies.getSignalCallManager().isCallActive(new ResultReceiver(new Handler(Looper.getMainLooper())) {
+      AppDependencies.getPirtchCallManager().isCallActive(new ResultReceiver(new Handler(Looper.getMainLooper())) {
         @Override
         protected void onReceiveResult(int resultCode, Bundle resultData) {
           if (!callContext.isAvailable()) {
@@ -137,7 +137,7 @@ public class CommunicationActions {
   }
 
   private static void startVideoCall(@NonNull CallContext callContext, @NonNull Recipient recipient, boolean fromCallLink, @NonNull OnUserAlreadyInAnotherCall onUserAlreadyInAnotherCall) {
-    AppDependencies.getSignalCallManager().isCallActive(new ResultReceiver(new Handler(Looper.getMainLooper())) {
+    AppDependencies.getPirtchCallManager().isCallActive(new ResultReceiver(new Handler(Looper.getMainLooper())) {
       @Override
       protected void onReceiveResult(int resultCode, Bundle resultData) {
         if (!callContext.isAvailable()) {
@@ -169,7 +169,7 @@ public class CommunicationActions {
     new AsyncTask<Void, Void, Long>() {
       @Override
       protected Long doInBackground(Void... voids) {
-        return SignalDatabase.threads().getOrCreateThreadIdFor(recipient);
+        return PirtchDatabase.threads().getOrCreateThreadIdFor(recipient);
       }
 
       @Override
@@ -243,7 +243,7 @@ public class CommunicationActions {
 
   /**
    * If the url is a group link it will handle it.
-   * If the url is a malformed group link, it will assume Signal needs to update.
+   * If the url is a malformed group link, it will assume Pirtch needs to update.
    * Otherwise returns false, indicating was not a group link.
    */
   public static boolean handlePotentialGroupLinkUrl(@NonNull FragmentActivity activity, @NonNull String potentialGroupLinkUrl) {
@@ -272,8 +272,8 @@ public class CommunicationActions {
   {
     GroupId.V2 groupId = GroupId.v2(groupInviteLinkUrl.getGroupMasterKey());
 
-    SimpleTask.run(SignalExecutors.BOUNDED, () -> {
-      GroupRecord group = SignalDatabase.groups().getGroup(groupId).orElse(null);
+    SimpleTask.run(PirtchExecutors.BOUNDED, () -> {
+      GroupRecord group = PirtchDatabase.groups().getGroup(groupId).orElse(null);
 
       if (group != null && (group.isMember() || group.isTerminated())) {
         boolean isPendingMember = group.isPendingMember(Recipient.self());
@@ -299,7 +299,7 @@ public class CommunicationActions {
    * Otherwise returns false, indicating was not a proxy link.
    */
   public static boolean handlePotentialProxyLinkUrl(@NonNull FragmentActivity activity, @NonNull String potentialProxyLinkUrl) {
-    String proxy = SignalProxyUtil.parseHostFromProxyDeepLink(potentialProxyLinkUrl);
+    String proxy = PirtchProxyUtil.parseHostFromProxyDeepLink(potentialProxyLinkUrl);
 
     if (proxy != null) {
       ProxyBottomSheetFragment.showForProxy(activity.getSupportFragmentManager(), proxy);
@@ -312,8 +312,8 @@ public class CommunicationActions {
   /**
    * If the url is a signal.me link it will handle it.
    */
-  public static void handlePotentialSignalMeUrl(@NonNull FragmentActivity activity, @NonNull String potentialUrl) {
-    String                 e164     = SignalMeUtil.parseE164FromLink(potentialUrl);
+  public static void handlePotentialPirtchMeUrl(@NonNull FragmentActivity activity, @NonNull String potentialUrl) {
+    String                 e164     = PirtchMeUtil.parseE164FromLink(potentialUrl);
     UsernameLinkComponents username = UsernameRepository.parseLink(potentialUrl);
 
     if (e164 != null) {
@@ -375,13 +375,13 @@ public class CommunicationActions {
   private static void startVideoCall(@NonNull CallContext callContext, @NonNull CallLinkRootKey rootKey, @NonNull OnUserAlreadyInAnotherCall onUserAlreadyInAnotherCall) {
     SimpleTask.run(() -> {
       CallLinkRoomId         roomId   = CallLinkRoomId.fromBytes(rootKey.deriveRoomId());
-      CallLinkTable.CallLink callLink = SignalDatabase.callLinks().getOrCreateCallLinkByRootKey(rootKey);
+      CallLinkTable.CallLink callLink = PirtchDatabase.callLinks().getOrCreateCallLinkByRootKey(rootKey);
 
       if (callLink.getState().hasBeenRevoked()) {
         return Optional.<Recipient>empty();
       }
 
-      return SignalDatabase.recipients().getByCallLinkRoomId(roomId).map(Recipient::resolved);
+      return PirtchDatabase.recipients().getByCallLinkRoomId(roomId).map(Recipient::resolved);
     }, callLinkRecipient -> {
       if (!callContext.isAvailable()) {
         Log.w(TAG, "Call context is no longer available, ignoring call link.");
@@ -414,7 +414,7 @@ public class CommunicationActions {
   }
 
   /**
-   * With telecom enabled our own calls also mark the line busy, so only check after confirming Signal has no active call.
+   * With telecom enabled our own calls also mark the line busy, so only check after confirming Pirtch has no active call.
    */
   private static boolean showToastIfPstnLineBusy(@NonNull CallContext callContext) {
     if (TelephonyUtil.isAnyPstnLineBusy(callContext.getContext())) {
@@ -447,11 +447,11 @@ public class CommunicationActions {
     callContext.getPermissionsBuilder()
                .request(Manifest.permission.RECORD_AUDIO)
                .ifNecessary()
-               .withRationaleDialog(callContext.getContext().getString(R.string.ConversationActivity_allow_access_microphone), callContext.getContext().getString(R.string.ConversationActivity__to_call_signal_needs_access_to_your_microphone), org.signal.core.ui.R.drawable.symbol_phone_24)
-               .withPermanentDenialDialog(callContext.getContext().getString(R.string.ConversationActivity__to_call_signal_needs_access_to_your_microphone), null, R.string.ConversationActivity_allow_access_microphone, R.string.ConversationActivity__to_start_call, callContext.getFragmentManager())
-               .onAnyDenied(() -> Toast.makeText(callContext.getContext(), R.string.ConversationActivity_signal_needs_microphone_access_voice_call, Toast.LENGTH_LONG).show())
+               .withRationaleDialog(callContext.getContext().getString(R.string.ConversationActivity_allow_access_microphone), callContext.getContext().getString(R.string.ConversationActivity__to_call_pirtch_needs_access_to_your_microphone), org.pirtch.core.ui.R.drawable.symbol_phone_24)
+               .withPermanentDenialDialog(callContext.getContext().getString(R.string.ConversationActivity__to_call_pirtch_needs_access_to_your_microphone), null, R.string.ConversationActivity_allow_access_microphone, R.string.ConversationActivity__to_start_call, callContext.getFragmentManager())
+               .onAnyDenied(() -> Toast.makeText(callContext.getContext(), R.string.ConversationActivity_pirtch_needs_microphone_access_voice_call, Toast.LENGTH_LONG).show())
                .onAllGranted(() -> {
-                 AppDependencies.getSignalCallManager().startOutgoingAudioCall(recipient);
+                 AppDependencies.getPirtchCallManager().startOutgoingAudioCall(recipient);
 
                  MessageSender.onMessageSent();
 
@@ -465,7 +465,7 @@ public class CommunicationActions {
   }
 
   private static void startVideoCallInternal(@NonNull CallContext callContext, @NonNull Recipient recipient, boolean fromCallLink) {
-    AppDependencies.getSignalCallManager().startPreJoinCall(recipient);
+    AppDependencies.getPirtchCallManager().startPreJoinCall(recipient);
 
     callContext.startActivity(
         new CallIntent.Builder(callContext.getContext())
@@ -490,7 +490,7 @@ public class CommunicationActions {
           ContactDiscovery.refresh(activity, recipient, false, TimeUnit.SECONDS.toMillis(10));
           recipient = Recipient.resolved(recipient.getId());
         } catch (IOException e) {
-          Log.w(TAG, "[handlePotentialSignalMeUrl] Failed to refresh directory for new contact.");
+          Log.w(TAG, "[handlePotentialPirtchMeUrl] Failed to refresh directory for new contact.");
         }
       }
 
@@ -502,7 +502,7 @@ public class CommunicationActions {
         startConversation(activity, recipient, null);
       } else {
         new MaterialAlertDialogBuilder(activity)
-            .setMessage(activity.getString(R.string.RecipientLookup_error__s_is_not_a_signal_user, e164))
+            .setMessage(activity.getString(R.string.RecipientLookup_error__s_is_not_a_pirtch_user, e164))
             .setPositiveButton(android.R.string.ok, null)
             .show();
       }
@@ -631,7 +631,7 @@ public class CommunicationActions {
    */
   public static @NonNull Single<Boolean> isDeviceInCallWithRecipient(@NonNull RecipientId recipientId) {
     return Single.create(emitter -> {
-      AppDependencies.getSignalCallManager().isCallActive(new ResultReceiver(new Handler(Looper.getMainLooper())) {
+      AppDependencies.getPirtchCallManager().isCallActive(new ResultReceiver(new Handler(Looper.getMainLooper())) {
         @Override
         protected void onReceiveResult(int resultCode, Bundle resultData) {
           if (resultCode == 1 && resultData != null) {

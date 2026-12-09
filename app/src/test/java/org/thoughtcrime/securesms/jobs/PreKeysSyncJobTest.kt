@@ -24,22 +24,22 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.ServiceId
+import org.pirtch.core.models.ServiceId
 import org.signal.libsignal.net.PreKeyCounts
 import org.signal.libsignal.net.RequestResult
 import org.signal.libsignal.protocol.IdentityKeyPair
 import org.signal.libsignal.protocol.state.KyberPreKeyRecord
 import org.signal.libsignal.protocol.state.SignedPreKeyRecord
-import org.signal.network.api.KeysApiV2
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.network.api.KeysApiV2
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.crypto.PreKeyUtil
 import org.thoughtcrime.securesms.crypto.storage.PreKeyMetadataStore
-import org.thoughtcrime.securesms.crypto.storage.SignalServiceAccountDataStoreImpl
+import org.thoughtcrime.securesms.crypto.storage.PirtchServiceAccountDataStoreImpl
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.keyvalue.MiscellaneousValues
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
-import org.thoughtcrime.securesms.testutil.MockSignalStoreRule
+import org.thoughtcrime.securesms.testutil.MockPirtchStoreRule
 import java.io.IOException
 import java.util.UUID
 import kotlin.time.Duration.Companion.hours
@@ -51,7 +51,7 @@ import org.signal.libsignal.protocol.ServiceId as LibSignalServiceId
 class PreKeysSyncJobTest {
 
   @get:Rule
-  val mockSignalStore = MockSignalStoreRule()
+  val mockPirtchStore = MockPirtchStoreRule()
 
   @get:Rule
   val appDependencies = MockAppDependenciesRule()
@@ -59,18 +59,18 @@ class PreKeysSyncJobTest {
   private val misc: MiscellaneousValues = mockk(relaxUnitFun = true)
   private val aciMetadataStore: PreKeyMetadataStore = mockk(relaxUnitFun = true)
   private val pniMetadataStore: PreKeyMetadataStore = mockk(relaxUnitFun = true)
-  private val aciProtocolStore: SignalServiceAccountDataStoreImpl = mockk(relaxed = true)
-  private val pniProtocolStore: SignalServiceAccountDataStoreImpl = mockk(relaxed = true)
+  private val aciProtocolStore: PirtchServiceAccountDataStoreImpl = mockk(relaxed = true)
+  private val pniProtocolStore: PirtchServiceAccountDataStoreImpl = mockk(relaxed = true)
 
   @Before
   fun setUp() {
-    every { SignalStore.misc } returns misc
+    every { PirtchStore.misc } returns misc
 
-    every { mockSignalStore.account.isRegistered } returns true
-    every { mockSignalStore.account.aci } returns ServiceId.ACI.from(UUID.randomUUID())
-    every { mockSignalStore.account.pni } returns ServiceId.PNI.from(UUID.randomUUID())
-    every { mockSignalStore.account.aciPreKeys } returns aciMetadataStore
-    every { mockSignalStore.account.pniPreKeys } returns pniMetadataStore
+    every { mockPirtchStore.account.isRegistered } returns true
+    every { mockPirtchStore.account.aci } returns ServiceId.ACI.from(UUID.randomUUID())
+    every { mockPirtchStore.account.pni } returns ServiceId.PNI.from(UUID.randomUUID())
+    every { mockPirtchStore.account.aciPreKeys } returns aciMetadataStore
+    every { mockPirtchStore.account.pniPreKeys } returns pniMetadataStore
 
     // Default metadata: everything is fresh and registered, so absent a force, no rotation triggers.
     listOf(aciMetadataStore, pniMetadataStore).forEach {

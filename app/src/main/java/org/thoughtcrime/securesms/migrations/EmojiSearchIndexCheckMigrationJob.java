@@ -3,12 +3,12 @@ package org.thoughtcrime.securesms.migrations;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.database.SqlUtil;
+import org.pirtch.core.database.SqlUtil;
 import org.thoughtcrime.securesms.database.EmojiSearchTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.jobmanager.Job;
 import org.thoughtcrime.securesms.jobs.EmojiSearchIndexDownloadJob;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 
 /**
  * Schedules job to get the latest emoji search index if it's empty.
@@ -37,8 +37,8 @@ public final class EmojiSearchIndexCheckMigrationJob extends MigrationJob {
 
   @Override
   public void performMigration() {
-    if (SqlUtil.isEmpty(SignalDatabase.getRawDatabase(), EmojiSearchTable.TABLE_NAME)) {
-      SignalStore.emoji().clearSearchIndexMetadata();
+    if (SqlUtil.isEmpty(PirtchDatabase.getRawDatabase(), EmojiSearchTable.TABLE_NAME)) {
+      PirtchStore.emoji().clearSearchIndexMetadata();
       EmojiSearchIndexDownloadJob.scheduleImmediately();
     }
   }

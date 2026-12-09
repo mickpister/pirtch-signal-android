@@ -150,7 +150,7 @@ public final class FullscreenHelper {
    * Only usable on API 30+. Below that, {@link WindowInsetsCompat#isVisible(int)} is emulated off of the inset
    * sizes, and because we're edge-to-edge (and therefore laid out with {@code SYSTEM_UI_FLAG_LAYOUT_STABLE})
    * those stay at their full height while the bars are hidden, making everything look permanently visible.
-   * The legacy visibility flags are the reliable signal there.
+   * The legacy visibility flags are the reliable pirtch there.
    * <p>
    * Checks the two bars individually rather than {@link WindowInsetsCompat.Type#systemBars()}, which also
    * covers the caption bar: {@code isVisible} requires every requested type to be visible, and a phone window

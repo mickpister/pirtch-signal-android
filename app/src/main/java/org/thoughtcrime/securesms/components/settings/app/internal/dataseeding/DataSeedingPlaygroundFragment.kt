@@ -48,12 +48,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.signal.appsettings.routes.navigateBack
-import org.signal.core.ui.compose.ComposeFragment
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Rows
-import org.signal.core.ui.compose.SignalIcons
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.core.ui.compose.ComposeFragment
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.PirtchIcons
 import org.thoughtcrime.securesms.components.settings.app.appSettingsRouter
 import org.thoughtcrime.securesms.database.model.ThreadWithRecipient
 
@@ -128,7 +128,7 @@ fun Screen(
         navigationIcon = {
           IconButton(onClick = onBack) {
             Icon(
-              painter = SignalIcons.ArrowStart.painter,
+              painter = PirtchIcons.ArrowStart.painter,
               tint = MaterialTheme.colorScheme.onSurface,
               contentDescription = null
             )

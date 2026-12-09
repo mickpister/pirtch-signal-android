@@ -5,15 +5,15 @@
 
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.util.Util
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.logging.Log
 import org.signal.libsignal.net.RequestResult
 import org.thoughtcrime.securesms.BuildConfig
 import org.thoughtcrime.securesms.jobmanager.CoroutineJob
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import kotlin.time.Duration.Companion.days
 
 /**
@@ -40,30 +40,30 @@ class BuildExpirationConfirmationJob private constructor(params: Parameters) : C
   override fun getFactoryKey(): String = KEY
 
   override suspend fun doRun(): Result {
-    if (Util.getTimeUntilBuildExpiry(SignalStore.misc.estimatedServerTime) > 0) {
+    if (Util.getTimeUntilBuildExpiry(PirtchStore.misc.estimatedServerTime) > 0) {
       Log.i(TAG, "Build not expired.", true)
       return Result.success()
     }
 
-    if (SignalStore.misc.isClientDeprecated) {
+    if (PirtchStore.misc.isClientDeprecated) {
       Log.i(TAG, "Build already marked expired. Nothing to do.", true)
       return Result.success()
     }
 
-    if (!SignalStore.account.isRegistered) {
+    if (!PirtchStore.account.isRegistered) {
       Log.w(TAG, "Not registered. Can't check the server time, so assuming deprecated.", true)
-      SignalStore.misc.isClientDeprecated = true
+      PirtchStore.misc.isClientDeprecated = true
       return Result.success()
     }
 
-    return when (val result = SignalNetwork.remoteConfigApi.getRemoteConfig()) {
+    return when (val result = PirtchNetwork.remoteConfigApi.getRemoteConfig()) {
       is RequestResult.Success -> {
         val serverTimeMs = result.result.serverEpochTimeMilliseconds
-        SignalStore.misc.setLastKnownServerTime(serverTimeMs, System.currentTimeMillis())
+        PirtchStore.misc.setLastKnownServerTime(serverTimeMs, System.currentTimeMillis())
 
         if (Util.getTimeUntilBuildExpiry(serverTimeMs) <= 0) {
           Log.w(TAG, "Build confirmed expired! Server time: $serverTimeMs, Local time: ${System.currentTimeMillis()}, Build time: ${BuildConfig.BUILD_TIMESTAMP}, Time since expiry: ${serverTimeMs - BuildConfig.BUILD_TIMESTAMP}", true)
-          SignalStore.misc.isClientDeprecated = true
+          PirtchStore.misc.isClientDeprecated = true
         } else {
           Log.w(TAG, "Build not actually expired! Likely bad local clock. Server time: $serverTimeMs, Local time: ${System.currentTimeMillis()}, Build time: ${BuildConfig.BUILD_TIMESTAMP}")
         }

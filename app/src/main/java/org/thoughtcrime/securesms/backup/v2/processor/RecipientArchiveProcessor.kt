@@ -5,13 +5,13 @@
 
 package org.thoughtcrime.securesms.backup.v2.processor
 
-import org.signal.archive.proto.Frame
-import org.signal.archive.proto.ReleaseNotes
-import org.signal.archive.stream.BackupFrameEmitter
-import org.signal.core.database.update
-import org.signal.core.models.ServiceId
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
+import org.pirtch.archive.proto.Frame
+import org.pirtch.archive.proto.ReleaseNotes
+import org.pirtch.archive.stream.BackupFrameEmitter
+import org.pirtch.core.database.update
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.backup.v2.ArchiveRecipient
 import org.thoughtcrime.securesms.backup.v2.ExportOddities
 import org.thoughtcrime.securesms.backup.v2.ExportSkips
@@ -28,8 +28,8 @@ import org.thoughtcrime.securesms.backup.v2.importer.DistributionListArchiveImpo
 import org.thoughtcrime.securesms.backup.v2.importer.GroupArchiveImporter
 import org.thoughtcrime.securesms.backup.v2.util.toLocal
 import org.thoughtcrime.securesms.database.RecipientTable
-import org.thoughtcrime.securesms.database.SignalDatabase
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 
 /**
@@ -39,8 +39,8 @@ object RecipientArchiveProcessor {
 
   val TAG = Log.tag(RecipientArchiveProcessor::class.java)
 
-  fun export(db: SignalDatabase, signalStore: SignalStore, exportState: ExportState, selfAci: ServiceId.ACI, emitter: BackupFrameEmitter) {
-    val releaseChannelId = signalStore.releaseChannelValues.releaseChannelRecipientId
+  fun export(db: PirtchDatabase, pirtchStore: PirtchStore, exportState: ExportState, selfAci: ServiceId.ACI, emitter: BackupFrameEmitter) {
+    val releaseChannelId = pirtchStore.releaseChannelValues.releaseChannelRecipientId
     if (releaseChannelId != null) {
       exportState.recipientIds.add(releaseChannelId.toLong())
       exportState.contactRecipientIds.add(releaseChannelId.toLong())
@@ -119,10 +119,10 @@ object RecipientArchiveProcessor {
       recipientContact != null -> ContactArchiveImporter.import(recipientContact)
       recipientGroup != null -> GroupArchiveImporter.import(recipientGroup)
       recipientDistributionList != null -> DistributionListArchiveImporter.import(recipientDistributionList, importState)
-      recipient.releaseNotes != null -> SignalDatabase.recipients.restoreReleaseNotes()
+      recipient.releaseNotes != null -> PirtchDatabase.recipients.restoreReleaseNotes()
       recipientCallLink != null -> CallLinkArchiveImporter.import(recipientCallLink)
       recipientSelf != null -> {
-        SignalDatabase.writableDatabase
+        PirtchDatabase.writableDatabase
           .update(RecipientTable.TABLE_NAME)
           .values(RecipientTable.AVATAR_COLOR to recipientSelf.avatarColor?.toLocal()?.serialize())
           .where("${RecipientTable.ID} = ?", Recipient.self().id)

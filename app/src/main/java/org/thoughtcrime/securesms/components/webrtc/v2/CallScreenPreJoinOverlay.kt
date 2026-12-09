@@ -42,16 +42,16 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.compose.AllNightPreviews
-import org.signal.core.ui.compose.NightPreview
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.ui.isWidthCompact
+import org.pirtch.core.ui.compose.AllNightPreviews
+import org.pirtch.core.ui.compose.NightPreview
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.ui.isWidthCompact
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.avatar.AvatarImage
 import org.thoughtcrime.securesms.events.CallParticipant
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.service.webrtc.links.CallLinkRoomId
 import kotlin.math.max
@@ -254,7 +254,7 @@ private fun CallLinkInfoCard(
   val isPhoneNumberSharingEnabled: Boolean = if (LocalInspectionMode.current) {
     false
   } else {
-    remember { SignalStore.phoneNumberPrivacy.isPhoneNumberSharingEnabled }
+    remember { PirtchStore.phoneNumberPrivacy.isPhoneNumberSharingEnabled }
   }
 
   val text = if (isPhoneNumberSharingEnabled) {
@@ -266,7 +266,7 @@ private fun CallLinkInfoCard(
   Box(
     modifier = modifier
       .background(
-        color = SignalTheme.colors.colorSurface1,
+        color = PirtchTheme.colors.colorSurface1,
         shape = MaterialTheme.shapes.medium
       )
       .padding(horizontal = 16.dp, vertical = 13.dp)
@@ -394,7 +394,7 @@ fun CallScreenTopAppBar(
         onClick = onNavigationClick
       ) {
         Icon(
-          painter = SignalIcons.ArrowStart.painter,
+          painter = PirtchIcons.ArrowStart.painter,
           contentDescription = stringResource(id = R.string.CallScreenTopBar__go_back),
           tint = Color.White
         )
@@ -406,7 +406,7 @@ fun CallScreenTopAppBar(
         modifier = Modifier.padding(16.dp)
       ) {
         Icon(
-          painter = SignalIcons.Info.painter,
+          painter = PirtchIcons.Info.painter,
           contentDescription = stringResource(id = R.string.CallScreenTopBar__call_information),
           tint = Color.White
         )

@@ -17,22 +17,22 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.ServiceId
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.ServiceId.PNI
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.BidiUtil
-import org.signal.storageservice.storage.protos.groups.AccessControl
-import org.signal.storageservice.storage.protos.groups.AccessControl.AccessRequired
-import org.signal.storageservice.storage.protos.groups.AccessControl.AccessRequired.ADMINISTRATOR
-import org.signal.storageservice.storage.protos.groups.AccessControl.AccessRequired.ANY
-import org.signal.storageservice.storage.protos.groups.AccessControl.AccessRequired.MEMBER
-import org.signal.storageservice.storage.protos.groups.AccessControl.AccessRequired.UNKNOWN
-import org.signal.storageservice.storage.protos.groups.AccessControl.AccessRequired.UNSATISFIABLE
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroup
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroupChange
-import org.signal.storageservice.storage.protos.groups.local.DecryptedMember
-import org.signal.storageservice.storage.protos.groups.local.DecryptedPendingMember
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.ServiceId.PNI
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.BidiUtil
+import org.pirtch.storageservice.storage.protos.groups.AccessControl
+import org.pirtch.storageservice.storage.protos.groups.AccessControl.AccessRequired
+import org.pirtch.storageservice.storage.protos.groups.AccessControl.AccessRequired.ADMINISTRATOR
+import org.pirtch.storageservice.storage.protos.groups.AccessControl.AccessRequired.ANY
+import org.pirtch.storageservice.storage.protos.groups.AccessControl.AccessRequired.MEMBER
+import org.pirtch.storageservice.storage.protos.groups.AccessControl.AccessRequired.UNKNOWN
+import org.pirtch.storageservice.storage.protos.groups.AccessControl.AccessRequired.UNSATISFIABLE
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroupChange
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedMember
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedPendingMember
 import org.thoughtcrime.securesms.database.model.GroupsV2UpdateMessageConverter.translateDecryptedChangeNewGroup
 import org.thoughtcrime.securesms.database.model.GroupsV2UpdateMessageConverter.translateDecryptedChangeUpdate
 import org.thoughtcrime.securesms.database.model.databaseprotos.DecryptedGroupV2Context
@@ -40,7 +40,7 @@ import org.thoughtcrime.securesms.groups.v2.ChangeBuilder
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.recipients.Recipient.Companion.resolved
 import org.thoughtcrime.securesms.recipients.RecipientIds
-import org.whispersystems.signalservice.api.push.ServiceIds
+import org.whispersystems.pirtchservice.api.push.ServiceIds
 import java.util.UUID
 
 @RunWith(RobolectricTestRunner::class)

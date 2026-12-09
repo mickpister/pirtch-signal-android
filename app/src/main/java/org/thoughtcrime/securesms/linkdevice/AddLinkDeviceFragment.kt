@@ -29,21 +29,21 @@ import com.google.accompanist.permissions.PermissionState
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
 import kotlinx.coroutines.launch
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.navigateBack
-import org.signal.camera.CameraScreenEvents
-import org.signal.camera.CameraScreenState
-import org.signal.camera.CameraScreenViewModel
-import org.signal.core.ui.compose.ComposeFragment
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.PermissionController
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Scaffolds
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.camera.CameraScreenEvents
+import org.pirtch.camera.CameraScreenState
+import org.pirtch.camera.CameraScreenViewModel
+import org.pirtch.core.ui.compose.ComposeFragment
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.PermissionController
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Scaffolds
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.app.appSettingsRouter
 import org.thoughtcrime.securesms.util.VibrateUtil
-import org.signal.core.ui.R as CoreUiR
-import org.signal.mediasend.R as MediaSendR
+import org.pirtch.core.ui.R as CoreUiR
+import org.pirtch.mediasend.R as MediaSendR
 
 /**
  * Fragment that allows users to scan a QR code from their camera to link a device
@@ -77,8 +77,8 @@ fun AddLinkDeviceEntry(parentEventEmitter: (AppSettingsNavigationEvent) -> Unit)
   val cameraViewModel: CameraScreenViewModel = viewModel { CameraScreenViewModel() }
   val cameraState by cameraViewModel.state
   val cameraPermissionState: PermissionState = rememberPermissionState(permission = Manifest.permission.CAMERA)
-  val cameraPermission = remember { PermissionController(Manifest.permission.CAMERA, permanentDenialMessage = MediaSendR.string.CameraXFragment_signal_needs_camera_access_scan_qr_code) }
-  val cameraNeeded = stringResource(MediaSendR.string.CameraXFragment_signal_needs_camera_access_scan_qr_code)
+  val cameraPermission = remember { PermissionController(Manifest.permission.CAMERA, permanentDenialMessage = MediaSendR.string.CameraXFragment_pirtch_needs_camera_access_scan_qr_code) }
+  val cameraNeeded = stringResource(MediaSendR.string.CameraXFragment_pirtch_needs_camera_access_scan_qr_code)
 
   cameraPermission.Content()
 

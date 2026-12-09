@@ -9,9 +9,9 @@ import io.mockk.unmockkAll
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
-import org.signal.core.models.ServiceId
-import org.signal.remoteconfig.RemoteConfig
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.pirtch.core.models.ServiceId
+import org.pirtch.remoteconfig.RemoteConfig
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import java.util.UUID
 
 class CrashConfigTest {
@@ -19,8 +19,8 @@ class CrashConfigTest {
   fun setup() {
     mockkObject(RemoteConfig)
 
-    mockkObject(SignalStore)
-    every { SignalStore.account.aci } returns ServiceId.ACI.from(UUID.randomUUID())
+    mockkObject(PirtchStore)
+    every { PirtchStore.account.aci } returns ServiceId.ACI.from(UUID.randomUUID())
   }
 
   @After

@@ -38,13 +38,13 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.DropdownMenus
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.SignalIcons
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.DropdownMenus
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.PirtchIcons
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.backup.v2.ui.BackupsIconColors
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Displays a "heads up" widget containing information about the current
@@ -190,7 +190,7 @@ fun ArchiveUploadStatusBannerView(
         val interactionSource = remember { MutableInteractionSource() }
 
         Icon(
-          painter = SignalIcons.X.painter,
+          painter = PirtchIcons.X.painter,
           contentDescription = stringResource(CoreUiR.string.CloseButton__content_description),
           tint = MaterialTheme.colorScheme.onSurfaceVariant,
           modifier = Modifier
@@ -213,7 +213,7 @@ fun ArchiveUploadStatusBannerView(
         ) {
           DropdownMenus.ItemWithIcon(
             menuController = menuController,
-            imageVector = SignalIcons.VisibleSlash.imageVector,
+            imageVector = PirtchIcons.VisibleSlash.imageVector,
             stringResId = R.string.BackupStatus__hide,
             onClick = { emitter(ArchiveUploadStatusBannerViewEvents.HideClicked) }
           )

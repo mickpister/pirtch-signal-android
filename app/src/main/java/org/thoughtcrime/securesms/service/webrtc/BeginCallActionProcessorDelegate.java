@@ -2,24 +2,24 @@ package org.thoughtcrime.securesms.service.webrtc;
 
 import androidx.annotation.NonNull;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.signal.ringrtc.CallException;
 import org.signal.ringrtc.CallId;
 import org.signal.ringrtc.CallManager;
 import org.thoughtcrime.securesms.components.webrtc.BroadcastVideoSink;
 import org.thoughtcrime.securesms.database.CallTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.events.CallParticipant;
 import org.thoughtcrime.securesms.events.CallParticipantId;
 import org.thoughtcrime.securesms.events.WebRtcViewModel;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.notifications.DoNotDisturbUtil;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.ringrtc.RemotePeer;
 import org.thoughtcrime.securesms.service.webrtc.state.WebRtcServiceState;
-import org.signal.core.util.Util;
-import org.whispersystems.signalservice.api.messages.calls.OfferMessage;
-import org.whispersystems.signalservice.api.messages.calls.SignalServiceCallMessage;
+import org.pirtch.core.util.Util;
+import org.whispersystems.pirtchservice.api.messages.calls.OfferMessage;
+import org.whispersystems.pirtchservice.api.messages.calls.PirtchServiceCallMessage;
 
 import java.nio.ByteBuffer;
 
@@ -55,7 +55,7 @@ public class BeginCallActionProcessorDelegate extends WebRtcActionProcessor {
 
       boolean isVideoOffer = OfferMessage.Type.VIDEO_CALL == offerType;
 
-      SignalDatabase.calls().insertOneToOneCall(remotePeer.getCallId().longValue(),
+      PirtchDatabase.calls().insertOneToOneCall(remotePeer.getCallId().longValue(),
                                                 System.currentTimeMillis(),
                                                 remotePeer.getId(),
                                                 isVideoOffer ? CallTable.Type.VIDEO_CALL : CallTable.Type.AUDIO_CALL,
@@ -65,7 +65,7 @@ public class BeginCallActionProcessorDelegate extends WebRtcActionProcessor {
 
       webRtcInteractor.insertMissedCall(remotePeer, System.currentTimeMillis(), isVideoOffer, CallTable.Event.NOT_ACCEPTED);
       webRtcInteractor.postStateUpdate(currentState);
-      webRtcInteractor.sendCallMessage(remotePeer, SignalServiceCallMessage.forOffer(new OfferMessage(remotePeer.getCallId().longValue(),
+      webRtcInteractor.sendCallMessage(remotePeer, PirtchServiceCallMessage.forOffer(new OfferMessage(remotePeer.getCallId().longValue(),
                                                                                                       offerType,
                                                                                                       new byte[0]),
                                                                                      null));
@@ -103,7 +103,7 @@ public class BeginCallActionProcessorDelegate extends WebRtcActionProcessor {
 
     CallManager.CallMediaType callMediaType = WebRtcUtil.getCallMediaTypeFromOfferType(offerType);
     try {
-      webRtcInteractor.getCallManager().call(remotePeer, callMediaType, SignalStore.account().getDeviceId());
+      webRtcInteractor.getCallManager().call(remotePeer, callMediaType, PirtchStore.account().getDeviceId());
     } catch (CallException e) {
       return callFailure(currentState, "Unable to create outgoing call: ", e);
     }
