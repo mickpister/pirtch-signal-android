@@ -25,10 +25,10 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
-import org.signal.chatsettings.screens.grouppermissions.GroupPermissions
-import org.signal.chatsettings.screens.grouppermissions.GroupPermissionsEvents
-import org.signal.chatsettings.screens.grouppermissions.GroupPermissionsState
-import org.signal.chatsettings.screens.grouppermissions.GroupPermissionsState.Dialog
+import org.pirtch.chatsettings.screens.grouppermissions.GroupPermissions
+import org.pirtch.chatsettings.screens.grouppermissions.GroupPermissionsEvents
+import org.pirtch.chatsettings.screens.grouppermissions.GroupPermissionsState
+import org.pirtch.chatsettings.screens.grouppermissions.GroupPermissionsState.Dialog
 import org.thoughtcrime.securesms.groups.GroupAccessControl
 import org.thoughtcrime.securesms.groups.GroupId
 import org.thoughtcrime.securesms.groups.ui.GroupChangeFailureReason

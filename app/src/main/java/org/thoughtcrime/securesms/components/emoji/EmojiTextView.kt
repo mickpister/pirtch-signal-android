@@ -30,21 +30,21 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.withStyledAttributes
 import androidx.core.text.PrecomputedTextCompat
 import androidx.core.view.GestureDetectorCompat
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.emoji.EmojiProvider
-import org.signal.emoji.JumboEmoji
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.emoji.EmojiProvider
+import org.pirtch.emoji.JumboEmoji
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.mention.MentionRendererDelegate
 import org.thoughtcrime.securesms.components.spoiler.SpoilerRendererDelegate
 import org.thoughtcrime.securesms.conversation.MessageStyler
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.util.concurrent.SerialMonoLifoExecutor
 import java.lang.ref.WeakReference
 import java.text.BreakIterator
 import java.util.concurrent.Executor
 
 /**
- * A TextView that renders Signal emoji, mentions and spoilers, and ellipsizes styled text itself (with optional
+ * A TextView that renders Pirtch emoji, mentions and spoilers, and ellipsizes styled text itself (with optional
  * trailing overflow text, e.g. "Read more"), since the platform can't ellipsize spans reliably.
  *
  * What's displayed is always derived from the text most recently set on the view, the length/line limits, and the
@@ -105,7 +105,7 @@ open class EmojiTextView @JvmOverloads constructor(
   private var lastLineFit: LineFitInputs? = null
   private var suppressRequestLayout = false
 
-  private val asyncExecutor: Executor = SerialMonoLifoExecutor(SignalExecutors.UNBOUNDED)
+  private val asyncExecutor: Executor = SerialMonoLifoExecutor(PirtchExecutors.UNBOUNDED)
   private var asyncTaskNumber = 0
   private var pendingAsyncText: CharSequence? = null
 
@@ -258,7 +258,7 @@ open class EmojiTextView @JvmOverloads constructor(
   }
 
   /**
-   * [text] with Signal emoji applied, or null if it's identical to what's already set. Also applies jumbomoji sizing.
+   * [text] with Pirtch emoji applied, or null if it's identical to what's already set. Also applies jumbomoji sizing.
    */
   private fun emojify(text: CharSequence?, type: BufferType?): CharSequence? {
     if (text == null) {
@@ -305,7 +305,7 @@ open class EmojiTextView @JvmOverloads constructor(
   }
 
   private fun useSystemEmoji(): Boolean {
-    return isInEditMode || SignalStore.settings.isPreferSystemEmoji
+    return isInEditMode || PirtchStore.settings.isPreferSystemEmoji
   }
 
   // endregion

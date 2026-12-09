@@ -26,9 +26,9 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.signal.appsettings.profilename.EditProfileNameEvent
-import org.signal.appsettings.profilename.EditProfileNameState
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.profilename.EditProfileNameEvent
+import org.pirtch.appsettings.profilename.EditProfileNameState
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
 import org.thoughtcrime.securesms.profiles.ProfileName
 import org.thoughtcrime.securesms.testing.CoroutineDispatcherRule
 

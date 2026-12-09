@@ -46,13 +46,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.theme.SignalTheme
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.compose.RoundCheckbox
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.polls.PollOption
 import org.thoughtcrime.securesms.polls.PollRecord
 import org.thoughtcrime.securesms.polls.VoteState
@@ -72,7 +72,7 @@ fun setContent(
   onToggleVote: (PollOption, Boolean) -> Unit = { _, _ -> }
 ) {
   composeView.setContent {
-    SignalTheme(
+    PirtchTheme(
       isDarkMode = DynamicTheme.isDarkTheme(LocalContext.current)
     ) {
       Poll(
@@ -80,7 +80,7 @@ fun setContent(
         onViewVotes = onViewVotes,
         onToggleVote = onToggleVote,
         pollColors = if (isOutgoing) PollColorsType.Outgoing.getColors(chatColor) else PollColorsType.Incoming.getColors(-1),
-        fontSize = SignalStore.settings.messageFontSize
+        fontSize = PirtchStore.settings.messageFontSize
       )
     }
   }
@@ -175,7 +175,7 @@ private fun PollOption(
         },
         interactionSource = remember { MutableInteractionSource() },
         indication = null,
-        onClickLabel = stringResource(R.string.SignalCheckbox_accessibility_on_click_label),
+        onClickLabel = stringResource(R.string.PirtchCheckbox_accessibility_on_click_label),
         enabled = true
       )
   ) {
@@ -200,7 +200,7 @@ private fun PollOption(
               )
               Icon(
                 imageVector = ImageVector.vectorResource(R.drawable.symbol_check_compact_bold_16),
-                contentDescription = stringResource(R.string.SignalCheckbox_accessibility_unchecked_description),
+                contentDescription = stringResource(R.string.PirtchCheckbox_accessibility_unchecked_description),
                 tint = pollColors.checkbox,
                 modifier = Modifier.padding(top = 4.dp, end = 8.dp).align(Alignment.Center)
               )
@@ -309,7 +309,7 @@ private sealed interface PollColorsType {
         text = colorResource(R.color.conversation_item_sent_text_primary_color),
         caption = colorResource(R.color.conversation_item_sent_text_secondary_color),
         progress = colorResource(R.color.conversation_item_sent_text_primary_color),
-        progressBackground = SignalTheme.colors.colorTransparent3,
+        progressBackground = PirtchTheme.colors.colorTransparent3,
         checkbox = colorResource(R.color.conversation_item_sent_text_secondary_color),
         checkboxBackground = colorResource(R.color.conversation_item_sent_text_primary_color),
         button = Color(chatColor),
@@ -325,7 +325,7 @@ private sealed interface PollColorsType {
         text = MaterialTheme.colorScheme.onSurface,
         caption = MaterialTheme.colorScheme.onSurfaceVariant,
         progress = MaterialTheme.colorScheme.primary,
-        progressBackground = if (DynamicTheme.isDarkTheme(LocalContext.current)) SignalTheme.colors.colorTransparent2 else SignalTheme.colors.colorTransparentInverse3,
+        progressBackground = if (DynamicTheme.isDarkTheme(LocalContext.current)) PirtchTheme.colors.colorTransparent2 else PirtchTheme.colors.colorTransparentInverse3,
         checkbox = MaterialTheme.colorScheme.outline,
         checkboxBackground = MaterialTheme.colorScheme.primary,
         button = MaterialTheme.colorScheme.onPrimaryContainer,

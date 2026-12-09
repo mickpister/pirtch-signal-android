@@ -11,10 +11,10 @@ import kotlinx.parcelize.Parcelize
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 import okio.ByteString
-import org.signal.core.models.database.DatabaseId
-import org.signal.core.util.Hex
-import org.signal.core.util.LRUCache
-import org.signal.core.util.Util
+import org.pirtch.core.models.database.DatabaseId
+import org.pirtch.core.util.Hex
+import org.pirtch.core.util.LRUCache
+import org.pirtch.core.util.Util
 import org.signal.libsignal.protocol.kdf.HKDF
 import org.signal.libsignal.zkgroup.InvalidInputException
 import org.signal.libsignal.zkgroup.groups.GroupIdentifier
@@ -34,9 +34,9 @@ import java.security.SecureRandom
 sealed class GroupId(private val encodedId: String) : DatabaseId, Parcelable {
 
   companion object {
-    private const val ENCODED_SIGNAL_GROUP_V1_PREFIX = "__textsecure_group__!"
+    private const val ENCODED_PIRTCH_GROUP_V1_PREFIX = "__textsecure_group__!"
     private const val ENCODED_SIGNAL_GROUP_V2_PREFIX = "__signal_group__v2__!"
-    private const val ENCODED_MMS_GROUP_PREFIX = "__signal_mms_group__!"
+    private const val ENCODED_MMS_GROUP_PREFIX = "__pirtch_mms_group__!"
     private const val MMS_BYTE_LENGTH = 16
     private const val V1_MMS_BYTE_LENGTH = 16
     private const val V1_BYTE_LENGTH = 16
@@ -173,7 +173,7 @@ sealed class GroupId(private val encodedId: String) : DatabaseId, Parcelable {
 
         when {
           encodedGroupId.startsWith(ENCODED_SIGNAL_GROUP_V2_PREFIX) -> return v2(bytes)
-          encodedGroupId.startsWith(ENCODED_SIGNAL_GROUP_V1_PREFIX) -> return v1(bytes)
+          encodedGroupId.startsWith(ENCODED_PIRTCH_GROUP_V1_PREFIX) -> return v1(bytes)
           encodedGroupId.startsWith(ENCODED_MMS_GROUP_PREFIX) -> return mms(bytes)
         }
 
@@ -205,7 +205,7 @@ sealed class GroupId(private val encodedId: String) : DatabaseId, Parcelable {
     @JvmStatic
     fun isEncodedGroup(groupId: String): Boolean {
       return groupId.startsWith(ENCODED_SIGNAL_GROUP_V2_PREFIX) ||
-        groupId.startsWith(ENCODED_SIGNAL_GROUP_V1_PREFIX) ||
+        groupId.startsWith(ENCODED_PIRTCH_GROUP_V1_PREFIX) ||
         groupId.startsWith(ENCODED_MMS_GROUP_PREFIX)
     }
 
@@ -315,7 +315,7 @@ sealed class GroupId(private val encodedId: String) : DatabaseId, Parcelable {
 
   @Parcelize
   @Serializable
-  class V1(private val v1Bytes: ByteArray) : Push(ENCODED_SIGNAL_GROUP_V1_PREFIX, v1Bytes) {
+  class V1(private val v1Bytes: ByteArray) : Push(ENCODED_PIRTCH_GROUP_V1_PREFIX, v1Bytes) {
     @Transient
     @IgnoredOnParcel
     override val isV1: Boolean = true

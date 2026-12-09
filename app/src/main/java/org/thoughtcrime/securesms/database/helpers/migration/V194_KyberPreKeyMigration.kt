@@ -12,7 +12,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Introduces [org.thoughtcrime.securesms.database.KyberPreKeyTable].
  */
 @Suppress("ClassName")
-object V194_KyberPreKeyMigration : SignalDatabaseMigration {
+object V194_KyberPreKeyMigration : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL(
       """

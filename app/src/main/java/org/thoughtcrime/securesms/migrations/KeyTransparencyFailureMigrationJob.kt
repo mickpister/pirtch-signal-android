@@ -1,11 +1,11 @@
 package org.thoughtcrime.securesms.migrations
 
-import org.signal.core.util.logging.Log
-import org.signal.core.util.logging.Log.tag
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.logging.Log.tag
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobs.CheckKeyTransparencyJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 /**
  * Previously had a bug in KT that affected those with usernames who did a device transfer.
@@ -27,11 +27,11 @@ internal class KeyTransparencyFailureMigrationJob private constructor(parameters
   override fun getFactoryKey(): String = KEY
 
   override fun performMigration() {
-    if (SignalStore.misc.hasKeyTransparencyFailure) {
+    if (PirtchStore.misc.hasKeyTransparencyFailure) {
       Log.i(TAG, "Has KT failure, resetting and enqueuing again")
-      SignalStore.account.distinguishedHead = null
-      SignalStore.misc.nextKeyTransparencyTime = 0
-      SignalDatabase.recipients.clearAllKeyTransparencyData()
+      PirtchStore.account.distinguishedHead = null
+      PirtchStore.misc.nextKeyTransparencyTime = 0
+      PirtchDatabase.recipients.clearAllKeyTransparencyData()
       CheckKeyTransparencyJob.enqueueIfNecessary(addDelay = false, force = true)
     }
   }

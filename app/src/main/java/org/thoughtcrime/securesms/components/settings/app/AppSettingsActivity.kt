@@ -8,19 +8,19 @@ import android.os.Process
 import androidx.navigation.NavDirections
 import io.reactivex.rxjava3.subjects.PublishSubject
 import io.reactivex.rxjava3.subjects.Subject
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.appsettings.routes.UsernameEditMode
-import org.signal.core.ui.permissions.Permissions
-import org.signal.core.util.getParcelableExtraCompat
-import org.signal.core.util.logging.Log
-import org.signal.donations.InAppPaymentType
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.appsettings.routes.UsernameEditMode
+import org.pirtch.core.ui.permissions.Permissions
+import org.pirtch.core.util.getParcelableExtraCompat
+import org.pirtch.core.util.logging.Log
+import org.pirtch.donations.InAppPaymentType
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.NavGraphHostActivity
 import org.thoughtcrime.securesms.components.settings.app.backups.local.usesOnDeviceBackupsScreen
 import org.thoughtcrime.securesms.components.settings.app.subscription.GooglePayComponent
 import org.thoughtcrime.securesms.components.settings.app.subscription.GooglePayRepository
 import org.thoughtcrime.securesms.help.HelpFragment
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.util.navigation.safeNavigate
 
 private const val START_ROUTE = "app.settings.args.START_ROUTE"
@@ -80,7 +80,7 @@ class AppSettingsActivity : NavGraphHostActivity(), GooglePayComponent {
       is AppSettingsRoute.BackupsRoute.Backups -> AppSettingsFragmentDirections.actionDirectToBackupsSettingsFragment().setLaunchCheckoutFlow(appSettingsRoute.launchCheckoutFlow)
       AppSettingsRoute.Invite -> AppSettingsFragmentDirections.actionDirectToInviteFragment()
       AppSettingsRoute.DataAndStorageRoute.DataAndStorage -> AppSettingsFragmentDirections.actionDirectToStoragePreferenceFragment()
-      AppSettingsRoute.AccountRoute.Account -> if (SignalStore.account.isPrimaryDevice) {
+      AppSettingsRoute.AccountRoute.Account -> if (PirtchStore.account.isPrimaryDevice) {
         AppSettingsFragmentDirections.actionDirectToAccountSettingsFragment()
       } else {
         AppSettingsFragmentDirections.actionDirectToLinkedDeviceAccountSettingsFragment()

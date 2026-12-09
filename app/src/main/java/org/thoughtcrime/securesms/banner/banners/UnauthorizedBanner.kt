@@ -16,14 +16,14 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.rx3.asFlow
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.banner.Banner
 import org.thoughtcrime.securesms.banner.ui.compose.Action
 import org.thoughtcrime.securesms.banner.ui.compose.DefaultBanner
 import org.thoughtcrime.securesms.banner.ui.compose.Importance
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.net.DeviceTransferBlockingInterceptor
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.registration.ui.RegistrationIntents
@@ -34,7 +34,7 @@ import org.thoughtcrime.securesms.registration.ui.RegistrationIntents
 class UnauthorizedBanner(val context: Context) : Banner<Unit>() {
 
   override val enabled: Boolean
-    get() = SignalStore.account.isUnauthorizedReceived || !SignalStore.account.isRegistered
+    get() = PirtchStore.account.isUnauthorizedReceived || !PirtchStore.account.isRegistered
 
   override val dataFlow: Flow<Unit>
     get() = flowOf(Unit)
@@ -50,7 +50,7 @@ class UnauthorizedBanner(val context: Context) : Banner<Unit>() {
 
   @Composable
   override fun DisplayBanner(model: Unit, contentPadding: PaddingValues) {
-    Banner(contentPadding, SignalStore.account.isLinkedDevice)
+    Banner(contentPadding, PirtchStore.account.isLinkedDevice)
   }
 }
 
@@ -64,14 +64,14 @@ private fun Banner(contentPadding: PaddingValues, isLinkedDevice: Boolean) {
       id = if (isLinkedDevice) {
         R.string.UnauthorizedReminder_this_device_is_no_longer_linked_relink_to_continue_messaging
       } else {
-        R.string.UnauthorizedReminder_this_is_likely_because_you_registered_your_phone_number_with_Signal_on_a_different_device
+        R.string.UnauthorizedReminder_this_is_likely_because_you_registered_your_phone_number_with_Pirtch_on_a_different_device
       }
     ),
     importance = Importance.ERROR,
     actions = listOf(
       Action(if (isLinkedDevice) R.string.UnauthorizedReminder_relink_action else R.string.UnauthorizedReminder_reregister_action) {
-        if (SignalStore.misc.isOldDeviceTransferLocked) {
-          SignalStore.misc.isOldDeviceTransferLocked = false
+        if (PirtchStore.misc.isOldDeviceTransferLocked) {
+          PirtchStore.misc.isOldDeviceTransferLocked = false
           DeviceTransferBlockingInterceptor.getInstance().unblockNetwork()
         }
 

@@ -46,14 +46,14 @@ import androidx.core.content.ContextCompat;
 import com.airbnb.lottie.LottieAnimationView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import org.signal.core.util.ThreadUtil;
-import org.signal.core.ui.biometrics.BiometricDeviceAuthentication;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.ThreadUtil;
+import org.pirtch.core.ui.biometrics.BiometricDeviceAuthentication;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.components.AnimatingToggle;
 import org.thoughtcrime.securesms.crypto.InvalidPassphraseException;
 import org.thoughtcrime.securesms.crypto.MasterSecret;
 import org.thoughtcrime.securesms.crypto.MasterSecretUtil;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.logsubmit.SubmitDebugLogActivity;
 import org.thoughtcrime.securesms.util.CommunicationActions;
 import org.thoughtcrime.securesms.util.DynamicIntroTheme;
@@ -125,7 +125,7 @@ public class PassphrasePromptActivity extends PassphraseActivity {
 
     setLockTypeVisibility();
 
-    if (SignalStore.settings().getScreenLockEnabled() && !authenticated && !hadFailure) {
+    if (PirtchStore.settings().getScreenLockEnabled() && !authenticated && !hadFailure) {
       ThreadUtil.postToMain(resumeScreenLockRunnable);
     }
 
@@ -240,7 +240,7 @@ public class PassphrasePromptActivity extends PassphraseActivity {
     biometricManager        = BiometricManager.from(this);
     biometricPrompt         = new BiometricPrompt(this, new BiometricAuthenticationListener());
     BiometricPrompt.PromptInfo biometricPromptInfo = BiometricDeviceAuthentication.createPromptInfoBuilder()
-                                                                                  .setTitle(getString(R.string.PassphrasePromptActivity_unlock_signal))
+                                                                                  .setTitle(getString(R.string.PassphrasePromptActivity_unlock_pirtch))
                                                                                   .build();
     biometricAuth = new BiometricDeviceAuthentication(biometricManager, biometricPrompt, biometricPromptInfo);
     setSupportActionBar(toolbar);
@@ -262,7 +262,7 @@ public class PassphrasePromptActivity extends PassphraseActivity {
   }
 
   private void setLockTypeVisibility() {
-    if (SignalStore.settings().getScreenLockEnabled()) {
+    if (PirtchStore.settings().getScreenLockEnabled()) {
       passphraseAuthContainer.setVisibility(View.GONE);
       unlockView.setVisibility(View.VISIBLE);
       lockScreenButton.setVisibility(View.VISIBLE);
@@ -281,18 +281,18 @@ public class PassphrasePromptActivity extends PassphraseActivity {
 
   private void sendEmailToSupport() {
     String body = SupportEmailUtil.generateSupportEmailBody(this,
-                                                            R.string.PassphrasePromptActivity_signal_android_lock_screen,
+                                                            R.string.PassphrasePromptActivity_pirtch_android_lock_screen,
                                                             null,
                                                             null);
     CommunicationActions.openEmail(this,
                                    SupportEmailUtil.getSupportEmailAddress(this),
-                                   getString(R.string.PassphrasePromptActivity_signal_android_lock_screen),
+                                   getString(R.string.PassphrasePromptActivity_pirtch_android_lock_screen),
                                    body);
   }
 
   public Unit showConfirmDeviceCredentialIntent() {
     KeyguardManager keyguardManager = (KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
-    Intent          intent          = keyguardManager.createConfirmDeviceCredentialIntent(getString(R.string.PassphrasePromptActivity_unlock_signal), "");
+    Intent          intent          = keyguardManager.createConfirmDeviceCredentialIntent(getString(R.string.PassphrasePromptActivity_unlock_pirtch), "");
 
     startActivityForResult(intent, AUTHENTICATE_REQUEST_CODE);
     return Unit.INSTANCE;
@@ -351,11 +351,11 @@ public class PassphrasePromptActivity extends PassphraseActivity {
 
     learnMoreText.setVisibility(View.VISIBLE);
     learnMoreText.setLearnMoreVisible(true);
-    learnMoreText.setLinkColor(ContextCompat.getColor(PassphrasePromptActivity.this, org.signal.core.ui.R.color.signal_colorPrimary));
+    learnMoreText.setLinkColor(ContextCompat.getColor(PassphrasePromptActivity.this, org.pirtch.core.ui.R.color.pirtch_colorPrimary));
 
     learnMoreText.setOnClickListener(v ->
          new MaterialAlertDialogBuilder(PassphrasePromptActivity.this)
-             .setTitle(R.string.prompt_passphrase_activity__unlock_signal)
+             .setTitle(R.string.prompt_passphrase_activity__unlock_pirtch)
              .setMessage(R.string.prompt_passphrase_activity__screen_lock_is_on)
              .setCancelable(true)
              .setPositiveButton(android.R.string.ok, null)

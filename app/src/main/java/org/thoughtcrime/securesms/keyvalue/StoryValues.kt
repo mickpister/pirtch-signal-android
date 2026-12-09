@@ -1,17 +1,17 @@
 package org.thoughtcrime.securesms.keyvalue
 
 import org.json.JSONObject
-import org.signal.core.util.StringSerializer
-import org.signal.remoteconfig.RemoteConfig
-import org.signal.storage.keyvalue.KeyValueStore
-import org.signal.storage.keyvalue.SignalStoreValues
-import org.signal.storage.keyvalue.booleanValue
-import org.signal.storage.keyvalue.longValue
+import org.pirtch.core.util.StringSerializer
+import org.pirtch.remoteconfig.RemoteConfig
+import org.pirtch.storage.keyvalue.KeyValueStore
+import org.pirtch.storage.keyvalue.PirtchStoreValues
+import org.pirtch.storage.keyvalue.booleanValue
+import org.pirtch.storage.keyvalue.longValue
 import org.thoughtcrime.securesms.database.model.DistributionListId
 import org.thoughtcrime.securesms.groups.GroupId
 import org.thoughtcrime.securesms.stories.archive.StoryArchiveDuration
 
-class StoryValues(store: KeyValueStore) : SignalStoreValues(store) {
+class StoryValues(store: KeyValueStore) : PirtchStoreValues(store) {
 
   companion object {
     /*

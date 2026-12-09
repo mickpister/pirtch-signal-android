@@ -9,10 +9,10 @@ import assertk.assertions.isNull
 import io.mockk.mockk
 import okio.ByteString.Companion.toByteString
 import org.junit.Test
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.database.model.ServiceMessageId
-import org.whispersystems.signalservice.internal.push.Content
-import org.whispersystems.signalservice.internal.push.Envelope
+import org.whispersystems.pirtchservice.internal.push.Content
+import org.whispersystems.pirtchservice.internal.push.Envelope
 
 class EarlyMessageCacheTest {
 

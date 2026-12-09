@@ -1,10 +1,10 @@
 plugins {
-  id("signal-library")
+  id("pirtch-library")
   alias(libs.plugins.kotlinx.serialization)
 }
 
 android {
-  namespace = "org.signal.video"
+  namespace = "org.pirtch.video"
 }
 
 dependencies {

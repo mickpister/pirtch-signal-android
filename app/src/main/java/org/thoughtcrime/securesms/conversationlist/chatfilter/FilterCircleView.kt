@@ -13,11 +13,11 @@ import android.view.animation.OvershootInterpolator
 import androidx.annotation.Px
 import androidx.core.content.ContextCompat
 import com.google.android.material.animation.ArgbEvaluatorCompat
-import org.signal.core.util.dp
+import org.pirtch.core.util.dp
 import kotlin.math.max
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Renders the filter-circle at any given position
@@ -77,10 +77,10 @@ class FilterCircleView @JvmOverloads constructor(
   }
 
   private val circleRadius = 38.dp / 2f
-  private val circleBackgroundColor = ContextCompat.getColor(context, CoreUiR.color.signal_colorSurface1)
-  private val strokeColor = ContextCompat.getColor(context, CoreUiR.color.signal_colorSecondary)
-  private val circleActiveBackgroundColor = ContextCompat.getColor(context, CoreUiR.color.signal_colorSecondaryContainer)
-  private val strokeActiveColor = ContextCompat.getColor(context, CoreUiR.color.signal_colorPrimary)
+  private val circleBackgroundColor = ContextCompat.getColor(context, CoreUiR.color.pirtch_colorSurface1)
+  private val strokeColor = ContextCompat.getColor(context, CoreUiR.color.pirtch_colorSecondary)
+  private val circleActiveBackgroundColor = ContextCompat.getColor(context, CoreUiR.color.pirtch_colorSecondaryContainer)
+  private val strokeActiveColor = ContextCompat.getColor(context, CoreUiR.color.pirtch_colorPrimary)
 
   private var circleColorAnimator: ValueAnimator? = null
   private var strokeColorAnimator: ValueAnimator? = null

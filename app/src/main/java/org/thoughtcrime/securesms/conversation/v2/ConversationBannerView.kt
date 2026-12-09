@@ -17,10 +17,10 @@ import androidx.appcompat.widget.LinearLayoutCompat
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.transition.addListener
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.ui.util.ViewUtil
-import org.signal.core.ui.view.Stub
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.ui.util.ViewUtil
+import org.pirtch.core.ui.view.Stub
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.banner.Banner
 import org.thoughtcrime.securesms.banner.BannerManager
@@ -144,7 +144,7 @@ class ConversationBannerView @JvmOverloads constructor(
     val view = pinnedMessageStub.get()
     view.apply {
       setContent {
-        SignalTheme {
+        PirtchTheme {
           PinnedMessagesBanner(
             messages = messages,
             canUnpin = canUnpin,

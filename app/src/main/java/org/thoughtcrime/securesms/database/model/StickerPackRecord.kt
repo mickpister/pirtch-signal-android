@@ -1,10 +1,10 @@
 package org.thoughtcrime.securesms.database.model
 
 import android.net.Uri
-import org.signal.core.models.database.StickerRecord
-import org.signal.core.util.orNull
+import org.pirtch.core.models.database.StickerRecord
+import org.pirtch.core.util.orNull
 import org.thoughtcrime.securesms.stickers.StickerUrl
-import org.whispersystems.signalservice.api.storage.StorageId
+import org.whispersystems.pirtchservice.api.storage.StorageId
 import java.util.Optional
 
 /**

@@ -15,8 +15,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.rx3.asFlow
 import kotlinx.coroutines.withContext
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.concurrent.SignalDispatchers
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.concurrent.PirtchDispatchers
 
 /**
  * Allows composable UI to subscribe to changes for a specific field on a recipient.
@@ -39,7 +39,7 @@ private fun <T> rememberRecipientField(recipientId: RecipientId, initialData: Re
   var recipientAndCounter by remember(recipientId) { mutableStateOf(initialData to 0L) }
 
   LaunchedEffect(recipientId) {
-    withContext(SignalDispatchers.Default) {
+    withContext(PirtchDispatchers.Default) {
       Recipient.observable(recipientId)
         .asFlow()
         .collect {

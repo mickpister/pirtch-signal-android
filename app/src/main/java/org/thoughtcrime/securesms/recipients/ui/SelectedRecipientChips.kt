@@ -24,8 +24,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.Chips
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.Chips
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.avatar.AvatarImage
 import org.thoughtcrime.securesms.recipients.rememberRecipientField

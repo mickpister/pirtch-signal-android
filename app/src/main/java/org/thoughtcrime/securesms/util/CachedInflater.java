@@ -13,10 +13,10 @@ import androidx.annotation.Nullable;
 import androidx.asynclayoutinflater.appcompat.AsyncAppCompatFactory;
 import androidx.asynclayoutinflater.view.AsyncLayoutInflater;
 
-import org.signal.core.util.Util;
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.logging.Log;
-import org.signal.core.util.concurrent.SerialExecutor;
+import org.pirtch.core.util.Util;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.core.util.concurrent.SerialExecutor;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -24,7 +24,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Executor;
-import org.signal.core.util.ConfigurationUtil;
+import org.pirtch.core.util.ConfigurationUtil;
 
 /**
  * A class that can be used to pre-cache layouts. Usage flow:
@@ -88,7 +88,7 @@ public class CachedInflater {
   private static class ViewCache {
 
     private static final ViewCache INSTANCE           = new ViewCache();
-    private static final Executor  ENQUEUING_EXECUTOR = new SerialExecutor(SignalExecutors.BOUNDED);
+    private static final Executor  ENQUEUING_EXECUTOR = new SerialExecutor(PirtchExecutors.BOUNDED);
     private static final Executor  DIRECT_EXECUTOR    = Runnable::run;
 
     private final Map<Integer, List<View>> cache = new HashMap<>();

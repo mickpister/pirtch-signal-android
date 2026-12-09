@@ -12,11 +12,11 @@ import assertk.assertions.isTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.database.select
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.readToSingleBoolean
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.database.select
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.readToSingleBoolean
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord
 import org.thoughtcrime.securesms.database.model.ParentStoryId
 import org.thoughtcrime.securesms.mms.IncomingMessage
@@ -33,7 +33,7 @@ class MessageTableTest_markNotified {
   val recipients = RecipientTestRule()
 
   private val messages: MessageTable
-    get() = SignalDatabase.messages
+    get() = PirtchDatabase.messages
 
   @Test
   fun `markAsNotified marks only the given messages`() {
@@ -189,7 +189,7 @@ class MessageTableTest_markNotified {
   }
 
   private fun threadFor(recipientId: RecipientId): Long {
-    return SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipientId))
+    return PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipientId))
   }
 
   private fun insertIncoming(threadId: Long, from: RecipientId, time: Long): Long {
@@ -231,7 +231,7 @@ class MessageTableTest_markNotified {
   }
 
   private fun isNotified(messageId: Long): Boolean {
-    return SignalDatabase.writableDatabase
+    return PirtchDatabase.writableDatabase
       .select(MessageTable.NOTIFIED)
       .from(MessageTable.TABLE_NAME)
       .where("${MessageTable.ID} = ?", messageId)

@@ -23,27 +23,27 @@ import com.airbnb.lottie.SimpleColorFilter;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
 
-import org.signal.core.models.media.Media;
-import org.signal.core.ui.logging.LoggingFragment;
-import org.signal.core.util.EditTextUtil;
-import org.signal.core.util.StreamUtil;
-import org.signal.core.util.StringUtil;
-import org.signal.core.util.concurrent.SimpleTask;
-import org.signal.core.util.logging.Log;
-import org.signal.remoteconfig.RemoteConfig;
+import org.pirtch.core.models.media.Media;
+import org.pirtch.core.ui.logging.LoggingFragment;
+import org.pirtch.core.util.EditTextUtil;
+import org.pirtch.core.util.StreamUtil;
+import org.pirtch.core.util.StringUtil;
+import org.pirtch.core.util.concurrent.SimpleTask;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.remoteconfig.RemoteConfig;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.avatar.Avatars;
 import org.thoughtcrime.securesms.avatar.picker.AvatarPickerFragment;
 import org.thoughtcrime.securesms.databinding.CreateProfileFragmentBinding;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.groups.GroupId;
-import org.signal.storage.keyvalue.PhoneNumberPrivacyValues;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.pirtch.storage.keyvalue.PhoneNumberPrivacyValues;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.profiles.edit.pnp.WhoCanFindMeByPhoneNumberFragment;
 import org.thoughtcrime.securesms.profiles.ProfileName;
 import org.thoughtcrime.securesms.util.CommunicationActions;
 import org.thoughtcrime.securesms.util.SystemWindowInsetsSetter;
-import org.signal.core.ui.util.ViewUtil;
+import org.pirtch.core.ui.util.ViewUtil;
 import org.thoughtcrime.securesms.util.navigation.SafeNavigation;
 import org.thoughtcrime.securesms.util.text.AfterTextChanged;
 
@@ -217,21 +217,21 @@ public class CreateProfileFragment extends LoggingFragment {
                                                                        }));
       binding.groupDescriptionText.setVisibility(View.GONE);
       binding.profileDescriptionText.setLearnMoreVisible(true);
-      binding.profileDescriptionText.setLinkColor(ContextCompat.getColor(requireContext(), org.signal.core.ui.R.color.signal_colorPrimary));
+      binding.profileDescriptionText.setLinkColor(ContextCompat.getColor(requireContext(), org.pirtch.core.ui.R.color.pirtch_colorPrimary));
       binding.profileDescriptionText.setOnLinkClickListener(v -> CommunicationActions.openBrowserLink(requireContext(), getString(R.string.EditProfileFragment__support_link)));
 
-      if (SignalStore.account().isPhoneNumberless()) {
+      if (PirtchStore.account().isPhoneNumberless()) {
         binding.whoCanFindMeContainer.setVisibility(View.GONE);
       } else {
         getParentFragmentManager().setFragmentResultListener(WhoCanFindMeByPhoneNumberFragment.REQUEST_KEY, getViewLifecycleOwner(), (requestKey, result) -> {
           if (WhoCanFindMeByPhoneNumberFragment.REQUEST_KEY.equals(requestKey)) {
-            presentWhoCanFindMeDescription(SignalStore.phoneNumberPrivacy().getPhoneNumberDiscoverabilityMode());
+            presentWhoCanFindMeDescription(PirtchStore.phoneNumberPrivacy().getPhoneNumberDiscoverabilityMode());
           }
         });
 
         binding.whoCanFindMeContainer.setVisibility(View.VISIBLE);
         binding.whoCanFindMeContainer.setOnClickListener(v -> SafeNavigation.safeNavigate(Navigation.findNavController(v), CreateProfileFragmentDirections.actionCreateProfileFragmentToPhoneNumberPrivacy()));
-        presentWhoCanFindMeDescription(SignalStore.phoneNumberPrivacy().getPhoneNumberDiscoverabilityMode());
+        presentWhoCanFindMeDescription(PirtchStore.phoneNumberPrivacy().getPhoneNumberDiscoverabilityMode());
       }
     }
 
@@ -303,11 +303,11 @@ public class CreateProfileFragment extends LoggingFragment {
       case DISCOVERABLE:
       case UNDECIDED:
         binding.whoCanFindMeIcon.setImageResource(R.drawable.symbol_group_24);
-        binding.whoCanFindMeDescription.setText(org.signal.appsettings.R.string.PhoneNumberPrivacy_everyone);
+        binding.whoCanFindMeDescription.setText(org.pirtch.appsettings.R.string.PhoneNumberPrivacy_everyone);
         break;
       case NOT_DISCOVERABLE:
-        binding.whoCanFindMeIcon.setImageResource(org.signal.core.ui.R.drawable.symbol_lock_24);
-        binding.whoCanFindMeDescription.setText(org.signal.appsettings.R.string.PhoneNumberPrivacy_nobody);
+        binding.whoCanFindMeIcon.setImageResource(org.pirtch.core.ui.R.drawable.symbol_lock_24);
+        binding.whoCanFindMeDescription.setText(org.pirtch.appsettings.R.string.PhoneNumberPrivacy_nobody);
         break;
     }
   }

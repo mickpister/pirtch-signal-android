@@ -3,10 +3,10 @@ package org.thoughtcrime.securesms.migrations;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.contacts.sync.ContactDiscovery;
 import org.thoughtcrime.securesms.jobmanager.Job;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 
 import java.io.IOException;
 
@@ -39,9 +39,9 @@ public final class DirectoryRefreshMigrationJob extends MigrationJob {
 
   @Override
   public void performMigration() throws IOException {
-    if (!SignalStore.account().isRegistered() ||
-        !SignalStore.registration().isRegistrationComplete() ||
-        SignalStore.account().getAci() == null)
+    if (!PirtchStore.account().isRegistered() ||
+        !PirtchStore.registration().isRegistrationComplete() ||
+        PirtchStore.account().getAci() == null)
     {
       Log.w(TAG, "Not registered! Skipping.");
       return;

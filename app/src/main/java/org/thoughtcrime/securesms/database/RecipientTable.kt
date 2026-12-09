@@ -9,53 +9,53 @@ import android.text.TextUtils
 import androidx.annotation.VisibleForTesting
 import androidx.core.content.contentValuesOf
 import okio.ByteString.Companion.toByteString
-import org.signal.contacts.SystemContactsRepository
-import org.signal.core.database.SqlUtil
-import org.signal.core.database.delete
-import org.signal.core.database.exists
-import org.signal.core.database.select
-import org.signal.core.database.update
-import org.signal.core.database.updateAll
-import org.signal.core.database.withinTransaction
-import org.signal.core.models.ServiceId
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.ServiceId.PNI
-import org.signal.core.models.badges.Badge
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Base64
-import org.signal.core.util.Bitmask
-import org.signal.core.util.CursorUtil
-import org.signal.core.util.Util
-import org.signal.core.util.forEach
-import org.signal.core.util.hasUnknownFields
-import org.signal.core.util.isNotEmpty
-import org.signal.core.util.logging.Log
-import org.signal.core.util.nullIfBlank
-import org.signal.core.util.nullIfEmpty
-import org.signal.core.util.optionalString
-import org.signal.core.util.or
-import org.signal.core.util.readToList
-import org.signal.core.util.readToMap
-import org.signal.core.util.readToSet
-import org.signal.core.util.readToSingleBoolean
-import org.signal.core.util.readToSingleInt
-import org.signal.core.util.readToSingleLong
-import org.signal.core.util.readToSingleLongOrNull
-import org.signal.core.util.readToSingleObject
-import org.signal.core.util.requireBlob
-import org.signal.core.util.requireInt
-import org.signal.core.util.requireLong
-import org.signal.core.util.requireNonNullString
-import org.signal.core.util.requireString
-import org.signal.core.util.toInt
+import org.pirtch.contacts.SystemContactsRepository
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.database.delete
+import org.pirtch.core.database.exists
+import org.pirtch.core.database.select
+import org.pirtch.core.database.update
+import org.pirtch.core.database.updateAll
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.ServiceId.PNI
+import org.pirtch.core.models.badges.Badge
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.Bitmask
+import org.pirtch.core.util.CursorUtil
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.forEach
+import org.pirtch.core.util.hasUnknownFields
+import org.pirtch.core.util.isNotEmpty
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.nullIfBlank
+import org.pirtch.core.util.nullIfEmpty
+import org.pirtch.core.util.optionalString
+import org.pirtch.core.util.or
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.readToMap
+import org.pirtch.core.util.readToSet
+import org.pirtch.core.util.readToSingleBoolean
+import org.pirtch.core.util.readToSingleInt
+import org.pirtch.core.util.readToSingleLong
+import org.pirtch.core.util.readToSingleLongOrNull
+import org.pirtch.core.util.readToSingleObject
+import org.pirtch.core.util.requireBlob
+import org.pirtch.core.util.requireInt
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.requireNonNullString
+import org.pirtch.core.util.requireString
+import org.pirtch.core.util.toInt
+import org.pirtch.remoteconfig.RemoteConfig
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup
 import org.signal.libsignal.net.KeyTransparency
 import org.signal.libsignal.protocol.IdentityKey
 import org.signal.libsignal.protocol.InvalidKeyException
 import org.signal.libsignal.zkgroup.groups.GroupMasterKey
 import org.signal.libsignal.zkgroup.profiles.ExpiringProfileKeyCredential
 import org.signal.libsignal.zkgroup.profiles.ProfileKey
-import org.signal.remoteconfig.RemoteConfig
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroup
 import org.thoughtcrime.securesms.badges.Badges.toDatabaseBadge
 import org.thoughtcrime.securesms.color.MaterialColor
 import org.thoughtcrime.securesms.contacts.paged.ContactSearchSortOrder
@@ -66,11 +66,11 @@ import org.thoughtcrime.securesms.crypto.ProfileKeyUtil
 import org.thoughtcrime.securesms.database.GroupTable.LegacyGroupInsertException
 import org.thoughtcrime.securesms.database.GroupTable.ShowAsStoryState
 import org.thoughtcrime.securesms.database.IdentityTable.VerifiedStatus
+import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.groups
+import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.identities
+import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.sessions
+import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.threads
 import org.thoughtcrime.securesms.database.RecipientTableCursorUtil.getRecipientExtras
-import org.thoughtcrime.securesms.database.SignalDatabase.Companion.groups
-import org.thoughtcrime.securesms.database.SignalDatabase.Companion.identities
-import org.thoughtcrime.securesms.database.SignalDatabase.Companion.sessions
-import org.thoughtcrime.securesms.database.SignalDatabase.Companion.threads
 import org.thoughtcrime.securesms.database.model.DistributionListId
 import org.thoughtcrime.securesms.database.model.KeyTransparencyStore
 import org.thoughtcrime.securesms.database.model.RecipientRecord
@@ -93,7 +93,7 @@ import org.thoughtcrime.securesms.groups.v2.processing.GroupsV2StateProcessor
 import org.thoughtcrime.securesms.jobs.GroupV2UpdateSelfProfileKeyJob
 import org.thoughtcrime.securesms.jobs.RequestGroupV2InfoJob
 import org.thoughtcrime.securesms.jobs.RetrieveProfileJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.notifications.NotificationChannels
 import org.thoughtcrime.securesms.profiles.ProfileName
 import org.thoughtcrime.securesms.recipients.Recipient
@@ -107,20 +107,20 @@ import org.thoughtcrime.securesms.storage.StorageSyncHelper.toBool
 import org.thoughtcrime.securesms.storage.StorageSyncHelper.toOptionalBool
 import org.thoughtcrime.securesms.storage.StorageSyncModels
 import org.thoughtcrime.securesms.util.IdentityUtil
+import org.thoughtcrime.securesms.util.PirtchE164Util
 import org.thoughtcrime.securesms.util.ProfileUtil
-import org.thoughtcrime.securesms.util.SignalE164Util
 import org.thoughtcrime.securesms.wallpaper.ChatWallpaper
 import org.thoughtcrime.securesms.wallpaper.ChatWallpaperFactory
 import org.thoughtcrime.securesms.wallpaper.WallpaperStorage
-import org.whispersystems.signalservice.api.profiles.SignalServiceProfile
-import org.whispersystems.signalservice.api.storage.SignalAccountRecord
-import org.whispersystems.signalservice.api.storage.SignalContactRecord
-import org.whispersystems.signalservice.api.storage.SignalGroupV2Record
-import org.whispersystems.signalservice.api.storage.StorageId
-import org.whispersystems.signalservice.api.storage.signalAci
-import org.whispersystems.signalservice.api.storage.signalPni
-import org.whispersystems.signalservice.internal.storage.protos.GroupV2Record
-import org.whispersystems.signalservice.internal.storage.protos.OptionalBool
+import org.whispersystems.pirtchservice.api.profiles.PirtchServiceProfile
+import org.whispersystems.pirtchservice.api.storage.PirtchAccountRecord
+import org.whispersystems.pirtchservice.api.storage.PirtchContactRecord
+import org.whispersystems.pirtchservice.api.storage.PirtchGroupV2Record
+import org.whispersystems.pirtchservice.api.storage.StorageId
+import org.whispersystems.pirtchservice.api.storage.pirtchAci
+import org.whispersystems.pirtchservice.api.storage.pirtchPni
+import org.whispersystems.pirtchservice.internal.storage.protos.GroupV2Record
+import org.whispersystems.pirtchservice.internal.storage.protos.OptionalBool
 import java.io.Closeable
 import java.io.IOException
 import java.util.Collections
@@ -130,7 +130,7 @@ import kotlin.jvm.optionals.getOrNull
 import kotlin.math.max
 import kotlin.time.Duration
 
-open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTable(context, databaseHelper) {
+open class RecipientTable(context: Context, databaseHelper: PirtchDatabase) : DatabaseTable(context, databaseHelper) {
 
   val TAG = Log.tag(RecipientTable::class.java)
 
@@ -208,7 +208,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
     const val SHARED_GIVEN_NAME = "shared_given_name"
     const val SHARED_FAMILY_NAME = "shared_family_name"
 
-    const val SEARCH_PROFILE_NAME = "search_signal_profile"
+    const val SEARCH_PROFILE_NAME = "search_pirtch_profile"
     const val SORT_NAME = "sort_name"
     const val IDENTITY_STATUS = "identity_status"
     const val IDENTITY_KEY = "identity_key"
@@ -446,7 +446,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
     private val PLACEHOLDER_SELF_ID = -2L
 
     @JvmStatic
-    fun maskCapabilitiesToLong(capabilities: SignalServiceProfile.Capabilities): Long {
+    fun maskCapabilitiesToLong(capabilities: PirtchServiceProfile.Capabilities): Long {
       var value: Long = 0
       value = Bitmask.update(value, Capabilities.STORAGE_SERVICE_ENCRYPTION_V2, Capabilities.BIT_LENGTH, Recipient.Capability.fromBoolean(capabilities.storageServiceEncryptionV2).serialize().toLong())
       value = Bitmask.update(value, Capabilities.USERNAME_SYNC_MESSAGES, Capabilities.BIT_LENGTH, Recipient.Capability.fromBoolean(capabilities.usernameSyncMessages).serialize().toLong())
@@ -541,7 +541,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
     }
 
     Log.d(TAG, "[getAndPossiblyMerge] Requires a transaction.")
-    val e164 = e164?.let { SignalE164Util.formatAsE164(it) }
+    val e164 = e164?.let { PirtchE164Util.formatAsE164(it) }
     require(aci != null || pni != null || e164 != null) { "E164 was improperly formatted!" }
 
     val db = writableDatabase
@@ -960,7 +960,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
     }
   }
 
-  fun applyStorageSyncContactInsert(insert: SignalContactRecord, rotateProfileKeyOnBlock: Boolean): Boolean {
+  fun applyStorageSyncContactInsert(insert: PirtchContactRecord, rotateProfileKeyOnBlock: Boolean): Boolean {
     val db = writableDatabase
     val threadDatabase = threads
     val values = getValuesForStorageContact(insert, true)
@@ -983,9 +983,9 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
       false
     }
 
-    if (insert.proto.identityKey.isNotEmpty() && (insert.proto.signalAci != null || insert.proto.signalPni != null)) {
+    if (insert.proto.identityKey.isNotEmpty() && (insert.proto.pirtchAci != null || insert.proto.pirtchPni != null)) {
       try {
-        val serviceId: ServiceId = insert.proto.signalAci ?: insert.proto.signalPni!!
+        val serviceId: ServiceId = insert.proto.pirtchAci ?: insert.proto.pirtchPni!!
         val identityKey = IdentityKey(insert.proto.identityKey.toByteArray(), 0)
         identities.updateIdentityAfterSync(serviceId.toString(), recipientId, identityKey, StorageSyncModels.remoteToLocalIdentityStatus(insert.proto.identityState))
       } catch (e: InvalidKeyException) {
@@ -1002,7 +1002,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
     return profileKeyRotated
   }
 
-  fun applyStorageSyncContactUpdate(update: StorageRecordUpdate<SignalContactRecord>, rotateProfileKeyOnBlock: Boolean): Boolean {
+  fun applyStorageSyncContactUpdate(update: StorageRecordUpdate<PirtchContactRecord>, rotateProfileKeyOnBlock: Boolean): Boolean {
     val db = writableDatabase
     val identityStore = AppDependencies.protocolStore.aci().identities()
     val values = getValuesForStorageContact(update.new, false)
@@ -1041,8 +1041,8 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
 
     try {
       val oldIdentityRecord = identityStore.getIdentityRecord(recipientId)
-      if (update.new.proto.identityKey.isNotEmpty() && (update.new.proto.signalAci != null || update.new.proto.signalPni != null)) {
-        val serviceId: ServiceId = update.new.proto.signalAci ?: update.new.proto.signalPni!!
+      if (update.new.proto.identityKey.isNotEmpty() && (update.new.proto.pirtchAci != null || update.new.proto.pirtchPni != null)) {
+        val serviceId: ServiceId = update.new.proto.pirtchAci ?: update.new.proto.pirtchPni!!
         val identityKey = IdentityKey(update.new.proto.identityKey.toByteArray(), 0)
         identities.updateIdentityAfterSync(serviceId.toString(), recipientId, identityKey, StorageSyncModels.remoteToLocalIdentityStatus(update.new.proto.identityState))
       }
@@ -1077,7 +1077,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
     }
   }
 
-  fun applyStorageSyncGroupV2Insert(insert: SignalGroupV2Record) {
+  fun applyStorageSyncGroupV2Insert(insert: PirtchGroupV2Record) {
     val masterKey = GroupMasterKey(insert.proto.masterKey.toByteArray())
     val groupId = GroupId.v2(masterKey)
     val values = getValuesForStorageGroupV2(insert, true)
@@ -1114,7 +1114,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
     AppDependencies.databaseObserver.notifyRecipientChanged(recipient.id)
   }
 
-  fun applyStorageSyncGroupV2Update(update: StorageRecordUpdate<SignalGroupV2Record>) {
+  fun applyStorageSyncGroupV2Update(update: StorageRecordUpdate<PirtchGroupV2Record>) {
     val values = getValuesForStorageGroupV2(update.new, false)
 
     val updateCount = writableDatabase.update(TABLE_NAME, values, "$STORAGE_SERVICE_ID = ?", arrayOf(Base64.encodeWithPadding(update.old.id.raw)))
@@ -1145,7 +1145,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
     }
   }
 
-  fun applyStorageSyncAccountUpdate(update: StorageRecordUpdate<SignalAccountRecord>) {
+  fun applyStorageSyncAccountUpdate(update: StorageRecordUpdate<PirtchAccountRecord>) {
     val profileName = ProfileName.fromParts(update.new.proto.givenName, update.new.proto.familyName)
     val localKey = update.old.proto.profileKey.nullIfEmpty()?.toByteArray()?.let { ProfileKeyUtil.profileKeyOrNull(it) }
     val remoteKey = update.new.proto.profileKey.nullIfEmpty()?.toByteArray()?.let { ProfileKeyUtil.profileKeyOrNull(it) }
@@ -1169,7 +1169,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
       put(USERNAME, update.new.proto.username.nullIfBlank())
       put(STORAGE_SERVICE_ID, Base64.encodeWithPadding(update.new.id.raw))
 
-      if (SignalStore.account.isLinkedDevice) {
+      if (PirtchStore.account.isLinkedDevice) {
         StorageSyncModels.remoteToLocalAvatarColor(update.new.proto.avatarColor)?.let {
           put(AVATAR_COLOR, it.serialize())
         }
@@ -1750,7 +1750,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
     }
   }
 
-  fun setCapabilities(id: RecipientId, capabilities: SignalServiceProfile.Capabilities) {
+  fun setCapabilities(id: RecipientId, capabilities: PirtchServiceProfile.Capabilities) {
     val values = ContentValues(1).apply {
       put(CAPABILITIES, maskCapabilitiesToLong(capabilities))
     }
@@ -2292,8 +2292,8 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
 
     val updated = writableDatabase.update(TABLE_NAME, contentValues, "$ID_WHERE AND $TYPE = ?", SqlUtil.buildArgs(id, RecipientType.INDIVIDUAL.id)) > 0
     if (updated) {
-      SignalDatabase.distributionLists.removeMemberFromAllLists(id)
-      SignalDatabase.messages.deleteStoriesForRecipient(id)
+      PirtchDatabase.distributionLists.removeMemberFromAllLists(id)
+      PirtchDatabase.messages.deleteStoriesForRecipient(id)
       rotateStorageId(id)
       AppDependencies.databaseObserver.notifyRecipientChanged(id)
       StorageSyncHelper.scheduleSyncForDataChange()
@@ -2586,7 +2586,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
     db.beginTransaction()
     try {
       val id = Recipient.self().id
-      val newId = getAndPossiblyMerge(aci = SignalStore.account.requireAci(), pni = pni, e164 = e164, pniVerified = true, changeSelf = true)
+      val newId = getAndPossiblyMerge(aci = PirtchStore.account.requireAci(), pni = pni, e164 = e164, pniVerified = true, changeSelf = true)
 
       if (id == newId) {
         Log.i(TAG, "[updateSelfPhone] Phone updated for self")
@@ -2599,9 +2599,9 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
         .run()
 
       Log.i(TAG, "Resetting KT data due to change number.")
-      KeyTransparencyApi.reset(aci = SignalStore.account.requireAci().libSignalAci, field = KeyTransparency.AccountDataField.E164, keyTransparencyStore = KeyTransparencyStore)
+      KeyTransparencyApi.reset(aci = PirtchStore.account.requireAci().libSignalAci, field = KeyTransparency.AccountDataField.E164, keyTransparencyStore = KeyTransparencyStore)
 
-      SignalDatabase.pendingPniSignatureMessages.deleteAll()
+      PirtchDatabase.pendingPniSignatureMessages.deleteAll()
 
       db.setTransactionSuccessful()
     } finally {
@@ -2637,7 +2637,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
 
       if (id == Recipient.self().id) {
         Log.i(TAG, "Resetting KT data due to username change.")
-        KeyTransparencyApi.reset(aci = SignalStore.account.requireAci().libSignalAci, field = KeyTransparency.AccountDataField.USERNAME_HASH, keyTransparencyStore = KeyTransparencyStore)
+        KeyTransparencyApi.reset(aci = PirtchStore.account.requireAci().libSignalAci, field = KeyTransparency.AccountDataField.USERNAME_HASH, keyTransparencyStore = KeyTransparencyStore)
       }
     }
   }
@@ -2808,7 +2808,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
       return
     }
 
-    if (!SignalE164Util.isPotentialE164(record.e164)) {
+    if (!PirtchE164Util.isPotentialE164(record.e164)) {
       Log.w(TAG, "[WithSplit] Invalid e164! Not adding the PNI/E164 record.")
       return
     }
@@ -2842,7 +2842,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
     val record = getRecord(recipientId)
 
     val pni = record.pni
-    val e164 = record.e164?.takeIf { SignalE164Util.isPotentialNonShortCodeE164(it) }
+    val e164 = record.e164?.takeIf { PirtchE164Util.isPotentialNonShortCodeE164(it) }
 
     if (pni == null && e164 == null) {
       return
@@ -3053,7 +3053,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
             if (threadId != null) {
               val event = SessionSwitchoverEvent(e164 = operation.e164 ?: "")
               try {
-                SignalDatabase.messages.insertSessionSwitchoverEvent(operation.recipientId, threadId, event)
+                PirtchDatabase.messages.insertSessionSwitchoverEvent(operation.recipientId, threadId, event)
               } catch (e: Exception) {
                 Log.e(TAG, "About to crash! Breadcrumbs: ${changeSet.breadCrumbs}, Operations: ${changeSet.operations}, ID: ${changeSet.id}", true)
 
@@ -3064,24 +3064,24 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
                 val record = getRecord(operation.recipientId)
                 Log.e(TAG, "ID: ${record.id}, E164: ${record.e164}, ACI: ${record.aci}, PNI: ${record.pni}, Registered: ${record.registered}", true)
 
-                if (record.aci != null && record.aci == SignalStore.account.aci) {
-                  if (pnisWithSessions.contains(SignalStore.account.pni!!)) {
+                if (record.aci != null && record.aci == PirtchStore.account.aci) {
+                  if (pnisWithSessions.contains(PirtchStore.account.pni!!)) {
                     throw SseWithSelfAci(e)
                   } else {
                     throw SseWithSelfAciNoSession(e)
                   }
                 }
 
-                if (record.pni != null && record.pni == SignalStore.account.pni) {
-                  if (pnisWithSessions.contains(SignalStore.account.pni!!)) {
+                if (record.pni != null && record.pni == PirtchStore.account.pni) {
+                  if (pnisWithSessions.contains(PirtchStore.account.pni!!)) {
                     throw SseWithSelfPni(e)
                   } else {
                     throw SseWithSelfPniNoSession(e)
                   }
                 }
 
-                if (record.e164 != null && record.e164 == SignalStore.account.e164) {
-                  if (pnisWithSessions.contains(SignalStore.account.pni!!)) {
+                if (record.e164 != null && record.e164 == PirtchStore.account.e164) {
+                  if (pnisWithSessions.contains(PirtchStore.account.pni!!)) {
                     throw SseWithSelfE164(e)
                   } else {
                     throw SseWithSelfE164NoSession(e)
@@ -3091,7 +3091,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
                 if (pnisWithSessions.isEmpty()) {
                   throw SseWithNoPniSessionsException(e)
                 } else if (pnisWithSessions.size == 1) {
-                  if (pnisWithSessions.first() == SignalStore.account.pni) {
+                  if (pnisWithSessions.first() == PirtchStore.account.pni) {
                     throw SseWithASinglePniSessionForSelfException(e)
                   } else {
                     throw SseWithASinglePniSessionException(e)
@@ -3106,7 +3106,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
 
         is PnpOperation.ChangeNumberInsert -> {
           if (changeSet.id is PnpIdResolver.PnpNoopId) {
-            SignalDatabase.messages.insertNumberChangeMessages(changeSet.id.recipientId)
+            PirtchDatabase.messages.insertNumberChangeMessages(changeSet.id.recipientId)
           } else {
             throw IllegalStateException("There's a change number event on a newly-inserted recipient?")
           }
@@ -3330,9 +3330,9 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
   }
 
   private fun notSelf(e164: String?, pni: PNI?, aci: ACI?): Boolean {
-    return (e164 == null || e164 != SignalStore.account.e164) &&
-      (pni == null || pni != SignalStore.account.pni) &&
-      (aci == null || aci != SignalStore.account.aci)
+    return (e164 == null || e164 != PirtchStore.account.e164) &&
+      (pni == null || pni != PirtchStore.account.pni) &&
+      (aci == null || aci != PirtchStore.account.aci)
   }
 
   private fun isSelf(data: PnpDataSet): Boolean {
@@ -3340,9 +3340,9 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
   }
 
   private fun isSelf(e164: String?, pni: PNI?, aci: ACI?): Boolean {
-    return (e164 != null && e164 == SignalStore.account.e164) ||
-      (pni != null && pni == SignalStore.account.pni) ||
-      (aci != null && aci == SignalStore.account.aci)
+    return (e164 != null && e164 == PirtchStore.account.e164) ||
+      (pni != null && pni == PirtchStore.account.pni) ||
+      (aci != null && aci == PirtchStore.account.aci)
   }
 
   private fun processNonMergePnpUpdate(e164: String?, pni: PNI?, aci: ACI?, pniVerified: Boolean, changeSelf: Boolean, commonId: RecipientId, breadCrumbs: MutableList<String>): PnpChangeSet {
@@ -3744,7 +3744,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
       .readToSingleBoolean()
   }
 
-  /** All e164's that are eligible for having a signal link added to their system contact entry. */
+  /** All e164's that are eligible for having a pirtch link added to their system contact entry. */
   fun getE164sForSystemContactLinks(): Set<String> {
     return readableDatabase
       .select(E164)
@@ -3771,19 +3771,19 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
       }
   }
 
-  fun getSignalContacts(includeSelfMode: IncludeSelfMode): Cursor {
-    return getSignalContacts(includeSelfMode, "$SORT_NAME, $SYSTEM_JOINED_NAME, $SEARCH_PROFILE_NAME, $USERNAME, $E164")
+  fun getPirtchContacts(includeSelfMode: IncludeSelfMode): Cursor {
+    return getPirtchContacts(includeSelfMode, "$SORT_NAME, $SYSTEM_JOINED_NAME, $SEARCH_PROFILE_NAME, $USERNAME, $E164")
   }
 
-  fun getSignalContactsCount(includeSelfMode: IncludeSelfMode): Int {
-    return getSignalContacts(includeSelfMode).count
+  fun getPirtchContactsCount(includeSelfMode: IncludeSelfMode): Int {
+    return getPirtchContacts(includeSelfMode).count
   }
 
   /**
    * Every registered recipient linked to a system contact, with that contact's lookup key.
    *
    * The key comes from the uri path, not its last segment, which may be a legacy Data row id or a stale
-   * contact id. Two numbers on one contact share a lookup key and are separate Signal accounts, so all of
+   * contact id. Two numbers on one contact share a lookup key and are separate Pirtch accounts, so all of
    * them are kept.
    */
   fun getSystemContactLinks(): List<SystemContactLink> {
@@ -3820,7 +3820,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
    * [excludeSystemContacts] must be false when the address book is not being read, since those
    * recipients would otherwise be in neither half of the index.
    */
-  fun getSignalOnlyContactsForIndex(excludeSystemContacts: Boolean): List<SignalOnlyContact> {
+  fun getPirtchOnlyContactsForIndex(excludeSystemContacts: Boolean): List<PirtchOnlyContact> {
     val systemContactFilter = if (excludeSystemContacts) "$SYSTEM_CONTACT_URI IS NULL AND " else ""
 
     return readableDatabase
@@ -3833,7 +3833,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
       )
       .run()
       .readToList { cursor ->
-        SignalOnlyContact(
+        PirtchOnlyContact(
           recipientId = RecipientId.from(cursor.requireLong(ID)),
           nickname = Util.getFirstNonEmpty(cursor.requireString(NICKNAME_JOINED_NAME), cursor.requireString(NICKNAME_GIVEN_NAME)).nullIfBlank(),
           systemName = Util.getFirstNonEmpty(cursor.requireString(SYSTEM_JOINED_NAME), cursor.requireString(SYSTEM_GIVEN_NAME)).nullIfBlank(),
@@ -3854,7 +3854,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
     override fun toString(): String = "SystemContactLink(recipientId=$recipientId)"
   }
 
-  data class SignalOnlyContact(
+  data class PirtchOnlyContact(
     val recipientId: RecipientId,
     val nickname: String?,
     val systemName: String?,
@@ -3905,7 +3905,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
     }
   }
 
-  private fun getSignalContacts(includeSelfMode: IncludeSelfMode, orderBy: String? = null): Cursor {
+  private fun getPirtchContacts(includeSelfMode: IncludeSelfMode, orderBy: String? = null): Cursor {
     val searchSelection = ContactSearchSelection.Builder()
       .withRegistered(true)
       .withGroups(false)
@@ -3918,7 +3918,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
     return readableDatabase.query(TABLE_NAME, searchProjection(includeSelfMode), selection, args, null, null, orderBy)
   }
 
-  fun querySignalContacts(contactSearchQuery: ContactSearchQuery): Cursor? {
+  fun queryPirtchContacts(contactSearchQuery: ContactSearchQuery): Cursor? {
     val query = SqlUtil.buildCaseInsensitiveGlobPattern(contactSearchQuery.query.trim())
 
     val searchSelection = ContactSearchSelection.Builder()
@@ -3961,7 +3961,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
     }
   }
 
-  fun querySignalContactLetterHeaders(inputQuery: String, includeSelfMode: IncludeSelfMode, includePush: Boolean, includeSms: Boolean): Map<RecipientId, String> {
+  fun queryPirtchContactLetterHeaders(inputQuery: String, includeSelfMode: IncludeSelfMode, includePush: Boolean, includeSms: Boolean): Map<RecipientId, String> {
     val searchSelection = ContactSearchSelection.Builder()
       .withRegistered(includePush)
       .withNonRegistered(includeSms)
@@ -4225,10 +4225,10 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
       .toSet()
 
     writableDatabase.withinTransaction { db ->
-      if (SignalStore.releaseChannel.releaseChannelRecipientId != null) {
+      if (PirtchStore.releaseChannel.releaseChannelRecipientId != null) {
         db.update(TABLE_NAME)
           .values(BLOCKED to 0, BLOCKED_AT to 0)
-          .where("$TYPE != ? AND $ID != ?", RecipientType.GV2.id, SignalStore.releaseChannel.releaseChannelRecipientId!!.toLong())
+          .where("$TYPE != ? AND $ID != ?", RecipientType.GV2.id, PirtchStore.releaseChannel.releaseChannelRecipientId!!.toLong())
           .run()
       } else {
         db.update(TABLE_NAME)
@@ -4458,7 +4458,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
   fun rotateStorageId(recipientId: RecipientId, logFailure: Boolean = false) {
     val selfId = Recipient.self().id
 
-    if (recipientId != selfId && recipientId == SignalStore.releaseChannel.releaseChannelRecipientId) {
+    if (recipientId != selfId && recipientId == PirtchStore.releaseChannel.releaseChannelRecipientId) {
       // Release channel info is stored on the account record (self)
       rotateStorageId(selfId)
     }
@@ -4572,7 +4572,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
   }
 
   fun clearSelfKeyTransparencyData() {
-    val aci = SignalStore.account.aci
+    val aci = PirtchStore.account.aci
     if (aci == null) {
       Log.i(TAG, "Missing ACI, skipping clearing key transparency data.")
       return
@@ -4681,7 +4681,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
         mergeEvent.previousE164 = secondaryRecord.e164
       }
 
-      SignalDatabase.messages.insertThreadMergeEvent(primaryRecord.id, threadMerge.threadId, mergeEvent.build())
+      PirtchDatabase.messages.insertThreadMergeEvent(primaryRecord.id, threadMerge.threadId, mergeEvent.build())
     }
 
     // Recipient
@@ -4746,7 +4746,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
     check(e164 != null || pni != null || aci != null) { "Must provide some sort of identifier!" }
 
     val values = contentValuesOf(
-      E164 to e164.nullIfBlank()?.let { SignalE164Util.formatAsE164(it) },
+      E164 to e164.nullIfBlank()?.let { PirtchE164Util.formatAsE164(it) },
       ACI_COLUMN to aci?.toString(),
       PNI_COLUMN to pni?.toString(),
       PNI_SIGNATURE_VERIFIED to pniVerified.toInt(),
@@ -4762,7 +4762,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
     return values
   }
 
-  private fun getValuesForStorageContact(contact: SignalContactRecord, isInsert: Boolean): ContentValues {
+  private fun getValuesForStorageContact(contact: PirtchContactRecord, isInsert: Boolean): ContentValues {
     return ContentValues().apply {
       val profileName = ProfileName.fromParts(contact.proto.givenName.nullIfBlank(), contact.proto.familyName.nullIfBlank())
       val systemName = ProfileName.fromParts(contact.proto.systemGivenName.nullIfBlank(), contact.proto.systemFamilyName.nullIfBlank())
@@ -4770,9 +4770,9 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
       val nickname = ProfileName.fromParts(contact.proto.nickname?.given, contact.proto.nickname?.family)
       val sharedName = ProfileName.fromParts(contact.proto.sharedName?.given, contact.proto.sharedName?.family)
 
-      put(ACI_COLUMN, contact.proto.signalAci?.toString())
-      put(PNI_COLUMN, contact.proto.signalPni?.toString())
-      put(E164, contact.proto.e164.nullIfBlank()?.let { SignalE164Util.formatAsE164(it) })
+      put(ACI_COLUMN, contact.proto.pirtchAci?.toString())
+      put(PNI_COLUMN, contact.proto.pirtchPni?.toString())
+      put(E164, contact.proto.e164.nullIfBlank()?.let { PirtchE164Util.formatAsE164(it) })
       put(PROFILE_GIVEN_NAME, profileName.givenName)
       put(PROFILE_FAMILY_NAME, profileName.familyName)
       put(PROFILE_JOINED_NAME, profileName.toString())
@@ -4789,7 +4789,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
       put(STORAGE_SERVICE_ID, Base64.encodeWithPadding(contact.id.raw))
       put(HIDDEN, contact.proto.hidden)
       put(HIDDEN_AT, if (contact.proto.hidden) contact.proto.hiddenAtTimestamp else 0)
-      put(PNI_SIGNATURE_VERIFIED, (contact.proto.pniSignatureVerified && contact.proto.signalPni?.isValid == true).toInt())
+      put(PNI_SIGNATURE_VERIFIED, (contact.proto.pniSignatureVerified && contact.proto.pirtchPni?.isValid == true).toInt())
       put(NICKNAME_GIVEN_NAME, nickname.givenName.nullIfBlank())
       put(NICKNAME_FAMILY_NAME, nickname.familyName.nullIfBlank())
       put(NICKNAME_JOINED_NAME, nickname.toString().nullIfBlank())
@@ -4808,22 +4808,22 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
       put(UNREGISTERED_TIMESTAMP, contact.proto.unregisteredAtTimestamp)
       if (contact.proto.unregisteredAtTimestamp > 0L) {
         put(REGISTERED, RegisteredState.NOT_REGISTERED.id)
-      } else if (contact.proto.signalAci != null) {
+      } else if (contact.proto.pirtchAci != null) {
         put(REGISTERED, RegisteredState.REGISTERED.id)
       } else {
         Log.w(TAG, "Contact is marked as registered, but has no serviceId! Can't locally mark registered. (Phone: ${contact.proto.e164.nullIfBlank()}, Username: ${username?.isNotEmpty()})")
       }
 
-      if (SignalStore.account.isLinkedDevice) {
-        val avatarColor = StorageSyncModels.remoteToLocalAvatarColor(contact.proto.avatarColor) ?: AvatarColorHash.forAddress(contact.proto.signalAci ?: contact.proto.signalPni, contact.proto.e164)
+      if (PirtchStore.account.isLinkedDevice) {
+        val avatarColor = StorageSyncModels.remoteToLocalAvatarColor(contact.proto.avatarColor) ?: AvatarColorHash.forAddress(contact.proto.pirtchAci ?: contact.proto.pirtchPni, contact.proto.e164)
         put(AVATAR_COLOR, avatarColor.serialize())
       } else if (isInsert) {
-        put(AVATAR_COLOR, AvatarColorHash.forAddress(contact.proto.signalAci ?: contact.proto.signalPni, contact.proto.e164).serialize())
+        put(AVATAR_COLOR, AvatarColorHash.forAddress(contact.proto.pirtchAci ?: contact.proto.pirtchPni, contact.proto.e164).serialize())
       }
     }
   }
 
-  private fun getValuesForStorageGroupV2(groupV2: SignalGroupV2Record, isInsert: Boolean): ContentValues {
+  private fun getValuesForStorageGroupV2(groupV2: PirtchGroupV2Record, isInsert: Boolean): ContentValues {
     return ContentValues().apply {
       val groupId = GroupId.v2(GroupMasterKey(groupV2.proto.masterKey.toByteArray()))
 
@@ -4845,7 +4845,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
         putNull(STORAGE_SERVICE_PROTO)
       }
 
-      if (SignalStore.account.isLinkedDevice) {
+      if (PirtchStore.account.isLinkedDevice) {
         val avatarColor = StorageSyncModels.remoteToLocalAvatarColor(groupV2.proto.avatarColor) ?: AvatarColorHash.forGroupId(groupId)
         put(AVATAR_COLOR, avatarColor.serialize())
       } else if (isInsert) {
@@ -5054,7 +5054,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
    * This clears up any placeholders we put in the database for the local user, which is typically only done in database migrations.
    */
   fun updatePendingSelfData(selfId: RecipientId) {
-    SignalDatabase.messages.updatePendingSelfData(RecipientId.from(PLACEHOLDER_SELF_ID), selfId)
+    PirtchDatabase.messages.updatePendingSelfData(RecipientId.from(PLACEHOLDER_SELF_ID), selfId)
 
     val deletes = writableDatabase
       .delete(TABLE_NAME)
@@ -5168,10 +5168,10 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
     values.apply {
       put(PROFILE_KEY, if (record.profileKey != null) Base64.encodeWithPadding(record.profileKey) else null)
       putNull(EXPIRING_PROFILE_KEY_CREDENTIAL)
-      put(PROFILE_AVATAR, record.signalProfileAvatar)
-      put(PROFILE_GIVEN_NAME, record.signalProfileName.givenName)
-      put(PROFILE_FAMILY_NAME, record.signalProfileName.familyName)
-      put(PROFILE_JOINED_NAME, record.signalProfileName.toString())
+      put(PROFILE_AVATAR, record.pirtchProfileAvatar)
+      put(PROFILE_GIVEN_NAME, record.pirtchProfileName.givenName)
+      put(PROFILE_FAMILY_NAME, record.pirtchProfileName.familyName)
+      put(PROFILE_JOINED_NAME, record.pirtchProfileName.toString())
     }
   }
 
@@ -5419,9 +5419,9 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
           args.add(RegisteredState.REGISTERED.id)
           args.add(1)
           if (Util.isEmpty(searchQuery)) {
-            stringBuilder.append(SIGNAL_CONTACT)
+            stringBuilder.append(PIRTCH_CONTACT)
           } else {
-            stringBuilder.append(QUERY_SIGNAL_CONTACT)
+            stringBuilder.append(QUERY_PIRTCH_CONTACT)
             args.add(searchQuery)
             args.add(searchQuery)
             args.add(searchQuery)
@@ -5439,9 +5439,9 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
           args.add(RegisteredState.REGISTERED.id)
 
           if (Util.isEmpty(searchQuery)) {
-            stringBuilder.append(NON_SIGNAL_CONTACT)
+            stringBuilder.append(NON_PIRTCH_CONTACT)
           } else {
-            stringBuilder.append(QUERY_NON_SIGNAL_CONTACT)
+            stringBuilder.append(QUERY_NON_PIRTCH_CONTACT)
             args.add(searchQuery)
             args.add(searchQuery)
             args.add(searchQuery)
@@ -5524,10 +5524,10 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
       const val FILTER_ID = " AND $ID != ?"
       const val FILTER_BLOCKED = " AND $BLOCKED = ?"
       const val FILTER_HIDDEN = " AND $HIDDEN = ?"
-      const val NON_SIGNAL_CONTACT = "$REGISTERED != ? AND $SYSTEM_CONTACT_URI NOT NULL AND ($E164 NOT NULL OR $EMAIL NOT NULL)"
-      val QUERY_NON_SIGNAL_CONTACT = "$NON_SIGNAL_CONTACT AND ($E164_SEARCH OR $EMAIL GLOB ? OR $SYSTEM_JOINED_NAME GLOB ?)"
-      const val SIGNAL_CONTACT = "$REGISTERED = ? AND (NULLIF($SYSTEM_JOINED_NAME, '') NOT NULL OR $PROFILE_SHARING = ?) AND ($SORT_NAME NOT NULL OR $USERNAME NOT NULL)"
-      val QUERY_SIGNAL_CONTACT = "$SIGNAL_CONTACT AND ($E164_SEARCH OR $SORT_NAME GLOB ? OR $USERNAME GLOB ?)"
+      const val NON_PIRTCH_CONTACT = "$REGISTERED != ? AND $SYSTEM_CONTACT_URI NOT NULL AND ($E164 NOT NULL OR $EMAIL NOT NULL)"
+      val QUERY_NON_PIRTCH_CONTACT = "$NON_PIRTCH_CONTACT AND ($E164_SEARCH OR $EMAIL GLOB ? OR $SYSTEM_JOINED_NAME GLOB ?)"
+      const val PIRTCH_CONTACT = "$REGISTERED = ? AND (NULLIF($SYSTEM_JOINED_NAME, '') NOT NULL OR $PROFILE_SHARING = ?) AND ($SORT_NAME NOT NULL OR $USERNAME NOT NULL)"
+      val QUERY_PIRTCH_CONTACT = "$PIRTCH_CONTACT AND ($E164_SEARCH OR $SORT_NAME GLOB ? OR $USERNAME GLOB ?)"
       val GROUP_MEMBER_CONTACT = "$REGISTERED = ? AND $HAS_GROUP_IN_COMMON AND NOT (NULLIF($SYSTEM_JOINED_NAME, '') NOT NULL OR $PROFILE_SHARING = ?) AND ($SORT_NAME NOT NULL OR $USERNAME NOT NULL)"
       val QUERY_GROUP_MEMBER_CONTACT = "$GROUP_MEMBER_CONTACT AND ($E164_SEARCH OR $SORT_NAME GLOB ? OR $USERNAME GLOB ?)"
       val VERIFIED_CONTACT = "$ACI_COLUMN IN (SELECT ${IdentityTable.ADDRESS} FROM ${IdentityTable.TABLE_NAME} WHERE ${IdentityTable.VERIFIED} = ${VerifiedStatus.VERIFIED.toInt()})"
@@ -5736,7 +5736,7 @@ open class RecipientTable(context: Context, databaseHelper: SignalDatabase) : Da
     val profileName: ProfileName? = null,
     val about: Pair<String?, String?>? = null,
     val badges: List<Badge>? = null,
-    val capabilities: SignalServiceProfile.Capabilities? = null,
+    val capabilities: PirtchServiceProfile.Capabilities? = null,
     val sealedSenderAccessMode: SealedSenderAccessMode? = null,
     val phoneNumberSharing: PhoneNumberSharingState? = null,
     val expiringProfileKeyCredential: Pair<ProfileKey, ExpiringProfileKeyCredential>? = null,

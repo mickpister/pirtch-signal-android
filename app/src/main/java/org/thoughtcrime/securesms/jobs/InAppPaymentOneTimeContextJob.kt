@@ -7,9 +7,9 @@ package org.thoughtcrime.securesms.jobs
 
 import androidx.annotation.VisibleForTesting
 import okio.ByteString.Companion.toByteString
-import org.signal.core.util.logging.Log
-import org.signal.core.util.orNull
-import org.signal.donations.InAppPaymentType
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.orNull
+import org.pirtch.donations.InAppPaymentType
 import org.signal.libsignal.zkgroup.VerificationFailedException
 import org.signal.libsignal.zkgroup.receipts.ReceiptCredential
 import org.signal.libsignal.zkgroup.receipts.ReceiptCredentialRequestContext
@@ -17,17 +17,17 @@ import org.thoughtcrime.securesms.components.settings.app.subscription.DonationS
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository.toDonationProcessor
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InAppPaymentReceiptRecord
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.JobManager.Chain
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
-import org.whispersystems.signalservice.internal.ServiceResponse
-import org.whispersystems.signalservice.internal.push.exceptions.InAppPaymentReceiptCredentialError
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
+import org.whispersystems.pirtchservice.internal.ServiceResponse
+import org.whispersystems.pirtchservice.internal.push.exceptions.InAppPaymentReceiptCredentialError
 import java.io.IOException
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.milliseconds
@@ -87,9 +87,9 @@ class InAppPaymentOneTimeContextJob private constructor(
   override fun onFailure() {
     warning("A permanent failure occurred.")
 
-    val inAppPayment = SignalDatabase.inAppPayments.getById(inAppPaymentId)
+    val inAppPayment = PirtchDatabase.inAppPayments.getById(inAppPaymentId)
     if (inAppPayment != null && inAppPayment.data.error == null) {
-      SignalDatabase.inAppPayments.update(
+      PirtchDatabase.inAppPayments.update(
         inAppPayment.copy(
           notified = false,
           state = InAppPaymentTable.State.END,
@@ -104,10 +104,10 @@ class InAppPaymentOneTimeContextJob private constructor(
   }
 
   override fun onAdded() {
-    val inAppPayment = SignalDatabase.inAppPayments.getById(inAppPaymentId)
+    val inAppPayment = PirtchDatabase.inAppPayments.getById(inAppPaymentId)
     info("Added context job for payment with state ${inAppPayment?.state}")
     if (inAppPayment?.state == InAppPaymentTable.State.CREATED) {
-      SignalDatabase.inAppPayments.update(
+      PirtchDatabase.inAppPayments.update(
         inAppPayment.copy(
           state = InAppPaymentTable.State.PENDING
         )
@@ -116,7 +116,7 @@ class InAppPaymentOneTimeContextJob private constructor(
   }
 
   override fun onRun() {
-    if (!SignalStore.account.isRegistered) {
+    if (!PirtchStore.account.isRegistered) {
       warning("User is not registered. Failing.")
       throw Exception("Unregistered users cannot perform this job.")
     }
@@ -124,7 +124,7 @@ class InAppPaymentOneTimeContextJob private constructor(
     val (inAppPayment, requestContext) = getAndValidateInAppPayment()
 
     info("Submitting request context to server...")
-    val serviceResponse = SignalNetwork.donationsService.submitBoostReceiptCredentialRequestSync(
+    val serviceResponse = PirtchNetwork.donationsService.submitBoostReceiptCredentialRequestSync(
       inAppPayment.data.redemption!!.paymentIntentId,
       requestContext.request,
       inAppPayment.data.paymentMethodType.toDonationProcessor()
@@ -156,9 +156,9 @@ class InAppPaymentOneTimeContextJob private constructor(
           InAppPaymentReceiptRecord.createForGift(inAppPayment.data.amount!!.toFiatMoney())
         }
 
-        SignalDatabase.donationReceipts.addReceipt(inAppPaymentReceiptRecord)
+        PirtchDatabase.donationReceipts.addReceipt(inAppPaymentReceiptRecord)
 
-        SignalDatabase.inAppPayments.update(
+        PirtchDatabase.inAppPayments.update(
           inAppPayment.copy(
             data = inAppPayment.data.newBuilder().redemption(
               redemption = InAppPaymentData.RedemptionState(
@@ -170,7 +170,7 @@ class InAppPaymentOneTimeContextJob private constructor(
         )
       } else {
         warning("Failed to validate credential.")
-        SignalDatabase.inAppPayments.update(
+        PirtchDatabase.inAppPayments.update(
           inAppPayment.copy(
             notified = false,
             state = InAppPaymentTable.State.END,
@@ -192,7 +192,7 @@ class InAppPaymentOneTimeContextJob private constructor(
   override fun onShouldRetry(e: Exception): Boolean = e is InAppPaymentRetryException
 
   private fun getAndValidateInAppPayment(): Pair<InAppPaymentTable.InAppPayment, ReceiptCredentialRequestContext> {
-    val inAppPayment = SignalDatabase.inAppPayments.getById(inAppPaymentId)
+    val inAppPayment = PirtchDatabase.inAppPayments.getById(inAppPaymentId)
     if (inAppPayment == null) {
       warning("Not found in database.")
       throw IOException("InAppPayment not found in database")
@@ -247,7 +247,7 @@ class InAppPaymentOneTimeContextJob private constructor(
       )
     )
 
-    SignalDatabase.inAppPayments.update(updatedPayment)
+    PirtchDatabase.inAppPayments.update(updatedPayment)
     return updatedPayment to requestContext
   }
 
@@ -265,7 +265,7 @@ class InAppPaymentOneTimeContextJob private constructor(
 
       402 -> {
         warning("Payment has failed", applicationError)
-        SignalDatabase.inAppPayments.update(
+        PirtchDatabase.inAppPayments.update(
           inAppPayment.copy(
             notified = false,
             state = InAppPaymentTable.State.END,
@@ -280,7 +280,7 @@ class InAppPaymentOneTimeContextJob private constructor(
 
       409 -> {
         warning("Receipt already redeemed with a different request credential", applicationError)
-        SignalDatabase.inAppPayments.update(
+        PirtchDatabase.inAppPayments.update(
           inAppPayment.copy(
             notified = false,
             state = InAppPaymentTable.State.END,

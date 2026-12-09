@@ -6,7 +6,7 @@
     <activity
       android:name=".testing.LanguageSplitTestActivity"
       android:exported="true"
-      android:theme="@style/Signal.DayNight.NoActionBar" />
+      android:theme="@style/Pirtch.DayNight.NoActionBar" />
   </application>
 
 </manifest>

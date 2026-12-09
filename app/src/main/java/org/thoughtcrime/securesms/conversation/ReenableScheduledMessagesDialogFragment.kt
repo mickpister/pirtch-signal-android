@@ -14,11 +14,11 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.os.bundleOf
 import androidx.fragment.app.FragmentManager
-import org.signal.core.ui.BottomSheetUtil
-import org.signal.core.ui.FixedRoundedCornerBottomSheetDialogFragment
-import org.signal.core.util.ServiceUtil
+import org.pirtch.core.ui.BottomSheetUtil
+import org.pirtch.core.ui.FixedRoundedCornerBottomSheetDialogFragment
+import org.pirtch.core.util.ServiceUtil
 import org.thoughtcrime.securesms.R
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.util.fragments.findListener
 
 /**
@@ -54,7 +54,7 @@ class ReenableScheduledMessagesDialogFragment : FixedRoundedCornerBottomSheetDia
     fun showIfNeeded(context: Context, fragmentManager: FragmentManager, metricId: String?, scheduledDate: Long): Boolean {
       val hasPermission = Build.VERSION.SDK_INT < 31 || ServiceUtil.getAlarmManager(context).canScheduleExactAlarms()
 
-      val fragment = if (!SignalStore.uiHints.hasSeenScheduledMessagesInfoSheet()) {
+      val fragment = if (!PirtchStore.uiHints.hasSeenScheduledMessagesInfoSheet()) {
         ScheduleMessageFtuxBottomSheetDialog()
       } else if (!hasPermission) {
         ReenableScheduledMessagesDialogFragment()

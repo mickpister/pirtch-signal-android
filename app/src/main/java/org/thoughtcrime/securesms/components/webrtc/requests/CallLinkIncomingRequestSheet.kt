@@ -32,23 +32,23 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.os.bundleOf
 import androidx.fragment.app.FragmentManager
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.BottomSheetUtil
-import org.signal.core.ui.compose.BottomSheets
-import org.signal.core.ui.compose.ComposeBottomSheetDialogFragment
-import org.signal.core.ui.compose.Dividers
-import org.signal.core.ui.compose.NightPreview
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Rows
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.viewModel
-import org.signal.core.util.getParcelableCompat
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.BottomSheetUtil
+import org.pirtch.core.ui.compose.BottomSheets
+import org.pirtch.core.ui.compose.ComposeBottomSheetDialogFragment
+import org.pirtch.core.ui.compose.Dividers
+import org.pirtch.core.ui.compose.NightPreview
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.viewModel
+import org.pirtch.core.util.getParcelableCompat
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.avatar.AvatarImage
 import org.thoughtcrime.securesms.components.AvatarImageView
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.recipients.Recipient
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Displayed when the user presses the user avatar in the call link join request
@@ -94,12 +94,12 @@ class CallLinkIncomingRequestSheet : ComposeBottomSheetDialogFragment() {
   }
 
   private fun onApproveEntry() {
-    AppDependencies.signalCallManager.setCallLinkJoinRequestAccepted(recipientId)
+    AppDependencies.pirtchCallManager.setCallLinkJoinRequestAccepted(recipientId)
     dismissAllowingStateLoss()
   }
 
   private fun onDenyEntry() {
-    AppDependencies.signalCallManager.setCallLinkJoinRequestRejected(recipientId)
+    AppDependencies.pirtchCallManager.setCallLinkJoinRequestRejected(recipientId)
     dismissAllowingStateLoss()
   }
 }
@@ -167,7 +167,7 @@ private fun CallLinkIncomingRequestSheetContent(
     item {
       Rows.TextRow(
         text = stringResource(id = R.string.CallLinkIncomingRequestSheet__approve_entry),
-        icon = SignalIcons.CheckCircle.painter,
+        icon = PirtchIcons.CheckCircle.painter,
         onClick = onApproveEntry
       )
     }

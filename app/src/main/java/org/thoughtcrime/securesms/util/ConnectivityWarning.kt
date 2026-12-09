@@ -6,11 +6,11 @@
 package org.thoughtcrime.securesms.util
 
 import com.fasterxml.jackson.annotation.JsonProperty
-import org.signal.core.util.BucketingUtil
-import org.signal.core.util.JsonUtils
-import org.signal.core.util.logging.Log
-import org.signal.remoteconfig.RemoteConfig
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.pirtch.core.util.BucketingUtil
+import org.pirtch.core.util.JsonUtils
+import org.pirtch.core.util.logging.Log
+import org.pirtch.remoteconfig.RemoteConfig
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import java.io.IOException
 import kotlin.time.Duration.Companion.hours
 
@@ -52,7 +52,7 @@ object ConnectivityWarning {
 
       val fraction = nonNullConfig.percentDebugPrompt / 100
       val partsPerMillion = (1_000_000 * fraction).toInt()
-      val bucket = BucketingUtil.bucket(RemoteConfig.CRASH_PROMPT_CONFIG, SignalStore.account.aci!!.rawUuid, 1_000_000)
+      val bucket = BucketingUtil.bucket(RemoteConfig.CRASH_PROMPT_CONFIG, PirtchStore.account.aci!!.rawUuid, 1_000_000)
 
       return partsPerMillion > bucket
     }

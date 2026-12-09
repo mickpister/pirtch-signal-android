@@ -2,14 +2,14 @@ package org.thoughtcrime.securesms.util
 
 import android.content.Context
 import android.content.pm.PackageManager
-import org.signal.core.util.logging.Log
-import org.signal.storage.keyvalue.PlainTextKeyValueStore
+import org.pirtch.core.util.logging.Log
+import org.pirtch.storage.keyvalue.PlainTextKeyValueStore
 import org.thoughtcrime.securesms.BuildConfig
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.RefreshAttributesJob
 import org.thoughtcrime.securesms.jobs.RemoteConfigRefreshJob
 import org.thoughtcrime.securesms.jobs.RetrieveRemoteAnnouncementsJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import java.time.Duration
 
 object VersionTracker {
@@ -27,8 +27,8 @@ object VersionTracker {
 
     if (currentVersionCode != lastVersionCode) {
       Log.i(TAG, "Upgraded from $lastVersionCode to $currentVersionCode. Clearing client deprecation.", true)
-      SignalStore.misc.isClientDeprecated = false
-      SignalStore.remoteConfig.eTag = ""
+      PirtchStore.misc.isClientDeprecated = false
+      PirtchStore.remoteConfig.eTag = ""
       val jobChain = listOf(RemoteConfigRefreshJob(), RefreshAttributesJob())
       AppDependencies.jobManager.startChain(jobChain).enqueue()
       RetrieveRemoteAnnouncementsJob.enqueue(true)

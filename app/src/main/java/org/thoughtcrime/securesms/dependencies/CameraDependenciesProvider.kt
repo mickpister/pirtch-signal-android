@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.dependencies
 
-import org.signal.camera.CameraDependencies
+import org.pirtch.camera.CameraDependencies
 import org.thoughtcrime.securesms.mms.TranscodingConfigProvider
 import org.thoughtcrime.securesms.stories.Stories
 

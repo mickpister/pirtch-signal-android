@@ -5,13 +5,13 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.BeforeClass
 import org.junit.Test
-import org.signal.core.util.UuidUtil
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.UuidUtil
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.testutil.EmptyLogger
-import org.whispersystems.signalservice.api.push.DistributionId
-import org.whispersystems.signalservice.api.storage.SignalStoryDistributionListRecord
-import org.whispersystems.signalservice.api.storage.StorageId
-import org.whispersystems.signalservice.internal.storage.protos.StoryDistributionListRecord
+import org.whispersystems.pirtchservice.api.push.DistributionId
+import org.whispersystems.pirtchservice.api.storage.PirtchStoryDistributionListRecord
+import org.whispersystems.pirtchservice.api.storage.StorageId
+import org.whispersystems.pirtchservice.internal.storage.protos.StoryDistributionListRecord
 import java.util.UUID
 
 class StoryDistributionListRecordProcessorTest {
@@ -32,7 +32,7 @@ class StoryDistributionListRecordProcessorTest {
   fun `Given a proto without an identifier, when I isInvalid, then I expect true`() {
     // GIVEN
     val proto = StoryDistributionListRecord()
-    val record = SignalStoryDistributionListRecord(STORAGE_ID, proto)
+    val record = PirtchStoryDistributionListRecord(STORAGE_ID, proto)
 
     // WHEN
     val result = testSubject.isInvalid(record)
@@ -49,7 +49,7 @@ class StoryDistributionListRecordProcessorTest {
       .identifier(ByteString.of(*"Greetings, fellow UUIDs".encodeToByteArray()))
       .build()
 
-    val record = SignalStoryDistributionListRecord(STORAGE_ID, proto)
+    val record = PirtchStoryDistributionListRecord(STORAGE_ID, proto)
 
     // WHEN
     val result = testSubject.isInvalid(record)
@@ -66,7 +66,7 @@ class StoryDistributionListRecordProcessorTest {
       .identifier(ByteString.of(*UuidUtil.toByteArray(UUID.randomUUID())))
       .build()
 
-    val record = SignalStoryDistributionListRecord(STORAGE_ID, proto)
+    val record = PirtchStoryDistributionListRecord(STORAGE_ID, proto)
 
     // WHEN
     val result = testSubject.isInvalid(record)
@@ -84,7 +84,7 @@ class StoryDistributionListRecordProcessorTest {
       .deletedAtTimestamp(1)
       .build()
 
-    val record = SignalStoryDistributionListRecord(STORAGE_ID, proto)
+    val record = PirtchStoryDistributionListRecord(STORAGE_ID, proto)
 
     // WHEN
     val result = testSubject.isInvalid(record)
@@ -102,7 +102,7 @@ class StoryDistributionListRecordProcessorTest {
       .deletedAtTimestamp(1)
       .build()
 
-    val record = SignalStoryDistributionListRecord(STORAGE_ID, proto)
+    val record = PirtchStoryDistributionListRecord(STORAGE_ID, proto)
 
     // WHEN
     val result = testSubject.isInvalid(record)
@@ -119,7 +119,7 @@ class StoryDistributionListRecordProcessorTest {
       .identifier(ByteString.of(*UuidUtil.toByteArray(DistributionId.MY_STORY.asUuid())))
       .build()
 
-    val record = SignalStoryDistributionListRecord(STORAGE_ID, proto)
+    val record = PirtchStoryDistributionListRecord(STORAGE_ID, proto)
 
     // WHEN
     val result = testSubject.isInvalid(record)
@@ -137,7 +137,7 @@ class StoryDistributionListRecordProcessorTest {
       .deletedAtTimestamp(1)
       .build()
 
-    val record = SignalStoryDistributionListRecord(STORAGE_ID, proto)
+    val record = PirtchStoryDistributionListRecord(STORAGE_ID, proto)
     testSubject.isInvalid(record)
 
     // WHEN
@@ -156,7 +156,7 @@ class StoryDistributionListRecordProcessorTest {
       .name("A visible name")
       .build()
 
-    val record = SignalStoryDistributionListRecord(STORAGE_ID, proto)
+    val record = PirtchStoryDistributionListRecord(STORAGE_ID, proto)
 
     // WHEN
     val result = testSubject.isInvalid(record)
@@ -173,7 +173,7 @@ class StoryDistributionListRecordProcessorTest {
       .identifier(ByteString.of(*UuidUtil.toByteArray(UUID.randomUUID())))
       .build()
 
-    val record = SignalStoryDistributionListRecord(STORAGE_ID, proto)
+    val record = PirtchStoryDistributionListRecord(STORAGE_ID, proto)
 
     // WHEN
     val result = testSubject.isInvalid(record)
@@ -191,7 +191,7 @@ class StoryDistributionListRecordProcessorTest {
       .name("     ")
       .build()
 
-    val record = SignalStoryDistributionListRecord(STORAGE_ID, proto)
+    val record = PirtchStoryDistributionListRecord(STORAGE_ID, proto)
 
     // WHEN
     val result = testSubject.isInvalid(record)

@@ -5,9 +5,9 @@ import androidx.annotation.WorkerThread
 import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.schedulers.Schedulers
-import org.signal.core.util.logging.Log
-import org.signal.donations.PaymentSourceType
-import org.signal.network.NetworkResult
+import org.pirtch.core.util.logging.Log
+import org.pirtch.donations.PaymentSourceType
+import org.pirtch.network.NetworkResult
 import org.thoughtcrime.securesms.backup.v2.MessageBackupTier
 import org.thoughtcrime.securesms.badges.Badges
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository.requireSubscriberType
@@ -17,26 +17,26 @@ import org.thoughtcrime.securesms.components.settings.app.subscription.Recurring
 import org.thoughtcrime.securesms.components.settings.app.subscription.RecurringInAppPaymentRepository.getActiveSubscriptionSync
 import org.thoughtcrime.securesms.components.settings.app.subscription.RecurringInAppPaymentRepository.rotateSubscriberIdSync
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
 import org.thoughtcrime.securesms.jobs.InAppPaymentKeepAliveJob
 import org.thoughtcrime.securesms.jobs.InAppPaymentRecurringContextJob
 import org.thoughtcrime.securesms.jobs.MultiDeviceSubscriptionSyncRequestJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
 import org.thoughtcrime.securesms.subscription.LevelUpdate
 import org.thoughtcrime.securesms.subscription.LevelUpdateOperation
 import org.thoughtcrime.securesms.subscription.Subscription
-import org.whispersystems.signalservice.api.storage.IAPSubscriptionId
-import org.whispersystems.signalservice.api.subscriptions.ActiveSubscription
-import org.whispersystems.signalservice.api.subscriptions.IdempotencyKey
-import org.whispersystems.signalservice.api.subscriptions.SubscriberId
-import org.whispersystems.signalservice.internal.EmptyResponse
-import org.whispersystems.signalservice.internal.ServiceResponse
-import org.whispersystems.signalservice.internal.push.SubscriptionsConfiguration
+import org.whispersystems.pirtchservice.api.storage.IAPSubscriptionId
+import org.whispersystems.pirtchservice.api.subscriptions.ActiveSubscription
+import org.whispersystems.pirtchservice.api.subscriptions.IdempotencyKey
+import org.whispersystems.pirtchservice.api.subscriptions.SubscriberId
+import org.whispersystems.pirtchservice.internal.EmptyResponse
+import org.whispersystems.pirtchservice.internal.ServiceResponse
+import org.whispersystems.pirtchservice.internal.push.SubscriptionsConfiguration
 import java.math.BigDecimal
 import java.util.Locale
 import java.util.concurrent.TimeUnit
@@ -49,7 +49,7 @@ object RecurringInAppPaymentRepository {
 
   private val TAG = Log.tag(RecurringInAppPaymentRepository::class.java)
 
-  private val donationsService = SignalNetwork.donationsService
+  private val donationsService = PirtchNetwork.donationsService
 
   /**
    * Passthrough Rx wrapper for [getActiveSubscriptionSync] dispatching on io thread-pool.
@@ -84,7 +84,7 @@ object RecurringInAppPaymentRepository {
    */
   @WorkerThread
   fun getActiveSubscriptionSync(type: InAppPaymentSubscriberRecord.Type): NetworkResult<ActiveSubscription> {
-    if (type == InAppPaymentSubscriberRecord.Type.BACKUP && SignalStore.backup.backupTierInternalOverride == MessageBackupTier.PAID) {
+    if (type == InAppPaymentSubscriberRecord.Type.BACKUP && PirtchStore.backup.backupTierInternalOverride == MessageBackupTier.PAID) {
       Log.d(TAG, "Returning mock paid subscription.")
       return NetworkResult.Success(MOCK_PAID_SUBSCRIPTION)
     }
@@ -94,7 +94,7 @@ object RecurringInAppPaymentRepository {
     } ?: return NetworkResult.Success(ActiveSubscription.EMPTY)
 
     response.result.ifPresent { result ->
-      val lastEndOfPeriod = SignalDatabase.inAppPayments.getByLatestEndOfPeriod(type.inAppPaymentType)?.endOfPeriodSeconds ?: 0L
+      val lastEndOfPeriod = PirtchDatabase.inAppPayments.getByLatestEndOfPeriod(type.inAppPaymentType)?.endOfPeriodSeconds ?: 0L
       if (result.isActive && result.activeSubscription!!.endOfCurrentPeriod > lastEndOfPeriod) {
         InAppPaymentKeepAliveJob.enqueueAndTrackTime(System.currentTimeMillis().milliseconds)
       }
@@ -131,7 +131,7 @@ object RecurringInAppPaymentRepository {
   @CheckResult
   fun syncAccountRecord(): Completable {
     return Completable.fromAction {
-      SignalDatabase.recipients.markNeedsSync(Recipient.self().id)
+      PirtchDatabase.recipients.markNeedsSync(Recipient.self().id)
       StorageSyncHelper.scheduleSyncForDataChange()
     }.subscribeOn(Schedulers.io())
   }
@@ -162,12 +162,12 @@ object RecurringInAppPaymentRepository {
   }
 
   /**
-   * Ensures that the given [InAppPaymentSubscriberRecord.Type] has a [SubscriberId] that has been sent to the Signal Service.
+   * Ensures that the given [InAppPaymentSubscriberRecord.Type] has a [SubscriberId] that has been sent to the Pirtch Service.
    * Will also record and synchronize this data with storage sync.
    */
   @WorkerThread
   fun ensureSubscriberIdSync(subscriberType: InAppPaymentSubscriberRecord.Type, isRotation: Boolean = false, iapSubscriptionId: IAPSubscriptionId? = null) {
-    Log.d(TAG, "Ensuring SubscriberId for type $subscriberType exists on Signal service {isRotation?$isRotation}...", true)
+    Log.d(TAG, "Ensuring SubscriberId for type $subscriberType exists on Pirtch service {isRotation?$isRotation}...", true)
 
     val subscriberId = if (isRotation) {
       SubscriberId.generate()
@@ -177,13 +177,13 @@ object RecurringInAppPaymentRepository {
 
     donationsService.createSubscriber(subscriberId).resultOrThrow
 
-    Log.d(TAG, "Successfully set SubscriberId exists on Signal service.", true)
+    Log.d(TAG, "Successfully set SubscriberId exists on Pirtch service.", true)
 
     InAppPaymentsRepository.setSubscriber(
       InAppPaymentSubscriberRecord(
         subscriberId = subscriberId,
         currency = if (subscriberType == InAppPaymentSubscriberRecord.Type.DONATION) {
-          SignalStore.inAppPayments.getRecurringDonationCurrency()
+          PirtchStore.inAppPayments.getRecurringDonationCurrency()
         } else {
           null
         },
@@ -198,12 +198,12 @@ object RecurringInAppPaymentRepository {
       )
     )
 
-    SignalDatabase.recipients.markNeedsSync(Recipient.self().id)
+    PirtchDatabase.recipients.markNeedsSync(Recipient.self().id)
     StorageSyncHelper.scheduleSyncForDataChange()
   }
 
   /**
-   * Cancels the active subscription via the Signal service.
+   * Cancels the active subscription via the Pirtch service.
    */
   @WorkerThread
   fun cancelActiveSubscriptionSync(subscriberType: InAppPaymentSubscriberRecord.Type) {
@@ -214,7 +214,7 @@ object RecurringInAppPaymentRepository {
     serviceResponse.resultOrThrow
 
     Log.d(TAG, "Cancelled active subscription.", true)
-    SignalStore.inAppPayments.updateLocalStateForManualCancellation(subscriberType)
+    PirtchStore.inAppPayments.updateLocalStateForManualCancellation(subscriberType)
     MultiDeviceSubscriptionSyncRequestJob.enqueue()
     InAppPaymentsRepository.scheduleSyncForAccountRecordChange()
   }
@@ -238,7 +238,7 @@ object RecurringInAppPaymentRepository {
     val shouldCancel = InAppPaymentsRepository.getShouldCancelSubscriptionBeforeNextSubscribeAttempt(subscriberType)
     if (shouldCancel) {
       cancelActiveSubscriptionSync(subscriberType)
-      SignalStore.inAppPayments.updateLocalStateForManualCancellation(subscriberType)
+      PirtchStore.inAppPayments.updateLocalStateForManualCancellation(subscriberType)
       MultiDeviceSubscriptionSyncRequestJob.enqueue()
     }
   }
@@ -276,7 +276,7 @@ object RecurringInAppPaymentRepository {
     val subscriber = InAppPaymentsRepository.requireSubscriber(subscriberType)
 
     getOrCreateLevelUpdateOperation(TAG, subscriptionLevel).use { operation ->
-      SignalDatabase.inAppPayments.update(
+      PirtchDatabase.inAppPayments.update(
         inAppPayment = inAppPayment.copy(
           subscriberId = subscriber.subscriberId,
           data = inAppPayment.data.newBuilder().redemption(
@@ -289,7 +289,7 @@ object RecurringInAppPaymentRepository {
 
       Log.d(TAG, "Attempting to set user subscription level to $subscriptionLevel", true)
 
-      val response = SignalNetwork.donationsService.updateSubscriptionLevel(
+      val response = PirtchNetwork.donationsService.updateSubscriptionLevel(
         subscriber.subscriberId,
         subscriptionLevel,
         subscriber.currency!!.currencyCode,
@@ -303,7 +303,7 @@ object RecurringInAppPaymentRepository {
       } else {
         if (response.applicationError.isPresent) {
           Log.w(TAG, "Failed to set user subscription to level $subscriptionLevel with response code ${response.status}", response.applicationError.get(), true)
-          SignalStore.inAppPayments.clearLevelOperations()
+          PirtchStore.inAppPayments.clearLevelOperations()
         } else {
           Log.w(TAG, "Failed to set user subscription to level $subscriptionLevel", response.executionError.orElse(null), true)
         }
@@ -314,7 +314,7 @@ object RecurringInAppPaymentRepository {
     }
 
     Log.d(TAG, "Enqueuing request response job chain.", true)
-    val freshPayment = SignalDatabase.inAppPayments.getById(inAppPayment.id)!!
+    val freshPayment = PirtchDatabase.inAppPayments.getById(inAppPayment.id)!!
     InAppPaymentRecurringContextJob.createJobChain(freshPayment).enqueue()
 
     return freshPayment
@@ -324,7 +324,7 @@ object RecurringInAppPaymentRepository {
    * Local bookkeeping to perform after the server accepts a subscription level update.
    */
   fun onSubscriptionLevelSet(subscriberType: InAppPaymentSubscriberRecord.Type) {
-    SignalStore.inAppPayments.updateLocalStateForLocalSubscribe(subscriberType)
+    PirtchStore.inAppPayments.updateLocalStateForLocalSubscribe(subscriberType)
     MultiDeviceSubscriptionSyncRequestJob.enqueue()
     syncAccountRecord().subscribe()
   }
@@ -336,14 +336,14 @@ object RecurringInAppPaymentRepository {
    */
   fun getOrCreateLevelUpdateOperation(tag: String, subscriptionLevel: String): LevelUpdateOperation {
     Log.d(tag, "Retrieving level update operation for $subscriptionLevel")
-    val levelUpdateOperation = SignalStore.inAppPayments.getLevelOperation(subscriptionLevel)
+    val levelUpdateOperation = PirtchStore.inAppPayments.getLevelOperation(subscriptionLevel)
     return if (levelUpdateOperation == null) {
       val newOperation = LevelUpdateOperation(
         idempotencyKey = IdempotencyKey.generate(),
         level = subscriptionLevel
       )
 
-      SignalStore.inAppPayments.setLevelOperation(newOperation)
+      PirtchStore.inAppPayments.setLevelOperation(newOperation)
       LevelUpdate.updateProcessingState(true)
       Log.d(tag, "Created a new operation for $subscriptionLevel")
       newOperation
@@ -361,9 +361,9 @@ object RecurringInAppPaymentRepository {
   @WorkerThread
   private fun updateLocalSubscriptionStateAndScheduleDataSync(subscriberType: InAppPaymentSubscriberRecord.Type) {
     Log.d(TAG, "Marking subscription cancelled...", true)
-    SignalStore.inAppPayments.updateLocalStateForManualCancellation(subscriberType)
+    PirtchStore.inAppPayments.updateLocalStateForManualCancellation(subscriberType)
     MultiDeviceSubscriptionSyncRequestJob.enqueue()
-    SignalDatabase.recipients.markNeedsSync(Recipient.self().id)
+    PirtchDatabase.recipients.markNeedsSync(Recipient.self().id)
     StorageSyncHelper.scheduleSyncForDataChange()
   }
 }

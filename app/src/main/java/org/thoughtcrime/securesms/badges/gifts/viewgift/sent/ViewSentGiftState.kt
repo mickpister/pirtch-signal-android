@@ -1,6 +1,6 @@
 package org.thoughtcrime.securesms.badges.gifts.viewgift.sent
 
-import org.signal.core.models.badges.Badge
+import org.pirtch.core.models.badges.Badge
 import org.thoughtcrime.securesms.recipients.Recipient
 
 data class ViewSentGiftState(

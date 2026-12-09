@@ -6,11 +6,11 @@
 package org.thoughtcrime.securesms.database.helpers.migration
 
 import android.app.Application
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 
-object V215_RemoveAttachmentUniqueId : SignalDatabaseMigration {
+object V215_RemoveAttachmentUniqueId : PirtchDatabaseMigration {
 
   private val TAG = Log.tag(V215_RemoveAttachmentUniqueId::class.java)
 

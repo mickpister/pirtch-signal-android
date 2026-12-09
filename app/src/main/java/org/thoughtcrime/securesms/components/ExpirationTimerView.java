@@ -6,7 +6,7 @@ import android.util.AttributeSet;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.ThreadUtil;
+import org.pirtch.core.util.ThreadUtil;
 import org.thoughtcrime.securesms.R;
 
 import java.lang.ref.WeakReference;

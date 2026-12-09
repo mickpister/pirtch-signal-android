@@ -14,8 +14,8 @@ import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.kotlin.subscribeBy
 import io.reactivex.rxjava3.schedulers.Schedulers
 import kotlinx.coroutines.launch
-import org.signal.core.util.concurrent.LifecycleDisposable
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.concurrent.LifecycleDisposable
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.backup.v2.ui.BackupAlert
 import org.thoughtcrime.securesms.backup.v2.ui.BackupAlertBottomSheet
 import org.thoughtcrime.securesms.badges.Badges
@@ -26,11 +26,11 @@ import org.thoughtcrime.securesms.components.settings.app.subscription.thanks.Th
 import org.thoughtcrime.securesms.components.settings.app.subscription.thanks.ThanksForYourSupportBottomSheetDialogFragmentArgs
 import org.thoughtcrime.securesms.database.DatabaseObserver.InAppPaymentObserver
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.databaseprotos.DonationErrorValue
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 /**
  * Handles displaying bottom sheets for in-app payments. The current policy is to "fire and forget".
@@ -87,7 +87,7 @@ class InAppPaymentsBottomSheetDelegate(
    * and will be completely removed close to when the jobs are removed. (We might want an additional 90 days?)
    */
   private fun handleLegacyTerminalDonationSheets() {
-    val donations = SignalStore.inAppPayments.consumeTerminalDonations()
+    val donations = PirtchStore.inAppPayments.consumeTerminalDonations()
     for (donation in donations) {
       if (donation.isLongRunningPaymentMethod && (donation.error == null || donation.error.type != DonationErrorValue.Type.REDEMPTION)) {
         TerminalDonationBottomSheet.show(fragmentManager, donation)
@@ -112,7 +112,7 @@ class InAppPaymentsBottomSheetDelegate(
    * want an additional 90 days?)
    */
   private fun handleLegacyVerifiedMonthlyDonationSheets() {
-    SignalStore.inAppPayments.consumeVerifiedSubscription3DSData()?.also {
+    PirtchStore.inAppPayments.consumeVerifiedSubscription3DSData()?.also {
       DonationPendingBottomSheet().apply {
         arguments = DonationPendingBottomSheetArgs.Builder(it.inAppPayment.id).build().toBundle()
       }.show(fragmentManager, null)
@@ -124,7 +124,7 @@ class InAppPaymentsBottomSheetDelegate(
    */
   private fun handleInAppPaymentDonationSheets() {
     lifecycleDisposable += Single.fromCallable {
-      SignalDatabase.inAppPayments.consumeDonationPaymentsToNotifyUser()
+      PirtchDatabase.inAppPayments.consumeDonationPaymentsToNotifyUser()
     }.subscribeOn(Schedulers.io()).observeOn(AndroidSchedulers.mainThread()).subscribeBy { inAppPayments ->
       for (payment in inAppPayments) {
         if (payment.data.error == null && payment.state == InAppPaymentTable.State.END) {
@@ -135,7 +135,7 @@ class InAppPaymentsBottomSheetDelegate(
           DonationPendingBottomSheet().apply {
             arguments = DonationPendingBottomSheetArgs.Builder(payment.id).build().toBundle()
           }.show(fragmentManager, null)
-        } else if (isUnexpectedCancellation(payment.state, payment.data) && SignalStore.inAppPayments.showMonthlyDonationCanceledDialog) {
+        } else if (isUnexpectedCancellation(payment.state, payment.data) && PirtchStore.inAppPayments.showMonthlyDonationCanceledDialog) {
           MonthlyDonationCanceledBottomSheetDialogFragment.show(fragmentManager)
         }
       }
@@ -147,7 +147,7 @@ class InAppPaymentsBottomSheetDelegate(
    */
   private fun handleInAppPaymentBackupsSheets() {
     lifecycleDisposable += Single.fromCallable {
-      SignalDatabase.inAppPayments.consumeBackupPaymentsToNotifyUser()
+      PirtchDatabase.inAppPayments.consumeBackupPaymentsToNotifyUser()
     }.subscribeOn(Schedulers.io()).observeOn(AndroidSchedulers.mainThread()).subscribeBy { inAppPayments ->
       for (payment in inAppPayments) {
         if (isPaymentProcessingError(payment.state, payment.data)) {

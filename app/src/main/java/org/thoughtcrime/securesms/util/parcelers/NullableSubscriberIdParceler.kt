@@ -7,7 +7,7 @@ package org.thoughtcrime.securesms.util.parcelers
 
 import android.os.Parcel
 import kotlinx.parcelize.Parceler
-import org.whispersystems.signalservice.api.subscriptions.SubscriberId
+import org.whispersystems.pirtchservice.api.subscriptions.SubscriberId
 
 /**
  * Parceler for nullable SubscriberIds

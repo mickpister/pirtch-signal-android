@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.registration.data.network
 
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 
 enum class Challenge(val key: String) {
   CAPTCHA("captcha"),

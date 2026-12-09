@@ -4,14 +4,14 @@ import androidx.annotation.AnyThread;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.groups.GroupChangeBusyException;
-import org.signal.core.util.groups.GroupChangeFailedException;
-import org.signal.core.util.groups.GroupInsufficientRightsException;
-import org.signal.core.util.groups.GroupNotAMemberException;
-import org.signal.core.util.logging.Log;
-import org.signal.storageservice.storage.protos.groups.local.DecryptedMember;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.groups.GroupChangeBusyException;
+import org.pirtch.core.util.groups.GroupChangeFailedException;
+import org.pirtch.core.util.groups.GroupInsufficientRightsException;
+import org.pirtch.core.util.groups.GroupNotAMemberException;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedMember;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.model.GroupRecord;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.groups.GroupId;
@@ -20,10 +20,10 @@ import org.thoughtcrime.securesms.jobmanager.Job;
 import org.thoughtcrime.securesms.jobmanager.JsonJobData;
 import org.thoughtcrime.securesms.jobmanager.impl.DecryptionsDrainedConstraint;
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.recipients.Recipient;
-import org.whispersystems.signalservice.api.groupsv2.NoCredentialForRedemptionTimeException;
-import org.signal.network.exceptions.PushNetworkException;
+import org.whispersystems.pirtchservice.api.groupsv2.NoCredentialForRedemptionTimeException;
+import org.pirtch.network.exceptions.PushNetworkException;
 
 import java.io.IOException;
 import java.util.Optional;
@@ -84,12 +84,12 @@ public final class GroupV2UpdateSelfProfileKeyJob extends BaseJob {
    */
   @AnyThread
   public static void enqueueForGroupsIfNecessary() {
-    if (!SignalStore.account().isRegistered() || SignalStore.account().getAci() == null || !Recipient.self().isRegistered()) {
+    if (!PirtchStore.account().isRegistered() || PirtchStore.account().getAci() == null || !Recipient.self().isRegistered()) {
       Log.w(TAG, "Not yet registered!");
       return;
     }
 
-    if (SignalStore.account().isLinkedDevice()) {
+    if (PirtchStore.account().isLinkedDevice()) {
       Log.i(TAG, "Linked device, skipping");
       return;
     }
@@ -103,7 +103,7 @@ public final class GroupV2UpdateSelfProfileKeyJob extends BaseJob {
 
     ByteString selfProfileKey = ByteString.of(rawProfileKey);
 
-    long timeSinceLastCheck = System.currentTimeMillis() - SignalStore.misc().getLastGv2ProfileCheckTime();
+    long timeSinceLastCheck = System.currentTimeMillis() - PirtchStore.misc().getLastGv2ProfileCheckTime();
 
     if (timeSinceLastCheck < TimeUnit.DAYS.toMillis(1)) {
       Log.d(TAG, "Too soon. Last check was " + timeSinceLastCheck + " ms ago.");
@@ -112,13 +112,13 @@ public final class GroupV2UpdateSelfProfileKeyJob extends BaseJob {
 
     Log.i(TAG, "Running routine check.");
 
-    SignalStore.misc().setLastGv2ProfileCheckTime(System.currentTimeMillis());
+    PirtchStore.misc().setLastGv2ProfileCheckTime(System.currentTimeMillis());
 
-    SignalExecutors.BOUNDED.execute(() -> {
+    PirtchExecutors.BOUNDED.execute(() -> {
       boolean foundMismatch = false;
 
-      for (GroupId.V2 id : SignalDatabase.groups().getAllGroupV2Ids()) {
-        Optional<GroupRecord> group = SignalDatabase.groups().getGroup(id);
+      for (GroupId.V2 id : PirtchDatabase.groups().getAllGroupV2Ids()) {
+        Optional<GroupRecord> group = PirtchDatabase.groups().getGroup(id);
         if (!group.isPresent() || !group.get().getHasV2GroupProperties()) {
           Log.w(TAG, "Group " + group + " no longer exists?");
           continue;
@@ -171,12 +171,12 @@ public final class GroupV2UpdateSelfProfileKeyJob extends BaseJob {
   public void onRun()
       throws IOException, GroupNotAMemberException, GroupChangeFailedException, GroupInsufficientRightsException, GroupChangeBusyException
   {
-    if (SignalStore.account().isLinkedDevice()) {
+    if (PirtchStore.account().isLinkedDevice()) {
       Log.i(TAG, "Linked device, skipping");
       return;
     }
 
-    Optional<GroupRecord> group = SignalDatabase.groups().getGroup(groupId);
+    Optional<GroupRecord> group = PirtchDatabase.groups().getGroup(groupId);
     if (!group.isPresent()) {
       Log.w(TAG, "Group " + group + " no longer exists?");
       return;

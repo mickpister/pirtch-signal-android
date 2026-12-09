@@ -6,12 +6,12 @@
 package org.thoughtcrime.securesms.calls.links
 
 import io.reactivex.rxjava3.core.Observable
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.signal.ringrtc.CallException
 import org.signal.ringrtc.CallLinkRootKey
 import org.thoughtcrime.securesms.database.CallLinkTable
 import org.thoughtcrime.securesms.database.DatabaseObserver
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.service.webrtc.links.CallLinkRoomId
 import java.io.UnsupportedEncodingException
@@ -35,7 +35,7 @@ object CallLinks {
     return Observable.create { emitter ->
 
       fun refresh() {
-        val callLink = SignalDatabase.callLinks.getCallLinkByRoomId(roomId)
+        val callLink = PirtchDatabase.callLinks.getCallLinkByRoomId(roomId)
         if (callLink != null) {
           emitter.onNext(callLink)
         }

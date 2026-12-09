@@ -18,11 +18,11 @@ import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.kotlin.subscribeBy
 import io.reactivex.rxjava3.schedulers.Schedulers
-import org.signal.core.util.concurrent.LifecycleDisposable
-import org.signal.core.util.getParcelableCompat
-import org.signal.core.util.logging.Log
-import org.signal.donations.StripeApi
-import org.signal.donations.StripeIntentAccessor
+import org.pirtch.core.util.concurrent.LifecycleDisposable
+import org.pirtch.core.util.getParcelableCompat
+import org.pirtch.core.util.logging.Log
+import org.pirtch.donations.StripeApi
+import org.pirtch.donations.StripeIntentAccessor
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.ViewBinderDelegate
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository
@@ -32,7 +32,7 @@ import org.thoughtcrime.securesms.components.settings.app.subscription.donate.In
 import org.thoughtcrime.securesms.components.settings.app.subscription.donate.InAppPaymentProcessorStage
 import org.thoughtcrime.securesms.components.settings.app.subscription.errors.DonationError
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
 import org.thoughtcrime.securesms.databinding.DonationInProgressFragmentBinding
@@ -129,7 +129,7 @@ class StripePaymentInProgressFragment : DialogFragment(R.layout.donation_in_prog
 
   private fun handleRequiredAction(inAppPaymentId: InAppPaymentTable.InAppPaymentId): Completable {
     return Single.fromCallable {
-      SignalDatabase.inAppPayments.getById(inAppPaymentId)!!
+      PirtchDatabase.inAppPayments.getById(inAppPaymentId)!!
     }.map { inAppPayment ->
       val requiresAction: InAppPaymentData.StripeRequiresActionState = inAppPayment.data.stripeRequiresAction ?: error("REQUIRES_ACTION without action data")
       inAppPayment to StripeApi.Secure3DSAction.from(
@@ -191,9 +191,9 @@ class StripePaymentInProgressFragment : DialogFragment(R.layout.donation_in_prog
     }.flatMapCompletable { stripeIntentAccessor ->
       Completable.fromAction {
         Log.d(TAG, "User confirmed action. Updating intent accessors and resubmitting job.")
-        val postNextActionPayment = SignalDatabase.inAppPayments.getById(inAppPaymentId)!!
+        val postNextActionPayment = PirtchDatabase.inAppPayments.getById(inAppPaymentId)!!
 
-        SignalDatabase.inAppPayments.update(
+        PirtchDatabase.inAppPayments.update(
           postNextActionPayment.copy(
             state = InAppPaymentTable.State.REQUIRED_ACTION_COMPLETED,
             data = postNextActionPayment.data.newBuilder().stripeActionComplete(

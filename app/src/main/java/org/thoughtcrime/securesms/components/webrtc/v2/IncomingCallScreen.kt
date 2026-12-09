@@ -35,9 +35,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.compose.NightPreview
-import org.signal.core.ui.compose.Previews
-import org.signal.glide.compose.GlideImage
+import org.pirtch.core.ui.compose.NightPreview
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.glide.compose.GlideImage
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.avatar.AvatarImage
 import org.thoughtcrime.securesms.events.CallParticipant
@@ -117,16 +117,16 @@ fun IncomingCallScreen(
         modifier = Modifier.padding(callTypePadding)
       ) {
         Icon(
-          imageVector = ImageVector.vectorResource(R.drawable.ic_signal_logo_small),
+          imageVector = ImageVector.vectorResource(R.drawable.ic_pirtch_logo_small),
           contentDescription = null,
           modifier = Modifier.padding(end = 6.dp)
         )
 
         Text(
           text = if (isVideoCall) {
-            stringResource(R.string.WebRtcCallView__signal_video_call)
+            stringResource(R.string.WebRtcCallView__pirtch_video_call)
           } else {
-            stringResource(R.string.WebRtcCallView__signal_call)
+            stringResource(R.string.WebRtcCallView__pirtch_call)
           },
           style = MaterialTheme.typography.bodyMedium.copy(shadow = textShadow)
         )

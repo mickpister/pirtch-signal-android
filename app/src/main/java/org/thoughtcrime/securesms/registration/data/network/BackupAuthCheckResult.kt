@@ -5,11 +5,11 @@
 
 package org.thoughtcrime.securesms.registration.data.network
 
-import org.signal.network.NetworkResult
-import org.whispersystems.signalservice.api.svr.Svr3Credentials
-import org.whispersystems.signalservice.internal.push.AuthCredentials
-import org.whispersystems.signalservice.internal.push.BackupV2AuthCheckResponse
-import org.whispersystems.signalservice.internal.push.BackupV3AuthCheckResponse
+import org.pirtch.network.NetworkResult
+import org.whispersystems.pirtchservice.api.svr.Svr3Credentials
+import org.whispersystems.pirtchservice.internal.push.AuthCredentials
+import org.whispersystems.pirtchservice.internal.push.BackupV2AuthCheckResponse
+import org.whispersystems.pirtchservice.internal.push.BackupV3AuthCheckResponse
 
 /**
  * This is a processor to map a [BackupV2AuthCheckResponse] to all the known outcomes.

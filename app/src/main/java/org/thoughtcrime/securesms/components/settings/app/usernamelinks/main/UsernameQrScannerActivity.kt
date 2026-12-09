@@ -36,21 +36,21 @@ import com.google.accompanist.permissions.PermissionState
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
 import com.google.accompanist.permissions.rememberPermissionState
-import org.signal.appsettings.usernamelinks.QrScanProblemDialog
-import org.signal.appsettings.usernamelinks.UsernameQrScanTab
-import org.signal.camera.CameraScreenEvents
-import org.signal.camera.CameraScreenState
-import org.signal.camera.CameraScreenViewModel
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.ui.permissions.Permissions
-import org.signal.core.util.getParcelableExtraCompat
-import org.signal.core.util.permissions.PermissionCompat
+import org.pirtch.appsettings.usernamelinks.QrScanProblemDialog
+import org.pirtch.appsettings.usernamelinks.UsernameQrScanTab
+import org.pirtch.camera.CameraScreenEvents
+import org.pirtch.camera.CameraScreenState
+import org.pirtch.camera.CameraScreenViewModel
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.ui.permissions.Permissions
+import org.pirtch.core.util.getParcelableExtraCompat
+import org.pirtch.core.util.permissions.PermissionCompat
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.recipients.Recipient
-import org.signal.mediasend.R as MediaSendR
+import org.pirtch.mediasend.R as MediaSendR
 
 /**
  * Prompts the user to scan a username QR code. Uses the activity result to communicate the recipient that was found, or null if no valid usernames were scanned.
@@ -100,7 +100,7 @@ class UsernameQrScannerActivity : AppCompatActivity() {
         }
       }
 
-      SignalTheme {
+      PirtchTheme {
         Content(
           state = state,
           cameraState = cameraState,
@@ -137,8 +137,8 @@ class UsernameQrScannerActivity : AppCompatActivity() {
     Permissions.with(this)
       .request(Manifest.permission.CAMERA)
       .ifNecessary()
-      .withPermanentDenialDialog(getString(MediaSendR.string.CameraXFragment_signal_needs_camera_access_scan_qr_code), null, MediaSendR.string.CameraXFragment_allow_access_camera, MediaSendR.string.CameraXFragment_to_scan_qr_codes, supportFragmentManager)
-      .onAnyDenied { Toast.makeText(this, MediaSendR.string.CameraXFragment_signal_needs_camera_access_scan_qr_code, Toast.LENGTH_LONG).show() }
+      .withPermanentDenialDialog(getString(MediaSendR.string.CameraXFragment_pirtch_needs_camera_access_scan_qr_code), null, MediaSendR.string.CameraXFragment_allow_access_camera, MediaSendR.string.CameraXFragment_to_scan_qr_codes, supportFragmentManager)
+      .onAnyDenied { Toast.makeText(this, MediaSendR.string.CameraXFragment_pirtch_needs_camera_access_scan_qr_code, Toast.LENGTH_LONG).show() }
       .execute()
   }
 
@@ -176,7 +176,7 @@ fun Content(
             onClick = onBackNavigationPressed
           ) {
             Icon(
-              painter = SignalIcons.X.painter,
+              painter = PirtchIcons.X.painter,
               contentDescription = stringResource(android.R.string.cancel)
             )
           }

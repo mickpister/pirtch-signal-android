@@ -9,14 +9,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.navigateBack
-import org.signal.appsettings.selectrecipients.SelectRecipientsEvent
-import org.signal.appsettings.selectrecipients.SelectRecipientsScreen
-import org.signal.appsettings.selectrecipients.SelectRecipientsState
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.logging.Log
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.appsettings.selectrecipients.SelectRecipientsEvent
+import org.pirtch.appsettings.selectrecipients.SelectRecipientsScreen
+import org.pirtch.appsettings.selectrecipients.SelectRecipientsState
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.logging.Log
 
 /**
  * Drives [SelectRecipientsScreen], adding the picks to the people and groups profile [profileId] already allows

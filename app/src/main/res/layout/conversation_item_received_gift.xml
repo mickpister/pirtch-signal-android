@@ -6,5 +6,5 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     app:giftMessageView__buttonBackgroundTint="@color/recv_gift_button_tint"
-    app:giftMessageView__buttonTextColor="@color/signal_text_primary"
-    app:giftMessageView__textColor="@color/signal_text_primary" />
+    app:giftMessageView__buttonTextColor="@color/pirtch_text_primary"
+    app:giftMessageView__textColor="@color/pirtch_text_primary" />

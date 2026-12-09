@@ -2,7 +2,7 @@
 <layer-list>
     <item>
         <shape android:shape="rectangle" xmlns:android="http://schemas.android.com/apk/res/android">
-            <solid android:color="@color/signal_background_tertiary" />
+            <solid android:color="@color/pirtch_background_tertiary" />
         </shape>
     </item>
     <item>

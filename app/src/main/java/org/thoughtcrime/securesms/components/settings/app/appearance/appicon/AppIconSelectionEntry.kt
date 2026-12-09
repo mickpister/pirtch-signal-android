@@ -10,10 +10,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import org.signal.appsettings.appicon.AppIconSelectionScreen
-import org.signal.appsettings.appicon.AppIconSelectionViewModel
-import org.signal.appsettings.appicon.AppIconUtility
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.appicon.AppIconSelectionScreen
+import org.pirtch.appsettings.appicon.AppIconSelectionViewModel
+import org.pirtch.appsettings.appicon.AppIconUtility
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
 
 /**
  * The app icon picker, wired to its view model.

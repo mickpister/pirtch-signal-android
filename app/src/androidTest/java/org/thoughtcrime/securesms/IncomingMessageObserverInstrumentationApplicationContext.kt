@@ -1,11 +1,11 @@
 package org.thoughtcrime.securesms
 
-import org.signal.core.util.logging.AndroidLogger
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.AndroidLogger
+import org.pirtch.core.util.logging.Log
 import org.signal.libsignal.protocol.logging.SignalProtocolLoggerProvider
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.dependencies.ApplicationDependencyProvider
-import org.thoughtcrime.securesms.logging.CustomSignalProtocolLogger
+import org.thoughtcrime.securesms.logging.CustomPirtchProtocolLogger
 import org.thoughtcrime.securesms.testing.incomingmessageobserver.IncomingMessageObserverDependencyProvider
 import org.thoughtcrime.securesms.testing.incomingmessageobserver.IncomingMessageObserverTestRunner
 
@@ -25,7 +25,7 @@ class IncomingMessageObserverInstrumentationApplicationContext : ApplicationCont
 
   override fun initializeLogging() {
     Log.initialize({ true }, AndroidLogger)
-    SignalProtocolLoggerProvider.setProvider(CustomSignalProtocolLogger())
+    SignalProtocolLoggerProvider.setProvider(CustomPirtchProtocolLogger())
   }
 
   override fun beginJobLoop() = Unit

@@ -16,7 +16,7 @@
             android:layout_height="2dp"
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="16dp"
-            android:background="@color/signal_icon_tint_tab_unselected" />
+            android:background="@color/pirtch_icon_tint_tab_unselected" />
 
         <ImageView
             android:layout_width="wrap_content"
@@ -26,7 +26,7 @@
             android:src="@drawable/ic_troubleshoot_notification" />
 
         <TextView
-            style="@style/Signal.Text.TitleLarge"
+            style="@style/Pirtch.Text.TitleLarge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
@@ -37,7 +37,7 @@
 
         <org.thoughtcrime.securesms.util.views.LearnMoreTextView
             android:id="@+id/message"
-            style="@style/Signal.Text.BodyMedium"
+            style="@style/Pirtch.Text.BodyMedium"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
@@ -56,7 +56,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/dismiss_button"
-                style="@style/Signal.Widget.Button.Medium.Tonal"
+                style="@style/Pirtch.Widget.Button.Medium.Tonal"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
@@ -69,7 +69,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/continue_button"
-                style="@style/Signal.Widget.Button.Medium.Tonal"
+                style="@style/Pirtch.Widget.Button.Medium.Tonal"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"

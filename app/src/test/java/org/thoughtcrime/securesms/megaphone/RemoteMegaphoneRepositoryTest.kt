@@ -17,11 +17,11 @@ import org.junit.BeforeClass
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.util.toMillis
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.util.toMillis
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.RemoteMegaphoneTable
-import org.thoughtcrime.securesms.database.SignalDatabase
 import org.thoughtcrime.securesms.database.model.RemoteMegaphoneRecord
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
 import java.time.LocalDateTime
@@ -136,14 +136,14 @@ class RemoteMegaphoneRepositoryTest {
     @BeforeClass
     @JvmStatic
     fun classSetup() {
-      mockkObject(SignalDatabase.Companion)
-      every { SignalDatabase.remoteMegaphones } returns remoteMegaphoneTable
+      mockkObject(PirtchDatabase.Companion)
+      every { PirtchDatabase.remoteMegaphones } returns remoteMegaphoneTable
     }
 
     @AfterClass
     @JvmStatic
     fun classCleanup() {
-      unmockkObject(SignalDatabase.Companion)
+      unmockkObject(PirtchDatabase.Companion)
     }
 
     fun megaphone(

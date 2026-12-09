@@ -7,22 +7,22 @@ import arrow.core.raise.either
 import arrow.core.right
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import org.signal.core.models.media.Media
-import org.signal.core.util.StreamUtil
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.media.Media
+import org.pirtch.core.util.StreamUtil
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.avatar.Avatar
 import org.thoughtcrime.securesms.avatar.AvatarPickerStorage
 import org.thoughtcrime.securesms.avatar.AvatarRenderer
 import org.thoughtcrime.securesms.avatar.Avatars
 import org.thoughtcrime.securesms.conversation.colors.AvatarColor
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.groups.GroupId
 import org.thoughtcrime.securesms.profiles.AvatarHelper
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.NameUtil
-import org.whispersystems.signalservice.api.util.StreamDetails
+import org.whispersystems.pirtchservice.api.util.StreamDetails
 import java.io.IOException
 import kotlin.coroutines.resume
 
@@ -30,7 +30,7 @@ private val TAG = Log.tag(AvatarPickerRepository::class.java)
 
 object AvatarPickerRepository {
 
-  suspend fun getAvatarForSelf(): Avatar = withContext(SignalDispatchers.IO) {
+  suspend fun getAvatarForSelf(): Avatar = withContext(PirtchDispatchers.IO) {
     val details: StreamDetails? = AvatarHelper.getSelfProfileAvatarStream(AppDependencies.application)
     if (details != null) {
       try {
@@ -49,7 +49,7 @@ object AvatarPickerRepository {
     }
   }
 
-  suspend fun getAvatarForGroup(groupId: GroupId): Avatar = withContext(SignalDispatchers.IO) {
+  suspend fun getAvatarForGroup(groupId: GroupId): Avatar = withContext(PirtchDispatchers.IO) {
     val recipient = Recipient.externalGroupExact(groupId)
 
     if (AvatarHelper.hasAvatar(AppDependencies.application, recipient.id)) {
@@ -69,12 +69,12 @@ object AvatarPickerRepository {
     }
   }
 
-  suspend fun getPersistedAvatarsForSelf(): List<Avatar> = withContext(SignalDispatchers.Default) {
-    SignalDatabase.avatarPicker.getAvatarsForSelf()
+  suspend fun getPersistedAvatarsForSelf(): List<Avatar> = withContext(PirtchDispatchers.Default) {
+    PirtchDatabase.avatarPicker.getAvatarsForSelf()
   }
 
-  suspend fun getPersistedAvatarsForGroup(groupId: GroupId): List<Avatar> = withContext(SignalDispatchers.Default) {
-    SignalDatabase.avatarPicker.getAvatarsForGroup(groupId)
+  suspend fun getPersistedAvatarsForGroup(groupId: GroupId): List<Avatar> = withContext(PirtchDispatchers.Default) {
+    PirtchDatabase.avatarPicker.getAvatarsForGroup(groupId)
   }
 
   fun getDefaultAvatarsForSelf(): List<Avatar> {
@@ -89,7 +89,7 @@ object AvatarPickerRepository {
     }
   }
 
-  suspend fun writeMediaToMultiSessionStorage(media: Media): Either<Throwable, Uri> = withContext(SignalDispatchers.IO) {
+  suspend fun writeMediaToMultiSessionStorage(media: Media): Either<Throwable, Uri> = withContext(PirtchDispatchers.IO) {
     try {
       AvatarPickerStorage.save(AppDependencies.application, media).right()
     } catch (e: IOException) {
@@ -97,9 +97,9 @@ object AvatarPickerRepository {
     }
   }
 
-  suspend fun persistAvatarForSelf(avatar: Avatar): Either<Throwable, Avatar> = withContext(SignalDispatchers.Default) {
+  suspend fun persistAvatarForSelf(avatar: Avatar): Either<Throwable, Avatar> = withContext(PirtchDispatchers.Default) {
     try {
-      val avatarDatabase = SignalDatabase.avatarPicker
+      val avatarDatabase = PirtchDatabase.avatarPicker
       val savedAvatar = avatarDatabase.saveAvatarForSelf(avatar)
       avatarDatabase.markUsage(savedAvatar)
       savedAvatar.right()
@@ -108,9 +108,9 @@ object AvatarPickerRepository {
     }
   }
 
-  suspend fun persistAvatarForGroup(avatar: Avatar, groupId: GroupId): Either<Throwable, Avatar> = withContext(SignalDispatchers.Default) {
+  suspend fun persistAvatarForGroup(avatar: Avatar, groupId: GroupId): Either<Throwable, Avatar> = withContext(PirtchDispatchers.Default) {
     try {
-      val avatarDatabase = SignalDatabase.avatarPicker
+      val avatarDatabase = PirtchDatabase.avatarPicker
       val savedAvatar = avatarDatabase.saveAvatarForGroup(avatar, groupId)
       avatarDatabase.markUsage(savedAvatar)
       savedAvatar.right()
@@ -146,7 +146,7 @@ object AvatarPickerRepository {
 
   suspend fun createMediaForNewGroup(avatar: Avatar): Either<Throwable, Media> = renderAvatar(avatar)
 
-  suspend fun getDefaultAvatarForSelf(): Avatar = withContext(SignalDispatchers.Default) {
+  suspend fun getDefaultAvatarForSelf(): Avatar = withContext(PirtchDispatchers.Default) {
     val initials = NameUtil.getAbbreviation(Recipient.self().getDisplayName(AppDependencies.application))
 
     if (initials.isNullOrBlank()) {
@@ -156,7 +156,7 @@ object AvatarPickerRepository {
     }
   }
 
-  suspend fun getDefaultAvatarForGroup(groupId: GroupId): Avatar = withContext(SignalDispatchers.Default) {
+  suspend fun getDefaultAvatarForGroup(groupId: GroupId): Avatar = withContext(PirtchDispatchers.Default) {
     val recipient = Recipient.externalGroupExact(groupId)
 
     getDefaultAvatarForGroup(recipient.avatarColor)
@@ -174,9 +174,9 @@ object AvatarPickerRepository {
   }
 
   suspend fun delete(avatar: Avatar) {
-    withContext(SignalDispatchers.Default) {
+    withContext(PirtchDispatchers.Default) {
       if (avatar.databaseId is Avatar.DatabaseId.Saved) {
-        val avatarDatabase = SignalDatabase.avatarPicker
+        val avatarDatabase = PirtchDatabase.avatarPicker
         avatarDatabase.deleteAvatar(avatar)
       }
     }

@@ -30,12 +30,12 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.signal.appsettings.advancedpin.AdvancedPinSettingsAction
-import org.signal.appsettings.advancedpin.AdvancedPinSettingsEvent
-import org.signal.appsettings.advancedpin.AdvancedPinSettingsState.Dialog
-import org.signal.appsettings.advancedpin.AdvancedPinSettingsState.Snackbar
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
+import org.pirtch.appsettings.advancedpin.AdvancedPinSettingsAction
+import org.pirtch.appsettings.advancedpin.AdvancedPinSettingsEvent
+import org.pirtch.appsettings.advancedpin.AdvancedPinSettingsState.Dialog
+import org.pirtch.appsettings.advancedpin.AdvancedPinSettingsState.Snackbar
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
 import org.thoughtcrime.securesms.testing.CoroutineDispatcherRule
 
 @OptIn(ExperimentalCoroutinesApi::class)

@@ -15,7 +15,7 @@ import org.thoughtcrime.securesms.PassphraseRequiredActivity
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.util.DynamicNoActionBarTheme
 import org.thoughtcrime.securesms.util.DynamicTheme
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Hosts a [NavHostFragment] for the nav graph and start bundle passed via [ARG_NAV_GRAPH] and [ARG_START_BUNDLE].
@@ -92,7 +92,7 @@ open class NavGraphHostActivity : PassphraseRequiredActivity() {
  * Edge-to-edge with the navigation bar tinted to match the settings surfaces beneath it.
  */
 fun ComponentActivity.enableSettingsEdgeToEdge() {
-  val navBarColor = ContextCompat.getColor(this, CoreUiR.color.signal_colorSurface2)
+  val navBarColor = ContextCompat.getColor(this, CoreUiR.color.pirtch_colorSurface2)
   val isDark = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
 
   if (Build.VERSION.SDK_INT >= 26) {

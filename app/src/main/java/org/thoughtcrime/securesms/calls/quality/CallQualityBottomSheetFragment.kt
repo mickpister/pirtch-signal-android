@@ -15,10 +15,10 @@ import androidx.core.os.bundleOf
 import androidx.fragment.app.setFragmentResult
 import androidx.fragment.app.setFragmentResultListener
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.signal.core.ui.compose.ComposeBottomSheetDialogFragment
-import org.signal.core.ui.viewModel
-import org.signal.storageservice.protos.calls.quality.SubmitCallQualitySurveyRequest
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.pirtch.core.ui.compose.ComposeBottomSheetDialogFragment
+import org.pirtch.core.ui.viewModel
+import org.pirtch.storageservice.protos.calls.quality.SubmitCallQualitySurveyRequest
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.logsubmit.SubmitDebugLogActivity
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -45,7 +45,7 @@ class CallQualityBottomSheetFragment : ComposeBottomSheetDialogFragment() {
   }
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-    SignalStore.callQuality.lastSurveyPromptTime = System.currentTimeMillis().milliseconds
+    PirtchStore.callQuality.lastSurveyPromptTime = System.currentTimeMillis().milliseconds
     setFragmentResultListener(CallQualitySomethingElseFragment.REQUEST_KEY) { _, bundle ->
       val result = bundle.getString(CallQualitySomethingElseFragment.REQUEST_KEY) ?: ""
 

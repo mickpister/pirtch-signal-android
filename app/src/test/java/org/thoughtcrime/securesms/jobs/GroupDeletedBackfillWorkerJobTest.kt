@@ -8,11 +8,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.models.recipients.RecipientId
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.database.DraftTable.Draft
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.MessageId
 import org.thoughtcrime.securesms.database.model.ReactionRecord
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
@@ -27,32 +27,32 @@ class GroupDeletedBackfillWorkerJobTest {
   @Test
   fun run_clearsLeftGroupWithNoActiveThread() {
     val left = recipients.createGroup(recipients.createRecipient(""))
-    SignalDatabase.threads.getOrCreateThreadIdFor(left.recipientId, isGroup = true)
-    SignalDatabase.groups.setMember(left.groupId, false)
+    PirtchDatabase.threads.getOrCreateThreadIdFor(left.recipientId, isGroup = true)
+    PirtchDatabase.groups.setMember(left.groupId, false)
 
     GroupDeletedBackfillWorkerJob().run()
 
-    assertFalse(SignalDatabase.groups.getGroup(left.groupId).isPresent)
+    assertFalse(PirtchDatabase.groups.getGroup(left.groupId).isPresent)
   }
 
   @Test
   fun run_clearsTerminatedGroupWithNoActiveThread() {
     val terminated = recipients.createGroup(recipients.createRecipient(""))
-    SignalDatabase.groups.setTerminatedBy(terminated.groupId, recipients.self)
+    PirtchDatabase.groups.setTerminatedBy(terminated.groupId, recipients.self)
 
     GroupDeletedBackfillWorkerJob().run()
 
-    assertFalse(SignalDatabase.groups.getGroup(terminated.groupId).isPresent)
+    assertFalse(PirtchDatabase.groups.getGroup(terminated.groupId).isPresent)
   }
 
   @Test
   fun run_leavesActiveGroupUntouched() {
     val active = recipients.createGroup(recipients.createRecipient(""))
-    SignalDatabase.threads.getOrCreateThreadIdFor(active.recipientId, isGroup = true)
+    PirtchDatabase.threads.getOrCreateThreadIdFor(active.recipientId, isGroup = true)
 
     GroupDeletedBackfillWorkerJob().run()
 
-    val activeGroup = SignalDatabase.groups.getGroup(active.groupId)
+    val activeGroup = PirtchDatabase.groups.getGroup(active.groupId)
     assertTrue(activeGroup.isPresent)
     assertTrue(activeGroup.get().isActive)
   }
@@ -60,13 +60,13 @@ class GroupDeletedBackfillWorkerJobTest {
   @Test
   fun run_leavesLeftGroupWithActiveThreadUntouched() {
     val group = recipients.createGroup(recipients.createRecipient(""))
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(group.recipientId, isGroup = true)
-    SignalDatabase.threads.markAsActiveEarly(threadId)
-    SignalDatabase.groups.setMember(group.groupId, false)
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(group.recipientId, isGroup = true)
+    PirtchDatabase.threads.markAsActiveEarly(threadId)
+    PirtchDatabase.groups.setMember(group.groupId, false)
 
     GroupDeletedBackfillWorkerJob().run()
 
-    val groupRecord = SignalDatabase.groups.getGroup(group.groupId)
+    val groupRecord = PirtchDatabase.groups.getGroup(group.groupId)
     assertTrue(groupRecord.isPresent)
     assertTrue(groupRecord.get().hasV2GroupProperties)
   }
@@ -74,53 +74,53 @@ class GroupDeletedBackfillWorkerJobTest {
   @Test
   fun run_triggersRecipientIdDatabaseReferenceCascade_forClearedGroupsRecipientOnly() {
     val clearedGroup = recipients.createGroup(recipients.createRecipient(""))
-    SignalDatabase.groups.setMember(clearedGroup.groupId, false)
+    PirtchDatabase.groups.setMember(clearedGroup.groupId, false)
 
     val keptGroup = recipients.createGroup(recipients.createRecipient(""))
-    SignalDatabase.groups.setMember(keptGroup.groupId, true)
+    PirtchDatabase.groups.setMember(keptGroup.groupId, true)
 
     insertReaction(clearedGroup.recipientId)
     insertReaction(keptGroup.recipientId)
 
     GroupDeletedBackfillWorkerJob().run()
 
-    assertFalse(SignalDatabase.reactions.hasReactions(MessageId(clearedGroup.recipientId.toLong())))
-    assertTrue(SignalDatabase.reactions.hasReactions(MessageId(keptGroup.recipientId.toLong())))
+    assertFalse(PirtchDatabase.reactions.hasReactions(MessageId(clearedGroup.recipientId.toLong())))
+    assertTrue(PirtchDatabase.reactions.hasReactions(MessageId(keptGroup.recipientId.toLong())))
   }
 
   @Test
   fun run_triggersThreadIdDatabaseReferenceCascade_forClearedGroupsThreadOnly() {
     val cleared = recipients.createGroup(recipients.createRecipient(""))
-    val clearedThreadId = SignalDatabase.threads.getOrCreateThreadIdFor(cleared.recipientId, isGroup = true)
-    SignalDatabase.groups.setMember(cleared.groupId, false)
+    val clearedThreadId = PirtchDatabase.threads.getOrCreateThreadIdFor(cleared.recipientId, isGroup = true)
+    PirtchDatabase.groups.setMember(cleared.groupId, false)
 
     val keepRecipientId = recipients.createGroup(recipients.createRecipient(""))
-    val keepThreadId = SignalDatabase.threads.getOrCreateThreadIdFor(keepRecipientId.recipientId, isGroup = true)
+    val keepThreadId = PirtchDatabase.threads.getOrCreateThreadIdFor(keepRecipientId.recipientId, isGroup = true)
 
-    SignalDatabase.drafts.replaceDrafts(clearedThreadId, listOf(Draft(type = Draft.TEXT, value = "text")))
-    SignalDatabase.drafts.replaceDrafts(keepThreadId, listOf(Draft(type = Draft.TEXT, value = "text")))
+    PirtchDatabase.drafts.replaceDrafts(clearedThreadId, listOf(Draft(type = Draft.TEXT, value = "text")))
+    PirtchDatabase.drafts.replaceDrafts(keepThreadId, listOf(Draft(type = Draft.TEXT, value = "text")))
 
     GroupDeletedBackfillWorkerJob().run()
 
-    assertEquals(0, SignalDatabase.drafts.getDrafts(clearedThreadId).count())
-    assertEquals(1, SignalDatabase.drafts.getDrafts(keepThreadId).count())
+    assertEquals(0, PirtchDatabase.drafts.getDrafts(clearedThreadId).count())
+    assertEquals(1, PirtchDatabase.drafts.getDrafts(keepThreadId).count())
   }
 
   @Test
   fun run_keepsStubForMultiDeviceLeftGroup() {
     val group = recipients.createGroup(recipients.createRecipient(""))
-    SignalDatabase.groups.setMember(group.groupId, false)
+    PirtchDatabase.groups.setMember(group.groupId, false)
 
-    every { recipients.signalStore.account.isMultiDevice } returns true
+    every { recipients.pirtchStore.account.isMultiDevice } returns true
 
     GroupDeletedBackfillWorkerJob().run()
 
-    val record = SignalDatabase.groups.getGroup(group.groupId)
+    val record = PirtchDatabase.groups.getGroup(group.groupId)
     assertTrue(record.isPresent)
     assertFalse(record.get().hasV2GroupProperties)
   }
 
   private fun insertReaction(id: RecipientId) {
-    SignalDatabase.reactions.addReaction(MessageId(id.toLong()), ReactionRecord(emoji = "👍", author = id, dateSent = 1L, dateReceived = 1L))
+    PirtchDatabase.reactions.addReaction(MessageId(id.toLong()), ReactionRecord(emoji = "👍", author = id, dateSent = 1L, dateReceived = 1L))
   }
 }

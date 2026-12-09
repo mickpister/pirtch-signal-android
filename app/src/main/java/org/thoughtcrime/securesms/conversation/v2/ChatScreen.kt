@@ -31,20 +31,20 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
-import org.signal.core.ui.compose.Fragments
-import org.signal.core.ui.compose.keyboard.KeyboardSheetAction
-import org.signal.core.ui.compose.keyboard.KeyboardSheetController
-import org.signal.core.ui.compose.keyboard.KeyboardSheetHeight
-import org.signal.core.ui.compose.keyboard.KeyboardSheetScaffold
-import org.signal.core.ui.compose.navigationBarsCompat
-import org.signal.core.ui.compose.rememberViewModelStoreOwner
-import org.signal.core.ui.compose.safeDrawingCompat
-import org.signal.core.ui.compose.statusBarsCompat
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.mediakeyboard.MediaKeyboard
-import org.signal.mediakeyboard.MediaKeyboardAction
-import org.signal.mediakeyboard.MediaKeyboardTab
-import org.signal.mediakeyboard.data.MediaKeyboardRepository
+import org.pirtch.core.ui.compose.Fragments
+import org.pirtch.core.ui.compose.keyboard.KeyboardSheetAction
+import org.pirtch.core.ui.compose.keyboard.KeyboardSheetController
+import org.pirtch.core.ui.compose.keyboard.KeyboardSheetHeight
+import org.pirtch.core.ui.compose.keyboard.KeyboardSheetScaffold
+import org.pirtch.core.ui.compose.navigationBarsCompat
+import org.pirtch.core.ui.compose.rememberViewModelStoreOwner
+import org.pirtch.core.ui.compose.safeDrawingCompat
+import org.pirtch.core.ui.compose.statusBarsCompat
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.mediakeyboard.MediaKeyboard
+import org.pirtch.mediakeyboard.MediaKeyboardAction
+import org.pirtch.mediakeyboard.MediaKeyboardTab
+import org.pirtch.mediakeyboard.data.MediaKeyboardRepository
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.conversation.v2.keyboard.AttachmentKeyboardFragment
 import kotlin.math.roundToInt
@@ -91,7 +91,7 @@ fun ChatScreen(
 ) {
   val minimumHeight = dimensionResource(R.dimen.default_custom_keyboard_size)
   val topMargin = dimensionResource(R.dimen.min_custom_keyboard_top_margin_portrait)
-  val mediaKeyboardColor = SignalTheme.colors.colorSurface1
+  val mediaKeyboardColor = PirtchTheme.colors.colorSurface1
   val attachmentKeyboardColor = scrims.attachmentKeyboardColor
 
   val minimumVisibleContent = with(LocalDensity.current) { minimumVisibleContentPx.toDp() }

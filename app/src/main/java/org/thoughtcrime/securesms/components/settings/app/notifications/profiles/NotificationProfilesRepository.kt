@@ -6,16 +6,16 @@ import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.core.ObservableEmitter
 import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.schedulers.Schedulers
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.toLocalDateTime
-import org.signal.core.util.toMillis
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.toLocalDateTime
+import org.pirtch.core.util.toMillis
 import org.thoughtcrime.securesms.conversation.colors.AvatarColor
 import org.thoughtcrime.securesms.database.DatabaseObserver
 import org.thoughtcrime.securesms.database.NotificationProfileTables
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.RxDatabaseObserver
-import org.thoughtcrime.securesms.database.SignalDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.notifications.profiles.NotificationProfile
 import org.thoughtcrime.securesms.notifications.profiles.NotificationProfileSchedule
 import org.thoughtcrime.securesms.notifications.profiles.NotificationProfiles
@@ -26,7 +26,7 @@ import org.thoughtcrime.securesms.storage.StorageSyncHelper
  * One stop shop for all your Notification Profile data needs.
  */
 class NotificationProfilesRepository {
-  private val database: NotificationProfileTables = SignalDatabase.notificationProfiles
+  private val database: NotificationProfileTables = PirtchDatabase.notificationProfiles
 
   fun getProfiles(): Flowable<List<NotificationProfile>> {
     return RxDatabaseObserver
@@ -113,16 +113,16 @@ class NotificationProfilesRepository {
       val activeProfile = NotificationProfiles.getActiveProfile(profiles, now)
 
       if (profileId == activeProfile?.id) {
-        SignalStore.notificationProfile.manuallyEnabledProfile = 0
-        SignalStore.notificationProfile.manuallyEnabledUntil = 0
-        SignalStore.notificationProfile.manuallyDisabledAt = now
-        SignalStore.notificationProfile.lastProfilePopup = 0
-        SignalStore.notificationProfile.lastProfilePopupTime = 0
+        PirtchStore.notificationProfile.manuallyEnabledProfile = 0
+        PirtchStore.notificationProfile.manuallyEnabledUntil = 0
+        PirtchStore.notificationProfile.manuallyDisabledAt = now
+        PirtchStore.notificationProfile.lastProfilePopup = 0
+        PirtchStore.notificationProfile.lastProfilePopupTime = 0
       } else {
         val inScheduledWindow = schedule.isCurrentlyActive(now)
-        SignalStore.notificationProfile.manuallyEnabledProfile = profileId
-        SignalStore.notificationProfile.manuallyEnabledUntil = if (inScheduledWindow) schedule.endDateTime(now.toLocalDateTime()).toMillis() else Long.MAX_VALUE
-        SignalStore.notificationProfile.manuallyDisabledAt = now
+        PirtchStore.notificationProfile.manuallyEnabledProfile = profileId
+        PirtchStore.notificationProfile.manuallyEnabledUntil = if (inScheduledWindow) schedule.endDateTime(now.toLocalDateTime()).toMillis() else Long.MAX_VALUE
+        PirtchStore.notificationProfile.manuallyDisabledAt = now
       }
     }
       .doOnComplete {
@@ -134,9 +134,9 @@ class NotificationProfilesRepository {
 
   fun manuallyEnableProfileForDuration(profileId: Long, enableUntil: Long, now: Long = System.currentTimeMillis()): Completable {
     return Completable.fromAction {
-      SignalStore.notificationProfile.manuallyEnabledProfile = profileId
-      SignalStore.notificationProfile.manuallyEnabledUntil = enableUntil
-      SignalStore.notificationProfile.manuallyDisabledAt = now
+      PirtchStore.notificationProfile.manuallyEnabledProfile = profileId
+      PirtchStore.notificationProfile.manuallyEnabledUntil = enableUntil
+      PirtchStore.notificationProfile.manuallyDisabledAt = now
     }
       .doOnComplete {
         scheduleManualOverrideSync()
@@ -148,9 +148,9 @@ class NotificationProfilesRepository {
   fun manuallyEnableProfileForSchedule(profileId: Long, schedule: NotificationProfileSchedule, now: Long = System.currentTimeMillis()): Completable {
     return Completable.fromAction {
       val inScheduledWindow = schedule.isCurrentlyActive(now)
-      SignalStore.notificationProfile.manuallyEnabledProfile = if (inScheduledWindow) profileId else 0
-      SignalStore.notificationProfile.manuallyEnabledUntil = if (inScheduledWindow) schedule.endDateTime(now.toLocalDateTime()).toMillis() else Long.MAX_VALUE
-      SignalStore.notificationProfile.manuallyDisabledAt = if (inScheduledWindow) now else 0
+      PirtchStore.notificationProfile.manuallyEnabledProfile = if (inScheduledWindow) profileId else 0
+      PirtchStore.notificationProfile.manuallyEnabledUntil = if (inScheduledWindow) schedule.endDateTime(now.toLocalDateTime()).toMillis() else Long.MAX_VALUE
+      PirtchStore.notificationProfile.manuallyDisabledAt = if (inScheduledWindow) now else 0
     }
       .doOnComplete {
         scheduleManualOverrideSync()
@@ -163,7 +163,7 @@ class NotificationProfilesRepository {
    * Schedules a sync for a notification profile when it changes
    */
   fun scheduleNotificationProfileSync(profileId: Long) {
-    SignalDatabase.notificationProfiles.markNeedsSync(profileId)
+    PirtchDatabase.notificationProfiles.markNeedsSync(profileId)
     StorageSyncHelper.scheduleSyncForDataChange()
   }
 
@@ -171,7 +171,7 @@ class NotificationProfilesRepository {
    * Schedules a sync for the self when the manual notification profile changes
    */
   private fun scheduleManualOverrideSync() {
-    SignalDatabase.recipients.markNeedsSync(Recipient.self().id)
+    PirtchDatabase.recipients.markNeedsSync(Recipient.self().id)
     StorageSyncHelper.scheduleSyncForDataChange()
   }
 

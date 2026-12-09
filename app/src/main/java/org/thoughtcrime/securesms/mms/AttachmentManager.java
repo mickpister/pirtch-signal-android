@@ -37,28 +37,28 @@ import com.bumptech.glide.Glide;
 import com.bumptech.glide.RequestManager;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import org.signal.core.ui.permissions.Permissions;
-import org.signal.core.ui.view.Stub;
-import org.signal.core.util.ExpiringProfileCredentialUtil;
-import org.signal.core.util.ThreadUtil;
-import org.signal.core.util.bitmaps.BitmapUtil;
-import org.signal.core.util.concurrent.ListenableFuture;
-import org.signal.core.util.concurrent.ListenableFuture.Listener;
-import org.signal.core.util.concurrent.SettableFuture;
-import org.signal.core.util.concurrent.SimpleTask;
-import org.signal.core.util.logging.Log;
-import org.signal.core.util.permissions.PermissionCompat;
-import org.signal.mediasend.MediaConstraints;
-import org.signal.remoteconfig.RemoteConfig;
+import org.pirtch.core.ui.permissions.Permissions;
+import org.pirtch.core.ui.view.Stub;
+import org.pirtch.core.util.ExpiringProfileCredentialUtil;
+import org.pirtch.core.util.ThreadUtil;
+import org.pirtch.core.util.bitmaps.BitmapUtil;
+import org.pirtch.core.util.concurrent.ListenableFuture;
+import org.pirtch.core.util.concurrent.ListenableFuture.Listener;
+import org.pirtch.core.util.concurrent.SettableFuture;
+import org.pirtch.core.util.concurrent.SimpleTask;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.core.util.permissions.PermissionCompat;
+import org.pirtch.mediasend.MediaConstraints;
+import org.pirtch.remoteconfig.RemoteConfig;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.components.AudioView;
 import org.thoughtcrime.securesms.components.DocumentView;
 import org.thoughtcrime.securesms.components.RemovableEditableMediaView;
 import org.thoughtcrime.securesms.components.ThumbnailView;
-import org.thoughtcrime.securesms.components.location.SignalMapView;
-import org.thoughtcrime.securesms.components.location.SignalPlace;
+import org.thoughtcrime.securesms.components.location.PirtchMapView;
+import org.thoughtcrime.securesms.components.location.PirtchPlace;
 import org.thoughtcrime.securesms.conversation.MessageSendType;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.maps.PlacePickerActivity;
 import org.thoughtcrime.securesms.mediasend.MediaSendLauncher;
@@ -72,7 +72,7 @@ import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.sms.MessageSender;
 import org.thoughtcrime.securesms.util.MediaUtil;
 import org.thoughtcrime.securesms.util.ProfileUtil;
-import org.signal.core.ui.util.ViewUtil;
+import org.pirtch.core.ui.util.ViewUtil;
 import org.thoughtcrime.securesms.util.concurrent.AssertedSuccessListener;
 
 import java.io.IOException;
@@ -96,7 +96,7 @@ public class AttachmentManager {
   private ThumbnailView              thumbnail;
   private AudioView                  audioView;
   private DocumentView               documentView;
-  private SignalMapView              mapView;
+  private PirtchMapView              mapView;
 
   private @NonNull  List<Uri>       garbage = new LinkedList<>();
   private @NonNull  Optional<Slide> slide   = Optional.empty();
@@ -119,7 +119,7 @@ public class AttachmentManager {
       this.removableMediaView = root.findViewById(R.id.removable_media_view);
 
       removableMediaView.setRemoveClickListener(new RemoveButtonListener());
-      documentView.getBackground().setColorFilter(ContextCompat.getColor(context, R.color.signal_background_secondary), PorterDuff.Mode.MULTIPLY);
+      documentView.getBackground().setColorFilter(ContextCompat.getColor(context, R.color.pirtch_background_secondary), PorterDuff.Mode.MULTIPLY);
     }
 
   }
@@ -193,7 +193,7 @@ public class AttachmentManager {
     this.slide = Optional.of(slide);
   }
 
-  public ListenableFuture<Boolean> setLocation(@NonNull final SignalPlace place,
+  public ListenableFuture<Boolean> setLocation(@NonNull final PirtchPlace place,
                                                @NonNull final MediaConstraints constraints)
   {
     inflateStub();
@@ -225,7 +225,7 @@ public class AttachmentManager {
     return returnResult;
   }
 
-  public void setLocation(@NonNull final SignalPlace place,
+  public void setLocation(@NonNull final PirtchPlace place,
                           @NonNull final Uri thumbnailUri)
   {
     inflateStub();
@@ -257,7 +257,7 @@ public class AttachmentManager {
     Permissions.with(fragment)
                .request(PermissionCompat.forImagesAndVideos())
                .ifNecessary()
-               .withPermanentDenialDialog(fragment.getString(R.string.AttachmentManager_signal_requires_the_external_storage_permission_in_order_to_attach_photos_videos_or_audio))
+               .withPermanentDenialDialog(fragment.getString(R.string.AttachmentManager_pirtch_requires_the_external_storage_permission_in_order_to_attach_photos_videos_or_audio))
                .onAllGranted(() -> fragment.startActivityForResult(MediaSendLauncher.gallery(fragment.requireContext(), Collections.emptyList(), recipient.getId(), body, hasQuote), requestCode))
                .execute();
   }
@@ -266,7 +266,7 @@ public class AttachmentManager {
     Permissions.with(fragment)
                .request(Manifest.permission.READ_CONTACTS)
                .ifNecessary()
-               .withPermanentDenialDialog(fragment.getString(R.string.AttachmentManager_signal_requires_contacts_permission_in_order_to_attach_contact_information))
+               .withPermanentDenialDialog(fragment.getString(R.string.AttachmentManager_pirtch_requires_contacts_permission_in_order_to_attach_contact_information))
                .onAllGranted(() -> {
                  Intent intent = new Intent(Intent.ACTION_PICK, ContactsContract.Contacts.CONTENT_URI);
                  fragment.startActivityForResult(intent, requestCode);
@@ -281,7 +281,7 @@ public class AttachmentManager {
       Permissions.with(fragment)
                  .request(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
                  .ifNecessary()
-                 .withPermanentDenialDialog(fragment.getString(R.string.AttachmentManager_signal_requires_location_information_in_order_to_attach_a_location))
+                 .withPermanentDenialDialog(fragment.getString(R.string.AttachmentManager_pirtch_requires_location_information_in_order_to_attach_a_location))
                  .onSomeGranted((permissions) -> PlacePickerActivity.startActivityForResultAtCurrentLocation(fragment, requestCode, chatColor))
                  .execute();
     }
@@ -322,7 +322,7 @@ public class AttachmentManager {
         .setMessage(context.getString(R.string.AttachmentManager__request_to_activate_payments))
         .setPositiveButton(context.getString(R.string.AttachmentManager__send_request), (dialog, which) -> {
           OutgoingMessage outgoingMessage = OutgoingMessage.requestToActivatePaymentsMessage(recipient, System.currentTimeMillis(), 0);
-          MessageSender.send(context, outgoingMessage, SignalDatabase.threads().getOrCreateThreadIdFor(recipient), MessageSender.SendType.SIGNAL, null, null);
+          MessageSender.send(context, outgoingMessage, PirtchDatabase.threads().getOrCreateThreadIdFor(recipient), MessageSender.SendType.PIRTCH, null, null);
         })
         .setNegativeButton(context.getString(R.string.AttachmentManager__cancel), null)
         .show();

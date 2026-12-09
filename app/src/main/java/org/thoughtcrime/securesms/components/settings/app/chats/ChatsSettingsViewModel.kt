@@ -9,21 +9,21 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
-import org.signal.appsettings.backups.BackupCreationProgress
-import org.signal.appsettings.chats.ChatExportState
-import org.signal.appsettings.chats.ChatsSettingsEvents
-import org.signal.appsettings.chats.ChatsSettingsState
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.appsettings.routes.navigateBack
-import org.signal.appsettings.routes.navigateTo
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.logging.Log
+import org.pirtch.appsettings.backups.BackupCreationProgress
+import org.pirtch.appsettings.chats.ChatExportState
+import org.pirtch.appsettings.chats.ChatsSettingsEvents
+import org.pirtch.appsettings.chats.ChatsSettingsState
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.appsettings.routes.navigateTo
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.backup.toBackupCreationProgress
 
 /**
- * Drives [org.signal.appsettings.chats.ChatsSettingsScreen]. Navigation goes straight to [parentEventEmitter].
+ * Drives [org.pirtch.appsettings.chats.ChatsSettingsScreen]. Navigation goes straight to [parentEventEmitter].
  */
 class ChatsSettingsViewModel(
   private val parentEventEmitter: (AppSettingsNavigationEvent) -> Unit
@@ -134,7 +134,7 @@ class ChatsSettingsViewModel(
   }
 
   private suspend fun refresh() {
-    val (count, backupsEnabled) = withContext(SignalDispatchers.Default) {
+    val (count, backupsEnabled) = withContext(PirtchDispatchers.Default) {
       ChatsSettingsRepository.getFolderCount() to ChatsSettingsRepository.isLocalBackupsEnabled()
     }
 

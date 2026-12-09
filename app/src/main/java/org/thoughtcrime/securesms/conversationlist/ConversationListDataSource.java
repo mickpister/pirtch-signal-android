@@ -8,17 +8,17 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.Stopwatch;
-import org.signal.core.util.logging.Log;
-import org.signal.paging.PagedDataSource;
-import org.signal.remoteconfig.RemoteConfig;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.Stopwatch;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.paging.PagedDataSource;
+import org.pirtch.remoteconfig.RemoteConfig;
 import org.thoughtcrime.securesms.components.settings.app.chats.folders.ChatFolderRecord;
 import org.thoughtcrime.securesms.conversationlist.model.Conversation;
 import org.thoughtcrime.securesms.conversationlist.model.ConversationFilter;
 import org.thoughtcrime.securesms.conversationlist.model.ConversationReader;
 import org.thoughtcrime.securesms.database.MessageTypes;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.ThreadTable;
 import org.thoughtcrime.securesms.database.model.MessageRecord;
 import org.thoughtcrime.securesms.database.model.ThreadWithRecipient;
@@ -26,7 +26,7 @@ import org.thoughtcrime.securesms.database.model.UpdateDescription;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.recipients.RecipientIds;
-import org.thoughtcrime.securesms.util.SignalTrace;
+import org.thoughtcrime.securesms.util.PirtchTrace;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -47,7 +47,7 @@ abstract class ConversationListDataSource implements PagedDataSource<Long, Conve
 
   protected ConversationListDataSource(ChatFolderRecord chatFolder, @NonNull ConversationFilter conversationFilter, boolean showConversationFooterTip) {
     this.chatFolder                = chatFolder;
-    this.threadTable               = SignalDatabase.threads();
+    this.threadTable               = PirtchDatabase.threads();
     this.conversationFilter        = conversationFilter;
     this.showConversationFooterTip = showConversationFooterTip;
   }
@@ -59,10 +59,10 @@ abstract class ConversationListDataSource implements PagedDataSource<Long, Conve
 
   @Override
   public int size() {
-    SignalTrace.beginSection("ConversationListDataSource#size");
+    PirtchTrace.beginSection("ConversationListDataSource#size");
     long startTime = System.currentTimeMillis();
     int  count     = getTotalCount();
-    SignalTrace.endSection();
+    PirtchTrace.endSection();
 
     if (conversationFilter != ConversationFilter.OFF) {
       count += 1;
@@ -74,7 +74,7 @@ abstract class ConversationListDataSource implements PagedDataSource<Long, Conve
 
   @Override
   public @NonNull List<Conversation> load(int start, int length, int totalSize, @NonNull CancellationSignal cancellationSignal) {
-    SignalTrace.beginSection("ConversationListDataSource#load");
+    PirtchTrace.beginSection("ConversationListDataSource#load");
     Stopwatch stopwatch = new Stopwatch("load(" + start + ", " + length + "), " + getClass().getSimpleName() + ", " + conversationFilter, 2);
 
     List<Conversation> conversations = new ArrayList<>(length);
@@ -111,7 +111,7 @@ abstract class ConversationListDataSource implements PagedDataSource<Long, Conve
     stopwatch.split("recipient-resolve");
 
     stopwatch.stop(TAG);
-    SignalTrace.endSection();
+    PirtchTrace.endSection();
 
     if (conversations.isEmpty() && start == 0 && length == 1) {
       if (conversationFilter != ConversationFilter.OFF) {

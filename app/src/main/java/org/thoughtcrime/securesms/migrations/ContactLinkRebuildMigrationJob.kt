@@ -8,8 +8,8 @@ package org.thoughtcrime.securesms.migrations
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.core.content.ContextCompat
-import org.signal.contacts.SystemContactsRepository
-import org.signal.core.util.logging.Log
+import org.pirtch.contacts.SystemContactsRepository
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.BuildConfig
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.dependencies.AppDependencies
@@ -19,9 +19,9 @@ import org.thoughtcrime.securesms.jobs.SyncSystemContactLinksJob
 /**
  * This migration job is responsible for rebuilding the contact links for all contacts in the system. Contact links
  * refers to the raw contact table entries that are used to place links into the system contacts app to message,
- * voice, and video call a given contact on Signal. This job is necessary to ensure that all contacts have the correct
+ * voice, and video call a given contact on Pirtch. This job is necessary to ensure that all contacts have the correct
  * links in the system contacts app. At the time of writing, this job is adding the video call link and changing the
- * text of the voice call link to "Signal Voice Call" instead of "Signal Call". This job could be reused in the future
+ * text of the voice call link to "Pirtch Voice Call" instead of "Pirtch Call". This job could be reused in the future
  * if other links are added or changed.
  */
 internal class ContactLinkRebuildMigrationJob(parameters: Parameters = Parameters.Builder().build()) : MigrationJob(parameters) {

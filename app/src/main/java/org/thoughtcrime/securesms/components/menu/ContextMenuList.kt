@@ -18,7 +18,7 @@ import org.thoughtcrime.securesms.util.adapter.mapping.MappingViewHolder
 class ContextMenuList(recyclerView: RecyclerView, onItemClick: () -> Unit) {
 
   private val mappingAdapter = MappingAdapter().apply {
-    registerFactory(DisplayItem::class.java, LayoutFactory({ ItemViewHolder(it, onItemClick) }, R.layout.signal_context_menu_item))
+    registerFactory(DisplayItem::class.java, LayoutFactory({ ItemViewHolder(it, onItemClick) }, R.layout.pirtch_context_menu_item))
   }
 
   init {
@@ -70,8 +70,8 @@ class ContextMenuList(recyclerView: RecyclerView, onItemClick: () -> Unit) {
     itemView: View,
     private val onItemClick: () -> Unit
   ) : MappingViewHolder<DisplayItem>(itemView) {
-    val icon: ImageView = itemView.findViewById(R.id.signal_context_menu_item_icon)
-    val title: TextView = itemView.findViewById(R.id.signal_context_menu_item_title)
+    val icon: ImageView = itemView.findViewById(R.id.pirtch_context_menu_item_icon)
+    val title: TextView = itemView.findViewById(R.id.pirtch_context_menu_item_title)
 
     override fun bind(model: DisplayItem) {
       icon.setImageResource(model.item.iconRes)
@@ -86,10 +86,10 @@ class ContextMenuList(recyclerView: RecyclerView, onItemClick: () -> Unit) {
       title.setTextColor(tintColor)
 
       when (model.displayType) {
-        DisplayType.TOP -> itemView.setBackgroundResource(R.drawable.signal_context_menu_item_background_top)
-        DisplayType.BOTTOM -> itemView.setBackgroundResource(R.drawable.signal_context_menu_item_background_bottom)
-        DisplayType.MIDDLE -> itemView.setBackgroundResource(R.drawable.signal_context_menu_item_background_middle)
-        DisplayType.ONLY -> itemView.setBackgroundResource(R.drawable.signal_context_menu_item_background_only)
+        DisplayType.TOP -> itemView.setBackgroundResource(R.drawable.pirtch_context_menu_item_background_top)
+        DisplayType.BOTTOM -> itemView.setBackgroundResource(R.drawable.pirtch_context_menu_item_background_bottom)
+        DisplayType.MIDDLE -> itemView.setBackgroundResource(R.drawable.pirtch_context_menu_item_background_middle)
+        DisplayType.ONLY -> itemView.setBackgroundResource(R.drawable.pirtch_context_menu_item_background_only)
       }
     }
   }

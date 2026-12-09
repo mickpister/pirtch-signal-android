@@ -9,14 +9,14 @@ import androidx.annotation.Nullable;
 import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.jobs.FcmRefreshJob;
 import org.thoughtcrime.securesms.jobs.SubmitRateLimitPushChallengeJob;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.registration.fcm.PushChallengeRequest;
 import org.thoughtcrime.securesms.util.NetworkUtil;
-import org.thoughtcrime.securesms.util.SignalLocalMetrics;
+import org.thoughtcrime.securesms.util.PirtchLocalMetrics;
 
 import java.util.Locale;
 
@@ -30,7 +30,7 @@ public class FcmReceiveService extends FirebaseMessagingService {
                              "onMessageReceived() ID: %s, Delay: %d (Server offset: %d), Priority: %d, Original Priority: %d, Network: %s",
                              remoteMessage.getMessageId(),
                              (System.currentTimeMillis() - remoteMessage.getSentTime()),
-                             SignalStore.misc().getLastKnownServerTimeOffset(),
+                             PirtchStore.misc().getLastKnownServerTimeOffset(),
                              remoteMessage.getPriority(),
                              remoteMessage.getOriginalPriority(),
                              NetworkUtil.getNetworkStatus(this)));
@@ -43,7 +43,7 @@ public class FcmReceiveService extends FirebaseMessagingService {
       handleRegistrationPushChallenge(registrationChallenge);
     } else if (rateLimitChallenge != null) {
       handleRateLimitPushChallenge(rateLimitChallenge);
-    } else if (verificationCodeRequest != null && SignalStore.account().isPrimaryDevice()) {
+    } else if (verificationCodeRequest != null && PirtchStore.account().isPrimaryDevice()) {
       handleVerificationCodeRequested(verificationCodeRequest, remoteMessage.getSentTime());
     } else {
       handleReceivedNotification(AppDependencies.getApplication(), remoteMessage);
@@ -60,7 +60,7 @@ public class FcmReceiveService extends FirebaseMessagingService {
   public void onNewToken(String token) {
     Log.i(TAG, "onNewToken()");
 
-    if (!SignalStore.account().isRegistered()) {
+    if (!PirtchStore.account().isRegistered()) {
       Log.i(TAG, "Got a new FCM token, but the user isn't registered.");
       return;
     }
@@ -90,7 +90,7 @@ public class FcmReceiveService extends FirebaseMessagingService {
       }
     } catch (Exception e) {
       Log.w(TAG, "Failed to start service.", e);
-      SignalLocalMetrics.FcmServiceStartFailure.onFcmFailedToStart();
+      PirtchLocalMetrics.FcmServiceStartFailure.onFcmFailedToStart();
     }
 
     FcmFetchManager.enqueueFetch(context, highPriority);
@@ -119,6 +119,6 @@ public class FcmReceiveService extends FirebaseMessagingService {
       requestedAt = sentTime;
     }
 
-    SignalStore.account().setVerificationCodeRequestedAtMs(requestedAt);
+    PirtchStore.account().setVerificationCodeRequestedAtMs(requestedAt);
   }
 }

@@ -17,17 +17,17 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.Dividers
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Rows
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.Texts
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.Dividers
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.Texts
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.database.RecipientTable.NotificationSetting
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 @Composable
 fun SoundsAndNotificationsSettingsScreen(
@@ -43,7 +43,7 @@ fun SoundsAndNotificationsSettingsScreen(
   Scaffolds.Settings(
     title = stringResource(R.string.ConversationSettingsFragment__sounds_and_notifications),
     onNavigationClick = onNavigationClick,
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = PirtchIcons.ArrowStart.imageVector,
     navigationContentDescription = stringResource(R.string.CallScreenTopBar__go_back)
   ) { paddingValues ->
     LazyColumn(

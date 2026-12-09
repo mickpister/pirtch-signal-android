@@ -5,16 +5,16 @@
 
 package org.thoughtcrime.securesms.service.webrtc
 
-import org.signal.core.models.ServiceId
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
 import org.signal.ringrtc.CallException
 import org.signal.ringrtc.CallManager
 import org.signal.ringrtc.GroupCall
 import org.signal.ringrtc.PeekInfo
 import org.thoughtcrime.securesms.components.webrtc.CallLinkProfileKeySender
 import org.thoughtcrime.securesms.database.CallLinkTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.events.CallParticipant
 import org.thoughtcrime.securesms.recipients.Recipient
@@ -47,7 +47,7 @@ class CallLinkConnectedActionProcessor(
     val peekInfo: PeekInfo = groupCall.peekInfo ?: return superState
 
     val callLinkRoomId: CallLinkRoomId = superState.callInfoState.callRecipient.requireCallLinkRoomId()
-    val callLink: CallLinkTable.CallLink = SignalDatabase.callLinks.getCallLinkByRoomId(callLinkRoomId) ?: return superState
+    val callLink: CallLinkTable.CallLink = PirtchDatabase.callLinks.getCallLinkByRoomId(callLinkRoomId) ?: return superState
     val joinedParticipants: Set<Recipient> = peekInfo.joinedMembers.map { Recipient.externalPush(ServiceId.ACI.from(it)) }.toSet()
 
     CallLinkProfileKeySender.onRecipientsUpdated(joinedParticipants)
@@ -61,7 +61,7 @@ class CallLinkConnectedActionProcessor(
     val pendingParticipants: List<Recipient> = peekInfo.pendingUsers.map { Recipient.externalPush(ServiceId.ACI.from(it)) }
 
     Log.i(tag, "Storing peek-info in in-memory cache.")
-    AppDependencies.signalCallManager.emitCallLinkPeekInfoUpdate(callLink.recipientId, peekInfo)
+    AppDependencies.pirtchCallManager.emitCallLinkPeekInfoUpdate(callLink.recipientId, peekInfo)
 
     return superState.builder()
       .changeCallInfoState()

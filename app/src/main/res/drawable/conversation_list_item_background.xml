@@ -17,7 +17,7 @@
             android:insetBottom="0dp">
 
             <shape android:shape="rectangle">
-                <solid android:color="@color/signal_colorSecondaryContainer" />
+                <solid android:color="@color/pirtch_colorSecondaryContainer" />
                 <corners android:radius="18dp" />
             </shape>
         </inset>

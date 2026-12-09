@@ -24,19 +24,19 @@ import androidx.annotation.WorkerThread;
 
 import java.util.stream.Collectors;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.logging.Log;
-import org.signal.remoteconfig.RemoteConfig;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.remoteconfig.RemoteConfig;
 import org.thoughtcrime.securesms.BuildConfig;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.database.RecipientTable;
 import org.thoughtcrime.securesms.database.RecipientTable.VibrateState;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.util.ConversationUtil;
-import org.signal.core.util.ServiceUtil;
+import org.pirtch.core.util.ServiceUtil;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -112,10 +112,10 @@ public class NotificationChannels {
 
     NotificationManager notificationManager = ServiceUtil.getNotificationManager(context);
 
-    int oldVersion = SignalStore.misc().getNotificationChannelVersion();
+    int oldVersion = PirtchStore.misc().getNotificationChannelVersion();
     if (oldVersion != VERSION) {
       onUpgrade(notificationManager, oldVersion, VERSION);
-      SignalStore.misc().setNotificationChannelVersion(VERSION);
+      PirtchStore.misc().setNotificationChannelVersion(VERSION);
     }
 
     onCreate(notificationManager);
@@ -196,13 +196,13 @@ public class NotificationChannels {
     }
 
     NotificationManager notificationManager = ServiceUtil.getNotificationManager(context);
-    SignalDatabase.recipients()
+    PirtchDatabase.recipients()
                   .getRecipientsWithNotificationChannels()
                   .stream()
                   .forEach((info) -> {
                     if (!channelExists(notificationManager.getNotificationChannel(info.getChannel()))) {
                       String id = createChannelFor(Recipient.resolved(info.getId()));
-                      SignalDatabase.recipients().setNotificationChannel(info.getId(), id);
+                      PirtchDatabase.recipients().setNotificationChannel(info.getId(), id);
                     }
                   });
 
@@ -213,7 +213,7 @@ public class NotificationChannels {
    * @return The channel ID for the default messages channel.
    */
   public synchronized @NonNull String getMessagesChannel() {
-    return getMessagesChannelId(SignalStore.misc().getNotificationMessagesChannelVersion());
+    return getMessagesChannelId(PirtchStore.misc().getNotificationMessagesChannelVersion());
   }
 
   /**
@@ -224,7 +224,7 @@ public class NotificationChannels {
     if (recipient.getId().isUnknown()) return null;
 
     VibrateState vibrateState     = recipient.getMessageVibrate();
-    boolean      vibrationEnabled = vibrateState == VibrateState.DEFAULT ? SignalStore.settings().isMessageVibrateEnabled() : vibrateState == VibrateState.ENABLED;
+    boolean      vibrationEnabled = vibrateState == VibrateState.DEFAULT ? PirtchStore.settings().isMessageVibrateEnabled() : vibrateState == VibrateState.ENABLED;
     Uri          messageRingtone  = recipient.getMessageRingtone() != null ? recipient.getMessageRingtone() : getMessageRingtone();
     String       displayName      = recipient.getDisplayName(context);
 
@@ -246,7 +246,7 @@ public class NotificationChannels {
 
     NotificationChannel channel = new NotificationChannel(channelId, displayName, NotificationManager.IMPORTANCE_HIGH);
 
-    setLedPreference(channel, SignalStore.settings().getMessageLedColor());
+    setLedPreference(channel, PirtchStore.settings().getMessageLedColor());
     channel.setGroup(CATEGORY_MESSAGES);
     setVibrationEnabled(channel, vibrationEnabled);
 
@@ -368,7 +368,7 @@ public class NotificationChannels {
                                                  newChannelId,
                                                  channel -> channel.setSound(uri == null ? Settings.System.DEFAULT_NOTIFICATION_URI : uri, getRingtoneAudioAttributes()));
 
-    SignalDatabase.recipients().setNotificationChannel(recipient.getId(), success ? newChannelId : null);
+    PirtchDatabase.recipients().setNotificationChannel(recipient.getId(), success ? newChannelId : null);
     ensureCustomChannelConsistency();
   }
 
@@ -436,7 +436,7 @@ public class NotificationChannels {
                                             newChannelId,
                                             channel -> setVibrationEnabled(channel, enabled));
 
-    SignalDatabase.recipients().setNotificationChannel(recipient.getId(), success ? newChannelId : null);
+    PirtchDatabase.recipients().setNotificationChannel(recipient.getId(), success ? newChannelId : null);
     ensureCustomChannelConsistency();
   }
 
@@ -525,7 +525,7 @@ public class NotificationChannels {
 
       if (channel.isPresent()) {
         Log.i(TAG, "Conversation channel created outside of app, while running. Update " + recipient.getId() + " to use '" + channel.get().getId() + "'");
-        SignalDatabase.recipients().setNotificationChannel(recipient.getId(), channel.get().getId());
+        PirtchDatabase.recipients().setNotificationChannel(recipient.getId(), channel.get().getId());
         return true;
       }
     }
@@ -565,7 +565,7 @@ public class NotificationChannels {
     Log.d(TAG, "ensureCustomChannelConsistency()");
 
     NotificationManager                            notificationManager = ServiceUtil.getNotificationManager(context);
-    RecipientTable                                 db                  = SignalDatabase.recipients();
+    RecipientTable                                 db                  = PirtchDatabase.recipients();
     List<RecipientTable.RecipientNotificationData> customRecipients;
     Set<RecipientId>                               customRecipientIds  = new HashSet<>();
     Set<String>                                    customChannelIds    = new HashSet<>();
@@ -635,7 +635,7 @@ public class NotificationChannels {
     NotificationChannel lockedStatus                   = new NotificationChannel(LOCKED_STATUS, context.getString(R.string.NotificationChannel_locked_status), NotificationManager.IMPORTANCE_LOW);
     NotificationChannel other                          = new NotificationChannel(OTHER, context.getString(R.string.NotificationChannel_other), NotificationManager.IMPORTANCE_LOW);
     NotificationChannel voiceNotes                     = new NotificationChannel(VOICE_NOTES, context.getString(R.string.NotificationChannel_voice_notes), NotificationManager.IMPORTANCE_LOW);
-    NotificationChannel joinEvents                     = new NotificationChannel(JOIN_EVENTS, context.getString(R.string.NotificationChannel_contact_joined_signal), NotificationManager.IMPORTANCE_DEFAULT);
+    NotificationChannel joinEvents                     = new NotificationChannel(JOIN_EVENTS, context.getString(R.string.NotificationChannel_contact_joined_pirtch), NotificationManager.IMPORTANCE_DEFAULT);
     NotificationChannel background                     = new NotificationChannel(BACKGROUND, context.getString(R.string.NotificationChannel_background_connection), getDefaultBackgroundChannelImportance(notificationManager));
     NotificationChannel callStatus                     = new NotificationChannel(CALL_STATUS, context.getString(R.string.NotificationChannel_call_status), NotificationManager.IMPORTANCE_LOW);
     NotificationChannel appAlerts                      = new NotificationChannel(APP_ALERTS, context.getString(R.string.NotificationChannel_critical_app_alerts), NotificationManager.IMPORTANCE_HIGH);
@@ -644,9 +644,9 @@ public class NotificationChannels {
     NotificationChannel unreadReminders                = new NotificationChannel(UNREAD_REMINDERS, context.getString(R.string.NotificationChannel_unread_reminders), NotificationManager.IMPORTANCE_DEFAULT);
 
     messages.setGroup(CATEGORY_MESSAGES);
-    setVibrationEnabled(messages, SignalStore.settings().isMessageVibrateEnabled());
-    messages.setSound(SignalStore.settings().getMessageNotificationSound(), getRingtoneAudioAttributes());
-    setLedPreference(messages, SignalStore.settings().getMessageLedColor());
+    setVibrationEnabled(messages, PirtchStore.settings().isMessageVibrateEnabled());
+    messages.setSound(PirtchStore.settings().getMessageNotificationSound(), getRingtoneAudioAttributes());
+    setLedPreference(messages, PirtchStore.settings().getMessageLedColor());
 
     calls.setShowBadge(false);
     backups.setShowBadge(false);
@@ -708,7 +708,7 @@ public class NotificationChannels {
 
     if (oldVersion < Version.AUDIO_ATTRIBUTE_CHANGE) {
       Context context                       = AppDependencies.getApplication();
-      int     existingMessageChannelVersion = SignalStore.misc().getNotificationMessagesChannelVersion();
+      int     existingMessageChannelVersion = PirtchStore.misc().getNotificationMessagesChannelVersion();
       int     newMessageChannelVersion      = existingMessageChannelVersion + 1;
       String  existingChannelId             = "messages_" + existingMessageChannelVersion;
       String  newChannelId                  = "messages_" + newMessageChannelVersion;
@@ -733,7 +733,7 @@ public class NotificationChannels {
 
         notificationManager.createNotificationChannel(newChannel);
 
-        SignalStore.misc().setNotificationMessagesChannelVersion(newMessageChannelVersion);
+        PirtchStore.misc().setNotificationMessagesChannelVersion(newMessageChannelVersion);
       }
     }
   }
@@ -785,7 +785,7 @@ public class NotificationChannels {
   @WorkerThread
   @TargetApi(26)
   private void updateAllRecipientChannelLedColors(@NonNull NotificationManager notificationManager, @NonNull String color) {
-    RecipientTable database = SignalDatabase.recipients();
+    RecipientTable database = PirtchDatabase.recipients();
 
     database.getRecipientsWithNotificationChannels()
             .stream()
@@ -802,12 +802,12 @@ public class NotificationChannels {
   @TargetApi(26)
   private void updateMessageChannel(@NonNull ChannelUpdater updater) {
     NotificationManager notificationManager = ServiceUtil.getNotificationManager(context);
-    int existingVersion                     = SignalStore.misc().getNotificationMessagesChannelVersion();
+    int existingVersion                     = PirtchStore.misc().getNotificationMessagesChannelVersion();
     int newVersion                          = existingVersion + 1;
 
     Log.i(TAG, "Updating message channel from version " + existingVersion + " to " + newVersion);
     if (updateExistingChannel(notificationManager, getMessagesChannelId(existingVersion), getMessagesChannelId(newVersion), updater)) {
-      SignalStore.misc().setNotificationMessagesChannelVersion(newVersion);
+      PirtchStore.misc().setNotificationMessagesChannelVersion(newVersion);
     } else {
       onCreate(notificationManager);
     }

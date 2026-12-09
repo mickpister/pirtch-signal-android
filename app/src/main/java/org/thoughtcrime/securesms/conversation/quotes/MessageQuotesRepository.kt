@@ -3,13 +3,13 @@ package org.thoughtcrime.securesms.conversation.quotes
 import android.app.Application
 import androidx.annotation.WorkerThread
 import io.reactivex.rxjava3.core.Observable
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.conversation.ConversationMessage
 import org.thoughtcrime.securesms.conversation.ConversationMessage.ConversationMessageFactory
 import org.thoughtcrime.securesms.conversation.v2.data.AttachmentHelper
 import org.thoughtcrime.securesms.conversation.v2.data.ReactionHelper
 import org.thoughtcrime.securesms.database.DatabaseObserver
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.MessageId
 import org.thoughtcrime.securesms.database.model.MessageRecord
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord
@@ -28,7 +28,7 @@ class MessageQuotesRepository {
    */
   fun getMessagesInQuoteChain(application: Application, messageId: MessageId): Observable<List<ConversationMessage>> {
     return Observable.create { emitter ->
-      val threadId: Long = SignalDatabase.messages.getThreadIdForMessage(messageId.id)
+      val threadId: Long = PirtchDatabase.messages.getThreadIdForMessage(messageId.id)
       if (threadId < 0) {
         Log.w(TAG, "Could not find a threadId for $messageId!")
         emitter.onNext(emptyList())
@@ -47,19 +47,19 @@ class MessageQuotesRepository {
 
   @WorkerThread
   private fun getMessagesInQuoteChainSync(application: Application, messageId: MessageId): List<ConversationMessage> {
-    val rootMessageId: MessageId = SignalDatabase.messages.getRootOfQuoteChain(messageId)
+    val rootMessageId: MessageId = PirtchDatabase.messages.getRootOfQuoteChain(messageId)
 
-    var originalRecord: MessageRecord? = SignalDatabase.messages.getMessageRecordOrNull(rootMessageId.id)
+    var originalRecord: MessageRecord? = PirtchDatabase.messages.getMessageRecordOrNull(rootMessageId.id)
 
     if (originalRecord == null) {
       return emptyList()
     }
 
-    var replyRecords: List<MessageRecord> = SignalDatabase.messages.getAllMessagesThatQuote(rootMessageId)
+    var replyRecords: List<MessageRecord> = PirtchDatabase.messages.getAllMessagesThatQuote(rootMessageId)
 
     val reactionHelper = ReactionHelper()
     val attachmentHelper = AttachmentHelper()
-    val threadRecipient = requireNotNull(SignalDatabase.threads.getRecipientForThreadId(originalRecord.threadId))
+    val threadRecipient = requireNotNull(PirtchDatabase.threads.getRecipientForThreadId(originalRecord.threadId))
 
     reactionHelper.addAll(replyRecords)
     attachmentHelper.addAll(replyRecords)
@@ -82,7 +82,7 @@ class MessageQuotesRepository {
       .map { ConversationMessageFactory.createWithUnresolvedData(application, it, threadRecipient) }
 
     if (originalRecord.isPaymentNotification) {
-      originalRecord = SignalDatabase.payments.updateMessageWithPayment(originalRecord)
+      originalRecord = PirtchDatabase.payments.updateMessageWithPayment(originalRecord)
     }
 
     originalRecord = ReactionHelper()

@@ -3,20 +3,20 @@ package org.thoughtcrime.securesms.components.settings.app.subscription
 import androidx.annotation.WorkerThread
 import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.schedulers.Schedulers
-import org.signal.core.models.badges.Badge
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
-import org.signal.core.util.money.FiatMoney
-import org.signal.donations.PaymentSourceType
+import org.pirtch.core.models.badges.Badge
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.money.FiatMoney
+import org.pirtch.donations.PaymentSourceType
 import org.thoughtcrime.securesms.components.settings.app.subscription.boost.Boost
 import org.thoughtcrime.securesms.components.settings.app.subscription.errors.DonationError
 import org.thoughtcrime.securesms.components.settings.app.subscription.errors.DonationErrorSource
 import org.thoughtcrime.securesms.database.InAppPaymentTable
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.RecipientTable
-import org.thoughtcrime.securesms.database.SignalDatabase
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
 import org.thoughtcrime.securesms.jobs.InAppPaymentOneTimeContextJob
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.recipients.Recipient
 import java.util.Currency
 import java.util.Locale
@@ -76,7 +76,7 @@ object OneTimeInAppPaymentRepository {
    * based on platform and payment method availability.
    */
   fun getBoosts(): Single<Map<Currency, List<Boost>>> {
-    return Single.fromCallable { SignalNetwork.donationsService.getDonationsConfiguration(Locale.getDefault()) }
+    return Single.fromCallable { PirtchNetwork.donationsService.getDonationsConfiguration(Locale.getDefault()) }
       .subscribeOn(Schedulers.io())
       .timeout(InAppPaymentsRepository.DONATIONS_CONFIGURATION_TIMEOUT_SECONDS, TimeUnit.SECONDS)
       .flatMap { it.flattenResult() }
@@ -90,12 +90,12 @@ object OneTimeInAppPaymentRepository {
   }
 
   /**
-   * Get the one-time donation badge from the Signal service
+   * Get the one-time donation badge from the Pirtch service
    */
   fun getBoostBadge(): Single<Badge> {
     return Single
       .fromCallable {
-        SignalNetwork.donationsService
+        PirtchNetwork.donationsService
           .getDonationsConfiguration(Locale.getDefault())
       }
       .subscribeOn(Schedulers.io())
@@ -106,10 +106,10 @@ object OneTimeInAppPaymentRepository {
 
   /**
    * Get a map of [Currency] to [FiatMoney] representing minimum donation amounts from the
-   * signal service. This is scheduled on the io thread-pool.
+   * pirtch service. This is scheduled on the io thread-pool.
    */
   fun getMinimumDonationAmounts(): Single<Map<Currency, FiatMoney>> {
-    return Single.fromCallable { SignalNetwork.donationsService.getDonationsConfiguration(Locale.getDefault()) }
+    return Single.fromCallable { PirtchNetwork.donationsService.getDonationsConfiguration(Locale.getDefault()) }
       .subscribeOn(Schedulers.io())
       .timeout(InAppPaymentsRepository.DONATIONS_CONFIGURATION_TIMEOUT_SECONDS, TimeUnit.SECONDS)
       .flatMap { it.flattenResult() }
@@ -127,7 +127,7 @@ object OneTimeInAppPaymentRepository {
     paymentIntentId: String
   ) {
     Log.d(TAG, "Confirmed payment intent. Submitting badge reimbursement job chain.", true)
-    SignalDatabase.inAppPayments.update(
+    PirtchDatabase.inAppPayments.update(
       inAppPayment = inAppPayment.copy(
         data = inAppPayment.data.newBuilder().redemption(
           redemption = InAppPaymentData.RedemptionState(

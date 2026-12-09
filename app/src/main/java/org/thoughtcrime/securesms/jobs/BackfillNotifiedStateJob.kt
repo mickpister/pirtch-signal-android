@@ -1,10 +1,10 @@
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.database.fullWalCheckpoint
-import org.signal.core.database.update
-import org.signal.core.util.logging.Log
+import org.pirtch.core.database.fullWalCheckpoint
+import org.pirtch.core.database.update
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.database.MessageTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import kotlin.time.Duration.Companion.seconds
@@ -60,7 +60,7 @@ class BackfillNotifiedStateJob private constructor(parameters: Parameters) : Job
     }
 
     Log.i(TAG, "Backfill complete. Attempting to shrink WAL")
-    if (!SignalDatabase.writableDatabase.fullWalCheckpoint()) {
+    if (!PirtchDatabase.writableDatabase.fullWalCheckpoint()) {
       Log.w(TAG, "Failed to do a full WAL checkpoint after finished backfill.")
     }
 
@@ -72,7 +72,7 @@ class BackfillNotifiedStateJob private constructor(parameters: Parameters) : Job
    * rows updated, which is 0 once there is nothing left to clean up.
    */
   private fun updateBatch(): Int {
-    return SignalDatabase.writableDatabase
+    return PirtchDatabase.writableDatabase
       .update(MessageTable.TABLE_NAME)
       .values(MessageTable.NOTIFIED to 1)
       .where(

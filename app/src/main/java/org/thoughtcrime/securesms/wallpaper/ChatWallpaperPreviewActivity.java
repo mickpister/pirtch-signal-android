@@ -12,18 +12,18 @@ import androidx.viewpager2.widget.ViewPager2;
 
 import java.util.stream.Collectors;
 
-import org.signal.core.models.recipients.RecipientId;
+import org.pirtch.core.models.recipients.RecipientId;
 import org.thoughtcrime.securesms.PassphraseRequiredActivity;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.conversation.colors.ChatColors;
 import org.thoughtcrime.securesms.conversation.colors.ColorizerView;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.util.DynamicNoActionBarTheme;
 import org.thoughtcrime.securesms.util.DynamicTheme;
 import org.thoughtcrime.securesms.util.FullscreenHelper;
 import org.thoughtcrime.securesms.util.Projection;
-import org.signal.core.ui.util.ViewUtil;
+import org.pirtch.core.ui.util.ViewUtil;
 import org.thoughtcrime.securesms.util.WindowUtil;
 import org.thoughtcrime.securesms.util.adapter.mapping.MappingModel;
 
@@ -96,7 +96,7 @@ public class ChatWallpaperPreviewActivity extends PassphraseRequiredActivity {
                  addUpdateBubbleColorListeners(recipient.getChatColors(), selected.getAutoChatColors());
                });
     } else {
-      addUpdateBubbleColorListeners(SignalStore.chatColors().getChatColors(), selected.getAutoChatColors());
+      addUpdateBubbleColorListeners(PirtchStore.chatColors().getChatColors(), selected.getAutoChatColors());
     }
 
     new FullscreenHelper(this).showSystemUI();

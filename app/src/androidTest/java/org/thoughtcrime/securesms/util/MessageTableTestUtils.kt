@@ -2,7 +2,7 @@ package org.thoughtcrime.securesms.util
 
 import org.thoughtcrime.securesms.database.MessageTable
 import org.thoughtcrime.securesms.database.MessageTypes
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.MessageRecord
 
 /**
@@ -11,7 +11,7 @@ import org.thoughtcrime.securesms.database.model.MessageRecord
 object MessageTableTestUtils {
 
   fun getMessages(threadId: Long): List<MessageRecord> {
-    return MessageTable.mmsReaderFor(SignalDatabase.messages.getConversation(threadId)).use {
+    return MessageTable.mmsReaderFor(PirtchDatabase.messages.getConversation(threadId)).use {
       it.toList()
     }
   }

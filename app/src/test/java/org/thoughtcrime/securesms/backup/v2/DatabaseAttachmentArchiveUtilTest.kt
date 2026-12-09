@@ -18,19 +18,19 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.models.backup.MediaRootBackupKey
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.util.Base64
+import org.pirtch.remoteconfig.RemoteConfig
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.backup.MediaRootBackupKey
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.util.Base64
-import org.signal.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.attachments.Cdn
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment
 import org.thoughtcrime.securesms.database.AttachmentTable
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
-import org.thoughtcrime.securesms.testutil.MockSignalStoreRule
+import org.thoughtcrime.securesms.testutil.MockPirtchStoreRule
 
 /**
  * Covers which archive CDN ends up in the pointer we download from. A restore that reaches for the wrong CDN gets a 404, and
@@ -46,14 +46,14 @@ class DatabaseAttachmentArchiveUtilTest {
   }
 
   @get:Rule
-  val mockSignalStore = MockSignalStoreRule()
+  val mockPirtchStore = MockPirtchStoreRule()
 
   @get:Rule
   val appDependencies = MockAppDependenciesRule()
 
   @Before
   fun setUp() {
-    every { SignalStore.backup.mediaRootBackupKey } returns MediaRootBackupKey(ByteArray(32))
+    every { PirtchStore.backup.mediaRootBackupKey } returns MediaRootBackupKey(ByteArray(32))
     coEvery { AppDependencies.archiveService.getArchivedMediaCdnPath() } returns "backups/media".right()
 
     mockkObject(RemoteConfig)

@@ -14,7 +14,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * database 'read' flag as well as decrements the unread count in the thread databse.
  */
 @Suppress("ClassName")
-object V221_AddReadColumnToCallEventsTable : SignalDatabaseMigration {
+object V221_AddReadColumnToCallEventsTable : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("ALTER TABLE call ADD COLUMN read INTEGER DEFAULT 1")
 

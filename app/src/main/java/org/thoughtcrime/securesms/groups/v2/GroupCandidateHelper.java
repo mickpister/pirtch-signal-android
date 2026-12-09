@@ -3,18 +3,18 @@ package org.thoughtcrime.securesms.groups.v2;
 import androidx.annotation.NonNull;
 import androidx.annotation.WorkerThread;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.logging.Log;
 import org.signal.libsignal.zkgroup.profiles.ExpiringProfileKeyCredential;
 import org.thoughtcrime.securesms.database.RecipientTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.util.ProfileUtil;
-import org.whispersystems.signalservice.api.SignalServiceAccountManager;
-import org.whispersystems.signalservice.api.groupsv2.GroupCandidate;
-import org.whispersystems.signalservice.api.push.exceptions.NotFoundException;
-import org.signal.core.models.ServiceId;
+import org.whispersystems.pirtchservice.api.PirtchServiceAccountManager;
+import org.whispersystems.pirtchservice.api.groupsv2.GroupCandidate;
+import org.whispersystems.pirtchservice.api.push.exceptions.NotFoundException;
+import org.pirtch.core.models.ServiceId;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -25,12 +25,12 @@ import java.util.Optional;
 import java.util.Set;
 
 public class GroupCandidateHelper {
-  private final SignalServiceAccountManager signalServiceAccountManager;
+  private final PirtchServiceAccountManager pirtchServiceAccountManager;
   private final RecipientTable              recipientTable;
 
   public GroupCandidateHelper() {
-    signalServiceAccountManager = AppDependencies.getSignalServiceAccountManager();
-    recipientTable              = SignalDatabase.recipients();
+    pirtchServiceAccountManager = AppDependencies.getPirtchServiceAccountManager();
+    recipientTable              = PirtchDatabase.recipients();
   }
 
   private static final String TAG = Log.tag(GroupCandidateHelper.class);

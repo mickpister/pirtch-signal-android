@@ -26,15 +26,15 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
-import org.signal.core.models.badges.Badge
-import org.signal.core.ui.compose.BottomSheets
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.ComposeBottomSheetDialogFragment
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Texts
-import org.signal.core.ui.util.SpanUtil
-import org.signal.core.ui.viewModel
+import org.pirtch.core.models.badges.Badge
+import org.pirtch.core.ui.compose.BottomSheets
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.ComposeBottomSheetDialogFragment
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Texts
+import org.pirtch.core.ui.util.SpanUtil
+import org.pirtch.core.ui.viewModel
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.badges.Badges
 import org.thoughtcrime.securesms.components.settings.app.AppSettingsActivity
@@ -97,7 +97,7 @@ fun DonationPendingBottomSheetContentPreview() {
         badge = Badge(
           id = "",
           category = Badge.Category.Donor,
-          name = "Signal Star",
+          name = "Pirtch Star",
           description = "",
           imageUrl = Uri.EMPTY,
           imageDensity = "",

@@ -16,7 +16,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.thoughtcrime.securesms.testing.JdbcSqliteDatabase
-import org.thoughtcrime.securesms.testing.TestSignalDatabase
+import org.thoughtcrime.securesms.testing.TestPirtchDatabase
 
 @RunWith(RobolectricTestRunner::class)
 @Config(manifest = Config.NONE, application = Application::class)
@@ -34,21 +34,21 @@ class DatabaseTableTest {
 
   @Test
   fun snapshotDatabasesDoNotRegisterTheirTables() {
-    createDatabase(SignalDatabase.DATABASE_NAME)
+    createDatabase(PirtchDatabase.DATABASE_NAME)
 
     val recipientTableCount = DatabaseTable.recipientIdDatabaseTables.size
     val threadTableCount = DatabaseTable.threadIdDatabaseTables.size
     assertTrue(recipientTableCount > 0)
     assertTrue(threadTableCount > 0)
 
-    createDatabase("remote-signal-snapshot.db")
+    createDatabase("remote-pirtch-snapshot.db")
 
     assertEquals(recipientTableCount, DatabaseTable.recipientIdDatabaseTables.size)
     assertEquals(threadTableCount, DatabaseTable.threadIdDatabaseTables.size)
   }
 
-  private fun createDatabase(name: String): TestSignalDatabase {
+  private fun createDatabase(name: String): TestPirtchDatabase {
     val db = JdbcSqliteDatabase.createInMemory()
-    return TestSignalDatabase(ApplicationProvider.getApplicationContext(), db, db, name)
+    return TestPirtchDatabase(ApplicationProvider.getApplicationContext(), db, db, name)
   }
 }

@@ -44,13 +44,13 @@ import org.thoughtcrime.securesms.components.BoldSelectionTabItem;
 import org.thoughtcrime.securesms.components.ControllableTabLayout;
 import org.thoughtcrime.securesms.database.MediaTable;
 import org.thoughtcrime.securesms.database.MediaTable.Sorting;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.loaders.MediaLoader;
 import org.thoughtcrime.securesms.util.DynamicNoActionBarTheme;
 import org.thoughtcrime.securesms.util.DynamicTheme;
 import org.thoughtcrime.securesms.util.SystemWindowInsetsSetter;
-import org.signal.core.util.concurrent.SimpleTask;
-import org.signal.remoteconfig.RemoteConfig;
+import org.pirtch.core.util.concurrent.SimpleTask;
+import org.pirtch.remoteconfig.RemoteConfig;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -212,7 +212,7 @@ public final class MediaOverviewActivity extends PassphraseRequiredActivity {
     if (threadId == MediaTable.ALL_THREADS) {
       getSupportActionBar().setTitle(R.string.MediaOverviewActivity_All_storage_use);
     } else {
-      SimpleTask.run(() -> SignalDatabase.threads().getRecipientForThreadId(threadId),
+      SimpleTask.run(() -> PirtchDatabase.threads().getRecipientForThreadId(threadId),
         (recipient) -> {
           if (recipient != null) {
             getSupportActionBar().setTitle(recipient.getDisplayName(this));

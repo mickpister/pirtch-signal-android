@@ -11,16 +11,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.activityViewModels
 import com.google.android.material.snackbar.Snackbar
-import org.signal.core.ui.compose.ComposeDialogFragment
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.initializeScreenshotSecurity
-import org.signal.core.util.logging.Log
+import org.pirtch.core.ui.compose.ComposeDialogFragment
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.initializeScreenshotSecurity
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.MainActivity
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.snackbars.SnackbarState
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.main.MainNavigationViewModel
 import org.thoughtcrime.securesms.main.MainSnackbarHostKey
 
@@ -52,8 +52,8 @@ class AssistantScreenSecurityTurnOffDialog : ComposeDialogFragment() {
 
   private fun turnOffScreenSecurity() {
     Log.i(TAG, "User turned off screen security.")
-    SignalStore.settings.isScreenSecurityEnabled = false
-    SignalStore.settings.assistantScreenSecurityDeclinedAt = System.currentTimeMillis()
+    PirtchStore.settings.isScreenSecurityEnabled = false
+    PirtchStore.settings.assistantScreenSecurityDeclinedAt = System.currentTimeMillis()
 
     val activity = requireActivity()
     activity.window.initializeScreenshotSecurity()

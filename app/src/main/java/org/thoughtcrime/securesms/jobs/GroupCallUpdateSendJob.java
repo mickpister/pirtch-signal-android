@@ -4,11 +4,11 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.logging.Log;
 import org.signal.libsignal.protocol.NoSessionException;
 import org.thoughtcrime.securesms.database.GroupTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.model.RecipientRecord;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.groups.GroupId;
@@ -22,11 +22,11 @@ import org.thoughtcrime.securesms.recipients.RecipientUtil;
 import org.thoughtcrime.securesms.transport.RetryLaterException;
 import org.thoughtcrime.securesms.transport.UndeliverableMessageException;
 import org.thoughtcrime.securesms.util.GroupUtil;
-import org.whispersystems.signalservice.api.crypto.ContentHint;
-import org.whispersystems.signalservice.api.crypto.UntrustedIdentityException;
-import org.whispersystems.signalservice.api.messages.SendMessageResult;
-import org.whispersystems.signalservice.api.messages.SignalServiceDataMessage;
-import org.whispersystems.signalservice.api.push.exceptions.ServerRejectedException;
+import org.whispersystems.pirtchservice.api.crypto.ContentHint;
+import org.whispersystems.pirtchservice.api.crypto.UntrustedIdentityException;
+import org.whispersystems.pirtchservice.api.messages.SendMessageResult;
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceDataMessage;
+import org.whispersystems.pirtchservice.api.push.exceptions.ServerRejectedException;
 
 import java.io.IOException;
 import java.util.List;
@@ -58,13 +58,13 @@ public class GroupCallUpdateSendJob extends BaseJob {
 
   @WorkerThread
   public static @NonNull GroupCallUpdateSendJob create(@NonNull RecipientId recipientId, @Nullable String eraId) {
-    RecipientRecord conversationRecipient = SignalDatabase.recipients().getRecord(recipientId);
+    RecipientRecord conversationRecipient = PirtchDatabase.recipients().getRecord(recipientId);
 
     if (conversationRecipient.getGroupId() == null || !conversationRecipient.getGroupId().isV2()) {
       throw new AssertionError("We have a recipient, but it's not a V2 Group");
     }
 
-    List<RecipientId> recipientIds = RecipientUtil.getEligibleForSending(Recipient.resolvedList(SignalDatabase.groups().getGroupMemberIds(conversationRecipient.getGroupId(), GroupTable.MemberSet.FULL_MEMBERS_EXCLUDING_SELF))).stream()
+    List<RecipientId> recipientIds = RecipientUtil.getEligibleForSending(Recipient.resolvedList(PirtchDatabase.groups().getGroupMemberIds(conversationRecipient.getGroupId(), GroupTable.MemberSet.FULL_MEMBERS_EXCLUDING_SELF))).stream()
                                                   .map(Recipient::getId).collect(Collectors.toList());
 
     return new GroupCallUpdateSendJob(recipientId,
@@ -117,18 +117,18 @@ public class GroupCallUpdateSendJob extends BaseJob {
       throw new NotPushRegisteredException();
     }
 
-    if (!SignalDatabase.recipients().containsId(recipientId)) {
+    if (!PirtchDatabase.recipients().containsId(recipientId)) {
       Log.w(TAG, "Missing recipient record for id.");
       return;
     }
 
-    RecipientRecord conversationRecipient = SignalDatabase.recipients().getRecord(recipientId);
+    RecipientRecord conversationRecipient = PirtchDatabase.recipients().getRecord(recipientId);
 
     if (conversationRecipient.getGroupId() == null || !conversationRecipient.getGroupId().isV2()) {
       throw new AssertionError("We have a recipient, but it's not a V2 Group");
     }
 
-    if (!SignalDatabase.groups().isActive(conversationRecipient.getGroupId())) {
+    if (!PirtchDatabase.groups().isActive(conversationRecipient.getGroupId())) {
       Log.w(TAG, "Not sending group call update to terminated or inactive group.");
       return;
     }
@@ -177,13 +177,13 @@ public class GroupCallUpdateSendJob extends BaseJob {
   private @NonNull List<Recipient> deliver(@NonNull GroupId groupId, @NonNull List<Recipient> destinations)
       throws IOException, UntrustedIdentityException, NoSessionException, UndeliverableMessageException
   {
-    SignalServiceDataMessage.Builder dataMessageBuilder = SignalServiceDataMessage.newBuilder()
+    PirtchServiceDataMessage.Builder dataMessageBuilder = PirtchServiceDataMessage.newBuilder()
                                                                                   .withTimestamp(System.currentTimeMillis())
-                                                                                  .withGroupCallUpdate(new SignalServiceDataMessage.GroupCallUpdate(eraId));
+                                                                                  .withGroupCallUpdate(new PirtchServiceDataMessage.GroupCallUpdate(eraId));
 
     GroupUtil.setDataMessageGroupContext(context, dataMessageBuilder, groupId.requirePush());
 
-    SignalServiceDataMessage dataMessage         = dataMessageBuilder.build();
+    PirtchServiceDataMessage dataMessage         = dataMessageBuilder.build();
     List<Recipient>          nonSelfDestinations = destinations.stream().filter(r -> !r.isSelf()).collect(Collectors.toList());
     boolean                  includesSelf        = nonSelfDestinations.size() != destinations.size();
     List<SendMessageResult>  results             = GroupSendUtil.sendUnresendableDataMessage(context,
@@ -196,7 +196,7 @@ public class GroupCallUpdateSendJob extends BaseJob {
                                                                                              null);
 
     if (includesSelf) {
-      results.add(AppDependencies.getSignalServiceMessageSender().sendSyncMessage(dataMessage));
+      results.add(AppDependencies.getPirtchServiceMessageSender().sendSyncMessage(dataMessage));
       syncTimestamp = dataMessage.getTimestamp();
     }
 

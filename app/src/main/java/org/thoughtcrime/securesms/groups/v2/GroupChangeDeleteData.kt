@@ -5,13 +5,13 @@
 
 package org.thoughtcrime.securesms.groups.v2
 
-import org.signal.core.models.ServiceId
-import org.signal.core.util.logging.Log
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroup
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroupChange
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.util.logging.Log
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroupChange
 import org.thoughtcrime.securesms.util.Environment
-import org.whispersystems.signalservice.api.push.ServiceIds
-import org.whispersystems.signalservice.internal.push.GroupContextV2
+import org.whispersystems.pirtchservice.api.push.ServiceIds
+import org.whispersystems.pirtchservice.internal.push.GroupContextV2
 
 /**
  * [GroupContextV2.DeleteData] is not covered by the server signature, so it is only trusted from the change's editor.

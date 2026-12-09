@@ -9,8 +9,8 @@ import com.bumptech.glide.load.DataSource
 import com.bumptech.glide.load.engine.GlideException
 import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.Target
-import org.signal.core.util.logging.Log
-import org.signal.glide.decryptableuri.DecryptableUri
+import org.pirtch.core.util.logging.Log
+import org.pirtch.glide.decryptableuri.DecryptableUri
 import org.thoughtcrime.securesms.stories.viewer.page.StoryCache
 import org.thoughtcrime.securesms.stories.viewer.page.StoryDisplay
 

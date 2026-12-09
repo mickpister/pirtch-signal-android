@@ -29,7 +29,7 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="7dp"
         android:gravity="center_horizontal"
-        android:textAppearance="@style/TextAppearance.Signal.Title1"
+        android:textAppearance="@style/TextAppearance.Pirtch.Title1"
         app:layout_constraintBottom_toTopOf="@id/kbs_splash_description"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -52,7 +52,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/kbs_splash_primary_action"
-        style="@style/Signal.Widget.Button.Large.Primary"
+        style="@style/Pirtch.Widget.Button.Large.Primary"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="32dp"
@@ -67,7 +67,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/kbs_splash_secondary_action"
-        style="@style/Signal.Widget.Button.Large.Secondary"
+        style="@style/Pirtch.Widget.Button.Large.Secondary"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="32dp"

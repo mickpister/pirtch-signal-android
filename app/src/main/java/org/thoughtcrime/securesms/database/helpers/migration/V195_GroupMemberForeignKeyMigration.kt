@@ -6,11 +6,11 @@
 package org.thoughtcrime.securesms.database.helpers.migration
 
 import android.app.Application
-import org.signal.core.database.SqlUtil
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToList
-import org.signal.core.util.requireLong
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.requireLong
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 
 /**
@@ -18,7 +18,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * different features which would require that relation in the future.
  */
 @Suppress("ClassName")
-object V195_GroupMemberForeignKeyMigration : SignalDatabaseMigration {
+object V195_GroupMemberForeignKeyMigration : PirtchDatabaseMigration {
 
   private val TAG = Log.tag(V195_GroupMemberForeignKeyMigration::class.java)
 

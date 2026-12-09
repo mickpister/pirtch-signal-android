@@ -10,10 +10,10 @@ import kotlin.Pair;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.blurhash.BlurHash;
-import org.signal.core.models.media.TransformProperties;
-import org.signal.core.util.logging.Log;
-import org.signal.core.models.media.SentMediaQuality;
+import org.pirtch.blurhash.BlurHash;
+import org.pirtch.core.models.media.TransformProperties;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.core.models.media.SentMediaQuality;
 import org.thoughtcrime.securesms.util.MediaUtil;
 
 import java.io.IOException;

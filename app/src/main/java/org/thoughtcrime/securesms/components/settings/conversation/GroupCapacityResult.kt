@@ -1,7 +1,7 @@
 package org.thoughtcrime.securesms.components.settings.conversation
 
-import org.signal.core.models.recipients.RecipientId
-import org.signal.remoteconfig.SelectionLimits
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.remoteconfig.SelectionLimits
 import org.thoughtcrime.securesms.ContactSelectionListFragment
 
 class GroupCapacityResult(

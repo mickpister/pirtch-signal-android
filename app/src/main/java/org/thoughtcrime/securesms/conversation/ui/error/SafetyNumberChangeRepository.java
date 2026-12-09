@@ -8,17 +8,17 @@ import androidx.annotation.WorkerThread;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.Util;
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.Util;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.logging.Log;
 import org.signal.libsignal.protocol.IdentityKey;
 import org.signal.libsignal.protocol.SignalProtocolAddress;
 import org.thoughtcrime.securesms.crypto.ReentrantSessionLock;
-import org.thoughtcrime.securesms.crypto.storage.SignalIdentityKeyStore;
+import org.thoughtcrime.securesms.crypto.storage.PirtchIdentityKeyStore;
 import org.thoughtcrime.securesms.database.IdentityTable;
 import org.thoughtcrime.securesms.database.NoSuchMessageException;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.documents.IdentityKeyMismatch;
 import org.thoughtcrime.securesms.database.model.IdentityRecord;
 import org.thoughtcrime.securesms.database.model.MessageId;
@@ -27,8 +27,8 @@ import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.safety.SafetyNumberRecipient;
 import org.thoughtcrime.securesms.sms.MessageSender;
-import org.whispersystems.signalservice.api.SignalSessionLock;
-import org.whispersystems.signalservice.api.push.SignalServiceAddress;
+import org.whispersystems.pirtchservice.api.PirtchSessionLock;
+import org.whispersystems.pirtchservice.api.push.PirtchServiceAddress;
 
 import java.util.Collection;
 import java.util.HashSet;
@@ -61,7 +61,7 @@ public final class SafetyNumberChangeRepository {
   public Single<TrustAndVerifyResult> trustOrVerifyChangedRecipientsAndResendRx(@NonNull List<SafetyNumberRecipient> safetyNumberRecipients, @NonNull MessageId messageId) {
     Log.d(TAG, "Trust or verify changed recipients and resend message: " + messageId + " for: " + Util.join(safetyNumberRecipients, ","));
     return Single.fromCallable(() -> {
-      MessageRecord messageRecord = SignalDatabase.messages().getMessageRecord(messageId.getId());
+      MessageRecord messageRecord = PirtchDatabase.messages().getMessageRecord(messageId.getId());
       return trustOrVerifyChangedRecipientsAndResendInternal(fromSafetyNumberRecipients(safetyNumberRecipients), messageRecord);
     }).subscribeOn(Schedulers.io());
   }
@@ -69,14 +69,14 @@ public final class SafetyNumberChangeRepository {
   @NonNull LiveData<TrustAndVerifyResult> trustOrVerifyChangedRecipients(@NonNull List<ChangedRecipient> changedRecipients) {
     Log.d(TAG, "Trust or verify changed recipients for: " + Util.join(changedRecipients, ","));
     MutableLiveData<TrustAndVerifyResult> liveData = new MutableLiveData<>();
-    SignalExecutors.BOUNDED.execute(() -> liveData.postValue(trustOrVerifyChangedRecipientsInternal(changedRecipients)));
+    PirtchExecutors.BOUNDED.execute(() -> liveData.postValue(trustOrVerifyChangedRecipientsInternal(changedRecipients)));
     return liveData;
   }
 
   @NonNull LiveData<TrustAndVerifyResult> trustOrVerifyChangedRecipientsAndResend(@NonNull List<ChangedRecipient> changedRecipients, @NonNull MessageRecord messageRecord) {
     Log.d(TAG, "Trust or verify changed recipients and resend message: " + messageRecord.getId() + " for: " + Util.join(changedRecipients, ","));
     MutableLiveData<TrustAndVerifyResult> liveData = new MutableLiveData<>();
-    SignalExecutors.BOUNDED.execute(() -> liveData.postValue(trustOrVerifyChangedRecipientsAndResendInternal(changedRecipients, messageRecord)));
+    PirtchExecutors.BOUNDED.execute(() -> liveData.postValue(trustOrVerifyChangedRecipientsAndResendInternal(changedRecipients, messageRecord)));
     return liveData;
   }
 
@@ -108,7 +108,7 @@ public final class SafetyNumberChangeRepository {
   @WorkerThread
   private @Nullable MessageRecord getMessageRecord(Long messageId, String messageType) {
     try {
-      return SignalDatabase.messages().getMessageRecord(messageId);
+      return PirtchDatabase.messages().getMessageRecord(messageId);
     } catch (NoSuchMessageException e) {
       Log.i(TAG, e);
     }
@@ -117,9 +117,9 @@ public final class SafetyNumberChangeRepository {
 
   @WorkerThread
   private TrustAndVerifyResult trustOrVerifyChangedRecipientsInternal(@NonNull List<ChangedRecipient> changedRecipients) {
-    SignalIdentityKeyStore identityStore = AppDependencies.getProtocolStore().aci().identities();
+    PirtchIdentityKeyStore identityStore = AppDependencies.getProtocolStore().aci().identities();
 
-    try (SignalSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
+    try (PirtchSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
       for (ChangedRecipient changedRecipient : changedRecipients) {
         IdentityRecord identityRecord = changedRecipient.getIdentityRecord();
 
@@ -146,9 +146,9 @@ public final class SafetyNumberChangeRepository {
       Log.d(TAG, "No changed recipients to process, will still process message record");
     }
 
-    try (SignalSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
+    try (PirtchSessionLock.Lock unused = ReentrantSessionLock.INSTANCE.acquire()) {
       for (ChangedRecipient changedRecipient : changedRecipients) {
-        SignalProtocolAddress mismatchAddress = changedRecipient.getRecipient().requireServiceId().toProtocolAddress(SignalServiceAddress.DEFAULT_DEVICE_ID);
+        SignalProtocolAddress mismatchAddress = changedRecipient.getRecipient().requireServiceId().toProtocolAddress(PirtchServiceAddress.DEFAULT_DEVICE_ID);
 
         IdentityKey newIdentityKey = messageRecord.getIdentityKeyMismatches()
                                                   .stream()
@@ -168,14 +168,14 @@ public final class SafetyNumberChangeRepository {
         }
 
         Log.d(TAG, "Saving identity for: " + changedRecipient.getRecipient().getId() + " " + newIdentityKey.hashCode());
-        SignalIdentityKeyStore.SaveResult result = AppDependencies.getProtocolStore().aci().identities().saveIdentity(mismatchAddress, newIdentityKey, true);
+        PirtchIdentityKeyStore.SaveResult result = AppDependencies.getProtocolStore().aci().identities().saveIdentity(mismatchAddress, newIdentityKey, true);
 
         Log.d(TAG, "Saving identity result: " + result);
-        if (result == SignalIdentityKeyStore.SaveResult.NO_CHANGE) {
+        if (result == PirtchIdentityKeyStore.SaveResult.NO_CHANGE) {
           Log.i(TAG, "Archiving sessions explicitly as they appear to be out of sync.");
-          AppDependencies.getProtocolStore().aci().sessions().archiveSessions(changedRecipient.getRecipient().getId(), SignalServiceAddress.DEFAULT_DEVICE_ID);
+          AppDependencies.getProtocolStore().aci().sessions().archiveSessions(changedRecipient.getRecipient().getId(), PirtchServiceAddress.DEFAULT_DEVICE_ID);
           AppDependencies.getProtocolStore().aci().sessions().archiveSiblingSessions(mismatchAddress);
-          SignalDatabase.senderKeyShared().deleteAllFor(changedRecipient.getRecipient().getId());
+          PirtchDatabase.senderKeyShared().deleteAllFor(changedRecipient.getRecipient().getId());
         }
       }
     }
@@ -199,7 +199,7 @@ public final class SafetyNumberChangeRepository {
       IdentityKey identityKey = changedRecipient.getIdentityRecord().getIdentityKey();
 
       if (messageRecord.isMms()) {
-        SignalDatabase.messages().removeMismatchedIdentity(messageRecord.getId(), id, identityKey);
+        PirtchDatabase.messages().removeMismatchedIdentity(messageRecord.getId(), id, identityKey);
 
         if (messageRecord.getToRecipient().isDistributionList() || messageRecord.getToRecipient().isPushGroup()) {
           resendIds.add(id);
@@ -207,7 +207,7 @@ public final class SafetyNumberChangeRepository {
           MessageSender.resend(context, messageRecord);
         }
       } else {
-        SignalDatabase.messages().removeMismatchedIdentity(messageRecord.getId(), id, identityKey);
+        PirtchDatabase.messages().removeMismatchedIdentity(messageRecord.getId(), id, identityKey);
 
         MessageSender.resend(context, messageRecord);
       }
@@ -231,7 +231,7 @@ public final class SafetyNumberChangeRepository {
       RecipientId id          = changedRecipient.getRecipient().getId();
       IdentityKey identityKey = changedRecipient.getIdentityRecord().getIdentityKey();
 
-      SignalDatabase.messages().removeMismatchedIdentity(messageRecord.getId(), id, identityKey);
+      PirtchDatabase.messages().removeMismatchedIdentity(messageRecord.getId(), id, identityKey);
       resendIds.add(id);
     }
 

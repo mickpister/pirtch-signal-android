@@ -21,14 +21,14 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.util.getSerializableCompat
-import org.signal.donations.InAppPaymentType
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.util.getSerializableCompat
+import org.pirtch.donations.InAppPaymentType
 import org.thoughtcrime.securesms.components.settings.app.subscription.donate.CheckoutFlowActivity
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.RemoteMegaphoneRecord
 import org.thoughtcrime.securesms.testing.InAppPaymentsRule
-import org.thoughtcrime.securesms.testing.SignalActivityRule
+import org.thoughtcrime.securesms.testing.PirtchActivityRule
 
 /**
  * Entry-path coverage for the donations remote megaphone: the megaphone shown on the conversation list
@@ -43,7 +43,7 @@ import org.thoughtcrime.securesms.testing.SignalActivityRule
 class DonationMegaphoneTest {
 
   @get:Rule
-  val harness = SignalActivityRule()
+  val harness = PirtchActivityRule()
 
   @get:Rule
   val iapRule = InAppPaymentsRule()
@@ -55,18 +55,18 @@ class DonationMegaphoneTest {
 
   @Before
   fun setUp() {
-    SignalDatabase.remoteMegaphones.debugRemoveAll()
+    PirtchDatabase.remoteMegaphones.debugRemoveAll()
   }
 
   @Test
   fun donateMegaphone_donateClick_opensOneTimeCheckout() {
     val record = donateMegaphoneRecord(conditionalId = null)
-    SignalDatabase.remoteMegaphones.insert(record)
+    PirtchDatabase.remoteMegaphones.insert(record)
 
     val controller = RecordingMegaphoneActionController()
 
     composeRule.setContent {
-      SignalTheme {
+      PirtchTheme {
         MegaphoneComponent(buildDonateMegaphone(record), controller)
       }
     }

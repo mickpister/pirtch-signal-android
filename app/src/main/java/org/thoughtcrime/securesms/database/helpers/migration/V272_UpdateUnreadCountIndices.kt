@@ -12,7 +12,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Updates a partial index for some performance-critical queries around unread counts.
  */
 @Suppress("ClassName")
-object V272_UpdateUnreadCountIndices : SignalDatabaseMigration {
+object V272_UpdateUnreadCountIndices : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("DROP INDEX message_thread_unread_count_index")
 

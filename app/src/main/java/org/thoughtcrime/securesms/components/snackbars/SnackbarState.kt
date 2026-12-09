@@ -6,8 +6,8 @@
 package org.thoughtcrime.securesms.components.snackbars
 
 import androidx.annotation.ColorRes
-import org.signal.core.ui.compose.Snackbars
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.compose.Snackbars
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Represents the state of a snackbar to be displayed.

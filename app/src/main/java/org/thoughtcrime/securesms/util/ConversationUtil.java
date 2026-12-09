@@ -14,19 +14,19 @@ import androidx.core.content.pm.ShortcutManagerCompat;
 
 import com.google.common.collect.Sets;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.R;
-import org.signal.appsettings.appicon.AppIconUtility;
+import org.pirtch.appsettings.appicon.AppIconUtility;
 import org.thoughtcrime.securesms.conversation.ConversationIntents;
 import org.thoughtcrime.securesms.database.GroupTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.groups.GroupId;
 import org.thoughtcrime.securesms.jobs.ConversationShortcutUpdateJob;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.notifications.NotificationChannels;
-import org.signal.core.ui.permissions.Permissions;
+import org.pirtch.core.ui.permissions.Permissions;
 import org.thoughtcrime.securesms.recipients.Recipient;
 
 import java.util.ArrayList;
@@ -95,7 +95,7 @@ public final class ConversationUtil {
    */
   @WorkerThread
   public static void ensureShortcutForRecipientSync(@NonNull Context context, @NonNull Recipient recipient) {
-    if (SignalStore.settings().getScreenLockEnabled()) {
+    if (PirtchStore.settings().getScreenLockEnabled()) {
       return;
     }
 
@@ -120,7 +120,7 @@ public final class ConversationUtil {
    * Clears the shortcuts tied to a given thread.
    */
   public static void clearShortcuts(@NonNull Context context, @NonNull Collection<RecipientId> recipientIds) {
-    SignalExecutors.BOUNDED.execute(() -> {
+    PirtchExecutors.BOUNDED.execute(() -> {
       ShortcutManagerCompat.removeLongLivedShortcuts(context, recipientIds.stream().filter(Objects::nonNull).map(ConversationUtil::getShortcutId).collect(Collectors.toList()));
     });
   }
@@ -248,7 +248,7 @@ public final class ConversationUtil {
   {
     Recipient resolved   = recipient.resolve();
     Person[]  persons    = buildPersons(context, resolved);
-    long      threadId   = SignalDatabase.threads().getOrCreateThreadIdFor(resolved);
+    long      threadId   = PirtchDatabase.threads().getOrCreateThreadIdFor(resolved);
     String    shortName  = resolved.isSelf() ? context.getString(R.string.note_to_self) : resolved.getShortDisplayName(context);
     String    longName   = resolved.isSelf() ? context.getString(R.string.note_to_self) : resolved.getDisplayName(context);
     String    shortcutId = getShortcutId(resolved);
@@ -299,7 +299,7 @@ public final class ConversationUtil {
    */
   @WorkerThread
   private static @NonNull Person[] buildPersonsForGroup(@NonNull Context context, @NonNull GroupId groupId) {
-    List<Recipient> members = SignalDatabase.groups().getGroupMembers(groupId, GroupTable.MemberSet.FULL_MEMBERS_EXCLUDING_SELF);
+    List<Recipient> members = PirtchDatabase.groups().getGroupMembers(groupId, GroupTable.MemberSet.FULL_MEMBERS_EXCLUDING_SELF);
 
     return members.stream().limit(MAX_SHORTCUT_PERSON_COUNT).map(member -> buildPersonWithoutIcon(context, member.resolve())).toArray(Person[]::new);
   }

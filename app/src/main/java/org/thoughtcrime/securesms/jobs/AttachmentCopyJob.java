@@ -3,12 +3,12 @@ package org.thoughtcrime.securesms.jobs;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.models.database.AttachmentId;
+import org.pirtch.core.models.database.AttachmentId;
 import org.thoughtcrime.securesms.database.AttachmentTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.jobmanager.JsonJobData;
 import org.thoughtcrime.securesms.jobmanager.Job;
-import org.signal.core.util.JsonUtils;
+import org.pirtch.core.util.JsonUtils;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -76,7 +76,7 @@ public class AttachmentCopyJob extends BaseJob {
 
   @Override
   protected void onRun() throws Exception {
-    AttachmentTable database = SignalDatabase.attachments();
+    AttachmentTable database = PirtchDatabase.attachments();
 
     for (AttachmentId destinationId : destinationIds) {
       database.copyAttachmentData(sourceId, destinationId);

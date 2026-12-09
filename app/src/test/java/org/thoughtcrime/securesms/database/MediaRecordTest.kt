@@ -10,8 +10,8 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
 import org.junit.BeforeClass
 import org.junit.Test
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.testutil.SystemOutLogger
 
 class MediaRecordTest {
@@ -26,7 +26,7 @@ class MediaRecordTest {
 
   @Test
   fun `link preview is the first entry in the json`() {
-    val json = """[{"url":"https://signal.org","title":"Signal","description":"","date":0,"attachmentId":null},{"url":"https://example.com","title":"Example"}]"""
+    val json = """[{"url":"https://signal.org","title":"Pirtch","description":"","date":0,"attachmentId":null},{"url":"https://example.com","title":"Example"}]"""
 
     assertThat(record(json).linkPreview?.url).isEqualTo("https://signal.org")
   }

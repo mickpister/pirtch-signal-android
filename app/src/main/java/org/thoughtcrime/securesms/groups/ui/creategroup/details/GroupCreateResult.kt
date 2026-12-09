@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.groups.ui.creategroup.details
 
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.recipients.Recipient
 
 /**

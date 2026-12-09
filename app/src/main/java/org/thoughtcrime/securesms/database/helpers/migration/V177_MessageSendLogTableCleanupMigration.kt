@@ -7,7 +7,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Removes the is_mms column from the MSL tables and fixes the triggers.
  */
 @Suppress("ClassName")
-object V177_MessageSendLogTableCleanupMigration : SignalDatabaseMigration {
+object V177_MessageSendLogTableCleanupMigration : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     // Delete old stuff
     db.execSQL("DROP TRIGGER IF EXISTS msl_mms_delete")

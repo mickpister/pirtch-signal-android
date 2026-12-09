@@ -5,8 +5,8 @@
 
 package org.thoughtcrime.securesms.groups.ui.creategroup.details
 
-import org.signal.core.models.media.Media
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.media.Media
+import org.pirtch.core.models.recipients.RecipientId
 
 sealed interface AddGroupDetailsEvent {
 

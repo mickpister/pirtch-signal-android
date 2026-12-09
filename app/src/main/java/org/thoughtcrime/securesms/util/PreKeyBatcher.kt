@@ -5,12 +5,12 @@
 
 package org.thoughtcrime.securesms.util
 
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.database.IdentityTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.storage.StorageSyncHelper.scheduleSyncForDataChange
-import org.whispersystems.signalservice.api.keys.PreKeyRepository
+import org.whispersystems.pirtchservice.api.keys.PreKeyRepository
 
 /**
  * Helper to batch recipient updates and storage sync when doing a large prekey fetch.
@@ -26,7 +26,7 @@ object PreKeyBatcher : PreKeyRepository.BatchHelper {
       IdentityTable.SUPPRESS_RECIPIENT_REFRESH.set(affected)
       block.run()
       if (!affected.isEmpty()) {
-        SignalDatabase.recipients.markNeedsSyncWithoutRefresh(affected)
+        PirtchDatabase.recipients.markNeedsSyncWithoutRefresh(affected)
       }
     } finally {
       IdentityTable.SUPPRESS_RECIPIENT_REFRESH.remove()

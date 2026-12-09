@@ -9,8 +9,8 @@ import android.net.Uri
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import org.signal.core.util.PendingIntentFlags
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.PendingIntentFlags
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.app.AppSettingsActivity
 import org.thoughtcrime.securesms.help.HelpFragment

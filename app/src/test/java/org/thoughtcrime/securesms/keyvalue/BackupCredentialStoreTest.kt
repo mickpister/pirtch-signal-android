@@ -17,8 +17,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.thoughtcrime.securesms.testutil.SignalStoreRule
-import org.whispersystems.signalservice.api.archive.ArchiveServiceCredential
+import org.thoughtcrime.securesms.testutil.PirtchStoreRule
+import org.whispersystems.pirtchservice.api.archive.ArchiveServiceCredential
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
@@ -28,13 +28,13 @@ import kotlin.time.Duration.Companion.hours
 class BackupCredentialStoreTest {
 
   @get:Rule
-  val signalStore = SignalStoreRule()
+  val pirtchStore = PirtchStoreRule()
 
   private val today: Duration = 20_000.days
 
   @Test
   fun `clearOlderThan removes days before the current one and keeps today and later`() {
-    val store = SignalStore.backup.messageCredentials
+    val store = PirtchStore.backup.messageCredentials
     store.add(listOf(credentialFor(today - 2.days), credentialFor(today - 1.days), credentialFor(today), credentialFor(today + 1.days)))
 
     store.clearOlderThan(today + 13.hours)
@@ -44,7 +44,7 @@ class BackupCredentialStoreTest {
 
   @Test
   fun `the credential for the current time survives a trim`() {
-    val store = SignalStore.backup.messageCredentials
+    val store = PirtchStore.backup.messageCredentials
     val now = today + 23.hours
     store.add(listOf(credentialFor(today - 1.days), credentialFor(today)))
 

@@ -6,17 +6,17 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import org.signal.appsettings.exportaccountdata.ExportAccountDataFormat
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.logging.Log
-import org.signal.core.util.serialization.SignalJson
+import org.pirtch.appsettings.exportaccountdata.ExportAccountDataFormat
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.serialization.PirtchJson
+import org.pirtch.network.api.AccountApiV2
 import org.signal.libsignal.net.RequestResult
-import org.signal.network.api.AccountApiV2
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.net.PirtchNetwork
 
 class ExportAccountDataRepository(
-  private val api: AccountApiV2 = SignalNetwork.accountApiV2
+  private val api: AccountApiV2 = PirtchNetwork.accountApiV2
 ) {
 
   companion object {
@@ -25,7 +25,7 @@ class ExportAccountDataRepository(
 
   suspend fun downloadAccountDataReport(format: ExportAccountDataFormat): GenerateReportResult {
     return when (val result = api.accountDataReport()) {
-      is RequestResult.Success -> withContext(SignalDispatchers.IO) {
+      is RequestResult.Success -> withContext(PirtchDispatchers.IO) {
         generateAccountDataReport(result.result, format == ExportAccountDataFormat.JSON)
       }
       is RequestResult.NonSuccess -> {
@@ -54,7 +54,7 @@ class ExportAccountDataRepository(
       fileName = "account-data.txt"
     }
 
-    val tree = SignalJson.decode<JsonElement>(report).getOrElse {
+    val tree = PirtchJson.decode<JsonElement>(report).getOrElse {
       Log.w(TAG, "The account data report wasn't valid JSON.", it.cause)
       return GenerateReportResult.Failed
     }

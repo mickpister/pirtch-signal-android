@@ -6,8 +6,8 @@
 package org.thoughtcrime.securesms.glide
 
 import android.net.Uri
-import org.signal.core.util.logging.Log
-import org.signal.glide.common.io.InputStreamFactory
+import org.pirtch.core.util.logging.Log
+import org.pirtch.glide.common.io.InputStreamFactory
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import java.io.InputStream
 

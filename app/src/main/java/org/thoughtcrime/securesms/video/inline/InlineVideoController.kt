@@ -13,8 +13,8 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.recyclerview.widget.RecyclerView
-import org.signal.core.util.logging.Log
-import org.signal.video.exo.ExoPlayerPool
+import org.pirtch.core.util.logging.Log
+import org.pirtch.video.exo.ExoPlayerPool
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 
 /**

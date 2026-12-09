@@ -36,17 +36,17 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Fragments
-import org.signal.core.util.DimensionUnit
-import org.signal.core.util.orNull
-import org.signal.remoteconfig.RemoteConfig
-import org.signal.remoteconfig.SelectionLimits
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Fragments
+import org.pirtch.core.util.DimensionUnit
+import org.pirtch.core.util.orNull
+import org.pirtch.remoteconfig.RemoteConfig
+import org.pirtch.remoteconfig.SelectionLimits
 import org.thoughtcrime.securesms.ContactSelectionListFragment
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.menu.ActionItem
-import org.thoughtcrime.securesms.components.menu.SignalContextMenu
+import org.thoughtcrime.securesms.components.menu.PirtchContextMenu
 import org.thoughtcrime.securesms.contacts.ContactSelectionDisplayMode
 import org.thoughtcrime.securesms.contacts.SelectedContact
 import org.thoughtcrime.securesms.contacts.paged.ChatType
@@ -59,7 +59,7 @@ import org.thoughtcrime.securesms.recipients.ui.RecipientPicker.DisplayMode.Comp
 import org.thoughtcrime.securesms.recipients.ui.RecipientPicker.KeyboardType
 import java.util.Optional
 import java.util.function.Consumer
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 private typealias AndroidKeyboardType = androidx.compose.ui.text.input.KeyboardType
 
@@ -240,7 +240,7 @@ private fun ContactSelectionListFragment.setUpCallbacks(
 
   if (callbacks.newConversation != null) {
     fragment.setNewConversationCallback(object : ContactSelectionListFragment.NewConversationCallback {
-      override fun onInvite() = callbacks.newConversation.onInviteToSignal()
+      override fun onInvite() = callbacks.newConversation.onInviteToPirtch()
       override fun onNewGroup(forceV1: Boolean) = callbacks.newConversation.onCreateNewGroup()
     })
   } else {
@@ -248,7 +248,7 @@ private fun ContactSelectionListFragment.setUpCallbacks(
   }
 
   if (callbacks.newCall != null) {
-    fragment.setNewCallCallback { callbacks.newCall.onInviteToSignal() }
+    fragment.setNewCallCallback { callbacks.newCall.onInviteToPirtch() }
   } else {
     fragment.setNewCallCallback(null)
   }
@@ -325,7 +325,7 @@ private suspend fun showItemContextMenu(
     val messageItem = ActionItem(
       iconRes = if (contactDelete) CoreUiR.drawable.symbol_chat_24 else CoreUiR.drawable.ic_chat_message_24,
       title = context.getString(R.string.NewConversationActivity__message),
-      tintRes = CoreUiR.color.signal_colorOnSurface,
+      tintRes = CoreUiR.color.pirtch_colorOnSurface,
       action = { callbacks.onMessage(recipient.id) }
     )
     add(messageItem)
@@ -334,7 +334,7 @@ private suspend fun showItemContextMenu(
       val voiceCallItem = ActionItem(
         iconRes = if (contactDelete) CoreUiR.drawable.symbol_phone_24 else R.drawable.ic_phone_right_24,
         title = context.getString(R.string.NewConversationActivity__audio_call),
-        tintRes = CoreUiR.color.signal_colorOnSurface,
+        tintRes = CoreUiR.color.pirtch_colorOnSurface,
         action = { callbacks.onVoiceCall(recipient) }
       )
       add(voiceCallItem)
@@ -344,7 +344,7 @@ private suspend fun showItemContextMenu(
       val videoCallItem = ActionItem(
         iconRes = if (contactDelete) CoreUiR.drawable.symbol_video_24 else R.drawable.ic_video_call_24,
         title = context.getString(R.string.NewConversationActivity__video_call),
-        tintRes = CoreUiR.color.signal_colorOnSurface,
+        tintRes = CoreUiR.color.pirtch_colorOnSurface,
         action = { callbacks.onVideoCall(recipient) }
       )
       add(videoCallItem)
@@ -354,7 +354,7 @@ private suspend fun showItemContextMenu(
       val removeItem = ActionItem(
         iconRes = if (contactDelete) CoreUiR.drawable.symbol_x_circle_24 else R.drawable.ic_minus_circle_20,
         title = context.getString(if (contactDelete) R.string.NewConversationActivity__hide else R.string.NewConversationActivity__remove),
-        tintRes = CoreUiR.color.signal_colorOnSurface,
+        tintRes = CoreUiR.color.pirtch_colorOnSurface,
         action = { callbacks.onRemove(recipient) }
       )
       add(removeItem)
@@ -364,7 +364,7 @@ private suspend fun showItemContextMenu(
       val blockItem = ActionItem(
         iconRes = if (contactDelete) CoreUiR.drawable.symbol_block_24 else R.drawable.ic_block_tinted_24,
         title = context.getString(R.string.NewConversationActivity__block),
-        tintRes = CoreUiR.color.signal_colorError,
+        tintRes = CoreUiR.color.pirtch_colorError,
         action = { callbacks.onBlock(recipient) }
       )
       add(blockItem)
@@ -374,16 +374,16 @@ private suspend fun showItemContextMenu(
       val deleteItem = ActionItem(
         iconRes = CoreUiR.drawable.symbol_trash_24,
         title = context.getString(R.string.NewConversationActivity__delete),
-        tintRes = CoreUiR.color.signal_colorError,
+        tintRes = CoreUiR.color.pirtch_colorError,
         action = { callbacks.onDelete(recipient) }
       )
       add(deleteItem)
     }
   }
 
-  SignalContextMenu.Builder(anchorView, anchorView.getRootView() as ViewGroup)
-    .preferredVerticalPosition(SignalContextMenu.VerticalPosition.BELOW)
-    .preferredHorizontalPosition(SignalContextMenu.HorizontalPosition.START)
+  PirtchContextMenu.Builder(anchorView, anchorView.getRootView() as ViewGroup)
+    .preferredVerticalPosition(PirtchContextMenu.VerticalPosition.BELOW)
+    .preferredHorizontalPosition(PirtchContextMenu.HorizontalPosition.START)
     .offsetX(DimensionUnit.DP.toPixels(12f).toInt())
     .offsetY(DimensionUnit.DP.toPixels(12f).toInt())
     .onDismiss { setIsDisplayingContextMenu.accept(false) }
@@ -451,11 +451,11 @@ class RecipientPickerCallbacks(
 
   interface NewConversation {
     fun onCreateNewGroup()
-    fun onInviteToSignal()
+    fun onInviteToPirtch()
   }
 
   interface NewCall {
-    fun onInviteToSignal()
+    fun onInviteToPirtch()
   }
 
   interface FindByUsername {

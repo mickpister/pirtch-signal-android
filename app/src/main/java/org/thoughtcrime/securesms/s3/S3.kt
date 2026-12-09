@@ -7,15 +7,15 @@ import okhttp3.Request
 import okhttp3.Response
 import okio.HashingSink
 import okio.sink
-import org.signal.core.util.Hex
-import org.signal.core.util.JsonUtils
-import org.signal.core.util.logging.Log
-import org.signal.network.exceptions.NonSuccessfulResponseCodeException
+import org.pirtch.core.util.Hex
+import org.pirtch.core.util.JsonUtils
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.util.EncryptedStreamUtils
-import org.whispersystems.signalservice.internal.ServiceResponse
-import org.whispersystems.signalservice.internal.websocket.DefaultErrorMapper
-import org.whispersystems.signalservice.internal.websocket.DefaultResponseMapper
+import org.whispersystems.pirtchservice.internal.ServiceResponse
+import org.whispersystems.pirtchservice.internal.websocket.DefaultErrorMapper
+import org.whispersystems.pirtchservice.internal.websocket.DefaultResponseMapper
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
@@ -35,7 +35,7 @@ import java.util.regex.Pattern
 object S3 {
   private val TAG = Log.tag(S3::class.java)
 
-  private val okHttpClient by lazy { AppDependencies.signalOkHttpClient }
+  private val okHttpClient by lazy { AppDependencies.pirtchOkHttpClient }
 
   const val DYNAMIC_PATH = "/dynamic"
   const val STATIC_PATH = "/static"

@@ -5,21 +5,21 @@ import androidx.annotation.VisibleForTesting
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
-import org.signal.core.models.backup.MessageBackupKey
-import org.signal.core.util.Base64
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.crypto.DeviceName
-import org.signal.core.util.crypto.DeviceNameCipher
-import org.signal.core.util.isNotNullOrBlank
-import org.signal.core.util.logging.Log
-import org.signal.core.util.logging.logI
-import org.signal.core.util.logging.logW
-import org.signal.core.util.toByteArray
+import org.pirtch.core.models.backup.MessageBackupKey
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.crypto.DeviceName
+import org.pirtch.core.util.crypto.DeviceNameCipher
+import org.pirtch.core.util.isNotNullOrBlank
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.logging.logI
+import org.pirtch.core.util.logging.logW
+import org.pirtch.core.util.toByteArray
+import org.pirtch.network.NetworkResult
+import org.pirtch.network.api.CdnApi
 import org.signal.libsignal.net.RequestResult
 import org.signal.libsignal.protocol.InvalidKeyException
 import org.signal.libsignal.provisioning.ProvisioningPublicKey
-import org.signal.network.NetworkResult
-import org.signal.network.api.CdnApi
 import org.thoughtcrime.securesms.attachments.AttachmentUploadUtil
 import org.thoughtcrime.securesms.backup.BackupFileIOError
 import org.thoughtcrime.securesms.backup.v2.ArchiveValidator
@@ -29,15 +29,15 @@ import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.DeviceNameChangeJob
 import org.thoughtcrime.securesms.jobs.E164FormattingJob
 import org.thoughtcrime.securesms.jobs.LinkedDeviceInactiveCheckJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.linkdevice.LinkDeviceRepository.createAndUploadArchive
-import org.thoughtcrime.securesms.net.SignalNetwork
-import org.whispersystems.signalservice.api.link.LinkedDeviceVerificationCodeResponse
-import org.whispersystems.signalservice.api.link.TransferArchiveError
-import org.whispersystems.signalservice.api.link.WaitForLinkedDeviceResponse
-import org.whispersystems.signalservice.api.messages.multidevice.DeviceInfo
-import org.whispersystems.signalservice.api.push.SignalServiceAddress
-import org.whispersystems.signalservice.internal.push.AttachmentUploadForm
+import org.thoughtcrime.securesms.net.PirtchNetwork
+import org.whispersystems.pirtchservice.api.link.LinkedDeviceVerificationCodeResponse
+import org.whispersystems.pirtchservice.api.link.TransferArchiveError
+import org.whispersystems.pirtchservice.api.link.WaitForLinkedDeviceResponse
+import org.whispersystems.pirtchservice.api.messages.multidevice.DeviceInfo
+import org.whispersystems.pirtchservice.api.push.PirtchServiceAddress
+import org.whispersystems.pirtchservice.internal.push.AttachmentUploadForm
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -79,7 +79,7 @@ object LinkDeviceRepository {
       is RequestResult.Success -> {
         result
           .result
-          .filter { it.id != SignalServiceAddress.DEFAULT_DEVICE_ID }
+          .filter { it.id != PirtchServiceAddress.DEFAULT_DEVICE_ID }
           .map { it.toLocalDevice() }
           .sortedBy { it.createdMillis }
           .toList()
@@ -119,7 +119,7 @@ object LinkDeviceRepository {
         return defaultDevice
       }
 
-      val plaintext = DeviceNameCipher.decryptDeviceName(deviceName, SignalStore.account.aciIdentityKey)
+      val plaintext = DeviceNameCipher.decryptDeviceName(deviceName, PirtchStore.account.aciIdentityKey)
       if (plaintext == null) {
         Log.w(TAG, "Failed to decrypt device name.")
         return defaultDevice
@@ -147,7 +147,7 @@ object LinkDeviceRepository {
         return defaultDevice
       }
 
-      val plaintext = DeviceNameCipher.decryptDeviceName(deviceName, SignalStore.account.aciIdentityKey)
+      val plaintext = DeviceNameCipher.decryptDeviceName(deviceName, PirtchStore.account.aciIdentityKey)
       if (plaintext == null) {
         Log.w(TAG, "Failed to decrypt device name.")
         return defaultDevice
@@ -163,7 +163,7 @@ object LinkDeviceRepository {
   private fun DeviceInfo.getPlaintextCreatedAt(): Long? {
     return try {
       val associatedData = byteArrayOf(id.toByte()) + registrationId.toByteArray()
-      val createdAtPlaintext = SignalStore.account.aciIdentityKey.privateKey.open(
+      val createdAtPlaintext = PirtchStore.account.aciIdentityKey.privateKey.open(
         ciphertext = Base64.decode(createdAtCiphertext!!.toByteArray()),
         info = DECRYPTION_INFO,
         associatedData = associatedData
@@ -178,7 +178,7 @@ object LinkDeviceRepository {
   private fun LibSignalLinkedDevice.getPlaintextCreatedAt(): Long? {
     return try {
       val associatedData = byteArrayOf(this.id.toByte()) + this.registrationId.toByteArray()
-      val createdAtPlaintext = SignalStore.account.aciIdentityKey.privateKey.open(
+      val createdAtPlaintext = PirtchStore.account.aciIdentityKey.privateKey.open(
         ciphertext = this.createdAtCiphertext,
         info = DECRYPTION_INFO,
         associatedData = associatedData
@@ -228,7 +228,7 @@ object LinkDeviceRepository {
       return LinkDeviceResult.BadCode
     }
 
-    val verificationCodeResult: LinkedDeviceVerificationCodeResponse = when (val result = SignalNetwork.linkDeviceApi.getDeviceVerificationCode()) {
+    val verificationCodeResult: LinkedDeviceVerificationCodeResponse = when (val result = PirtchNetwork.linkDeviceApi.getDeviceVerificationCode()) {
       is NetworkResult.Success -> result.result
       is NetworkResult.ApplicationError -> throw result.throwable
       is NetworkResult.NetworkError -> return LinkDeviceResult.NetworkError(result.exception)
@@ -245,21 +245,21 @@ object LinkDeviceRepository {
     val publicKey = parsePublicKey(uri) ?: return LinkDeviceResult.BadCode
 
     val deviceLinkResult = try {
-      SignalNetwork.linkDeviceApi.linkDevice(
-        e164 = SignalStore.account.e164,
-        aci = SignalStore.account.aci!!,
-        pni = SignalStore.account.pni,
+      PirtchNetwork.linkDeviceApi.linkDevice(
+        e164 = PirtchStore.account.e164,
+        aci = PirtchStore.account.aci!!,
+        pni = PirtchStore.account.pni,
         deviceIdentifier = ephemeralId,
         deviceKey = publicKey,
-        aciIdentityKeyPair = SignalStore.account.aciIdentityKey,
-        pniIdentityKeyPair = SignalStore.account.pniIdentityKeyOrNull,
+        aciIdentityKeyPair = PirtchStore.account.aciIdentityKey,
+        pniIdentityKeyPair = PirtchStore.account.pniIdentityKeyOrNull,
         profileKey = ProfileKeyUtil.getSelfProfileKey(),
-        accountEntropyPool = SignalStore.account.accountEntropyPool,
-        masterKey = SignalStore.svr.masterKey,
+        accountEntropyPool = PirtchStore.account.accountEntropyPool,
+        masterKey = PirtchStore.svr.masterKey,
         code = verificationCodeResult.verificationCode,
         ephemeralMessageBackupKey = ephemeralMessageBackupKey,
-        mediaRootBackupKey = SignalStore.backup.mediaRootBackupKey,
-        authCredentialSalt = SignalStore.account.authCredentialSalt
+        mediaRootBackupKey = PirtchStore.backup.mediaRootBackupKey,
+        authCredentialSalt = PirtchStore.account.authCredentialSalt
       )
     } catch (e: InvalidKeyException) {
       Log.w(TAG, "Invalid public key in linking QR code", e)
@@ -268,7 +268,7 @@ object LinkDeviceRepository {
 
     return when (deviceLinkResult) {
       is NetworkResult.Success -> {
-        SignalStore.account.isMultiDevice = true
+        PirtchStore.account.isMultiDevice = true
         LinkDeviceResult.Success(verificationCodeResult.tokenIdentifier)
       }
       is NetworkResult.ApplicationError -> throw deviceLinkResult.throwable
@@ -300,7 +300,7 @@ object LinkDeviceRepository {
     while (timeRemaining > 0 && currentCoroutineContext().isActive) {
       Log.d(TAG, "[waitForDeviceToBeLinked] Willing to wait for $timeRemaining ms...")
       var retryDelay: Duration = Duration.ZERO
-      val result = SignalNetwork.linkDeviceApi.waitForLinkedDevice(
+      val result = PirtchNetwork.linkDeviceApi.waitForLinkedDevice(
         token = token,
         timeout = timeRemaining.milliseconds
       )
@@ -427,7 +427,7 @@ object LinkDeviceRepository {
 
     Log.d(TAG, "[createAndUploadArchive] Setting the transfer archive...")
     val transferSetResult = NetworkResult.withRetry {
-      SignalNetwork.linkDeviceApi.setTransferArchive(
+      PirtchNetwork.linkDeviceApi.setTransferArchive(
         destinationDeviceId = deviceId,
         destinationDeviceRegistrationId = deviceRegistrationId,
         cdn = uploadedForm.cdn,
@@ -469,7 +469,7 @@ object LinkDeviceRepository {
     for (attempt in 0 until MAX_ARCHIVE_UPLOAD_ATTEMPTS) {
       Log.i(TAG, "Starting upload attempt ${attempt + 1}/$MAX_ARCHIVE_UPLOAD_ATTEMPTS")
 
-      val form = uploadForm ?: when (val formResult = SignalNetwork.attachmentApi.getAttachmentV4UploadForm(backupFile.length())) {
+      val form = uploadForm ?: when (val formResult = PirtchNetwork.attachmentApi.getAttachmentV4UploadForm(backupFile.length())) {
         is RequestResult.Success -> formResult.result.also { uploadForm = it }
         is RequestResult.RetryableNetworkError -> {
           result = RequestResult.RetryableNetworkError(formResult.networkError)
@@ -483,7 +483,7 @@ object LinkDeviceRepository {
       }
 
       val uploadResult = FileInputStream(backupFile).use {
-        SignalNetwork.cdnService.uploadBackupFile(
+        PirtchNetwork.cdnService.uploadBackupFile(
           uploadForm = form,
           data = it,
           dataLength = backupFile.length(),
@@ -517,7 +517,7 @@ object LinkDeviceRepository {
    * If [createAndUploadArchive] is cancelled or fails to upload an archive, alert the linked device of the failure and if the user will try again
    */
   fun sendTransferArchiveError(deviceId: Int, deviceRegistrationId: Int, error: TransferArchiveError) {
-    val archiveErrorResult = SignalNetwork.linkDeviceApi.setTransferArchiveError(
+    val archiveErrorResult = PirtchNetwork.linkDeviceApi.setTransferArchiveError(
       destinationDeviceId = deviceId,
       destinationDeviceRegistrationId = deviceRegistrationId,
       error = error
@@ -535,8 +535,8 @@ object LinkDeviceRepository {
    * Changes the name of a linked device and sends a sync message if successful
    */
   suspend fun changeDeviceName(deviceName: String, deviceId: Int): DeviceNameChangeResult {
-    val encryptedDeviceName = DeviceNameCipher.encryptDeviceName(deviceName.toByteArray(StandardCharsets.UTF_8), SignalStore.account.aciIdentityKey)
-    return when (val result = SignalNetwork.linkDeviceApi.setDeviceName(encryptedDeviceName, deviceId)) {
+    val encryptedDeviceName = DeviceNameCipher.encryptDeviceName(deviceName.toByteArray(StandardCharsets.UTF_8), PirtchStore.account.aciIdentityKey)
+    return when (val result = PirtchNetwork.linkDeviceApi.setDeviceName(encryptedDeviceName, deviceId)) {
       is RequestResult.Success -> {
         AppDependencies.jobManager.add(DeviceNameChangeJob(deviceId))
         DeviceNameChangeResult.Success.logI(TAG, "Successfully changed device name")

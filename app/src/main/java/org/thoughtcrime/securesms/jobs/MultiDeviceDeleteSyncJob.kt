@@ -9,13 +9,13 @@ import androidx.annotation.VisibleForTesting
 import androidx.annotation.WorkerThread
 import okio.ByteString
 import okio.ByteString.Companion.toByteString
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Base64
-import org.signal.core.util.UuidUtil
-import org.signal.core.util.logging.Log
-import org.signal.core.util.orNull
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.UuidUtil
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.orNull
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.ThreadTable
 import org.thoughtcrime.securesms.database.model.MessageRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
@@ -26,13 +26,13 @@ import org.thoughtcrime.securesms.jobmanager.impl.SealedSenderConstraint
 import org.thoughtcrime.securesms.jobs.protos.DeleteSyncJobData
 import org.thoughtcrime.securesms.jobs.protos.DeleteSyncJobData.AttachmentDelete
 import org.thoughtcrime.securesms.jobs.protos.DeleteSyncJobData.ThreadDelete
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.OutgoingContent
-import org.whispersystems.signalservice.internal.push.AddressableMessage
-import org.whispersystems.signalservice.internal.push.ConversationIdentifier
-import org.whispersystems.signalservice.internal.push.SyncMessage.DeleteForMe
+import org.whispersystems.pirtchservice.internal.push.AddressableMessage
+import org.whispersystems.pirtchservice.internal.push.ConversationIdentifier
+import org.whispersystems.pirtchservice.internal.push.SyncMessage.DeleteForMe
 import kotlin.time.Duration.Companion.days
 
 /**
@@ -58,7 +58,7 @@ class MultiDeviceDeleteSyncJob private constructor(
     @WorkerThread
     @JvmStatic
     fun enqueueMessageDeletes(messageRecords: Set<MessageRecord>) {
-      if (!SignalStore.account.isMultiDevice) {
+      if (!PirtchStore.account.isMultiDevice) {
         return
       }
 
@@ -75,7 +75,7 @@ class MultiDeviceDeleteSyncJob private constructor(
     @WorkerThread
     @JvmStatic
     fun enqueueAttachmentDelete(message: MessageRecord?, attachment: DatabaseAttachment) {
-      if (!SignalStore.account.isMultiDevice) {
+      if (!PirtchStore.account.isMultiDevice) {
         return
       }
 
@@ -89,7 +89,7 @@ class MultiDeviceDeleteSyncJob private constructor(
 
     @WorkerThread
     fun enqueueThreadDeletes(threads: List<ThreadTable.ThreadDeleteSyncInfo>, isFullDelete: Boolean) {
-      if (!SignalStore.account.isMultiDevice) {
+      if (!PirtchStore.account.isMultiDevice) {
         return
       }
 
@@ -111,7 +111,7 @@ class MultiDeviceDeleteSyncJob private constructor(
     @WorkerThread
     private fun createMessageDeletes(messageRecords: Collection<MessageRecord>): List<DeleteSyncJobData.AddressableMessage> {
       return messageRecords.mapNotNull { message ->
-        val threadRecipient = SignalDatabase.threads.getRecipientForThreadId(message.threadId)
+        val threadRecipient = PirtchDatabase.threads.getRecipientForThreadId(message.threadId)
         if (threadRecipient == null) {
           Log.w(TAG, "Unable to find thread recipient for message: ${message.id} thread: ${message.threadId}")
           null
@@ -136,7 +136,7 @@ class MultiDeviceDeleteSyncJob private constructor(
         return null
       }
 
-      val threadRecipient = SignalDatabase.threads.getRecipientForThreadId(message.threadId)
+      val threadRecipient = PirtchDatabase.threads.getRecipientForThreadId(message.threadId)
       val addressableMessage = if (threadRecipient == null) {
         Log.w(TAG, "Unable to find thread recipient for message: ${message.id} thread: ${message.threadId} attachment: ${attachment.attachmentId}")
         null
@@ -175,7 +175,7 @@ class MultiDeviceDeleteSyncJob private constructor(
     @WorkerThread
     private fun createThreadDeletes(threads: List<ThreadTable.ThreadDeleteSyncInfo>, isFullDelete: Boolean): List<ThreadDelete> {
       return threads.mapNotNull { (threadId, messages, nonExpiringMessages) ->
-        val threadRecipient = SignalDatabase.threads.getRecipientForThreadId(threadId)
+        val threadRecipient = PirtchDatabase.threads.getRecipientForThreadId(threadId)
         if (threadRecipient == null) {
           Log.w(TAG, "Unable to find thread recipient for thread: $threadId")
           null
@@ -231,7 +231,7 @@ class MultiDeviceDeleteSyncJob private constructor(
       return Result.failure()
     }
 
-    if (!SignalStore.account.isMultiDevice) {
+    if (!PirtchStore.account.isMultiDevice) {
       Log.w(TAG, "Not multi-device")
       return Result.failure()
     }
@@ -350,7 +350,7 @@ class MultiDeviceDeleteSyncJob private constructor(
     }
 
     Log.d(TAG, "Sending delete sync messageDeletes=${deleteForMe.messageDeletes.size} conversationDeletes=${deleteForMe.conversationDeletes.size} localOnlyConversationDeletes=${deleteForMe.localOnlyConversationDeletes.size} attachmentDeletes=${deleteForMe.attachmentDeletes.size}")
-    val result = SignalNetwork.messageService.sendSyncMessage(
+    val result = PirtchNetwork.messageService.sendSyncMessage(
       timestamp = System.currentTimeMillis(),
       envelopeContent = OutgoingContent.syncDeleteForMe(deleteForMe),
       urgent = true,

@@ -6,20 +6,20 @@
 package org.thoughtcrime.securesms.components.settings.app.subscription.completed
 
 import kotlinx.coroutines.withContext
-import org.signal.core.models.badges.Badge
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.network.NetworkResult
+import org.pirtch.core.models.badges.Badge
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.network.NetworkResult
 import org.thoughtcrime.securesms.badges.Badges
 import org.thoughtcrime.securesms.database.model.databaseprotos.TerminalDonationQueue
-import org.thoughtcrime.securesms.net.SignalNetwork
-import org.whispersystems.signalservice.api.services.DonationsService
+import org.thoughtcrime.securesms.net.PirtchNetwork
+import org.whispersystems.pirtchservice.api.services.DonationsService
 import java.util.Locale
 
 class TerminalDonationRepository(
-  private val donationsService: DonationsService = SignalNetwork.donationsService
+  private val donationsService: DonationsService = PirtchNetwork.donationsService
 ) {
   suspend fun getBadge(terminalDonation: TerminalDonationQueue.TerminalDonation): NetworkResult<Badge> {
-    val result = withContext(SignalDispatchers.IO) {
+    val result = withContext(PirtchDispatchers.IO) {
       donationsService.getDonationsConfiguration(Locale.getDefault()).toNetworkResult()
     }
 

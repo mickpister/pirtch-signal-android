@@ -12,7 +12,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * We need to keep track of the local backup key
  */
 @Suppress("ClassName")
-object V299_AddAttachmentMetadataTable : SignalDatabaseMigration {
+object V299_AddAttachmentMetadataTable : PirtchDatabaseMigration {
 
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL(

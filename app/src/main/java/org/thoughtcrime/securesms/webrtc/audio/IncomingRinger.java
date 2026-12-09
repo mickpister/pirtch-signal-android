@@ -15,10 +15,10 @@ import android.os.Vibrator;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.service.webrtc.AndroidTelecomUtil;
 import org.thoughtcrime.securesms.util.RingtoneUtil;
-import org.signal.core.util.ServiceUtil;
+import org.pirtch.core.util.ServiceUtil;
 
 import java.io.IOException;
 

@@ -16,15 +16,15 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.util.ByteSize
-import org.signal.core.util.ThrottledDebouncer
-import org.signal.core.util.bytes
-import org.signal.core.util.eventbus.EventBus
-import org.signal.core.util.eventbus.RestartableSubscription
-import org.signal.core.util.eventbus.ThreadMode
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.util.ByteSize
+import org.pirtch.core.util.ThrottledDebouncer
+import org.pirtch.core.util.bytes
+import org.pirtch.core.util.eventbus.EventBus
+import org.pirtch.core.util.eventbus.RestartableSubscription
+import org.pirtch.core.util.eventbus.ThreadMode
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment
 import org.thoughtcrime.securesms.components.RecyclerViewParentTransitionController
@@ -71,7 +71,7 @@ class TransferControlView @JvmOverloads constructor(context: Context, attrs: Att
 
   @Composable
   override fun Content() {
-    SignalTheme {
+    PirtchTheme {
       TransferControls(
         state = renderState,
         onStartClick = { state.startTransferClickListener?.onClick(this) },

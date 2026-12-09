@@ -3,18 +3,18 @@ package org.thoughtcrime.securesms.database.helpers.migration
 import android.app.Application
 import android.preference.PreferenceManager
 import androidx.core.content.contentValuesOf
-import org.signal.core.database.SqlUtil
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToList
-import org.signal.core.util.readToSingleInt
-import org.signal.core.util.readToSingleObject
-import org.signal.core.util.requireLong
-import org.signal.core.util.requireNonNullString
-import org.signal.core.util.requireString
-import org.signal.storage.keyvalue.KeyValueDatabase
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.readToSingleInt
+import org.pirtch.core.util.readToSingleObject
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.requireNonNullString
+import org.pirtch.core.util.requireString
+import org.pirtch.storage.keyvalue.KeyValueDatabase
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 
@@ -31,7 +31,7 @@ import org.thoughtcrime.securesms.dependencies.AppDependencies
  *
  */
 @Suppress("ClassName", "DEPRECATION")
-object V185_MessageRecipientsAndEditMessageMigration : SignalDatabaseMigration {
+object V185_MessageRecipientsAndEditMessageMigration : PirtchDatabaseMigration {
 
   private val TAG = Log.tag(V185_MessageRecipientsAndEditMessageMigration::class.java)
 

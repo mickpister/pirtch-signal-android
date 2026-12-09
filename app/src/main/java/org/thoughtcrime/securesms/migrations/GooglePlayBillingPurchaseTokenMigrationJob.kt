@@ -7,18 +7,18 @@ package org.thoughtcrime.securesms.migrations
 
 import kotlinx.coroutines.runBlocking
 import okio.IOException
-import org.signal.core.util.billing.BillingPurchaseResult
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.billing.BillingPurchaseResult
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
-import org.whispersystems.signalservice.api.storage.IAPSubscriptionId
+import org.whispersystems.pirtchservice.api.storage.IAPSubscriptionId
 
 /**
  * When we migrate subscriptions, purchase tokens are stored as '-' string. This migration
@@ -46,7 +46,7 @@ internal class GooglePlayBillingPurchaseTokenMigrationJob private constructor(
   override fun isUiBlocking(): Boolean = false
 
   override fun performMigration() {
-    if (!SignalStore.account.isRegistered) {
+    if (!PirtchStore.account.isRegistered) {
       return
     }
 
@@ -80,7 +80,7 @@ internal class GooglePlayBillingPurchaseTokenMigrationJob private constructor(
         )
       )
 
-      SignalDatabase.recipients.markNeedsSync(Recipient.self().id)
+      PirtchDatabase.recipients.markNeedsSync(Recipient.self().id)
       StorageSyncHelper.scheduleSyncForDataChange()
     }
   }

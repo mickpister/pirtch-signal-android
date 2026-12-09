@@ -5,13 +5,13 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.BeforeClass
 import org.junit.Test
-import org.signal.core.util.UuidUtil
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.UuidUtil
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.testutil.EmptyLogger
-import org.whispersystems.signalservice.api.storage.SignalChatFolderRecord
-import org.whispersystems.signalservice.api.storage.StorageId
-import org.whispersystems.signalservice.internal.storage.protos.ChatFolderRecord
-import org.whispersystems.signalservice.internal.storage.protos.Recipient
+import org.whispersystems.pirtchservice.api.storage.PirtchChatFolderRecord
+import org.whispersystems.pirtchservice.api.storage.StorageId
+import org.whispersystems.pirtchservice.internal.storage.protos.ChatFolderRecord
+import org.whispersystems.pirtchservice.internal.storage.protos.Recipient
 import java.util.UUID
 
 /**
@@ -44,7 +44,7 @@ class ChatFolderRecordProcessorTest {
       folderType = ChatFolderRecord.FolderType.CUSTOM
       deletedAtTimestampMs = 0L
     }.build()
-    val record = SignalChatFolderRecord(STORAGE_ID, proto)
+    val record = PirtchChatFolderRecord(STORAGE_ID, proto)
 
     // WHEN
     val result = testSubject.isInvalid(record)
@@ -67,7 +67,7 @@ class ChatFolderRecordProcessorTest {
       folderType = ChatFolderRecord.FolderType.CUSTOM
       deletedAtTimestampMs = 0L
     }.build()
-    val record = SignalChatFolderRecord(STORAGE_ID, proto)
+    val record = PirtchChatFolderRecord(STORAGE_ID, proto)
 
     // WHEN
     val result = testSubject.isInvalid(record)
@@ -90,7 +90,7 @@ class ChatFolderRecordProcessorTest {
       folderType = ChatFolderRecord.FolderType.UNKNOWN
       deletedAtTimestampMs = 0L
     }.build()
-    val record = SignalChatFolderRecord(STORAGE_ID, proto)
+    val record = PirtchChatFolderRecord(STORAGE_ID, proto)
 
     // WHEN
     val result = testSubject.isInvalid(record)
@@ -113,7 +113,7 @@ class ChatFolderRecordProcessorTest {
       folderType = ChatFolderRecord.FolderType.CUSTOM
       deletedAtTimestampMs = 100L
     }.build()
-    val record = SignalChatFolderRecord(STORAGE_ID, proto)
+    val record = PirtchChatFolderRecord(STORAGE_ID, proto)
 
     // WHEN
     val result = testSubject.isInvalid(record)
@@ -136,7 +136,7 @@ class ChatFolderRecordProcessorTest {
       folderType = ChatFolderRecord.FolderType.CUSTOM
       deletedAtTimestampMs = 100L
     }.build()
-    val record = SignalChatFolderRecord(STORAGE_ID, proto)
+    val record = PirtchChatFolderRecord(STORAGE_ID, proto)
 
     // WHEN
     val result = testSubject.isInvalid(record)
@@ -159,7 +159,7 @@ class ChatFolderRecordProcessorTest {
       folderType = ChatFolderRecord.FolderType.CUSTOM
       deletedAtTimestampMs = 0L
     }.build()
-    val record = SignalChatFolderRecord(STORAGE_ID, proto)
+    val record = PirtchChatFolderRecord(STORAGE_ID, proto)
 
     // WHEN
     val result = testSubject.isInvalid(record)
@@ -182,7 +182,7 @@ class ChatFolderRecordProcessorTest {
       folderType = ChatFolderRecord.FolderType.CUSTOM
       deletedAtTimestampMs = 0L
     }.build()
-    val record = SignalChatFolderRecord(STORAGE_ID, proto)
+    val record = PirtchChatFolderRecord(STORAGE_ID, proto)
 
     // WHEN
     val result = testSubject.isInvalid(record)
@@ -206,7 +206,7 @@ class ChatFolderRecordProcessorTest {
       deletedAtTimestampMs = 0L
       includedRecipients = listOf(Recipient(contact = Recipient.Contact(serviceIdBinary = "bad".toByteArray().toByteString())))
     }.build()
-    val record = SignalChatFolderRecord(STORAGE_ID, proto)
+    val record = PirtchChatFolderRecord(STORAGE_ID, proto)
 
     // WHEN
     val result = testSubject.isInvalid(record)

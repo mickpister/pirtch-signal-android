@@ -11,7 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.fragment.app.setFragmentResult
-import org.signal.core.ui.compose.ComposeBottomSheetDialogFragment
+import org.pirtch.core.ui.compose.ComposeBottomSheetDialogFragment
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.backup.v2.ui.warning.RecoveryKeyPasteWarningFragment.Companion.REQUEST_KEY
 import org.thoughtcrime.securesms.util.CommunicationActions

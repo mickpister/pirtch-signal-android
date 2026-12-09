@@ -3,7 +3,7 @@ package org.thoughtcrime.securesms.migrations
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobs.MultiDeviceKeysUpdateJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 /**
  * Migration to sync keys with linked devices.
@@ -21,11 +21,11 @@ internal class SyncKeysMigrationJob(
   override fun isUiBlocking(): Boolean = false
 
   override fun performMigration() {
-    if (SignalStore.account.isLinkedDevice) {
+    if (PirtchStore.account.isLinkedDevice) {
       return
     }
 
-    if (SignalStore.account.isMultiDevice) {
+    if (PirtchStore.account.isMultiDevice) {
       AppDependencies.jobManager.add(MultiDeviceKeysUpdateJob())
     }
   }

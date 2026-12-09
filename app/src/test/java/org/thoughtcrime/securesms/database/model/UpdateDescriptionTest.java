@@ -7,7 +7,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
-import org.signal.core.models.ServiceId.ACI;
+import org.pirtch.core.models.ServiceId.ACI;
 
 import java.util.Arrays;
 import java.util.Collections;

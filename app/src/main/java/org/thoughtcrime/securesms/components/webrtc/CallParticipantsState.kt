@@ -103,10 +103,10 @@ data class CallParticipantsState(
     return if (remoteParticipants.isEmpty) {
       describeGroupMembers(
         context = context,
-        noParticipants = if (isCallLink) R.string.WebRtcCallView__signal_call_link else null,
-        oneParticipant = if (ringGroup) R.string.WebRtcCallView__signal_will_ring_s else R.string.WebRtcCallView__s_will_be_notified,
-        twoParticipants = if (ringGroup) R.string.WebRtcCallView__signal_will_ring_s_and_s else R.string.WebRtcCallView__s_and_s_will_be_notified,
-        multipleParticipants = if (ringGroup) R.plurals.WebRtcCallView__signal_will_ring_s_s_and_d_others else R.plurals.WebRtcCallView__s_s_and_d_others_will_be_notified,
+        noParticipants = if (isCallLink) R.string.WebRtcCallView__pirtch_call_link else null,
+        oneParticipant = if (ringGroup) R.string.WebRtcCallView__pirtch_will_ring_s else R.string.WebRtcCallView__s_will_be_notified,
+        twoParticipants = if (ringGroup) R.string.WebRtcCallView__pirtch_will_ring_s_and_s else R.string.WebRtcCallView__s_and_s_will_be_notified,
+        multipleParticipants = if (ringGroup) R.plurals.WebRtcCallView__pirtch_will_ring_s_s_and_d_others else R.plurals.WebRtcCallView__s_s_and_d_others_will_be_notified,
         members = groupMembers
       )
     } else {

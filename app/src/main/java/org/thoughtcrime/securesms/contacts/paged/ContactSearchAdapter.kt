@@ -2,7 +2,7 @@ package org.thoughtcrime.securesms.contacts.paged
 
 import android.content.Context
 import android.view.View
-import org.signal.core.ui.compose.FastScrollCharacterProvider
+import org.pirtch.core.ui.compose.FastScrollCharacterProvider
 import org.thoughtcrime.securesms.components.RecyclerViewFastScroller.FastScrollAdapter
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.adapter.mapping.PagingMappingAdapter

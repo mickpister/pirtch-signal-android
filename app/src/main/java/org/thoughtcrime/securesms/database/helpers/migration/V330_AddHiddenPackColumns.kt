@@ -5,7 +5,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
 
 /** Adds columns to support hiding a sticker pack */
 @Suppress("ClassName")
-object V330_AddHiddenPackColumns : SignalDatabaseMigration {
+object V330_AddHiddenPackColumns : PirtchDatabaseMigration {
 
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("ALTER TABLE sticker_pack ADD COLUMN hidden INTEGER DEFAULT 0")

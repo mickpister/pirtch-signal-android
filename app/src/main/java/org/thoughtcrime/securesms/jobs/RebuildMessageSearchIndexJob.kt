@@ -1,7 +1,7 @@
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.DataRestoreConstraint
@@ -36,11 +36,11 @@ class RebuildMessageSearchIndexJob private constructor(params: Parameters) : Bas
   override fun onFailure() = Unit
 
   override fun onRun() {
-    val success = SignalDatabase.messageSearch.rebuildIndex()
+    val success = PirtchDatabase.messageSearch.rebuildIndex()
 
     if (!success) {
       Log.w(TAG, "Failed to rebuild search index. Resetting tables. That will enqueue another copy of this job as a side-effect.")
-      SignalDatabase.messageSearch.fullyResetTables()
+      PirtchDatabase.messageSearch.fullyResetTables()
     }
   }
 

@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *
- * This file has been modified by Signal.
+ * This file has been modified by Pirtch.
  */
 
 package org.thoughtcrime.securesms.video.videoconverter;
@@ -22,7 +22,7 @@ import android.graphics.SurfaceTexture;
 import android.opengl.EGL14;
 import android.view.Surface;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 
 import javax.microedition.khronos.egl.EGL10;
 import javax.microedition.khronos.egl.EGLConfig;
@@ -246,7 +246,7 @@ final class OutputSurface implements SurfaceTexture.OnFrameAvailableListener {
 
             while (!mFrameAvailable) {
                 try {
-                    // Wait for onFrameAvailable() to signal us.  Use a timeout to avoid
+                    // Wait for onFrameAvailable() to pirtch us.  Use a timeout to avoid
                     // stalling the test if it doesn't arrive.
                     mFrameSyncObject.wait(TIMEOUT_MS);
 

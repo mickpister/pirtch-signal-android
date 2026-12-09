@@ -3,10 +3,10 @@ package org.thoughtcrime.securesms.jobs;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.models.database.StickerRecord;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.database.StickerRecord;
+import org.pirtch.core.util.logging.Log;
 import org.signal.libsignal.protocol.InvalidMessageException;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.StickerTables;
 import org.thoughtcrime.securesms.database.model.IncomingSticker;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
@@ -15,9 +15,9 @@ import org.thoughtcrime.securesms.jobmanager.Job;
 import org.thoughtcrime.securesms.jobmanager.impl.DataRestoreConstraint;
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint;
 import org.thoughtcrime.securesms.mms.PartAuthority;
-import org.signal.core.util.Hex;
-import org.whispersystems.signalservice.api.SignalServiceMessageReceiver;
-import org.signal.network.exceptions.PushNetworkException;
+import org.pirtch.core.util.Hex;
+import org.whispersystems.pirtchservice.api.PirtchServiceMessageReceiver;
+import org.pirtch.network.exceptions.PushNetworkException;
 
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -98,7 +98,7 @@ public class StickerDownloadJob extends BaseJob {
 
   @Override
   protected void onRun() throws Exception {
-    StickerTables db = SignalDatabase.stickers();
+    StickerTables db = PirtchDatabase.stickers();
 
     if (isFavorite) {
       if (!Boolean.TRUE.equals(db.isFavorite(sticker.getPackId(), sticker.getStickerId()))) {
@@ -131,7 +131,7 @@ public class StickerDownloadJob extends BaseJob {
   }
 
   private @NonNull InputStream retrieveSticker() throws IOException, InvalidMessageException {
-    SignalServiceMessageReceiver receiver     = AppDependencies.getSignalServiceMessageReceiver();
+    PirtchServiceMessageReceiver receiver     = AppDependencies.getPirtchServiceMessageReceiver();
     byte[]                       packIdBytes  = Hex.fromStringCondensed(sticker.getPackId());
     byte[]                       packKeyBytes = Hex.fromStringCondensed(sticker.getPackKey());
 

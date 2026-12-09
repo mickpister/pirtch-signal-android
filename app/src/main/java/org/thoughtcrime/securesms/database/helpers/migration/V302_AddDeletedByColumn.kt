@@ -1,9 +1,9 @@
 package org.thoughtcrime.securesms.database.helpers.migration
 
 import android.app.Application
-import org.signal.core.database.SqlUtil
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.logging.Log
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 
 /**
@@ -12,7 +12,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * this migration, we add it back in the future.
  */
 @Suppress("ClassName")
-object V302_AddDeletedByColumn : SignalDatabaseMigration {
+object V302_AddDeletedByColumn : PirtchDatabaseMigration {
 
   private val TAG = Log.tag(V302_AddDeletedByColumn::class.java)
 

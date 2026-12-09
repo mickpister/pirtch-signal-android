@@ -30,11 +30,11 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.signal.appsettings.badges.BadgesOverviewEvent
-import org.signal.appsettings.badges.BadgesOverviewState
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.core.models.badges.Badge
+import org.pirtch.appsettings.badges.BadgesOverviewEvent
+import org.pirtch.appsettings.badges.BadgesOverviewState
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.core.models.badges.Badge
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.testing.CoroutineDispatcherRule
 

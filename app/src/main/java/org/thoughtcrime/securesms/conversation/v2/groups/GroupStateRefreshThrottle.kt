@@ -6,8 +6,8 @@
 package org.thoughtcrime.securesms.conversation.v2.groups
 
 import androidx.annotation.VisibleForTesting
-import org.signal.core.util.logging.Log
-import org.signal.storageservice.storage.protos.groups.AccessControl
+import org.pirtch.core.util.logging.Log
+import org.pirtch.storageservice.storage.protos.groups.AccessControl
 import org.thoughtcrime.securesms.database.model.GroupRecord
 import org.thoughtcrime.securesms.groups.GroupId
 import org.thoughtcrime.securesms.recipients.Recipient

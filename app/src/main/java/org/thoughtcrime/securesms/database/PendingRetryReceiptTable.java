@@ -8,12 +8,12 @@ import androidx.annotation.NonNull;
 
 import net.zetetic.database.sqlcipher.SQLiteDatabase;
 
-import org.signal.core.database.SqlUtil;
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.database.SqlUtil;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.database.model.PendingRetryReceiptModel;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
-import org.signal.core.util.CursorUtil;
+import org.pirtch.core.util.CursorUtil;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -44,7 +44,7 @@ public final class PendingRetryReceiptTable extends DatabaseTable implements Rec
                                                                                  THREAD_ID          + " INTEGER NOT NULL, " +
                                                                                  "UNIQUE(" + AUTHOR + "," + SENT_TIMESTAMP + ") ON CONFLICT REPLACE);";
 
-  PendingRetryReceiptTable(Context context, SignalDatabase databaseHelper) {
+  PendingRetryReceiptTable(Context context, PirtchDatabase databaseHelper) {
     super(context, databaseHelper);
   }
 
@@ -56,7 +56,7 @@ public final class PendingRetryReceiptTable extends DatabaseTable implements Rec
     values.put(RECEIVED_TIMESTAMP, receivedTimestamp);
     values.put(THREAD_ID, threadId);
 
-    long id = databaseHelper.getSignalWritableDatabase().insertWithOnConflict(TABLE_NAME, null, values, SQLiteDatabase.CONFLICT_REPLACE);
+    long id = databaseHelper.getPirtchWritableDatabase().insertWithOnConflict(TABLE_NAME, null, values, SQLiteDatabase.CONFLICT_REPLACE);
 
     return new PendingRetryReceiptModel(id, author, authorDevice, sentTimestamp, receivedTimestamp, threadId);
   }
@@ -64,7 +64,7 @@ public final class PendingRetryReceiptTable extends DatabaseTable implements Rec
   @NonNull List<PendingRetryReceiptModel> getAll() {
     List<PendingRetryReceiptModel> models = new LinkedList<>();
 
-    try (Cursor cursor = databaseHelper.getSignalReadableDatabase().query(TABLE_NAME, null, null, null, null, null, null)) {
+    try (Cursor cursor = databaseHelper.getPirtchReadableDatabase().query(TABLE_NAME, null, null, null, null, null, null)) {
       while (cursor.moveToNext()) {
         models.add(fromCursor(cursor));
       }
@@ -74,7 +74,7 @@ public final class PendingRetryReceiptTable extends DatabaseTable implements Rec
   }
 
   void delete(@NonNull PendingRetryReceiptModel model) {
-    databaseHelper.getSignalWritableDatabase().delete(TABLE_NAME, ID_WHERE, SqlUtil.buildArgs(model.getId()));
+    databaseHelper.getPirtchWritableDatabase().delete(TABLE_NAME, ID_WHERE, SqlUtil.buildArgs(model.getId()));
   }
 
   private static @NonNull PendingRetryReceiptModel fromCursor(@NonNull Cursor cursor) {
@@ -99,7 +99,7 @@ public final class PendingRetryReceiptTable extends DatabaseTable implements Rec
 
   @Override
   public void onDeletedRecipient(@NonNull RecipientId recipientId) {
-    int count = databaseHelper.getSignalWritableDatabase().delete(TABLE_NAME, AUTHOR + " = ?", SqlUtil.buildArgs(recipientId.serialize()));
+    int count = databaseHelper.getPirtchWritableDatabase().delete(TABLE_NAME, AUTHOR + " = ?", SqlUtil.buildArgs(recipientId.serialize()));
     AppDependencies.getPendingRetryReceiptCache().clear();
 
     Log.d(TAG, "Deleted recipient: " + count);
@@ -116,7 +116,7 @@ public final class PendingRetryReceiptTable extends DatabaseTable implements Rec
 
   @Override
   public void onDeletedGroupThread(long threadId) {
-    int count = databaseHelper.getSignalWritableDatabase().delete(TABLE_NAME, THREAD_ID + " = ?", SqlUtil.buildArgs(threadId));
+    int count = databaseHelper.getPirtchWritableDatabase().delete(TABLE_NAME, THREAD_ID + " = ?", SqlUtil.buildArgs(threadId));
     AppDependencies.getPendingRetryReceiptCache().clear();
     Log.d(TAG, "Deleted pending retry receipts for thread: " + count);
   }

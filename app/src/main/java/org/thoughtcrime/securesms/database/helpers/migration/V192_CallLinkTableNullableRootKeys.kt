@@ -6,15 +6,15 @@
 package org.thoughtcrime.securesms.database.helpers.migration
 
 import android.app.Application
-import org.signal.core.database.SqlUtil
-import org.signal.core.util.logging.Log
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 
 /**
  * Allow ROOT_KEY in CallLinkTable to be null.
  */
 @Suppress("ClassName")
-object V192_CallLinkTableNullableRootKeys : SignalDatabaseMigration {
+object V192_CallLinkTableNullableRootKeys : PirtchDatabaseMigration {
 
   private val TAG = Log.tag(V192_CallLinkTableNullableRootKeys::class.java)
 

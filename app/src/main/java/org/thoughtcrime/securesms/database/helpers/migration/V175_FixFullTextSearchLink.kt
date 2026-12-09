@@ -1,7 +1,7 @@
 package org.thoughtcrime.securesms.database.helpers.migration
 
 import android.app.Application
-import org.signal.core.database.SqlUtil
+import org.pirtch.core.database.SqlUtil
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 
 /**
@@ -9,7 +9,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * So we have to delete it and rebuild it.
  */
 @Suppress("ClassName")
-object V175_FixFullTextSearchLink : SignalDatabaseMigration {
+object V175_FixFullTextSearchLink : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("DROP TABLE mms_fts")
     db.execSQL("DROP TRIGGER IF EXISTS mms_ai")

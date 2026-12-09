@@ -14,8 +14,8 @@
         android:layout_marginBottom="8dp"
         android:gravity="center"
         android:paddingTop="16dp"
-        android:textAppearance="@style/Signal.Text.LabelLarge"
-        android:textColor="@color/signal_colorOnWarning"
+        android:textAppearance="@style/Pirtch.Text.LabelLarge"
+        android:textColor="@color/pirtch_colorOnWarning"
         android:visibility="gone"
         app:layout_constraintBottom_toTopOf="@id/message_request_question"
         app:layout_constraintEnd_toEndOf="parent"
@@ -31,7 +31,7 @@
         android:layout_marginEnd="24dp"
         android:layout_marginBottom="20dp"
         android:gravity="center"
-        android:textAppearance="@style/Signal.Text.BodySmall"
+        android:textAppearance="@style/Pirtch.Text.BodySmall"
         app:layout_constraintBottom_toTopOf="@id/message_request_button_layout"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -50,7 +50,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/message_request_block"
-            style="@style/Signal.Widget.Button.Medium.Tonal"
+            style="@style/Pirtch.Widget.Button.Medium.Tonal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="6dp"
@@ -64,7 +64,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/message_request_delete"
-            style="@style/Signal.Widget.Button.Medium.Tonal"
+            style="@style/Pirtch.Widget.Button.Medium.Tonal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="6dp"
@@ -78,7 +78,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/message_request_report"
-            style="@style/Signal.Widget.Button.Medium.Tonal"
+            style="@style/Pirtch.Widget.Button.Medium.Tonal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="6dp"
@@ -92,7 +92,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/message_request_accept"
-            style="@style/Signal.Widget.Button.Medium.Tonal"
+            style="@style/Pirtch.Widget.Button.Medium.Tonal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="6dp"
@@ -106,7 +106,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/message_request_unblock"
-            style="@style/Signal.Widget.Button.Medium.Tonal"
+            style="@style/Pirtch.Widget.Button.Medium.Tonal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="6dp"

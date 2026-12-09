@@ -16,7 +16,7 @@ import org.thoughtcrime.securesms.components.menu.ContextMenuList
  * The context menu shown after long pressing a message in ConversationActivity.
  */
 class ConversationContextMenu(private val anchor: View, items: List<ActionItem>) : PopupWindow(
-  LayoutInflater.from(anchor.context).inflate(R.layout.signal_context_menu, null),
+  LayoutInflater.from(anchor.context).inflate(R.layout.pirtch_context_menu, null),
   ViewGroup.LayoutParams.WRAP_CONTENT,
   ViewGroup.LayoutParams.WRAP_CONTENT
 ) {
@@ -24,12 +24,12 @@ class ConversationContextMenu(private val anchor: View, items: List<ActionItem>)
   val context: Context = anchor.context
 
   private val contextMenuList = ContextMenuList(
-    recyclerView = contentView.findViewById(R.id.signal_context_menu_list),
+    recyclerView = contentView.findViewById(R.id.pirtch_context_menu_list),
     onItemClick = { dismiss() }
   )
 
   init {
-    setBackgroundDrawable(ContextCompat.getDrawable(context, R.drawable.signal_context_menu_background))
+    setBackgroundDrawable(ContextCompat.getDrawable(context, R.drawable.pirtch_context_menu_background))
     animationStyle = R.style.ConversationContextMenuAnimation
 
     isFocusable = false

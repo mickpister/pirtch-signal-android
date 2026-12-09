@@ -16,10 +16,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.compose.Dividers
-import org.signal.core.ui.compose.Rows
-import org.signal.core.ui.compose.Texts
-import org.signal.core.util.bytes
+import org.pirtch.core.ui.compose.Dividers
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.Texts
+import org.pirtch.core.util.bytes
 
 @Composable
 fun InternalBackupStatsTab(stats: InternalBackupPlaygroundViewModel.StatsState, callbacks: StatsCallbacks) {

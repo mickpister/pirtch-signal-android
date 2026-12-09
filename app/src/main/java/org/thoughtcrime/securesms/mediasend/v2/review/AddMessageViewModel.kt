@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
-import org.signal.core.util.BreakIteratorCompat
+import org.pirtch.core.util.BreakIteratorCompat
 
 class AddMessageViewModel(initialMessage: CharSequence?) : ViewModel() {
 

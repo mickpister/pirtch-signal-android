@@ -22,8 +22,8 @@ import androidx.media3.common.MediaItem;
 
 import com.bumptech.glide.RequestManager;
 
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.remoteconfig.RemoteConfig;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.remoteconfig.RemoteConfig;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.conversation.ConversationItem;
 import org.thoughtcrime.securesms.conversation.ConversationMessage;
@@ -37,7 +37,7 @@ import org.thoughtcrime.securesms.messagedetails.MessageDetailsAdapter.Callbacks
 import org.thoughtcrime.securesms.mms.Slide;
 import org.thoughtcrime.securesms.sms.MessageSender;
 import org.thoughtcrime.securesms.util.DateUtils;
-import org.signal.core.ui.util.ExpirationUtil;
+import org.pirtch.core.ui.util.ExpirationUtil;
 import org.thoughtcrime.securesms.util.ProjectionList;
 import org.thoughtcrime.securesms.video.inline.InlineVideoCell;
 import org.thoughtcrime.securesms.video.inline.InlineVideoHost;
@@ -145,7 +145,7 @@ final class MessageHeaderViewHolder extends RecyclerView.ViewHolder implements I
       resendButton.setVisibility(View.VISIBLE);
       resendButton.setOnClickListener(unused -> {
         resendButton.setOnClickListener(null);
-        SignalExecutors.BOUNDED.execute(() -> MessageSender.resend(itemView.getContext().getApplicationContext(), messageRecord));
+        PirtchExecutors.BOUNDED.execute(() -> MessageSender.resend(itemView.getContext().getApplicationContext(), messageRecord));
       });
       messageMetadata.setVisibility(View.GONE);
     } else if (isPermanentFailed(messageRecord)) {

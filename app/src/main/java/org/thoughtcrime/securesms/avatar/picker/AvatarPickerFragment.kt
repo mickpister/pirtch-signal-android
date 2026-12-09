@@ -14,9 +14,9 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.fragment.findNavController
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.core.ui.compose.ComposeFragment
-import org.signal.core.ui.navigation.NavRouter
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.core.ui.compose.ComposeFragment
+import org.pirtch.core.ui.navigation.NavRouter
 
 /**
  * Hosts [AvatarPickerNavigation] for flows that are still fragment-based, such as creating a profile or a group, and

@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.pin
 
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.remoteconfig.RemoteConfig
 
 object Svr3Migration {
 

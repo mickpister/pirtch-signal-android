@@ -7,7 +7,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Marks story recipients with a new group type constant.
  */
 @Suppress("ClassName")
-object V152_StoryGroupTypesMigration : SignalDatabaseMigration {
+object V152_StoryGroupTypesMigration : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL(
       """

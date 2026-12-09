@@ -8,7 +8,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * column to hide future scheduled messages from views.
  */
 @Suppress("ClassName")
-object V173_ScheduledMessagesMigration : SignalDatabaseMigration {
+object V173_ScheduledMessagesMigration : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("ALTER TABLE mms ADD COLUMN scheduled_date INTEGER DEFAULT -1")
     db.execSQL("DROP INDEX mms_thread_story_parent_story_index")

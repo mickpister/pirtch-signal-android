@@ -10,13 +10,13 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.appsettings.routes.navigateBack
-import org.signal.appsettings.routes.navigateTo
-import org.signal.core.ui.util.SpanUtil
-import org.signal.core.util.dp
-import org.signal.core.util.money.FiatMoney
-import org.signal.donations.InAppPaymentType
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.appsettings.routes.navigateTo
+import org.pirtch.core.ui.util.SpanUtil
+import org.pirtch.core.util.dp
+import org.pirtch.core.util.money.FiatMoney
+import org.pirtch.donations.InAppPaymentType
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.badges.gifts.ExpiredGiftSheet
 import org.thoughtcrime.securesms.badges.models.BadgePreview
@@ -39,7 +39,7 @@ import org.thoughtcrime.securesms.database.InAppPaymentTable
 import org.thoughtcrime.securesms.database.model.databaseprotos.DonationErrorValue
 import org.thoughtcrime.securesms.database.model.databaseprotos.PendingOneTimeDonation
 import org.thoughtcrime.securesms.help.HelpFragment
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.payments.FiatMoneyUtil
 import org.thoughtcrime.securesms.subscription.Subscription
 import org.thoughtcrime.securesms.util.CommunicationActions
@@ -47,7 +47,7 @@ import org.thoughtcrime.securesms.util.Material3OnScrollHelper
 import org.thoughtcrime.securesms.util.adapter.mapping.MappingAdapter
 import org.thoughtcrime.securesms.util.navigation.safeNavigate
 import kotlin.time.Duration.Companion.seconds
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Fragment displayed when a user enters "Subscriptions" via app settings but is already
@@ -68,10 +68,10 @@ class ManageDonationsFragment :
   private lateinit var launcher: ActivityResultLauncher<InAppPaymentType>
 
   private val supportTechSummary: CharSequence by lazy {
-    SpannableStringBuilder(SpanUtil.color(ContextCompat.getColor(requireContext(), CoreUiR.color.signal_colorOnSurfaceVariant), requireContext().getString(R.string.DonateToSignalFragment__private_messaging)))
+    SpannableStringBuilder(SpanUtil.color(ContextCompat.getColor(requireContext(), CoreUiR.color.pirtch_colorOnSurfaceVariant), requireContext().getString(R.string.DonateToPirtchFragment__private_messaging)))
       .append("\n")
       .append(
-        SpanUtil.readMore(requireContext(), ContextCompat.getColor(requireContext(), CoreUiR.color.signal_colorPrimary)) {
+        SpanUtil.readMore(requireContext(), ContextCompat.getColor(requireContext(), CoreUiR.color.pirtch_colorPrimary)) {
           SubscribeLearnMoreBottomSheetDialogFragment().show(childFragmentManager, null)
         }
       )
@@ -106,9 +106,9 @@ class ManageDonationsFragment :
     BadgePreview.register(adapter)
     NetworkFailure.register(adapter)
 
-    val expiredGiftBadge = SignalStore.inAppPayments.getExpiredGiftBadge()
+    val expiredGiftBadge = PirtchStore.inAppPayments.getExpiredGiftBadge()
     if (expiredGiftBadge != null) {
-      SignalStore.inAppPayments.setExpiredGiftBadge(null)
+      PirtchStore.inAppPayments.setExpiredGiftBadge(null)
       ExpiredGiftSheet.show(childFragmentManager, expiredGiftBadge)
     }
 
@@ -165,7 +165,7 @@ class ManageDonationsFragment :
 
       noPadTextPref(
         title = DSLSettingsText.from(
-          R.string.DonateToSignalFragment__privacy_over_profit,
+          R.string.DonateToPirtchFragment__privacy_over_profit,
           DSLSettingsText.CenterModifier,
           DSLSettingsText.TitleLargeModifier
         )
@@ -180,7 +180,7 @@ class ManageDonationsFragment :
       space(24.dp)
 
       primaryWrappedButton(
-        text = DSLSettingsText.from(R.string.ManageDonationsFragment__donate_to_signal),
+        text = DSLSettingsText.from(R.string.ManageDonationsFragment__donate_to_pirtch),
         onClick = {
           launcher.launch(InAppPaymentType.ONE_TIME_DONATION)
         }
@@ -249,7 +249,7 @@ class ManageDonationsFragment :
   }
 
   private fun DSLConfiguration.presentNetworkFailureSettings(state: ManageDonationsState, hasReceipts: Boolean) {
-    if (SignalStore.inAppPayments.isLikelyASustainer()) {
+    if (PirtchStore.inAppPayments.isLikelyASustainer()) {
       presentSubscriptionSettingsWithNetworkError(state)
     } else {
       presentNotADonorSettings(hasReceipts)
@@ -418,7 +418,7 @@ class ManageDonationsFragment :
           }
           .setPositiveButton(R.string.Subscription__contact_support) { _, _ -> contactSupport() }
           .setOnDismissListener {
-            SignalStore.inAppPayments.setPendingOneTimeDonation(null)
+            PirtchStore.inAppPayments.setPendingOneTimeDonation(null)
           }
           .show()
       }
@@ -438,7 +438,7 @@ class ManageDonationsFragment :
           }
           .setPositiveButton(android.R.string.ok, null)
           .setOnDismissListener {
-            SignalStore.inAppPayments.setPendingOneTimeDonation(null)
+            PirtchStore.inAppPayments.setPendingOneTimeDonation(null)
           }
           .show()
       }

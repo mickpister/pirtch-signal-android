@@ -12,14 +12,14 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.provider.DocumentsContractCompat;
 
-import org.signal.core.models.database.AttachmentId;
-import org.signal.core.models.media.TransformProperties;
-import org.signal.core.util.PartAuthorityUris;
+import org.pirtch.core.models.database.AttachmentId;
+import org.pirtch.core.models.media.TransformProperties;
+import org.pirtch.core.util.PartAuthorityUris;
 import org.thoughtcrime.securesms.attachments.Attachment;
 import org.thoughtcrime.securesms.avatar.AvatarPickerStorage;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
-import org.signal.emoji.EmojiFiles;
+import org.pirtch.emoji.EmojiFiles;
 import org.thoughtcrime.securesms.providers.PartProvider;
 
 import java.io.FileNotFoundException;
@@ -63,12 +63,12 @@ public class PartAuthority {
     int match = uriMatcher.match(uri);
     try {
       switch (match) {
-      case PART_ROW:          return SignalDatabase.attachments().getAttachmentStream(new PartUriParser(uri).getPartId(), 0);
-      case STICKER_ROW:       return SignalDatabase.stickers().getStickerStream(ContentUris.parseId(uri));
+      case PART_ROW:          return PirtchDatabase.attachments().getAttachmentStream(new PartUriParser(uri).getPartId(), 0);
+      case STICKER_ROW:       return PirtchDatabase.stickers().getStickerStream(ContentUris.parseId(uri));
       case BLOB_ROW:          return AppDependencies.getBlobs().getStream(context, uri);
       case EMOJI_ROW:         return EmojiFiles.openForReading(context, getEmojiFilename(uri));
       case AVATAR_PICKER_ROW: return AvatarPickerStorage.read(context, getAvatarPickerFilename(uri));
-      case THUMBNAIL_ROW:     return WebpPaddingRemover.trim(SignalDatabase.attachments().getAttachmentThumbnailStream(new PartUriParser(uri).getPartId(), 0));
+      case THUMBNAIL_ROW:     return WebpPaddingRemover.trim(PirtchDatabase.attachments().getAttachmentThumbnailStream(new PartUriParser(uri).getPartId(), 0));
       default:                return openExternalFileStream(context, uri);
       }
     } catch (SecurityException se) {
@@ -81,7 +81,7 @@ public class PartAuthority {
 
     switch (match) {
     case PART_ROW:
-      Attachment attachment = SignalDatabase.attachments().getAttachment(new PartUriParser(uri).getPartId());
+      Attachment attachment = PirtchDatabase.attachments().getAttachment(new PartUriParser(uri).getPartId());
 
       if (attachment != null) return attachment.fileName;
       else                    return null;
@@ -97,7 +97,7 @@ public class PartAuthority {
 
     switch (match) {
       case PART_ROW:
-        Attachment attachment = SignalDatabase.attachments().getAttachment(new PartUriParser(uri).getPartId());
+        Attachment attachment = PirtchDatabase.attachments().getAttachment(new PartUriParser(uri).getPartId());
 
         if (attachment != null) return attachment.size;
         else                    return null;
@@ -113,7 +113,7 @@ public class PartAuthority {
 
     switch (match) {
       case PART_ROW:
-        Attachment attachment = SignalDatabase.attachments().getAttachment(new PartUriParser(uri).getPartId());
+        Attachment attachment = PirtchDatabase.attachments().getAttachment(new PartUriParser(uri).getPartId());
 
         if (attachment != null) return attachment.contentType;
         else                    return null;
@@ -129,7 +129,7 @@ public class PartAuthority {
 
     switch (match) {
       case PART_ROW:
-        Attachment attachment = SignalDatabase.attachments().getAttachment(new PartUriParser(uri).getPartId());
+        Attachment attachment = PirtchDatabase.attachments().getAttachment(new PartUriParser(uri).getPartId());
 
         if (attachment != null) return attachment.videoGif;
         else                    return false;
@@ -142,7 +142,7 @@ public class PartAuthority {
     int match = uriMatcher.match(uri);
     switch (match) {
       case PART_ROW:
-        return SignalDatabase.attachments().getTransformProperties(new PartUriParser(uri).getPartId());
+        return PirtchDatabase.attachments().getTransformProperties(new PartUriParser(uri).getPartId());
       default:
         return null;
     }

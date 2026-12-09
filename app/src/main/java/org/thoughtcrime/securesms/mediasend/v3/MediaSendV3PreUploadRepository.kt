@@ -7,13 +7,13 @@ package org.thoughtcrime.securesms.mediasend.v3
 
 import android.content.Context
 import androidx.annotation.WorkerThread
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.models.media.Media
-import org.signal.core.models.recipients.RecipientId
-import org.signal.mediasend.MediaRecipientId
-import org.signal.mediasend.preupload.PreUploadRepository
-import org.signal.mediasend.preupload.PreUploadResult
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.models.media.Media
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.mediasend.MediaRecipientId
+import org.pirtch.mediasend.preupload.PreUploadRepository
+import org.pirtch.mediasend.preupload.PreUploadResult
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.mediasend.MediaUploadRepository
 import org.thoughtcrime.securesms.recipients.Recipient
@@ -41,22 +41,22 @@ object MediaSendV3PreUploadRepository : PreUploadRepository {
 
   @WorkerThread
   override fun deleteAttachment(context: Context, attachmentId: Long) {
-    SignalDatabase.attachments.deleteAttachment(AttachmentId(attachmentId))
+    PirtchDatabase.attachments.deleteAttachment(AttachmentId(attachmentId))
   }
 
   @WorkerThread
   override fun updateAttachmentCaption(context: Context, attachmentId: Long, caption: String?) {
-    SignalDatabase.attachments.updateAttachmentCaption(AttachmentId(attachmentId), caption)
+    PirtchDatabase.attachments.updateAttachmentCaption(AttachmentId(attachmentId), caption)
   }
 
   @WorkerThread
   override fun updateDisplayOrder(context: Context, orderMap: Map<Long, Int>) {
     val mapped = orderMap.mapKeys { AttachmentId(it.key) }
-    SignalDatabase.attachments.updateDisplayOrder(mapped)
+    PirtchDatabase.attachments.updateDisplayOrder(mapped)
   }
 
   @WorkerThread
   override fun deleteAbandonedPreuploadedAttachments(context: Context): Int {
-    return SignalDatabase.attachments.deleteAbandonedPreuploadedAttachments()
+    return PirtchDatabase.attachments.deleteAbandonedPreuploadedAttachments()
   }
 }

@@ -33,17 +33,17 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.compose.IconButtons
-import org.signal.core.ui.compose.NightPreview
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.IconButtons
+import org.pirtch.core.ui.compose.NightPreview
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Rows
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.webrtc.AudioStateUpdater
 import org.thoughtcrime.securesms.components.webrtc.ToggleButtonOutputState
 import org.thoughtcrime.securesms.components.webrtc.WebRtcAudioDevice
 import org.thoughtcrime.securesms.components.webrtc.WebRtcAudioOutput
 import org.thoughtcrime.securesms.components.webrtc.WebRtcAudioPicker31
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 private const val SHOW_PICKER_THRESHOLD = 3
 
@@ -66,13 +66,13 @@ fun CallAudioToggleButton(
   val containerColor = if (currentOutput == WebRtcAudioOutput.HANDSET || allOutputs.size >= SHOW_PICKER_THRESHOLD) {
     MaterialTheme.colorScheme.secondaryContainer
   } else {
-    colorResource(id = CoreUiR.color.signal_light_colorSecondaryContainer)
+    colorResource(id = CoreUiR.color.pirtch_light_colorSecondaryContainer)
   }
 
   val contentColor = if (currentOutput == WebRtcAudioOutput.HANDSET || allOutputs.size >= SHOW_PICKER_THRESHOLD) {
-    colorResource(id = CoreUiR.color.signal_light_colorOnPrimary)
+    colorResource(id = CoreUiR.color.pirtch_light_colorOnPrimary)
   } else {
-    colorResource(id = CoreUiR.color.signal_light_colorOnSecondaryContainer)
+    colorResource(id = CoreUiR.color.pirtch_light_colorOnSecondaryContainer)
   }
 
   IconButtons.IconButton(

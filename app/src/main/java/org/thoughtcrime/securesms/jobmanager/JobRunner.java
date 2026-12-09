@@ -5,7 +5,7 @@ import android.os.PowerManager;
 
 import androidx.annotation.NonNull;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.jobs.MinimalJobSpec;
 import org.thoughtcrime.securesms.util.WakeLockUtil;
 

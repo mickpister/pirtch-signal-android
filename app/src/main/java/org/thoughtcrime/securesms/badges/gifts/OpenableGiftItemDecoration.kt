@@ -22,13 +22,13 @@ import androidx.core.view.children
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.recyclerview.widget.RecyclerView
-import org.signal.core.util.DimensionUnit
+import org.pirtch.core.util.DimensionUnit
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.util.Projection
 import kotlin.math.PI
 import kotlin.math.max
 import kotlin.math.sin
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Controls the gift box top and related animations for Gift bubbles.

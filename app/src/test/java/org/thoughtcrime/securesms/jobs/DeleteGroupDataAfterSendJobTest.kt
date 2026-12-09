@@ -18,10 +18,10 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroup
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.groups.GroupId
 import org.thoughtcrime.securesms.jobmanager.Job
@@ -60,12 +60,12 @@ class DeleteGroupDataAfterSendJobTest {
   @Test
   fun `deletes the send data retained after the display data delete`() {
     val group = recipients.createGroup(recipients.createRecipient("Alice"))
-    SignalDatabase.groups.getOrCreateDistributionId(group.groupId)
-    SignalDatabase.groups.deleteGroupDisplayData(group.groupId)
+    PirtchDatabase.groups.getOrCreateDistributionId(group.groupId)
+    PirtchDatabase.groups.deleteGroupDisplayData(group.groupId)
 
     val result = createJob(group.groupId).run()
 
-    val record = SignalDatabase.groups.requireGroup(group.groupId)
+    val record = PirtchDatabase.groups.requireGroup(group.groupId)
     assertThat(result.isSuccess).isEqualTo(true)
     assertThat(record.members).isEmpty()
     assertThat(record.distributionId).isNull()

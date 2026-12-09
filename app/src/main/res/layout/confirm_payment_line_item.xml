@@ -17,7 +17,7 @@
         android:ellipsize="middle"
         android:singleLine="true"
         android:textAlignment="viewStart"
-        android:textAppearance="@style/TextAppearance.Signal.Body1"
+        android:textAppearance="@style/TextAppearance.Pirtch.Body1"
         tools:text="To 0x0d54654684684684" />
 
     <TextView
@@ -26,8 +26,8 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:textAlignment="viewEnd"
-        android:textAppearance="@style/TextAppearance.Signal.Body1"
-        android:textColor="@color/signal_text_secondary"
+        android:textAppearance="@style/TextAppearance.Pirtch.Body1"
+        android:textColor="@color/pirtch_text_secondary"
         tools:text="200MOB" />
 
 </LinearLayout>

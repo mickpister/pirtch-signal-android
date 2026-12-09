@@ -27,9 +27,9 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
-import org.signal.chatsettings.screens.sharablegrouplink.GroupLink
-import org.signal.chatsettings.screens.sharablegrouplink.ShareableGroupLinkEvents
-import org.signal.chatsettings.screens.sharablegrouplink.ShareableGroupLinkState.Dialog
+import org.pirtch.chatsettings.screens.sharablegrouplink.GroupLink
+import org.pirtch.chatsettings.screens.sharablegrouplink.ShareableGroupLinkEvents
+import org.pirtch.chatsettings.screens.sharablegrouplink.ShareableGroupLinkState.Dialog
 import org.thoughtcrime.securesms.groups.GroupId
 import org.thoughtcrime.securesms.groups.ui.GroupChangeFailureReason
 import org.thoughtcrime.securesms.groups.ui.GroupChangeResult

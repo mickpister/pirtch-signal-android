@@ -1,19 +1,19 @@
 package org.thoughtcrime.securesms.testing.incomingmessageobserver
 
 import android.app.Application
-import org.signal.benchmark.setup.BenchmarkMessageApiV2
-import org.signal.benchmark.setup.NoOpJob
-import org.signal.core.util.UptimeSleepTimer
+import org.pirtch.benchmark.setup.BenchmarkMessageApiV2
+import org.pirtch.benchmark.setup.NoOpJob
+import org.pirtch.core.util.UptimeSleepTimer
+import org.pirtch.network.api.MessageApiV2
+import org.pirtch.network.config.PirtchServiceConfiguration
 import org.signal.libsignal.net.Network
-import org.signal.network.api.MessageApiV2
-import org.signal.network.config.SignalServiceConfiguration
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.dependencies.ApplicationDependencyProvider
 import org.thoughtcrime.securesms.dependencies.InstrumentationApplicationDependencyProvider
 import org.thoughtcrime.securesms.jobmanager.JobManager
 import org.thoughtcrime.securesms.jobs.JobManagerFactories
-import org.whispersystems.signalservice.api.websocket.SignalWebSocket
-import org.whispersystems.signalservice.internal.websocket.BenchmarkWebSocketConnection
+import org.whispersystems.pirtchservice.api.websocket.PirtchWebSocket
+import org.whispersystems.pirtchservice.internal.websocket.BenchmarkWebSocketConnection
 import java.util.function.Supplier
 import kotlin.time.Duration.Companion.seconds
 
@@ -33,10 +33,10 @@ class IncomingMessageObserverDependencyProvider(
 ) : AppDependencies.Provider by InstrumentationApplicationDependencyProvider(application, default) {
 
   override fun provideAuthWebSocket(
-    signalServiceConfigurationSupplier: Supplier<SignalServiceConfiguration>,
+    pirtchServiceConfigurationSupplier: Supplier<PirtchServiceConfiguration>,
     libSignalNetworkSupplier: Supplier<Network>
-  ): SignalWebSocket.AuthenticatedWebSocket {
-    return SignalWebSocket.AuthenticatedWebSocket(
+  ): PirtchWebSocket.AuthenticatedWebSocket {
+    return PirtchWebSocket.AuthenticatedWebSocket(
       connectionFactory = { BenchmarkWebSocketConnection.createAuthInstance() },
       canConnect = { true },
       sleepTimer = UptimeSleepTimer(),
@@ -45,10 +45,10 @@ class IncomingMessageObserverDependencyProvider(
   }
 
   override fun provideUnauthWebSocket(
-    signalServiceConfigurationSupplier: Supplier<SignalServiceConfiguration>,
+    pirtchServiceConfigurationSupplier: Supplier<PirtchServiceConfiguration>,
     libSignalNetworkSupplier: Supplier<Network>
-  ): SignalWebSocket.UnauthenticatedWebSocket {
-    return SignalWebSocket.UnauthenticatedWebSocket(
+  ): PirtchWebSocket.UnauthenticatedWebSocket {
+    return PirtchWebSocket.UnauthenticatedWebSocket(
       connectionFactory = { BenchmarkWebSocketConnection.createUnauthInstance() },
       canConnect = { true },
       sleepTimer = UptimeSleepTimer(),
@@ -57,8 +57,8 @@ class IncomingMessageObserverDependencyProvider(
   }
 
   override fun provideMessageApiV2(
-    authWebSocket: SignalWebSocket.AuthenticatedWebSocket,
-    unauthWebSocket: SignalWebSocket.UnauthenticatedWebSocket
+    authWebSocket: PirtchWebSocket.AuthenticatedWebSocket,
+    unauthWebSocket: PirtchWebSocket.UnauthenticatedWebSocket
   ): MessageApiV2 {
     return BenchmarkMessageApiV2(authWebSocket, unauthWebSocket)
   }

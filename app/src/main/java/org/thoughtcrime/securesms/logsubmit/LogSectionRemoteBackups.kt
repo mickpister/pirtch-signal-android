@@ -8,18 +8,18 @@ package org.thoughtcrime.securesms.logsubmit
 import android.content.Context
 import com.google.android.gms.common.GoogleApiAvailability
 import kotlinx.coroutines.runBlocking
-import org.signal.donations.InAppPaymentType
+import org.pirtch.donations.InAppPaymentType
 import org.thoughtcrime.securesms.backup.v2.ArchiveRestoreProgress
 import org.thoughtcrime.securesms.backup.v2.ui.subscription.GooglePlayServicesAvailability
 import org.thoughtcrime.securesms.components.settings.app.subscription.DonationSerializationHelper.toFiatMoney
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.keyvalue.protos.ArchiveUploadProgressState
 import org.thoughtcrime.securesms.payments.FiatMoneyUtil
-import org.whispersystems.signalservice.api.storage.IAPSubscriptionId
+import org.whispersystems.pirtchservice.api.storage.IAPSubscriptionId
 
 class LogSectionRemoteBackups : LogSection {
   override fun getTitle(): String = "REMOTE BACKUPS"
@@ -28,34 +28,34 @@ class LogSectionRemoteBackups : LogSection {
     val output = StringBuilder()
 
     output.append("-- Backup State\n")
-    output.append("Enabled                             : ${SignalStore.backup.areBackupsEnabled}\n")
-    output.append("Current tier                        : ${SignalStore.backup.backupTier}\n")
-    output.append("Latest tier                         : ${SignalStore.backup.latestBackupTier}\n")
-    output.append("Backup override tier                : ${SignalStore.backup.backupTierInternalOverride}\n")
-    output.append("Last backup time                    : ${SignalStore.backup.lastBackupTime}\n")
-    output.append("Last check-in                       : ${SignalStore.backup.lastCheckInMillis}\n")
-    output.append("Last reconciliation time            : ${SignalStore.backup.lastAttachmentReconciliationTime}\n")
-    output.append("Days since last backup              : ${SignalStore.backup.daysSinceLastBackup}\n")
-    output.append("User manually skipped media restore : ${SignalStore.backup.userManuallySkippedMediaRestore}\n")
-    output.append("Can backup with cellular            : ${SignalStore.backup.backupWithCellular}\n")
-    output.append("Has backup been uploaded            : ${SignalStore.backup.hasBackupBeenUploaded}\n")
-    output.append("Backup failure state                : ${SignalStore.backup.backupCreationError?.name ?: "None"}\n")
-    output.append("Message backup initialized          : ${SignalStore.backup.messageBackupInitialized}\n")
-    output.append("Media backup initialized            : ${SignalStore.backup.mediaBackupInitialized}\n")
-    output.append("Optimize storage                    : ${SignalStore.backup.optimizeStorage}\n")
-    output.append("Detected subscription state mismatch: ${SignalStore.backup.subscriptionStateMismatchDetected}\n")
-    output.append("Last verified key time              : ${SignalStore.backup.lastVerifyKeyTime}\n")
-    output.append("Local restore reconcile pending     : ${SignalStore.backup.localRestoreReconcilePending}\n")
-    output.append("Last CDN-verified snapshot version  : ${SignalStore.backup.lastCompletedReconciliationSnapshotVersion}\n")
-    output.append("Last CDN-verified time              : ${SignalStore.backup.lastCompletedReconciliationTime}\n")
-    output.append("Last forced reconciliation attempt  : ${SignalStore.backup.lastForcedReconciliationAttemptTime}\n")
+    output.append("Enabled                             : ${PirtchStore.backup.areBackupsEnabled}\n")
+    output.append("Current tier                        : ${PirtchStore.backup.backupTier}\n")
+    output.append("Latest tier                         : ${PirtchStore.backup.latestBackupTier}\n")
+    output.append("Backup override tier                : ${PirtchStore.backup.backupTierInternalOverride}\n")
+    output.append("Last backup time                    : ${PirtchStore.backup.lastBackupTime}\n")
+    output.append("Last check-in                       : ${PirtchStore.backup.lastCheckInMillis}\n")
+    output.append("Last reconciliation time            : ${PirtchStore.backup.lastAttachmentReconciliationTime}\n")
+    output.append("Days since last backup              : ${PirtchStore.backup.daysSinceLastBackup}\n")
+    output.append("User manually skipped media restore : ${PirtchStore.backup.userManuallySkippedMediaRestore}\n")
+    output.append("Can backup with cellular            : ${PirtchStore.backup.backupWithCellular}\n")
+    output.append("Has backup been uploaded            : ${PirtchStore.backup.hasBackupBeenUploaded}\n")
+    output.append("Backup failure state                : ${PirtchStore.backup.backupCreationError?.name ?: "None"}\n")
+    output.append("Message backup initialized          : ${PirtchStore.backup.messageBackupInitialized}\n")
+    output.append("Media backup initialized            : ${PirtchStore.backup.mediaBackupInitialized}\n")
+    output.append("Optimize storage                    : ${PirtchStore.backup.optimizeStorage}\n")
+    output.append("Detected subscription state mismatch: ${PirtchStore.backup.subscriptionStateMismatchDetected}\n")
+    output.append("Last verified key time              : ${PirtchStore.backup.lastVerifyKeyTime}\n")
+    output.append("Local restore reconcile pending     : ${PirtchStore.backup.localRestoreReconcilePending}\n")
+    output.append("Last CDN-verified snapshot version  : ${PirtchStore.backup.lastCompletedReconciliationSnapshotVersion}\n")
+    output.append("Last CDN-verified time              : ${PirtchStore.backup.lastCompletedReconciliationTime}\n")
+    output.append("Last forced reconciliation attempt  : ${PirtchStore.backup.lastForcedReconciliationAttemptTime}\n")
     output.append("Restore state                       : ${ArchiveRestoreProgress.state}\n")
     output.append("\n -- Subscription State\n")
 
     val backupSubscriptionId = InAppPaymentsRepository.getSubscriber(InAppPaymentSubscriberRecord.Type.BACKUP)
     val googlePlayBillingAccess = runBlocking { AppDependencies.billingApi.getApiAvailability() }
     val googlePlayServicesAvailability = GooglePlayServicesAvailability.fromCode(GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context))
-    val inAppPayment = SignalDatabase.inAppPayments.getLatestInAppPaymentByType(InAppPaymentType.RECURRING_BACKUP)
+    val inAppPayment = PirtchDatabase.inAppPayments.getLatestInAppPaymentByType(InAppPaymentType.RECURRING_BACKUP)
 
     val backupSubscriptionType = when (backupSubscriptionId?.iapSubscriptionId) {
       is IAPSubscriptionId.GooglePlayBillingPurchaseToken -> "Google Play Billing"
@@ -84,8 +84,8 @@ class LogSectionRemoteBackups : LogSection {
     }
 
     output.append("\n -- Imported DebugInfo\n")
-    if (SignalStore.internal.importedBackupDebugInfo != null) {
-      val info = SignalStore.internal.importedBackupDebugInfo!!
+    if (PirtchStore.internal.importedBackupDebugInfo != null) {
+      val info = PirtchStore.internal.importedBackupDebugInfo!!
       output.append("Debuglog          : ${info.debuglogUrl}\n")
       output.append("Using Paid Tier   : ${info.usingPaidTier}\n")
       output.append("Attachment Details:\n")
@@ -100,20 +100,20 @@ class LogSectionRemoteBackups : LogSection {
     }
 
     output.append("\n -- ArchiveUploadProgress\n")
-    if (SignalStore.backup.archiveUploadState != null) {
-      output.append(SignalStore.backup.archiveUploadState!!.toPrettyString())
+    if (PirtchStore.backup.archiveUploadState != null) {
+      output.append(PirtchStore.backup.archiveUploadState!!.toPrettyString())
 
-      if (SignalStore.backup.archiveUploadState!!.state !in setOf(ArchiveUploadProgressState.State.None, ArchiveUploadProgressState.State.UserCanceled)) {
-        output.append("Pending bytes                      : ${SignalDatabase.attachments.getPendingArchiveUploadBytes()}\n")
+      if (PirtchStore.backup.archiveUploadState!!.state !in setOf(ArchiveUploadProgressState.State.None, ArchiveUploadProgressState.State.UserCanceled)) {
+        output.append("Pending bytes                      : ${PirtchDatabase.attachments.getPendingArchiveUploadBytes()}\n")
       }
     } else {
       output.append("None\n")
     }
 
     output.append("\n -- Attachment Stats\n")
-    val backupInProgress = SignalStore.backup.archiveUploadState?.state?.let { it != ArchiveUploadProgressState.State.None && it != ArchiveUploadProgressState.State.UserCanceled } ?: false
-    if (SignalStore.backup.hasBackupCreationError || backupInProgress) {
-      output.append(SignalDatabase.attachments.debugGetAttachmentStats().prettyString())
+    val backupInProgress = PirtchStore.backup.archiveUploadState?.state?.let { it != ArchiveUploadProgressState.State.None && it != ArchiveUploadProgressState.State.UserCanceled } ?: false
+    if (PirtchStore.backup.hasBackupCreationError || backupInProgress) {
+      output.append(PirtchDatabase.attachments.debugGetAttachmentStats().prettyString())
     } else {
       output.append("Skipped (last backup succeeded and no upload in progress)\n")
     }

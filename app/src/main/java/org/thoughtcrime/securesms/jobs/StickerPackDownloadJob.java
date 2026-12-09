@@ -4,9 +4,9 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.util.Preconditions;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.signal.libsignal.protocol.InvalidMessageException;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.StickerTables;
 import org.thoughtcrime.securesms.database.model.IncomingSticker;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
@@ -16,11 +16,11 @@ import org.thoughtcrime.securesms.jobmanager.JobManager;
 import org.thoughtcrime.securesms.jobmanager.impl.DataRestoreConstraint;
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint;
 import org.thoughtcrime.securesms.stickers.BlessedPacks;
-import org.signal.core.util.Hex;
-import org.whispersystems.signalservice.api.SignalServiceMessageReceiver;
-import org.whispersystems.signalservice.api.messages.SignalServiceStickerManifest;
-import org.whispersystems.signalservice.api.messages.SignalServiceStickerManifest.StickerInfo;
-import org.signal.network.exceptions.PushNetworkException;
+import org.pirtch.core.util.Hex;
+import org.whispersystems.pirtchservice.api.PirtchServiceMessageReceiver;
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceStickerManifest;
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceStickerManifest.StickerInfo;
+import org.pirtch.network.exceptions.PushNetworkException;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -130,28 +130,28 @@ public class StickerPackDownloadJob extends BaseJob {
     boolean isForFavorites = favoriteStickerId != NO_FAVORITE_STICKER_ID;
 
     if (isForFavorites) {
-      if (!Boolean.TRUE.equals(SignalDatabase.stickers().isFavorite(packId, favoriteStickerId))) {
+      if (!Boolean.TRUE.equals(PirtchDatabase.stickers().isFavorite(packId, favoriteStickerId))) {
         Log.w(TAG, "Sticker is no longer favorited. Skipping.");
         return;
       }
     } else {
-      if (isReferencePack && !SignalDatabase.attachments().containsStickerPackId(packId) && !BlessedPacks.contains(packId)) {
+      if (isReferencePack && !PirtchDatabase.attachments().containsStickerPackId(packId) && !BlessedPacks.contains(packId)) {
         Log.w(TAG, "There are no attachments with the requested packId present for this reference pack. Skipping.");
         return;
       }
 
-      if (isReferencePack && SignalDatabase.stickers().isPackAvailableAsReference(packId)) {
+      if (isReferencePack && PirtchDatabase.stickers().isPackAvailableAsReference(packId)) {
         Log.i(TAG, "Sticker pack already available for reference. Skipping.");
         return;
       }
     }
 
-    SignalServiceMessageReceiver receiver        = AppDependencies.getSignalServiceMessageReceiver();
+    PirtchServiceMessageReceiver receiver        = AppDependencies.getPirtchServiceMessageReceiver();
     JobManager                   jobManager      = AppDependencies.getJobManager();
-    StickerTables                stickerDatabase = SignalDatabase.stickers();
+    StickerTables                stickerDatabase = PirtchDatabase.stickers();
     byte[]                       packIdBytes     = Hex.fromStringCondensed(packId);
     byte[]                       packKeyBytes    = Hex.fromStringCondensed(packKey);
-    SignalServiceStickerManifest manifest        = receiver.retrieveStickerManifest(packIdBytes, packKeyBytes);
+    PirtchServiceStickerManifest manifest        = receiver.retrieveStickerManifest(packIdBytes, packKeyBytes);
 
     if (manifest.getStickers().isEmpty()) {
       Log.w(TAG, "No stickers in pack!");
@@ -242,8 +242,8 @@ public class StickerPackDownloadJob extends BaseJob {
     }
 
     Log.w(TAG, "Failed to download manifest! Uninstalling pack.");
-    SignalDatabase.stickers().uninstallPack(packId);
-    SignalDatabase.stickers().deleteOrphanedPacks();
+    PirtchDatabase.stickers().uninstallPack(packId);
+    PirtchDatabase.stickers().deleteOrphanedPacks();
   }
 
   public static final class Factory implements Job.Factory<StickerPackDownloadJob> {

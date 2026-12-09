@@ -1,7 +1,7 @@
 import groovy.util.Node
 import groovy.xml.XmlParser
-import org.signal.buildtools.SmartlingClient
-import org.signal.buildtools.StaticIpResolver
+import org.pirtch.buildtools.SmartlingClient
+import org.pirtch.buildtools.StaticIpResolver
 import java.util.Properties
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
@@ -246,7 +246,7 @@ tasks.register("pushTranslations") {
       throw GradleException("No translatable modules found")
     }
 
-    logger.lifecycle("Using Signal-Android root directory of $rootDirFile")
+    logger.lifecycle("Using Pirtch-Android root directory of $rootDirFile")
     logger.lifecycle("Found ${modules.size} module(s) to push")
     if (isDryRun) {
       logger.lifecycle("")
@@ -328,7 +328,7 @@ tasks.register("pullTranslations") {
       throw GradleException("No translatable modules found")
     }
 
-    logger.lifecycle("Using Signal-Android root directory of $rootDirFile")
+    logger.lifecycle("Using Pirtch-Android root directory of $rootDirFile")
     logger.lifecycle("Found ${modules.size} module(s) to pull translations for")
     if (isDryRun) {
       logger.lifecycle("")

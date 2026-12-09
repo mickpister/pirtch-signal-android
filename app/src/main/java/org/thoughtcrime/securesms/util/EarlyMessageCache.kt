@@ -1,11 +1,11 @@
 package org.thoughtcrime.securesms.util
 
 import androidx.annotation.VisibleForTesting
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.mebiBytes
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.mebiBytes
 import org.thoughtcrime.securesms.database.model.ServiceMessageId
-import org.whispersystems.signalservice.internal.push.Content
-import org.whispersystems.signalservice.internal.push.Envelope
+import org.whispersystems.pirtchservice.internal.push.Content
+import org.whispersystems.pirtchservice.internal.push.Envelope
 
 /**
  * Sometimes a message that is referencing another message can arrive out of order. In these cases,

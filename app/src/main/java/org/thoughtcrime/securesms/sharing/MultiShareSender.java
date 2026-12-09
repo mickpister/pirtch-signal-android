@@ -10,25 +10,25 @@ import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
 import androidx.core.util.Consumer;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.BreakIteratorCompat;
-import org.signal.core.util.ThreadUtil;
-import org.signal.core.util.concurrent.SimpleTask;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.BreakIteratorCompat;
+import org.pirtch.core.util.ThreadUtil;
+import org.pirtch.core.util.concurrent.SimpleTask;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.attachments.UriAttachment;
 import org.thoughtcrime.securesms.contacts.paged.ContactSearchKey;
 import org.thoughtcrime.securesms.contactshare.Contact;
 import org.thoughtcrime.securesms.conversation.MessageSendType;
 import org.thoughtcrime.securesms.conversation.colors.ChatColors;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.model.Mention;
 import org.thoughtcrime.securesms.database.model.StoryType;
 import org.thoughtcrime.securesms.database.model.databaseprotos.StoryTextPost;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.keyvalue.StorySend;
 import org.thoughtcrime.securesms.linkpreview.LinkPreview;
-import org.signal.core.models.media.Media;
+import org.pirtch.core.models.media.Media;
 import org.thoughtcrime.securesms.mediasend.v2.text.TextStoryBackgroundColors;
 import org.thoughtcrime.securesms.mms.ImageSlide;
 import org.thoughtcrime.securesms.mms.OutgoingMessage;
@@ -41,11 +41,11 @@ import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.sms.MessageSender;
 import org.thoughtcrime.securesms.sms.MessageSender.SendType;
 import org.thoughtcrime.securesms.stories.Stories;
-import org.signal.core.util.Base64;
+import org.pirtch.core.util.Base64;
 import org.thoughtcrime.securesms.util.MediaUtil;
 import org.thoughtcrime.securesms.util.MessageUtil;
-import org.signal.core.util.Util;
-import org.whispersystems.signalservice.api.messages.SignalServiceMessageLimits;
+import org.pirtch.core.util.Util;
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceMessageLimits;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -104,15 +104,15 @@ public final class MultiShareSender {
     for (ContactSearchKey.RecipientSearchKey recipientSearchKey : multiShareArgs.getRecipientSearchKeys()) {
       Recipient recipient = Recipient.resolved(recipientSearchKey.getRecipientId());
 
-      long            threadId           = SignalDatabase.threads().getOrCreateThreadIdFor(recipient);
+      long            threadId           = PirtchDatabase.threads().getOrCreateThreadIdFor(recipient);
       List<Mention>   mentions           = getValidMentionsForRecipient(recipient, multiShareArgs.getMentions());
-      MessageSendType sendType           = MessageSendType.SignalMessageSendType.INSTANCE;
+      MessageSendType sendType           = MessageSendType.PirtchMessageSendType.INSTANCE;
       long            expiresIn          = TimeUnit.SECONDS.toMillis(recipient.getExpiresInSeconds());
       int             expireTimerVersion = recipient.getExpireTimerVersion();
       List<Contact>   contacts           = multiShareArgs.getSharedContacts();
       SlideDeck       slideDeck          = new SlideDeck(primarySlideDeck);
 
-      boolean needsSplit = message != null && Utf8.size(message) > SignalServiceMessageLimits.MAX_INLINE_BODY_SIZE_BYTES;
+      boolean needsSplit = message != null && Utf8.size(message) > PirtchServiceMessageLimits.MAX_INLINE_BODY_SIZE_BYTES;
       boolean hasMmsMedia = !multiShareArgs.getMedia().isEmpty() ||
                             (multiShareArgs.getDataUri() != null && multiShareArgs.getDataUri() != Uri.EMPTY) ||
                             multiShareArgs.getStickerLocator() != null ||
@@ -155,7 +155,7 @@ public final class MultiShareSender {
       }
 
       if (!recipientSearchKey.isStory()) {
-        SignalDatabase.threads().setRead(threadId);
+        PirtchDatabase.threads().setRead(threadId);
       }
 
       // XXX We must do this to avoid sending out messages to the same recipient with the same
@@ -194,7 +194,7 @@ public final class MultiShareSender {
   {
     String  body       = multiShareArgs.getDraftText();
     boolean isLongText = false;
-    if (sendType.usesSignalTransport() && body != null) {
+    if (sendType.usesPirtchTransport() && body != null) {
       MessageUtil.SplitResult splitMessage = MessageUtil.getSplitMessage(context, body);
       body = splitMessage.getBody();
 
@@ -209,13 +209,13 @@ public final class MultiShareSender {
     if (isStory) {
       final StoryType storyType;
       if (recipient.isDistributionList()) {
-        storyType = SignalDatabase.distributionLists().getStoryType(recipient.requireDistributionListId());
+        storyType = PirtchDatabase.distributionLists().getStoryType(recipient.requireDistributionListId());
       } else {
         storyType = StoryType.STORY_WITH_REPLIES;
       }
 
       if (!recipient.isMyStory()) {
-        SignalStore.story().setLatestStorySend(StorySend.newSend(recipient));
+        PirtchStore.story().setLatestStorySend(StorySend.newSend(recipient));
       }
 
       if (multiShareArgs.isTextStory()) {
@@ -296,7 +296,7 @@ public final class MultiShareSender {
       storiesToBatchSend.addAll(outgoingMessages);
     } else if (shouldSendAsPush(recipient)) {
       for (final OutgoingMessage outgoingMessage : outgoingMessages) {
-        MessageSender.send(context, outgoingMessage.makeSecure(), threadId, SendType.SIGNAL, null, null);
+        MessageSender.send(context, outgoingMessage.makeSecure(), threadId, SendType.PIRTCH, null, null);
       }
     } else {
       for (final OutgoingMessage outgoingMessage : outgoingMessages) {
@@ -362,7 +362,7 @@ public final class MultiShareSender {
       outgoingMessage = OutgoingMessage.sms(recipient, body);
     }
 
-    MessageSender.send(context, outgoingMessage, threadId, SendType.SIGNAL, null, null);
+    MessageSender.send(context, outgoingMessage, threadId, SendType.PIRTCH, null, null);
   }
 
   private static @NonNull OutgoingMessage generateTextStory(@NonNull Context context,

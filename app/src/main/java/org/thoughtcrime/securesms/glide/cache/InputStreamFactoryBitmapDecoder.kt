@@ -12,8 +12,8 @@ import com.bumptech.glide.Registry
 import com.bumptech.glide.load.Options
 import com.bumptech.glide.load.ResourceDecoder
 import com.bumptech.glide.load.engine.Resource
-import org.signal.glide.common.io.InputStreamFactory
-import org.signal.glide.load.resource.bitmap.Downsampler
+import org.pirtch.glide.common.io.InputStreamFactory
+import org.pirtch.glide.load.resource.bitmap.Downsampler
 
 /**
  * A Glide [ResourceDecoder] that decodes [Bitmap]s from a [InputStreamFactory] instances.

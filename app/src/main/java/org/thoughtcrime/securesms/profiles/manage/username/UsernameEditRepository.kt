@@ -5,10 +5,10 @@
 
 package org.thoughtcrime.securesms.profiles.manage.username
 
-import org.signal.core.util.Result
+import org.pirtch.core.util.Result
 import org.signal.libsignal.usernames.Username
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.profiles.manage.UsernameRepository
 import org.thoughtcrime.securesms.profiles.manage.UsernameRepository.UsernameDeleteResult
 import org.thoughtcrime.securesms.profiles.manage.UsernameRepository.UsernameSetResult
@@ -21,13 +21,13 @@ import org.thoughtcrime.securesms.util.NetworkUtil
 object UsernameEditRepository {
 
   /** The user's current username, written `nickname.discriminator`, or null if they don't have one. */
-  fun getUsername(): String? = SignalStore.account.username
+  fun getUsername(): String? = PirtchStore.account.username
 
   fun isNetworkConnected(): Boolean = NetworkUtil.isConnected(AppDependencies.application)
 
   /** Stops prompting the user to create a username. */
   fun markUsernameSet() {
-    SignalStore.uiHints.markHasSetOrSkippedUsernameCreation()
+    PirtchStore.uiHints.markHasSetOrSkippedUsernameCreation()
   }
 
   /** See [UsernameRepository.reserveUsername]. */

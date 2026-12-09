@@ -8,22 +8,22 @@ package org.thoughtcrime.securesms
 import arrow.core.Either
 import kotlinx.coroutines.runBlocking
 import okio.ByteString
-import org.signal.archive.proto.AccountData
-import org.signal.archive.proto.BackupDebugInfo
-import org.signal.archive.proto.FilePointer
-import org.signal.archive.stream.EncryptedBackupReader
-import org.signal.core.util.bytes
-import org.signal.core.util.decodeOrNull
-import org.signal.core.util.logging.Log
+import org.pirtch.archive.proto.AccountData
+import org.pirtch.archive.proto.BackupDebugInfo
+import org.pirtch.archive.proto.FilePointer
+import org.pirtch.archive.stream.EncryptedBackupReader
+import org.pirtch.core.util.bytes
+import org.pirtch.core.util.decodeOrNull
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.api.SvrBApi
+import org.pirtch.spinner.Plugin
+import org.pirtch.spinner.PluginResult
 import org.signal.libsignal.zkgroup.profiles.ProfileKey
-import org.signal.network.api.SvrBApi
-import org.signal.spinner.Plugin
-import org.signal.spinner.PluginResult
 import org.thoughtcrime.securesms.backup.v2.BackupRepository
 import org.thoughtcrime.securesms.backup.v2.local.SnapshotFileSystem
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.recipients.Recipient
 import java.io.IOException
 import java.text.SimpleDateFormat
@@ -71,12 +71,12 @@ class BackupPlugin : Plugin {
       return "Failed to read forward secrecy metadata!"
     }
 
-    val svrBAuth = when (val result = runBlocking { SignalNetwork.archiveService.getSvrBAuth() }) {
+    val svrBAuth = when (val result = runBlocking { PirtchNetwork.archiveService.getSvrBAuth() }) {
       is Either.Right -> result.value
       is Either.Left -> return "Failed to read forward secrecy metadata!"
     }
 
-    val forwardSecrecyToken = when (val result = SignalNetwork.svrBApi.restore(svrBAuth, SignalStore.backup.messageBackupKey, forwardSecrecyMetadata)) {
+    val forwardSecrecyToken = when (val result = PirtchNetwork.svrBApi.restore(svrBAuth, PirtchStore.backup.messageBackupKey, forwardSecrecyMetadata)) {
       is SvrBApi.RestoreResult.Success -> result.data.forwardSecrecyToken
       else -> return "Failed to read forward secrecy metadata! $result"
     }
@@ -84,9 +84,9 @@ class BackupPlugin : Plugin {
     val self = Recipient.self()
     val selfData = BackupRepository.SelfData(self.aci.get(), self.pni.orElse(null), self.e164.orElse(null), ProfileKey(self.profileKey))
 
-    val backupKey = SignalStore.backup.messageBackupKey
+    val backupKey = PirtchStore.backup.messageBackupKey
 
-    val frameReader = EncryptedBackupReader.createForSignalBackup(
+    val frameReader = EncryptedBackupReader.createForPirtchBackup(
       key = backupKey,
       aci = selfData.aci,
       forwardSecrecyToken = forwardSecrecyToken,
@@ -118,7 +118,7 @@ class BackupPlugin : Plugin {
     val self = Recipient.self()
     val selfData = BackupRepository.SelfData(self.aci.get(), self.pni.orElse(null), self.e164.orElse(null), ProfileKey(self.profileKey))
 
-    val backupKey = SignalStore.backup.messageBackupKey
+    val backupKey = PirtchStore.backup.messageBackupKey
 
     val frameReader = try {
       EncryptedBackupReader.createForLocalOrLinking(
@@ -526,7 +526,7 @@ class BackupPlugin : Plugin {
     """.trimIndent()
   }
 
-  private fun extractRecipientName(recipient: org.signal.archive.proto.Recipient?): String {
+  private fun extractRecipientName(recipient: org.pirtch.archive.proto.Recipient?): String {
     if (recipient == null) return "Unknown"
 
     return when {
@@ -564,8 +564,8 @@ class BackupPlugin : Plugin {
   }
 
   private fun getRemoteBackup(): String {
-    return if (SignalStore.backup.hasBackupBeenUploaded) {
-      """<a href="$PATH?remoteBackup=true">${formatTimestamp(SignalStore.backup.lastBackupTime)} - ${SignalStore.backup.lastBackupProtoSize.bytes.toUnitString()}</a>"""
+    return if (PirtchStore.backup.hasBackupBeenUploaded) {
+      """<a href="$PATH?remoteBackup=true">${formatTimestamp(PirtchStore.backup.lastBackupTime)} - ${PirtchStore.backup.lastBackupProtoSize.bytes.toUnitString()}</a>"""
     } else {
       "No remote backup"
     }

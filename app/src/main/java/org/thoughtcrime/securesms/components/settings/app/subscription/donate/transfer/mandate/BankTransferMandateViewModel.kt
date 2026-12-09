@@ -13,14 +13,14 @@ import io.reactivex.rxjava3.disposables.CompositeDisposable
 import io.reactivex.rxjava3.kotlin.plusAssign
 import io.reactivex.rxjava3.kotlin.subscribeBy
 import kotlinx.coroutines.withContext
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.logging.Log
-import org.signal.donations.PaymentSourceType
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.logging.Log
+import org.pirtch.donations.PaymentSourceType
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository.toPaymentSourceType
 import org.thoughtcrime.securesms.components.settings.app.subscription.donate.transfer.details.BankTransferDetailsViewModel
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
 
 class BankTransferMandateViewModel(
@@ -56,8 +56,8 @@ class BankTransferMandateViewModel(
   }
 
   suspend fun getPaymentMethodType(): InAppPaymentData.PaymentMethodType {
-    return withContext(SignalDispatchers.Default) {
-      SignalDatabase.inAppPayments.getById(inAppPaymentId)!!.data.paymentMethodType
+    return withContext(PirtchDispatchers.Default) {
+      PirtchDatabase.inAppPayments.getById(inAppPaymentId)!!.data.paymentMethodType
     }
   }
 

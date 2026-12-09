@@ -13,11 +13,11 @@ import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.BottomSheetUtil
-import org.signal.core.ui.FixedRoundedCornerBottomSheetDialogFragment
-import org.signal.core.util.concurrent.LifecycleDisposable
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.BottomSheetUtil
+import org.pirtch.core.ui.FixedRoundedCornerBottomSheetDialogFragment
+import org.pirtch.core.util.concurrent.LifecycleDisposable
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.recyclerview.SmoothScrollingLinearLayoutManager
 import org.thoughtcrime.securesms.conversation.colors.ColorizerV1
@@ -45,7 +45,7 @@ import java.util.Locale
 class PinnedMessagesBottomSheet : FixedRoundedCornerBottomSheetDialogFragment() {
 
   override val peekHeightPercentage: Float = 1f
-  override val themeResId: Int = R.style.Widget_Signal_FixedRoundedCorners_Messages
+  override val themeResId: Int = R.style.Widget_Pirtch_FixedRoundedCorners_Messages
 
   private lateinit var messageAdapter: ConversationAdapter
   private val viewModel: PinnedMessagesViewModel by viewModels(

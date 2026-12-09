@@ -11,47 +11,47 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import org.signal.appsettings.managestorage.ChatLengthLimitSettingsState
-import org.signal.core.models.storage.KeepMessagesDuration
-import org.signal.core.util.concurrent.SignalDispatchers
+import org.pirtch.appsettings.managestorage.ChatLengthLimitSettingsState
+import org.pirtch.core.models.storage.KeepMessagesDuration
+import org.pirtch.core.util.concurrent.PirtchDispatchers
 import org.thoughtcrime.securesms.backup.v2.ui.subscription.BackupUpgradeAvailabilityChecker
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.ThreadTable
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.BackupMessagesJob
 import org.thoughtcrime.securesms.jobs.RestoreOptimizedMediaJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 class ManageStorageSettingsRepository(
-  private val scope: CoroutineScope = CoroutineScope(SignalDispatchers.IO + SupervisorJob())
+  private val scope: CoroutineScope = CoroutineScope(PirtchDispatchers.IO + SupervisorJob())
 ) {
 
   /** Whether the latest backups subscription is still being processed, during which optimized storage can't be turned on. */
   fun observeIsPaidTierPending(): Flow<Boolean> {
     return InAppPaymentsRepository.observeLatestBackupPayment()
       .map { it.state == InAppPaymentTable.State.PENDING }
-      .flowOn(SignalDispatchers.Default)
+      .flowOn(PirtchDispatchers.Default)
   }
 
   fun setKeepMessagesDuration(duration: KeepMessagesDuration) {
-    SignalStore.settings.keepMessagesDuration = duration
+    PirtchStore.settings.keepMessagesDuration = duration
     AppDependencies.trimThreadsByDateManager.scheduleIfNecessary()
   }
 
   fun getLengthLimit(): Int {
-    return if (SignalStore.settings.isTrimByLengthEnabled) SignalStore.settings.threadTrimLength else ChatLengthLimitSettingsState.NO_LIMIT
+    return if (PirtchStore.settings.isTrimByLengthEnabled) PirtchStore.settings.threadTrimLength else ChatLengthLimitSettingsState.NO_LIMIT
   }
 
   fun setLengthLimit(limit: Int) {
-    SignalStore.settings.isTrimByLengthEnabled = limit != ChatLengthLimitSettingsState.NO_LIMIT
-    SignalStore.settings.threadTrimLength = limit
+    PirtchStore.settings.isTrimByLengthEnabled = limit != ChatLengthLimitSettingsState.NO_LIMIT
+    PirtchStore.settings.threadTrimLength = limit
   }
 
   fun trimAllThreads(limit: Int) {
     scope.launch {
-      val keepMessagesDuration = SignalStore.settings.keepMessagesDuration
+      val keepMessagesDuration = PirtchStore.settings.keepMessagesDuration
 
       val trimBeforeDate = if (keepMessagesDuration != KeepMessagesDuration.FOREVER) {
         System.currentTimeMillis() - keepMessagesDuration.duration
@@ -59,19 +59,19 @@ class ManageStorageSettingsRepository(
         ThreadTable.NO_TRIM_BEFORE_DATE_SET
       }
 
-      SignalDatabase.threads.trimAllThreads(limit, trimBeforeDate)
+      PirtchDatabase.threads.trimAllThreads(limit, trimBeforeDate)
     }
   }
 
   suspend fun isOptimizeStorageAvailable(): Boolean {
-    return SignalStore.account.isPrimaryDevice &&
-      SignalStore.backup.areBackupsEnabled &&
+    return PirtchStore.account.isPrimaryDevice &&
+      PirtchStore.backup.areBackupsEnabled &&
       BackupUpgradeAvailabilityChecker.isUpgradeAvailable(AppDependencies.application)
   }
 
   fun deleteAllConversations() {
     scope.launch {
-      SignalDatabase.threads.deleteAllConversations()
+      PirtchDatabase.threads.deleteAllConversations()
       AppDependencies.messageNotifier.updateNotification(AppDependencies.application)
     }
   }

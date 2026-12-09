@@ -65,21 +65,21 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
-import org.signal.core.ui.compose.BottomSheets
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.Snackbars
-import org.signal.core.ui.compose.horizontalGutters
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.util.Util
-import org.signal.passwordmanager.CredentialManagerError
-import org.signal.passwordmanager.CredentialManagerResult
-import org.signal.passwordmanager.SignalCredentialManager
-import org.signal.passwordmanager.compose.SaveToPasswordManagerDialog
+import org.pirtch.core.ui.compose.BottomSheets
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.Snackbars
+import org.pirtch.core.ui.compose.horizontalGutters
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.util.Util
+import org.pirtch.passwordmanager.CredentialManagerError
+import org.pirtch.passwordmanager.CredentialManagerResult
+import org.pirtch.passwordmanager.PirtchCredentialManager
+import org.pirtch.passwordmanager.compose.SaveToPasswordManagerDialog
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.backup.v2.ui.warning.ClipStage
 import org.thoughtcrime.securesms.backup.v2.ui.warning.RecoveryKeyWarningSheetContent
@@ -88,9 +88,9 @@ import org.thoughtcrime.securesms.components.TemporaryScreenshotSecurity
 import org.thoughtcrime.securesms.components.settings.app.backups.remote.BackupKeyCredentialManagerHandler
 import org.thoughtcrime.securesms.components.settings.app.backups.remote.BackupKeySaveState
 import org.thoughtcrime.securesms.fonts.MonoTypeface
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.util.CommunicationActions
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 @Stable
 sealed interface MessageBackupsKeyRecordMode {
@@ -123,10 +123,10 @@ fun MessageBackupsKeyRecordScreen(
 ) {
   val context = LocalContext.current
   val passwordManagerSettingsIntent = remember {
-    SignalCredentialManager.getSettingsIntent(context)
+    PirtchCredentialManager.getSettingsIntent(context)
   }
   val isGooglePasswordManagerDefault = remember {
-    SignalCredentialManager.isGooglePasswordManagerDefault(context)
+    PirtchCredentialManager.isGooglePasswordManagerDefault(context)
   }
 
   val onBackPressedDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
@@ -143,7 +143,7 @@ fun MessageBackupsKeyRecordScreen(
     onSaveToPasswordManagerComplete = backupKeyCredentialManagerHandler::onBackupKeySaveCompleted,
     mode = mode,
     onGoToPasswordManagerSettingsClick = { context.startActivity(passwordManagerSettingsIntent) },
-    notifyKeyIsSameAsOnDeviceBackupKey = SignalStore.backup.newLocalBackupsEnabled
+    notifyKeyIsSameAsOnDeviceBackupKey = PirtchStore.backup.newLocalBackupsEnabled
   )
 }
 
@@ -229,7 +229,7 @@ fun MessageBackupsKeyRecordScreen(
     val successMessage = stringResource(R.string.MessageBackupsKeyRecordScreen__recover_key_confirmed)
     ModalBottomSheet(
       sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-      containerColor = SignalTheme.colors.colorSurface1,
+      containerColor = PirtchTheme.colors.colorSurface1,
       onDismissRequest = { displayConfirmKey = false }
     ) {
       ConfirmRecoveryKeySheet(
@@ -252,7 +252,7 @@ fun MessageBackupsKeyRecordScreen(
 
   Scaffolds.Settings(
     title = "",
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = PirtchIcons.ArrowStart.imageVector,
     onNavigationClick = onNavigationClick,
     snackbarHost = { Snackbars.Host(snackbarHostState = snackbarHostState) }
   ) { paddingValues ->
@@ -273,7 +273,7 @@ fun MessageBackupsKeyRecordScreen(
         ) {
           item {
             Image(
-              imageVector = ImageVector.vectorResource(R.drawable.image_signal_backups_lock),
+              imageVector = ImageVector.vectorResource(R.drawable.image_pirtch_backups_lock),
               contentDescription = null,
               modifier = Modifier
                 .padding(top = 24.dp)
@@ -323,7 +323,7 @@ fun MessageBackupsKeyRecordScreen(
                 Box(
                   contentAlignment = Alignment.CenterEnd,
                   modifier = Modifier.background(
-                    color = SignalTheme.colors.colorSurface1,
+                    color = PirtchTheme.colors.colorSurface1,
                     shape = RoundedCornerShape(50.dp)
                   )
                 ) {
@@ -357,7 +357,7 @@ fun MessageBackupsKeyRecordScreen(
                   Row(
                     modifier = Modifier
                       .background(
-                        color = SignalTheme.colors.colorSurface1,
+                        color = PirtchTheme.colors.colorSurface1,
                         shape = RoundedCornerShape(50.dp)
                       )
                       .padding(horizontal = 12.dp)
@@ -379,7 +379,7 @@ fun MessageBackupsKeyRecordScreen(
                 Box(
                   modifier = Modifier
                     .background(
-                      color = SignalTheme.colors.colorSurface1,
+                      color = PirtchTheme.colors.colorSurface1,
                       shape = RoundedCornerShape(10.dp)
                     )
                     .padding(24.dp)
@@ -419,7 +419,7 @@ fun MessageBackupsKeyRecordScreen(
             }
           }
 
-          if (!showAsPasskey && SignalCredentialManager.isSupported(context)) {
+          if (!showAsPasskey && PirtchCredentialManager.isSupported(context)) {
             item {
               Buttons.Small(
                 onClick = { onRequestSaveToPasswordManager() }
@@ -665,7 +665,7 @@ private fun ColumnScope.CreateNewBackupKeySheetContent(
   onCancelClick: () -> Unit = {}
 ) {
   Image(
-    imageVector = ImageVector.vectorResource(R.drawable.image_signal_backups_key),
+    imageVector = ImageVector.vectorResource(R.drawable.image_pirtch_backups_key),
     contentDescription = null,
     modifier = Modifier
       .align(Alignment.CenterHorizontally)
@@ -740,7 +740,7 @@ private suspend fun saveKeyToCredentialManager(
   @UiContext activityContext: Context,
   backupKey: String
 ): CredentialManagerResult {
-  return SignalCredentialManager.saveCredential(
+  return PirtchCredentialManager.saveCredential(
     activityContext = activityContext,
     username = credentialId(activityContext),
     password = backupKey
@@ -750,16 +750,16 @@ private suspend fun saveKeyToCredentialManager(
 private suspend fun getKeyFromCredentialManager(
   @UiContext activityContext: Context
 ): String? {
-  return SignalCredentialManager.getCredential(activityContext, credentialId(activityContext))?.password
+  return PirtchCredentialManager.getCredential(activityContext, credentialId(activityContext))?.password
 }
 
 /**
  * Numberless accounts file their credential under the ACI, since that is the identifier they log in with.
- * Everyone else uses a generic Signal-branded id.
+ * Everyone else uses a generic Pirtch-branded id.
  */
 private fun credentialId(context: Context): String {
-  return if (SignalStore.account.isPhoneNumberless) {
-    SignalStore.account.requireAci().toString().uppercase()
+  return if (PirtchStore.account.isPhoneNumberless) {
+    PirtchStore.account.requireAci().toString().uppercase()
   } else {
     context.getString(R.string.MessageBackupsKeyRecordScreen__backup_key_password_manager_id)
   }

@@ -13,17 +13,17 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.signal.core.ui.util.SpanUtil
-import org.signal.core.util.groups.GroupChangeBusyException
-import org.signal.core.util.groups.GroupChangeException
-import org.signal.core.util.logging.Log
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.ui.util.SpanUtil
+import org.pirtch.core.util.groups.GroupChangeBusyException
+import org.pirtch.core.util.groups.GroupChangeException
+import org.pirtch.core.util.logging.Log
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.R
-import org.thoughtcrime.securesms.components.SignalProgressDialog
+import org.thoughtcrime.securesms.components.PirtchProgressDialog
 import org.thoughtcrime.securesms.groups.GroupId
 import org.thoughtcrime.securesms.groups.GroupManager
 import java.io.IOException
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Handles the end group flow for admins. Shows a two-step confirmation before terminating the group, optionally
@@ -90,7 +90,7 @@ object EndGroupDialog {
   }
 
   fun performEndGroup(activity: FragmentActivity, groupId: GroupId.V2, deleteData: Boolean) {
-    val progressDialog = SignalProgressDialog.show(
+    val progressDialog = PirtchProgressDialog.show(
       context = activity,
       message = activity.getString(R.string.EndGroupDialog__ending_group),
       indeterminate = true
@@ -130,6 +130,6 @@ object EndGroupDialog {
   }
 
   private fun Context.destructive(stringRes: Int): CharSequence {
-    return SpanUtil.color(ContextCompat.getColor(this, CoreUiR.color.signal_colorError), getString(stringRes))
+    return SpanUtil.color(ContextCompat.getColor(this, CoreUiR.color.pirtch_colorError), getString(stringRes))
   }
 }

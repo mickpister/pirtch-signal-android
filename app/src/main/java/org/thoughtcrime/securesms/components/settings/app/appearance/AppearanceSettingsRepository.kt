@@ -9,15 +9,15 @@ import android.os.Build
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.IntentSenderRequest
 import kotlinx.coroutines.flow.Flow
-import org.signal.appsettings.appearance.AppearanceSettingsState
-import org.signal.core.util.AppUtil
-import org.signal.locale.LanguageAvailability
-import org.signal.locale.LanguageInstallStatus
-import org.signal.storage.keyvalue.PlainTextKeyValueStore
+import org.pirtch.appsettings.appearance.AppearanceSettingsState
+import org.pirtch.core.util.AppUtil
+import org.pirtch.locale.LanguageAvailability
+import org.pirtch.locale.LanguageInstallStatus
+import org.pirtch.storage.keyvalue.PlainTextKeyValueStore
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.EmojiSearchIndexDownloadJob
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.keyvalue.SettingsValues
-import org.thoughtcrime.securesms.keyvalue.SignalStore
 import org.thoughtcrime.securesms.util.DynamicTheme
 
 /**
@@ -42,22 +42,22 @@ object AppearanceSettingsRepository {
     AppUtil.restart(AppDependencies.application)
   }
 
-  fun getTheme(): AppearanceSettingsState.Theme = SignalStore.settings.theme.toAppearanceTheme()
+  fun getTheme(): AppearanceSettingsState.Theme = PirtchStore.settings.theme.toAppearanceTheme()
 
   fun setTheme(theme: AppearanceSettingsState.Theme) {
-    SignalStore.settings.theme = theme.toSettingsTheme()
+    PirtchStore.settings.theme = theme.toSettingsTheme()
   }
 
-  fun getMessageFontSize(): Int = SignalStore.settings.messageFontSize
+  fun getMessageFontSize(): Int = PirtchStore.settings.messageFontSize
 
   fun setMessageFontSize(size: Int) {
-    SignalStore.settings.messageFontSize = size
+    PirtchStore.settings.messageFontSize = size
   }
 
-  fun isCompactNavigationBar(): Boolean = SignalStore.settings.useCompactNavigationBar
+  fun isCompactNavigationBar(): Boolean = PirtchStore.settings.useCompactNavigationBar
 
   fun setCompactNavigationBar(isCompact: Boolean) {
-    SignalStore.settings.useCompactNavigationBar = isCompact
+    PirtchStore.settings.useCompactNavigationBar = isCompact
   }
 
   fun isSystemThemeAvailable(): Boolean = DynamicTheme.systemThemeAvailable()

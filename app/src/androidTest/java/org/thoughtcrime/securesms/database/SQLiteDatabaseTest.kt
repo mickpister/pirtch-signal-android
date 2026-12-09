@@ -7,8 +7,8 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.signal.core.util.concurrent.SignalExecutors
-import org.thoughtcrime.securesms.testing.SignalFlakyTestRule
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.thoughtcrime.securesms.testing.PirtchFlakyTestRule
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -21,11 +21,11 @@ class SQLiteDatabaseTest {
   private lateinit var db: SQLiteDatabase
 
   @get:Rule
-  val flakyTestRule = SignalFlakyTestRule()
+  val flakyTestRule = PirtchFlakyTestRule()
 
   @Before
   fun setup() {
-    db = SignalDatabase.instance!!.signalWritableDatabase
+    db = PirtchDatabase.instance!!.pirtchWritableDatabase
   }
 
   @Test
@@ -96,7 +96,7 @@ class SQLiteDatabaseTest {
     db.beginTransaction()
 
     val latch = CountDownLatch(1)
-    SignalExecutors.BOUNDED.execute {
+    PirtchExecutors.BOUNDED.execute {
       val hasRun = AtomicBoolean(false)
       db.runPostSuccessfulTransaction { hasRun.set(true) }
       assertTrue(hasRun.get())
@@ -186,7 +186,7 @@ class SQLiteDatabaseTest {
     assertTrue(hasRun2.get())
   }
 
-//  @SignalFlakyTest
+//  @PirtchFlakyTest
 //  @Test
   fun runPostSuccessfulTransaction_runsAfterMainTransactionInNestedTransaction() {
     val hasRun1 = AtomicBoolean(false)

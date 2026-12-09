@@ -6,14 +6,14 @@
 package org.thoughtcrime.securesms.jobs
 
 import arrow.core.Either
-import org.signal.core.util.logging.Log
-import org.signal.network.service.ArchiveError
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.service.ArchiveError
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.jobmanager.CoroutineJob
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 
 /**
  * Reserves backupIds for both text+media. The intention is that every registered user should be doing this, so it should happen post-registration
@@ -43,22 +43,22 @@ class ArchiveBackupIdReservationJob private constructor(parameters: Parameters) 
   override fun getFactoryKey(): String = KEY
 
   override suspend fun doRun(): Result {
-    if (!SignalStore.account.isRegistered) {
+    if (!PirtchStore.account.isRegistered) {
       Log.w(TAG, "Not registered. Skipping.")
       return Result.success()
     }
 
-    if (SignalStore.account.isUnauthorizedReceived) {
+    if (PirtchStore.account.isUnauthorizedReceived) {
       Log.w(TAG, "Not authorized. Skipping.")
       return Result.success()
     }
 
-    if (SignalStore.account.isLinkedDevice) {
+    if (PirtchStore.account.isLinkedDevice) {
       Log.i(TAG, "Linked device. Skipping.")
       return Result.success()
     }
 
-    return when (val result = SignalNetwork.archiveService.triggerBackupIdReservation()) {
+    return when (val result = PirtchNetwork.archiveService.triggerBackupIdReservation()) {
       is Either.Right -> Result.success()
       is Either.Left -> when (val error = result.value) {
         is ArchiveError.NetworkError -> {

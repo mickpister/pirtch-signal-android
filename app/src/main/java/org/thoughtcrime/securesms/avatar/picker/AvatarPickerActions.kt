@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.avatar.picker
 
-import org.signal.core.models.media.Media
+import org.pirtch.core.models.media.Media
 import org.thoughtcrime.securesms.avatar.Avatar
 
 /**

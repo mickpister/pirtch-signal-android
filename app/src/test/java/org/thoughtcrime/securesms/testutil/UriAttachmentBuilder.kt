@@ -1,8 +1,8 @@
 package org.thoughtcrime.securesms.testutil
 
 import android.net.Uri
-import org.signal.blurhash.BlurHash
-import org.signal.core.models.media.TransformProperties
+import org.pirtch.blurhash.BlurHash
+import org.pirtch.core.models.media.TransformProperties
 import org.thoughtcrime.securesms.attachments.UriAttachment
 import org.thoughtcrime.securesms.audio.AudioHash
 import org.thoughtcrime.securesms.database.AttachmentTable

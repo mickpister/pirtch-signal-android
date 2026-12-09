@@ -13,10 +13,10 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.remoteconfig.RemoteConfig
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
-import org.signal.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.mms.OutgoingMessage
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
@@ -36,7 +36,7 @@ class MessageTableTest_outgoingEditTarget {
   val recipients = RecipientTestRule()
 
   private val messages: MessageTable
-    get() = SignalDatabase.messages
+    get() = PirtchDatabase.messages
 
   private lateinit var recipientId: RecipientId
   private var threadId: Long = 0
@@ -47,7 +47,7 @@ class MessageTableTest_outgoingEditTarget {
     every { RemoteConfig.adminDeleteThreshold } returns 1.days.inWholeSeconds
 
     recipientId = recipients.createRecipient("Recipient Name")
-    threadId = SignalDatabase.threads.getOrCreateThreadIdFor(recipientId, false, ThreadTable.DistributionTypes.DEFAULT)
+    threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(recipientId, false, ThreadTable.DistributionTypes.DEFAULT)
   }
 
   @Test

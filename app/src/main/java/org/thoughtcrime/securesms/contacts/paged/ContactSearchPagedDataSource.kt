@@ -2,9 +2,9 @@ package org.thoughtcrime.securesms.contacts.paged
 
 import android.database.Cursor
 import androidx.annotation.WorkerThread
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.UsernameUtil
-import org.signal.paging.PagedDataSource
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.UsernameUtil
+import org.pirtch.paging.PagedDataSource
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.contacts.ContactRepository
 import org.thoughtcrime.securesms.contacts.paged.collections.ContactSearchCollection
@@ -241,7 +241,7 @@ class ContactSearchPagedDataSource(
 
   private fun getNonGroupSearchIterator(section: ContactSearchConfiguration.Section.Individuals, query: String?): ContactSearchIterator<Cursor> {
     val searchQuery = RecipientTable.ContactSearchQuery(query ?: "", section.includeSelfMode, section.pushSearchResultsSortOrder)
-    return CursorSearchIterator(wrapRecipientCursor(contactSearchPagedDataSourceRepository.querySignalContacts(searchQuery)))
+    return CursorSearchIterator(wrapRecipientCursor(contactSearchPagedDataSourceRepository.queryPirtchContacts(searchQuery)))
   }
 
   private fun wrapRecipientCursor(cursor: Cursor?): Cursor? {

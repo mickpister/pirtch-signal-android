@@ -5,11 +5,11 @@
 
 package org.thoughtcrime.securesms.messages
 
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.signal.libsignal.zkgroup.groups.GroupMasterKey
 import org.signal.libsignal.zkgroup.groups.GroupSecretParams
 import org.thoughtcrime.securesms.database.MessageTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.GroupRecord
 import org.thoughtcrime.securesms.database.model.MessageId
 import org.thoughtcrime.securesms.dependencies.AppDependencies
@@ -19,9 +19,9 @@ import org.thoughtcrime.securesms.jobs.GroupCallPeekJob
 import org.thoughtcrime.securesms.jobs.PushProcessEarlyMessagesJob
 import org.thoughtcrime.securesms.jobs.SendDeliveryReceiptJob
 import org.thoughtcrime.securesms.jobs.protos.GroupCallPeekJobData
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.groupMasterKey
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.hasGroupContext
-import org.whispersystems.signalservice.internal.push.DataMessage
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.groupMasterKey
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.hasGroupContext
+import org.whispersystems.pirtchservice.internal.push.DataMessage
 import java.util.Optional
 
 /**
@@ -78,11 +78,11 @@ abstract class BatchCache {
   }
 
   protected fun flushIncomingMessageInsertThreadUpdate(threadId: Long) {
-    SignalDatabase.threads.updateForMessageInsert(threadId, unarchive = true)
+    PirtchDatabase.threads.updateForMessageInsert(threadId, unarchive = true)
   }
 
   protected fun flushMslDelete(recipientId: RecipientId, device: Int, timestamps: List<Long>) {
-    SignalDatabase.messageLog.deleteEntriesForRecipient(timestamps, recipientId, device)
+    PirtchDatabase.messageLog.deleteEntriesForRecipient(timestamps, recipientId, device)
   }
 
   protected fun flushGroupCallPeek(data: GroupCallPeekJobData) {
@@ -135,7 +135,7 @@ class OneTimeBatchCache : BatchCache() {
 
 /**
  * This is intended to be used in [IncomingMessageObserver] to batch jobs (e.g., [org.thoughtcrime.securesms.jobs.SendDeliveryReceiptJob])
- * and dedupe and batch calls to [SignalDatabase.threads.updateForMessageInsert].
+ * and dedupe and batch calls to [PirtchDatabase.threads.updateForMessageInsert].
  *
  * Why Jobs? There's a lot of locking and database management when adding a job. Delaying that work from the processing loop
  * and doing it all at once reduces the number of times we need to do either, reducing overall contention.
@@ -201,7 +201,7 @@ class ReusedBatchCache : BatchCache() {
     earlyMessageProcessingNeeded = false
 
     if (threadUpdates.isNotEmpty() || mslDeletes.isNotEmpty()) {
-      SignalDatabase.runInTransaction {
+      PirtchDatabase.runInTransaction {
         threadUpdates.forEach { flushIncomingMessageInsertThreadUpdate(it) }
         mslDeletes.forEach { (key, timestamps) -> flushMslDelete(key.first, key.second, timestamps) }
       }

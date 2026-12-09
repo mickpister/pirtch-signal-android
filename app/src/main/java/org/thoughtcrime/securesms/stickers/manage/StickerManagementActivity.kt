@@ -16,9 +16,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.launch
-import org.signal.core.ui.compose.list.ReorderListEvent
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.ui.viewModel
+import org.pirtch.core.ui.compose.list.ReorderListEvent
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.ui.viewModel
 import org.thoughtcrime.securesms.PassphraseRequiredActivity
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.conversation.mutiselect.forward.MultiselectForwardFragment
@@ -52,7 +52,7 @@ class StickerManagementActivity : PassphraseRequiredActivity() {
     setContent {
       val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-      SignalTheme {
+      PirtchTheme {
         StickerManagementScreen(
           uiState = uiState,
           onNavigateBack = ::supportFinishAfterTransition,

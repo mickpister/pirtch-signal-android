@@ -19,8 +19,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
 
 import org.jetbrains.annotations.Nullable;
-import org.signal.core.util.logging.Log;
-import org.signal.core.util.ServiceUtil;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.core.util.ServiceUtil;
 
 import java.util.List;
 
@@ -65,7 +65,7 @@ public abstract class AudioManagerCompat {
 
   public boolean isBluetoothHeadsetAvailable() {
     if (Build.VERSION.SDK_INT >= 31) {
-      return audioManager.getAvailableCommunicationDevices().stream().anyMatch(it -> AudioDeviceMapping.fromPlatformType(it.getType()) == SignalAudioManager.AudioDevice.BLUETOOTH);
+      return audioManager.getAvailableCommunicationDevices().stream().anyMatch(it -> AudioDeviceMapping.fromPlatformType(it.getType()) == PirtchAudioManager.AudioDevice.BLUETOOTH);
     } else {
       BluetoothAdapter mBluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
       return mBluetoothAdapter != null &&
@@ -82,8 +82,8 @@ public abstract class AudioManagerCompat {
       if (communicationDevice == null) {
         return false;
       }
-      final SignalAudioManager.AudioDevice audioDevice = AudioDeviceMapping.fromPlatformType(communicationDevice.getType());
-      return SignalAudioManager.AudioDevice.BLUETOOTH == audioDevice;
+      final PirtchAudioManager.AudioDevice audioDevice = AudioDeviceMapping.fromPlatformType(communicationDevice.getType());
+      return PirtchAudioManager.AudioDevice.BLUETOOTH == audioDevice;
     } else {
       return isBluetoothScoOn();
     }
@@ -112,7 +112,7 @@ public abstract class AudioManagerCompat {
         Log.w(TAG, "isSpeakerphoneOn: Failed to find communication device.");
         return false;
       } else {
-        return AudioDeviceMapping.fromPlatformType(audioDeviceInfo.getType())  == SignalAudioManager.AudioDevice.SPEAKER_PHONE;
+        return AudioDeviceMapping.fromPlatformType(audioDeviceInfo.getType())  == PirtchAudioManager.AudioDevice.SPEAKER_PHONE;
       }
     } else {
       return audioManager.isSpeakerphoneOn();
@@ -121,7 +121,7 @@ public abstract class AudioManagerCompat {
 
   public void setSpeakerphoneOn(boolean on) {
     if (Build.VERSION.SDK_INT >= 31) {
-      SignalAudioManager.AudioDevice audioDevice = on ? SignalAudioManager.AudioDevice.SPEAKER_PHONE : SignalAudioManager.AudioDevice.EARPIECE;
+      PirtchAudioManager.AudioDevice audioDevice = on ? PirtchAudioManager.AudioDevice.SPEAKER_PHONE : PirtchAudioManager.AudioDevice.EARPIECE;
       AudioDeviceInfo                candidate   = getAvailableCommunicationDevices().stream()
                                                                       .filter(it -> AudioDeviceMapping.fromPlatformType(it.getType()) == audioDevice)
                                                                       .findFirst()
@@ -130,7 +130,7 @@ public abstract class AudioManagerCompat {
       if (candidate != null) {
         setCommunicationDevice(candidate);
       } else {
-        Log.w(TAG, "setSpeakerphoneOn: Failed to find candidate for SignalAudioDevice {" + audioDevice + "}. Falling back on deprecated method.");
+        Log.w(TAG, "setSpeakerphoneOn: Failed to find candidate for PirtchAudioDevice {" + audioDevice + "}. Falling back on deprecated method.");
         audioManager.setSpeakerphoneOn(on);
       }
     } else {
@@ -152,7 +152,7 @@ public abstract class AudioManagerCompat {
 
   @RequiresApi(31)
   public @Nullable AudioDeviceInfo getConnectedBluetoothDevice() {
-    return getAvailableCommunicationDevices().stream().filter(it -> AudioDeviceMapping.fromPlatformType(it.getType()) == SignalAudioManager.AudioDevice.BLUETOOTH).findAny().orElse(null);
+    return getAvailableCommunicationDevices().stream().filter(it -> AudioDeviceMapping.fromPlatformType(it.getType()) == PirtchAudioManager.AudioDevice.BLUETOOTH).findAny().orElse(null);
   }
 
   @RequiresApi(31)

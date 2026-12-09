@@ -9,7 +9,7 @@ import androidx.annotation.Nullable;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import org.signal.core.models.recipients.RecipientId;
+import org.pirtch.core.models.recipients.RecipientId;
 import org.signal.libsignal.protocol.IdentityKey;
 import org.thoughtcrime.securesms.PassphraseRequiredActivity;
 import org.thoughtcrime.securesms.R;

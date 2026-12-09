@@ -6,5 +6,5 @@
     android:layout_height="160dp"
     android:gravity="center"
     android:text="@string/PaymentsHomeFragment__no_recent_activity_yet"
-    android:textColor="@color/signal_text_secondary"
+    android:textColor="@color/pirtch_text_secondary"
     android:textSize="16sp" />

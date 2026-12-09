@@ -13,10 +13,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.signal.core.util.requireNonNullString
+import org.pirtch.core.util.requireNonNullString
 import org.thoughtcrime.securesms.database.AttachmentTable
 import org.thoughtcrime.securesms.database.DatabaseObserver
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.StickerTables
 import org.thoughtcrime.securesms.database.StickerTables.StickerPackRecordReader
 import org.thoughtcrime.securesms.database.model.StickerPackId
@@ -26,7 +26,7 @@ import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.JobManager
 import org.thoughtcrime.securesms.jobs.MultiDeviceStickerPackOperationJob
 import org.thoughtcrime.securesms.jobs.StickerPackDownloadJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.stickers.BlessedPacks
 
 /**
@@ -35,8 +35,8 @@ import org.thoughtcrime.securesms.stickers.BlessedPacks
 object StickerManagementRepository {
   private val jobManager: JobManager = AppDependencies.jobManager
   private val databaseObserver: DatabaseObserver = AppDependencies.databaseObserver
-  private val stickersDbTable: StickerTables = SignalDatabase.stickers
-  private val attachmentsDbTable: AttachmentTable = SignalDatabase.attachments
+  private val stickersDbTable: StickerTables = PirtchDatabase.stickers
+  private val attachmentsDbTable: AttachmentTable = PirtchDatabase.attachments
   private val coroutineScope: CoroutineScope = CoroutineScope(Dispatchers.Default)
 
   /**
@@ -111,7 +111,7 @@ object StickerManagementRepository {
 
     jobManager.add(StickerPackDownloadJob.forInstall(packId.value, packKey.value, notify))
 
-    if (SignalStore.account.isMultiDevice) {
+    if (PirtchStore.account.isMultiDevice) {
       jobManager.add(MultiDeviceStickerPackOperationJob(packId.value, packKey.value, MultiDeviceStickerPackOperationJob.Type.INSTALL))
     }
   }
@@ -126,7 +126,7 @@ object StickerManagementRepository {
   suspend fun uninstallStickerPacks(packKeysById: Map<StickerPackId, StickerPackKey>) = withContext(Dispatchers.Default) {
     stickersDbTable.uninstallPacks(packIds = packKeysById.keys)
 
-    if (SignalStore.account.isMultiDevice) {
+    if (PirtchStore.account.isMultiDevice) {
       packKeysById.forEach { (packId, packKey) ->
         AppDependencies.jobManager.add(MultiDeviceStickerPackOperationJob(packId.value, packKey.value, MultiDeviceStickerPackOperationJob.Type.REMOVE))
       }
@@ -136,7 +136,7 @@ object StickerManagementRepository {
   suspend fun hideStickerPack(packId: StickerPackId, packKey: StickerPackKey) = withContext(Dispatchers.Default) {
     val uninstalled = stickersDbTable.hidePack(packId)
 
-    if (uninstalled && SignalStore.account.isMultiDevice) {
+    if (uninstalled && PirtchStore.account.isMultiDevice) {
       AppDependencies.jobManager.add(MultiDeviceStickerPackOperationJob(packId.value, packKey.value, MultiDeviceStickerPackOperationJob.Type.REMOVE))
     }
   }

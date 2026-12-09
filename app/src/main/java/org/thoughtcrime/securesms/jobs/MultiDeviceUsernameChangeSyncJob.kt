@@ -1,13 +1,13 @@
 package org.thoughtcrime.securesms.jobs
 
 import androidx.annotation.WorkerThread
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.CoroutineJob
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.OutgoingContent
 import kotlin.time.Duration.Companion.days
@@ -26,7 +26,7 @@ class MultiDeviceUsernameChangeSyncJob private constructor(
     @WorkerThread
     @JvmStatic
     fun enqueueUsernameChangeSync() {
-      if (!SignalStore.account.isMultiDevice) {
+      if (!PirtchStore.account.isMultiDevice) {
         return
       }
 
@@ -52,13 +52,13 @@ class MultiDeviceUsernameChangeSyncJob private constructor(
       return Result.failure()
     }
 
-    if (!SignalStore.account.isMultiDevice) {
+    if (!PirtchStore.account.isMultiDevice) {
       Log.w(TAG, "Not multi-device")
       return Result.failure()
     }
 
     Log.d(TAG, "Sending username change sync")
-    val result = SignalNetwork.messageService.sendSyncMessage(
+    val result = PirtchNetwork.messageService.sendSyncMessage(
       timestamp = System.currentTimeMillis(),
       envelopeContent = OutgoingContent.syncUsernameChange(),
       urgent = true,

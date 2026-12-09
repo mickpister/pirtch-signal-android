@@ -6,7 +6,7 @@
 package org.thoughtcrime.securesms.components.settings.app.account.twofactor
 
 import android.os.Bundle
-import org.signal.appsettings.account.TwoFactorMethod
+import org.pirtch.appsettings.account.TwoFactorMethod
 
 /**
  * The nav arguments the two-factor screens pass between each other, and the parsing that turns them back into

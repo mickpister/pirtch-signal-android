@@ -12,52 +12,52 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import okio.ByteString
 import org.intellij.lang.annotations.Language
-import org.signal.core.database.SqlUtil
-import org.signal.core.database.SqlUtil.appendArg
-import org.signal.core.database.SqlUtil.buildArgs
-import org.signal.core.database.SqlUtil.buildCaseInsensitiveGlobPattern
-import org.signal.core.database.SqlUtil.buildCollectionQuery
-import org.signal.core.database.delete
-import org.signal.core.database.exists
-import org.signal.core.database.select
-import org.signal.core.database.update
-import org.signal.core.database.withinTransaction
-import org.signal.core.models.ServiceId
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.ServiceId.PNI
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.ThreadUtil
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.isAbsent
-import org.signal.core.util.logging.Log
-import org.signal.core.util.optionalString
-import org.signal.core.util.orNull
-import org.signal.core.util.readToList
-import org.signal.core.util.readToMap
-import org.signal.core.util.readToSingleInt
-import org.signal.core.util.readToSingleLong
-import org.signal.core.util.readToSingleObject
-import org.signal.core.util.requireBlob
-import org.signal.core.util.requireBoolean
-import org.signal.core.util.requireInt
-import org.signal.core.util.requireLong
-import org.signal.core.util.requireNonNullBlob
-import org.signal.core.util.requireNonNullString
-import org.signal.core.util.requireString
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.database.SqlUtil.appendArg
+import org.pirtch.core.database.SqlUtil.buildArgs
+import org.pirtch.core.database.SqlUtil.buildCaseInsensitiveGlobPattern
+import org.pirtch.core.database.SqlUtil.buildCollectionQuery
+import org.pirtch.core.database.delete
+import org.pirtch.core.database.exists
+import org.pirtch.core.database.select
+import org.pirtch.core.database.update
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.ServiceId.PNI
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.ThreadUtil
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.isAbsent
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.optionalString
+import org.pirtch.core.util.orNull
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.readToMap
+import org.pirtch.core.util.readToSingleInt
+import org.pirtch.core.util.readToSingleLong
+import org.pirtch.core.util.readToSingleObject
+import org.pirtch.core.util.requireBlob
+import org.pirtch.core.util.requireBoolean
+import org.pirtch.core.util.requireInt
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.requireNonNullBlob
+import org.pirtch.core.util.requireNonNullString
+import org.pirtch.core.util.requireString
+import org.pirtch.storageservice.storage.protos.groups.AccessControl
+import org.pirtch.storageservice.storage.protos.groups.Member
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedMember
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedPendingMember
 import org.signal.libsignal.zkgroup.InvalidInputException
 import org.signal.libsignal.zkgroup.groups.GroupMasterKey
 import org.signal.libsignal.zkgroup.groups.GroupSecretParams
 import org.signal.libsignal.zkgroup.groupsend.GroupSendEndorsement
 import org.signal.libsignal.zkgroup.groupsend.GroupSendFullToken
-import org.signal.storageservice.storage.protos.groups.AccessControl
-import org.signal.storageservice.storage.protos.groups.Member
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroup
-import org.signal.storageservice.storage.protos.groups.local.DecryptedMember
-import org.signal.storageservice.storage.protos.groups.local.DecryptedPendingMember
 import org.thoughtcrime.securesms.contacts.paged.ContactSearchSortOrder
 import org.thoughtcrime.securesms.contacts.paged.collections.ContactSearchIterator
 import org.thoughtcrime.securesms.crypto.SenderKeyUtil
-import org.thoughtcrime.securesms.database.SignalDatabase.Companion.recipients
+import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.recipients
 import org.thoughtcrime.securesms.database.model.GroupRecord
 import org.thoughtcrime.securesms.database.model.GroupSendEndorsementRecords
 import org.thoughtcrime.securesms.dependencies.AppDependencies
@@ -67,22 +67,22 @@ import org.thoughtcrime.securesms.groups.GroupId.Push
 import org.thoughtcrime.securesms.groups.memberlabel.MemberLabel
 import org.thoughtcrime.securesms.groups.v2.processing.GroupsV2StateProcessor
 import org.thoughtcrime.securesms.jobs.RequestGroupV2InfoJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.profiles.AvatarHelper
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.recipients.RecipientIds
-import org.whispersystems.signalservice.api.groupsv2.DecryptedGroupUtil
-import org.whispersystems.signalservice.api.groupsv2.GroupChangeReconstruct
-import org.whispersystems.signalservice.api.groupsv2.ReceivedGroupSendEndorsements
-import org.whispersystems.signalservice.api.groupsv2.findMemberByAci
-import org.whispersystems.signalservice.api.groupsv2.findPendingByServiceId
-import org.whispersystems.signalservice.api.groupsv2.findRequestingByAci
-import org.whispersystems.signalservice.api.groupsv2.toAciList
-import org.whispersystems.signalservice.api.groupsv2.toAciListWithUnknowns
-import org.whispersystems.signalservice.api.groupsv2.toDeletedDataTombstone
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachmentPointer
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachmentRemoteId
-import org.whispersystems.signalservice.api.push.DistributionId
+import org.whispersystems.pirtchservice.api.groupsv2.DecryptedGroupUtil
+import org.whispersystems.pirtchservice.api.groupsv2.GroupChangeReconstruct
+import org.whispersystems.pirtchservice.api.groupsv2.ReceivedGroupSendEndorsements
+import org.whispersystems.pirtchservice.api.groupsv2.findMemberByAci
+import org.whispersystems.pirtchservice.api.groupsv2.findPendingByServiceId
+import org.whispersystems.pirtchservice.api.groupsv2.findRequestingByAci
+import org.whispersystems.pirtchservice.api.groupsv2.toAciList
+import org.whispersystems.pirtchservice.api.groupsv2.toAciListWithUnknowns
+import org.whispersystems.pirtchservice.api.groupsv2.toDeletedDataTombstone
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachmentPointer
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachmentRemoteId
+import org.whispersystems.pirtchservice.api.push.DistributionId
 import java.io.Closeable
 import java.security.MessageDigest
 import java.security.SecureRandom
@@ -92,7 +92,7 @@ import java.util.stream.Collectors
 import javax.annotation.CheckReturnValue
 import kotlin.math.abs
 
-class GroupTable(context: Context?, databaseHelper: SignalDatabase?) :
+class GroupTable(context: Context?, databaseHelper: PirtchDatabase?) :
   DatabaseTable(context, databaseHelper),
   RecipientIdDatabaseReference {
 
@@ -198,7 +198,7 @@ class GroupTable(context: Context?, databaseHelper: SignalDatabase?) :
     }
   }
 
-  class MembershipTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTable(context, databaseHelper) {
+  class MembershipTable(context: Context, databaseHelper: PirtchDatabase) : DatabaseTable(context, databaseHelper) {
     companion object {
       const val TABLE_NAME = "group_membership"
 
@@ -375,7 +375,7 @@ class GroupTable(context: Context?, databaseHelper: SignalDatabase?) :
       LIMIT ?
     """
 
-    return databaseHelper.signalReadableDatabase.query(statement, subquery.whereArgs + limit.toString())
+    return databaseHelper.pirtchReadableDatabase.query(statement, subquery.whereArgs + limit.toString())
   }
 
   fun queryGroupsByTitle(inputQuery: String, includeInactive: Boolean, excludeV1: Boolean, excludeMms: Boolean): Reader {
@@ -387,7 +387,7 @@ class GroupTable(context: Context?, databaseHelper: SignalDatabase?) :
       ORDER BY $TITLE_SEARCH_RANK DESC, $TITLE COLLATE NOCASE ASC
     """
 
-    val cursor = databaseHelper.signalReadableDatabase.query(statement, query.whereArgs)
+    val cursor = databaseHelper.pirtchReadableDatabase.query(statement, query.whereArgs)
     return Reader(cursor)
   }
 
@@ -400,7 +400,7 @@ class GroupTable(context: Context?, databaseHelper: SignalDatabase?) :
       ORDER BY  $TITLE_SEARCH_RANK DESC, ${ThreadTable.TABLE_NAME}.${ThreadTable.DATE} DESC
     """
 
-    return Reader(databaseHelper.signalReadableDatabase.rawQuery(sql, query.whereArgs))
+    return Reader(databaseHelper.pirtchReadableDatabase.rawQuery(sql, query.whereArgs))
   }
 
   fun queryGroups(groupQuery: GroupQuery): Reader {
@@ -682,7 +682,7 @@ class GroupTable(context: Context?, databaseHelper: SignalDatabase?) :
   }
 
   @CheckReturnValue
-  fun create(groupId: GroupId.V1, title: String?, members: Collection<RecipientId>, avatar: SignalServiceAttachmentPointer?): Boolean {
+  fun create(groupId: GroupId.V1, title: String?, members: Collection<RecipientId>, avatar: PirtchServiceAttachmentPointer?): Boolean {
     if (groupExists(groupId.deriveV2MigrationGroupId())) {
       throw LegacyGroupInsertException(groupId)
     }
@@ -750,7 +750,7 @@ class GroupTable(context: Context?, databaseHelper: SignalDatabase?) :
     groupId: GroupId,
     title: String?,
     memberCollection: Collection<RecipientId>,
-    avatar: SignalServiceAttachmentPointer?,
+    avatar: PirtchServiceAttachmentPointer?,
     groupMasterKey: GroupMasterKey?,
     groupState: DecryptedGroup?,
     receivedGroupSendEndorsements: ReceivedGroupSendEndorsements?,
@@ -770,7 +770,7 @@ class GroupTable(context: Context?, databaseHelper: SignalDatabase?) :
     values.put(MMS, groupId.isMms)
 
     if (avatar != null) {
-      values.put(AVATAR_ID, (avatar.remoteId as SignalServiceAttachmentRemoteId.V2).cdnId)
+      values.put(AVATAR_ID, (avatar.remoteId as PirtchServiceAttachmentRemoteId.V2).cdnId)
       values.put(AVATAR_KEY, avatar.key)
       values.put(AVATAR_CONTENT_TYPE, avatar.contentType)
       values.put(AVATAR_DIGEST, avatar.digest.orElse(null))
@@ -841,20 +841,20 @@ class GroupTable(context: Context?, databaseHelper: SignalDatabase?) :
     notifyConversationListListeners()
 
     if (groupId.isV2) {
-      SignalDatabase.nameCollisions.handleGroupNameCollisions(groupId.requireV2(), members.toSet())
+      PirtchDatabase.nameCollisions.handleGroupNameCollisions(groupId.requireV2(), members.toSet())
     }
 
     return true
   }
 
-  fun update(groupId: GroupId.V1, title: String?, avatar: SignalServiceAttachmentPointer?) {
+  fun update(groupId: GroupId.V1, title: String?, avatar: PirtchServiceAttachmentPointer?) {
     val contentValues = ContentValues().apply {
       if (title != null) {
         put(TITLE, title)
       }
 
       if (avatar != null) {
-        put(AVATAR_ID, (avatar.remoteId as SignalServiceAttachmentRemoteId.V2).cdnId)
+        put(AVATAR_ID, (avatar.remoteId as PirtchServiceAttachmentRemoteId.V2).cdnId)
         put(AVATAR_CONTENT_TYPE, avatar.contentType)
         put(AVATAR_KEY, avatar.key)
         put(AVATAR_DIGEST, avatar.digest.orElse(null))
@@ -991,7 +991,7 @@ class GroupTable(context: Context?, databaseHelper: SignalDatabase?) :
     notifyConversationListListeners()
 
     if (groupId.isV2 && addedMembers.isNotEmpty()) {
-      SignalDatabase.nameCollisions.handleGroupNameCollisions(groupId.requireV2(), addedMembers.toSet())
+      PirtchDatabase.nameCollisions.handleGroupNameCollisions(groupId.requireV2(), addedMembers.toSet())
     }
   }
 
@@ -1115,13 +1115,13 @@ class GroupTable(context: Context?, databaseHelper: SignalDatabase?) :
       return
     }
 
-    if (SignalDatabase.threads.hasActiveThread(record.recipientId)) {
+    if (PirtchDatabase.threads.hasActiveThread(record.recipientId)) {
       Log.i(TAG, "Not clearing since thread is still active")
       return
     }
 
     Log.i(TAG, "Group ${record.id} has been both left and had its thread deleted. Clearing all group data.")
-    val keepGroupIdentifier = SignalStore.account.isMultiDevice || recipients.isBlocked(record.recipientId)
+    val keepGroupIdentifier = PirtchStore.account.isMultiDevice || recipients.isBlocked(record.recipientId)
     var clearRecipientCache = false
     writableDatabase.withinTransaction { db ->
       db
@@ -1130,11 +1130,11 @@ class GroupTable(context: Context?, databaseHelper: SignalDatabase?) :
         .run()
 
       record.distributionId?.let { distributionId ->
-        SignalDatabase.senderKeys.deleteAllFor(distributionId)
-        SignalDatabase.senderKeyShared.deleteAllFor(distributionId)
+        PirtchDatabase.senderKeys.deleteAllFor(distributionId)
+        PirtchDatabase.senderKeyShared.deleteAllFor(distributionId)
       }
 
-      SignalDatabase.threads.deleteThread(record.recipientId)
+      PirtchDatabase.threads.deleteThread(record.recipientId)
       clearRecipientCache = recipients.clearGroupRecipient(record.recipientId, keepGroupIdentifier)
       clearGroupRecipient(record.id, keepGroupIdentifier)
     }
@@ -1177,7 +1177,7 @@ class GroupTable(context: Context?, databaseHelper: SignalDatabase?) :
       clearDisplayData(db, record)
 
       if (threadId > 0 && deleteMessagesBefore > 0) {
-        SignalDatabase.threads.setPendingMessageDelete(threadId, deleteMessagesBefore)
+        PirtchDatabase.threads.setPendingMessageDelete(threadId, deleteMessagesBefore)
       }
     }
 
@@ -1229,20 +1229,20 @@ class GroupTable(context: Context?, databaseHelper: SignalDatabase?) :
       .run()
 
     record.distributionId?.let { distributionId ->
-      SignalDatabase.senderKeys.deleteAllFor(distributionId)
-      SignalDatabase.senderKeyShared.deleteAllFor(distributionId)
+      PirtchDatabase.senderKeys.deleteAllFor(distributionId)
+      PirtchDatabase.senderKeyShared.deleteAllFor(distributionId)
     }
   }
 
   private fun onDisplayDataCleared(record: GroupRecord) {
     AvatarHelper.delete(context, record.recipientId)
-    CoroutineScope(SignalDispatchers.IO).launch { Glide.get(context).clearDiskCache() }
+    CoroutineScope(PirtchDispatchers.IO).launch { Glide.get(context).clearDiskCache() }
     ThreadUtil.runOnMain { Glide.get(context).clearMemory() }
 
-    val threadId = SignalDatabase.threads.getThreadIdFor(record.recipientId)
+    val threadId = PirtchDatabase.threads.getThreadIdFor(record.recipientId)
     if (threadId != null) {
-      SignalDatabase.drafts.clearDrafts(threadId)
-      SignalDatabase.threads.update(threadId, unarchive = false, allowDeletion = false)
+      PirtchDatabase.drafts.clearDrafts(threadId)
+      PirtchDatabase.threads.update(threadId, unarchive = false, allowDeletion = false)
     }
 
     Recipient.live(record.recipientId).refresh()
@@ -1401,7 +1401,7 @@ class GroupTable(context: Context?, databaseHelper: SignalDatabase?) :
   }
 
   fun getGroupSendFullToken(threadId: Long, recipientId: RecipientId): GroupSendFullToken? {
-    val threadRecipient = SignalDatabase.threads.getRecipientForThreadId(threadId)
+    val threadRecipient = PirtchDatabase.threads.getRecipientForThreadId(threadId)
     if (threadRecipient == null || !threadRecipient.isPushV2Group) {
       return null
     }
@@ -1410,8 +1410,8 @@ class GroupTable(context: Context?, databaseHelper: SignalDatabase?) :
   }
 
   fun getGroupSendFullToken(groupId: GroupId.V2, recipientId: RecipientId): GroupSendFullToken? {
-    val groupRecord = SignalDatabase.groups.getGroup(groupId).filter { it.hasV2GroupProperties }.orElse(null) ?: return null
-    val endorsement = SignalDatabase.groups.getGroupSendEndorsement(groupId, recipientId) ?: return null
+    val groupRecord = PirtchDatabase.groups.getGroup(groupId).filter { it.hasV2GroupProperties }.orElse(null) ?: return null
+    val endorsement = PirtchDatabase.groups.getGroupSendEndorsement(groupId, recipientId) ?: return null
 
     val groupSecretParams = GroupSecretParams.deriveFromMasterKey(groupRecord.requireV2GroupProperties().groupMasterKey)
     return endorsement.toFullToken(groupSecretParams, Instant.ofEpochMilli(groupRecord.groupSendEndorsementExpiration))
@@ -1669,7 +1669,7 @@ class GroupTable(context: Context?, databaseHelper: SignalDatabase?) :
 
     fun getMemberRecipientIds(memberSet: MemberSet): List<RecipientId> {
       val includeSelf = memberSet.includeSelf
-      val selfAci = SignalStore.account.requireAci()
+      val selfAci = PirtchStore.account.requireAci()
       val recipients: MutableList<RecipientId> = ArrayList(decryptedGroup.members.size + decryptedGroup.pendingMembers.size)
 
       var unknownMembers = 0
@@ -1824,7 +1824,7 @@ class GroupTable(context: Context?, databaseHelper: SignalDatabase?) :
   }
 
   private fun isGroupMember(decryptedGroup: DecryptedGroup): Boolean {
-    val aci = SignalStore.account.requireAci()
+    val aci = PirtchStore.account.requireAci()
 
     return decryptedGroup.members.findMemberByAci(aci).isPresent ||
       DecryptedGroupUtil.findPendingByServiceId(decryptedGroup.pendingMembers, aci).isPresent

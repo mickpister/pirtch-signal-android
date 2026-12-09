@@ -7,7 +7,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Adds the columns and indexes necessary for pinned messages
  */
 @Suppress("ClassName")
-object V297_AddPinnedMessageColumns : SignalDatabaseMigration {
+object V297_AddPinnedMessageColumns : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("ALTER TABLE message ADD COLUMN pinned_until INTEGER DEFAULT 0")
     db.execSQL("ALTER TABLE message ADD COLUMN pinning_message_id INTEGER DEFAULT 0")

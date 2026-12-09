@@ -12,7 +12,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Adds IAP fields and updates constraints.
  */
 @Suppress("ClassName")
-object V263_InAppPaymentsSubscriberTableRebuild : SignalDatabaseMigration {
+object V263_InAppPaymentsSubscriberTableRebuild : PirtchDatabaseMigration {
 
   private const val DONOR_TYPE = 0
   private const val BACKUP_TYPE = 1

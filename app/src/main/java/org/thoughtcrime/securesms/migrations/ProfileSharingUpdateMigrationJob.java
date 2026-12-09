@@ -3,9 +3,9 @@ package org.thoughtcrime.securesms.migrations;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.jobmanager.Job;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 
 /**
  * Updates profile sharing flag to true if conversation is pre-message request enable time.
@@ -34,8 +34,8 @@ public class ProfileSharingUpdateMigrationJob extends MigrationJob {
 
   @Override
   public void performMigration() {
-    long messageRequestEnableTime = SignalStore.misc().getMessageRequestEnableTime();
-    SignalDatabase.recipients().markPreMessageRequestRecipientsAsProfileSharingEnabled(messageRequestEnableTime);
+    long messageRequestEnableTime = PirtchStore.misc().getMessageRequestEnableTime();
+    PirtchDatabase.recipients().markPreMessageRequestRecipientsAsProfileSharingEnabled(messageRequestEnableTime);
   }
 
   @Override

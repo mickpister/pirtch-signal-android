@@ -1,17 +1,17 @@
 package org.thoughtcrime.securesms.jobs
 
 import okio.ByteString.Companion.toByteString
-import org.signal.core.util.Hex
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.Hex
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.jobmanager.CoroutineJob
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.JsonJobData
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.jobmanager.impl.SealedSenderConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.util.OutgoingContent
-import org.whispersystems.signalservice.internal.push.SyncMessage
+import org.whispersystems.pirtchservice.internal.push.SyncMessage
 import kotlin.time.Duration.Companion.days
 
 class MultiDeviceStickerPackOperationJob(
@@ -58,7 +58,7 @@ class MultiDeviceStickerPackOperationJob(
   override fun getFactoryKey(): String = KEY
 
   override suspend fun doRun(): Result {
-    if (!SignalStore.account.isMultiDevice) {
+    if (!PirtchStore.account.isMultiDevice) {
       Log.i(TAG, "Not multi device, aborting...")
       return Result.success()
     }
@@ -74,7 +74,7 @@ class MultiDeviceStickerPackOperationJob(
       type = remoteType
     )
 
-    val result = SignalNetwork.messageService.sendSyncMessage(
+    val result = PirtchNetwork.messageService.sendSyncMessage(
       timestamp = System.currentTimeMillis(),
       envelopeContent = OutgoingContent.syncStickerPackOperations(listOf(stickerPackOperation)),
       urgent = false,

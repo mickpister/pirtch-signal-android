@@ -4,9 +4,9 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.ViewModel;
 
-import org.signal.core.util.logging.Log;
-import org.signal.devicetransfer.TransferStatus;
-import org.signal.devicetransfer.WifiDirect;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.devicetransfer.TransferStatus;
+import org.pirtch.devicetransfer.WifiDirect;
 import org.thoughtcrime.securesms.util.livedata.LiveDataUtil;
 import org.thoughtcrime.securesms.util.livedata.Store;
 

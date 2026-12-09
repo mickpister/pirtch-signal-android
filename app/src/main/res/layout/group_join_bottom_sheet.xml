@@ -5,7 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    tools:theme="@style/Theme.Signal.RoundedBottomSheet.Light">
+    tools:theme="@style/Theme.Pirtch.RoundedBottomSheet.Light">
 
     <ImageView
         android:id="@+id/handle"
@@ -44,11 +44,11 @@
 
     <org.thoughtcrime.securesms.components.emoji.EmojiTextView
         android:id="@+id/group_join_group_name"
-        style="@style/Signal.Text.Title.Large"
+        style="@style/Pirtch.Text.Title.Large"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        android:textColor="@color/signal_text_primary"
+        android:textColor="@color/pirtch_text_primary"
         android:textAlignment="center"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.5"
@@ -58,14 +58,14 @@
 
     <TextView
         android:id="@+id/group_join_group_details"
-        style="@style/Signal.Text.BodyLarge"
+        style="@style/Pirtch.Text.BodyLarge"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
         android:layout_marginTop="6dp"
         android:layout_marginEnd="16dp"
         android:gravity="center_horizontal"
-        android:textColor="@color/signal_colorOnBackground_60"
+        android:textColor="@color/pirtch_colorOnBackground_60"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toStartOf="parent"
@@ -74,7 +74,7 @@
 
     <org.thoughtcrime.securesms.components.emoji.EmojiTextView
         android:id="@+id/group_join_group_description"
-        style="@style/Signal.Text.BodyLarge"
+        style="@style/Pirtch.Text.BodyLarge"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
@@ -83,7 +83,7 @@
         android:ellipsize="end"
         android:gravity="center_horizontal"
         android:maxLines="2"
-        android:textColor="@color/signal_colorOnBackground_60"
+        android:textColor="@color/pirtch_colorOnBackground_60"
         android:visibility="gone"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.5"
@@ -94,13 +94,13 @@
 
     <TextView
         android:id="@+id/group_join_explain"
-        style="@style/Signal.Text.BodyMedium"
+        style="@style/Pirtch.Text.BodyMedium"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/dsl_settings_gutter"
         android:layout_marginTop="32dp"
         android:layout_marginEnd="@dimen/dsl_settings_gutter"
-        android:textColor="@color/signal_colorOnBackground_60"
+        android:textColor="@color/pirtch_colorOnBackground_60"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
@@ -109,7 +109,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/group_join_cancel_button"
-        style="@style/Signal.Widget.Button.Large.Tonal"
+        style="@style/Pirtch.Widget.Button.Large.Tonal"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:layout_marginStart="@dimen/dsl_settings_gutter"
@@ -127,7 +127,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/group_join_button"
-        style="@style/Signal.Widget.Button.Large.Tonal"
+        style="@style/Pirtch.Widget.Button.Large.Tonal"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="12dp"

@@ -7,7 +7,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * [V183_CallLinkTableMigration] accidentally setup a unique constraint incorrectly and missed an index. This fixes it.
  */
 @Suppress("ClassName")
-object V184_CallLinkReplaceIndexMigration : SignalDatabaseMigration {
+object V184_CallLinkReplaceIndexMigration : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL(
       """

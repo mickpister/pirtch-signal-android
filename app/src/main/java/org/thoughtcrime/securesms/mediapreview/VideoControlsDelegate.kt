@@ -1,7 +1,7 @@
 package org.thoughtcrime.securesms.mediapreview
 
 import android.net.Uri
-import org.signal.video.VideoPlayer
+import org.pirtch.video.VideoPlayer
 
 /**
  * Class to manage video playback in preview screen.

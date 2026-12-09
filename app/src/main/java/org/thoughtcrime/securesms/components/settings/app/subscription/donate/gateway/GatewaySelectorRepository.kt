@@ -3,20 +3,20 @@ package org.thoughtcrime.securesms.components.settings.app.subscription.donate.g
 import io.reactivex.rxjava3.core.Single
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.signal.core.util.money.FiatMoney
+import org.pirtch.core.util.money.FiatMoney
 import org.thoughtcrime.securesms.components.settings.app.subscription.getAvailablePaymentMethods
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.payments.currency.CurrencyUtil
-import org.whispersystems.signalservice.internal.push.SubscriptionsConfiguration
+import org.whispersystems.pirtchservice.internal.push.SubscriptionsConfiguration
 import java.util.Locale
 
 object GatewaySelectorRepository {
   fun getAvailableGatewayConfiguration(currencyCode: String): Single<GatewayConfiguration> {
     return Single.fromCallable {
-      SignalNetwork.donationsService.getDonationsConfiguration(Locale.getDefault())
+      PirtchNetwork.donationsService.getDonationsConfiguration(Locale.getDefault())
     }.flatMap { it.flattenResult() }
       .map { configuration ->
         val available = configuration.getAvailablePaymentMethods(currencyCode).map {
@@ -38,7 +38,7 @@ object GatewaySelectorRepository {
 
   suspend fun setInAppPaymentMethodType(inAppPayment: InAppPaymentTable.InAppPayment, paymentMethodType: InAppPaymentData.PaymentMethodType): InAppPaymentTable.InAppPayment {
     return withContext(Dispatchers.Default) {
-      SignalDatabase.inAppPayments.update(
+      PirtchDatabase.inAppPayments.update(
         inAppPayment.copy(
           data = inAppPayment.data.copy(
             paymentMethodType = paymentMethodType
@@ -46,7 +46,7 @@ object GatewaySelectorRepository {
         )
       )
 
-      SignalDatabase.inAppPayments.getById(inAppPayment.id) ?: throw Exception("Not found.")
+      PirtchDatabase.inAppPayments.getById(inAppPayment.id) ?: throw Exception("Not found.")
     }
   }
 

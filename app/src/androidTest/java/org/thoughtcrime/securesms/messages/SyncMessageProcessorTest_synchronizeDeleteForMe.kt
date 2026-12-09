@@ -19,25 +19,25 @@ import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.signal.core.database.update
-import org.signal.core.database.withinTransaction
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Base64
-import org.signal.core.util.Util
-import org.signal.core.util.logging.Log
-import org.signal.network.api.AttachmentUploadResult
+import org.pirtch.core.database.update
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.api.AttachmentUploadResult
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment
 import org.thoughtcrime.securesms.database.AttachmentTable
 import org.thoughtcrime.securesms.database.CallTable
 import org.thoughtcrime.securesms.database.MessageTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.databaseprotos.SessionSwitchoverEvent
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.testing.MessageContentFuzzer.DeleteForMeSync
-import org.thoughtcrime.securesms.testing.SignalActivityRule
+import org.thoughtcrime.securesms.testing.PirtchActivityRule
 import org.thoughtcrime.securesms.util.IdentityUtil
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachmentRemoteId
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachmentRemoteId
 import java.util.UUID
 
 @Suppress("ClassName")
@@ -49,7 +49,7 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
   }
 
   @get:Rule
-  val harness = SignalActivityRule(createGroup = true)
+  val harness = PirtchActivityRule(createGroup = true)
 
   private lateinit var messageHelper: MessageHelper
 
@@ -69,8 +69,8 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
     val message1Timestamp = messageHelper.incomingText().timestamp
     messageHelper.incomingText()
 
-    val threadId = SignalDatabase.threads.getThreadIdFor(messageHelper.alice)!!
-    var messageCount = SignalDatabase.messages.getMessageCountForThread(threadId)
+    val threadId = PirtchDatabase.threads.getThreadIdFor(messageHelper.alice)!!
+    var messageCount = PirtchDatabase.messages.getMessageCountForThread(threadId)
     assertThat(messageCount).isEqualTo(2)
 
     // WHEN
@@ -79,7 +79,7 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
     )
 
     // THEN
-    messageCount = SignalDatabase.messages.getMessageCountForThread(threadId)
+    messageCount = PirtchDatabase.messages.getMessageCountForThread(threadId)
     assertThat(messageCount).isEqualTo(1)
   }
 
@@ -89,8 +89,8 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
     val message1Timestamp = messageHelper.outgoingText().timestamp
     messageHelper.incomingText()
 
-    val threadId = SignalDatabase.threads.getThreadIdFor(messageHelper.alice)!!
-    var messageCount = SignalDatabase.messages.getMessageCountForThread(threadId)
+    val threadId = PirtchDatabase.threads.getThreadIdFor(messageHelper.alice)!!
+    var messageCount = PirtchDatabase.messages.getMessageCountForThread(threadId)
     assertThat(messageCount).isEqualTo(2)
 
     // WHEN
@@ -99,7 +99,7 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
     )
 
     // THEN
-    messageCount = SignalDatabase.messages.getMessageCountForThread(threadId)
+    messageCount = PirtchDatabase.messages.getMessageCountForThread(threadId)
     assertThat(messageCount).isEqualTo(1)
   }
 
@@ -110,8 +110,8 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
     messageHelper.incomingText(sender = messageHelper.alice, destination = messageHelper.group.recipientId)
     messageHelper.incomingText(sender = messageHelper.bob, destination = messageHelper.group.recipientId)
 
-    val threadId = SignalDatabase.threads.getThreadIdFor(messageHelper.group.recipientId)!!
-    var messageCount = SignalDatabase.messages.getMessageCountForThread(threadId)
+    val threadId = PirtchDatabase.threads.getThreadIdFor(messageHelper.group.recipientId)!!
+    var messageCount = PirtchDatabase.messages.getMessageCountForThread(threadId)
     assertThat(messageCount).isEqualTo(3)
 
     // WHEN
@@ -120,7 +120,7 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
     )
 
     // THEN
-    messageCount = SignalDatabase.messages.getMessageCountForThread(threadId)
+    messageCount = PirtchDatabase.messages.getMessageCountForThread(threadId)
     assertThat(messageCount).isEqualTo(2)
   }
 
@@ -131,8 +131,8 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
     messageHelper.incomingText(sender = messageHelper.alice, destination = messageHelper.group.recipientId)
     val message3Timestamp = messageHelper.incomingText(sender = messageHelper.bob, destination = messageHelper.group.recipientId).timestamp
 
-    val threadId = SignalDatabase.threads.getThreadIdFor(messageHelper.group.recipientId)!!
-    var messageCount = SignalDatabase.messages.getMessageCountForThread(threadId)
+    val threadId = PirtchDatabase.threads.getThreadIdFor(messageHelper.group.recipientId)!!
+    var messageCount = PirtchDatabase.messages.getMessageCountForThread(threadId)
     assertThat(messageCount).isEqualTo(3)
 
     // WHEN
@@ -141,7 +141,7 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
     )
 
     // THEN
-    messageCount = SignalDatabase.messages.getMessageCountForThread(threadId)
+    messageCount = PirtchDatabase.messages.getMessageCountForThread(threadId)
     assertThat(messageCount).isEqualTo(1)
   }
 
@@ -151,8 +151,8 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
     val message1Timestamp = messageHelper.incomingText().timestamp
     val message2Timestamp = messageHelper.incomingText().timestamp
 
-    val threadId = SignalDatabase.threads.getThreadIdFor(messageHelper.alice)!!
-    var messageCount = SignalDatabase.messages.getMessageCountForThread(threadId)
+    val threadId = PirtchDatabase.threads.getThreadIdFor(messageHelper.alice)!!
+    var messageCount = PirtchDatabase.messages.getMessageCountForThread(threadId)
     assertThat(messageCount).isEqualTo(2)
 
     // WHEN
@@ -161,10 +161,10 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
     )
 
     // THEN
-    messageCount = SignalDatabase.messages.getMessageCountForThread(threadId)
+    messageCount = PirtchDatabase.messages.getMessageCountForThread(threadId)
     assertThat(messageCount).isEqualTo(0)
 
-    val threadRecord = SignalDatabase.threads.getThreadRecord(threadId)
+    val threadRecord = PirtchDatabase.threads.getThreadRecord(threadId)
     assertThat(threadRecord?.active).isEqualTo(false)
   }
 
@@ -173,8 +173,8 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
     // GIVEN
     messageHelper.incomingText().timestamp
 
-    val threadId = SignalDatabase.threads.getThreadIdFor(messageHelper.alice)!!
-    var messageCount = SignalDatabase.messages.getMessageCountForThread(threadId)
+    val threadId = PirtchDatabase.threads.getThreadIdFor(messageHelper.alice)!!
+    var messageCount = PirtchDatabase.messages.getMessageCountForThread(threadId)
     assertThat(messageCount).isEqualTo(1)
 
     // WHEN
@@ -185,7 +185,7 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
     messageHelper.incomingText()
 
     // THEN
-    messageCount = SignalDatabase.messages.getMessageCountForThread(threadId)
+    messageCount = PirtchDatabase.messages.getMessageCountForThread(threadId)
     assertThat(messageCount).isEqualTo(1)
   }
 
@@ -198,12 +198,12 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
     messageHelper.incomingText(sender = messageHelper.bob)
     val bobMessage2 = messageHelper.incomingText(sender = messageHelper.bob).timestamp
 
-    val aliceThreadId = SignalDatabase.threads.getThreadIdFor(messageHelper.alice)!!
-    var aliceMessageCount = SignalDatabase.messages.getMessageCountForThread(aliceThreadId)
+    val aliceThreadId = PirtchDatabase.threads.getThreadIdFor(messageHelper.alice)!!
+    var aliceMessageCount = PirtchDatabase.messages.getMessageCountForThread(aliceThreadId)
     assertThat(aliceMessageCount).isEqualTo(2)
 
-    val bobThreadId = SignalDatabase.threads.getThreadIdFor(messageHelper.bob)!!
-    var bobMessageCount = SignalDatabase.messages.getMessageCountForThread(bobThreadId)
+    val bobThreadId = PirtchDatabase.threads.getThreadIdFor(messageHelper.bob)!!
+    var bobMessageCount = PirtchDatabase.messages.getMessageCountForThread(bobThreadId)
     assertThat(bobMessageCount).isEqualTo(2)
 
     // WHEN
@@ -213,10 +213,10 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
     )
 
     // THEN
-    aliceMessageCount = SignalDatabase.messages.getMessageCountForThread(aliceThreadId)
+    aliceMessageCount = PirtchDatabase.messages.getMessageCountForThread(aliceThreadId)
     assertThat(aliceMessageCount).isEqualTo(1)
 
-    bobMessageCount = SignalDatabase.messages.getMessageCountForThread(bobThreadId)
+    bobMessageCount = PirtchDatabase.messages.getMessageCountForThread(bobThreadId)
     assertThat(bobMessageCount).isEqualTo(1)
   }
 
@@ -230,8 +230,8 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
       messages += MessageTable.SyncMessageId(harness.self.id, messageHelper.outgoingText().timestamp)
     }
 
-    val threadId = SignalDatabase.threads.getThreadIdFor(messageHelper.alice)!!
-    assertThat(SignalDatabase.messages.getMessageCountForThread(threadId)).isEqualTo(20)
+    val threadId = PirtchDatabase.threads.getThreadIdFor(messageHelper.alice)!!
+    assertThat(PirtchDatabase.messages.getMessageCountForThread(threadId)).isEqualTo(20)
 
     // WHEN
     messageHelper.syncDeleteForMeConversation(
@@ -243,8 +243,8 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
     )
 
     // THEN
-    assertThat(SignalDatabase.messages.getMessageCountForThread(threadId)).isEqualTo(0)
-    assertThat(SignalDatabase.threads.getThreadRecord(threadId)?.active).isEqualTo(false)
+    assertThat(PirtchDatabase.messages.getMessageCountForThread(threadId)).isEqualTo(0)
+    assertThat(PirtchDatabase.threads.getThreadRecord(threadId)?.active).isEqualTo(false)
   }
 
   @Test
@@ -257,8 +257,8 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
       messages += MessageTable.SyncMessageId(harness.self.id, messageHelper.outgoingText().timestamp)
     }
 
-    val threadId = SignalDatabase.threads.getThreadIdFor(messageHelper.alice)!!
-    assertThat(SignalDatabase.messages.getMessageCountForThread(threadId)).isEqualTo(20)
+    val threadId = PirtchDatabase.threads.getThreadIdFor(messageHelper.alice)!!
+    assertThat(PirtchDatabase.messages.getMessageCountForThread(threadId)).isEqualTo(20)
 
     // WHEN
     val randomFutureMessages = (1..5).map {
@@ -270,8 +270,8 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
     )
 
     // THEN
-    assertThat(SignalDatabase.messages.getMessageCountForThread(threadId)).isEqualTo(20)
-    assertThat(SignalDatabase.threads.getThreadRecord(threadId)).isNotNull()
+    assertThat(PirtchDatabase.messages.getMessageCountForThread(threadId)).isEqualTo(20)
+    assertThat(PirtchDatabase.threads.getThreadRecord(threadId)).isNotNull()
 
     harness.inMemoryLogger.flush()
     assertThat(harness.inMemoryLogger.entries().filter { it.message?.contains("Unable to find most recent received at timestamp") == true }).hasSize(1)
@@ -287,8 +287,8 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
       messages += MessageTable.SyncMessageId(harness.self.id, messageHelper.outgoingText().timestamp)
     }
 
-    val threadId = SignalDatabase.threads.getThreadIdFor(messageHelper.alice)!!
-    assertThat(SignalDatabase.messages.getMessageCountForThread(threadId)).isEqualTo(20)
+    val threadId = PirtchDatabase.threads.getThreadIdFor(messageHelper.alice)!!
+    assertThat(PirtchDatabase.messages.getMessageCountForThread(threadId)).isEqualTo(20)
 
     // WHEN
     val nonExpiringMessages = messages.takeLast(5).map { it.recipientId to it.timetamp }
@@ -302,8 +302,8 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
     )
 
     // THEN
-    assertThat(SignalDatabase.messages.getMessageCountForThread(threadId)).isEqualTo(0)
-    assertThat(SignalDatabase.threads.getThreadRecord(threadId)?.active).isEqualTo(false)
+    assertThat(PirtchDatabase.messages.getMessageCountForThread(threadId)).isEqualTo(0)
+    assertThat(PirtchDatabase.threads.getThreadRecord(threadId)?.active).isEqualTo(false)
 
     harness.inMemoryLogger.flush()
     assertThat(harness.inMemoryLogger.entries().filter { it.message?.contains("Using backup non-expiring messages") == true }).hasSize(1)
@@ -324,12 +324,12 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
     Log.v(TAG, "Adding identity message")
     IdentityUtil.markIdentityVerified(harness.context, alice, true, true)
     Log.v(TAG, "Adding profile message")
-    SignalDatabase.messages.insertProfileNameChangeMessages(alice, "new name", "previous name")
+    PirtchDatabase.messages.insertProfileNameChangeMessages(alice, "new name", "previous name")
     Log.v(TAG, "Adding call message")
-    SignalDatabase.calls.insertOneToOneCall(1, System.currentTimeMillis(), alice.id, CallTable.Type.AUDIO_CALL, CallTable.Direction.OUTGOING, CallTable.Event.ACCEPTED)
+    PirtchDatabase.calls.insertOneToOneCall(1, System.currentTimeMillis(), alice.id, CallTable.Type.AUDIO_CALL, CallTable.Direction.OUTGOING, CallTable.Event.ACCEPTED)
 
-    val threadId = SignalDatabase.threads.getThreadIdFor(messageHelper.alice)!!
-    assertThat(SignalDatabase.messages.getMessageCountForThread(threadId)).isEqualTo(23)
+    val threadId = PirtchDatabase.threads.getThreadIdFor(messageHelper.alice)!!
+    assertThat(PirtchDatabase.messages.getMessageCountForThread(threadId)).isEqualTo(23)
 
     // WHEN
     Log.v(TAG, "Processing sync message")
@@ -342,8 +342,8 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
     )
 
     // THEN
-    assertThat(SignalDatabase.messages.getMessageCountForThread(threadId)).isEqualTo(0)
-    assertThat(SignalDatabase.threads.getThreadRecord(threadId)?.active).isEqualTo(false)
+    assertThat(PirtchDatabase.messages.getMessageCountForThread(threadId)).isEqualTo(0)
+    assertThat(PirtchDatabase.threads.getThreadRecord(threadId)?.active).isEqualTo(false)
   }
 
   @Test
@@ -358,11 +358,11 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
 
     val alice = Recipient.resolved(messageHelper.alice)
     IdentityUtil.markIdentityVerified(harness.context, alice, true, true)
-    SignalDatabase.messages.insertProfileNameChangeMessages(alice, "new name", "previous name")
-    SignalDatabase.calls.insertOneToOneCall(1, System.currentTimeMillis(), alice.id, CallTable.Type.AUDIO_CALL, CallTable.Direction.OUTGOING, CallTable.Event.ACCEPTED)
+    PirtchDatabase.messages.insertProfileNameChangeMessages(alice, "new name", "previous name")
+    PirtchDatabase.calls.insertOneToOneCall(1, System.currentTimeMillis(), alice.id, CallTable.Type.AUDIO_CALL, CallTable.Direction.OUTGOING, CallTable.Event.ACCEPTED)
 
-    val threadId = SignalDatabase.threads.getThreadIdFor(messageHelper.alice)!!
-    assertThat(SignalDatabase.messages.getMessageCountForThread(threadId)).isEqualTo(23)
+    val threadId = PirtchDatabase.threads.getThreadIdFor(messageHelper.alice)!!
+    assertThat(PirtchDatabase.messages.getMessageCountForThread(threadId)).isEqualTo(23)
 
     // WHEN
     messageHelper.syncDeleteForMeConversation(
@@ -374,8 +374,8 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
     )
 
     // THEN
-    assertThat(SignalDatabase.messages.getMessageCountForThread(threadId)).isEqualTo(3)
-    assertThat(SignalDatabase.threads.getThreadRecord(threadId)?.active).isEqualTo(true)
+    assertThat(PirtchDatabase.messages.getMessageCountForThread(threadId)).isEqualTo(3)
+    assertThat(PirtchDatabase.threads.getThreadRecord(threadId)?.active).isEqualTo(true)
   }
 
   @Test
@@ -391,7 +391,7 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
       }
     }
 
-    val threadId = SignalDatabase.threads.getThreadIdFor(messageHelper.group.recipientId)!!
+    val threadId = PirtchDatabase.threads.getThreadIdFor(messageHelper.group.recipientId)!!
 
     // WHEN
     messageHelper.syncDeleteForMeConversation(
@@ -403,8 +403,8 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
     )
 
     // THEN
-    assertThat(SignalDatabase.messages.getMessageCountForThread(threadId)).isEqualTo(0)
-    assertThat(SignalDatabase.threads.getThreadRecord(threadId)?.active).isEqualTo(false)
+    assertThat(PirtchDatabase.messages.getMessageCountForThread(threadId)).isEqualTo(0)
+    assertThat(PirtchDatabase.threads.getThreadRecord(threadId)?.active).isEqualTo(false)
   }
 
   @Test
@@ -422,8 +422,8 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
       }
     }
 
-    val threadIds = allMessages.keys.map { SignalDatabase.threads.getThreadIdFor(it)!! }
-    threadIds.forEach { assertThat(SignalDatabase.messages.getMessageCountForThread(it)).isEqualTo(20) }
+    val threadIds = allMessages.keys.map { PirtchDatabase.threads.getThreadIdFor(it)!! }
+    threadIds.forEach { assertThat(PirtchDatabase.messages.getMessageCountForThread(it)).isEqualTo(20) }
 
     // WHEN
     messageHelper.syncDeleteForMeConversation(
@@ -433,8 +433,8 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
 
     // THEN
     threadIds.forEach {
-      assertThat(SignalDatabase.messages.getMessageCountForThread(it)).isEqualTo(0)
-      assertThat(SignalDatabase.threads.getThreadRecord(it)?.active).isEqualTo(false)
+      assertThat(PirtchDatabase.messages.getMessageCountForThread(it)).isEqualTo(0)
+      assertThat(PirtchDatabase.threads.getThreadRecord(it)?.active).isEqualTo(false)
     }
   }
 
@@ -446,23 +446,23 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
     // Insert placeholder message to prevent early thread update deletes
     val oneToOnePlaceHolderMessage = messageHelper.outgoingText().messageId
 
-    val aliceThreadId = SignalDatabase.threads.getOrCreateThreadIdFor(messageHelper.alice, isGroup = false)
+    val aliceThreadId = PirtchDatabase.threads.getOrCreateThreadIdFor(messageHelper.alice, isGroup = false)
 
     IdentityUtil.markIdentityVerified(harness.context, alice, true, false)
-    SignalDatabase.calls.insertOneToOneCall(1, System.currentTimeMillis(), alice.id, CallTable.Type.AUDIO_CALL, CallTable.Direction.OUTGOING, CallTable.Event.ACCEPTED)
-    SignalDatabase.messages.insertProfileNameChangeMessages(alice, "new name", "previous name")
-    SignalDatabase.messages.markAsSentFailed(messageHelper.outgoingText().messageId)
+    PirtchDatabase.calls.insertOneToOneCall(1, System.currentTimeMillis(), alice.id, CallTable.Type.AUDIO_CALL, CallTable.Direction.OUTGOING, CallTable.Event.ACCEPTED)
+    PirtchDatabase.messages.insertProfileNameChangeMessages(alice, "new name", "previous name")
+    PirtchDatabase.messages.markAsSentFailed(messageHelper.outgoingText().messageId)
 
     // Cleanup and confirm setup
-    SignalDatabase.messages.deleteMessage(messageId = oneToOnePlaceHolderMessage, threadId = aliceThreadId, notify = false, updateThread = false)
-    assertThat(SignalDatabase.messages.getMessageCountForThread(aliceThreadId)).isGreaterThan(0)
+    PirtchDatabase.messages.deleteMessage(messageId = oneToOnePlaceHolderMessage, threadId = aliceThreadId, notify = false, updateThread = false)
+    assertThat(PirtchDatabase.messages.getMessageCountForThread(aliceThreadId)).isGreaterThan(0)
 
     // WHEN
     messageHelper.syncDeleteForMeLocalOnlyConversation(messageHelper.alice)
 
     // THEN
-    assertThat(SignalDatabase.messages.getMessageCountForThread(aliceThreadId)).isEqualTo(0)
-    assertThat(SignalDatabase.threads.getThreadRecord(aliceThreadId)?.active).isEqualTo(false)
+    assertThat(PirtchDatabase.messages.getMessageCountForThread(aliceThreadId)).isEqualTo(0)
+    assertThat(PirtchDatabase.threads.getThreadRecord(aliceThreadId)?.active).isEqualTo(false)
   }
 
   @Ignore("counts are consistent for some reason")
@@ -475,8 +475,8 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
     val groupPlaceholderMessage = messageHelper.outgoingText(conversationId = messageHelper.group.recipientId).messageId
     val oneToOnePlaceHolderMessage = messageHelper.outgoingText().messageId
 
-    val aliceThreadId = SignalDatabase.threads.getOrCreateThreadIdFor(messageHelper.alice, isGroup = false)
-    val groupThreadId = SignalDatabase.threads.getOrCreateThreadIdFor(messageHelper.group.recipientId, isGroup = true)
+    val aliceThreadId = PirtchDatabase.threads.getOrCreateThreadIdFor(messageHelper.alice, isGroup = false)
+    val groupThreadId = PirtchDatabase.threads.getOrCreateThreadIdFor(messageHelper.group.recipientId, isGroup = true)
 
     // Identity changes
     IdentityUtil.markIdentityVerified(harness.context, alice, true, true)
@@ -487,49 +487,49 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
     IdentityUtil.markIdentityUpdate(harness.context, alice.id)
 
     // Calls
-    SignalDatabase.calls.insertOneToOneCall(1, System.currentTimeMillis(), alice.id, CallTable.Type.AUDIO_CALL, CallTable.Direction.OUTGOING, CallTable.Event.ACCEPTED)
-    SignalDatabase.calls.insertOneToOneCall(2, System.currentTimeMillis(), alice.id, CallTable.Type.VIDEO_CALL, CallTable.Direction.INCOMING, CallTable.Event.MISSED)
-    SignalDatabase.calls.insertOneToOneCall(3, System.currentTimeMillis(), alice.id, CallTable.Type.AUDIO_CALL, CallTable.Direction.INCOMING, CallTable.Event.MISSED_NOTIFICATION_PROFILE)
+    PirtchDatabase.calls.insertOneToOneCall(1, System.currentTimeMillis(), alice.id, CallTable.Type.AUDIO_CALL, CallTable.Direction.OUTGOING, CallTable.Event.ACCEPTED)
+    PirtchDatabase.calls.insertOneToOneCall(2, System.currentTimeMillis(), alice.id, CallTable.Type.VIDEO_CALL, CallTable.Direction.INCOMING, CallTable.Event.MISSED)
+    PirtchDatabase.calls.insertOneToOneCall(3, System.currentTimeMillis(), alice.id, CallTable.Type.AUDIO_CALL, CallTable.Direction.INCOMING, CallTable.Event.MISSED_NOTIFICATION_PROFILE)
 
-    SignalDatabase.calls.insertAcceptedGroupCall(4, messageHelper.group.recipientId, CallTable.Direction.INCOMING, System.currentTimeMillis())
-    SignalDatabase.calls.insertDeclinedGroupCall(5, messageHelper.group.recipientId, System.currentTimeMillis())
+    PirtchDatabase.calls.insertAcceptedGroupCall(4, messageHelper.group.recipientId, CallTable.Direction.INCOMING, System.currentTimeMillis())
+    PirtchDatabase.calls.insertDeclinedGroupCall(5, messageHelper.group.recipientId, System.currentTimeMillis())
 
     // Detected changes
-    SignalDatabase.messages.insertProfileNameChangeMessages(alice, "new name", "previous name")
-    SignalDatabase.messages.insertLearnedProfileNameChangeMessage(alice, null, "username.42")
-    SignalDatabase.messages.insertNumberChangeMessages(alice.id)
-    SignalDatabase.messages.insertSmsExportMessage(alice.id, SignalDatabase.threads.getThreadIdFor(messageHelper.alice)!!)
-    SignalDatabase.messages.insertSessionSwitchoverEvent(alice.id, aliceThreadId, SessionSwitchoverEvent())
+    PirtchDatabase.messages.insertProfileNameChangeMessages(alice, "new name", "previous name")
+    PirtchDatabase.messages.insertLearnedProfileNameChangeMessage(alice, null, "username.42")
+    PirtchDatabase.messages.insertNumberChangeMessages(alice.id)
+    PirtchDatabase.messages.insertSmsExportMessage(alice.id, PirtchDatabase.threads.getThreadIdFor(messageHelper.alice)!!)
+    PirtchDatabase.messages.insertSessionSwitchoverEvent(alice.id, aliceThreadId, SessionSwitchoverEvent())
 
     // Sent failed
-    SignalDatabase.messages.markAsSending(messageHelper.outgoingText().messageId)
-    SignalDatabase.messages.markAsSentFailed(messageHelper.outgoingText().messageId)
+    PirtchDatabase.messages.markAsSending(messageHelper.outgoingText().messageId)
+    PirtchDatabase.messages.markAsSentFailed(messageHelper.outgoingText().messageId)
     messageHelper.outgoingText().let {
-      SignalDatabase.messages.markAsSending(it.messageId)
-      SignalDatabase.messages.markAsRateLimited(it.messageId)
+      PirtchDatabase.messages.markAsSending(it.messageId)
+      PirtchDatabase.messages.markAsRateLimited(it.messageId)
     }
 
     // Group change
     messageHelper.outgoingGroupChange()
 
     // Cleanup and confirm setup
-    SignalDatabase.messages.deleteMessage(messageId = oneToOnePlaceHolderMessage, threadId = aliceThreadId, notify = false, updateThread = false)
-    SignalDatabase.messages.deleteMessage(messageId = groupPlaceholderMessage, threadId = aliceThreadId, notify = false, updateThread = false)
+    PirtchDatabase.messages.deleteMessage(messageId = oneToOnePlaceHolderMessage, threadId = aliceThreadId, notify = false, updateThread = false)
+    PirtchDatabase.messages.deleteMessage(messageId = groupPlaceholderMessage, threadId = aliceThreadId, notify = false, updateThread = false)
 
-    SignalDatabase.writableDatabase.withinTransaction {
-      assertThat(SignalDatabase.messages.getMessageCountForThread(aliceThreadId)).isEqualTo(16)
-      assertThat(SignalDatabase.messages.getMessageCountForThread(groupThreadId)).isEqualTo(10)
+    PirtchDatabase.writableDatabase.withinTransaction {
+      assertThat(PirtchDatabase.messages.getMessageCountForThread(aliceThreadId)).isEqualTo(16)
+      assertThat(PirtchDatabase.messages.getMessageCountForThread(groupThreadId)).isEqualTo(10)
     }
 
     // WHEN
     messageHelper.syncDeleteForMeLocalOnlyConversation(messageHelper.alice, messageHelper.group.recipientId)
 
     // THEN
-    assertThat(SignalDatabase.messages.getMessageCountForThread(aliceThreadId)).isEqualTo(0)
-    assertThat(SignalDatabase.threads.getThreadRecord(aliceThreadId)?.active).isEqualTo(false)
+    assertThat(PirtchDatabase.messages.getMessageCountForThread(aliceThreadId)).isEqualTo(0)
+    assertThat(PirtchDatabase.threads.getThreadRecord(aliceThreadId)?.active).isEqualTo(false)
 
-    assertThat(SignalDatabase.messages.getMessageCountForThread(groupThreadId)).isEqualTo(0)
-    assertThat(SignalDatabase.threads.getThreadRecord(groupThreadId)?.active).isEqualTo(false)
+    assertThat(PirtchDatabase.messages.getMessageCountForThread(groupThreadId)).isEqualTo(0)
+    assertThat(PirtchDatabase.threads.getThreadRecord(groupThreadId)?.active).isEqualTo(false)
   }
 
   @Test
@@ -542,15 +542,15 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
       messages += MessageTable.SyncMessageId(harness.self.id, messageHelper.outgoingText().timestamp)
     }
 
-    val threadId = SignalDatabase.threads.getThreadIdFor(messageHelper.alice)!!
-    assertThat(SignalDatabase.messages.getMessageCountForThread(threadId)).isEqualTo(20)
+    val threadId = PirtchDatabase.threads.getThreadIdFor(messageHelper.alice)!!
+    assertThat(PirtchDatabase.messages.getMessageCountForThread(threadId)).isEqualTo(20)
 
     // WHEN
     messageHelper.syncDeleteForMeLocalOnlyConversation(messageHelper.alice)
 
     // THEN
-    assertThat(SignalDatabase.messages.getMessageCountForThread(threadId)).isEqualTo(20)
-    assertThat(SignalDatabase.threads.getThreadRecord(threadId)?.active).isEqualTo(true)
+    assertThat(PirtchDatabase.messages.getMessageCountForThread(threadId)).isEqualTo(20)
+    assertThat(PirtchDatabase.threads.getThreadRecord(threadId)?.active).isEqualTo(true)
 
     harness.inMemoryLogger.flush()
     assertThat(harness.inMemoryLogger.entries().filter { it.message?.contains("Thread is not local only") == true }).hasSize(1)
@@ -570,14 +570,14 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
       )
     }
 
-    var attachments = SignalDatabase.attachments.getAttachmentsForMessage(message1.messageId)
+    var attachments = PirtchDatabase.attachments.getAttachmentsForMessage(message1.messageId)
     assertThat(attachments).hasSize(4)
 
-    val threadId = SignalDatabase.threads.getThreadIdFor(messageHelper.alice)!!
-    assertThat(SignalDatabase.messages.getMessageCountForThread(threadId)).isEqualTo(1)
+    val threadId = PirtchDatabase.threads.getThreadIdFor(messageHelper.alice)!!
+    assertThat(PirtchDatabase.messages.getMessageCountForThread(threadId)).isEqualTo(1)
 
     // Has all three
-    SignalDatabase.attachments.finalizeAttachmentAfterUpload(
+    PirtchDatabase.attachments.finalizeAttachmentAfterUpload(
       id = attachments[0].attachmentId,
       uploadResult = attachments[0].toUploadResult(
         digest = byteArrayOf(attachments[0].attachmentId.id.toByte()),
@@ -586,23 +586,23 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
     )
 
     // Missing uuid and digest
-    SignalDatabase.attachments.finalizeAttachmentAfterUpload(
+    PirtchDatabase.attachments.finalizeAttachmentAfterUpload(
       id = attachments[1].attachmentId,
       uploadResult = attachments[1].toUploadResult(uploadTimestamp = message1.timestamp + 1)
     )
 
     // Missing uuid and plain text
-    SignalDatabase.attachments.finalizeAttachmentAfterUpload(
+    PirtchDatabase.attachments.finalizeAttachmentAfterUpload(
       id = attachments[2].attachmentId,
       uploadResult = attachments[2].toUploadResult(
         digest = byteArrayOf(attachments[2].attachmentId.id.toByte()),
         uploadTimestamp = message1.timestamp + 1
       )
     )
-    SignalDatabase.rawDatabase.update(AttachmentTable.TABLE_NAME).values(AttachmentTable.DATA_HASH_END to null).where("${AttachmentTable.ID} = ?", attachments[2].attachmentId).run()
+    PirtchDatabase.rawDatabase.update(AttachmentTable.TABLE_NAME).values(AttachmentTable.DATA_HASH_END to null).where("${AttachmentTable.ID} = ?", attachments[2].attachmentId).run()
 
     // Different has all three
-    SignalDatabase.attachments.finalizeAttachmentAfterUpload(
+    PirtchDatabase.attachments.finalizeAttachmentAfterUpload(
       id = attachments[3].attachmentId,
       uploadResult = attachments[3].toUploadResult(
         digest = byteArrayOf(attachments[3].attachmentId.id.toByte()),
@@ -610,7 +610,7 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
       )
     )
 
-    attachments = SignalDatabase.attachments.getAttachmentsForMessage(message1.messageId)
+    attachments = PirtchDatabase.attachments.getAttachmentsForMessage(message1.messageId)
 
     // WHEN
     messageHelper.syncDeleteForMeAttachment(
@@ -621,8 +621,8 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
       attachments[0].dataHash
     )
 
-    assertThat(SignalDatabase.messages.getMessageCountForThread(threadId)).isEqualTo(1)
-    var updatedAttachments = SignalDatabase.attachments.getAttachmentsForMessage(message1.messageId)
+    assertThat(PirtchDatabase.messages.getMessageCountForThread(threadId)).isEqualTo(1)
+    var updatedAttachments = PirtchDatabase.attachments.getAttachmentsForMessage(message1.messageId)
     assertThat(updatedAttachments).hasSize(3)
     updatedAttachments.forEach { assertThat(it.attachmentId).isNotEqualTo(attachments[0].attachmentId) }
 
@@ -634,8 +634,8 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
       attachments[1].dataHash
     )
 
-    assertThat(SignalDatabase.messages.getMessageCountForThread(threadId)).isEqualTo(1)
-    updatedAttachments = SignalDatabase.attachments.getAttachmentsForMessage(message1.messageId)
+    assertThat(PirtchDatabase.messages.getMessageCountForThread(threadId)).isEqualTo(1)
+    updatedAttachments = PirtchDatabase.attachments.getAttachmentsForMessage(message1.messageId)
     assertThat(updatedAttachments).hasSize(2)
     updatedAttachments.forEach { assertThat(it.attachmentId).isNotEqualTo(attachments[1].attachmentId) }
 
@@ -647,8 +647,8 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
       attachments[2].dataHash
     )
 
-    assertThat(SignalDatabase.messages.getMessageCountForThread(threadId)).isEqualTo(1)
-    updatedAttachments = SignalDatabase.attachments.getAttachmentsForMessage(message1.messageId)
+    assertThat(PirtchDatabase.messages.getMessageCountForThread(threadId)).isEqualTo(1)
+    updatedAttachments = PirtchDatabase.attachments.getAttachmentsForMessage(message1.messageId)
     assertThat(updatedAttachments).hasSize(1)
     updatedAttachments.forEach { assertThat(it.attachmentId).isNotEqualTo(attachments[2].attachmentId) }
 
@@ -660,11 +660,11 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
       attachments[3].dataHash
     )
 
-    assertThat(SignalDatabase.messages.getMessageCountForThread(threadId)).isEqualTo(0)
-    updatedAttachments = SignalDatabase.attachments.getAttachmentsForMessage(message1.messageId)
+    assertThat(PirtchDatabase.messages.getMessageCountForThread(threadId)).isEqualTo(0)
+    updatedAttachments = PirtchDatabase.attachments.getAttachmentsForMessage(message1.messageId)
     assertThat(updatedAttachments).isEmpty()
 
-    assertThat(SignalDatabase.threads.getThreadRecord(threadId)?.active).isEqualTo(false)
+    assertThat(PirtchDatabase.threads.getThreadRecord(threadId)?.active).isEqualTo(false)
   }
 
   private fun DatabaseAttachment.copy(
@@ -716,7 +716,7 @@ class SyncMessageProcessorTest_synchronizeDeleteForMe {
     uploadTimestamp: Long = this.uploadTimestamp
   ): AttachmentUploadResult {
     return AttachmentUploadResult(
-      remoteId = SignalServiceAttachmentRemoteId.V4(this.remoteLocation ?: "some-location"),
+      remoteId = PirtchServiceAttachmentRemoteId.V4(this.remoteLocation ?: "some-location"),
       cdnNumber = this.cdn.cdnNumber,
       key = this.remoteKey?.let { Base64.decode(it) } ?: Util.getSecretBytes(64),
       digest = digest,

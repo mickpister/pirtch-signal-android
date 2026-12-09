@@ -1,8 +1,8 @@
 package org.thoughtcrime.securesms.components.settings.app.subscription.donate
 
 import androidx.annotation.StringRes
-import org.signal.donations.InAppPaymentType
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.pirtch.donations.InAppPaymentType
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.testing.endpoints.DonationResponses
 import org.thoughtcrime.securesms.testing.endpoints.EndpointResponse
 import org.thoughtcrime.securesms.testing.endpoints.MockEndpoints
@@ -61,7 +61,7 @@ data class WorldState(
   val permit: PermitOutcome = PermitOutcome.SUCCESS,
   val stripe: StripeOutcome = StripeOutcome.SUCCESS,
   val declineCode: String = "card_declined",
-  val signalCreatePaymentStatus: Int = 200,
+  val pirtchCreatePaymentStatus: Int = 200,
   val receiptCredentialStatus: Int = 200,
   val redeemStatus: Int = 200,
   val existingSubscription: SubscriptionState = SubscriptionState.NONE,
@@ -76,8 +76,8 @@ data class WorldState(
 ) {
   fun apply() {
     val currency = Currency.getInstance(currencyCode)
-    SignalStore.inAppPayments.setOneTimeCurrency(currency)
-    SignalStore.inAppPayments.setRecurringDonationCurrency(currency)
+    PirtchStore.inAppPayments.setOneTimeCurrency(currency)
+    PirtchStore.inAppPayments.setRecurringDonationCurrency(currency)
 
     when (permit) {
       PermitOutcome.SUCCESS -> succeedDonationPermitAcquisition()
@@ -86,7 +86,7 @@ data class WorldState(
 
     val responder = MockEndpoints.responder
 
-    // Signal-service PayPal endpoints (harmless for non-PayPal specs; distinct paths).
+    // Pirtch-service PayPal endpoints (harmless for non-PayPal specs; distinct paths).
     responder.registerPayPalHappyPath()
 
     // Stripe HTTP edge.
@@ -104,10 +104,10 @@ data class WorldState(
       }
     }
 
-    // Signal-service edge overrides.
-    if (signalCreatePaymentStatus != 200) {
+    // Pirtch-service edge overrides.
+    if (pirtchCreatePaymentStatus != 200) {
       responder.register({ it.method == "POST" && (it.path.contains("/create_payment_method") || it.path.endsWith("/boost/create")) }) {
-        failure(signalCreatePaymentStatus)
+        failure(pirtchCreatePaymentStatus)
       }
     }
     if (receiptCredentialStatus != 200) {

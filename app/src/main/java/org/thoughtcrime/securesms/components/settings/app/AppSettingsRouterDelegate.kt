@@ -12,10 +12,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.launch
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.appsettings.routes.AppSettingsRouter
-import org.signal.appsettings.routes.PopUpTo
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.appsettings.routes.AppSettingsRouter
+import org.pirtch.appsettings.routes.PopUpTo
 
 /**
  * Provides the [AppSettingsRouter] a settings fragment hands its screen as the parent event emitter.

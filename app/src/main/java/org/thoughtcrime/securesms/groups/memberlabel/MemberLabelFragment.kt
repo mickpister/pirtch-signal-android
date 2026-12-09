@@ -49,18 +49,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.os.bundleOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.signal.core.ui.compose.AllDevicePreviews
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.CircularProgressWrapper
-import org.signal.core.ui.compose.ClearableTextField
-import org.signal.core.ui.compose.ComposeFragment
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.viewModel
-import org.signal.core.util.isNotNullOrBlank
-import org.signal.core.util.requireParcelableCompat
-import org.signal.emoji.Emojifier
+import org.pirtch.core.ui.compose.AllDevicePreviews
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.CircularProgressWrapper
+import org.pirtch.core.ui.compose.ClearableTextField
+import org.pirtch.core.ui.compose.ComposeFragment
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.viewModel
+import org.pirtch.core.util.isNotNullOrBlank
+import org.pirtch.core.util.requireParcelableCompat
+import org.pirtch.emoji.Emojifier
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.avatar.AvatarImage
 import org.thoughtcrime.securesms.conversation.colors.NameColor
@@ -182,7 +182,7 @@ private fun MemberLabelScreenUi(
   Scaffolds.Settings(
     title = stringResource(R.string.GroupMemberLabel__title),
     onNavigationClick = callbacks::onClosePressed,
-    navigationIcon = SignalIcons.X.imageVector,
+    navigationIcon = PirtchIcons.X.imageVector,
     navigationContentDescription = stringResource(R.string.GroupMemberLabel__accessibility_close_screen),
     snackbarHost = { SnackbarHost(snackbarHostState) }
   ) { paddingValues ->
@@ -331,7 +331,7 @@ private fun EmojiPickerButton(
       }
     } else {
       Icon(
-        imageVector = SignalIcons.EmojiPlus.imageVector,
+        imageVector = PirtchIcons.EmojiPlus.imageVector,
         contentDescription = stringResource(R.string.GroupMemberLabel__accessibility_select_emoji),
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.size(24.dp)

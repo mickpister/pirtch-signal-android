@@ -5,11 +5,11 @@
 
 package org.thoughtcrime.securesms.components.settings.app.subscription.errors
 
-import org.signal.donations.PaymentSourceType
-import org.signal.donations.StripeDeclineCode
-import org.signal.donations.StripeFailureCode
-import org.whispersystems.signalservice.api.subscriptions.ActiveSubscription
-import org.whispersystems.signalservice.internal.push.exceptions.InAppPaymentProcessorError
+import org.pirtch.donations.PaymentSourceType
+import org.pirtch.donations.StripeDeclineCode
+import org.pirtch.donations.StripeFailureCode
+import org.whispersystems.pirtchservice.api.subscriptions.ActiveSubscription
+import org.whispersystems.pirtchservice.internal.push.exceptions.InAppPaymentProcessorError
 
 fun InAppPaymentProcessorError.toDonationError(
   source: DonationErrorSource,

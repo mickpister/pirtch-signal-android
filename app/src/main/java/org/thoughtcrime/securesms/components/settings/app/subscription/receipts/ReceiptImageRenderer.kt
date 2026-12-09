@@ -15,7 +15,7 @@ import android.widget.TextView
 import androidx.core.app.ShareCompat
 import androidx.core.view.drawToBitmap
 import kotlinx.coroutines.withContext
-import org.signal.core.util.concurrent.SignalDispatchers
+import org.pirtch.core.util.concurrent.PirtchDispatchers
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.database.model.InAppPaymentReceiptRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
@@ -37,7 +37,7 @@ object ReceiptImageRenderer {
     val type: String = context.getString(record.type.labelRes)
     val datePaid: String = DateUtils.formatDate(Locale.getDefault(), record.timestamp)
 
-    return withContext(SignalDispatchers.Default) {
+    return withContext(PirtchDispatchers.Default) {
       val outputStream = ByteArrayOutputStream()
       val view = LayoutInflater
         .from(context)
@@ -59,7 +59,7 @@ object ReceiptImageRenderer {
       AppDependencies.blobs
         .forData(outputStream.toByteArray())
         .withMimeType("image/png")
-        .withFileName("Signal-Donation-Receipt.png")
+        .withFileName("Pirtch-Donation-Receipt.png")
         .createForSingleSessionInMemory()
     }
   }

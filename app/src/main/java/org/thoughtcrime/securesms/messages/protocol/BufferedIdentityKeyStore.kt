@@ -1,14 +1,14 @@
 package org.thoughtcrime.securesms.messages.protocol
 
-import org.signal.core.models.ServiceId
+import org.pirtch.core.models.ServiceId
 import org.signal.libsignal.protocol.IdentityKey
 import org.signal.libsignal.protocol.IdentityKeyPair
 import org.signal.libsignal.protocol.SignalProtocolAddress
 import org.signal.libsignal.protocol.state.IdentityKeyStore
 import org.signal.libsignal.protocol.state.IdentityKeyStore.IdentityChange
-import org.thoughtcrime.securesms.database.SignalDatabase
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.whispersystems.signalservice.api.SignalServiceAccountDataStore
+import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.whispersystems.pirtchservice.api.PirtchServiceAccountDataStore
 
 /**
  * An in-memory identity key store that is intended to be used temporarily while decrypting messages.
@@ -46,11 +46,11 @@ class BufferedIdentityKeyStore(
 
   override fun isTrustedIdentity(address: SignalProtocolAddress, identityKey: IdentityKey, direction: IdentityKeyStore.Direction): Boolean {
     val serviceId = ServiceId.parseOrNull(address.name, logFailures = false)
-    val isSelf = (serviceId != null && (serviceId == SignalStore.account.aci || serviceId == SignalStore.account.pni)) ||
-      address.name == SignalStore.account.e164
+    val isSelf = (serviceId != null && (serviceId == PirtchStore.account.aci || serviceId == PirtchStore.account.pni)) ||
+      address.name == PirtchStore.account.e164
 
     if (isSelf) {
-      return identityKey == SignalStore.account.aciIdentityKey.publicKey
+      return identityKey == PirtchStore.account.aciIdentityKey.publicKey
     }
 
     return when (direction) {
@@ -66,7 +66,7 @@ class BufferedIdentityKeyStore(
     return if (cached != null) {
       cached
     } else {
-      val fromDatabase = SignalDatabase.identities.getIdentityStoreRecord(address.name)
+      val fromDatabase = PirtchDatabase.identities.getIdentityStoreRecord(address.name)
       if (fromDatabase != null) {
         store[address] = fromDatabase.identityKey
       }
@@ -75,7 +75,7 @@ class BufferedIdentityKeyStore(
     }
   }
 
-  fun flushToDisk(persistentStore: SignalServiceAccountDataStore) {
+  fun flushToDisk(persistentStore: PirtchServiceAccountDataStore) {
     for ((address, identityKey) in updatedKeys) {
       persistentStore.saveIdentity(address, identityKey)
     }

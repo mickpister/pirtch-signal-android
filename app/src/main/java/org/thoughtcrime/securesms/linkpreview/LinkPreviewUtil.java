@@ -8,13 +8,13 @@ import androidx.core.text.HtmlCompat;
 
 import java.util.stream.Collectors;
 
-import org.signal.core.util.Linkifier;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.Linkifier;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.util.DateUtils;
 import org.thoughtcrime.securesms.util.LinkUtil;
-import org.signal.core.util.Util;
-import org.whispersystems.signalservice.api.messages.SignalServiceMessageLimits;
-import org.whispersystems.signalservice.api.util.OptionalUtil;
+import org.pirtch.core.util.Util;
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceMessageLimits;
+import org.whispersystems.pirtchservice.api.util.OptionalUtil;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -58,7 +58,7 @@ public final class LinkPreviewUtil {
    * @return The URL to preview for a message being composed, or empty when the text is longer than the inline body limit.
    */
   public static @NonNull Optional<Link> findComposerPreviewUrl(@NonNull String text) {
-    if (Utf8.size(text) > SignalServiceMessageLimits.MAX_INLINE_BODY_SIZE_BYTES) {
+    if (Utf8.size(text) > PirtchServiceMessageLimits.MAX_INLINE_BODY_SIZE_BYTES) {
       return Optional.empty();
     }
 

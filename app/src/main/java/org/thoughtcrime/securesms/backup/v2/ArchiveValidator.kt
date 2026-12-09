@@ -5,14 +5,14 @@
 
 package org.thoughtcrime.securesms.backup.v2
 
-import org.signal.core.models.backup.MessageBackupKey
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.isNotNullOrBlank
+import org.pirtch.core.models.backup.MessageBackupKey
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.isNotNullOrBlank
 import org.signal.libsignal.messagebackup.BackupForwardSecrecyToken
 import org.signal.libsignal.messagebackup.MessageBackup
 import org.signal.libsignal.messagebackup.ValidationError
-import org.thoughtcrime.securesms.database.SignalDatabase
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.isStory
 import org.thoughtcrime.securesms.util.isStoryReaction
@@ -23,7 +23,7 @@ import org.signal.libsignal.messagebackup.MessageBackupKey as LibSignalMessageBa
 
 object ArchiveValidator {
 
-  fun validateSignalBackup(backupFile: File, backupKey: MessageBackupKey, backupForwardSecrecyToken: BackupForwardSecrecyToken): ValidationResult {
+  fun validatePirtchBackup(backupFile: File, backupKey: MessageBackupKey, backupForwardSecrecyToken: BackupForwardSecrecyToken): ValidationResult {
     return validate(backupFile, backupKey, backupForwardSecrecyToken, forTransfer = false)
   }
 
@@ -36,7 +36,7 @@ object ArchiveValidator {
    */
   fun validate(backupFile: File, backupKey: MessageBackupKey, forwardSecrecyToken: BackupForwardSecrecyToken?, forTransfer: Boolean): ValidationResult {
     return try {
-      val backupId = backupKey.deriveBackupId(SignalStore.account.requireAci())
+      val backupId = backupKey.deriveBackupId(PirtchStore.account.requireAci())
       val libSignalBackupKey = LibSignalBackupKey(backupKey.value)
       val libSignalMessageBackupKey = LibSignalMessageBackupKey(libSignalBackupKey, backupId.value, forwardSecrecyToken)
 
@@ -85,13 +85,13 @@ object ArchiveValidator {
   }
 
   private fun fetchMessageDetails(sentTimestamp: Long): List<MessageDetails> {
-    val messages = SignalDatabase.messages.getMessagesBySentTimestamp(sentTimestamp)
+    val messages = PirtchDatabase.messages.getMessagesBySentTimestamp(sentTimestamp)
     return messages.map {
       MessageDetails(
         messageId = it.id,
         dateSent = it.dateSent,
         threadId = it.threadId,
-        threadRecipientId = SignalDatabase.threads.getRecipientForThreadId(it.threadId)?.id?.toLong() ?: 0L,
+        threadRecipientId = PirtchDatabase.threads.getRecipientForThreadId(it.threadId)?.id?.toLong() ?: 0L,
         type = it.type,
         fromRecipientId = it.fromRecipient.id.toLong(),
         toRecipientId = it.toRecipient.id.toLong(),

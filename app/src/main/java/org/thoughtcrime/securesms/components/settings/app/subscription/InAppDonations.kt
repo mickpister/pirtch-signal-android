@@ -1,12 +1,12 @@
 package org.thoughtcrime.securesms.components.settings.app.subscription
 
 import android.content.Context
-import org.signal.donations.InAppPaymentType
-import org.signal.donations.PaymentSourceType
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.donations.InAppPaymentType
+import org.pirtch.donations.PaymentSourceType
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.database.model.InAppPaymentReceiptRecord
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.util.Environment
 import org.thoughtcrime.securesms.util.LocaleRemoteConfig
 import java.util.Currency
@@ -37,17 +37,17 @@ object InAppDonations {
     }
 
     return when (paymentSourceType) {
-      PaymentSourceType.PayPal -> isPayPalAvailableForDonateToSignalType(inAppPaymentType)
+      PaymentSourceType.PayPal -> isPayPalAvailableForDonateToPirtchType(inAppPaymentType)
       PaymentSourceType.Stripe.CreditCard -> isCreditCardAvailable()
       PaymentSourceType.Stripe.GooglePay -> isGooglePayAvailable()
-      PaymentSourceType.Stripe.SEPADebit -> isSEPADebitAvailableForDonateToSignalType(inAppPaymentType, currency)
-      PaymentSourceType.Stripe.IDEAL -> isIDEALAvailbleForDonateToSignalType(inAppPaymentType, currency)
+      PaymentSourceType.Stripe.SEPADebit -> isSEPADebitAvailableForDonateToPirtchType(inAppPaymentType, currency)
+      PaymentSourceType.Stripe.IDEAL -> isIDEALAvailbleForDonateToPirtchType(inAppPaymentType, currency)
       PaymentSourceType.GooglePlayBilling -> false
       PaymentSourceType.Unknown -> false
     }
   }
 
-  private fun isPayPalAvailableForDonateToSignalType(inAppPaymentType: InAppPaymentType): Boolean {
+  private fun isPayPalAvailableForDonateToPirtchType(inAppPaymentType: InAppPaymentType): Boolean {
     return when (inAppPaymentType) {
       InAppPaymentType.UNKNOWN -> error("Unsupported type UNKNOWN")
       InAppPaymentType.ONE_TIME_DONATION -> true
@@ -76,7 +76,7 @@ object InAppDonations {
    * Whether the user is using a device that supports GooglePay, based off Wallet API and phone number.
    */
   fun isGooglePayAvailable(): Boolean {
-    return SignalStore.inAppPayments.isGooglePayReady && !LocaleRemoteConfig.isGooglePayDisabled()
+    return PirtchStore.inAppPayments.isGooglePayReady && !LocaleRemoteConfig.isGooglePayDisabled()
   }
 
   /**
@@ -99,7 +99,7 @@ object InAppDonations {
    * Whether the user is in a region which supports SEPA Debit transfers, based off local phone number
    * and donation type.
    */
-  fun isSEPADebitAvailableForDonateToSignalType(inAppPaymentType: InAppPaymentType, currency: Currency? = null): Boolean {
+  fun isSEPADebitAvailableForDonateToPirtchType(inAppPaymentType: InAppPaymentType, currency: Currency? = null): Boolean {
     return inAppPaymentType != InAppPaymentType.ONE_TIME_GIFT && isSEPADebitAvailable(currency)
   }
 
@@ -107,7 +107,7 @@ object InAppDonations {
    * Whether the user is in a region which suports IDEAL transfers, based off local phone number and
    * donation type
    */
-  fun isIDEALAvailbleForDonateToSignalType(inAppPaymentType: InAppPaymentType, currency: Currency? = null): Boolean {
+  fun isIDEALAvailbleForDonateToPirtchType(inAppPaymentType: InAppPaymentType, currency: Currency? = null): Boolean {
     return inAppPaymentType != InAppPaymentType.ONE_TIME_GIFT && isIDEALAvailable(currency)
   }
 

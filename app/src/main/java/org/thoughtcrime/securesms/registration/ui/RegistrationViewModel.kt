@@ -23,36 +23,36 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.signal.core.models.AccountEntropyPool
-import org.signal.core.models.MasterKey
-import org.signal.core.models.backup.MessageBackupKey
-import org.signal.core.ui.permissions.Permissions
-import org.signal.core.util.Base64
-import org.signal.core.util.Util
-import org.signal.core.util.isNotNullOrBlank
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.AccountEntropyPool
+import org.pirtch.core.models.MasterKey
+import org.pirtch.core.models.backup.MessageBackupKey
+import org.pirtch.core.ui.permissions.Permissions
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.isNotNullOrBlank
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.NetworkResult
+import org.pirtch.registration.proto.RegistrationProvisionMessage
+import org.pirtch.remoteconfig.RemoteConfig
+import org.pirtch.storage.keyvalue.NewAccount
+import org.pirtch.storage.keyvalue.Skipped
+import org.pirtch.storage.keyvalue.Start
+import org.pirtch.storage.keyvalue.intendToRestore
+import org.pirtch.storage.keyvalue.isDecisionPending
+import org.pirtch.storage.keyvalue.isTerminal
+import org.pirtch.storage.keyvalue.isWantingManualRemoteRestore
+import org.pirtch.storage.protos.LinkedDeviceInfo
+import org.pirtch.storage.protos.RestoreDecisionState
 import org.signal.libsignal.net.RequestResult
 import org.signal.libsignal.protocol.IdentityKey
 import org.signal.libsignal.protocol.IdentityKeyPair
 import org.signal.libsignal.protocol.ecc.ECPrivateKey
 import org.signal.libsignal.zkgroup.profiles.ProfileKey
-import org.signal.network.NetworkResult
-import org.signal.registration.proto.RegistrationProvisionMessage
-import org.signal.remoteconfig.RemoteConfig
-import org.signal.storage.keyvalue.NewAccount
-import org.signal.storage.keyvalue.Skipped
-import org.signal.storage.keyvalue.Start
-import org.signal.storage.keyvalue.intendToRestore
-import org.signal.storage.keyvalue.isDecisionPending
-import org.signal.storage.keyvalue.isTerminal
-import org.signal.storage.keyvalue.isWantingManualRemoteRestore
-import org.signal.storage.protos.LinkedDeviceInfo
-import org.signal.storage.protos.RestoreDecisionState
 import org.thoughtcrime.securesms.backup.v2.BackupRepository
 import org.thoughtcrime.securesms.backup.v2.RestoreTimestampResult
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.ReclaimUsernameAndLinkJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.pin.SvrRepository
 import org.thoughtcrime.securesms.pin.SvrWrongPinException
 import org.thoughtcrime.securesms.registration.data.AccountRegistrationResult
@@ -87,14 +87,14 @@ import org.thoughtcrime.securesms.registration.ui.restore.StorageServiceRestore
 import org.thoughtcrime.securesms.registration.util.RegistrationUtil
 import org.thoughtcrime.securesms.registration.viewmodel.SvrAuthCredentialSet
 import org.thoughtcrime.securesms.util.dualsim.MccMncProducer
-import org.whispersystems.signalservice.api.SvrNoDataException
-import org.whispersystems.signalservice.api.messages.multidevice.RequestMessage
-import org.whispersystems.signalservice.api.messages.multidevice.SignalServiceSyncMessage
-import org.whispersystems.signalservice.api.svr.Svr3Credentials
-import org.whispersystems.signalservice.api.websocket.WebSocketUnavailableException
-import org.whispersystems.signalservice.internal.push.AuthCredentials
-import org.whispersystems.signalservice.internal.push.ProvisionMessage
-import org.whispersystems.signalservice.internal.push.SyncMessage
+import org.whispersystems.pirtchservice.api.SvrNoDataException
+import org.whispersystems.pirtchservice.api.messages.multidevice.PirtchServiceSyncMessage
+import org.whispersystems.pirtchservice.api.messages.multidevice.RequestMessage
+import org.whispersystems.pirtchservice.api.svr.Svr3Credentials
+import org.whispersystems.pirtchservice.api.websocket.WebSocketUnavailableException
+import org.whispersystems.pirtchservice.internal.push.AuthCredentials
+import org.whispersystems.pirtchservice.internal.push.ProvisionMessage
+import org.whispersystems.pirtchservice.internal.push.SyncMessage
 import java.io.IOException
 import java.net.ProtocolException
 import java.nio.charset.StandardCharsets
@@ -137,7 +137,7 @@ class RegistrationViewModel : ViewModel() {
       }
 
       if (value) {
-        SignalStore.misc.needsUsernameRestore = true
+        PirtchStore.misc.needsUsernameRestore = true
       }
     }
 
@@ -262,9 +262,9 @@ class RegistrationViewModel : ViewModel() {
   }
 
   fun onBackupSuccessfullyRestored() {
-    val recoveryPassword = SignalStore.svr.recoveryPassword
+    val recoveryPassword = PirtchStore.svr.recoveryPassword
     store.update {
-      it.copy(registrationCheckpoint = RegistrationCheckpoint.BACKUP_RESTORED_OR_SKIPPED, recoveryPassword = SignalStore.svr.recoveryPassword, canSkipSms = recoveryPassword != null, isReRegister = true)
+      it.copy(registrationCheckpoint = RegistrationCheckpoint.BACKUP_RESTORED_OR_SKIPPED, recoveryPassword = PirtchStore.svr.recoveryPassword, canSkipSms = recoveryPassword != null, isReRegister = true)
     }
   }
 
@@ -569,7 +569,7 @@ class RegistrationViewModel : ViewModel() {
           }
         } else {
           Log.w(TAG, "Request verification code rate limit is forever, need to start new session", true)
-          SignalStore.registration.sessionId = null
+          PirtchStore.registration.sessionId = null
           store.update { RegistrationState() }
         }
       }
@@ -683,16 +683,16 @@ class RegistrationViewModel : ViewModel() {
     setInProgress(true)
 
     // remote recovery password
-    val svr2Credentials = store.value.svr2AuthCredentials ?: SignalStore.svr.svr2AuthTokens.toSvrCredentials()
-    val svr3Credentials = store.value.svr3AuthCredentials ?: SignalStore.svr.svr3AuthTokens.toSvrCredentials()?.let { Svr3Credentials(it.username(), it.password(), null) }
+    val svr2Credentials = store.value.svr2AuthCredentials ?: PirtchStore.svr.svr2AuthTokens.toSvrCredentials()
+    val svr3Credentials = store.value.svr3AuthCredentials ?: PirtchStore.svr.svr3AuthTokens.toSvrCredentials()?.let { Svr3Credentials(it.username(), it.password(), null) }
 
     if (svr2Credentials != null || svr3Credentials != null) {
       Log.d(TAG, "Found SVR auth credentials, fetching recovery password from SVR (svr2: ${svr2Credentials != null}, svr3: ${svr3Credentials != null}).")
       viewModelScope.launch(context = coroutineExceptionHandler) {
         try {
           val masterKey = RegistrationRepository.fetchMasterKeyFromSvrRemote(pin, svr2Credentials, svr3Credentials)
-          SignalStore.svr.masterKeyForInitialDataRestore = masterKey
-          SignalStore.svr.setPin(pin)
+          PirtchStore.svr.masterKeyForInitialDataRestore = masterKey
+          PirtchStore.svr.setPin(pin)
 
           setRecoveryPassword(masterKey.deriveRegistrationRecoveryPassword())
           updateSvrTriesRemaining(10)
@@ -723,7 +723,7 @@ class RegistrationViewModel : ViewModel() {
       if (RegistrationRepository.doesPinMatchLocalHash(pin)) {
         Log.d(TAG, "Found recovery password, attempting to re-register.")
         viewModelScope.launch(context = coroutineExceptionHandler) {
-          val masterKey = SignalStore.svr.masterKey
+          val masterKey = PirtchStore.svr.masterKey
           setRecoveryPassword(masterKey.deriveRegistrationRecoveryPassword())
           verifyReRegisterInternal(context, pin, masterKey)
         }
@@ -866,9 +866,9 @@ class RegistrationViewModel : ViewModel() {
         it.copy(lockedTimeRemaining = timeRemaining)
       }
       reglock = true
-      if (pin == null && SignalStore.svr.registrationLockToken != null) {
+      if (pin == null && PirtchStore.svr.registrationLockToken != null) {
         Log.d(TAG, "Retrying registration with stored credentials.")
-        result = RegistrationRepository.registerAccount(context, sessionId, registrationData, SignalStore.svr.pin) { SignalStore.svr.masterKey }
+        result = RegistrationRepository.registerAccount(context, sessionId, registrationData, PirtchStore.svr.pin) { PirtchStore.svr.masterKey }
       } else if (result.svr2Credentials != null || result.svr3Credentials != null) {
         Log.d(TAG, "Retrying registration with received credentials (svr2: ${result.svr2Credentials != null}, svr3: ${result.svr3Credentials != null}).")
         val svr2Credentials = result.svr2Credentials
@@ -910,9 +910,9 @@ class RegistrationViewModel : ViewModel() {
       Log.i(TAG, "Registration lock response received.")
       store.update { it.copy(lockedTimeRemaining = result.timeRemaining) }
 
-      if (SignalStore.svr.registrationLockToken != null) {
+      if (PirtchStore.svr.registrationLockToken != null) {
         Log.d(TAG, "Retrying registration with stored credentials.")
-        result = RegistrationRepository.registerAccount(context, sessionId, registrationData, SignalStore.svr.pin) { SignalStore.svr.masterKey }
+        result = RegistrationRepository.registerAccount(context, sessionId, registrationData, PirtchStore.svr.pin) { PirtchStore.svr.masterKey }
       }
 
       if (result is RegisterAccountResult.RegistrationLocked && (result.svr2Credentials != null || result.svr3Credentials != null)) {
@@ -931,8 +931,8 @@ class RegistrationViewModel : ViewModel() {
 
   private suspend fun onSuccessfulRegistration(context: Context, registrationData: RegistrationData, remoteResult: AccountRegistrationResult, reglockEnabled: Boolean) = withContext(Dispatchers.IO) {
     Log.v(TAG, "onSuccessfulRegistration()", true)
-    val metadata = LocalRegistrationMetadataUtil.createLocalRegistrationMetadata(SignalStore.account.aciIdentityKey, SignalStore.account.pniIdentityKey, registrationData, remoteResult, reglockEnabled)
-    SignalStore.registration.localRegistrationMetadata = metadata
+    val metadata = LocalRegistrationMetadataUtil.createLocalRegistrationMetadata(PirtchStore.account.aciIdentityKey, PirtchStore.account.pniIdentityKey, registrationData, remoteResult, reglockEnabled)
+    PirtchStore.registration.localRegistrationMetadata = metadata
     RegistrationRepository.registerAccountLocally(context, metadata)
 
     try {
@@ -941,27 +941,27 @@ class RegistrationViewModel : ViewModel() {
       Log.w(TAG, "Unable to start auth websocket", e)
     }
 
-    if (!remoteResult.reRegistration && SignalStore.registration.restoreDecisionState.isDecisionPending && SignalStore.backup.localRestoreAccountEntropyPool == null) {
+    if (!remoteResult.reRegistration && PirtchStore.registration.restoreDecisionState.isDecisionPending && PirtchStore.backup.localRestoreAccountEntropyPool == null) {
       Log.v(TAG, "Not re-registration, and still pending restore decision, likely an account with no data to restore, skipping post register restore")
-      SignalStore.registration.restoreDecisionState = RestoreDecisionState.NewAccount
+      PirtchStore.registration.restoreDecisionState = RestoreDecisionState.NewAccount
     }
 
     if (remoteResult.reRegistration) {
-      SignalStore.backup.backupSecretRestoreRequired = true
+      PirtchStore.backup.backupSecretRestoreRequired = true
     }
 
-    if (reglockEnabled || SignalStore.account.restoredAccountEntropyPool) {
-      SignalStore.onboarding.clearAll()
+    if (reglockEnabled || PirtchStore.account.restoredAccountEntropyPool) {
+      PirtchStore.onboarding.clearAll()
 
-      if (SignalStore.registration.restoreDecisionState.isTerminal) {
+      if (PirtchStore.registration.restoreDecisionState.isTerminal) {
         Log.d(TAG, "No pending restore decisions, can restore account from storage service")
         StorageServiceRestore.restore()
       }
-    } else if (SignalStore.registration.restoreDecisionState.isTerminal && SignalStore.misc.needsUsernameRestore) {
+    } else if (PirtchStore.registration.restoreDecisionState.isTerminal && PirtchStore.misc.needsUsernameRestore) {
       AppDependencies.jobManager.runSynchronously(ReclaimUsernameAndLinkJob(), 10.seconds.inWholeMilliseconds)
     }
 
-    if (SignalStore.account.restoredAccountEntropyPool) {
+    if (PirtchStore.account.restoredAccountEntropyPool) {
       Log.d(TAG, "Restoring backup timestamp")
       var tries = 0
       while (tries < 3) {
@@ -978,9 +978,9 @@ class RegistrationViewModel : ViewModel() {
     refreshRemoteConfig()
 
     val checkpoint = if (
-      SignalStore.registration.restoreDecisionState.isDecisionPending &&
-      SignalStore.registration.restoreDecisionState.isWantingManualRemoteRestore &&
-      SignalStore.backup.lastBackupTime == 0L
+      PirtchStore.registration.restoreDecisionState.isDecisionPending &&
+      PirtchStore.registration.restoreDecisionState.isWantingManualRemoteRestore &&
+      PirtchStore.backup.lastBackupTime == 0L
     ) {
       RegistrationCheckpoint.BACKUP_TIMESTAMP_NOT_RESTORED
     } else {
@@ -995,15 +995,15 @@ class RegistrationViewModel : ViewModel() {
   }
 
   fun resetRestoreDecision() {
-    SignalStore.registration.restoreDecisionState = RestoreDecisionState.Start
+    PirtchStore.registration.restoreDecisionState = RestoreDecisionState.Start
   }
 
   fun intendToRestore(hasOldDevice: Boolean, fromRemote: Boolean? = null, fromLocalV2: Boolean? = null) {
-    SignalStore.registration.restoreDecisionState = RestoreDecisionState.intendToRestore(hasOldDevice, fromRemote, fromLocalV2)
+    PirtchStore.registration.restoreDecisionState = RestoreDecisionState.intendToRestore(hasOldDevice, fromRemote, fromLocalV2)
   }
 
   fun skipRestore() {
-    SignalStore.registration.restoreDecisionState = RestoreDecisionState.Skipped
+    PirtchStore.registration.restoreDecisionState = RestoreDecisionState.Skipped
   }
 
   fun resumeNormalRegistration() {
@@ -1044,7 +1044,7 @@ class RegistrationViewModel : ViewModel() {
     return if (e164 == null) {
       false
     } else {
-      e164 == SignalStore.account.e164
+      e164 == PirtchStore.account.e164
     }
   }
 
@@ -1099,12 +1099,12 @@ class RegistrationViewModel : ViewModel() {
       }
 
       val accountEntropyPool = AccountEntropyPool(backupKey)
-      SignalStore.account.restoreAccountEntropyPool(accountEntropyPool)
+      PirtchStore.account.restoreAccountEntropyPool(accountEntropyPool)
 
       if (aciIdentityKeyPair != null) {
-        SignalStore.account.restoreAciIdentityKeyFromBackup(aciIdentityKeyPair.publicKey.serialize(), aciIdentityKeyPair.privateKey.serialize())
+        PirtchStore.account.restoreAciIdentityKeyFromBackup(aciIdentityKeyPair.publicKey.serialize(), aciIdentityKeyPair.privateKey.serialize())
         if (pniIdentityKeyPair != null) {
-          SignalStore.account.restorePniIdentityKeyFromBackup(pniIdentityKeyPair.publicKey.serialize(), pniIdentityKeyPair.privateKey.serialize())
+          PirtchStore.account.restorePniIdentityKeyFromBackup(pniIdentityKeyPair.publicKey.serialize(), pniIdentityKeyPair.privateKey.serialize())
         }
       }
 
@@ -1164,7 +1164,7 @@ class RegistrationViewModel : ViewModel() {
         )
 
         if (message.readReceipts != null) {
-          SignalStore.settings.isReadReceiptsEnabled = message.readReceipts!!
+          PirtchStore.settings.isReadReceiptsEnabled = message.readReceipts!!
         }
 
         RegistrationRepository.registerAccountLocally(context, data)
@@ -1206,15 +1206,15 @@ class RegistrationViewModel : ViewModel() {
       }
 
       Log.i(TAG, "Sending sync request for $type")
-      AppDependencies.signalServiceMessageSender.sendSyncMessage(
-        SignalServiceSyncMessage.forRequest(RequestMessage(SyncMessage.Request(type = type)))
+      AppDependencies.pirtchServiceMessageSender.sendSyncMessage(
+        PirtchServiceSyncMessage.forRequest(RequestMessage(SyncMessage.Request(type = type)))
       )
     }
 
-    SignalStore.registration.restoreDecisionState = RestoreDecisionState.NewAccount
-    SignalStore.onboarding.clearAll()
+    PirtchStore.registration.restoreDecisionState = RestoreDecisionState.NewAccount
+    PirtchStore.onboarding.clearAll()
 
-    if (SignalStore.account.restoredAccountEntropyPoolFromPrimary) {
+    if (PirtchStore.account.restoredAccountEntropyPoolFromPrimary) {
       StorageServiceRestore.restore()
     }
 

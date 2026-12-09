@@ -10,13 +10,13 @@ import android.os.Build;
 
 import androidx.annotation.NonNull;
 
-import org.signal.core.util.PendingIntentFlags;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.PendingIntentFlags;
+import org.pirtch.core.util.logging.Log;
 
 public abstract class PersistentAlarmManagerListener extends BroadcastReceiver {
 
   private static final String TAG             = Log.tag(PersistentAlarmManagerListener.class);
-  private static final String ACTION_SCHEDULE = "signal.ACTION_SCHEDULE";
+  private static final String ACTION_SCHEDULE = "pirtch.ACTION_SCHEDULE";
 
   protected static @NonNull Intent getScheduleIntent() {
     Intent scheduleIntent = new Intent();

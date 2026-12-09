@@ -6,17 +6,17 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.signal.core.database.update
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.ServiceId.PNI
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Base64
+import org.pirtch.core.database.update
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.ServiceId.PNI
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Base64
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.RecipientTable
-import org.thoughtcrime.securesms.database.SignalDatabase
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.whispersystems.signalservice.api.storage.SignalContactRecord
-import org.whispersystems.signalservice.api.storage.StorageId
-import org.whispersystems.signalservice.internal.storage.protos.ContactRecord
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.whispersystems.pirtchservice.api.storage.PirtchContactRecord
+import org.whispersystems.pirtchservice.api.storage.StorageId
+import org.whispersystems.pirtchservice.internal.storage.protos.ContactRecord
 import java.util.UUID
 
 @RunWith(AndroidJUnit4::class)
@@ -24,15 +24,15 @@ class ContactRecordProcessorTest {
 
   @Before
   fun setup() {
-    SignalStore.account.setE164(E164_SELF)
-    SignalStore.account.setAci(ACI_SELF)
-    SignalStore.account.setPni(PNI_SELF)
+    PirtchStore.account.setE164(E164_SELF)
+    PirtchStore.account.setAci(ACI_SELF)
+    PirtchStore.account.setPni(PNI_SELF)
   }
 
   @Test
   fun process_splitContact_normalSplit_twoRecords() {
     // GIVEN
-    val originalId = SignalDatabase.recipients.getAndPossiblyMerge(ACI_A, PNI_A, E164_A)
+    val originalId = PirtchDatabase.recipients.getAndPossiblyMerge(ACI_A, PNI_A, E164_A)
     setStorageId(originalId, STORAGE_ID_A)
 
     val remote1 = buildRecord(
@@ -56,10 +56,10 @@ class ContactRecordProcessorTest {
     subject.process(listOf(remote1, remote2), StorageSyncHelper.KEY_GENERATOR)
 
     // THEN
-    val byAci: RecipientId = SignalDatabase.recipients.getByAci(ACI_A).get()
+    val byAci: RecipientId = PirtchDatabase.recipients.getByAci(ACI_A).get()
 
-    val byE164: RecipientId = SignalDatabase.recipients.getByE164(E164_A).get()
-    val byPni: RecipientId = SignalDatabase.recipients.getByPni(PNI_A).get()
+    val byE164: RecipientId = PirtchDatabase.recipients.getByE164(E164_A).get()
+    val byPni: RecipientId = PirtchDatabase.recipients.getByPni(PNI_A).get()
 
     assertEquals(originalId, byAci)
     assertEquals(byE164, byPni)
@@ -69,7 +69,7 @@ class ContactRecordProcessorTest {
   @Test
   fun process_splitContact_normalSplit_oneRecord() {
     // GIVEN
-    val originalId = SignalDatabase.recipients.getAndPossiblyMerge(ACI_A, PNI_A, E164_A)
+    val originalId = PirtchDatabase.recipients.getAndPossiblyMerge(ACI_A, PNI_A, E164_A)
     setStorageId(originalId, STORAGE_ID_A)
 
     val remote = buildRecord(
@@ -85,10 +85,10 @@ class ContactRecordProcessorTest {
     subject.process(listOf(remote), StorageSyncHelper.KEY_GENERATOR)
 
     // THEN
-    val byAci: RecipientId = SignalDatabase.recipients.getByAci(ACI_A).get()
+    val byAci: RecipientId = PirtchDatabase.recipients.getByAci(ACI_A).get()
 
-    val byE164: RecipientId = SignalDatabase.recipients.getByE164(E164_A).get()
-    val byPni: RecipientId = SignalDatabase.recipients.getByPni(PNI_A).get()
+    val byE164: RecipientId = PirtchDatabase.recipients.getByE164(E164_A).get()
+    val byPni: RecipientId = PirtchDatabase.recipients.getByPni(PNI_A).get()
 
     assertEquals(originalId, byAci)
     assertEquals(byE164, byPni)
@@ -98,7 +98,7 @@ class ContactRecordProcessorTest {
   @Test
   fun process_splitContact_doNotSplitIfAciRecordIsRegistered() {
     // GIVEN
-    val originalId = SignalDatabase.recipients.getAndPossiblyMerge(ACI_A, PNI_A, E164_A)
+    val originalId = PirtchDatabase.recipients.getAndPossiblyMerge(ACI_A, PNI_A, E164_A)
     setStorageId(originalId, STORAGE_ID_A)
 
     val remote1 = buildRecord(
@@ -123,21 +123,21 @@ class ContactRecordProcessorTest {
     subject.process(listOf(remote1, remote2), StorageSyncHelper.KEY_GENERATOR)
 
     // THEN
-    val byAci: RecipientId = SignalDatabase.recipients.getByAci(ACI_A).get()
-    val byE164: RecipientId = SignalDatabase.recipients.getByE164(E164_A).get()
-    val byPni: RecipientId = SignalDatabase.recipients.getByPni(PNI_A).get()
+    val byAci: RecipientId = PirtchDatabase.recipients.getByAci(ACI_A).get()
+    val byE164: RecipientId = PirtchDatabase.recipients.getByE164(E164_A).get()
+    val byPni: RecipientId = PirtchDatabase.recipients.getByPni(PNI_A).get()
 
     assertEquals(originalId, byAci)
     assertEquals(byE164, byPni)
     assertEquals(byAci, byE164)
   }
 
-  private fun buildRecord(id: StorageId, record: ContactRecord): SignalContactRecord {
-    return SignalContactRecord(id, record)
+  private fun buildRecord(id: StorageId, record: ContactRecord): PirtchContactRecord {
+    return PirtchContactRecord(id, record)
   }
 
   private fun setStorageId(recipientId: RecipientId, storageId: StorageId) {
-    SignalDatabase.rawDatabase
+    PirtchDatabase.rawDatabase
       .update(RecipientTable.TABLE_NAME)
       .values(RecipientTable.STORAGE_SERVICE_ID to Base64.encodeWithPadding(storageId.raw))
       .where("${RecipientTable.ID} = ?", recipientId)

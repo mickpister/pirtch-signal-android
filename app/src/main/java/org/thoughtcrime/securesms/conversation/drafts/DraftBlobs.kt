@@ -5,9 +5,9 @@
 
 package org.thoughtcrime.securesms.conversation.drafts
 
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.components.voice.VoiceNoteDraft
-import org.thoughtcrime.securesms.database.SignalDatabase.Companion.drafts
+import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.drafts
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import java.io.File
 

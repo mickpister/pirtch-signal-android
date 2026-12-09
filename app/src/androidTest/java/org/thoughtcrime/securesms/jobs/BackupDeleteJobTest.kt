@@ -23,24 +23,24 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.signal.core.util.Base64
-import org.signal.core.util.Util
-import org.signal.network.exceptions.NonSuccessfulResponseCodeException
-import org.signal.network.service.ArchiveError
-import org.signal.network.service.ArchiveService
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.Util
+import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException
+import org.pirtch.network.service.ArchiveError
+import org.pirtch.network.service.ArchiveService
 import org.thoughtcrime.securesms.attachments.Cdn
 import org.thoughtcrime.securesms.attachments.PointerAttachment
 import org.thoughtcrime.securesms.backup.DeletionState
 import org.thoughtcrime.securesms.backup.v2.BackupRepository
 import org.thoughtcrime.securesms.backup.v2.MessageBackupTier
 import org.thoughtcrime.securesms.database.AttachmentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.protos.BackupDeleteJobData
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.testing.Flag
+import org.thoughtcrime.securesms.testing.PirtchActivityRule
 import org.thoughtcrime.securesms.testing.RemoteConfigForTest
-import org.thoughtcrime.securesms.testing.SignalActivityRule
 import org.thoughtcrime.securesms.testing.TestRemoteConfigFlag
 import java.util.UUID
 
@@ -53,7 +53,7 @@ import java.util.UUID
 class BackupDeleteJobTest {
 
   @get:Rule
-  val harness = SignalActivityRule()
+  val harness = PirtchActivityRule()
 
   private val archiveService: ArchiveService = AppDependencies.archiveService
 
@@ -72,7 +72,7 @@ class BackupDeleteJobTest {
 
   @Test
   fun givenUserNotRegistered_whenIRun_thenIExpectFailure() {
-    SignalStore.account.setRegistered(false)
+    PirtchStore.account.setRegistered(false)
 
     val job = BackupDeleteJob()
 
@@ -83,7 +83,7 @@ class BackupDeleteJobTest {
 
   @Test
   fun givenLinkedDevice_whenIRun_thenIExpectFailure() {
-    SignalStore.account.deviceId = 2
+    PirtchStore.account.deviceId = 2
 
     val job = BackupDeleteJob()
 
@@ -94,7 +94,7 @@ class BackupDeleteJobTest {
 
   @Test
   fun givenDeletionStateNone_whenIRun_thenIExpectFailure() {
-    SignalStore.backup.deletionState = DeletionState.NONE
+    PirtchStore.backup.deletionState = DeletionState.NONE
 
     val job = BackupDeleteJob()
 
@@ -105,7 +105,7 @@ class BackupDeleteJobTest {
 
   @Test
   fun givenDeletionStateFailed_whenIRun_thenIExpectFailure() {
-    SignalStore.backup.deletionState = DeletionState.FAILED
+    PirtchStore.backup.deletionState = DeletionState.FAILED
 
     val job = BackupDeleteJob()
 
@@ -116,7 +116,7 @@ class BackupDeleteJobTest {
 
   @Test
   fun givenDeletionStateComplete_whenIRun_thenIExpectFailure() {
-    SignalStore.backup.deletionState = DeletionState.NONE
+    PirtchStore.backup.deletionState = DeletionState.NONE
 
     val job = BackupDeleteJob()
 
@@ -127,7 +127,7 @@ class BackupDeleteJobTest {
 
   @Test
   fun givenDeletionStateAwaitingMediaDownload_whenIRun_thenIExpectRetry() {
-    SignalStore.backup.deletionState = DeletionState.AWAITING_MEDIA_DOWNLOAD
+    PirtchStore.backup.deletionState = DeletionState.AWAITING_MEDIA_DOWNLOAD
 
     val job = BackupDeleteJob()
 
@@ -138,7 +138,7 @@ class BackupDeleteJobTest {
 
   @Test
   fun givenDeletionStateClearLocalState_whenIRun_thenIDeleteLocalState() {
-    SignalStore.backup.deletionState = DeletionState.CLEAR_LOCAL_STATE
+    PirtchStore.backup.deletionState = DeletionState.CLEAR_LOCAL_STATE
 
     val job = BackupDeleteJob()
 
@@ -146,14 +146,14 @@ class BackupDeleteJobTest {
 
     val jobData = BackupDeleteJobData.ADAPTER.decode(job.serialize())
 
-    assertThat(SignalStore.backup.backupTier).isNull()
+    assertThat(PirtchStore.backup.backupTier).isNull()
     assertThat(jobData.tier).isEqualTo(BackupDeleteJobData.Tier.PAID)
     assertThat(jobData.completed).contains(BackupDeleteJobData.Stage.CLEAR_LOCAL_STATE)
   }
 
   @Test
   fun givenDeletionStateClearLocalState_whenIRun_thenIUnsubscribe() {
-    SignalStore.backup.deletionState = DeletionState.CLEAR_LOCAL_STATE
+    PirtchStore.backup.deletionState = DeletionState.CLEAR_LOCAL_STATE
 
     val job = BackupDeleteJob()
 
@@ -161,7 +161,7 @@ class BackupDeleteJobTest {
 
     val jobData = BackupDeleteJobData.ADAPTER.decode(job.serialize())
 
-    assertThat(SignalStore.backup.backupTier).isNull()
+    assertThat(PirtchStore.backup.backupTier).isNull()
     assertThat(jobData.tier).isEqualTo(BackupDeleteJobData.Tier.PAID)
     assertThat(jobData.completed).contains(BackupDeleteJobData.Stage.CANCEL_SUBSCRIBER)
   }
@@ -170,24 +170,24 @@ class BackupDeleteJobTest {
   fun givenMediaOffloaded_whenIRun_thenIExpectAwaitingMediaDownload() {
     insertOffloadedAttachment()
 
-    SignalStore.backup.deletionState = DeletionState.CLEAR_LOCAL_STATE
+    PirtchStore.backup.deletionState = DeletionState.CLEAR_LOCAL_STATE
 
     val job = BackupDeleteJob()
     val result = job.run()
     val jobData = BackupDeleteJobData.ADAPTER.decode(job.serialize())
 
-    assertThat(SignalStore.backup.backupTier).isNull()
+    assertThat(PirtchStore.backup.backupTier).isNull()
     assertThat(jobData.tier).isEqualTo(BackupDeleteJobData.Tier.PAID)
     assertThat(jobData.completed).contains(BackupDeleteJobData.Stage.CLEAR_LOCAL_STATE)
     assertThat(jobData.completed).contains(BackupDeleteJobData.Stage.CANCEL_SUBSCRIBER)
 
-    assertThat(SignalStore.backup.deletionState).isEqualTo(DeletionState.AWAITING_MEDIA_DOWNLOAD)
+    assertThat(PirtchStore.backup.deletionState).isEqualTo(DeletionState.AWAITING_MEDIA_DOWNLOAD)
     assertThat(result.isRetry).isTrue()
   }
 
   @Test
   fun givenMediaDownloadFinished_whenIRun_thenIExpectDeletion() {
-    SignalStore.backup.deletionState = DeletionState.MEDIA_DOWNLOAD_FINISHED
+    PirtchStore.backup.deletionState = DeletionState.MEDIA_DOWNLOAD_FINISHED
 
     val job = BackupDeleteJob(
       backupDeleteJobData = BackupDeleteJobData(
@@ -210,14 +210,14 @@ class BackupDeleteJobTest {
     }
 
     assertThat(result.isSuccess).isTrue()
-    assertThat(SignalStore.backup.deletionState).isEqualTo(DeletionState.COMPLETE)
+    assertThat(PirtchStore.backup.deletionState).isEqualTo(DeletionState.COMPLETE)
   }
 
   @Test
   fun givenNetworkErrorDuringMessageBackupDeletion_whenIRun_thenIExpectRetry() {
     coEvery { archiveService.deleteMessageBackup() } returns ArchiveError.NetworkError(IOException()).left()
 
-    SignalStore.backup.deletionState = DeletionState.CLEAR_LOCAL_STATE
+    PirtchStore.backup.deletionState = DeletionState.CLEAR_LOCAL_STATE
 
     val job = BackupDeleteJob()
 
@@ -230,7 +230,7 @@ class BackupDeleteJobTest {
   fun givenNetworkErrorDuringMediaBackupDeletion_whenIRun_thenIExpectRetry() {
     coEvery { archiveService.deleteMediaBackup() } returns ArchiveError.NetworkError(IOException()).left()
 
-    SignalStore.backup.deletionState = DeletionState.CLEAR_LOCAL_STATE
+    PirtchStore.backup.deletionState = DeletionState.CLEAR_LOCAL_STATE
 
     val job = BackupDeleteJob()
 
@@ -243,7 +243,7 @@ class BackupDeleteJobTest {
   fun givenRateLimitedDuringMessageBackupDeletion_whenIRun_thenIExpectRetry() {
     coEvery { archiveService.deleteMessageBackup() } returns ArchiveError.CredentialError.RateLimited(null, NonSuccessfulResponseCodeException(429)).left()
 
-    SignalStore.backup.deletionState = DeletionState.CLEAR_LOCAL_STATE
+    PirtchStore.backup.deletionState = DeletionState.CLEAR_LOCAL_STATE
 
     val job = BackupDeleteJob()
 
@@ -256,7 +256,7 @@ class BackupDeleteJobTest {
   fun givenRateLimitedDuringMediaBackupDeletion_whenIRun_thenIExpectRetry() {
     coEvery { archiveService.deleteMediaBackup() } returns ArchiveError.CredentialError.RateLimited(null, NonSuccessfulResponseCodeException(429)).left()
 
-    SignalStore.backup.deletionState = DeletionState.CLEAR_LOCAL_STATE
+    PirtchStore.backup.deletionState = DeletionState.CLEAR_LOCAL_STATE
 
     val job = BackupDeleteJob()
 
@@ -266,7 +266,7 @@ class BackupDeleteJobTest {
   }
 
   private fun insertOffloadedAttachment(size: Long = 100) {
-    SignalDatabase.attachments.insertAttachmentsForMessage(
+    PirtchDatabase.attachments.insertAttachmentsForMessage(
       mmsId = 1,
       attachments = listOf(
         PointerAttachment(

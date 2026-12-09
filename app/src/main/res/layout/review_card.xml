@@ -38,7 +38,7 @@
         android:layout_marginStart="12dp"
         android:layout_marginTop="4dp"
         android:layout_marginEnd="16dp"
-        android:textAppearance="@style/Signal.Text.TitleMedium"
+        android:textAppearance="@style/Pirtch.Text.TitleMedium"
         app:layout_constraintBottom_toTopOf="@id/card_subtext_line1"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/card_avatar"
@@ -54,8 +54,8 @@
         android:layout_marginStart="16dp"
         android:layout_marginTop="12dp"
         android:layout_marginEnd="16dp"
-        android:textAppearance="@style/Signal.Text.BodyMedium"
-        android:textColor="@color/signal_text_secondary"
+        android:textAppearance="@style/Pirtch.Text.BodyMedium"
+        android:textColor="@color/pirtch_text_secondary"
         app:layout_constraintBottom_toTopOf="@id/card_subtext_line2"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/card_subtext_icon1"
@@ -71,7 +71,7 @@
         android:importantForAccessibility="no"
         app:layout_constraintStart_toEndOf="@id/card_avatar"
         app:layout_constraintTop_toTopOf="@id/card_subtext_line1"
-        app:tint="@color/signal_colorOnSurface"
+        app:tint="@color/pirtch_colorOnSurface"
         tools:srcCompat="@drawable/symbol_person_compact_16" />
 
     <TextView
@@ -81,8 +81,8 @@
         android:layout_marginStart="12dp"
         android:layout_marginTop="12dp"
         android:layout_marginEnd="16dp"
-        android:textAppearance="@style/Signal.Text.BodyMedium"
-        android:textColor="@color/signal_text_secondary"
+        android:textAppearance="@style/Pirtch.Text.BodyMedium"
+        android:textColor="@color/pirtch_text_secondary"
         app:layout_constraintBottom_toTopOf="@+id/card_subtext_line3"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/card_subtext_icon2"
@@ -98,7 +98,7 @@
         android:importantForAccessibility="no"
         app:layout_constraintStart_toEndOf="@id/card_avatar"
         app:layout_constraintTop_toTopOf="@id/card_subtext_line2"
-        app:tint="@color/signal_colorOnSurface"
+        app:tint="@color/pirtch_colorOnSurface"
         tools:srcCompat="@drawable/symbol_group_compact_16" />
 
     <TextView
@@ -108,8 +108,8 @@
         android:layout_marginStart="12dp"
         android:layout_marginTop="12dp"
         android:layout_marginEnd="16dp"
-        android:textAppearance="@style/Signal.Text.BodyMedium"
-        android:textColor="@color/signal_text_secondary"
+        android:textAppearance="@style/Pirtch.Text.BodyMedium"
+        android:textColor="@color/pirtch_text_secondary"
         app:layout_constraintBottom_toTopOf="@+id/card_subtext_line4"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/card_subtext_icon3"
@@ -125,7 +125,7 @@
         android:importantForAccessibility="no"
         app:layout_constraintStart_toEndOf="@id/card_avatar"
         app:layout_constraintTop_toTopOf="@id/card_subtext_line3"
-        app:tint="@color/signal_colorOnSurface"
+        app:tint="@color/pirtch_colorOnSurface"
         tools:srcCompat="@drawable/symbol_group_24" />
 
     <TextView
@@ -135,8 +135,8 @@
         android:layout_marginStart="12dp"
         android:layout_marginTop="12dp"
         android:layout_marginEnd="16dp"
-        android:textAppearance="@style/Signal.Text.BodyMedium"
-        android:textColor="@color/signal_text_secondary"
+        android:textAppearance="@style/Pirtch.Text.BodyMedium"
+        android:textColor="@color/pirtch_text_secondary"
         app:layout_constraintBottom_toTopOf="@+id/card_action_button_barrier"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/card_subtext_icon4"
@@ -152,7 +152,7 @@
         android:importantForAccessibility="no"
         app:layout_constraintStart_toEndOf="@id/card_avatar"
         app:layout_constraintTop_toTopOf="@id/card_subtext_line4"
-        app:tint="@color/signal_colorOnSurface"
+        app:tint="@color/pirtch_colorOnSurface"
         tools:srcCompat="@drawable/symbol_group_24" />
 
     <androidx.constraintlayout.widget.Barrier
@@ -170,7 +170,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/card_primary_action_button"
-        style="@style/Signal.Widget.Button.Large.Secondary"
+        style="@style/Pirtch.Widget.Button.Large.Secondary"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
@@ -186,7 +186,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/card_secondary_action_button"
-        style="@style/Signal.Widget.Button.Large.Secondary"
+        style="@style/Pirtch.Widget.Button.Large.Secondary"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"

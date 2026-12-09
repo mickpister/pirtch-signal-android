@@ -3,7 +3,7 @@ package org.thoughtcrime.securesms.events;
 import androidx.annotation.NonNull;
 
 import org.thoughtcrime.securesms.attachments.Attachment;
-import org.whispersystems.signalservice.api.messages.AttachmentTransferProgress;
+import org.whispersystems.pirtchservice.api.messages.AttachmentTransferProgress;
 
 public final class PartProgressEvent {
 

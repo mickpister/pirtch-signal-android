@@ -5,12 +5,12 @@
 package org.thoughtcrime.securesms.jobs
 
 import android.net.Uri
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.backup.v2.ArchiveRestoreProgress
 import org.thoughtcrime.securesms.backup.v2.local.ArchiveFileSystem
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobs.protos.LocalBackupRestoreMediaJobData
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import java.io.File
 
 /**
@@ -48,7 +48,7 @@ class LocalBackupRestoreMediaJob private constructor(
     val archiveFileSystem = when (backupDirectoryUri.scheme) {
       "content" -> ArchiveFileSystem.openForRestore(context, backupDirectoryUri) ?: run {
         Log.w(TAG, "Unable to open backup directory: $backupDirectoryUri")
-        SignalStore.backup.localRestoreDirectoryError = true
+        PirtchStore.backup.localRestoreDirectoryError = true
         return Result.failure()
       }
       else -> ArchiveFileSystem.fromFile(context, File(backupDirectoryUri.path!!))

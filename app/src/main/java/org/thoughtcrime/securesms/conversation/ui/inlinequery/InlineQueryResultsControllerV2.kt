@@ -8,11 +8,11 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.window.core.layout.WindowSizeClass
 import io.reactivex.rxjava3.kotlin.subscribeBy
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.isHeightCompact
-import org.signal.core.util.DimensionUnit
-import org.signal.core.util.concurrent.LifecycleDisposable
-import org.signal.core.util.concurrent.addTo
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.isHeightCompact
+import org.pirtch.core.util.DimensionUnit
+import org.pirtch.core.util.concurrent.LifecycleDisposable
+import org.pirtch.core.util.concurrent.addTo
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.ComposeText
 import org.thoughtcrime.securesms.conversation.ui.mentions.MentionsPickerFragmentV2

@@ -6,15 +6,15 @@
 package org.thoughtcrime.securesms.jobs
 
 import android.net.Uri
-import org.signal.core.database.select
-import org.signal.core.database.update
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToSingleObject
-import org.signal.core.util.requireLong
-import org.signal.core.util.requireNonNullString
-import org.signal.core.util.requireString
-import org.signal.glide.decryptableuri.DecryptableUri
+import org.pirtch.core.database.select
+import org.pirtch.core.database.update
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToSingleObject
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.requireNonNullString
+import org.pirtch.core.util.requireString
+import org.pirtch.glide.decryptableuri.DecryptableUri
 import org.thoughtcrime.securesms.database.AttachmentTable
 import org.thoughtcrime.securesms.database.AttachmentTable.Companion.CONTENT_TYPE
 import org.thoughtcrime.securesms.database.AttachmentTable.Companion.DATA_FILE
@@ -26,7 +26,7 @@ import org.thoughtcrime.securesms.database.AttachmentTable.Companion.ID
 import org.thoughtcrime.securesms.database.AttachmentTable.Companion.QUOTE
 import org.thoughtcrime.securesms.database.AttachmentTable.Companion.QUOTE_PENDING_TRANSCODE
 import org.thoughtcrime.securesms.database.AttachmentTable.Companion.TABLE_NAME
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.mms.PartAuthority
@@ -72,7 +72,7 @@ class QuoteThumbnailBackfillJob private constructor(parameters: Parameters) : Jo
 
   /** Returns true if the entire backfill process is complete, otherwise false */
   private fun peformSingleBackfill(): Boolean {
-    val attachment = SignalDatabase.attachments.getNextQuoteAttachmentForThumbnailProcessing()
+    val attachment = PirtchDatabase.attachments.getNextQuoteAttachmentForThumbnailProcessing()
 
     if (attachment == null) {
       Log.i(TAG, "No more quote attachments to process! Task complete.")
@@ -81,12 +81,12 @@ class QuoteThumbnailBackfillJob private constructor(parameters: Parameters) : Jo
 
     activeAttachmentInfo = attachment
 
-    val thumbnail = SignalDatabase.attachments.generateQuoteThumbnail(DecryptableUri(attachment.uri), attachment.contentType, quiet = true)
+    val thumbnail = PirtchDatabase.attachments.generateQuoteThumbnail(DecryptableUri(attachment.uri), attachment.contentType, quiet = true)
     if (thumbnail != null) {
-      SignalDatabase.attachments.migrationFinalizeQuoteWithData(attachment.dataFile, thumbnail, attachment.contentType)
+      PirtchDatabase.attachments.migrationFinalizeQuoteWithData(attachment.dataFile, thumbnail, attachment.contentType)
     } else {
       Log.w(TAG, "Failed to generate thumbnail for attachment: ${attachment.id}. Clearing data.")
-      SignalDatabase.attachments.finalizeQuoteWithNoData(attachment.dataFile)
+      PirtchDatabase.attachments.finalizeQuoteWithNoData(attachment.dataFile)
     }
 
     return false
@@ -95,7 +95,7 @@ class QuoteThumbnailBackfillJob private constructor(parameters: Parameters) : Jo
   override fun onFailure() {
     activeAttachmentInfo?.let { attachment ->
       Log.w(TAG, "Failed during thumbnail generation. Clearing the quote data and continuing.", true)
-      SignalDatabase.attachments.finalizeQuoteWithNoData(attachment.dataFile)
+      PirtchDatabase.attachments.finalizeQuoteWithNoData(attachment.dataFile)
     } ?: Log.w(TAG, "Job failed, but no active file is set!")
 
     AppDependencies.jobManager.add(QuoteThumbnailBackfillJob())

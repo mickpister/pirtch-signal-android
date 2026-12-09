@@ -3,8 +3,8 @@ package org.thoughtcrime.securesms.migrations;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.logging.Log;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.pirtch.core.util.logging.Log;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.jobmanager.Job;
 
 /**
@@ -36,7 +36,7 @@ public class AttachmentCleanupMigrationJob extends MigrationJob {
 
   @Override
   public void performMigration() {
-    int deletes = SignalDatabase.attachments().deleteAbandonedAttachmentFiles();
+    int deletes = PirtchDatabase.attachments().deleteAbandonedAttachmentFiles();
     Log.i(TAG, "Deleted " + deletes + " abandoned attachments.");
   }
 

@@ -5,7 +5,7 @@
   -->
 <!-- smartling.instruction_comments_enabled = on -->
 <resources xmlns:tools="http://schemas.android.com/tools">
-  <!-- Removed by excludeNonTranslatables <string name="app_name" translatable="false">Signal</string> -->
+  <!-- Removed by excludeNonTranslatables <string name="app_name" translatable="false">Pirtch</string> -->
 
   <!-- Removed by excludeNonTranslatables <string name="donate_url" translatable="false">https://signal.org/donate</string> -->
   <!-- Removed by excludeNonTranslatables <string name="backup_support_url" translatable="false">https://support.signal.org/hc/articles/360007059752</string> -->
@@ -15,7 +15,7 @@
   <!-- Removed by excludeNonTranslatables <string name="terms_and_privacy_policy_url" translatable="false">https://signal.org/legal</string> -->
   <!-- Removed by excludeNonTranslatables <string name="google_pay_url" translatable="false">https://pay.google.com</string> -->
   <!-- Removed by excludeNonTranslatables <string name="donation_decline_code_error_url" translatable="false">https://support.signal.org/hc/articles/4408365318426#errors</string> -->
-  <!-- Removed by excludeNonTranslatables <string name="signal_me_username_url" translatable="false">https://signal.me/#u/%1$s</string> -->
+  <!-- Removed by excludeNonTranslatables <string name="pirtch_me_username_url" translatable="false">https://signal.me/#u/%1$s</string> -->
   <!-- Removed by excludeNonTranslatables <string name="pending_transfer_url" translatable="false">https://support.signal.org/hc/articles/360031949872#pending</string> -->
   <!-- Removed by excludeNonTranslatables <string name="donate_faq_url" translatable="false">https://support.signal.org/hc/articles/360031949872#donate</string> -->
   <!-- Removed by excludeNonTranslatables <string name="inactive_primary_support" translatable="false">https://support.signal.org/hc/articles/9021007554074</string> -->
@@ -34,7 +34,7 @@
   <!-- Removed by excludeNonTranslatables <string name="AlbumThumbnailView_plus" translatable="false">\+%d</string> -->
 
     <!-- ApplicationMigrationActivity -->
-    <string name="ApplicationMigrationActivity__signal_is_updating">سیگنال در حال به‌روزرسانی است…</string>
+    <string name="ApplicationMigrationActivity__pirtch_is_updating">سیگنال در حال به‌روزرسانی است…</string>
 
     <!-- ApplicationPreferencesActivity -->
     <string name="ApplicationPreferencesActivity_error_connecting_to_server">خطا در اتصال به سرور!</string>
@@ -68,45 +68,45 @@
     <string name="AttachmentKeyboard_location">مکان</string>
     <!-- Text for a button that will allow users to create a poll -->
     <string name="AttachmentKeyboard_poll">نظرسنجی</string>
-    <string name="AttachmentKeyboard_Signal_needs_permission_to_show_your_photos_and_videos">سیگنال برای نشان دادن عکس‌ها و ویدیوهایتان به مجوز نیاز دارد</string>
-    <!-- Text for a button prompting users to allow Signal access to their gallery storage -->
+    <string name="AttachmentKeyboard_Pirtch_needs_permission_to_show_your_photos_and_videos">سیگنال برای نشان دادن عکس‌ها و ویدیوهایتان به مجوز نیاز دارد</string>
+    <!-- Text for a button prompting users to allow Pirtch access to their gallery storage -->
     <string name="AttachmentKeyboard_allow_access">اجازۀ دسترسی بدهید</string>
     <string name="AttachmentKeyboard_payment">پرداخت</string>
-    <!-- Text in a button that allows users to manage which media Signal has access to -->
+    <!-- Text in a button that allows users to manage which media Pirtch has access to -->
     <string name="AttachmentKeyboard_manage">مدیریت</string>
-    <!-- Option in menu to select more photos that Signal will have access to -->
+    <!-- Option in menu to select more photos that Pirtch will have access to -->
     <string name="AttachmentKeyboard_select_more_photos">انتخاب عکس‌های بیشتر</string>
     <!-- Option in menu to go to settings -->
     <string name="AttachmentKeyboard_go_to_settings">به تنظیمات بروید</string>
-    <!-- Text explaining that Signal has limited access to photos -->
-    <string name="AttachmentKeyboard_signal_has_limited_access">سیگنال دسترسی محدودی به عکس‌ها یا ویدیوها دارد</string>
-    <!-- Text shown when user has given no photos for Signal to access and an explanation on how to change those permissions -->
+    <!-- Text explaining that Pirtch has limited access to photos -->
+    <string name="AttachmentKeyboard_pirtch_has_limited_access">سیگنال دسترسی محدودی به عکس‌ها یا ویدیوها دارد</string>
+    <!-- Text shown when user has given no photos for Pirtch to access and an explanation on how to change those permissions -->
     <string name="AttachmentKeyboard_no_photos_found">عکسی یافت نشد، عکس‌ها و ویدیوها را انتخاب کنید تا اینجا نمایش داده شوند یا مجوزها را تغییر دهید</string>
 
     <!-- MediaGalleryFragment -->
-    <!-- Text describing that no photos or videos are currently found in the gallery and that Signal can only access media that the user allows -->
+    <!-- Text describing that no photos or videos are currently found in the gallery and that Pirtch can only access media that the user allows -->
     <string name="MediaGalleryFragment__no_photos_found">هیچ عکس یا ویدیویی یافت نشد. سیگنال فقط به عکس‌ها و ویدیوهایی که انتخاب کرده‌اید دسترسی دارد.</string>
 
     <!-- AttachmentManager -->
     <string name="AttachmentManager_cant_open_media_selection">برنامه‌ای برای انتخاب رسانه پیدا نشد.</string>
-    <string name="AttachmentManager_signal_requires_the_external_storage_permission_in_order_to_attach_photos_videos_or_audio">سیگنال برای پیوست کردن فایل‌های صوتی و تصویری به مجوز ذخیره‌سازی نیاز دارد، اما این مجوز به صورت دائمی رد شده است. لطفاً به منوی تنظیمات برنامه رفته، «مجوزها» را انتخاب کرده، و «ذخیره‌سازی» را فعال کنید.</string>
-    <string name="AttachmentManager_signal_requires_contacts_permission_in_order_to_attach_contact_information">سیگنال برای پیوست کردن اطلاعات مخاطب به مجوز مخاطبین نیاز دارد، اما این مجوز به صورت دائمی رد شده است. لطفاً به منوی تنظیمات برنامه رفته، «مجوزها» را انتخاب کرده، و «مخاطبین» را فعال کنید.</string>
-    <string name="AttachmentManager_signal_requires_location_information_in_order_to_attach_a_location">سیگنال برای پیوست کردن موقعیت مکانی به مجوز مکان نیاز دارد، اما این مجوز به صورت دائمی رد شده است. لطفاً به منوی تنظیمات برنامه رفته، «مجوزها» را انتخاب کرده، و «مکان» را فعال کنید.</string>
+    <string name="AttachmentManager_pirtch_requires_the_external_storage_permission_in_order_to_attach_photos_videos_or_audio">سیگنال برای پیوست کردن فایل‌های صوتی و تصویری به مجوز ذخیره‌سازی نیاز دارد، اما این مجوز به صورت دائمی رد شده است. لطفاً به منوی تنظیمات برنامه رفته، «مجوزها» را انتخاب کرده، و «ذخیره‌سازی» را فعال کنید.</string>
+    <string name="AttachmentManager_pirtch_requires_contacts_permission_in_order_to_attach_contact_information">سیگنال برای پیوست کردن اطلاعات مخاطب به مجوز مخاطبین نیاز دارد، اما این مجوز به صورت دائمی رد شده است. لطفاً به منوی تنظیمات برنامه رفته، «مجوزها» را انتخاب کرده، و «مخاطبین» را فعال کنید.</string>
+    <string name="AttachmentManager_pirtch_requires_location_information_in_order_to_attach_a_location">سیگنال برای پیوست کردن موقعیت مکانی به مجوز مکان نیاز دارد، اما این مجوز به صورت دائمی رد شده است. لطفاً به منوی تنظیمات برنامه رفته، «مجوزها» را انتخاب کرده، و «مکان» را فعال کنید.</string>
 
     <!-- Dialog title asking users for location permission -->
-    <string name="AttachmentManager_signal_allow_access_location">اجازۀ دسترسی به موقعیت مکانی</string>
+    <string name="AttachmentManager_pirtch_allow_access_location">اجازۀ دسترسی به موقعیت مکانی</string>
     <!-- Dialog description that will explain the steps needed to give location permission -->
-    <string name="AttachmentManager_signal_to_send_location">برای ارسال موقعیت مکانی‌تان:</string>
+    <string name="AttachmentManager_pirtch_to_send_location">برای ارسال موقعیت مکانی‌تان:</string>
     <!-- Alert dialog description asking for location permission -->
-    <string name="AttachmentManager_signal_allow_signal_access_location">برای ارسال موقعیت مکانی، به سیگنال اجازۀ دسترسی دهید.</string>
-    <!-- Toast text explaining Signal\'s need for location access -->
-    <string name="AttachmentManager_signal_needs_location_access">سیگنال برای ارسال موقعیت مکانی شما باید به موقعیت مکانی دسترسی داشته باشد.</string>
+    <string name="AttachmentManager_pirtch_allow_pirtch_access_location">برای ارسال موقعیت مکانی، به سیگنال اجازۀ دسترسی دهید.</string>
+    <!-- Toast text explaining Pirtch\'s need for location access -->
+    <string name="AttachmentManager_pirtch_needs_location_access">سیگنال برای ارسال موقعیت مکانی شما باید به موقعیت مکانی دسترسی داشته باشد.</string>
     <!-- Dialog title asking users for gallery storage permission -->
-    <string name="AttachmentManager_signal_allow_storage">اجازۀ دسترسی به فضای ذخیره‌سازی</string>
+    <string name="AttachmentManager_pirtch_allow_storage">اجازۀ دسترسی به فضای ذخیره‌سازی</string>
     <!-- Dialog description that will explain the steps needed to give gallery storage permission -->
-    <string name="AttachmentManager_signal_to_show_photos">برای نمایش عکس‌ها و ویدیوها:</string>
-    <!-- Toast text explaining Signal\'s need for storage access -->
-    <string name="AttachmentManager_signal_needs_storage_access">سیگنال برای نمایش عکس‌ها و ویدیوهایتان نیاز به دسترسی دارد.</string>
+    <string name="AttachmentManager_pirtch_to_show_photos">برای نمایش عکس‌ها و ویدیوها:</string>
+    <!-- Toast text explaining Pirtch\'s need for storage access -->
+    <string name="AttachmentManager_pirtch_needs_storage_access">سیگنال برای نمایش عکس‌ها و ویدیوهایتان نیاز به دسترسی دارد.</string>
 
     <!-- Alert dialog title to show the recipient has not activated payments -->
     <string name="AttachmentManager__not_activated_payments">%1$s پرداخت‌ها را فعال نکرده است </string>
@@ -192,16 +192,16 @@
     <string name="BlockUnblockDialog_you_will_no_longer_receive_messages_or_updates">شما دیگر از این گروه پیام و به‌روزرسانی دریافت نخواهید کرد و اعضا قادر نخواهند بود دوباره شما را به این گروه اضافه کنند.</string>
     <string name="BlockUnblockDialog_group_members_wont_be_able_to_add_you">اعضای گروه قادر نخواهند بود دوباره شما را به این گروه اضافه کنند.</string>
     <string name="BlockUnblockDialog_group_members_will_be_able_to_add_you">اعضای گروه می‌توانند دوباره شما را به این گروه اضافه کنند.</string>
-    <!-- Text that is shown when unblocking a Signal contact -->
+    <!-- Text that is shown when unblocking a Pirtch contact -->
     <string name="BlockUnblockDialog_you_will_be_able_to_call_and_message_each_other">شما می‌توانید به دیگران پیام دهید و با آن‌ها تماس بگیرید و نام و عکس شما با آن‌ها به اشتراک گذاشته خواهد شد.</string>
     <!-- Text that is shown when unblocking an SMS contact -->
     <string name="BlockUnblockDialog_you_will_be_able_to_message_each_other">شما قادر خواهید بود به یکدیگر پیام دهید.</string>
     <string name="BlockUnblockDialog_blocked_people_wont_be_able_to_call_you_or_send_you_messages">افراد مسدودشده قادر به برقراری تماس با شما یا ارسال پیام به شما نخواهند بود.</string>
     <string name="BlockUnblockDialog_blocked_people_wont_be_able_to_send_you_messages">افراد مسدودشده قادر به ارسال پیام به شما نخواهند بود.</string>
-    <!-- Message shown on block dialog when blocking the Signal release notes recipient -->
-    <string name="BlockUnblockDialog_block_getting_signal_updates_and_news">دریافت به‌روزرسانی‌ها و اخبار سیگنال را مسدود کنید.</string>
-    <!-- Message shown on unblock dialog when unblocking the Signal release notes recipient -->
-    <string name="BlockUnblockDialog_resume_getting_signal_updates_and_news">دریافت به‌روزرسانی‌ها و اخبار سیگنال را از سر بگیرید.</string>
+    <!-- Message shown on block dialog when blocking the Pirtch release notes recipient -->
+    <string name="BlockUnblockDialog_block_getting_pirtch_updates_and_news">دریافت به‌روزرسانی‌ها و اخبار سیگنال را مسدود کنید.</string>
+    <!-- Message shown on unblock dialog when unblocking the Pirtch release notes recipient -->
+    <string name="BlockUnblockDialog_resume_getting_pirtch_updates_and_news">دریافت به‌روزرسانی‌ها و اخبار سیگنال را از سر بگیرید.</string>
     <string name="BlockUnblockDialog_unblock_s">%1$s رفع مسدودیت شود؟</string>
     <string name="BlockUnblockDialog_block">مسدود کردن</string>
     <string name="BlockUnblockDialog_block_and_leave">مسدود کردن و ترک</string>
@@ -252,19 +252,19 @@
     <!-- Title for an alert that shows at the bottom of the chat list letting people know that circumvention is no longer needed -->
     <string name="CensorshipCircumventionMegaphone_turn_off_censorship_circumvention">خاموش کردن عبور از فیلترینگ؟</string>
     <!-- Body for an alert that shows at the bottom of the chat list letting people know that circumvention is no longer needed -->
-    <string name="CensorshipCircumventionMegaphone_you_can_now_connect_to_the_signal_service">شما حالا می‌توانید برای تجربهٔ بهتر به طور مستقیم به سرویس سیگنال متصل شوید.</string>
+    <string name="CensorshipCircumventionMegaphone_you_can_now_connect_to_the_pirtch_service">شما حالا می‌توانید برای تجربهٔ بهتر به طور مستقیم به سرویس سیگنال متصل شوید.</string>
     <!-- Action to prompt the user to disable circumvention since it is no longer needed -->
     <string name="CensorshipCircumventionMegaphone_turn_off">خاموش</string>
     <!-- Action to prompt the user to dismiss the alert at the bottom of the chat list -->
     <string name="CensorshipCircumventionMegaphone_no_thanks">نه ممنون</string>
 
     <!-- ClientDeprecatedActivity -->
-    <string name="ClientDeprecatedActivity_update_signal">به‌روزرسانی سیگنال</string>
+    <string name="ClientDeprecatedActivity_update_pirtch">به‌روزرسانی سیگنال</string>
     <string name="ClientDeprecatedActivity_this_version_of_the_app_is_no_longer_supported">این نسخهٔ برنامه دیگر پشتیبانی نمی‌شود. برای ادامهٔ ارسال و دریافت پیام‌ها، به آخرین نسخه به‌روزرسانی کنید.</string>
     <string name="ClientDeprecatedActivity_update">به‌روزرسانی</string>
     <string name="ClientDeprecatedActivity_dont_update">به‌روزرسانی نکن</string>
     <string name="ClientDeprecatedActivity_warning">هشدار</string>
-    <string name="ClientDeprecatedActivity_your_version_of_signal_has_expired_you_can_view_your_message_history">نسخهٔ سیگنال شما منقضی شده است. شما می‌توانید تاریخچهٔ پیام خود را مشاهده کنید اما نمی‌توانید پیام‌ها را ارسال و دریافت کنید تا زمانی که به‌روزرسانی کنید.</string>
+    <string name="ClientDeprecatedActivity_your_version_of_pirtch_has_expired_you_can_view_your_message_history">نسخهٔ سیگنال شما منقضی شده است. شما می‌توانید تاریخچهٔ پیام خود را مشاهده کنید اما نمی‌توانید پیام‌ها را ارسال و دریافت کنید تا زمانی که به‌روزرسانی کنید.</string>
 
     <!-- ClockSkewActivity -->
     <!-- Title of the full-screen dialog shown when the device clock is too far off from the real time -->
@@ -320,8 +320,8 @@
 
     <!-- ContactsDatabase -->
     <string name="ContactsDatabase_message_s">ارسال پیام به %1$s</string>
-    <string name="ContactsDatabase_signal_call_s">تماس صوتی سیگنال %1$s</string>
-    <string name="ContactsDatabase_signal_video_call_s">تماس تصویری سیگنال %1$s</string>
+    <string name="ContactsDatabase_pirtch_call_s">تماس صوتی سیگنال %1$s</string>
+    <string name="ContactsDatabase_pirtch_video_call_s">تماس تصویری سیگنال %1$s</string>
 
     <!-- ContactNameEditActivity -->
     <!-- Toolbar title for contact name edit activity -->
@@ -428,12 +428,12 @@
     <!-- Dialog title asking users for microphone permission -->
     <string name="ConversationActivity_allow_access_microphone">اجازۀ دسترسی به میکروفون‌تان</string>
     <!-- Dialog description that will explain the steps needed to give microphone permissions -->
-    <string name="ConversationActivity_signal_to_send_audio_messages">برای ارسال پیام صوتی:</string>
+    <string name="ConversationActivity_pirtch_to_send_audio_messages">برای ارسال پیام صوتی:</string>
     <!-- Alert dialog description asking for microphone permission in order to send voice messages -->
-    <string name="ConversationActivity_to_send_voice_messages_allow_signal_access_to_your_microphone">برای ارسال پیام‌های صوتی، به سیگنال اجازۀ دسترسی به میکروفون را بدهید.</string>
-    <!-- Toast text explaining Signal\'s need for microphone access -->
-    <string name="ConversationActivity_signal_needs_microphone_access_voice_message">سیگنال برای ضبط پیام صوتی باید به میکروفون دسترسی داشته باشد.</string>
-    <string name="ConversationActivity_signal_requires_the_microphone_permission_in_order_to_send_audio_messages">سیگنال برای ارسال پیام های صوتی نیاز به مجوز میکروفون دارد، ولی این اجازه به صورت دائم رد شده است. لطفاً به تنظیمات برنامه رفته، «مجوزها» را انتخاب کنید و «میکروفون» را فعال کنید.</string>
+    <string name="ConversationActivity_to_send_voice_messages_allow_pirtch_access_to_your_microphone">برای ارسال پیام‌های صوتی، به سیگنال اجازۀ دسترسی به میکروفون را بدهید.</string>
+    <!-- Toast text explaining Pirtch\'s need for microphone access -->
+    <string name="ConversationActivity_pirtch_needs_microphone_access_voice_message">سیگنال برای ضبط پیام صوتی باید به میکروفون دسترسی داشته باشد.</string>
+    <string name="ConversationActivity_pirtch_requires_the_microphone_permission_in_order_to_send_audio_messages">سیگنال برای ارسال پیام های صوتی نیاز به مجوز میکروفون دارد، ولی این اجازه به صورت دائم رد شده است. لطفاً به تنظیمات برنامه رفته، «مجوزها» را انتخاب کنید و «میکروفون» را فعال کنید.</string>
 
     <string name="ConversationActivity_quoted_contact_message">%1$s %2$s</string>
     <string name="ConversationActivity_search_position">%1$d از %2$d</string>
@@ -453,9 +453,9 @@
     <!-- Dialog description that will explain the steps needed to give microphone permissions for a voice call -->
     <string name="ConversationActivity__to_start_call">برای شروع تماس:</string>
     <!-- Alert dialog description asking for microphone permission in order to start a voice call -->
-    <string name="ConversationActivity__to_call_signal_needs_access_to_your_microphone">برای شروع تماس، به سیگنال اجازۀ دسترسی به میکروفون را بدهید.</string>
-    <!-- Toast text explaining Signal\'s need for microphone access for a voice call -->
-    <string name="ConversationActivity_signal_needs_microphone_access_voice_call">سیگنال برای شروع تماس باید به میکروفون دسترسی داشته باشد.</string>
+    <string name="ConversationActivity__to_call_pirtch_needs_access_to_your_microphone">برای شروع تماس، به سیگنال اجازۀ دسترسی به میکروفون را بدهید.</string>
+    <!-- Toast text explaining Pirtch\'s need for microphone access for a voice call -->
+    <string name="ConversationActivity_pirtch_needs_microphone_access_voice_call">سیگنال برای شروع تماس باید به میکروفون دسترسی داشته باشد.</string>
 
 
     <string name="ConversationActivity_join">پیوستن</string>
@@ -467,13 +467,13 @@
     <!-- Message shown when opening an MMS group conversation with SMS disabled and there are no exported messages -->
     <string name="ConversationActivity__sms_messaging_is_no_longer_supported">پیامک دیگر در سیگنال پشتیبانی نمی‌شود.</string>
     <!-- Message shown when opening an SMS conversation with SMS disabled and there are no exported messages -->
-    <string name="ConversationActivity__sms_messaging_is_no_longer_supported_in_signal_invite_s_to_to_signal_to_keep_the_conversation_here">پیامک دیگر در سیگنال پشتیبانی نمی‌شود. برای ادامه مکالمه در اینجا، %1$s را به سیگنال دعوت کنید.</string>
-    <!-- Message shown when opening a conversation with an unregistered user who used to be on Signal -->
-    <string name="ConversationActivity__this_person_is_no_longer_using_signal">این شخص دیگر از سیگنال استفاده نمی‌کند. برای ادامۀ مکالمه در اینجا، او را به سیگنال دعوت کنید.</string>
-    <!-- Message shown when opening a conversation with an unregistered user who is not on Signal -->
-    <string name="ConversationActivity__this_person_is_not_using_signal">این فرد از سیگنال استفاده نمی‌کند. برای ادامه مکالمه در اینجا، او را دعوت کنید.</string>
+    <string name="ConversationActivity__sms_messaging_is_no_longer_supported_in_pirtch_invite_s_to_to_pirtch_to_keep_the_conversation_here">پیامک دیگر در سیگنال پشتیبانی نمی‌شود. برای ادامه مکالمه در اینجا، %1$s را به سیگنال دعوت کنید.</string>
+    <!-- Message shown when opening a conversation with an unregistered user who used to be on Pirtch -->
+    <string name="ConversationActivity__this_person_is_no_longer_using_pirtch">این شخص دیگر از سیگنال استفاده نمی‌کند. برای ادامۀ مکالمه در اینجا، او را به سیگنال دعوت کنید.</string>
+    <!-- Message shown when opening a conversation with an unregistered user who is not on Pirtch -->
+    <string name="ConversationActivity__this_person_is_not_using_pirtch">این فرد از سیگنال استفاده نمی‌کند. برای ادامه مکالمه در اینجا، او را دعوت کنید.</string>
     <!-- Action button shown when opening an SMS conversation with SMS disabled and there are no exported messages -->
-    <string name="ConversationActivity__invite_to_signal">دعوت به سیگنال</string>
+    <string name="ConversationActivity__invite_to_pirtch">دعوت به سیگنال</string>
     <!-- Toast message shown when trying to record a voice message during an ongoing call -->
     <string name="ConversationFragment_cannot_record_voice_message_during_call">ضبط پیام صوتی در حین مکالمه امکان‌پذیر نیست.</string>
 
@@ -558,7 +558,7 @@
     <string name="ConversationFragment_verify">تأیید</string>
     <string name="ConversationFragment_not_now">حالا نه</string>
     <string name="ConversationFragment_your_safety_number_with_s_changed">شمارهٔ ایمنی شما با %1$s تغییر یافت</string>
-    <string name="ConversationFragment_your_safety_number_with_s_changed_likey_because_they_reinstalled_signal">شمارهٔ ایمنی شما با %1$s تغییر یافت، احتمالاً به این خاطر که آن‌ها سیگنال را دوباره نصب کردند یا دستگاه‌شان را تغییر دادند. برای وارسی شمارهٔ ایمنی ضربه بزنید. انجام این کار انتخابی است.</string>
+    <string name="ConversationFragment_your_safety_number_with_s_changed_likey_because_they_reinstalled_pirtch">شمارهٔ ایمنی شما با %1$s تغییر یافت، احتمالاً به این خاطر که آن‌ها سیگنال را دوباره نصب کردند یا دستگاه‌شان را تغییر دادند. برای وارسی شمارهٔ ایمنی ضربه بزنید. انجام این کار انتخابی است.</string>
     <!-- Dialog title for block group link join requests -->
     <string name="ConversationFragment__block_request">درخواست پیوستن مسدود شود؟</string>
     <!-- Dialog message for block group link join requests -->
@@ -572,13 +572,13 @@
     <!-- Action shown to allow a user to update their application because it has expired -->
     <string name="ConversationFragment__update_build">به‌روزرسانی سیگنال</string>
     <!-- Action shown to allow a user to re-register as they are no longer registered -->
-    <string name="ConversationFragment__reregister_signal">ثبت‌نام دوبارۀ سیگنال</string>
+    <string name="ConversationFragment__reregister_pirtch">ثبت‌نام دوبارۀ سیگنال</string>
     <!-- Action shown in the conversation input area to allow a user to re-link this device as it is no longer linked -->
-    <string name="ConversationFragment__relink_signal">پیوند‌دهی مجدد</string>
+    <string name="ConversationFragment__relink_pirtch">پیوند‌دهی مجدد</string>
     <!-- Label for a button displayed in the conversation toolbar to return to the previous screen. -->
     <string name="ConversationFragment__content_description_back_button">عقب رفتن.</string>
     <!-- Label for a button displayed in the conversation toolbar to open the main screen of the app. -->
-    <string name="ConversationFragment__content_description_launch_signal_button">باز کردن سیگنال</string>
+    <string name="ConversationFragment__content_description_launch_pirtch_button">باز کردن سیگنال</string>
     <!-- Dialog title shown when more than one contact in a group conversation is no longer verified -->
     <string name="ConversationFragment__no_longer_verified">دیگر تأییدشده نیست</string>
     <!-- Button shown in conversation header when in a message request state and no groups in common to show new message safety tips -->
@@ -607,10 +607,10 @@
     <string name="ConversationFragment_name_not_verified">نام تأیید نشده است</string>
     <!-- Label for official chat pill shown in the Note to Self conversation header -->
     <string name="ConversationFragment_official_chat">گفتگوی رسمی</string>
-    <!-- Description shown in the Signal release notes conversation header -->
+    <!-- Description shown in the Pirtch release notes conversation header -->
     <string name="ConversationFragment_release_notes_description">تنها گفتگوی رسمی از سیگنال. از اخبار و تغییرات جدید با خبر شوید.</string>
-    <!-- Label shown in place of the input in the Signal release notes conversation -->
-    <string name="ConversationFragment_the_only_official_chat_from_signal">تنها گفتگوی رسمی از سیگنال</string>
+    <!-- Label shown in place of the input in the Pirtch release notes conversation -->
+    <string name="ConversationFragment_the_only_official_chat_from_pirtch">تنها گفتگوی رسمی از سیگنال</string>
     <!-- Plural for group member count shown in conversation header. %1$d is the number of members -->
     <plurals name="ConversationFragment_group_member_count">
         <item quantity="one">%1$d عضو</item>
@@ -654,7 +654,7 @@
     <!-- Content description for next tip button -->
     <string name="SafetyTips_next_tip">نکتۀ بعدی</string>
 
-    <!-- Summary tip 0 title: Don\'t respond to chats from Signal -->
+    <!-- Summary tip 0 title: Don\'t respond to chats from Pirtch -->
     <string name="SafetyTips_summary_tip0_title">به گفتگوها از سیگنال پاسخ ندهید</string>
     <!-- Summary tip 0 message -->
     <string name="SafetyTips_summary_tip0_message">سیگنال هیچ‌وقت برای کد ثبت‌نام، پین یا رمز بازیابی به شما پیام نمی‌دهد. هیچ‌وقت به گفتگویی که وانمود می‌کند سیگنال است پاسخ ندهید.</string>
@@ -693,17 +693,17 @@
     <string name="SafetyTips_detail_tip5_message">در مورد کسب‌وکارها و سازمان‌های دولتی که با شما تماس می‌گیرند احتیاط کنید. پیام‌های مربوط به نهادهای مالیاتی، شرکت مخابراتی و نظایر آن ممکن است هرزنامه باشند.</string>
 
     <!-- Bottom sheet text explaining that profile names are chosen by the account holder. Placeholder will be \'Profile names\' -->
-    <string name="ProfileNameBottomSheet__profile_names_on_signal">‏%1$s در سیگنال توسط دارنده حساب انتخاب می‌شود.</string>
-    <!-- Bottom sheet text explaining that Signal can\'t verify names and photos -->
-    <string name="ProfileNameBottomSheet__signal_cant_verify">سیگنال نمی‌تواند نام‌ها و عکس‌ها را تأیید کند</string>
-    <!-- Bottom sheet text explaining that Signal will never contact you for registration code, PIN, or recovery key -->
-    <string name="ProfileNameBottomSheet__signal_will_never_contact">سیگنال هیچ‌وقت برای کد ثبت‌نام، پین یا رمز بازیابی با شما تماس نمی‌گیرد</string>
+    <string name="ProfileNameBottomSheet__profile_names_on_pirtch">‏%1$s در سیگنال توسط دارنده حساب انتخاب می‌شود.</string>
+    <!-- Bottom sheet text explaining that Pirtch can\'t verify names and photos -->
+    <string name="ProfileNameBottomSheet__pirtch_cant_verify">سیگنال نمی‌تواند نام‌ها و عکس‌ها را تأیید کند</string>
+    <!-- Bottom sheet text explaining that Pirtch will never contact you for registration code, PIN, or recovery key -->
+    <string name="ProfileNameBottomSheet__pirtch_will_never_contact">سیگنال هیچ‌وقت برای کد ثبت‌نام، پین یا رمز بازیابی با شما تماس نمی‌گیرد</string>
     <!-- Bottom sheet text explaining that accounts can impersonate other people and to be cautious -->
     <string name="ProfileNameBottomSheet__be_cautious_of_accounts">مراقب حساب‌هایی باشید که خود را به جای دیگران جا می‌زنند</string>
     <!-- Bottom sheet text explaining that personal information should not be shared with strangers -->
     <string name="ProfileNameBottomSheet__dont_share_personal">اطلاعات شخصی خود را با افرادی که نمی‌شناسید به اشتراک نگذارید</string>
     <!-- Bottom sheet text explaining that group names are chosen by the group members. Placeholder will be \'Group names\' -->
-    <string name="ProfileNameBottomSheet__group_names_on_signal">%1$s توسط اعضای گروه انتخاب می‌شود.</string>
+    <string name="ProfileNameBottomSheet__group_names_on_pirtch">%1$s توسط اعضای گروه انتخاب می‌شود.</string>
     <!-- Bottom sheet text explaining that groups can impersonate organizations and to be cautious -->
     <string name="ProfileNameBottomSheet__be_cautious_of_groups">مراقب گروه‌هایی باشید که خود را به جای سازمان‌ها و کسب‌وکارها جا می‌زنند</string>
 
@@ -874,7 +874,7 @@
     <string name="BackupsPreferenceFragment__d_so_far">%1$d تا بحال…</string>
     <!-- Show percentage of completion of backup -->
     <string name="BackupsPreferenceFragment__s_so_far">%1$s%% تا کنون…</string>
-    <string name="BackupsPreferenceFragment_signal_requires_external_storage_permission_in_order_to_create_backups">سیگنال برای پشتیبان‌گیری نیاز به مجوز حافظه دارد، اما اجازه آن داده نشده است. لطفاً به تنظیمات برنامه رفته، «مجوزها» را انتخاب کنید و «ذخیره‌سازی» را فعال کنید.</string>
+    <string name="BackupsPreferenceFragment_pirtch_requires_external_storage_permission_in_order_to_create_backups">سیگنال برای پشتیبان‌گیری نیاز به مجوز حافظه دارد، اما اجازه آن داده نشده است. لطفاً به تنظیمات برنامه رفته، «مجوزها» را انتخاب کنید و «ذخیره‌سازی» را فعال کنید.</string>
     <!-- Title of dialog shown when picking the time to perform a chat backup -->
     <string name="BackupsPreferenceFragment__set_backup_time">تنظیم زمان پشتیبان‌گیری</string>
 
@@ -952,24 +952,24 @@
 
     <!-- DecryptionFailedDialog -->
     <string name="DecryptionFailedDialog_chat_session_refreshed">نشست گفتگو تازه‌سازی شد</string>
-    <string name="DecryptionFailedDialog_signal_uses_end_to_end_encryption">سیگنال از رمزگذاری سرتاسر استفاده می‌کند و شاید گاهی نیاز به تازه‌سازی نشست گفتگو‌ی شما داشته باشد. این کار روی امنیت گفتگو‌‌ی شما تأثیری نمی‌گذارد، اما ممکن است شما پیامی را از این مخاطب از دست داده باشید، و می‌توانید از آن‌ها بخواهید که آن را دوباره ارسال کنند.</string>
+    <string name="DecryptionFailedDialog_pirtch_uses_end_to_end_encryption">سیگنال از رمزگذاری سرتاسر استفاده می‌کند و شاید گاهی نیاز به تازه‌سازی نشست گفتگو‌ی شما داشته باشد. این کار روی امنیت گفتگو‌‌ی شما تأثیری نمی‌گذارد، اما ممکن است شما پیامی را از این مخاطب از دست داده باشید، و می‌توانید از آن‌ها بخواهید که آن را دوباره ارسال کنند.</string>
 
     <!-- LinkDeviceFragment -->
-    <!-- Description for how Signal will work with a linked device (eg desktop, iPad) -->
-    <string name="LinkDeviceFragment__use_signal_on_desktop_ipad">از این حساب سیگنال در دستگاه دیگری استفاده کنید.</string>
+    <!-- Description for how Pirtch will work with a linked device (eg desktop, iPad) -->
+    <string name="LinkDeviceFragment__use_pirtch_on_desktop_ipad">از این حساب سیگنال در دستگاه دیگری استفاده کنید.</string>
     <!-- Button prompting users to link a new device to their account -->
     <string name="LinkDeviceFragment__link_a_new_device">اتصال دستگاه جدید</string>
     <!-- Text explaining that on linked devices, messages will be encrypted where %s will be replaced with an image-->
     <string name="LinkDeviceFragment__messages_and_chat_info_are_protected">%1$s پیام‌ها و اطلاعات گفتگو با رمزگذاری سرتاسری در همه دستگاه‌ها محافظت می‌شوند</string>
-    <!-- Bottom sheet title explaining how Signal works on a linked device -->
-    <string name="LinkDeviceFragment__signal_on_desktop_ipad">سیگنال در دستگاه متصل</string>
+    <!-- Bottom sheet title explaining how Pirtch works on a linked device -->
+    <string name="LinkDeviceFragment__pirtch_on_desktop_ipad">سیگنال در دستگاه متصل</string>
     <!-- Bottom sheet description explaining that messages on linked devices are private -->
     <string name="LinkDeviceFragment__all_messaging_is_private">همۀ پیام‌ها در دستگاه‌های متصل خصوصی هستند</string>
     <!-- Bottom sheet description explaining that future messages on linked devices will be in sync with your phone but previous messages will not appear -->
-    <string name="LinkDeviceFragment__signal_messages_are_synchronized">پس از متصل شدن تلفن، پیام‌های سیگنال با سیگنال در تلفن همراهتان همگام‌سازی می‌شوند.</string>
-    <!-- Bottom sheet description explaining that for non-desktop/iPad devices, they should go to %s to download Signal where %s is Signal\'s website -->
-    <string name="LinkDeviceFragment__on_other_device_visit_signal">در دستگاهی که می‌خواهید پیوند دهید، برای نصب سیگنال به %1$s بروید</string>
-  <!-- Removed by excludeNonTranslatables <string name="LinkDeviceFragment__signal_download_url" translatable="false">signal.org/download</string> -->
+    <string name="LinkDeviceFragment__pirtch_messages_are_synchronized">پس از متصل شدن تلفن، پیام‌های سیگنال با سیگنال در تلفن همراهتان همگام‌سازی می‌شوند.</string>
+    <!-- Bottom sheet description explaining that for non-desktop/iPad devices, they should go to %s to download Pirtch where %s is Pirtch\'s website -->
+    <string name="LinkDeviceFragment__on_other_device_visit_pirtch">در دستگاهی که می‌خواهید پیوند دهید، برای نصب سیگنال به %1$s بروید</string>
+  <!-- Removed by excludeNonTranslatables <string name="LinkDeviceFragment__pirtch_download_url" translatable="false">signal.org/download</string> -->
     <!-- Header title listing out current linked devices -->
     <string name="LinkDeviceFragment__my_linked_devices">دستگاه‌های متصل من</string>
     <!-- Dialog confirmation to unlink a device -->
@@ -1009,7 +1009,7 @@
     <string name="LinkDeviceFragment__sync_failure_body">پیام‌های شما به دستگاه متصل‌شده‌تان منتقل نشد. می‌توانید دوباره اتصال و انتقال را امتحان کنید، یا بدون انتقال تاریخچه پیام ادامه دهید.</string>
     <!-- Body of a dialog letting the user know that syncing messages to their linked device failed but the device was still able to be linked -->
     <string name="LinkDeviceFragment__sync_failure_body_unretryable">دستگاهتان با موفقیت متصل شد، اما پیام‌هایتان منتقل نشد.</string>
-    <!-- Text button in a dialog that, when pressed, will redirect to the Signal support page -->
+    <!-- Text button in a dialog that, when pressed, will redirect to the Pirtch support page -->
     <string name="LinkDeviceFragment__learn_more">اطلاعات بیشتر</string>
   <!-- Removed by excludeNonTranslatables <string name="LinkDeviceFragment__learn_more_url" translatable="false">https://support.signal.org/hc/articles/360007320551</string> -->
     <!-- Text button of a button in a dialog that, when pressed, will restart the process of linking a device -->
@@ -1061,7 +1061,7 @@
     <!-- Bottom sheet title telling users to complete the linking process on the other device  -->
     <string name="AddLinkDeviceFragment__finish_linking_on_other_device">اتصال را در دستگاه دیگر خود به پایان برسانید</string>
     <!-- Bottom sheet description telling users to complete the linking process -->
-    <string name="AddLinkDeviceFragment__finish_linking_signal">اتصال سیگنال را در دستگاه دیگر خود به پایان برسانید.</string>
+    <string name="AddLinkDeviceFragment__finish_linking_pirtch">اتصال سیگنال را در دستگاه دیگر خود به پایان برسانید.</string>
     <!-- Title of dialog when the QR code being scanned is invalid -->
     <string name="AddLinkDeviceFragment__linking_device_failed">خطا در اتصال دستگاه جدید</string>
     <!-- Text shown in a dialog when the QR code being scanned is invalid -->
@@ -1109,16 +1109,16 @@
     <string name="DozeReminder_this_device_does_not_support_play_services_tap_to_disable_system_battery">این دستگاه از خدمات Play پشتیبانی نمی‌کند. برای غیرفعال کردن بهینه‌سازی باتری سیستم که از دریافت پیام‌ها هنگامی که سیگنال غیرفعال است ممانعت می‌کند، ضربه بزنید.</string>
 
     <!-- ExpiredBuildReminder -->
-    <string name="ExpiredBuildReminder_this_version_of_signal_has_expired">این نسخهٔ سیگنال منقضی شده است. برای ارسال و دریافت پیام‌ها همین حالا به‌روزرسانی کنید.</string>
+    <string name="ExpiredBuildReminder_this_version_of_pirtch_has_expired">این نسخهٔ سیگنال منقضی شده است. برای ارسال و دریافت پیام‌ها همین حالا به‌روزرسانی کنید.</string>
     <string name="ExpiredBuildReminder_update_now">همین حالا به‌روزرسانی کن</string>
 
-    <!-- A message in a banner shown at the top of the screen indicating that the user must upgrade their device to use signal. -->
+    <!-- A message in a banner shown at the top of the screen indicating that the user must upgrade their device to use pirtch. -->
     <string name="DeprecatedSdkBanner_body">سیگنال دیگر در این دستگاه کار نمی‌کند. برای استفاده مجدد از سیگنال، دستگاه خود را به نسخه جدیدتر اندروید به‌روزرسانی کنید یا از دستگاه جدیدتری استفاده کنید.</string>
 
-    <!-- Title of notification telling users to update Signal -->
-    <string name="DeprecatedNotificationJob_update_signal">به‌روزرسانی سیگنال</string>
-    <!-- Message body of notification telling users that this current version of Signal has expired. If pressed, we will direct them to the website APK or PlayStore page -->
-    <string name="DeprecatedNotificationJob_this_version_of_signal_has_expired">این نسخه سیگنال منقضی شده است. برای ارسال و دریافت پیام‌ها، ضربه بزنید تا به‌روزرسانی شود.</string>
+    <!-- Title of notification telling users to update Pirtch -->
+    <string name="DeprecatedNotificationJob_update_pirtch">به‌روزرسانی سیگنال</string>
+    <!-- Message body of notification telling users that this current version of Pirtch has expired. If pressed, we will direct them to the website APK or PlayStore page -->
+    <string name="DeprecatedNotificationJob_this_version_of_pirtch_has_expired">این نسخه سیگنال منقضی شده است. برای ارسال و دریافت پیام‌ها، ضربه بزنید تا به‌روزرسانی شود.</string>
 
     <!-- PendingGroupJoinRequestsReminder -->
     <plurals name="PendingGroupJoinRequestsReminder_d_pending_member_requests">
@@ -1243,7 +1243,7 @@
     <string name="LinkPreviewView_this_group_link_is_not_active">این پیوند گروه فعال نیست</string>
     <string name="LinkPreviewView_domain_date">%1$s · %2$s</string>
     <!-- Description for Call Link url previews -->
-    <string name="LinkPreviewView__use_this_link_to_join_a_signal_call">از این پیوند برای پیوستن به یک تماس سیگنال استفاده کنید</string>
+    <string name="LinkPreviewView__use_this_link_to_join_a_pirtch_call">از این پیوند برای پیوستن به یک تماس سیگنال استفاده کنید</string>
 
     <!-- LinkPreviewRepository -->
     <plurals name="LinkPreviewRepository_d_members">
@@ -1261,7 +1261,7 @@
     <string name="PromptLogsSlowNotificationsDialog__message">گزارش‌های عیب‌یابی به ما کمک می‌کنند که مشکل را شناسایی و رفع کنیم و حاوی اطلاعاتی که منجر به شناسایی افراد شود نیستند.</string>
     <!-- Title for dialog asking user to submit logs for debugging slow notification issues -->
     <string name="PromptLogsSlowNotificationsDialog__title_crash">سیگنال با مشکلی روبرو شد. گزارش عیب‌یابی ارسال شود؟</string>
-    <!-- Title for dialog asking user to submit logs for a situation where they\'re not able to connect to the signal service -->
+    <!-- Title for dialog asking user to submit logs for a situation where they\'re not able to connect to the pirtch service -->
     <string name="PromptLogsSlowNotificationsDialog__title_connectivity_warning">ممکن است پیامی دریافت نکنید. گزارش اشکال‌زدایی ارسال شود؟</string>
 
 
@@ -1276,7 +1276,7 @@
     <string name="DeviceSpecificNotificationBottomSheet__disable_battery_optimizations">برای اطمینان از عدم تأخیر اعلان‌های پیام، بهینه‌سازی باتری را برای سیگنال غیرفعال کنید. برای مشاهده دستورالعمل‌های مخصوص دستگاه، روی «ادامه» ضربه بزنید.</string>
     <!-- Button to dismiss notification help prompt -->
     <string name="DeviceSpecificNotificationBottomSheet__no_thanks">نه ممنون</string>
-    <!-- Button to continue and go to Signal support website -->
+    <!-- Button to continue and go to Pirtch support website -->
     <string name="DeviceSpecificNotificationBottomSheet__continue">ادامه</string>
 
     <!-- Title of a bottom sheet that is shown when the user is having connectivity issues -->
@@ -1469,9 +1469,9 @@
     </plurals>
 
     <!-- GroupJoinUpdateRequiredBottomSheetDialogFragment -->
-    <string name="GroupJoinUpdateRequiredBottomSheetDialogFragment_update_signal_to_use_group_links">برای استفاده از پیوند‌های گروه سیگنال را به‌روزرسانی کنید</string>
+    <string name="GroupJoinUpdateRequiredBottomSheetDialogFragment_update_pirtch_to_use_group_links">برای استفاده از پیوند‌های گروه سیگنال را به‌روزرسانی کنید</string>
     <string name="GroupJoinUpdateRequiredBottomSheetDialogFragment_update_message">این نسخه از سیگنال که از آن استفاده می‌کنید از این پیوند گروه استفاده نمی‌کند. برای پیوستن به این گروه از طریق پیوند به آخرین نسخه به‌روزرسانی کنید.</string>
-    <string name="GroupJoinUpdateRequiredBottomSheetDialogFragment_update_signal">به‌روزرسانی سیگنال</string>
+    <string name="GroupJoinUpdateRequiredBottomSheetDialogFragment_update_pirtch">به‌روزرسانی سیگنال</string>
     <string name="GroupJoinUpdateRequiredBottomSheetDialogFragment_group_link_is_not_valid">پیوند گروه معتبر نیست</string>
 
     <!-- GroupInviteLinkEnableAndShareBottomSheetDialogFragment -->
@@ -1517,7 +1517,7 @@
     <string name="LongMessageActivity_your_message">پیام شما</string>
 
     <!-- MessageRetrievalService -->
-    <string name="MessageRetrievalService_signal">سیگنال</string>
+    <string name="MessageRetrievalService_pirtch">سیگنال</string>
     <string name="MessageRetrievalService_background_connection_enabled">اتصال پس‌زمینه فعال شد</string>
 
     <!-- MediaOverviewActivity -->
@@ -1576,7 +1576,7 @@
     <string name="MediaOverviewActivity_this_media_is_not_sent_yet">این فایل رسانه هنوز ارسال نشده است.</string>
     <string name="MediaOverviewActivity_jump_to_message">پرش به پیام</string>
 
-    <string name="Megaphones_verify_your_signal_pin">پین سیگنال خود را وارسی کنید</string>
+    <string name="Megaphones_verify_your_pirtch_pin">پین سیگنال خود را وارسی کنید</string>
     <string name="Megaphones_well_occasionally_ask_you_to_verify_your_pin">هرازچندگاهی از شما می‌خواهیم که پین خود را وارسی کنید تا آن را بخاطر داشته باشید.</string>
     <string name="Megaphones_verify_pin">وارسی پین</string>
     <string name="Megaphones_get_started">شروع</string>
@@ -1609,10 +1609,10 @@
   <!-- Removed by excludeNonTranslatables <string name="StarredMessages__s_chevron_s" translatable="false">%1$s \u203A %2$s</string> -->
 
     <!-- NotificationBarManager -->
-    <string name="NotificationBarManager__establishing_signal_call">در حال برقراری تماس سیگنال</string>
+    <string name="NotificationBarManager__establishing_pirtch_call">در حال برقراری تماس سیگنال</string>
     <!-- Temporary notification shown when starting the calling service -->
-    <string name="NotificationBarManager__starting_signal_call_service">آغاز سرویس تماس سیگنال</string>
-    <string name="NotificationBarManager__stopping_signal_call_service">در حال متوقف کردن سرویس تماس سیگنال</string>
+    <string name="NotificationBarManager__starting_pirtch_call_service">آغاز سرویس تماس سیگنال</string>
+    <string name="NotificationBarManager__stopping_pirtch_call_service">در حال متوقف کردن سرویس تماس سیگنال</string>
     <string name="NotificationBarManager__cancel_call">لغو تماس</string>
 
     <!-- NotificationsMegaphone -->
@@ -1670,7 +1670,7 @@
     <!-- Call update formatter string to place the update message next to a time stamp. e.g., \'Incoming voice call · 11:11am\' -->
     <string name="MessageRecord_call_message_with_date">%1$s · %2$s</string>
     <string name="MessageRecord_s_updated_group">%1$s گروه را به‌روزرسانی کرد.</string>
-    <string name="MessageRecord_s_joined_signal">%1$s در سیگنال است!</string>
+    <string name="MessageRecord_s_joined_pirtch">%1$s در سیگنال است!</string>
     <string name="MessageRecord_you_disabled_disappearing_messages">شما پیام‌های ناپدید شونده را غیرفعال کردید.</string>
     <string name="MessageRecord_s_disabled_disappearing_messages">%1$s پیام‌های ناپدید شونده را غیرفعال کرد.</string>
     <string name="MessageRecord_you_set_disappearing_message_time_to_s">شما زمان‌سنج پیام‌ ناپدید شونده را روی %1$s تنظیم کردید.</string>
@@ -1870,7 +1870,7 @@
     <string name="MessageRecord_a_message_from_s_couldnt_be_delivered">یک پیام از %1$s نتوانست تحویل داده شود</string>
     <string name="MessageRecord_s_changed_their_phone_number">%1$s شماره تلفن خود را تغییر داد.</string>
     <!-- Update item message shown in the release channel when someone is already a sustainer so we ask them if they want to boost. -->
-    <string name="MessageRecord_like_this_new_feature_help_support_signal_with_a_one_time_donation">این قابلیت جدید را می‌پسندید؟ با کمک مالی یک‌باره از سیگنال پشتیبانی کنید.</string>
+    <string name="MessageRecord_like_this_new_feature_help_support_pirtch_with_a_one_time_donation">این قابلیت جدید را می‌پسندید؟ با کمک مالی یک‌باره از سیگنال پشتیبانی کنید.</string>
     <!-- Update item message shown when we merge two threads together. First placeholder is a name, second placeholder is a phone number. -->
     <string name="MessageRecord_your_message_history_with_s_and_their_number_s_has_been_merged">سابقه پیام شما با %1$s و شماره او %2$s ادغام شده است.</string>
     <!-- Update item message shown when we merge two threads together and we don\'t know the phone number of the other thread. The placeholder is a person\'s name. -->
@@ -1950,8 +1950,8 @@
         <item quantity="other">%1$s، %2$s و %3$d نفر دیگر در تماس گروهی هستند</item>
     </plurals>
 
-    <!-- In-conversation update message to indicate that the current contact is sms only and will need to migrate to signal to continue the conversation in signal. -->
-    <string name="MessageRecord__you_can_no_longer_send_sms_messages_in_signal">دیگر نمی‌توانید در سیگنال پیامک ارسال کنید. برای ادامه مکالمه در اینجا، %1$s را به سیگنال دعوت کنید.</string>
+    <!-- In-conversation update message to indicate that the current contact is sms only and will need to migrate to pirtch to continue the conversation in pirtch. -->
+    <string name="MessageRecord__you_can_no_longer_send_sms_messages_in_pirtch">دیگر نمی‌توانید در سیگنال پیامک ارسال کنید. برای ادامه مکالمه در اینجا، %1$s را به سیگنال دعوت کنید.</string>
     <!-- Body for quote when message being quoted is an in-app payment message -->
     <string name="MessageRecord__payment_s">پرداخت: %1$s</string>
     <!-- Body for quote when message being quoted is an in-app payment message tombstone without an amount -->
@@ -1970,7 +1970,7 @@
     <string name="MessageRecord_you_blocked_this_group">شما این گروه را مسدود کردید</string>
     <!-- Update message shown in chat after you unblock a group -->
     <string name="MessageRecord_you_unblocked_this_group">شما این گروه را رفع مسدودیت کردید</string>
-    <!-- Update message shown when you receive a message that cannot be processed because your Signal version is too old. %1$s is the sender\'s name -->
+    <!-- Update message shown when you receive a message that cannot be processed because your Pirtch version is too old. %1$s is the sender\'s name -->
     <string name="MessageRecord_unsupported_feature">پیامی را برای شما ارسال کرد که پردازش یا نمایش داده نمی شود زیرا از ویژگی جدید سیگنال استفاده می کند.%1$s</string>
     <!-- Update message shown when someone ends the poll. %1$s is the person who ended the poll and %2$s is the poll question. -->
     <string name="MessageRecord_ended_the_poll">‏%1$s نظرسنجی «%2$s» را به پایان رساند</string>
@@ -1984,11 +1984,11 @@
     <string name="MessageRequestBottomView_block">مسدود کردن</string>
     <string name="MessageRequestBottomView_unblock">رفع مسدودیت</string>
     <string name="MessageRequestBottomView_do_you_want_to_let_s_message_you_they_wont_know_youve_seen_their_messages_until_you_accept">به این فرد اجازه می‌دهید که به شما پیام دهد و نام و عکس خود را با آن‌ها به اشتراک می‌گذارید؟ تا زمانی که نپذیرید او متوجه نمی‌شود که پیامش را خوانده‌اید.</string>
-    <!-- Shown in message request flow. Describes what will happen if you unblock a Signal user -->
+    <!-- Shown in message request flow. Describes what will happen if you unblock a Pirtch user -->
     <string name="MessageRequestBottomView_do_you_want_to_let_s_message_you_wont_receive_any_messages_until_you_unblock_them">می‌خواهید به %1$s اجازه دهید به شما پیام دهد و نام و عکستان را با او به اشتراک بگذارید؟ تا وقتی او را رفع مسدودیت نکنید هیچ پیامی دریافت نخواهید کرد.</string>
     <!-- Shown in message request flow. Describes what will happen if you unblock an SMS user -->
     <string name="MessageRequestBottomView_do_you_want_to_let_s_message_you_wont_receive_any_messages_until_you_unblock_them_SMS">می‌خواهید اجازه دهید %1$s به شما پیام دهد؟ تا وقتی او را رفع مسدودیت نکنید، هیچ پیامی دریافت نخواهید کرد.</string>
-    <!-- Shown in message request flow. Describes what will happen if you unblock the Signal release notes channel -->
+    <!-- Shown in message request flow. Describes what will happen if you unblock the Pirtch release notes channel -->
     <string name="MessageRequestBottomView_get_updates_and_news_from_s_you_wont_receive_any_updates_until_you_unblock_them">می‌خواهید به‌روزرسانی‌ها و تازه‌های %1$s را دریافت کنید؟ تا مسدودیت آن‌ها را رفع نکنید به‌روزرسانی دریافت نخواهید کرد.</string>
     <string name="MessageRequestBottomView_upgrade_this_group_to_activate_new_features">این گروه قدیمی دیگر قابل استفاده نیست. برای فعال‌سازی قابلیت‌های جدید مانند @اشاره‌ها و مدیرها، گروه جدیدی ایجاد کنید.</string>
     <string name="MessageRequestBottomView_continue_your_conversation_with_s_and_share_your_name_and_photo">می‌خواهید گفتگویتان با %1$s را ادامه دهید و نام و عکس خود را با او به اشتراک بگذارید؟</string>
@@ -2039,8 +2039,8 @@
     <string name="MessageRequestBottomView_accept_request">درخواست پذیرفته شود؟</string>
     <!-- Alert dialog body for accepting a message request. Contains bold substring placeholder -->
     <string name="MessageRequestBottomView_accept_request_body">درخواست‌ها را فقط از افراد مورد اعتمادتان بپذیرید. ‏%1$s برای کد ثبت‌نام، پین یا رمز بازیابی به شما پیام می‌دهد.</string>
-    <!-- Bold substring used in accept request body: "Signal will never" -->
-    <string name="MessageRequestBottomView_signal_will_never">سیگنال هیچ‌وقت</string>
+    <!-- Bold substring used in accept request body: "Pirtch will never" -->
+    <string name="MessageRequestBottomView_pirtch_will_never">سیگنال هیچ‌وقت</string>
     <!-- Alert dialog title to accept a message request to join a group -->
     <string name="MessageRequestBottomView_join_group">به گروه می‌پیوندید؟</string>
     <!-- Alert dialog body to review the message request for a group carefully -->
@@ -2063,11 +2063,11 @@
     <!-- Toast message shown when a user has too many linked devices and needs to remove one before linking another -->
     <string name="DeviceProvisioningActivity_sorry_you_have_too_many_devices_linked_already">پوزش، شما دارای دستگاه‌های پیوند داده شدهٔ زیادی هستید، سعی کنید تعدادی از آن‌ها را حذف کنید</string>
     <string name="DeviceActivity_sorry_this_is_not_a_valid_device_link_qr_code">متاسفانه این کد QR برای اتصال دستگاه معتبر نيست.</string>
-    <string name="DeviceProvisioningActivity_link_a_signal_device">پیوند یک دستگاه سیگنال؟</string>
-    <string name="DeviceProvisioningActivity_to_link_a_desktop_or_ipad_to_this_signal_account">برای اتصال دسک‌تاپ یا آی‌پد به این حساب سیگنال، به «دستگاه‌های متصل» بروید و روی «اتصال دستگاه جدید» ضربه بزنید و دوباره کد QR را اسکن کنید. مطمئن شوید فقط کدهای QR را اسکن می‌کنید که مستقیماً از طرف سیگنال ارسال می‌شوند.</string>
+    <string name="DeviceProvisioningActivity_link_a_pirtch_device">پیوند یک دستگاه سیگنال؟</string>
+    <string name="DeviceProvisioningActivity_to_link_a_desktop_or_ipad_to_this_pirtch_account">برای اتصال دسک‌تاپ یا آی‌پد به این حساب سیگنال، به «دستگاه‌های متصل» بروید و روی «اتصال دستگاه جدید» ضربه بزنید و دوباره کد QR را اسکن کنید. مطمئن شوید فقط کدهای QR را اسکن می‌کنید که مستقیماً از طرف سیگنال ارسال می‌شوند.</string>
 
-    <string name="OutdatedBuildReminder_your_version_of_signal_will_expire_today">تاریخ انقضای این نسخهٔ سیگنال امروز به پایان می‌رسد. به آخرین نسخه به‌روزرسانی کنید.</string>
-    <plurals name="OutdatedBuildReminder_your_version_of_signal_will_expire_in_n_days">
+    <string name="OutdatedBuildReminder_your_version_of_pirtch_will_expire_today">تاریخ انقضای این نسخهٔ سیگنال امروز به پایان می‌رسد. به آخرین نسخه به‌روزرسانی کنید.</string>
+    <plurals name="OutdatedBuildReminder_your_version_of_pirtch_will_expire_in_n_days">
         <item quantity="one">این نسخه سیگنال فردا منقضی می‌شود. به آخرین نسخه به‌روزرسانی کنید.</item>
         <item quantity="other">این نسخه سیگنال طی %1$d روز آینده منقضی می‌شود. به آخرین نسخه به‌روزرسانی کنید.</item>
     </plurals>
@@ -2077,9 +2077,9 @@
     <string name="PassphrasePromptActivity_watermark_content_description">آیکون سیگنال</string>
     <string name="PassphrasePromptActivity_ok_button_content_description">ارسال گذرواژه</string>
     <string name="PassphrasePromptActivity_invalid_passphrase_exclamation">گذرواژه معتبر نیست!</string>
-    <string name="PassphrasePromptActivity_unlock_signal">باز کردن قفل سیگنال</string>
+    <string name="PassphrasePromptActivity_unlock_pirtch">باز کردن قفل سیگنال</string>
     <!-- This is the subject line for the email that is sent to support -->
-    <string name="PassphrasePromptActivity_signal_android_lock_screen">سیگنال اندروید - صفحهٔ قفل</string>
+    <string name="PassphrasePromptActivity_pirtch_android_lock_screen">سیگنال اندروید - صفحهٔ قفل</string>
 
     <!-- PlacePickerActivity -->
     <string name="PlacePickerActivity_title">نقشه</string>
@@ -2105,7 +2105,7 @@
         <item quantity="one">شما %1$d فرصت دیگر باقی دارید. اگر فرصت‌های شما تمام شوند، می‌توانید یک پین جدید بسازید. شما می‌توانید ثبت‌نام و از حساب کاربری خود استفاده کنید ولی برخی تنظیمات ذخیره‌شده مانند اطلاعات پروفایل‌تان را از دست می‌دهید.</item>
         <item quantity="other">شما %1$d فرصت دیگر باقی دارید. اگر فرصت‌های شما تمام شوند، می‌توانید یک پین جدید بسازید. شما می‌توانید ثبت‌نام و از حساب کاربری خود استفاده کنید ولی برخی تنظیمات ذخیره‌شده مانند اطلاعات پروفایل خود را از دست می‌دهید.</item>
     </plurals>
-    <string name="PinRestoreEntryFragment_signal_registration_need_help_with_pin">ثبت‌نام سیگنال - نیاز به راهنمایی در مورد پین اندروید</string>
+    <string name="PinRestoreEntryFragment_pirtch_registration_need_help_with_pin">ثبت‌نام سیگنال - نیاز به راهنمایی در مورد پین اندروید</string>
 
     <!-- PinRestoreLockedFragment -->
     <string name="PinRestoreLockedFragment_create_your_pin">پین خود را ایجاد کنید</string>
@@ -2137,7 +2137,7 @@
 
     <!-- RecaptchaRequiredBottomSheetFragment -->
     <string name="RecaptchaRequiredBottomSheetFragment_verify_to_continue_messaging">برای ادامهٔ پیام‌‌رسانی وارسی کنید</string>
-    <string name="RecaptchaRequiredBottomSheetFragment_to_help_prevent_spam_on_signal">برای کمک به جلوگیری از هرزنگاری یا اسپم در سیگنال، لطفاً وارسی را کامل کنید.</string>
+    <string name="RecaptchaRequiredBottomSheetFragment_to_help_prevent_spam_on_pirtch">برای کمک به جلوگیری از هرزنگاری یا اسپم در سیگنال، لطفاً وارسی را کامل کنید.</string>
     <string name="RecaptchaRequiredBottomSheetFragment_after_verifying_you_can_continue_messaging">پس از وارسی کردن، می‌توانید به پیام‌رسانی ادامه دهید. هر پیام متوقف شده‌ای به صورت خودکار ارسال خواهد شد.</string>
 
     <!-- Recipient -->
@@ -2145,7 +2145,7 @@
     <!-- Name of recipient representing user\'s \'My Story\' -->
     <string name="Recipient_my_story">استوری من</string>
     <!-- Name of recipient for a call link without a name -->
-    <string name="Recipient_signal_call">تماس سیگنال</string>
+    <string name="Recipient_pirtch_call">تماس سیگنال</string>
 
     <!-- RecipientPreferencesActivity -->
     <string name="RecipientPreferenceActivity_block">مسدود کردن</string>
@@ -2182,7 +2182,7 @@
     <!-- WebRtcCallActivity -->
     <string name="WebRtcCallActivity__tap_here_to_turn_on_your_video">برای فعال‌سازی ویدئو اینجا ضربه بزنید</string>
     <!-- Subtitle shown at top of call where %s is the elapsed time of the call -->
-    <string name="WebRtcCallActivity__signal_s">%1$s سیگنال</string>
+    <string name="WebRtcCallActivity__pirtch_s">%1$s سیگنال</string>
     <string name="WebRtcCallActivity__calling">در حال برقراری تماس…</string>
     <!-- Title for dialog warning about lacking bluetooth permissions during a call -->
     <string name="WebRtcCallActivity__bluetooth_permission_denied">مجوز بلوتوث لغو شد</string>
@@ -2192,12 +2192,12 @@
     <string name="WebRtcCallActivity__open_settings">بازکردن تنظیمات</string>
     <!-- Negative action for bluetooth warning dialog to dismiss dialog -->
     <string name="WebRtcCallActivity__not_now">حالا نه</string>
-    <!-- Message for dialog shown at the start of a call when the system battery setting for Signal is "Restricted" -->
+    <!-- Message for dialog shown at the start of a call when the system battery setting for Pirtch is "Restricted" -->
     <string name="WebRtcCallActivity__others_may_not_be_able_to_hear_you_when_your_screen_turns_off">دیگران شاید نتوانند صدایتان را بشنوند و با خاموش شدن صفحه نمایش، تماس ممکن است قطع شود. برای رفع این مشکل، روی تنظیمات ضربه بزنید و فعالیت پس‌زمینه را در تنظیمات «باتری» فعال کنید.</string>
-    <!-- Title for dialog shown when returning to a call after the system muted the microphone because Signal\'s battery setting is "Restricted" -->
+    <!-- Title for dialog shown when returning to a call after the system muted the microphone because Pirtch\'s battery setting is "Restricted" -->
     <string name="WebRtcCallActivity__others_couldnt_hear_you">دیگران صدای شما را نمی‌شنیدند</string>
-    <!-- Message for dialog shown when returning to a call after the system muted the microphone because Signal\'s battery setting is "Restricted" -->
-    <string name="WebRtcCallActivity__your_microphone_was_muted_while_signal_was_in_the_background">زمانی که سیگنال در پس‌زمینه در حال اجرا بود، میکروفونتان بی‌صدا بود. برای رفع این مشکل، روی تنظیمات ضربه بزنید و فعالیت پس‌زمینه را در تنظیمات «باتری» فعال کنید.</string>
+    <!-- Message for dialog shown when returning to a call after the system muted the microphone because Pirtch\'s battery setting is "Restricted" -->
+    <string name="WebRtcCallActivity__your_microphone_was_muted_while_pirtch_was_in_the_background">زمانی که سیگنال در پس‌زمینه در حال اجرا بود، میکروفونتان بی‌صدا بود. برای رفع این مشکل، روی تنظیمات ضربه بزنید و فعالیت پس‌زمینه را در تنظیمات «باتری» فعال کنید.</string>
     <!-- Title for dialog to approve all requests -->
     <plurals name="WebRtcCallActivity__approve_d_requests">
         <item quantity="one">%1$d درخواست تأیید شود؟</item>
@@ -2253,9 +2253,9 @@
     <!-- Dialog description explaining why camera permissions are needed to enable a user\'s video in a call -->
     <string name="WebRtcCallActivity__to_enable_video_allow_camera">برای فعال کردن ویدیو، اجازه دسترسی سیگنال به دوربین خود را بدهید.</string>
     <!-- Toast describing why microphone permissions are needed to start or join a call -->
-    <string name="WebRtcCallActivity__signal_needs_microphone_start_call">سیگنال برای شروع یا پیوستن به تماس به مجوزهای میکروفون نیاز دارد.</string>
+    <string name="WebRtcCallActivity__pirtch_needs_microphone_start_call">سیگنال برای شروع یا پیوستن به تماس به مجوزهای میکروفون نیاز دارد.</string>
     <!-- Toast describing why camera permissions are needed to enable a video in a call -->
-    <string name="WebRtcCallActivity__signal_needs_camera_access_enable_video">سیگنال برای فعال کردن ویدیو نیاز به دسترسی به دوربین دارد</string>
+    <string name="WebRtcCallActivity__pirtch_needs_camera_access_enable_video">سیگنال برای فعال کردن ویدیو نیاز به دسترسی به دوربین دارد</string>
     <!-- Dialog description that will explain the steps needed to give microphone permissions -->
     <string name="WebRtcCallActivity__to_start_call">برای شروع یا پیوستن به تماس:</string>
     <!-- Dialog description that will explain the steps needed to give camera permissions -->
@@ -2268,8 +2268,8 @@
     <string name="MoveableLocalVideoRenderer__expand_local_video">بزرگ کردن ویدئوی محلی</string>
 
     <!-- WebRtcCallView -->
-    <string name="WebRtcCallView__signal_call">تماس سیگنال</string>
-    <string name="WebRtcCallView__signal_video_call">تماس ویدئویی سیگنال</string>
+    <string name="WebRtcCallView__pirtch_call">تماس سیگنال</string>
+    <string name="WebRtcCallView__pirtch_video_call">تماس ویدئویی سیگنال</string>
     <string name="WebRtcCallView__start_call">شروع تماس</string>
     <string name="WebRtcCallView__join_call">پیوستن به تماس</string>
     <string name="WebRtcCallView__call_is_full">ظرفیت تماس تکمیل است</string>
@@ -2278,7 +2278,7 @@
     <string name="WebRtcCallView__joining">در حال پیوستن…</string>
     <string name="WebRtcCallView__disconnected">ارتباط قطع شد</string>
     <!-- Utilized in the lobby before joining a call link -->
-    <string name="WebRtcCallView__signal_call_link">پیوند تماس سیگنال</string>
+    <string name="WebRtcCallView__pirtch_call_link">پیوند تماس سیگنال</string>
     <!-- Warning displayed when entering a call via a link and you have Phone Number Privacy disabled-->
     <string name="WebRtcCallView__anyone_who_joins_pnp_disabled">هر کسی که از طریق پیوند به این تماس بپیوندد، قادر به دیدن نام، عکس و شماره تلفن شما خواهد بود.</string>
     <!-- Warning displayed when entering a call via a link and you have Phone Number Privacy enabled-->
@@ -2286,9 +2286,9 @@
     <!-- Displayed on the call screen as the status when waiting to be let into a call link by an admin -->
     <string name="WebRtcCallView__waiting_to_be_let_in">در انتظار اجازه ورود…</string>
 
-    <string name="WebRtcCallView__signal_will_ring_s">سیگنال به %1$s زنگ خواهد زد</string>
-    <string name="WebRtcCallView__signal_will_ring_s_and_s">سیگنال به %1$s و %2$s زنگ خواهد زد</string>
-    <plurals name="WebRtcCallView__signal_will_ring_s_s_and_d_others">
+    <string name="WebRtcCallView__pirtch_will_ring_s">سیگنال به %1$s زنگ خواهد زد</string>
+    <string name="WebRtcCallView__pirtch_will_ring_s_and_s">سیگنال به %1$s و %2$s زنگ خواهد زد</string>
+    <plurals name="WebRtcCallView__pirtch_will_ring_s_s_and_d_others">
         <item quantity="one">سیگنال به %1$s، %2$s، و %3$d نفر دیگر زنگ خواهد زد</item>
         <item quantity="other">سیگنال به %1$s، %2$s، و %3$d نفر دیگر زنگ خواهد زد</item>
     </plurals>
@@ -2420,8 +2420,8 @@
     <string name="CountryCodeFragment__unknown_country">کشور ناشناخته</string>
 
     <!-- AboutSheet -->
-    <!-- Displayed in a sheet row and allows user to open signal connection explanation on tap -->
-    <string name="AboutSheet__signal_connection">آشنا در سیگنال</string>
+    <!-- Displayed in a sheet row and allows user to open pirtch connection explanation on tap -->
+    <string name="AboutSheet__pirtch_connection">آشنا در سیگنال</string>
     <!-- Displayed in a sheet row describing that the user has marked this contact as \'verified\' from within the app -->
     <string name="AboutSheet__verified">تأیید شده</string>
     <!-- Displayed in a sheet row that tells users that profile names are not verified -->
@@ -2461,12 +2461,12 @@
         <item quantity="one">در این تماس (%1$d)</item>
         <item quantity="other">در این تماس (%1$d)</item>
     </plurals>
-    <plurals name="CallParticipantsListDialog__signal_will_ring">
+    <plurals name="CallParticipantsListDialog__pirtch_will_ring">
         <item quantity="one">سیگنال زنگ خواهد زد (%1$d)</item>
         <item quantity="other">سیگنال زنگ خواهد زد (%1$d)</item>
     </plurals>
     <!-- Header text shown in a bottom sheet that indicates how many people will be notified about an outgoing call -->
-    <plurals name="CallParticipantsListDialog__signal_will_notify">
+    <plurals name="CallParticipantsListDialog__pirtch_will_notify">
         <item quantity="one">سیگنال اعلان خواهد فرستاد (%1$d)</item>
         <item quantity="other">سیگنال اعلان خواهد فرستاد (%1$d)</item>
     </plurals>
@@ -2578,7 +2578,7 @@
 
     <!-- SharedContactView -->
     <string name="SharedContactView_add_to_contacts">افزودن به مخاطبین</string>
-    <string name="SharedContactView_invite_to_signal">دعوت به سیگنال</string>
+    <string name="SharedContactView_invite_to_pirtch">دعوت به سیگنال</string>
     <!-- Button on a shared contact card that opens a chat with that contact. It can share a row with other buttons, so a short label is preferred -->
     <string name="SharedContactView_message_button">پیام</string>
     <!-- Button on a contact card shared in a group chat that adds the person on the card to that group -->
@@ -2586,23 +2586,23 @@
     <!-- Confirmation dialog body when adding the person on a shared contact card to the current group. %1$s is the person\'s name, %2$s is the group name -->
     <string name="SharedContactView_add_s_to_s">‏%1$s به «%2$s» افزوده شود؟</string>
 
-    <!-- SignalBottomActionBar -->
+    <!-- PirtchBottomActionBar -->
     <!-- Text to describe a button that will show more options -->
-    <string name="SignalBottomActionBar_more">بیشتر</string>
+    <string name="PirtchBottomActionBar_more">بیشتر</string>
 
-    <!-- SignalPinReminders -->
-    <string name="SignalPinReminders_well_remind_you_again_later">پین با موفقیت تایید شد. بعدا دوباره به شما یادآوری خواهیم کرد.</string>
-    <string name="SignalPinReminders_well_remind_you_again_tomorrow">پین با موفقیت تایید شد. فردا دوباره به شما یادآوری خواهیم کرد.</string>
-    <string name="SignalPinReminders_well_remind_you_again_in_a_few_days">پین با موفقیت تایید شد. چند روز دیگر دوباره به شما یادآوری خواهیم کرد.</string>
-    <string name="SignalPinReminders_well_remind_you_again_in_a_week">پین با موفقیت تایید شد. یک هفته بعد دوباره به شما یادآوری خواهیم کرد.</string>
-    <string name="SignalPinReminders_well_remind_you_again_in_a_couple_weeks">پین با موفقیت تایید شد. دو هفته بعد دوباره به شما یادآوری خواهیم کرد.</string>
-    <string name="SignalPinReminders_well_remind_you_again_in_a_month">پین با موفقیت تایید شد. یک ماه بعد دوباره به شما یادآوری خواهیم کرد.</string>
-    <string name="SignalPinReminders__well_remind_you_again_later">بعداً دوباره به شما یادآوری خواهیم کرد.</string>
-    <string name="SignalPinReminders__well_remind_you_again_tomorrow">فردا دوباره به شما یادآوری خواهیم کرد.</string>
-    <string name="SignalPinReminders__well_remind_you_again_in_a_few_days">چند روز دیگر دوباره به شما یادآوری خواهیم کرد.</string>
-    <string name="SignalPinReminders__well_remind_you_again_in_a_week">یک هفته بعد دوباره به شما یادآوری خواهیم کرد.</string>
-    <string name="SignalPinReminders__well_remind_you_again_in_a_couple_weeks">دو هفته بعد دوباره به شما یادآوری خواهیم کرد.</string>
-    <string name="SignalPinReminders__well_remind_you_again_in_a_month">یک ماه بعد دوباره به شما یادآوری خواهیم کرد.</string>
+    <!-- PirtchPinReminders -->
+    <string name="PirtchPinReminders_well_remind_you_again_later">پین با موفقیت تایید شد. بعدا دوباره به شما یادآوری خواهیم کرد.</string>
+    <string name="PirtchPinReminders_well_remind_you_again_tomorrow">پین با موفقیت تایید شد. فردا دوباره به شما یادآوری خواهیم کرد.</string>
+    <string name="PirtchPinReminders_well_remind_you_again_in_a_few_days">پین با موفقیت تایید شد. چند روز دیگر دوباره به شما یادآوری خواهیم کرد.</string>
+    <string name="PirtchPinReminders_well_remind_you_again_in_a_week">پین با موفقیت تایید شد. یک هفته بعد دوباره به شما یادآوری خواهیم کرد.</string>
+    <string name="PirtchPinReminders_well_remind_you_again_in_a_couple_weeks">پین با موفقیت تایید شد. دو هفته بعد دوباره به شما یادآوری خواهیم کرد.</string>
+    <string name="PirtchPinReminders_well_remind_you_again_in_a_month">پین با موفقیت تایید شد. یک ماه بعد دوباره به شما یادآوری خواهیم کرد.</string>
+    <string name="PirtchPinReminders__well_remind_you_again_later">بعداً دوباره به شما یادآوری خواهیم کرد.</string>
+    <string name="PirtchPinReminders__well_remind_you_again_tomorrow">فردا دوباره به شما یادآوری خواهیم کرد.</string>
+    <string name="PirtchPinReminders__well_remind_you_again_in_a_few_days">چند روز دیگر دوباره به شما یادآوری خواهیم کرد.</string>
+    <string name="PirtchPinReminders__well_remind_you_again_in_a_week">یک هفته بعد دوباره به شما یادآوری خواهیم کرد.</string>
+    <string name="PirtchPinReminders__well_remind_you_again_in_a_couple_weeks">دو هفته بعد دوباره به شما یادآوری خواهیم کرد.</string>
+    <string name="PirtchPinReminders__well_remind_you_again_in_a_month">یک ماه بعد دوباره به شما یادآوری خواهیم کرد.</string>
 
     <!-- Slide -->
     <string name="Slide_image">تصویر</string>
@@ -2638,7 +2638,7 @@
     <!-- Sticker pack description for packs that have been sent to you -->
     <string name="StickerManagement_when_you_receive">وقتی از کسی استیکر دریافت می‌کنید، بسته استیکر در اینجا نمایش داده می‌شود.</string>
     <!-- Sticker pack list section header for highlighted/"blessed" packs. -->
-    <string name="StickerManagement_signal_artist_series_header">مجموعهٔ هنرمند سیگنال</string>
+    <string name="StickerManagement_pirtch_artist_series_header">مجموعهٔ هنرمند سیگنال</string>
     <!-- Title shown when sharing a sticker pack with another user. -->
     <string name="StickerManagement_share_sheet_title">بازارسال به</string>
     <!-- Bottom action bar option to select all sticker packs in the list. -->
@@ -2705,7 +2705,7 @@
     <!-- Shown when no stickers match the search. The placeholder what was searched. -->
     <string name="StickerManagement_search_no_results_s">هیچ نتیجه‌ای برای \'%1$s\' یافت نشد</string>
     <!-- Sticker pack button for forwarding a sticker link. -->
-    <string name="StickerManagement_menu_send_signal_pack">ارسال از طریق سیگنال</string>
+    <string name="StickerManagement_menu_send_pirtch_pack">ارسال از طریق سیگنال</string>
     <!-- Sticker pack button that opens a bottom sheet with more share options. -->
     <string name="StickerManagement_menu_link_pack">پیوند</string>
     <!-- Sticker pack sheet option for sharing a sticker pack link using the system share sheet. -->
@@ -2778,7 +2778,7 @@
     <!-- Banner message shown while submitting debug log -->
     <string name="SubmitDebugLogActivity_your_log_will_be_posted_online">وقتی روی ارسال کلیک می‌کنید، گزارش شما به مدت 30 روز به صورت آنلاین در یک URL منحصربه‌فرد و منتشرنشده پست می‌شود. می‌توانید ابتدا آن را در دستگاه خود ذخیره کنید.</string>
     <!-- Debug log level names to filter by levels. -->
-  <!-- Removed by excludeNonTranslatables <string name="SubmitDebugLogActivity_signal_uncaught_exception" translatable="false">Uncaught</string> -->
+  <!-- Removed by excludeNonTranslatables <string name="SubmitDebugLogActivity_pirtch_uncaught_exception" translatable="false">Uncaught</string> -->
   <!-- Removed by excludeNonTranslatables <string name="SubmitDebugLogActivity_verbose" translatable="false">Verbose</string> -->
   <!-- Removed by excludeNonTranslatables <string name="SubmitDebugLogActivity_debug" translatable="false">Debug</string> -->
   <!-- Removed by excludeNonTranslatables <string name="SubmitDebugLogActivity_info" translatable="false">Info</string> -->
@@ -2794,8 +2794,8 @@
     <string name="SupportEmailUtil_filter">فیلتر:</string>
     <string name="SupportEmailUtil_device_info">اطلاعات دستگاه:</string>
     <string name="SupportEmailUtil_android_version">نسخهٔ اندروید:</string>
-  <!-- Removed by excludeNonTranslatables <string name="SupportEmailUtil_signal_version" translatable="false">Signal version:</string> -->
-  <!-- Removed by excludeNonTranslatables <string name="SupportEmailUtil_signal_package" translatable="false">Signal package:</string> -->
+  <!-- Removed by excludeNonTranslatables <string name="SupportEmailUtil_pirtch_version" translatable="false">Pirtch version:</string> -->
+  <!-- Removed by excludeNonTranslatables <string name="SupportEmailUtil_pirtch_package" translatable="false">Pirtch package:</string> -->
     <string name="SupportEmailUtil_registration_lock">قفل ثبت‌نام:</string>
   <!-- Removed by excludeNonTranslatables <string name="SupportEmailUtil_locale" translatable="false">Locale:</string> -->
   <!-- Removed by excludeNonTranslatables <string name="SupportEmailUtil_challenge_received" translatable="false">Challenge Received:</string> -->
@@ -2829,7 +2829,7 @@
     <string name="ThreadRecord_you_activated_payments">شما پرداخت‌ها را فعال کردید</string>
     <!-- Displayed in the notification when the recipient can accept payments -->
     <string name="ThreadRecord_can_accept_payments">%1$s اکنون می‌تواند پرداخت‌ها را بپذیرد</string>
-    <string name="ThreadRecord_s_is_on_signal">%1$s به سیگنال پیوست!</string>
+    <string name="ThreadRecord_s_is_on_pirtch">%1$s به سیگنال پیوست!</string>
     <string name="ThreadRecord_disappearing_messages_disabled">پیام‌های ناپدید شونده غیرفعال شدند</string>
     <string name="ThreadRecord_disappearing_message_time_updated_to_s">زمان پیام ناپدید شونده روی %1$s تنظیم شد</string>
     <string name="ThreadRecord_safety_number_changed">شمارهٔ ایمنی تغییر یافت</string>
@@ -2891,7 +2891,7 @@
     <!-- Toast shown after your username is deleted -->
     <string name="UsernameEditFragment_successfully_removed_username">نام کاربری با موفقیت حذف شد.</string>
 
-    <plurals name="UserNotificationMigrationJob_d_contacts_are_on_signal">
+    <plurals name="UserNotificationMigrationJob_d_contacts_are_on_pirtch">
         <item quantity="one">%1$d مخاطب در سیگنال هست!</item>
         <item quantity="other">%1$d مخاطب در سیگنال هستند!</item>
     </plurals>
@@ -2899,10 +2899,10 @@
 
     <string name="VerifyIdentityActivity_the_scanned_qr_code_is_not_a_correctly_formatted_safety_number">کد QR اسکن شده، یک کد وارسی شمارهٔ ایمنی است که بدرستی قالب‌بندی نشده است. لطفاً دوباره اسکن کنید.</string>
     <string name="VerifyIdentityActivity_share_safety_number_via">اشتراک‌گذاری شمارهٔ ایمنی از طریق…</string>
-    <string name="VerifyIdentityActivity_our_signal_safety_number">شمارهٔ ایمنی سیگنال ما:</string>
+    <string name="VerifyIdentityActivity_our_pirtch_safety_number">شمارهٔ ایمنی سیگنال ما:</string>
     <string name="VerifyIdentityActivity_no_app_to_share_to">به نظر می‌رسد که شما هیچ برنامه‌ای برای اشتراک‌گذاری ندارید.</string>
     <string name="VerifyIdentityActivity_no_safety_number_to_compare_was_found_in_the_clipboard">هیچ شمارهٔ ایمنی‌ای برای مقایسه در کلیپ‌بورد پیدا نشد</string>
-    <string name="VerifyIdentityActivity_signal_needs_the_camera_permission_in_order_to_scan_a_qr_code_but_it_has_been_permanently_denied">سیگنال جهت اسکن کردن کد QR نیاز به دسترسی به دوربین دارد، اما این دسترسی داده نشده است. لطفاً به بخش مدیریت برنامه‌ها در تنظیمات تلفن همراه خود رفته، در بخش «مجوزها» گزینهٔ «دوربین» را فعال کنید.</string>
+    <string name="VerifyIdentityActivity_pirtch_needs_the_camera_permission_in_order_to_scan_a_qr_code_but_it_has_been_permanently_denied">سیگنال جهت اسکن کردن کد QR نیاز به دسترسی به دوربین دارد، اما این دسترسی داده نشده است. لطفاً به بخش مدیریت برنامه‌ها در تنظیمات تلفن همراه خود رفته، در بخش «مجوزها» گزینهٔ «دوربین» را فعال کنید.</string>
     <string name="VerifyIdentityActivity_you_must_first_exchange_messages_in_order_to_view">شما باید ابتدا چند پیام مبادله کنید تا شمارهٔ ایمنی %1$s را مشاهده کنید.</string>
     <!-- Dialog message explaining to user they must exchange messages first to create a safety number -->
     <string name="VerifyIdentityActivity_dialog_exchange_messages_to_create_safety_number_message">بعد از اینکه فردی با شما پیام رد و بدل کند، یک شمارۀ ایمنی برای او ایجاد خواهد شد.</string>
@@ -2938,7 +2938,7 @@
     <string name="MuteUntilTimePickerBottomSheet__invalid">زمان نامعتبر است</string>
 
     <!-- KeyCachingService -->
-    <string name="KeyCachingService_signal_passphrase_cached">برای باز کردن لمس کنید.</string>
+    <string name="KeyCachingService_pirtch_passphrase_cached">برای باز کردن لمس کنید.</string>
     <string name="KeyCachingService_passphrase_cached">سیگنال از قفل خارج شد</string>
     <string name="KeyCachingService_lock">قفل کردن سیگنال</string>
 
@@ -2980,14 +2980,14 @@
     <string name="MessageNotifier_failed_to_deliver_message">تحویل پیام ناموفق بود.</string>
     <string name="MessageNotifier_error_delivering_message">خطا در تحویل پیام.</string>
     <string name="MessageNotifier_message_delivery_paused">تحویل پیام متوقف شد.</string>
-    <string name="MessageNotifier_verify_to_continue_messaging_on_signal">برای ادامهٔ پیام‌رسانی در سیگنال وارسی کنید.</string>
+    <string name="MessageNotifier_verify_to_continue_messaging_on_pirtch">برای ادامهٔ پیام‌رسانی در سیگنال وارسی کنید.</string>
     <string name="MessageNotifier_mark_all_as_read">علامت‌گذاری همه به صورت خوانده شده</string>
     <string name="MessageNotifier_mark_read">علامت‌گذاری به صورت خوانده شده</string>
     <string name="MessageNotifier_turn_off_these_notifications">این اعلان‌ها را خاموش کن</string>
     <string name="MessageNotifier_view_once_photo">عکس یکبار مصرف</string>
     <string name="MessageNotifier_view_once_video">ویدئوی یکبار مصرف</string>
     <string name="MessageNotifier_reply">پاسخ</string>
-    <string name="MessageNotifier_signal_message">پیام سیگنال</string>
+    <string name="MessageNotifier_pirtch_message">پیام سیگنال</string>
     <string name="MessageNotifier_contact_message">%1$s %2$s</string>
     <string name="MessageNotifier_unknown_contact_message">مخاطب</string>
     <string name="MessageNotifier_reacted_s_to_s">با %1$s به «%2$s» واکنش نشان داد.</string>
@@ -3004,7 +3004,7 @@
     <!-- Body of a notification when someone votes in a poll. First placeholder is the poll emoji, second placeholder is the name of the voter and third is the poll question -->
     <string name="MessageNotifier_s_voted_in_poll">‏%1$s %2$s در نظرسنجی «%3$s» رأی داد</string>
 
-    <string name="TurnOffContactJoinedNotificationsActivity__turn_off_contact_joined_signal">می‌خواهید اعلان‌های پیوستن مخاطبان به سیگنال را خاموش کنید؟ می‌توانید آن‌ها را دوباره در سیگنال &gt; تنظیمات &gt; اعلان‌ها فعال کنید.</string>
+    <string name="TurnOffContactJoinedNotificationsActivity__turn_off_contact_joined_pirtch">می‌خواهید اعلان‌های پیوستن مخاطبان به سیگنال را خاموش کنید؟ می‌توانید آن‌ها را دوباره در سیگنال &gt; تنظیمات &gt; اعلان‌ها فعال کنید.</string>
 
     <!-- TurnOnNotificationsBottomSheet -->
     <!-- Title for sheet explaining how to turn on app notifications -->
@@ -3032,7 +3032,7 @@
     <string name="NotificationChannel_group_chats">گفتگوها</string>
     <string name="NotificationChannel_missing_display_name">ناشناخته</string>
     <string name="NotificationChannel_voice_notes">یادداشت‌های صوتی</string>
-    <string name="NotificationChannel_contact_joined_signal">مخاطب به سیگنال پیوست</string>
+    <string name="NotificationChannel_contact_joined_pirtch">مخاطب به سیگنال پیوست</string>
     <!-- Toast shown when there is no application available to open the settings -->
     <string name="NotificationChannels__no_activity_available_to_open_notification_channel_settings">هیچ فعالیتی برای باز کردن تنظیمات کانال اعلان‌ها در دسترس نیست.</string>
     <!-- Notification channel name for showing persistent background connection on devices without push notifications -->
@@ -3080,7 +3080,7 @@
     </plurals>
 
     <!-- Message shown when the app requests permission to save media to the device storage, but that permission has been permanently denied by the user. -->
-    <string name="AttachmentSaver__signal_needs_the_storage_permission_in_order_to_write_to_external_storage_but_it_has_been_permanently_denied">سیگنال به منظور ذخیره سازی روی حافظهٔ خارجی نیاز به مجوز حافظه دارد اما اجازه اینکار به طور دائمی رد شده است. لطفاً به تنظیمات برنامه رفته، «مجوزها» را انتخاب کنید و «حافظه» را فعال کنید.</string>
+    <string name="AttachmentSaver__pirtch_needs_the_storage_permission_in_order_to_write_to_external_storage_but_it_has_been_permanently_denied">سیگنال به منظور ذخیره سازی روی حافظهٔ خارجی نیاز به مجوز حافظه دارد اما اجازه اینکار به طور دائمی رد شده است. لطفاً به تنظیمات برنامه رفته، «مجوزها» را انتخاب کنید و «حافظه» را فعال کنید.</string>
 
     <!-- Message explaining that it is not possible to save media to the device storage after the user denied the system save to storage permission. -->
     <string name="AttachmentSaver__unable_to_write_to_external_storage_without_permission">ذخیره کردن بر روی حافظهٔ خارجی بدون مجوزها ممکن نیست</string>
@@ -3107,7 +3107,7 @@
     <string name="ShortcutLauncherActivity_invalid_shortcut">میانبر نامعتبر</string>
 
     <!-- SingleRecipientNotificationBuilder -->
-    <string name="SingleRecipientNotificationBuilder_signal">سیگنال</string>
+    <string name="SingleRecipientNotificationBuilder_pirtch">سیگنال</string>
     <string name="SingleRecipientNotificationBuilder_new_message">پیام جدید</string>
     <string name="SingleRecipientNotificationBuilder_message_request">درخواست تبادل پیام</string>
     <string name="SingleRecipientNotificationBuilder_you">شما</string>
@@ -3183,7 +3183,7 @@
 
     <!-- UnauthorizedReminder -->
     <!-- Message shown in a reminder banner when the user\'s device is no longer registered -->
-    <string name="UnauthorizedReminder_this_is_likely_because_you_registered_your_phone_number_with_Signal_on_a_different_device">این دستگاه دیگر ثبت‌شده نیست. دلیل آن احتمالاً این است که شماره تلفن خود را روی دستگاه دیگری در سیگنال ثبت کرده‌اید.</string>
+    <string name="UnauthorizedReminder_this_is_likely_because_you_registered_your_phone_number_with_Pirtch_on_a_different_device">این دستگاه دیگر ثبت‌شده نیست. دلیل آن احتمالاً این است که شماره تلفن خود را روی دستگاه دیگری در سیگنال ثبت کرده‌اید.</string>
     <!-- Action in reminder banner that will take user to re-register -->
     <string name="UnauthorizedReminder_reregister_action">دستگاه را مجدداْ ثبت کنید</string>
     <!-- Message shown in a reminder banner when this linked device is no longer linked to a primary device -->
@@ -3196,7 +3196,7 @@
 
     <!-- EnclaveFailureReminder -->
     <!-- Banner message to update app to use payments -->
-    <string name="EnclaveFailureReminder_update_signal">برای ادامه استفاده از پرداخت‌ها، سیگنال را به‌روزرسانی کنید. موجودی شما ممکن است به‌روز نباشد.</string>
+    <string name="EnclaveFailureReminder_update_pirtch">برای ادامه استفاده از پرداخت‌ها، سیگنال را به‌روزرسانی کنید. موجودی شما ممکن است به‌روز نباشد.</string>
     <!-- Banner button to update now -->
 
     <string name="WebRtcCallActivity__answered_on_a_linked_device">برروی دستگاه پیوند داده شده پاسخ داده شد.</string>
@@ -3238,13 +3238,13 @@
     <string name="change_passphrase_activity__repeat_new_passphrase">گذرواژهٔ قدیمی</string>
 
     <!-- contact_selection_activity -->
-    <string name="contact_selection_activity__invite_to_signal">دعوت به سیگنال</string>
+    <string name="contact_selection_activity__invite_to_pirtch">دعوت به سیگنال</string>
     <string name="contact_selection_activity__new_group">گروه جدید</string>
     <!-- Row item title for refreshing contacts -->
     <string name="contact_selection_activity__refresh_contacts">تازه‌سازی مخاطبان</string>
     <!-- Row item description for refreshing contacts -->
     <string name="contact_selection_activity__missing_someone">کسی از قلم افتاده است؟ تازه‌سازی کنید</string>
-    <!-- Row item title for finding people on Signal via your contacts -->
+    <!-- Row item title for finding people on Pirtch via your contacts -->
     <string name="contact_selection_activity__find_people_you_know">آشنایان خود را در سیگنال پیدا کنید</string>
     <!-- Row item description asking users for access to their contacts to find people they know -->
     <string name="contact_selection_activity__allow_access_to_contacts">اجازه دسترسی به مخاطبان</string>
@@ -3264,15 +3264,15 @@
     <string name="SingleContactSelectionActivity_contact_photo">تصویر مخاطب</string>
 
     <!-- ContactSelectionListFragment-->
-    <string name="ContactSelectionListFragment_signal_requires_the_contacts_permission_in_order_to_display_your_contacts">سیگنال برای نشان دادن مخاطبین شما نیاز به دسترسی مخاطبین دارد، اما این دسترسی داده نشده است. لطفاً به بخش مدیریت برنامه‌ها در تنظیمات تلفن همراه خود رفته، در بخش «مجوزها» گزینهٔ «مخاطبین» را فعال کنید.</string>
+    <string name="ContactSelectionListFragment_pirtch_requires_the_contacts_permission_in_order_to_display_your_contacts">سیگنال برای نشان دادن مخاطبین شما نیاز به دسترسی مخاطبین دارد، اما این دسترسی داده نشده است. لطفاً به بخش مدیریت برنامه‌ها در تنظیمات تلفن همراه خود رفته، در بخش «مجوزها» گزینهٔ «مخاطبین» را فعال کنید.</string>
     <string name="ContactSelectionListFragment_error_retrieving_contacts_check_your_network_connection">خطا در بازیابی مخاطبین، اتصال اینترنت خود را بررسی کنید</string>
     <string name="ContactSelectionListFragment_username_not_found">نام کاربری یافت نشد</string>
-    <string name="ContactSelectionListFragment_s_is_not_a_signal_user">"\"%1$s\" کاربر سیگنال نیست. لطفاً نام کاربری را بررسی کرده و دوباره تلاش کنید."</string>
+    <string name="ContactSelectionListFragment_s_is_not_a_pirtch_user">"\"%1$s\" کاربر سیگنال نیست. لطفاً نام کاربری را بررسی کرده و دوباره تلاش کنید."</string>
     <string name="ContactSelectionListFragment_you_do_not_need_to_add_yourself_to_the_group">نیازی نیست که خود را به گروه اضافه کنید</string>
     <string name="ContactSelectionListFragment_maximum_group_size_reached">به حداکثر اندازهٔ گروه رسیدید</string>
-    <string name="ContactSelectionListFragment_signal_groups_can_have_a_maximum_of_s_members">گروه‌های سیگنال می‌توانند حداکثر %1$s عضو داشته باشند.</string>
+    <string name="ContactSelectionListFragment_pirtch_groups_can_have_a_maximum_of_s_members">گروه‌های سیگنال می‌توانند حداکثر %1$s عضو داشته باشند.</string>
     <string name="ContactSelectionListFragment_recommended_member_limit_reached">به محدودیت توصیه شدهٔ تعداد اعضا رسیدید</string>
-    <string name="ContactSelectionListFragment_signal_groups_perform_best_with_s_members_or_fewer">گروه‌های سیگنال با %1$s عضو یا کمتر به بهترین شکل عمل می‌کنند. افزودن اعضای بیشتر باعث بوجود آمدن تأخیر در ارسال و دریافت پیام‌ها خواهد شد.</string>
+    <string name="ContactSelectionListFragment_pirtch_groups_perform_best_with_s_members_or_fewer">گروه‌های سیگنال با %1$s عضو یا کمتر به بهترین شکل عمل می‌کنند. افزودن اعضای بیشتر باعث بوجود آمدن تأخیر در ارسال و دریافت پیام‌ها خواهد شد.</string>
     <plurals name="ContactSelectionListFragment_d_members">
         <item quantity="one">%1$d عضو</item>
         <item quantity="other">%1$d عضو</item>
@@ -3285,9 +3285,9 @@
     <string name="ContactSelectionListFragment_allow_access_contacts">اجازه دسترسی به مخاطبان</string>
     <!-- Dialog description that will explain the steps needed to give contact permissions -->
     <string name="ContactSelectionListFragment_to_find_people">برای پیدا کردن آشنایان در سیگنال:</string>
-    <!-- Text on button prompting users to give Signal contact permissions -->
+    <!-- Text on button prompting users to give Pirtch contact permissions -->
     <string name="ContactSelectionListFragment__allow_access">اجازۀ دسترسی بدهید</string>
-    <!-- Text on button to dismiss Signal\'s request for contact permissions -->
+    <!-- Text on button to dismiss Pirtch\'s request for contact permissions -->
     <string name="ContactSelectionListFragment__no_thanks">نه ممنون</string>
     <!-- Text asking for user\'s contact permission -->
     <string name="ContactSelectionListFragment__allow_access_to_your_contacts_encrypted">اجازه دسترسی به مخاطبان خود را بدهید. مخاطبان شما رمزگذاری‌شده و برای سرویس سیگنال قابل‌مشاهده نیستند.</string>
@@ -3449,7 +3449,7 @@
     <string name="EnableCallNotificationSettingsDialog__everything_looks_good_now">همه چیز حالا خوب بنظر می‌رسد!</string>
     <string name="EnableCallNotificationSettingsDialog__to_receive_call_notifications_tap_here_and_turn_on_show_notifications">برای دریافت اعلان‌ها‌ی تماس، اینجا ضربه بزنید و «نمایش اعلان‌ها‌» را روشن کنید.</string>
     <string name="EnableCallNotificationSettingsDialog__to_receive_call_notifications_tap_here_and_turn_on_notifications">برای دریافت اعلان‌ها‌ی تماس، اینجا ضربه بزنید و اعلان‌ها را روشن کنید و مطمئن شوید صدا و پاپ‌آپ فعال شده‌ اند.</string>
-    <!-- Message shown when Signal determines potential issues with getting call notifications and how to fix it -->
+    <!-- Message shown when Pirtch determines potential issues with getting call notifications and how to fix it -->
     <string name="EnableCallNotificationSettingsDialog__to_receive_call_notifications_tap_here_and_enable_background_activity_in_battery_settings">برای دریافت اعلان‌ها‌ی تماس، اینجا ضربه بزنید و فعالیت پس‌زمینه را در تنظیمات «باتری» فعال کنید. </string>
     <string name="EnableCallNotificationSettingsDialog__settings">تنظیمات</string>
     <string name="EnableCallNotificationSettingsDialog__to_receive_call_notifications_tap_settings_and_turn_on_show_notifications">برای دریافت اعلان‌ها‌ی تماس، روی تنظیمات ضربه بزنید و «نمایش اعلان‌ها» را روشن کنید.</string>
@@ -3648,7 +3648,7 @@
   <!-- Removed by excludeNonTranslatables <string name="HelpFragment__link__faq" translatable="false">https://support.signal.org</string> -->
     <!-- Heading used within support email that lists additional information to help with debugging -->
     <string name="HelpFragment__support_info">اطلاعات پشتیبانی</string>
-    <string name="HelpFragment__signal_android_support_request">درخواست پشتیبانی برای سیگنال اندروید</string>
+    <string name="HelpFragment__pirtch_android_support_request">درخواست پشتیبانی برای سیگنال اندروید</string>
   <!-- Removed by excludeNonTranslatables <string name="HelpFragment__debug_log" translatable="false">Debug Log:</string> -->
     <string name="HelpFragment__could_not_upload_logs">بارگذاری گزارش‌ها موفق نبود</string>
     <string name="HelpFragment__please_be_as_descriptive_as_possible">توصیف هر چه بهتر شما، به ما در فهم اشکال کمک خواهد کرد.</string>
@@ -3669,7 +3669,7 @@
         <item>سایر</item>
     </string-array>
     <!-- Subject of email when submitting debug logs to help debug slow notifications -->
-    <string name="DebugLogsPromptDialogFragment__signal_android_support_request">گزارش ارسالی رفع عیب سیگنال اندروید</string>
+    <string name="DebugLogsPromptDialogFragment__pirtch_android_support_request">گزارش ارسالی رفع عیب سیگنال اندروید</string>
     <!-- Action to submit logs and take user to send an e-mail -->
     <string name="DebugLogsPromptDialogFragment__submit">ارسال</string>
     <!-- Action to decline to submit logs -->
@@ -3720,7 +3720,7 @@
     <string name="preferences__notifications">اعلان‌ها</string>
     <string name="preferences__led_color_unknown">ناشناخته</string>
     <string name="preferences__silent">بی‌صدا</string>
-    <string name="preferences__donate_to_signal">اهدای کمک مالی به سیگنال</string>
+    <string name="preferences__donate_to_pirtch">اهدای کمک مالی به سیگنال</string>
     <!-- Preference label for stories -->
     <string name="preferences__stories">استوری‌ها</string>
     <string name="preferences__payments">پرداخت‌ها</string>
@@ -3758,7 +3758,7 @@
 
     <!-- Displayed on a welcome screen for payments -->
     <string name="PaymentsHomeFragment_introducing_payments">معرفی پرداخت‌ها</string>
-    <string name="PaymentsHomeFragment__use_signal_to_send_and_receive">از سیگنال برای ارسال و دریافت MobileCoin، یک ارز دیجیتال متمرکز بر حریم خصوصی، استفاده کنید. برای شروع فعال‌سازی کنید.</string>
+    <string name="PaymentsHomeFragment__use_pirtch_to_send_and_receive">از سیگنال برای ارسال و دریافت MobileCoin، یک ارز دیجیتال متمرکز بر حریم خصوصی، استفاده کنید. برای شروع فعال‌سازی کنید.</string>
     <string name="PaymentsHomeFragment__activate_payments">فعال کردن پرداخت‌ها</string>
     <string name="PaymentsHomeFragment__activating_payments">فعال کردن پرداخت‌ها…</string>
     <string name="PaymentsHomeFragment__restore_payments_account">بازیابی حساب کاربری پرداخت‌ها</string>
@@ -3793,7 +3793,7 @@
     <string name="PaymentsHomeFragment__details">جزئیات</string>
   <!-- Removed by excludeNonTranslatables <string name="PaymentsHomeFragment__learn_more__activate_payments" translatable="false">https://support.signal.org/hc/articles/360057625692#payments_activate</string> -->
     <!-- Displayed as a description in a dialog when the user tries to activate payments -->
-    <string name="PaymentsHomeFragment__you_can_use_signal_to_send_and">می‌توانید برای ارسال و دریافت MobileCoin از سیگنال استفاده کنید. همه پرداخت‌ها مشمول شرایط استفاده MobileCoins و کیف پول MobileCoin هستند. ممکن است با مشکلاتی مواجه شوید و پرداخت‌ها یا موجودی‌هایی که از دست بدهید قابل بازیابی نخواهند بود. </string>
+    <string name="PaymentsHomeFragment__you_can_use_pirtch_to_send_and">می‌توانید برای ارسال و دریافت MobileCoin از سیگنال استفاده کنید. همه پرداخت‌ها مشمول شرایط استفاده MobileCoins و کیف پول MobileCoin هستند. ممکن است با مشکلاتی مواجه شوید و پرداخت‌ها یا موجودی‌هایی که از دست بدهید قابل بازیابی نخواهند بود. </string>
     <string name="PaymentsHomeFragment__activate">فعال کردن</string>
     <string name="PaymentsHomeFragment__view_mobile_coin_terms">مشاهدهٔ شرایط MobileCoin</string>
     <string name="PaymentsHomeFragment__payments_not_available">پرداخت‌ها در سیگنال دیگر در دسترس نیستند. شما هنوز می‌توانید به صرافی انتقال اعتبار دهید ولی دیگر نمی‌توانید پرداخت‌ها را دریافت یا اعتبار اضافه کنید.</string>
@@ -3879,9 +3879,9 @@
     <string name="PaymentsTransferFragment__next">بعدی</string>
     <string name="PaymentsTransferFragment__invalid_address">نشانی نامعتبر</string>
     <string name="PaymentsTransferFragment__check_the_wallet_address">نشانی کیف پولی که را که در حال تلاش برای انتقال به آن هستید را بررسی کنید و دوباره امتحان کنید.</string>
-    <string name="PaymentsTransferFragment__you_cant_transfer_to_your_own_signal_wallet_address">شما نمی‌توانید به نشانی کیف پول سیگنال خودتان انتقال دهید. نشانی کیف پول حساب خود در یک صرافی پشتیبانی شده را وارد نمایید.</string>
-    <string name="PaymentsTransferFragment__to_scan_a_qr_code_signal_needs">برای اسکن کردن یک کد QR، سیگنال به دسترسی دوربین نیاز دارد.</string>
-    <string name="PaymentsTransferFragment__to_scan_a_qr_code_signal_needs_access_to_the_camera">برای اسکن کردن یک کد QR، سیگنال به دسترسی دوربین نیاز دارد.</string>
+    <string name="PaymentsTransferFragment__you_cant_transfer_to_your_own_pirtch_wallet_address">شما نمی‌توانید به نشانی کیف پول سیگنال خودتان انتقال دهید. نشانی کیف پول حساب خود در یک صرافی پشتیبانی شده را وارد نمایید.</string>
+    <string name="PaymentsTransferFragment__to_scan_a_qr_code_pirtch_needs">برای اسکن کردن یک کد QR، سیگنال به دسترسی دوربین نیاز دارد.</string>
+    <string name="PaymentsTransferFragment__to_scan_a_qr_code_pirtch_needs_access_to_the_camera">برای اسکن کردن یک کد QR، سیگنال به دسترسی دوربین نیاز دارد.</string>
 
     <!-- PaymentsTransferQrScanFragment -->
     <string name="PaymentsTransferQrScanFragment__scan_address_qr_code">اسکن کردن کد QR نشانی</string>
@@ -3940,7 +3940,7 @@
 
     <!-- BiometricDeviceAuthentication -->
     <!-- Biometric/Device authentication prompt title -->
-    <string name="BiometricDeviceAuthentication__signal">سیگنال</string>
+    <string name="BiometricDeviceAuthentication__pirtch">سیگنال</string>
 
 
     <!-- CurrencyAmountFormatter_s_at_s -->
@@ -3996,7 +3996,7 @@
     <!-- Menu item on a message in a group chat. Opens the 1:1 chat with the person who sent the message, with that message quoted and ready to reply to. -->
     <string name="conversation_selection__menu_reply_directly">Reply directly</string>
     <!-- Toast shown after tapping "Reply directly" on a group message whose author can\'t receive direct replies -->
-    <string name="ConversationFragment_reply_directly_not_supported">This person is on a version of Signal that does not support direct replies</string>
+    <string name="ConversationFragment_reply_directly_not_supported">This person is on a version of Pirtch that does not support direct replies</string>
     <!-- Button to edit a message; Action item with hyphenation. Translation can use soft hyphen - Unicode U+00AD -->
     <string name="conversation_selection__menu_edit">ویرایش</string>
     <!-- Button to save a message attachment (image, file etc.); Action item with hyphenation. Translation can use soft hyphen - Unicode U+00AD  -->
@@ -4172,7 +4172,7 @@
 
     <!-- KbsSplashFragment -->
     <string name="KbsSplashFragment__introducing_pins">معرفی پین‌ها</string>
-    <string name="KbsSplashFragment__pins_keep_information_stored_with_signal_encrypted">پین‌ها اطلاعات ذخیره شدهٔ سمت سیگنال را رمزگذاری شده نگاه می‌دارند تا فقط شما بتوانید به آن‌ها دسترسی داشته باشید. پروفایل شما، تنظیمات و مخاطبین هنگام نصب مجدد بازیابی خواهند شد. برای باز کردن برنامه به پین احتیاج نخواهید داشت.</string>
+    <string name="KbsSplashFragment__pins_keep_information_stored_with_pirtch_encrypted">پین‌ها اطلاعات ذخیره شدهٔ سمت سیگنال را رمزگذاری شده نگاه می‌دارند تا فقط شما بتوانید به آن‌ها دسترسی داشته باشید. پروفایل شما، تنظیمات و مخاطبین هنگام نصب مجدد بازیابی خواهند شد. برای باز کردن برنامه به پین احتیاج نخواهید داشت.</string>
     <string name="KbsSplashFragment__learn_more">اطلاعات بیشتر</string>
   <!-- Removed by excludeNonTranslatables <string name="KbsSplashFragment__learn_more_link" translatable="false">https://support.signal.org/hc/articles/360007059792</string> -->
     <string name="KbsSplashFragment__registration_lock_equals_pin">قفل ثبت‌نام = پین</string>
@@ -4183,7 +4183,7 @@
     <string name="KbsSplashFragment__disable_pin">غیرفعال کردن پین</string>
 
     <!-- KBS Reminder Dialog -->
-    <string name="KbsReminderDialog__enter_your_signal_pin">پین سیگنال خود را وارد کنید</string>
+    <string name="KbsReminderDialog__enter_your_pirtch_pin">پین سیگنال خود را وارد کنید</string>
     <string name="KbsReminderDialog__to_help_you_memorize_your_pin">برای کمک به شما در به‌خاطرسپاری پین، آن را به صورت دوره‌ای از شما می‌پرسیم. با گذر زمان این‌ کار را کمتر انجام خواهیم داد.</string>
     <string name="KbsReminderDialog__skip">رد کردن</string>
     <string name="KbsReminderDialog__submit">ارسال</string>
@@ -4236,30 +4236,30 @@
 
     <!-- KBS Megaphone -->
     <string name="KbsMegaphone__create_a_pin">یک پین جدید ایجاد کنید</string>
-    <string name="KbsMegaphone__pins_keep_information_thats_stored_with_signal_encrytped">پین‌ها اطلاعات ذخیره شده در سیگنال را رمزگذاری می‌کنند.</string>
+    <string name="KbsMegaphone__pins_keep_information_thats_stored_with_pirtch_encrytped">پین‌ها اطلاعات ذخیره شده در سیگنال را رمزگذاری می‌کنند.</string>
     <string name="KbsMegaphone__create_pin">ایجاد پین</string>
 
     <!-- CallNotificationBuilder -->
-    <!-- Displayed in a notification when a Signal voice call is ringing -->
-    <string name="CallNotificationBuilder__incoming_signal_voice_call">تماس صوتی ورودی سیگنال</string>
-    <!-- Displayed in a notification when a Signal video call is ringing -->
-    <string name="CallNotificationBuilder__incoming_signal_video_call">تماس تصویری ورودی سیگنال</string>
-    <!-- Displayed in a notification when a Signal group call is ringing -->
-    <string name="CallNotificationBuilder__incoming_signal_group_call">تماس ورودی گروهی سیگنال</string>
-    <!-- Displayed in a notification when a Signal voice call is in progress -->
-    <string name="CallNotificationBuilder__ongoing_signal_voice_call">تماس تصویری سیگنال در جریان است</string>
-    <!-- Displayed in a notification when a Signal video call is in progress -->
-    <string name="CallNotificationBuilder__ongoing_signal_video_call">تماس تصویری سیگنال در جریان است</string>
-    <!-- Displayed in a notification when a Signal group call is in progress -->
-    <string name="CallNotificationBuilder__ongoing_signal_group_call">تماس گروهی سیگنال در جریان است</string>
+    <!-- Displayed in a notification when a Pirtch voice call is ringing -->
+    <string name="CallNotificationBuilder__incoming_pirtch_voice_call">تماس صوتی ورودی سیگنال</string>
+    <!-- Displayed in a notification when a Pirtch video call is ringing -->
+    <string name="CallNotificationBuilder__incoming_pirtch_video_call">تماس تصویری ورودی سیگنال</string>
+    <!-- Displayed in a notification when a Pirtch group call is ringing -->
+    <string name="CallNotificationBuilder__incoming_pirtch_group_call">تماس ورودی گروهی سیگنال</string>
+    <!-- Displayed in a notification when a Pirtch voice call is in progress -->
+    <string name="CallNotificationBuilder__ongoing_pirtch_voice_call">تماس تصویری سیگنال در جریان است</string>
+    <!-- Displayed in a notification when a Pirtch video call is in progress -->
+    <string name="CallNotificationBuilder__ongoing_pirtch_video_call">تماس تصویری سیگنال در جریان است</string>
+    <!-- Displayed in a notification when a Pirtch group call is in progress -->
+    <string name="CallNotificationBuilder__ongoing_pirtch_group_call">تماس گروهی سیگنال در جریان است</string>
 
     <string name="CallNotificationBuilder_connecting">در حال اتصال…</string>
-    <!-- Notification title shown when Signal needs to be opened to use the microphone during a call -->
-    <string name="CallNotificationBuilder__open_signal">باز کردن سیگنال</string>
-    <!-- Notification body shown when a call was answered from a watch or other device but Signal needs microphone permission before it can connect -->
-    <string name="CallNotificationBuilder__to_answer_this_call_allow_signal_access_to_your_microphone">برای پاسخ به این تماس، به سیگنال اجازه دسترسی به میکروفون خود را بدهید.</string>
-    <!-- Notification body shown during a call when Android blocked microphone access because Signal was in the background -->
-    <string name="CallNotificationBuilder__the_other_person_cant_hear_you_until_you_open_signal">تا زمانی که سیگنال را باز نکنید، طرف مقابل نمی‌تواند صدایتان را بشنود.</string>
+    <!-- Notification title shown when Pirtch needs to be opened to use the microphone during a call -->
+    <string name="CallNotificationBuilder__open_pirtch">باز کردن سیگنال</string>
+    <!-- Notification body shown when a call was answered from a watch or other device but Pirtch needs microphone permission before it can connect -->
+    <string name="CallNotificationBuilder__to_answer_this_call_allow_pirtch_access_to_your_microphone">برای پاسخ به این تماس، به سیگنال اجازه دسترسی به میکروفون خود را بدهید.</string>
+    <!-- Notification body shown during a call when Android blocked microphone access because Pirtch was in the background -->
+    <string name="CallNotificationBuilder__the_other_person_cant_hear_you_until_you_open_pirtch">تا زمانی که سیگنال را باز نکنید، طرف مقابل نمی‌تواند صدایتان را بشنود.</string>
     <string name="enter_backup_passphrase_dialog__backup_passphrase">گذرواژهٔ پشتیبان‌</string>
     <string name="backup_enable_dialog__backups_will_be_saved_to_external_storage_and_encrypted_with_the_passphrase_below_you_must_have_this_passphrase_in_order_to_restore_a_backup">پشتیبان‌ها روی یک حافظهٔ خارجی ذخیره و با گذرواژهٔ زیر رمزگذاری خواهند شد. شما برای بازیابی پشتیبان خود باید گذرواژهٔ زیر را داشته باشید.</string>
     <string name="backup_enable_dialog__you_must_have_this_passphrase">شما باید این گذرواژه را برای بازیابی پشتیبان داشته باشید.</string>
@@ -4283,9 +4283,9 @@
     <string name="BackupDialog_verify">تأیید</string>
     <string name="BackupDialog_you_successfully_entered_your_backup_passphrase">گذرواژهٔ پشتیبان با موفقیت وارد شد</string>
     <string name="BackupDialog_passphrase_was_not_correct">گذرواژه نادرست بود</string>
-    <string name="LocalBackupJob_creating_signal_backup">در حال ایجاد پشتیبان سیگنال…</string>
+    <string name="LocalBackupJob_creating_pirtch_backup">در حال ایجاد پشتیبان سیگنال…</string>
     <!-- Title for progress notification shown in a system notification while verifying a recent backup. -->
-    <string name="LocalBackupJob_verifying_signal_backup">در حال تایید پشتیبان Signal…</string>
+    <string name="LocalBackupJob_verifying_pirtch_backup">در حال تایید پشتیبان Pirtch…</string>
     <string name="LocalBackupJobApi29_backup_failed">پشتیبان‌گیری ناموفق بود</string>
     <string name="LocalBackupJobApi29_your_backup_directory_has_been_deleted_or_moved">آدرس ذخیره‌سازی پشتیبان شما پاک شده یا به جای دیگری انتقال یافته است.</string>
     <string name="LocalBackupJobApi29_your_backup_file_is_too_large">حجم فایل پشتیبان شما برای نگهداری در این محل زیاد است.</string>
@@ -4313,13 +4313,13 @@
     <string name="RegistrationActivity_error_connecting_to_service">خطا در برقراری ارتباط با سرویس</string>
     <string name="preferences_chats__backups">نسخه‌های پشتیبان</string>
 
-    <!-- Title text shown when Signal is locked and needs to be unlocked -->
-    <string name="prompt_passphrase_activity__unlock_signal">باز کردن قفل سیگنال</string>
-    <!-- Description text explaining how to unlock Signal -->
+    <!-- Title text shown when Pirtch is locked and needs to be unlocked -->
+    <string name="prompt_passphrase_activity__unlock_pirtch">باز کردن قفل سیگنال</string>
+    <!-- Description text explaining how to unlock Pirtch -->
     <string name="prompt_passphrase_activity__use_your_android_device">از تنظیمات قفل دستگاه اندروید خود برای باز کردن قفل سیگنال استفاده کنید.</string>
-    <!-- Text shown in a dialog that further explains how to unlock Signal by using the same unlocking methods that are used to unlock their own device -->
+    <!-- Text shown in a dialog that further explains how to unlock Pirtch by using the same unlocking methods that are used to unlock their own device -->
     <string name="prompt_passphrase_activity__screen_lock_is_on">قفل صفحه روشن است و سیگنال با تنظیمات قفل دستگاه شما ایمن شده است. قفل سیگنال را به همان روشی باز کنید که معمولاً قفل گوشی خود را باز می‌کنید، مثل باز کردن قفل با چهره، باز کردن قفل با اثر انگشت، پین، رمز عبور یا الگو.</string>
-    <!-- Button in a dialog that will contact Signal support if pressed -->
+    <!-- Button in a dialog that will contact Pirtch support if pressed -->
     <string name="prompt_passphrase_activity__contact_support">ارتباط با پشتیبانی</string>
     <!-- Button text to try again after unlocking has previously failed -->
     <string name="prompt_passphrase_activity__try_again">دوباره امتحان کنید</string>
@@ -4340,7 +4340,7 @@
     <string name="LinkedDeviceAccountSettingsFragment__this_is_a_linked_device">این یک دستگاه متصل است</string>
     <!-- Body of an informational card explaining that account settings must be managed from the primary device -->
     <string name="LinkedDeviceAccountSettingsFragment__to_manage_your_account_settings">برای مدیریت تنظیمات حساب، برنامه سیگنال را در دستگاه اصلی‌تان باز کنید.</string>
-    <!-- Title of a settings row that deletes all Signal data from this linked device -->
+    <!-- Title of a settings row that deletes all Pirtch data from this linked device -->
     <string name="LinkedDeviceAccountSettingsFragment__delete_app_data">حذف اطلاعات برنامه</string>
     <!-- Subtitle of the delete app data row explaining what it does -->
     <string name="LinkedDeviceAccountSettingsFragment__this_will_remove_all_data">این کار تمام اطلاعات برنامه سیگنال را در این دستگاه حذف می‌کند.</string>
@@ -4363,7 +4363,7 @@
 
     <!-- TransferOrRestoreFragment -->
     <string name="TransferOrRestoreFragment__transfer_or_restore_account">انتقال یا بازیابی حساب کاربری</string>
-    <string name="TransferOrRestoreFragment__if_you_have_previously_registered_a_signal_account">اگر از قبل یک حساب کاربری سیگنال باز کرده‌اید، می‌توانید حساب کاربری و پیام‌های خود را انتقال داده یا بازیابی کنید</string>
+    <string name="TransferOrRestoreFragment__if_you_have_previously_registered_a_pirtch_account">اگر از قبل یک حساب کاربری سیگنال باز کرده‌اید، می‌توانید حساب کاربری و پیام‌های خود را انتقال داده یا بازیابی کنید</string>
     <string name="TransferOrRestoreFragment__transfer_from_android_device">انتقال از دستگاه اندروید</string>
     <string name="TransferOrRestoreFragment__transfer_your_account_and_messages_from_your_old_android_device">حساب کاربری و پیام‌های خود را از دستگاه اندروید قدیمی خود انتقال دهید. به دسترسی به دستگاه قدیمی خود نیاز دارید.</string>
     <string name="TransferOrRestoreFragment__restore_your_messages_from_a_local_backup">پیام‌های خود را از یک پشتیبان محلی بازیابی کنید. اگر هم‌اکنون بازیابی نکنید، در آینده قادر به بازیابی نخواهید بود.</string>
@@ -4375,9 +4375,9 @@
 
     <!-- OldDeviceTransferSetupFragment -->
     <string name="OldDeviceTransferSetup__searching_for_new_android_device">در جستجوی دستگاه اندروید جدید…</string>
-    <string name="OldDeviceTransferSetup__signal_needs_the_location_permission_to_discover_and_connect_with_your_new_device">سیگنال به مجوز مکان برای کشف و اتصال به دستگاه اندروید جدید شما نیاز دارد.</string>
-    <string name="OldDeviceTransferSetup__signal_needs_location_services_enabled_to_discover_and_connect_with_your_new_device">سیگنال به سرویس‌های مکان فعال برای کشف و اتصال به دستگاه اندروید جدید شما نیاز دارد.</string>
-    <string name="OldDeviceTransferSetup__signal_needs_wifi_on_to_discover_and_connect_with_your_new_device">سیگنال به Wi-Fi روشن برای کشف و اتصال به دستگاه اندروید جدید شما نیاز دارد. Wi-Fi باید روشن بماند ولی لازم نیست به یک شبکهٔ Wi-Fi متصل باشد.</string>
+    <string name="OldDeviceTransferSetup__pirtch_needs_the_location_permission_to_discover_and_connect_with_your_new_device">سیگنال به مجوز مکان برای کشف و اتصال به دستگاه اندروید جدید شما نیاز دارد.</string>
+    <string name="OldDeviceTransferSetup__pirtch_needs_location_services_enabled_to_discover_and_connect_with_your_new_device">سیگنال به سرویس‌های مکان فعال برای کشف و اتصال به دستگاه اندروید جدید شما نیاز دارد.</string>
+    <string name="OldDeviceTransferSetup__pirtch_needs_wifi_on_to_discover_and_connect_with_your_new_device">سیگنال به Wi-Fi روشن برای کشف و اتصال به دستگاه اندروید جدید شما نیاز دارد. Wi-Fi باید روشن بماند ولی لازم نیست به یک شبکهٔ Wi-Fi متصل باشد.</string>
     <string name="OldDeviceTransferSetup__sorry_it_appears_your_device_does_not_support_wifi_direct">متأسفانه، به نظر می‌رسد این دستگاه از Wi-Fi Direct پشتیبانی نمی‌کند. سیگنال از Wi-Fi Direct برای کشف و اتصال به دستگاه قدیمی اندروید شما استفاده می‌کند. شما هنوز می‌توانید برای بازگرداندن حساب کاربری‌تان در دستگاه اندروید جدید خود یک پشتیبان ایجاد کنید.</string>
     <string name="OldDeviceTransferSetup__create_a_backup">ایجاد یک پشتیبان</string>
     <string name="OldDeviceTransferSetup__an_unexpected_error_occurred_while_attempting_to_connect_to_your_old_device">یک خطای غیرمنتظره حین تلاش برای اتصال به دستگاه اندروید جدید شما رخ داد.</string>
@@ -4432,7 +4432,7 @@
     <!-- OldDeviceTransferInstructionsFragment -->
     <string name="OldDeviceTransferInstructions__transfer_account">انتقال حساب کاربری</string>
     <string name="OldDeviceTransferInstructions__first_bullet">۱.</string>
-    <string name="OldDeviceTransferInstructions__download_signal_on_your_new_android_device">سیگنال را روی دستگاه اندروید جدید خود بارگیری کنید</string>
+    <string name="OldDeviceTransferInstructions__download_pirtch_on_your_new_android_device">سیگنال را روی دستگاه اندروید جدید خود بارگیری کنید</string>
     <string name="OldDeviceTransferInstructions__second_bullet">۲.</string>
     <string name="OldDeviceTransferInstructions__tap_on_transfer_or_restore_account">"روی «انتقال یا بازیابی حساب کاربری» ضربه بزنید"</string>
     <string name="OldDeviceTransferInstructions__third_bullet">۳.</string>
@@ -4449,7 +4449,7 @@
 
     <!-- OldDeviceTransferComplete -->
     <string name="OldDeviceTransferComplete__go_to_your_new_device">به دستگاه جدیدتان بروید</string>
-    <string name="OldDeviceTransferComplete__your_signal_data_has_Been_transferred_to_your_new_device">داده‌های سیگنال شما به دستگاه جدید شما انتقال داده شده‌اند. برای تکمیل فرایند انتقال، شما باید ثبت‌نام را در دستگاه جدید خود ادامه دهید.</string>
+    <string name="OldDeviceTransferComplete__your_pirtch_data_has_Been_transferred_to_your_new_device">داده‌های سیگنال شما به دستگاه جدید شما انتقال داده شده‌اند. برای تکمیل فرایند انتقال، شما باید ثبت‌نام را در دستگاه جدید خود ادامه دهید.</string>
     <string name="OldDeviceTransferComplete__close">بستن</string>
 
     <!-- NewDeviceTransferComplete -->
@@ -4465,7 +4465,7 @@
 
     <!-- OldDeviceTransferLockedDialog -->
     <string name="OldDeviceTransferLockedDialog__complete_registration_on_your_new_device">ثبت‌نام را در دستگاه جدید خود کامل کنید</string>
-    <string name="OldDeviceTransferLockedDialog__your_signal_account_has_been_transferred_to_your_new_device">حساب کاربری سیگنال شما به دستگاه جدید شما انتقال یافت، اما برای ادامه باید ثبت‌نام را در آن کامل کنید. سیگنال روی این دستگاه غیرفعال خواهد بود.</string>
+    <string name="OldDeviceTransferLockedDialog__your_pirtch_account_has_been_transferred_to_your_new_device">حساب کاربری سیگنال شما به دستگاه جدید شما انتقال یافت، اما برای ادامه باید ثبت‌نام را در آن کامل کنید. سیگنال روی این دستگاه غیرفعال خواهد بود.</string>
     <string name="OldDeviceTransferLockedDialog__done">انجام شد</string>
     <string name="OldDeviceTransferLockedDialog__cancel_and_activate_this_device">لغو و فعال کردن این دستگاه</string>
 
@@ -4505,11 +4505,11 @@
     <string name="RemoveFromGroupDialog__remove_s_and_delete_group_messages">Remove \"%1$s\" and delete group messages from their device?</string>
     <!-- Body of dialog confirming an admin wants to remove a member and delete the group\'s messages from the member\'s devices. Placeholder is the group name -->
     <string name="RemoveFromGroupDialog__this_will_delete_all_messages">This will delete all messages, call logs, stories, and the member list from \"%1$s\" on their device. The group name and who removed them will remain.</string>
-    <!-- Dialog message shown when the member\'s Signal version does not support deleting group messages on removal -->
+    <!-- Dialog message shown when the member\'s Pirtch version does not support deleting group messages on removal -->
     <string name="RemoveFromGroupDialog__delete_messages_is_not_available">Delete messages is not available for this user.</string>
-    <!-- Dialog button that opens the Signal support site from the dialog saying deleting messages is not available for a member -->
+    <!-- Dialog button that opens the Pirtch support site from the dialog saying deleting messages is not available for a member -->
     <string name="RemoveFromGroupDialog__learn_more">Learn more</string>
-    <!-- Dialog button to remove a member from a group without deleting messages, shown when the member\'s Signal version does not support deleting group messages on removal -->
+    <!-- Dialog button to remove a member from a group without deleting messages, shown when the member\'s Pirtch version does not support deleting group messages on removal -->
     <string name="RemoveFromGroupDialog__remove_anyway">Remove anyway</string>
 
     <string name="GroupRecipientListItem_admin">مدیر</string>
@@ -4531,7 +4531,7 @@
     <!-- GroupLinkBottomSheetDialogFragment -->
     <string name="GroupLinkBottomSheet_share_hint_requiring_approval">هرکسی با این پیوند می‌تواند نام و عکس گروه را مشاهده کند و درخواست پیوستن بدهد. فقط با کسانی که اعتماد دارید به اشتراک بگذارید.</string>
     <string name="GroupLinkBottomSheet_share_hint_not_requiring_approval">هرکسی با این پیوند می‌تواند نام و عکس گروه را مشاهده کند و به گروه بپیوندد. فقط با کسانی که اعتماد دارید به اشتراک بگذارید.</string>
-    <string name="GroupLinkBottomSheet_share_via_signal">اشتراک‌گذاری از طریق سیگنال</string>
+    <string name="GroupLinkBottomSheet_share_via_pirtch">اشتراک‌گذاری از طریق سیگنال</string>
     <string name="GroupLinkBottomSheet_copy">کپی</string>
     <string name="GroupLinkBottomSheet_qr_code">کد QR</string>
     <string name="GroupLinkBottomSheet_share">اشتراک‌گذاری</string>
@@ -4863,7 +4863,7 @@
     <string name="ChangeNumberConfirmFragment__edit_number">ویرایش شماره</string>
 
     <!-- ChangeNumberRegistrationLockFragment -->
-    <string name="ChangeNumberRegistrationLockFragment__signal_change_number_need_help_with_pin_for_android_v2_pin">تغییر شمارهٔ سیگنال - نیاز به راهنمایی برای پین اندروید (پین v2)</string>
+    <string name="ChangeNumberRegistrationLockFragment__pirtch_change_number_need_help_with_pin_for_android_v2_pin">تغییر شمارهٔ سیگنال - نیاز به راهنمایی برای پین اندروید (پین v2)</string>
 
     <!-- ChangeNumberPinDiffersFragment -->
     <string name="ChangeNumberPinDiffersFragment__pins_do_not_match">پین‌ها مطابقت ندارند</string>
@@ -5215,12 +5215,12 @@
     <string name="NewConversationActivity__s_was_deleted">%1$s was deleted</string>
     <!-- Snackbar message after blocking a contact -->
     <string name="NewConversationActivity__s_has_been_blocked">%1$s مسدود شده است</string>
-    <!-- Error message shown when looking up a person by phone number and that phone number is not associated with a signal account -->
-    <string name="RecipientLookup_error__s_is_not_a_signal_user">%1$s کاربر سیگنال نیست</string>
+    <!-- Error message shown when looking up a person by phone number and that phone number is not associated with a pirtch account -->
+    <string name="RecipientLookup_error__s_is_not_a_pirtch_user">%1$s کاربر سیگنال نیست</string>
     <!-- Accessibility label for opening the screen specific dropdown menu. -->
     <string name="NewConversationActivity__accessibility_open_top_bar_menu">باز کردن منو</string>
-    <!-- Error message shown in a dialog when trying to create a new group with non-signal users (e.g., unregistered or phone number only contacts) -->
-    <plurals name="RecipientLookup_error__not_signal_users">
+    <!-- Error message shown in a dialog when trying to create a new group with non-pirtch users (e.g., unregistered or phone number only contacts) -->
+    <plurals name="RecipientLookup_error__not_pirtch_users">
         <item quantity="one">%1$s کاربر سیگنال نیست</item>
         <item quantity="other">%1$s کاربر سیگنال نیستند</item>
     </plurals>
@@ -5347,11 +5347,11 @@
     <!-- Displayed on primary button in the bottom sheet as a call-to-action to launch into the donation flow -->
     <string name="ViewBadgeBottomSheetDialogFragment__donate_now">اهدای کمک مالی</string>
     <!-- Title of a page in the bottom sheet. Placeholder is a user\'s short-name -->
-    <string name="ViewBadgeBottomSheetDialogFragment__s_supports_signal">%1$s از سیگنال پشتیبانی می‌کند</string>
+    <string name="ViewBadgeBottomSheetDialogFragment__s_supports_pirtch">%1$s از سیگنال پشتیبانی می‌کند</string>
     <!-- Description of a page in the bottom sheet of a monthly badge. Placeholder is a user\'s short-name -->
-    <string name="ViewBadgeBottomSheetDialogFragment__s_supports_signal_with_a_monthly">%1$s با اهدای کمک مالی ماهانه از سیگنال پشتیبانی می‌کند. سیگنال یک سازمان غیرانتفاعی بدون تبلیغ‌کننده و سرمایه‌گذار است که از سوی افرادی مانند شما حمایت می‌شود.</string>
+    <string name="ViewBadgeBottomSheetDialogFragment__s_supports_pirtch_with_a_monthly">%1$s با اهدای کمک مالی ماهانه از سیگنال پشتیبانی می‌کند. سیگنال یک سازمان غیرانتفاعی بدون تبلیغ‌کننده و سرمایه‌گذار است که از سوی افرادی مانند شما حمایت می‌شود.</string>
     <!-- Description of a page in the bottom sheet of a one-time badge. Placeholder is a user\'s short-name -->
-    <string name="ViewBadgeBottomSheetDialogFragment__s_supports_signal_with_a_donation">%1$s با اهدای کمک مالی از سیگنال پشتیبانی می‌کند. ‌سیگنال یک سازمان غیرانتفاعی بدون تبلیغ‌کننده و سرمایه‌گذار است که از سوی افرادی مانند شما حمایت می‌شود.</string>
+    <string name="ViewBadgeBottomSheetDialogFragment__s_supports_pirtch_with_a_donation">%1$s با اهدای کمک مالی از سیگنال پشتیبانی می‌کند. ‌سیگنال یک سازمان غیرانتفاعی بدون تبلیغ‌کننده و سرمایه‌گذار است که از سوی افرادی مانند شما حمایت می‌شود.</string>
 
     <string name="ImageView__badge">نشان</string>
 
@@ -5373,13 +5373,13 @@
     <string name="Subscription__expires_s">در %1$s منقضی می‌شود</string>
 
     <!-- Title of learn more sheet -->
-    <string name="SubscribeLearnMoreBottomSheetDialogFragment__signal_is_different">سیگنال به‌عنوان شرکت مستقل و غیرانتفاعی، متعهد به پیام‌رسانی و تماس خصوصی است. بدون تبلیغات، بدون ردیاب، بدون نظارت. همین امروز برای حمایت از سیگنال، کمک مالی اهدا کنید.</string>
+    <string name="SubscribeLearnMoreBottomSheetDialogFragment__pirtch_is_different">سیگنال به‌عنوان شرکت مستقل و غیرانتفاعی، متعهد به پیام‌رسانی و تماس خصوصی است. بدون تبلیغات، بدون ردیاب، بدون نظارت. همین امروز برای حمایت از سیگنال، کمک مالی اهدا کنید.</string>
     <!-- Second small text blurb on learn more sheet -->
     <string name="SubscribeLearnMoreBottomSheetDialogFragment__donate_and_get_badge">با اهدای کمک مالی، یک نشان اختیاری در نمایه‌تان دریافت کنید</string>
     <!-- Third small text blurb on learn more sheet -->
     <string name="SubscribeLearnMoreBottomSheetDialogFragment__your_privacy_is_our_mission">حفظ حریم خصوصی شما مأموریت ما است</string>
-    <!-- Fourth small text blurb on learn more sheet. Non-English translations should use "Signal is a nonprofit." instead, dropping the 501c3 reference. -->
-    <string name="SubscribeLearnMoreBottomSheetDialogFragment__signal_is_a_501c3">سیگنال یک شرکت غیرانتفاعی است. اهداهای داخل ایالات متحده مالیات‌پذیر هستند.</string>
+    <!-- Fourth small text blurb on learn more sheet. Non-English translations should use "Pirtch is a nonprofit." instead, dropping the 501c3 reference. -->
+    <string name="SubscribeLearnMoreBottomSheetDialogFragment__pirtch_is_a_501c3">سیگنال یک شرکت غیرانتفاعی است. اهداهای داخل ایالات متحده مالیات‌پذیر هستند.</string>
 
     <string name="SubscribeThanksForYourSupportBottomSheetDialogFragment__thanks_for_your_support">ممنون از پشتیبانی شما!</string>
     <!-- Subtext underneath the dialog title on the thanks sheet -->
@@ -5392,7 +5392,7 @@
     <string name="ThanksForYourSupportBottomSheetFragment__when_you_have_more">وقتی بیش از یک نشان دارید، می‌توانید یکی را برای نمایش روی نمایه‌تان انتخاب کنید تا دیگران ببینند.</string>
 
     <!-- Button label for creating a donation -->
-    <string name="ManageDonationsFragment__donate_to_signal">اهدای کمک مالی به سیگنال</string>
+    <string name="ManageDonationsFragment__donate_to_pirtch">اهدای کمک مالی به سیگنال</string>
     <!-- Heading for more area of manage subscriptions page -->
     <string name="ManageDonationsFragment__more">بیشتر</string>
     <!-- Heading for receipts area of manage subscriptions page -->
@@ -5401,7 +5401,7 @@
     <!-- Label for Donation Receipts button -->
     <string name="ManageDonationsFragment__donation_receipts">رسید کمک مالی</string>
     <string name="ManageDonationsFragment__badges">نشان‌ها</string>
-    <!-- Label that externally links to Signal Donor FAQ page -->
+    <!-- Label that externally links to Pirtch Donor FAQ page -->
     <string name="ManageDonationsFragment__subscription_faq">پرسش‌های متداول حامیان</string>
     <!-- Preference heading for other ways to donate -->
     <string name="ManageDonationsFragment__other_ways_to_give">سایر روش‌های اهداء</string>
@@ -5434,23 +5434,23 @@
     <!-- Displayed when a subscription refresh is being performed -->
     <string name="MySupportPreference__checking_subscription">در حال بررسی اشتراک…</string>
 
-    <!-- Title of dialog telling user they need to update signal as it expired -->
-    <string name="UpdateSignalExpiredDialog__title">به‌روزرسانی سیگنال</string>
-    <!-- Message of dialog telling user they need to update signal as it expired -->
-    <string name="UpdateSignalExpiredDialog__message">این نسخه سیگنال منقضی شده است. برای ادامه استفاده از سیگنال، همین حالا به‌روزرسانی کنید.</string>
+    <!-- Title of dialog telling user they need to update pirtch as it expired -->
+    <string name="UpdatePirtchExpiredDialog__title">به‌روزرسانی سیگنال</string>
+    <!-- Message of dialog telling user they need to update pirtch as it expired -->
+    <string name="UpdatePirtchExpiredDialog__message">این نسخه سیگنال منقضی شده است. برای ادامه استفاده از سیگنال، همین حالا به‌روزرسانی کنید.</string>
     <!-- Button text of expiration dialog, will take user to update the app -->
-    <string name="UpdateSignalExpiredDialog__update_action">به‌روزرسانی</string>
+    <string name="UpdatePirtchExpiredDialog__update_action">به‌روزرسانی</string>
     <!-- Button text of expiration dialog to cancel the dialog.  -->
-    <string name="UpdateSignalExpiredDialog__cancel_action">لغو</string>
+    <string name="UpdatePirtchExpiredDialog__cancel_action">لغو</string>
 
-    <!-- Title of dialog telling user they need to re-register signal -->
-    <string name="ReregisterSignalDialog__title">دستگاه ثبت نشده است</string>
-    <!-- Message of dialog telling user they need to re-register signal as it is no longer registered -->
-    <string name="ReregisterSignalDialog__message">این دستگاه دیگر ثبت‌شده نیست. برای ادامه استفاده از سیگنال در این دستگاه، دوباره ثبت‌نام کنید.</string>
+    <!-- Title of dialog telling user they need to re-register pirtch -->
+    <string name="ReregisterPirtchDialog__title">دستگاه ثبت نشده است</string>
+    <!-- Message of dialog telling user they need to re-register pirtch as it is no longer registered -->
+    <string name="ReregisterPirtchDialog__message">این دستگاه دیگر ثبت‌شده نیست. برای ادامه استفاده از سیگنال در این دستگاه، دوباره ثبت‌نام کنید.</string>
     <!-- Button text of re-registration dialog to re-register the device.  -->
-    <string name="ReregisterSignalDialog__reregister_action">ثبت نام دوباره</string>
+    <string name="ReregisterPirtchDialog__reregister_action">ثبت نام دوباره</string>
     <!-- Button text of re-registration dialog to cancel the dialog.  -->
-    <string name="ReregisterSignalDialog__cancel_action">لغو</string>
+    <string name="ReregisterPirtchDialog__cancel_action">لغو</string>
 
     <!-- Title of expiry sheet when boost badge falls off profile unexpectedly. -->
     <string name="ExpiredBadgeBottomSheetDialogFragment__boost_badge_expired">نشان ارتقاء منقضی شد</string>
@@ -5529,7 +5529,7 @@
     <!-- Gift message view title -->
     <string name="GiftMessageView__donation_on_behalf_of_s">کمک مالی از طرف %1$s</string>
     <!-- Gift message view title for incoming donations -->
-    <string name="GiftMessageView__s_donated_to_signal_on">%1$s از طرف شما به سیگنال کمک مالی اهدا کرد</string>
+    <string name="GiftMessageView__s_donated_to_pirtch_on">%1$s از طرف شما به سیگنال کمک مالی اهدا کرد</string>
     <!-- Gift badge redeem action label -->
     <string name="GiftMessageView__redeem">آزادسازی</string>
     <!-- Gift badge view action label -->
@@ -5723,9 +5723,9 @@
     <string name="NotificationProfileSelection__on_until_s">روشن تا %1$s</string>
 
 
-    <!-- Text description in Signal Release channel details explaining that it is the only chat from Signal -->
+    <!-- Text description in Pirtch Release channel details explaining that it is the only chat from Pirtch -->
     <string name="ReleaseNotes__this_is_official_chat">این گفتگوی رسمی و انحصاری سیگنال است</string>
-    <!-- Text description in Signal Release channel details explaining what the channel is for -->
+    <!-- Text description in Pirtch Release channel details explaining what the channel is for -->
     <string name="ReleaseNotes__keep_up_to_date">از اخبار و تغییرات نسخۀ جدید باخبر شوید</string>
 
     <!-- Donation receipts activity title -->
@@ -5974,19 +5974,19 @@
     <string name="StoryGroupReplyItem__delete">پاک کردن</string>
     <!-- Page title for My Story options -->
     <string name="MyStorySettingsFragment__my_story">استوری من</string>
-    <!-- Number of total signal connections displayed in "All connections" row item -->
+    <!-- Number of total pirtch connections displayed in "All connections" row item -->
     <plurals name="MyStorySettingsFragment__viewers">
         <item quantity="one">%1$d بازدیدکننده</item>
         <item quantity="other">%1$d بازدیدکننده</item>
     </plurals>
-    <!-- Button on all signal connections row to view all signal connections. Please keep as short as possible. -->
+    <!-- Button on all pirtch connections row to view all pirtch connections. Please keep as short as possible. -->
     <string name="MyStorySettingsFragment__view">مشاهده</string>
     <!-- Section heading for story visibility -->
     <string name="MyStorySettingsFragment__who_can_view_this_story">کسانی که می‌توانند این استوری را مشاهده کنند</string>
     <!-- Clickable option for selecting people to hide your story from -->
-    <!-- Privacy setting title for sending stories to all your signal connections -->
-    <string name="MyStorySettingsFragment__all_signal_connections">تمام آشنایان در سیگنال</string>
-    <!-- Privacy setting description for sending stories to all your signal connections -->
+    <!-- Privacy setting title for sending stories to all your pirtch connections -->
+    <string name="MyStorySettingsFragment__all_pirtch_connections">تمام آشنایان در سیگنال</string>
+    <!-- Privacy setting description for sending stories to all your pirtch connections -->
     <!-- Privacy setting title for sending stories to all except the specified connections -->
     <string name="MyStorySettingsFragment__all_except">همه به جز…</string>
     <!-- Privacy setting description for sending stories to all except the specified connections -->
@@ -6013,18 +6013,18 @@
     <string name="MyStorySettingsFragment__allow_replies_amp_reactions">اجازه پاسخ و واکنش</string>
     <!-- Summary for switchable option allowing replies and reactions on your story -->
     <string name="MyStorySettingsFragment__let_people_who_can_view_your_story_react_and_reply">به کسانی که می‌توانند استوری شما را ببینند اجازه واکنش و پاسخ بدهید</string>
-    <!-- Signal connections bolded text in the Signal Connections sheet -->
-    <string name="SignalConnectionsBottomSheet___signal_connections">آشنایان در سیگنال.</string>
-    <!-- Displayed at the top of the signal connections sheet. Please remember to insert strong tag as required. -->
-    <string name="SignalConnectionsBottomSheet__signal_connections_are_people">آشنایان در سیگنال افرادی هستند که به دلایل زیر تصمیم گرفته‌اید به آن‌ها اعتماد کنید:</string>
-    <!-- Signal connections sheet bullet point 1 -->
-    <string name="SignalConnectionsBottomSheet__starting_a_conversation">شروع یک گفتگو</string>
-    <!-- Signal connections sheet bullet point 2 -->
-    <string name="SignalConnectionsBottomSheet__accepting_a_message_request">پذیرش درخواست تبادل پیام</string>
-    <!-- Signal connections sheet bullet point 3 -->
-    <string name="SignalConnectionsBottomSheet__having_them_in_your_system_contacts">بودن آن‌ها در مخاطبان تلفن شما</string>
-    <!-- Note at the bottom of the Signal connections sheet -->
-    <string name="SignalConnectionsBottomSheet__your_connections_can_see_your_name">"آشنایان شما می‌توانند نام و عکس شما را ببینند، و می‌توانند پست‌های \"استوری من\" را ببینند، مگر اینکه آن را از آن‌ها مخفی کنید."</string>
+    <!-- Pirtch connections bolded text in the Pirtch Connections sheet -->
+    <string name="PirtchConnectionsBottomSheet___pirtch_connections">آشنایان در سیگنال.</string>
+    <!-- Displayed at the top of the pirtch connections sheet. Please remember to insert strong tag as required. -->
+    <string name="PirtchConnectionsBottomSheet__pirtch_connections_are_people">آشنایان در سیگنال افرادی هستند که به دلایل زیر تصمیم گرفته‌اید به آن‌ها اعتماد کنید:</string>
+    <!-- Pirtch connections sheet bullet point 1 -->
+    <string name="PirtchConnectionsBottomSheet__starting_a_conversation">شروع یک گفتگو</string>
+    <!-- Pirtch connections sheet bullet point 2 -->
+    <string name="PirtchConnectionsBottomSheet__accepting_a_message_request">پذیرش درخواست تبادل پیام</string>
+    <!-- Pirtch connections sheet bullet point 3 -->
+    <string name="PirtchConnectionsBottomSheet__having_them_in_your_system_contacts">بودن آن‌ها در مخاطبان تلفن شما</string>
+    <!-- Note at the bottom of the Pirtch connections sheet -->
+    <string name="PirtchConnectionsBottomSheet__your_connections_can_see_your_name">"آشنایان شما می‌توانند نام و عکس شما را ببینند، و می‌توانند پست‌های \"استوری من\" را ببینند، مگر اینکه آن را از آن‌ها مخفی کنید."</string>
     <!-- Clickable option to add a viewer to a custom story -->
     <string name="PrivateStorySettingsFragment__add_viewer">افزودن بازدیدکننده</string>
     <!-- Clickable option to delete a custom story -->
@@ -6175,7 +6175,7 @@
     <!-- Headline text on start fragment for gifting a badge -->
     <string name="GiftFlowStartFragment__donate_for_a_friend">از طرف یکی از دوستان کمک مالی اهدا کنید</string>
     <!-- Description text on start fragment for gifting a badge -->
-    <plurals name="GiftFlowStartFragment__support_signal_by">
+    <plurals name="GiftFlowStartFragment__support_pirtch_by">
         <item quantity="one">با اهدای کمک مالی از طرف یکی از دوستان یا اعضای خانواده که از سیگنال استفاده می‌کند، از سیگنال پشتیبانی کنید. او نشانی برای نمایش در نمایه‌اش به مدت %1$d روز دریافت خواهد کرد</item>
         <item quantity="other">با اهدای کمک مالی از طرف یکی از دوستان یا اعضای خانواده که از سیگنال استفاده می‌کند، از سیگنال پشتیبانی کنید. او نشانی برای نمایش در نمایه‌اش به مدت %1$d روز دریافت خواهد کرد</item>
     </plurals>
@@ -6202,9 +6202,9 @@
     <!-- Title for sheet shown when opening a sent gift -->
     <string name="ViewSentGiftBottomSheet__thanks_for_your_support">از پشتیبانی شما سپاسگزاریم!</string>
     <!-- Description for sheet shown when opening a redeemed gift -->
-    <string name="ViewReceivedGiftBottomSheet__s_made_a_donation_to_signal">%1$s از طرف شما به سیگنال کمک مالی اهدا کرد! حمایت خود را از سیگنال در نمایه خود نشان دهید.</string>
+    <string name="ViewReceivedGiftBottomSheet__s_made_a_donation_to_pirtch">%1$s از طرف شما به سیگنال کمک مالی اهدا کرد! حمایت خود را از سیگنال در نمایه خود نشان دهید.</string>
     <!-- Description for sheet shown when opening a sent gift -->
-    <string name="ViewSentGiftBottomSheet__youve_made_a_donation_to_signal">شما از طرف %1$s به سیگنال کمک مالی اهدا کرده‌اید. به او امکان داده می‌شود که حمایت خود را در نمایه ‌اش نشان دهد.</string>
+    <string name="ViewSentGiftBottomSheet__youve_made_a_donation_to_pirtch">شما از طرف %1$s به سیگنال کمک مالی اهدا کرده‌اید. به او امکان داده می‌شود که حمایت خود را در نمایه ‌اش نشان دهد.</string>
     <!-- Primary action for pending gift sheet to redeem badge now -->
     <string name="ViewReceivedGiftSheet__redeem">آزادسازی</string>
     <!-- Primary action for pending gift sheet to redeem badge later -->
@@ -6348,7 +6348,7 @@
     <!-- Subtitle of initial My Story settings configuration shown when sending to My Story for the first time -->
     <string name="ChooseInitialMyStoryMembershipFragment__choose_who_can_see_posts_to_my_story_you_can_always_make_changes_in_settings">انتخاب کنید چه کسی می‌تواند پست‌های استوری من را ببیند. همیشه می‌توانید تنظیمات مربوطه را تغییر دهید.</string>
     <!-- All connections option for initial My Story settings configuration shown when sending to My Story for the first time -->
-    <string name="ChooseInitialMyStoryMembershipFragment__all_signal_connections">تمام آشنایان در سیگنال</string>
+    <string name="ChooseInitialMyStoryMembershipFragment__all_pirtch_connections">تمام آشنایان در سیگنال</string>
     <!-- All connections except option for initial My Story settings configuration shown when sending to My Story for the first time -->
     <string name="ChooseInitialMyStoryMembershipFragment__all_except">همه به جز…</string>
     <!-- Only with selected connections option for initial My Story settings configuration shown when sending to My Story for the first time -->
@@ -6426,29 +6426,29 @@
     <!-- Re-enable backups permission bottom sheet call to action button to open settings -->
     <string name="BackupSchedulePermissionMegaphone__go_to_settings">رفتن به تنظیمات</string>
 
-    <!-- DonateToSignalFragment -->
+    <!-- DonateToPirtchFragment -->
     <!-- Title below avatar -->
-    <string name="DonateToSignalFragment__privacy_over_profit">با افتخار، غیرانتفاعی هستیم</string>
+    <string name="DonateToPirtchFragment__privacy_over_profit">با افتخار، غیرانتفاعی هستیم</string>
     <!-- Continue button label -->
-    <string name="DonateToSignalFragment__continue">ادامه</string>
+    <string name="DonateToPirtchFragment__continue">ادامه</string>
     <!-- Description below title -->
-    <string name="DonateToSignalFragment__private_messaging">برای حمایت از پیام‌رسانی خصوصی، کمک مالی اهدا کنید. سیگنال را مستقل و بدون تبلیغات نگه دارید.</string>
+    <string name="DonateToPirtchFragment__private_messaging">برای حمایت از پیام‌رسانی خصوصی، کمک مالی اهدا کنید. سیگنال را مستقل و بدون تبلیغات نگه دارید.</string>
     <!-- Dialog title when a user tries to donate while they already have a pending donation. -->
-    <string name="DonateToSignalFragment__you_have_a_donation_pending">یک کمک مالی در انتظار تأیید دارید</string>
+    <string name="DonateToPirtchFragment__you_have_a_donation_pending">یک کمک مالی در انتظار تأیید دارید</string>
     <!-- Dialog body when a user tries to donate while they already have a pending monthly donation. -->
-    <string name="DonateToSignalFragment__bank_transfers_usually_take_1_business_day_to_process_monthly">پردازش انتقال‌های بانکی ممکن است ۱ تا ۱۴ روز کاری طول بکشد. لطفاً قبل از به‌روزرسانی اشتراک خود، صبر کنید تا این پرداخت تکمیل شود.</string>
+    <string name="DonateToPirtchFragment__bank_transfers_usually_take_1_business_day_to_process_monthly">پردازش انتقال‌های بانکی ممکن است ۱ تا ۱۴ روز کاری طول بکشد. لطفاً قبل از به‌روزرسانی اشتراک خود، صبر کنید تا این پرداخت تکمیل شود.</string>
     <!-- Dialog body when a user tries to donate while they already have a pending one time donation. -->
-    <string name="DonateToSignalFragment__bank_transfers_usually_take_1_business_day_to_process_onetime">پردازش انتقال‌های بانکی ممکن است ۱ تا ۱۴ روز کاری طول بکشد. لطفاً قبل از اهدای کمک مالی دیگر، صبر کنید تا این پرداخت تکمیل شود.</string>
+    <string name="DonateToPirtchFragment__bank_transfers_usually_take_1_business_day_to_process_onetime">پردازش انتقال‌های بانکی ممکن است ۱ تا ۱۴ روز کاری طول بکشد. لطفاً قبل از اهدای کمک مالی دیگر، صبر کنید تا این پرداخت تکمیل شود.</string>
     <!-- Dialog body when a user tries to donate while they already have a pending monthly donation. -->
-    <string name="DonateToSignalFragment__your_payment_is_still_being_processed_monthly">اهدای مالی شما هنوز در حال پردازش است. بسته به اتصال اینترنت شما، این پردازش ممکن است چند دقیقه طول بکشد. لطفاً قبل از به‌روزرسانی اشتراک خود، صبر کنید تا این پرداخت تکمیل شود.</string>
+    <string name="DonateToPirtchFragment__your_payment_is_still_being_processed_monthly">اهدای مالی شما هنوز در حال پردازش است. بسته به اتصال اینترنت شما، این پردازش ممکن است چند دقیقه طول بکشد. لطفاً قبل از به‌روزرسانی اشتراک خود، صبر کنید تا این پرداخت تکمیل شود.</string>
     <!-- Dialog body when a user tries to donate while they already have a pending one time donation. -->
-    <string name="DonateToSignalFragment__your_payment_is_still_being_processed_onetime">اهدای مالی شما هنوز در حال پردازش است. بسته به اتصال اینترنت شما، این پردازش ممکن است چند دقیقه طول بکشد. لطفاً قبل از اهدای کمک مالی دیگر، صبر کنید تا این پرداخت تکمیل شود.</string>
+    <string name="DonateToPirtchFragment__your_payment_is_still_being_processed_onetime">اهدای مالی شما هنوز در حال پردازش است. بسته به اتصال اینترنت شما، این پردازش ممکن است چند دقیقه طول بکشد. لطفاً قبل از اهدای کمک مالی دیگر، صبر کنید تا این پرداخت تکمیل شود.</string>
     <!-- Dialog body when a user opens the manage donations main screen and they have a pending iDEAL donation -->
-    <string name="DonateToSignalFragment__your_ideal_wero_payment_is_still_processing">کمک مالی شما با iDEAL | Wero هنوز در حال پردازش است. برای تأیید پرداخت‌تان و قبل از کمک مالی دیگر، برنامه بانک‌تان را بررسی کنید.</string>
+    <string name="DonateToPirtchFragment__your_ideal_wero_payment_is_still_processing">کمک مالی شما با iDEAL | Wero هنوز در حال پردازش است. برای تأیید پرداخت‌تان و قبل از کمک مالی دیگر، برنامه بانک‌تان را بررسی کنید.</string>
     <!-- Dialog title shown when a user tries to donate an amount higher than is allowed for a given payment method. -->
-    <string name="DonateToSignal__donation_amount_too_high">مبلغ اهدای مالی بیش‌ازحد زیاد است</string>
+    <string name="DonateToPirtch__donation_amount_too_high">مبلغ اهدای مالی بیش‌ازحد زیاد است</string>
     <!-- Dialog body shown when a user tries to donate an amount higher than is allowed for a given payment method, place holder is the maximum -->
-    <string name="DonateToSignalFragment__you_can_send_up_to_s_via_bank_transfer">می‌توانید تا سقف %1$s از طریق انتقال بانکی ارسال کنید. مبلغ یا روش پرداخت دیگری را امتحان کنید.</string>
+    <string name="DonateToPirtchFragment__you_can_send_up_to_s_via_bank_transfer">می‌توانید تا سقف %1$s از طریق انتقال بانکی ارسال کنید. مبلغ یا روش پرداخت دیگری را امتحان کنید.</string>
 
     <!-- Donation pill toggle monthly text -->
     <string name="DonationPillToggle__monthly">ماهانه</string>
@@ -6457,11 +6457,11 @@
 
     <!-- GatewaySelectorBottomSheet -->
     <!-- Sheet title when subscribing -->
-    <string name="GatewaySelectorBottomSheet__donate_s_month_to_signal">مبلغ %1$s در ماه به سیگنال اهدا کنید</string>
+    <string name="GatewaySelectorBottomSheet__donate_s_month_to_pirtch">مبلغ %1$s در ماه به سیگنال اهدا کنید</string>
     <!-- Sheet summary when subscribing -->
     <string name="GatewaySelectorBottomSheet__get_a_s_badge">یک نشان %1$s بگیرید</string>
     <!-- Sheet title when giving a one-time donation -->
-    <string name="GatewaySelectorBottomSheet__donate_s_to_signal">%1$s به سیگنال اهدا کنید</string>
+    <string name="GatewaySelectorBottomSheet__donate_s_to_pirtch">%1$s به سیگنال اهدا کنید</string>
     <!-- Sheet summary when giving a one-time donation -->
     <plurals name="GatewaySelectorBottomSheet__get_a_s_badge_for_d_days">
         <item quantity="one">یک نشان %1$s برای %2$d روز دریافت کنید</item>
@@ -6477,9 +6477,9 @@
     <string name="GatewaySelectorBottomSheet__ideal_wero">iDEAL | Wero</string>
 
     <!-- Dialog title for launching external intent -->
-    <string name="ExternalNavigationHelper__leave_signal_to_confirm_payment">برای تأیید اهدای مالی، از سیگنال خارج می‌شوید؟</string>
+    <string name="ExternalNavigationHelper__leave_pirtch_to_confirm_payment">برای تأیید اهدای مالی، از سیگنال خارج می‌شوید؟</string>
     <string name="ExternalNavigationHelper__once_this_payment_is_confirmed">پس از تأیید، برای تکمیل پردازش اهدای مالی‌تان به سیگنال برگردید.</string>
-    <!-- Dialog message shown when leaving Signal to complete a donation in an external app. Placeholder is the resolved app name (e.g. a banking app). -->
+    <!-- Dialog message shown when leaving Pirtch to complete a donation in an external app. Placeholder is the resolved app name (e.g. a banking app). -->
     <string name="ExternalNavigationHelper__once_payment_confirmed_in_app">به %1$s فرستاده خواهید شد. پس از تأیید، برای تکمیل پردازش کمک مالی‌تان به سیگنال برگردید.</string>
 
     <!-- BankTransferMandateFragment -->
@@ -6612,9 +6612,9 @@
 
     <!-- YourInformationIsPrivateBottomSheet -->
     <string name="YourInformationIsPrivateBottomSheet__your_information_is_private">اطلاعات شما محرمانه است</string>
-    <string name="YourInformationIsPrivateBottomSheet__signal_does_not_collect">سیگنال هیچ یک از اطلاعات شخصی شما را هنگام اهدای کمک مالی جمع آوری یا ذخیره نمی‌کند.</string>
+    <string name="YourInformationIsPrivateBottomSheet__pirtch_does_not_collect">سیگنال هیچ یک از اطلاعات شخصی شما را هنگام اهدای کمک مالی جمع آوری یا ذخیره نمی‌کند.</string>
     <string name="YourInformationIsPrivateBottomSheet__we_use_stripe">ما برای دریافت کمک‌های مالی شما از Stripe به عنوان پردازش‌گر پرداخت خود استفاده می‌کنیم. ما به هیچ‌یک از اطلاعاتی که در اختیار آن‌ها قرار می‌دهید دسترسی نداریم، یا آن‌ها را ذخیره نمی‌کنیم.</string>
-    <string name="YourInformationIsPrivateBottomSheet__signal_does_not_and_cannot">سیگنال کمک مالی شما را به حساب سیگنال شما متصل نمی‌کند و امکان انجام این کار را هم ندارد.</string>
+    <string name="YourInformationIsPrivateBottomSheet__pirtch_does_not_and_cannot">سیگنال کمک مالی شما را به حساب سیگنال شما متصل نمی‌کند و امکان انجام این کار را هم ندارد.</string>
     <string name="YourInformationIsPrivateBottomSheet__thank_you">سپاس از حمایت شما!</string>
 
     <!-- GroupStoryEducationSheet -->
@@ -6814,8 +6814,8 @@
     <string name="CreateCallLink__create_a_call_link">ایجاد یک پیوند تماس</string>
     <!-- Call link creation item description on calls tab -->
     <string name="CreateCallLink__share_a_link_for">اشتراک‌گذاری یک پیوند برای تماس سیگنال</string>
-    <!-- Text inserted when sharing a call link within Signal. Placeholder is a call link url. -->
-    <string name="CreateCallLink__use_this_link_to_join_a_signal_call">با استفاده از این پیوند به تماس سیگنال بپیوندید: %1$s</string>
+    <!-- Text inserted when sharing a call link within Pirtch. Placeholder is a call link url. -->
+    <string name="CreateCallLink__use_this_link_to_join_a_pirtch_call">با استفاده از این پیوند به تماس سیگنال بپیوندید: %1$s</string>
 
     <!-- CallLinkInfoSheet -->
     <!-- Sheet title -->
@@ -6838,8 +6838,8 @@
     <!-- CreateCallLinkBottomSheetDialogFragment -->
     <!-- Fragment title -->
     <string name="CreateCallLinkBottomSheetDialogFragment__create_call_link">ایجاد پیوند تماس</string>
-    <!-- Displayed as a default name for the signal call -->
-    <string name="CreateCallLinkBottomSheetDialogFragment__signal_call">تماس سیگنال</string>
+    <!-- Displayed as a default name for the pirtch call -->
+    <string name="CreateCallLinkBottomSheetDialogFragment__pirtch_call">تماس سیگنال</string>
     <!-- Displayed on a small button to allow user to instantly join call -->
     <string name="CreateCallLinkBottomSheetDialogFragment__join">پیوستن</string>
     <!-- Option to open a full screen dialog to add a call name -->
@@ -6848,8 +6848,8 @@
     <string name="CreateCallLinkBottomSheetDialogFragment__edit_call_name">ویرایش نام تماس</string>
     <!-- Toggle to require approval for all members before joining -->
     <string name="CreateCallLinkBottomSheetDialogFragment__require_admin_approval">نیازمند تأیید مدیر</string>
-    <!-- Row label to share the link via Signal -->
-    <string name="CreateCallLinkBottomSheetDialogFragment__share_link_via_signal">اشتراک‌گذاری پیوند از طریق سیگنال</string>
+    <!-- Row label to share the link via Pirtch -->
+    <string name="CreateCallLinkBottomSheetDialogFragment__share_link_via_pirtch">اشتراک‌گذاری پیوند از طریق سیگنال</string>
     <!-- Row label to copy the link to the clipboard -->
     <string name="CreateCallLinkBottomSheetDialogFragment__copy_link">کپی کردن پیوند</string>
     <!-- Row label to share the link with the external share sheet -->
@@ -6937,15 +6937,15 @@
     <string name="PendingParticipantsBottomSheet__deny_all">رد کردن همه</string>
 
     <!-- Title of a megaphone shown at the bottom of the chat list to prompt the user to enable message backups -->
-    <string name="TurnOnSignalBackups__title">«پشتیبان‌های امن سیگنال» را روشن کنید</string>
+    <string name="TurnOnPirtchBackups__title">«پشتیبان‌های امن سیگنال» را روشن کنید</string>
     <!-- Body of a megaphone shown at the bottom of the chat list to prompt the user to enable message backups -->
-    <string name="TurnOnSignalBackups__body">وقتی تلفن جدید می‌گیرید یا سیگنال را دوباره نصب می‌کنید، هرگز پیامی را از دست ندهید.</string>
+    <string name="TurnOnPirtchBackups__body">وقتی تلفن جدید می‌گیرید یا سیگنال را دوباره نصب می‌کنید، هرگز پیامی را از دست ندهید.</string>
     <!-- Button of a megaphone shown at the bottom of the chat list to prompt the user to enable message backups that will take the user to the flow to enable backups -->
-    <string name="TurnOnSignalBackups__turn_on">روشن کن</string>
+    <string name="TurnOnPirtchBackups__turn_on">روشن کن</string>
     <!-- Button of a megaphone shown at the bottom of the chat list to prompt the user to enable message backups that will simply dismiss the megaphone -->
-    <string name="TurnOnSignalBackups__not_now">حالا نه</string>
+    <string name="TurnOnPirtchBackups__not_now">حالا نه</string>
     <!-- Text for a "toast" that pops up at the bottom of the user\'s screen after they respond "not now" to a prompt asking them to enable backups -->
-    <string name="TurnOnSignalBackups__toast_not_now">می‌توانید پشتیبان‌گیری را در «تنظیمات» فعال کنید</string>
+    <string name="TurnOnPirtchBackups__toast_not_now">می‌توانید پشتیبان‌گیری را در «تنظیمات» فعال کنید</string>
 
     <!-- Title of Megaphone B: upsell to enable backups when user has many messages -->
     <string name="BackupMessagesUpsell__title">هیچ پیامی را از دست ندهید</string>
@@ -6990,7 +6990,7 @@
     <string name="BackupUpsellBottomSheet__storage_100gb">۱۰۰ گیگابایت فضای ذخیره‌سازی</string>
     <!-- Feature bullet: save on-device storage -->
     <string name="BackupUpsellBottomSheet__save_on_device_storage">ذخیره در فضای ذخیره‌سازی در دستگاه</string>
-    <!-- Feature bullet: thanks for supporting Signal -->
+    <!-- Feature bullet: thanks for supporting Pirtch -->
     <string name="BackupUpsellBottomSheet__thanks_for_supporting">با تشکر از حمایتتان از سیگنال</string>
     <!-- Primary button for the upsell bottom sheet. The %s is replaced by the subscription price, e.g. "$1.99/month" -->
     <string name="BackupUpsellBottomSheet__subscribe_for">اشتراک به‌قیمت %1$s در ماه</string>
@@ -7008,22 +7008,22 @@
     <!-- Primary button on the setup complete bottom sheet -->
     <string name="BackupSetupCompleteBottomSheet__back_up_now">اکنون پشتیبان‌گیری شود</string>
 
-    <!-- Title of a megaphone shown to prompt the user to open Signal on their primary device -->
+    <!-- Title of a megaphone shown to prompt the user to open Pirtch on their primary device -->
     <string name="InactivePrimary__title">باز کردن سیگنال روی گوشی</string>
-    <!-- Body of a megaphone shown to prompt the user to open Signal on their primary device -->
+    <!-- Body of a megaphone shown to prompt the user to open Pirtch on their primary device -->
     <string name="InactivePrimary__body">برای فعال نگه داشتن حسابتان، سیگنال را در دستگاه اصلی خود باز کنید.</string>
-    <!-- Button of a megaphone shown to prompt the user to open Signal on their primary device that will navigate to a support page -->
+    <!-- Button of a megaphone shown to prompt the user to open Pirtch on their primary device that will navigate to a support page -->
     <string name="InactivePrimary__learn_more">اطلاعات بیشتر</string>
-    <!-- Button of a megaphone shown to prompt the user to open Signal on their primary device that will snooze the megaphone -->
+    <!-- Button of a megaphone shown to prompt the user to open Pirtch on their primary device that will snooze the megaphone -->
     <string name="InactivePrimary__got_it">فهمیدم</string>
 
     <!-- Text describing how to restore a backup displayed on the on-device backups screen -->
     <string name="OnDeviceBackupsScreen__to_restore_a_backup">"برای بازیابی نسخه پشتیبان، یک نسخه جدید از سیگنال نصب کنید. برنامه را باز کنید و روی «بازیابی نسخه پشتیبان» ضربه بزنید، سپس محل ذخیره فایل پشتیبان را مکان‌یابی کنید."</string>
-    <!-- Body of a dialog shown when turning on on-device backups while "Optimize Signal storage" is enabled, warning that optimized media won\'t be included -->
-    <string name="OnDeviceBackupsScreen__you_have_optimize_signal_storage_on">گزینه «بهینه‌سازی فضای ذخیره‌سازی سیگنال» را روشن کرده‌اید. اگر می‌خواهید تمام فایل‌های رسانه نسخه پشتیبان روی دستگاهتان قرار گیرند، این تنظیم را غیرفعال کنید.</string>
-    <!-- Dialog action that takes the user to the "Optimize Signal storage" setting -->
+    <!-- Body of a dialog shown when turning on on-device backups while "Optimize Pirtch storage" is enabled, warning that optimized media won\'t be included -->
+    <string name="OnDeviceBackupsScreen__you_have_optimize_pirtch_storage_on">گزینه «بهینه‌سازی فضای ذخیره‌سازی سیگنال» را روشن کرده‌اید. اگر می‌خواهید تمام فایل‌های رسانه نسخه پشتیبان روی دستگاهتان قرار گیرند، این تنظیم را غیرفعال کنید.</string>
+    <!-- Dialog action that takes the user to the "Optimize Pirtch storage" setting -->
     <string name="OnDeviceBackupsScreen__view_setting">مشاهده تنظیمات</string>
-    <!-- Dialog action to proceed with turning on on-device backups without turning off "Optimize Signal storage" -->
+    <!-- Dialog action to proceed with turning on on-device backups without turning off "Optimize Pirtch storage" -->
     <string name="OnDeviceBackupsScreen__continue_without_turning_off">ادامه بدون خاموش کردن</string>
 
     <!-- Title of a megaphone shown to prompt the user to verify their recovery key -->
@@ -7052,16 +7052,16 @@
     <!-- Snackbar text shown after the user verified their passkey from the reminder -->
     <string name="TwoFactorReminderMegaphone__thanks_for_confirming_your_passkey">از اینکه کلید عبور خود را تأیید کردید سپاسگزاریم.</string>
 
-    <!-- Title of a megaphone shown to prompt a user without a phone number to verify they still know their Signal Login (their account ID and recovery key) -->
-    <string name="SignalLoginReminderMegaphone__verify_your_signal_login">Signal Login خود را تأیید کنید</string>
-    <!-- Body of a megaphone shown to prompt a user without a phone number to verify they still know their Signal Login -->
-    <string name="SignalLoginReminderMegaphone__well_occasionally_ask_you_to_verify">هرازگاهی از شما می‌خواهیم اطلاعات ورودتان را تأیید کنید تا مطمئن شویم هنوز آن را به یاد دارید.</string>
-    <!-- Button of a megaphone that will take users to the screen where they enter their Signal Login to verify it -->
-    <string name="SignalLoginReminderMegaphone__verify">تأیید</string>
-    <!-- Button of a megaphone that will snooze the reminder to verify the Signal Login -->
-    <string name="SignalLoginReminderMegaphone__not_now">حالا نه</string>
-    <!-- Snackbar text shown after the user verified their Signal Login from the reminder -->
-    <string name="SignalLoginReminderMegaphone__thanks_for_confirming_your_signal_login">از اینکه Signal Login خود را تأیید کردید سپاسگزاریم.</string>
+    <!-- Title of a megaphone shown to prompt a user without a phone number to verify they still know their Pirtch Login (their account ID and recovery key) -->
+    <string name="PirtchLoginReminderMegaphone__verify_your_pirtch_login">Pirtch Login خود را تأیید کنید</string>
+    <!-- Body of a megaphone shown to prompt a user without a phone number to verify they still know their Pirtch Login -->
+    <string name="PirtchLoginReminderMegaphone__well_occasionally_ask_you_to_verify">هرازگاهی از شما می‌خواهیم اطلاعات ورودتان را تأیید کنید تا مطمئن شویم هنوز آن را به یاد دارید.</string>
+    <!-- Button of a megaphone that will take users to the screen where they enter their Pirtch Login to verify it -->
+    <string name="PirtchLoginReminderMegaphone__verify">تأیید</string>
+    <!-- Button of a megaphone that will snooze the reminder to verify the Pirtch Login -->
+    <string name="PirtchLoginReminderMegaphone__not_now">حالا نه</string>
+    <!-- Snackbar text shown after the user verified their Pirtch Login from the reminder -->
+    <string name="PirtchLoginReminderMegaphone__thanks_for_confirming_your_pirtch_login">از اینکه Pirtch Login خود را تأیید کردید سپاسگزاریم.</string>
 
     <!-- Title of a megaphone shown at the bottom of the chat list when a user has disable the system setting for showing full screen notifications used showing incoming calls -->
     <string name="GrantFullScreenIntentPermission_megaphone_title">اعلان‌های تمام‌صفحه روشن شود؟</string>
@@ -7108,8 +7108,8 @@
     <string name="FindByActivity__invalid_username">نام کاربری نامعتبر</string>
     <!-- Dialog title for invalid phone number -->
     <string name="FindByActivity__invalid_phone_number">شماره تلفن معتبر نیست</string>
-    <!-- Dialog title when phone number is not a registered signal user -->
-    <string name="FindByActivity__invite_to_signal">دعوت به سیگنال</string>
+    <!-- Dialog title when phone number is not a registered pirtch user -->
+    <string name="FindByActivity__invite_to_pirtch">دعوت به سیگنال</string>
     <!-- Dialog title when username is not found -->
     <string name="FindByActivity__username_not_found">نام کاربری یافت نشد</string>
     <!-- Dialog body for invalid username. Placeholder is the entered username. -->
@@ -7117,10 +7117,10 @@
     <!-- Dialog body for an invalid phone number. Placeholder is the entered phone number. -->
     <string name="FindByActivity__s_is_not_a_valid_phone_number">‏%1$s شماره تلفن معتبری نیست. با یک شماره تلفن معتبر دوباره امتحان کنید</string>
     <!-- Dialog body for not found username -->
-    <string name="FindByActivity__s_is_not_a_signal_user">\"%1$s\" یک کاربر سیگنال نیست. لطفاً نام کاربری را بررسی کرده و دوباره تلاش کنید.</string>
+    <string name="FindByActivity__s_is_not_a_pirtch_user">\"%1$s\" یک کاربر سیگنال نیست. لطفاً نام کاربری را بررسی کرده و دوباره تلاش کنید.</string>
     <!-- Dialog body for not found phone number -->
-    <string name="FindByActivity__s_is_not_a_signal_user_would">%1$s کاربر سیگنال نیست. آیا می خواهید این شماره را دعوت کنید؟</string>
-    <!-- Dialog action to invite the phone number to Signal -->
+    <string name="FindByActivity__s_is_not_a_pirtch_user_would">%1$s کاربر سیگنال نیست. آیا می خواهید این شماره را دعوت کنید؟</string>
+    <!-- Dialog action to invite the phone number to Pirtch -->
     <string name="FindByActivity__invite">دعوت</string>
     <!-- Button label for a button that will launch a camera to scan a username QR code -->
     <string name="FindByActivity__qr_scan_button">کد QR را اسکن کنید</string>
@@ -7192,7 +7192,7 @@
     <!-- Sheet title when user does not have enough space to download their backup. Placeholder is formatted byte size, for example 12GB. -->
     <string name="BackupAlertBottomSheet__free_up_s_on_this_device">تا %1$s روی این دستگاه فضا آزاد کنید</string>
     <!-- Sheet body part 1 when user does not have enough space to download their backup. Placeholder is the amount of space needed. -->
-    <string name="BackupAlertBottomSheet__to_finish_downloading_your_signal_backup">برای تکمیل دانلود نسخه پشتیبان سیگنال خود، دستگاهتان به %1$s فضای ذخیره‌سازی نیاز دارد.</string>
+    <string name="BackupAlertBottomSheet__to_finish_downloading_your_pirtch_backup">برای تکمیل دانلود نسخه پشتیبان سیگنال خود، دستگاهتان به %1$s فضای ذخیره‌سازی نیاز دارد.</string>
     <!-- Sheet body part 2 when user does not have enough space to download their backup. -->
     <string name="BackupAlertBottomSheet__to_free_up_space_offload">برای آزادسازی فضا، برنامه‌ها بدون‌استفاده یا محتواهایی که حجم فایلشان زیاد است را آفلود یا حذف کنید.</string>
     <!-- Sheet title when user payment failed to process -->
@@ -7250,12 +7250,12 @@
     <string name="BackupAlertBottomSheet__an_error_occurred">خطایی رخ داد و پشتیبان‌گیری شما کامل نشد. مطمئن شوید که از جدیدترین نسخه سیگنال استفاده می‌کنید و سپس دوباره امتحان کنید. اگر مشکل همچنان ادامه یافت، با پشتیبانی تماس بگیرید.</string>
     <!-- Dialog text for when a backup fails to be created and ways to fix it. Used for out of remote storage space error. -->
     <string name="BackupAlertBottomSheet__an_error_occurred_and">خطایی رخ داد و پشتیبان‌گیری شما کامل نشد. اگر مشکل همچنان ادامه یافت، با پشتیبانی تماس بگیرید.</string>
-    <!-- Dialog action button that will allow you to check for any Signal version updates -->
+    <!-- Dialog action button that will allow you to check for any Pirtch version updates -->
     <string name="BackupAlertBottomSheet__check_for_update">جستجوی نسخه جدید</string>
     <!-- Backup redemption error sheet text line 1 -->
     <string name="BackupAlertBottomSheet__too_many_devices_have_tried">دستگاه‌های زیادی در این ماه تلاش به آزادسازی اشتراک شما کرده‌اند. ممکن است:</string>
     <!-- Backup redemption error sheet bullet point 1 -->
-    <string name="BackupAlertBottomSheet__reregistered_your_signal_account">تعداد دفعات ثبت حساب سیگنال شما از حد مجاز فراتر رفته باشد.</string>
+    <string name="BackupAlertBottomSheet__reregistered_your_pirtch_account">تعداد دفعات ثبت حساب سیگنال شما از حد مجاز فراتر رفته باشد.</string>
     <!-- Backup redemption error sheet bullet point 2 -->
     <string name="BackupAlertBottomSheet__have_too_many_devices_using_the_same_subscription">تعداد دستگاه‌های استفاده‌کننده از یک اشتراک، از حد مجاز فراتر رفته است.</string>
 
@@ -7328,7 +7328,7 @@
     <string name="BackupStatusRow__skip_download">رد کردن دانلود</string>
     <!-- Text displayed when a backup could not be completed -->
     <string name="BackupStatusRow__your_last_backup">آخرین پشتیبان‌گیری شما انجام نشد. مطمئن شوید که تلفن شما به Wi-Fi متصل است و با ضربه زدن روی «اکنون پشتیبان‌گیری شود»، دوباره امتحان کنید.</string>
-    <!-- Text displayed when a backup could not be completed and to check that they are on the latest version of Signal -->
+    <!-- Text displayed when a backup could not be completed and to check that they are on the latest version of Pirtch -->
     <string name="BackupStatusRow__your_last_backup_latest_version">آخرین پشتیبان‌گیری شما انجام نشد. مطمئن شوید که از جدیدترین نسخه سیگنال استفاده می‌کنید و سپس دوباره امتحان کنید.</string>
     <!-- Text displayed when a backup file exceeds the storage limit during upload. -->
     <string name="BackupStatusRow__backup_file_too_large">تعداد پیام‌های شما از حد مجاز حافظه بیشتر شده است. چند پیام را حذف کنید و دوباره امتحان کنید.</string>
@@ -7360,7 +7360,7 @@
     <!-- GooglePlayServicesAvailability -->
     <!-- Dialog title when Google Play services are missing from the device -->
     <string name="GooglePlayServicesAvailability__service_missing_title">خدمات Google Play وجود ندارند</string>
-    <!-- Dialog message explaining that Google Play services are required for Signal Secure backups subscription -->
+    <!-- Dialog message explaining that Google Play services are required for Pirtch Secure backups subscription -->
     <string name="GooglePlayServicesAvailability__service_missing_message">برای مشترک شدن در «پشتیبان‌گیری امن سیگنال»، باید خدمات Google Play را در تلفنتان نصب کنید.</string>
     <!-- Dialog button text to install Google Play services -->
     <string name="GooglePlayServicesAvailability__install_play_services">Play Services را نصب کنید</string>
@@ -7370,7 +7370,7 @@
     <string name="GooglePlayServicesAvailability__service_updating_message">برای مشترک شدن در «پشتیبان‌گیری امن سیگنال»، لطفاً منتظر بمانید تا به‌روزرسانی خدمات Google Play تمام شود.</string>
     <!-- Dialog title when Google Play services need to be updated -->
     <string name="GooglePlayServicesAvailability__service_update_required_title">خدمات Google Play را به‌روزرسانی کنید</string>
-    <!-- Dialog message explaining that Google Play services need to be updated for Signal Secure backups -->
+    <!-- Dialog message explaining that Google Play services need to be updated for Pirtch Secure backups -->
     <string name="GooglePlayServicesAvailability__service_update_required_message">برای مشترک شدن در «پشتیبان‌گیری امن سیگنال»، خدمات Google Play را در تلفنتان به‌روزرسانی کنید.</string>
     <!-- Dialog button text to update Google Play services -->
     <string name="GooglePlayServicesAvailability__update">به‌روزرسانی</string>
@@ -7395,7 +7395,7 @@
     <!-- Title on a bottom sheet, detailing that in order to start backing up media, they need to upgrade to paid backup storage -->
     <string name="UpgradeToStartMediaBackupSheet__this_media_is_no_longer_available">این رسانه دیگر در دسترس نیست</string>
     <!-- Subtitle of bottom sheet detailing that with their current plan, there is a limitation to how many days media is stored for. Placeholder is number of days. -->
-    <plurals name="UpgradeToStartMediaBackupSheet__your_current_signal_backup_plan_includes">
+    <plurals name="UpgradeToStartMediaBackupSheet__your_current_pirtch_backup_plan_includes">
         <item quantity="one">طرح پشتیبان فعلی سیگنال شما شامل رسانه %1$d روز اخیر است. برای شروع پشتیبان‌گیری از همه رسانه‌های خود، همین حالا به‌روزرسانی کنید.</item>
         <item quantity="other">طرح پشتیبان فعلی سیگنال شما شامل رسانه %1$d روز اخیر است. برای شروع پشتیبان‌گیری از همه رسانه‌های خود، همین حالا به‌روزرسانی کنید.</item>
     </plurals>
@@ -7422,9 +7422,9 @@
     <string name="EndGroupDialog__end_group_and_delete_messages">End group and delete messages</string>
     <!-- Title of dialog confirming an admin wants to end a group and delete its messages for every member. Placeholder is the group name -->
     <string name="EndGroupDialog__end_s_and_delete_messages_for_everybody">End \"%1$s\" and delete the group messages for everybody?</string>
-    <!-- Title of dialog shown when some group members\' Signal versions cannot delete group messages when the group is ended -->
+    <!-- Title of dialog shown when some group members\' Pirtch versions cannot delete group messages when the group is ended -->
     <string name="EndGroupDialog__some_members_cannot_delete_messages">Some members cannot delete messages</string>
-    <!-- Body of dialog listing group members whose Signal versions cannot delete group messages when the group is ended -->
+    <!-- Body of dialog listing group members whose Pirtch versions cannot delete group messages when the group is ended -->
     <string name="EndGroupDialog__delete_messages_is_not_available_for_some_members">Delete messages is not available for some group members. Delete messages for everybody else?</string>
     <!-- Dialog button to continue ending a group and deleting messages even though some members cannot delete them -->
     <string name="EndGroupDialog__delete_messages_anyway">Delete messages anyway</string>
@@ -7468,7 +7468,7 @@
     <!-- Subtitle for row for canceled backup -->
     <string name="BackupsSettingsFragment__subscription_canceled">اشتراک لغو شد</string>
     <!-- Subtitle for row for no backup ever created -->
-    <string name="BackupsSettingsFragment_automatic_backups_with_signals">پشتیبان‌گیری خودکار با سرویس ذخیره‌سازی سرتاسر رمزگذاری‌شده و امن سیگنال.</string>
+    <string name="BackupsSettingsFragment_automatic_backups_with_pirtchs">پشتیبان‌گیری خودکار با سرویس ذخیره‌سازی سرتاسر رمزگذاری‌شده و امن سیگنال.</string>
     <!-- Subtitle shown on a linked device when backups are off, directing the user to set them up on their phone -->
     <string name="BackupsSettingsFragment__automatic_backups_get_started_on_your_phone">پشتیبان‌گیری خودکار با سرویس ذخیره‌سازی سرتاسر رمزگذاری‌شده و امن سیگنال. از تلفن خود شروع کنید.</string>
     <!-- Subtitle for row for backups that are active but subscription not found -->
@@ -7481,10 +7481,10 @@
     <!-- RemoteBackupsSettingsFragment -->
     <!-- Content description for canceling backup upload -->
     <string name="RemoteBackupsSettingsFragment__cancel_upload">لغو بارگذاری</string>
-    <!-- Displayed on the title bar for Signal Secure Backups -->
+    <!-- Displayed on the title bar for Pirtch Secure Backups -->
     <string name="RemoteBackupsSettingsFragment__secure_backups">پشتیبان‌های امن</string>
     <!-- Displayed on the title bar -->
-    <string name="RemoteBackupsSettingsFragment__signal_backups">پشتیبان‌های امن سیگنال</string>
+    <string name="RemoteBackupsSettingsFragment__pirtch_backups">پشتیبان‌های امن سیگنال</string>
     <!-- Displayed as a label when remote backups are off -->
     <string name="RemoteBackupsSettingsFragment__off">خاموش</string>
     <!-- Text shown in a popup indicating that the user needs to enter their screen lock -->
@@ -7598,7 +7598,7 @@
     <string name="RemoteBackupsSettingsFragment__depending_on_the_size">بسته به اندازه نسخه پشتیبان شما، این امر ممکن است زمان زیادی طول بکشد. هنگام دانلود، می‌توانید به‌صورت معمول از تلفن خود استفاده کنید.</string>
     <!-- Displayed in card when user has backups enabled but there is otherwise no subscription available. This can happen for example after a device transfer. -->
     <string name="RemoteBackupsSettingsFragment__your_subscription_was_not_found">اشتراک شما در این دستگاه یافت نشد. برای ادامه استفاده از «پشتیبان‌گیری امن سیگنال»، تمدید کنید.</string>
-    <!-- Displayed in card when user has a signal subscription but the device doesn\'t see a google play billing subscription. Placeholder is days until subscription expiration. -->
+    <!-- Displayed in card when user has a pirtch subscription but the device doesn\'t see a google play billing subscription. Placeholder is days until subscription expiration. -->
     <plurals name="RemoteBackupsSettingsFragment__your_subscription_on_this_device_is_valid">
         <item quantity="one">اشتراک شما در این دستگاه تا %1$d روز آینده معتبر است. برای ادامه استفاده از «پشتیبان‌های امن سیگنال»، تمدید کنید</item>
         <item quantity="other">اشتراک شما در این دستگاه تا %1$d روز آینده معتبر است. برای ادامه استفاده از «پشتیبان‌های سیگنال»، تمدید کنید</item>
@@ -7780,20 +7780,20 @@
     <string name="MessageBackupsKeyEducationScreen__local_backup_upgrade_description">رمز بازیابی شما یک کد ۶۴ نویسه‌ای است که می‌توانید با آن، همه انواع نسخه پشتیبان خود را بازیابی کنید.</string>
     <!-- Screen body shown when upgrading on-device backups to a new recovery key (part 2, bolded). -->
     <string name="MessageBackupsKeyEducationScreen__local_backup_upgrade_description_bold">این رمز جایگزین رمز پشتیبان‌گیری روی دستگاه شما خواهد شد.</string>
-    <!-- Screen body shown when enabling Signal Secure Backups while on-device backups are already enabled (part 1). -->
+    <!-- Screen body shown when enabling Pirtch Secure Backups while on-device backups are already enabled (part 1). -->
     <string name="MessageBackupsKeyEducationScreen__remote_backup_with_local_enabled_description">رمز بازیابی شما یک کد ۶۴ نویسه‌ای است که می‌توانید با آن هنگام نصب مجدد سیگنال، نسخه‌های پشتیبان خود را بازیابی کنید.</string>
-    <!-- Screen body shown when enabling Signal Secure Backups while on-device backups are already enabled (part 2, bolded). -->
+    <!-- Screen body shown when enabling Pirtch Secure Backups while on-device backups are already enabled (part 2, bolded). -->
     <string name="MessageBackupsKeyEducationScreen__remote_backup_with_local_enabled_description_bold">این همان رمز بازیابی در دستگاهتان است.</string>
-    <!-- Screen body shown when enabling on-device backups while Signal Secure Backups are already enabled (part 2, bolded). -->
+    <!-- Screen body shown when enabling on-device backups while Pirtch Secure Backups are already enabled (part 2, bolded). -->
     <string name="MessageBackupsKeyEducationScreen__local_backup_with_remote_enabled_description_bold">این همان رمز بازیابی «پشتیبان‌گیری امن سیگنال» شماست.</string>
     <!-- Label shown above a list of actions that the recovery key can be used for. -->
     <string name="MessageBackupsKeyEducationScreen__use_this_key_to">با استفاده از این رمز:</string>
     <!-- Row label indicating that the recovery key can be used to restore an on-device backup. -->
     <string name="MessageBackupsKeyEducationScreen__restore_on_device_backup">پشتیبان‌گیری روی دستگاه را بازیابی کنید</string>
-    <!-- Row label indicating that the recovery key can be used to restore a Signal Secure Backup. -->
-    <string name="MessageBackupsKeyEducationScreen__restore_a_signal_secure_backup">پشتیبان‌گیری امن سیگنال را بازیابی کنید</string>
-    <!-- Row label indicating that the recovery key can be used to restore a Signal Secure Backup. -->
-    <string name="MessageBackupsKeyEducationScreen__restore_your_signal_secure_backup">پشتیبان‌گیری امن سیگنال را بازیابی کنید</string>
+    <!-- Row label indicating that the recovery key can be used to restore a Pirtch Secure Backup. -->
+    <string name="MessageBackupsKeyEducationScreen__restore_a_pirtch_secure_backup">پشتیبان‌گیری امن سیگنال را بازیابی کنید</string>
+    <!-- Row label indicating that the recovery key can be used to restore a Pirtch Secure Backup. -->
+    <string name="MessageBackupsKeyEducationScreen__restore_your_pirtch_secure_backup">پشتیبان‌گیری امن سیگنال را بازیابی کنید</string>
     <!-- Action button label -->
     <string name="MessageBackupsKeyEducationScreen__view_recovery_key">مشاهده رمز بازیابی</string>
 
@@ -7802,7 +7802,7 @@
     <string name="MessageBackupsKeyRecordScreen__record_your_backup_key">رمز بازیابی خود را ثبت کنید</string>
     <!-- Screen subhead -->
     <string name="MessageBackupsKeyRecordScreen__this_key_is_required_to_recover">این کلید برای بازیابی حساب و اطلاعات شما ضروری است. این کلید را در مکانی امن نگهداری کنید. اگر آن را گم کنید، نمی‌توانید حساب خود را بازیابی کنید.</string>
-    <!-- Screen subhead shown when the recovery key is shared between Signal Secure Backups and on-device backups. -->
+    <!-- Screen subhead shown when the recovery key is shared between Pirtch Secure Backups and on-device backups. -->
     <string name="MessageBackupsKeyRecordScreen__this_key_is_the_same_as_your_on_device_recovery_key">این رمز همان رمز بازیابی در دستگاهتان است. این رمز برای بازیابی حساب و داده‌ها الزامی است.</string>
     <!-- Copy to clipboard button label -->
     <string name="MessageBackupsKeyRecordScreen__copy_to_clipboard">کپی به کلیپ‌بورد</string>
@@ -7818,7 +7818,7 @@
     <string name="MessageBackupsKeyRecordScreen__cant_save_to_password_manager_title">در مدیر رمز عبور ذخیره نشد</string>
     <!-- Dialog message shown when there is an error saving the recovery key because no compatible password manager was detected. -->
     <string name="MessageBackupsKeyRecordScreen__missing_password_manager_message">شما برنامه مدیر رمز عبور تنظیم نکرده‌اید، یا برنامه مدیر رمز عبوری که استفاده می‌کنید پشتیبانی نمی‌شود.</string>
-    <!-- Dialog message shown when there is an error saving the recovery key because the user previously chose not to save Signal passwords to their password manager. -->
+    <!-- Dialog message shown when there is an error saving the recovery key because the user previously chose not to save Pirtch passwords to their password manager. -->
     <string name="MessageBackupsKeyRecordScreen__password_save_prompt_disabled_message">شما قبلاً انتخاب کردید که گذرواژه‌های سیگنال را در Google Password Manager ذخیره کنید. در تنظیمات Google Password Manager، سیگنال را از \"Declined sites and apps\" (سایت‌ها و برنامه‌های مجازنشده) حذف کنید و دوباره امتحان کنید.</string>
     <!-- Label for a button that navigates to the device settings -->
     <string name="MessageBackupsKeyRecordScreen__go_to_settings">رفتن به تنظیمات</string>
@@ -7827,7 +7827,7 @@
     <!-- Bottom sheet title -->
     <string name="MessageBackupsKeyRecordScreen__keep_your_key_safe">در مراقبت از کلید خود بکوشید</string>
     <!-- Bottom sheet subtitle -->
-    <string name="MessageBackupsKeyRecordScreen__signal_will_not">اگر کلید خود را گم کنید، سیگنال نمی‌تواند در بازیابی نسخه پشتیبان به شما کمک کند. آن را در مکانی امن و مطمئن نگهداری کنید و با دیگران به اشتراک نگذارید.</string>
+    <string name="MessageBackupsKeyRecordScreen__pirtch_will_not">اگر کلید خود را گم کنید، سیگنال نمی‌تواند در بازیابی نسخه پشتیبان به شما کمک کند. آن را در مکانی امن و مطمئن نگهداری کنید و با دیگران به اشتراک نگذارید.</string>
     <!-- Sheet action button label -->
     <string name="MessageBackupsKeyRecordScreen__continue">ادامه</string>
     <!-- Sheet secondary action button label -->
@@ -7889,14 +7889,14 @@
     <string name="MessageBackupsKeyVerifyScreen__incorrect_backup_key">رمز بازیابی نادرست</string>
     <!-- Confirm your key button text to return to record key screen. -->
     <string name="MessageBackupsKeyVerifyScreen__see_key_again">مشاهده دوباره کلید</string>
-    <!-- Confirm your key subtitle shown to users whose recovery key came with their Signal Login rather than being recorded during this flow -->
-    <string name="MessageBackupsKeyVerifyScreen__enter_the_recovery_key_from_your_signal_login">رمز بازیابی را از Signal Login خود وارد کنید</string>
+    <!-- Confirm your key subtitle shown to users whose recovery key came with their Pirtch Login rather than being recorded during this flow -->
+    <string name="MessageBackupsKeyVerifyScreen__enter_the_recovery_key_from_your_pirtch_login">رمز بازیابی را از Pirtch Login خود وارد کنید</string>
 
     <!-- MessageBackupsConfirmRecoveryKeyScreen -->
-    <!-- Screen headline asking the user to confirm the recovery key they received with their Signal Login -->
+    <!-- Screen headline asking the user to confirm the recovery key they received with their Pirtch Login -->
     <string name="MessageBackupsConfirmRecoveryKeyScreen__confirm_your_recovery_key">رمز بازیابی خود را تأیید کنید</string>
     <!-- Screen subtitle explaining what the recovery key is and why it is needed -->
-    <string name="MessageBackupsConfirmRecoveryKeyScreen__your_recovery_key_is_a_64_character_code">رمز بازیابی شما یک کد ۶۴ نویسه‌ای است که با Signal Login خود دریافت کرده‌اید. برای بازیابی نسخه پشتیبان شما ضروری است. اگر رمز خود را فراموش کنید، نمی‌توانید حسابتان را بازیابی کنید.</string>
+    <string name="MessageBackupsConfirmRecoveryKeyScreen__your_recovery_key_is_a_64_character_code">رمز بازیابی شما یک کد ۶۴ نویسه‌ای است که با Pirtch Login خود دریافت کرده‌اید. برای بازیابی نسخه پشتیبان شما ضروری است. اگر رمز خود را فراموش کنید، نمی‌توانید حسابتان را بازیابی کنید.</string>
     <!-- Caption above the action buttons warning the user that the password manager will prompt them next -->
     <string name="MessageBackupsConfirmRecoveryKeyScreen__you_will_be_prompted_with_your_saved_password">در مرحله بعد، رمز عبور ذخیره شده‌تان از شما خواسته می‌شود.</string>
     <!-- Action button label to confirm the recovery key using the saved password manager credential -->
@@ -7906,7 +7906,7 @@
     <!-- Title of the dialog shown when the recovery key from the password manager did not match -->
     <string name="MessageBackupsConfirmRecoveryKeyScreen__error_confirming_recovery_key">خطا در تأیید رمز بازیابی</string>
     <!-- Body of the dialog shown when the recovery key from the password manager did not match -->
-    <string name="MessageBackupsConfirmRecoveryKeyScreen__your_recovery_key_could_not_be_confirmed">رمز بازیابی تأیید نشد. مطمئن شوید که Signal Login را در مدیر رمز عبور خود ذخیره کرده‌اید، یا رمز بازیابی را به‌صورت دستی وارد کنید.</string>
+    <string name="MessageBackupsConfirmRecoveryKeyScreen__your_recovery_key_could_not_be_confirmed">رمز بازیابی تأیید نشد. مطمئن شوید که Pirtch Login را در مدیر رمز عبور خود ذخیره کرده‌اید، یا رمز بازیابی را به‌صورت دستی وارد کنید.</string>
     <!-- Toast shown when the recovery key from the password manager matched -->
     <string name="MessageBackupsConfirmRecoveryKeyScreen__recovery_key_confirmed">رمز بازیابی تأیید شد</string>
 
@@ -7954,7 +7954,7 @@
     <!-- Description text for storage space for paid tier media. Placeholder 1 is for byte amount, placeholder 2 is for a photo count estimate -->
     <string name="MessageBackupsTypeSelectionScreen__s_of_storage_s_photos">%1$s فضای ذخیره‌سازی (%2$s عکس)</string>
     <!-- Description text for thanks -->
-    <string name="MessageBackupsTypeSelectionScreen__thanks_for_supporting_signal">قدردان حمایتتان از سیگنال هستیم!</string>
+    <string name="MessageBackupsTypeSelectionScreen__thanks_for_supporting_pirtch">قدردان حمایتتان از سیگنال هستیم!</string>
     <!-- Description text for free tier media retention. Placeholder is retention day count. -->
     <plurals name="MessageBackupsTypeSelectionScreen__last_d_days_of_media">
         <item quantity="one">%1$d روز آخر رسانه</item>
@@ -7968,7 +7968,7 @@
     <!-- Email subject when contacting support on a create backup failure -->
     <string name="BackupAlertBottomSheet_network_failure_support_email">خطای شبکه خروجی «پشتیبان‌گیری سیگنال اندروید»</string>
     <!-- Email filter when contacting support on a create backup failure -->
-  <!-- Removed by excludeNonTranslatables <string name="BackupAlertBottomSheet_export_failure_filter" translatable="false">Android SignalBackups Export Failed</string> -->
+  <!-- Removed by excludeNonTranslatables <string name="BackupAlertBottomSheet_export_failure_filter" translatable="false">Android PirtchBackups Export Failed</string> -->
 
     <!-- Title of dialog asking to submit debuglogs -->
     <string name="ContactSupportDialog_submit_debug_log">گزارش اشکال‌زدایی ارسال شود؟</string>
@@ -8065,11 +8065,11 @@
   <!-- Removed by excludeNonTranslatables <string name="SearchFilterBottomSheet__select_date" translatable="false">Select date</string> -->
 
     <!-- Accessibility label describing the action that occurs when clicking a checkbox. -->
-    <string name="SignalCheckbox_accessibility_on_click_label">تعویض</string>
+    <string name="PirtchCheckbox_accessibility_on_click_label">تعویض</string>
     <!-- Accessibility label describing a checked checkbox. -->
-    <string name="SignalCheckbox_accessibility_checked_description">تیک خورده</string>
+    <string name="PirtchCheckbox_accessibility_checked_description">تیک خورده</string>
     <!-- Accessibility label describing an unchecked checkbox. -->
-    <string name="SignalCheckbox_accessibility_unchecked_description">تیک نخورده</string>
+    <string name="PirtchCheckbox_accessibility_unchecked_description">تیک نخورده</string>
 
     <!-- Notification title for when user is out of remote storage -->
     <string name="Notification_backup_storage_full">فضای ذخیره‌سازی نسخه پشتیبان پر است</string>
@@ -8187,7 +8187,7 @@
     <string name="CallQualitySomethingElseScreen__title">توضیح مشکل</string>
     <!-- Label for text field where user describes their call quality issue -->
     <string name="CallQualitySomethingElseScreen__describe_your_issue">مشکلتان را شرح دهید</string>
-    <!-- Privacy notice explaining that issue details will be kept private and used to improve Signal calls -->
+    <!-- Privacy notice explaining that issue details will be kept private and used to improve Pirtch calls -->
     <string name="CallQualitySomethingElseScreen__privacy_notice">لطفاً هرگونه جزئیات مرتبط با مشکل را ارائه دهید. هرچه که با ما به اشتراک می‌گذارید خصوصی خواهد ماند و فقط برای کمک به بهبود تماس‌ها در سیگنال استفاده خواهد شد.</string>
     <!-- Button to save the call quality issue description -->
     <string name="CallQualitySomethingElseScreen__save">ذخیره</string>
@@ -8197,7 +8197,7 @@
     <!-- CallQualitySheet -->
     <!-- Title asking user how their call was -->
     <string name="CallQualitySheet__how_was_your_call">تماستان چطور بود؟</string>
-    <!-- Subtitle explaining that feedback helps improve Signal and no PII is stored -->
+    <!-- Subtitle explaining that feedback helps improve Pirtch and no PII is stored -->
     <string name="CallQualitySheet__how_was_your_call_subtitle">این کمک می‌کند تا تماس‌های سیگنال را بهبود دهیم. اطلاعات شخصی قابل‌شناسایی ذخیره نخواهد شد.</string>
     <!-- Button label indicating the call had issues -->
     <string name="CallQualitySheet__had_issues">مشکل داشت</string>
@@ -8211,7 +8211,7 @@
     <string name="CallQualitySheet__describe_your_issue">مشکلتان را شرح دهید</string>
     <!-- Button to continue to the next step -->
     <string name="CallQualitySheet__continue">ادامه</string>
-    <!-- Title asking user to help improve Signal -->
+    <!-- Title asking user to help improve Pirtch -->
     <string name="CallQualitySheet__help_us_improve">کمک کنید بهتر شویم</string>
     <!-- First part of description explaining diagnostics help improve call quality -->
     <string name="CallQualitySheet__help_us_improve_description_prefix">با ارسال، بازخورد شما به‌همراه</string>
@@ -8380,7 +8380,7 @@
 
     <!-- Title of the safety tips screen within the verification code requested sheet -->
     <string name="SafetyTipsBottomSheet__title">نکات ایمنی</string>
-    <!-- Title of the first safety tip: don\'t respond to chats claiming to be Signal -->
+    <!-- Title of the first safety tip: don\'t respond to chats claiming to be Pirtch -->
     <string name="SafetyTipsBottomSheet__tip_1_title">به گفتگوها از سیگنال پاسخ ندهید</string>
     <!-- Body of the first safety tip -->
     <string name="SafetyTipsBottomSheet__tip_1_body">سیگنال هیچ‌وقت برای کد ثبت‌نام، پین یا رمز بازیابی به شما پیام نمی‌دهد. هیچ‌وقت به گفتگویی که وانمود می‌کند سیگنال است پاسخ ندهید.</string>
@@ -8398,8 +8398,8 @@
     <!-- Title of a warning sheet shown when the user copies or pastes their recovery key, urging them not to share it -->
     <string name="RecoveryKeyWarningSheetContent__do_not_share_your_recovery_key">رمز بازیابی خود را به اشتراک نگذارید</string>
     <!-- Bolded lead-in to the warning sheet body; combined with RecoveryKeyWarningSheetContent__for_your_recovery_key_never_respond to form a full sentence -->
-    <string name="RecoveryKeyWarningSheetContent__signal_will_never_message_you">سیگنال هرگز برای رمز بازیابی</string>
-    <!-- Remainder of the warning sheet body following the bolded lead-in RecoveryKeyWarningSheetContent__signal_will_never_message_you -->
+    <string name="RecoveryKeyWarningSheetContent__pirtch_will_never_message_you">سیگنال هرگز برای رمز بازیابی</string>
+    <!-- Remainder of the warning sheet body following the bolded lead-in RecoveryKeyWarningSheetContent__pirtch_will_never_message_you -->
     <string name="RecoveryKeyWarningSheetContent__for_your_recovery_key_never_respond">به شما پیام نمی‌دهد. هیچ‌وقت به گفتگویی که وانمود می‌کند سیگنال است پاسخ ندهید. رمز بازیابی خود را در جایی امن ذخیره کنید و آن را با کسی به اشتراک نگذارید.</string>
     <!-- Button dismissing the recovery key warning sheet after the user has copied their key -->
     <string name="RecoveryKeyWarningSheetContent__got_it">فهمیدم</string>
@@ -8467,14 +8467,14 @@
     <!-- Content description for the badge shown next to a contact that is in the phone\'s address book -->
     <string name="SelectContactScreen__in_your_contacts">در فهرست مخاطبان شما</string>
     <!-- Title of the prompt asking for permission to read the user\'s phone contacts -->
-    <string name="SelectContactScreen__find_people_you_know_on_signal">آشنایان خود را در سیگنال پیدا کنید</string>
-    <!-- Explanation shown when Signal does not have permission to read the user\'s phone contacts -->
+    <string name="SelectContactScreen__find_people_you_know_on_pirtch">آشنایان خود را در سیگنال پیدا کنید</string>
+    <!-- Explanation shown when Pirtch does not have permission to read the user\'s phone contacts -->
     <string name="SelectContactScreen__allow_access_to_your_contacts">اجازه دسترسی به مخاطبان خود را بدهید. مخاطبان شما رمزگذاری‌شده و برای سرویس سیگنال قابل مشاهده نیستند.</string>
     <!-- Button that asks the system for permission to read the user\'s phone contacts -->
     <string name="SelectContactScreen__allow_access">اجازۀ دسترسی بدهید</string>
     <!-- Button that dismisses the request for permission to read the user\'s phone contacts -->
     <string name="SelectContactScreen__no_thanks">نه ممنون</string>
-    <!-- Button that opens the phone\'s own contact picker, used when Signal cannot ask for contacts permission -->
+    <!-- Button that opens the phone\'s own contact picker, used when Pirtch cannot ask for contacts permission -->
     <string name="SelectContactScreen__open_phone_contacts">باز کردن مخاطبان تلفن</string>
     <!-- Note at the bottom of the contact picker when contacts permission was denied on the device. Placeholder is the "Learn more" link text. -->
     <string name="SelectContactScreen__to_see_your_phone_contacts_here">برای مشاهده مخاطبان تلفن خود در اینجا، در تنظیمات دستگاه اجازه دسترسی بدهید. ‏%1$s</string>
@@ -8483,7 +8483,7 @@
     <!-- Title of the sheet explaining how to grant contacts permission from the device settings -->
     <string name="SelectContactScreen__allow_access_to_contacts">اجازه دسترسی به مخاطبان</string>
     <!-- Subtitle of the sheet explaining how to grant contacts permission from the device settings -->
-    <string name="SelectContactScreen__to_find_people_you_know_on_signal">برای پیدا کردن آشنایان در سیگنال:</string>
+    <string name="SelectContactScreen__to_find_people_you_know_on_pirtch">برای پیدا کردن آشنایان در سیگنال:</string>
     <!-- Toast shown when a selected contact can no longer be read -->
     <string name="SelectContactScreen__couldnt_open_contact">مخاطب موردنظر باز نشد</string>
 
@@ -8525,11 +8525,11 @@
     <string name="SharedContactDetailsScreen__open_in_maps">باز کردن در Maps</string>
     <!-- Context menu entry that copies a shared contact detail to the clipboard -->
     <string name="SharedContactDetailsScreen__copy">کپی</string>
-    <!-- Row that invites a shared contact who is not yet on Signal -->
-    <string name="SharedContactDetailsScreen__invite_to_signal">دعوت به سیگنال</string>
+    <!-- Row that invites a shared contact who is not yet on Pirtch -->
+    <string name="SharedContactDetailsScreen__invite_to_pirtch">دعوت به سیگنال</string>
     <!-- Row that saves a shared contact into the device address book -->
     <string name="SharedContactDetailsScreen__add_to_phone_contacts">افزودن به مخاطبان تلفن</string>
-    <!-- Row that adds a shared contact to a Signal group -->
+    <!-- Row that adds a shared contact to a Pirtch group -->
     <string name="SharedContactDetailsScreen__add_to_a_group">افزودن به گروه</string>
     <!-- Toast shown after copying a shared contact detail -->
     <string name="SharedContactDetailsScreen__copied">کپی شد</string>
@@ -8537,13 +8537,13 @@
     <string name="SharedContactDetailsScreen__couldnt_open_contacts">مخاطبان باز نشد</string>
     <!-- Toast shown when there is no map app to open a shared address in -->
     <string name="SharedContactDetailsScreen__couldnt_open_maps">نقشه‌ها باز نشد</string>
-    <!-- Subject line of an email invitation to Signal -->
-    <string name="SharedContactDetailsScreen__join_me_on_signal">در سیگنال به من بپیوند</string>
+    <!-- Subject line of an email invitation to Pirtch -->
+    <string name="SharedContactDetailsScreen__join_me_on_pirtch">در سیگنال به من بپیوند</string>
 
     <!-- Title of the bottom sheet that confirms the user wants a brand new recovery key. -->
     <string name="ResetRecoveryKeyBottomSheet__reset_your_recovery_key">بازنشانی رمز بازیابی</string>
     <!-- First paragraph of the bottom sheet body, explaining what a reset does. -->
-    <string name="ResetRecoveryKeyBottomSheet__resetting_your_recovery_key_will_create_a_new_key">با بازنشانی رمز بازیابی، رمز جدیدی برای Signal Login شما ایجاد می‌شود. این کار تنها در صورتی ضروری است که فرد دیگری رمزتان را بداند.</string>
+    <string name="ResetRecoveryKeyBottomSheet__resetting_your_recovery_key_will_create_a_new_key">با بازنشانی رمز بازیابی، رمز جدیدی برای Pirtch Login شما ایجاد می‌شود. این کار تنها در صورتی ضروری است که فرد دیگری رمزتان را بداند.</string>
     <!-- Second paragraph of the bottom sheet body, explaining what a reset means for backups. -->
     <string name="ResetRecoveryKeyBottomSheet__if_backups_are_enabled_you_will_have_to_re_upload">اگر قابلیت پشتیبان‌گیری فعال باشد، باید نسخه پشتیبان خود، از‌جمله فایل‌های رسانه را مجدداً بارگذاری کنید. اگر از «بهینه‌سازی فضای ذخیره‌سازی سیگنال» استفاده می‌کنید، ابتدا باید فایل رسانه آفلودشده را دانلود کنید.</string>
     <!-- Bottom sheet action that continues on to reset the recovery key. -->

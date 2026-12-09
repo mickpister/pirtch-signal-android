@@ -22,7 +22,7 @@
       android:layout_width="0dp"
       android:layout_height="wrap_content"
       android:text="@string/preferences_use_proxy"
-      style="@style/Signal.Text.Body"
+      style="@style/Pirtch.Text.Body"
       android:layout_marginHorizontal="16dp"
       app:layout_constraintTop_toBottomOf="@id/toolbar"
       app:layout_constraintStart_toStartOf="parent"
@@ -33,15 +33,15 @@
       android:layout_width="0dp"
       android:layout_height="wrap_content"
       android:text="@string/preferences_only_use_a_proxy_if"
-      style="@style/Signal.Text.Preview"
-      android:textColor="@color/signal_text_secondary"
+      style="@style/Pirtch.Text.Preview"
+      android:textColor="@color/pirtch_text_secondary"
       android:layout_marginStart="16dp"
       app:layout_constraintTop_toBottomOf="@id/edit_proxy_switch_title"
       app:layout_constraintStart_toStartOf="parent"
       app:layout_constraintEnd_toStartOf="@id/edit_proxy_switch"/>
 
   <com.google.android.material.materialswitch.MaterialSwitch
-      style="@style/Widget.Signal.CompoundButton.MaterialSwitch"
+      style="@style/Widget.Pirtch.CompoundButton.MaterialSwitch"
       android:id="@+id/edit_proxy_switch"
       android:layout_width="wrap_content"
       android:layout_height="wrap_content"
@@ -56,9 +56,9 @@
       android:layout_height="wrap_content"
       android:layout_marginTop="25dp"
       android:layout_marginHorizontal="16dp"
-      style="@style/Signal.Text.Preview"
+      style="@style/Pirtch.Text.Preview"
       android:fontFamily="sans-serif-medium"
-      android:textColor="@color/signal_accent_primary"
+      android:textColor="@color/pirtch_accent_primary"
       android:text="@string/preferences_proxy_address"
       app:layout_constraintTop_toBottomOf="@id/edit_proxy_switch_title_description"/>
 
@@ -78,7 +78,7 @@
       android:layout_height="wrap_content"
       android:layout_marginTop="4dp"
       android:layout_marginHorizontal="16dp"
-      style="@style/Signal.Text.Caption"
+      style="@style/Pirtch.Text.Caption"
       app:layout_constraintTop_toBottomOf="@id/edit_proxy_host"
       tools:text="@string/preferences_connected_to_proxy"/>
 
@@ -88,10 +88,10 @@
       android:layout_height="wrap_content"
       android:layout_marginTop="19dp"
       android:layout_marginHorizontal="16dp"
-      style="@style/Signal.Text.Body"
+      style="@style/Pirtch.Text.Body"
       android:text="@string/preferences_share"
       app:drawableStartCompat="@drawable/symbol_share_android_24"
-      app:drawableTint="@color/signal_text_primary"
+      app:drawableTint="@color/pirtch_text_primary"
       android:drawablePadding="10dp"
       android:paddingStart="13dp"
       android:paddingEnd="13dp"

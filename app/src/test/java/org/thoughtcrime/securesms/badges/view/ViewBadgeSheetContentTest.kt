@@ -21,10 +21,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
+import org.pirtch.core.models.badges.Badge
+import org.pirtch.core.ui.compose.PagerIndicators
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.badges.Badge
-import org.signal.core.ui.compose.PagerIndicators
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
 
 @RunWith(RobolectricTestRunner::class)
@@ -100,7 +100,7 @@ class ViewBadgeSheetContentTest {
     setContent(state.copy(canDonateInApp = false))
 
     composeTestRule.onNodeWithTag(ViewBadgeSheetTestTags.NO_IN_APP_DONATIONS).assertExists()
-    composeTestRule.onNodeWithText("Donate to Signal").assertExists()
+    composeTestRule.onNodeWithText("Donate to Pirtch").assertExists()
   }
 
   private fun setContent(state: ViewBadgeSheetState) {

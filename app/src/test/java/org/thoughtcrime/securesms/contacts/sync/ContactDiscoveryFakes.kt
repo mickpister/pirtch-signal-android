@@ -13,24 +13,24 @@ import io.mockk.mockkObject
 import io.mockk.mockkStatic
 import io.mockk.unmockkObject
 import io.mockk.unmockkStatic
-import org.signal.contacts.SystemContactsRepository
-import org.signal.contacts.SystemContactsRepository.ContactDetails
-import org.signal.contacts.SystemContactsRepository.ContactIterator
-import org.signal.contacts.SystemContactsRepository.ContactPhoneDetails
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.ServiceId.PNI
-import org.signal.network.NetworkResult
-import org.signal.network.api.CdsApi
+import org.pirtch.contacts.SystemContactsRepository
+import org.pirtch.contacts.SystemContactsRepository.ContactDetails
+import org.pirtch.contacts.SystemContactsRepository.ContactIterator
+import org.pirtch.contacts.SystemContactsRepository.ContactPhoneDetails
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.ServiceId.PNI
+import org.pirtch.network.NetworkResult
+import org.pirtch.network.api.CdsApi
 import org.thoughtcrime.securesms.keyvalue.MiscellaneousValues
-import org.thoughtcrime.securesms.net.SignalNetwork
-import org.whispersystems.signalservice.api.cds.CdsiV2Service
+import org.thoughtcrime.securesms.net.PirtchNetwork
+import org.whispersystems.pirtchservice.api.cds.CdsiV2Service
 import java.util.Optional
 import java.util.UUID
 import java.util.function.Consumer
 
 /**
  * An in-memory stand-in for the CDSI service. Numbers in [registered] are returned when asked about, and every
- * request is recorded in [requests]. Installs itself via [SignalNetwork.init].
+ * request is recorded in [requests]. Installs itself via [PirtchNetwork.init].
  */
 class FakeCdsServer {
 
@@ -66,13 +66,13 @@ class FakeCdsServer {
         NetworkResult.Success(CdsiV2Service.Response(results, new.size))
       }
     }
-    val signalNetwork: SignalNetwork = mockk()
-    every { signalNetwork.cdsApi } returns api
-    SignalNetwork.init(signalNetwork)
+    val pirtchNetwork: PirtchNetwork = mockk()
+    every { pirtchNetwork.cdsApi } returns api
+    PirtchNetwork.init(pirtchNetwork)
   }
 
   fun uninstall() {
-    SignalNetwork.init(SignalNetwork())
+    PirtchNetwork.init(PirtchNetwork())
   }
 
   fun register(e164: String, aci: ACI? = ACI.from(UUID.randomUUID()), pni: PNI = PNI.from(UUID.randomUUID())): Account {

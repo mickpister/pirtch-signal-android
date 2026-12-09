@@ -17,25 +17,25 @@ import org.junit.BeforeClass
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.database.select
+import org.pirtch.core.database.update
+import org.pirtch.core.models.backup.MediaName
+import org.pirtch.core.models.backup.MediaRootBackupKey
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToSingleInt
+import org.pirtch.core.util.readToSingleObject
+import org.pirtch.core.util.requireString
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.database.select
-import org.signal.core.database.update
-import org.signal.core.models.backup.MediaName
-import org.signal.core.models.backup.MediaRootBackupKey
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.util.Base64
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToSingleInt
-import org.signal.core.util.readToSingleObject
-import org.signal.core.util.requireString
 import org.thoughtcrime.securesms.attachments.ArchivedAttachment
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.database.AttachmentTable
 import org.thoughtcrime.securesms.database.BackupMediaSnapshotTable.MediaEntry
 import org.thoughtcrime.securesms.database.MessageTable
 import org.thoughtcrime.securesms.database.MessageType
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.mms.IncomingMessage
 import org.thoughtcrime.securesms.recipients.Recipient
@@ -73,7 +73,7 @@ class OptimizeMediaJobTest {
 
   @Before
   fun setUp() {
-    every { recipients.signalStore.backup.mediaRootBackupKey } returns MEDIA_ROOT_BACKUP_KEY
+    every { recipients.pirtchStore.backup.mediaRootBackupKey } returns MEDIA_ROOT_BACKUP_KEY
   }
 
   @Test
@@ -199,7 +199,7 @@ class OptimizeMediaJobTest {
 
     offload()
 
-    val backup = recipients.signalStore.backup
+    val backup = recipients.pirtchStore.backup
     verify { backup.clearArchiveVerificationState() }
   }
 
@@ -241,15 +241,15 @@ class OptimizeMediaJobTest {
   }
 
   private fun givenCompletedCrawl(snapshotVersion: Long, age: Duration) {
-    every { recipients.signalStore.backup.lastCompletedReconciliationSnapshotVersion } returns snapshotVersion
-    every { recipients.signalStore.backup.lastCompletedReconciliationTime } returns System.currentTimeMillis() - age.inWholeMilliseconds
+    every { recipients.pirtchStore.backup.lastCompletedReconciliationSnapshotVersion } returns snapshotVersion
+    every { recipients.pirtchStore.backup.lastCompletedReconciliationTime } returns System.currentTimeMillis() - age.inWholeMilliseconds
     givenLastForcedAttempt(age = null)
   }
 
   /** A null [age] means no crawl has ever been forced, which is what a device that just enabled this looks like. */
   private fun givenLastForcedAttempt(age: Duration?) {
     val timestamp = if (age == null) 0 else System.currentTimeMillis() - age.inWholeMilliseconds
-    every { recipients.signalStore.backup.lastForcedReconciliationAttemptTime } returns timestamp
+    every { recipients.pirtchStore.backup.lastForcedReconciliationAttemptTime } returns timestamp
   }
 
   private fun givenAnEligibleAttachmentConfirmedOnTheCdn(): AttachmentId {
@@ -262,19 +262,19 @@ class OptimizeMediaJobTest {
   private fun commitSnapshotFor(plaintextHash: ByteArray, remoteKey: ByteArray, markSeen: Boolean) {
     val mediaId = MediaName.fromPlaintextHashAndRemoteKey(plaintextHash, remoteKey).toMediaId(MEDIA_ROOT_BACKUP_KEY).encode()
 
-    SignalDatabase.backupMediaSnapshots.writePendingMediaEntries(
+    PirtchDatabase.backupMediaSnapshots.writePendingMediaEntries(
       listOf(MediaEntry(mediaId = mediaId, cdn = 3, plaintextHash = plaintextHash, remoteKey = remoteKey, isThumbnail = false))
     )
-    SignalDatabase.backupMediaSnapshots.commitPendingRows()
+    PirtchDatabase.backupMediaSnapshots.commitPendingRows()
 
     if (markSeen) {
-      SignalDatabase.backupMediaSnapshots.markSeenOnRemote(listOf(mediaId), 1)
+      PirtchDatabase.backupMediaSnapshots.markSeenOnRemote(listOf(mediaId), 1)
     }
   }
 
   private fun givenAnEligibleAttachment(): AttachmentId {
     val from = recipients.createRecipient("Some Contact")
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(from))
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(from))
 
     val message = IncomingMessage(
       type = MessageType.NORMAL,
@@ -286,16 +286,16 @@ class OptimizeMediaJobTest {
       attachments = listOf(createAttachment())
     )
 
-    val messageId = SignalDatabase.messages.insertMessageInbox(message, threadId).get().messageId
-    val attachmentId = SignalDatabase.attachments.getAttachmentsForMessage(messageId).first().attachmentId
+    val messageId = PirtchDatabase.messages.insertMessageInbox(message, threadId).get().messageId
+    val attachmentId = PirtchDatabase.attachments.getAttachmentsForMessage(messageId).first().attachmentId
 
-    SignalDatabase.messages.writableDatabase
+    PirtchDatabase.messages.writableDatabase
       .update(MessageTable.TABLE_NAME)
       .values(MessageTable.DATE_RECEIVED to System.currentTimeMillis() - 60.days.inWholeMilliseconds)
       .where("${MessageTable.ID} = ?", messageId)
       .run()
 
-    SignalDatabase.attachments.writableDatabase
+    PirtchDatabase.attachments.writableDatabase
       .update(AttachmentTable.TABLE_NAME)
       .values(
         AttachmentTable.TRANSFER_STATE to AttachmentTable.TRANSFER_PROGRESS_DONE,
@@ -360,7 +360,7 @@ class OptimizeMediaJobTest {
   }
 
   private fun transferStateOf(attachmentId: AttachmentId): Int {
-    return SignalDatabase.attachments.readableDatabase
+    return PirtchDatabase.attachments.readableDatabase
       .select(AttachmentTable.TRANSFER_STATE)
       .from(AttachmentTable.TABLE_NAME)
       .where("${AttachmentTable.ID} = ?", attachmentId.id)
@@ -369,7 +369,7 @@ class OptimizeMediaJobTest {
   }
 
   private fun dataFileOf(attachmentId: AttachmentId): String? {
-    return SignalDatabase.attachments.readableDatabase
+    return PirtchDatabase.attachments.readableDatabase
       .select(AttachmentTable.DATA_FILE)
       .from(AttachmentTable.TABLE_NAME)
       .where("${AttachmentTable.ID} = ?", attachmentId.id)

@@ -18,8 +18,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.databinding.ReviewCardBinding;
-import org.signal.core.ui.util.SpanUtil;
-import org.signal.network.util.Preconditions;
+import org.pirtch.core.ui.util.SpanUtil;
+import org.pirtch.network.util.Preconditions;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -31,7 +31,7 @@ class ReviewCardViewHolder extends RecyclerView.ViewHolder {
   private final int                             groupsInCommonResId;
   private final ReviewCardBinding               binding;
   private final List<Pair<TextView, ImageView>> subtextGroups;
-  private final Runnable                        onSignalConnectionClicked;
+  private final Runnable                        onPirtchConnectionClicked;
 
   public ReviewCardViewHolder(@NonNull View itemView,
                               @StringRes int noGroupsInCommonResId,
@@ -69,7 +69,7 @@ class ReviewCardViewHolder extends RecyclerView.ViewHolder {
       }
     });
 
-    onSignalConnectionClicked = callbacks::onSignalConnectionClicked;
+    onPirtchConnectionClicked = callbacks::onPirtchConnectionClicked;
   }
 
   void bind(@NonNull ReviewCard reviewCard) {
@@ -97,7 +97,7 @@ class ReviewCardViewHolder extends RecyclerView.ViewHolder {
     List<ReviewTextRow> reviewTextRows = new ArrayList<>(subtextGroups.size());
 
     if (reviewCard.getReviewRecipient().isProfileSharing() && !reviewCard.getReviewRecipient().isSelf()) {
-      reviewTextRows.add(ReviewTextRow.SIGNAL_CONNECTION);
+      reviewTextRows.add(ReviewTextRow.PIRTCH_CONNECTION);
     }
 
     if (reviewCard.getReviewRecipient().isSystemContact()) {
@@ -117,7 +117,7 @@ class ReviewCardViewHolder extends RecyclerView.ViewHolder {
     List<ReviewTextRow> reviewTextRows = new ArrayList<>(subtextGroups.size());
 
     if (reviewCard.getReviewRecipient().isProfileSharing() && !reviewCard.getReviewRecipient().isSelf()) {
-      reviewTextRows.add(ReviewTextRow.SIGNAL_CONNECTION);
+      reviewTextRows.add(ReviewTextRow.PIRTCH_CONNECTION);
     }
 
     if (reviewCard.getReviewRecipient().isSystemContact()) {
@@ -146,7 +146,7 @@ class ReviewCardViewHolder extends RecyclerView.ViewHolder {
       setVisibility(View.VISIBLE, group.getFirst(), group.getSecond());
 
       switch (row) {
-        case SIGNAL_CONNECTION -> presentSignalConnection(group.getFirst(), group.getSecond(), context, reviewCard);
+        case PIRTCH_CONNECTION -> presentPirtchConnection(group.getFirst(), group.getSecond(), context, reviewCard);
         case PHONE_NUMBER -> presentPhoneNumber(group.getFirst(), group.getSecond(), reviewCard);
         case RECENTLY_CHANGED -> presentRecentlyChanged(group.getFirst(), group.getSecond(), context, reviewCard);
         case GROUPS_IN_COMMON -> presentGroupsInCommon(group.getFirst(), group.getSecond(), reviewCard);
@@ -155,19 +155,19 @@ class ReviewCardViewHolder extends RecyclerView.ViewHolder {
     }
   }
 
-  private void presentSignalConnection(@NonNull TextView line, @NonNull ImageView icon, @NonNull Context context, @NonNull ReviewCard reviewCard) {
+  private void presentPirtchConnection(@NonNull TextView line, @NonNull ImageView icon, @NonNull Context context, @NonNull ReviewCard reviewCard) {
     Preconditions.checkArgument(reviewCard.getReviewRecipient().isProfileSharing());
 
-    Drawable chevron = ContextCompat.getDrawable(context, org.signal.core.ui.R.drawable.symbol_chevron_right_24);
+    Drawable chevron = ContextCompat.getDrawable(context, org.pirtch.core.ui.R.drawable.symbol_chevron_right_24);
     Preconditions.checkNotNull(chevron);
-    chevron.setTint(ContextCompat.getColor(context, org.signal.core.ui.R.color.core_grey_45));
+    chevron.setTint(ContextCompat.getColor(context, org.pirtch.core.ui.R.color.core_grey_45));
 
-    SpannableStringBuilder builder = new SpannableStringBuilder(context.getString(R.string.AboutSheet__signal_connection));
+    SpannableStringBuilder builder = new SpannableStringBuilder(context.getString(R.string.AboutSheet__pirtch_connection));
     SpanUtil.appendCenteredImageSpan(builder, chevron, 20, 20);
 
     icon.setImageResource(R.drawable.symbol_connections_compact_16);
     line.setText(builder);
-    line.setOnClickListener(v -> onSignalConnectionClicked.run());
+    line.setOnClickListener(v -> onPirtchConnectionClicked.run());
   }
 
   private void presentPhoneNumber(@NonNull TextView line, @NonNull ImageView icon, @NonNull ReviewCard reviewCard) {
@@ -243,7 +243,7 @@ class ReviewCardViewHolder extends RecyclerView.ViewHolder {
 
     void onSecondaryActionItemClicked(int position);
 
-    void onSignalConnectionClicked();
+    void onPirtchConnectionClicked();
   }
 
   private static @StringRes int getActionLabelResId(@NonNull ReviewCard.Action action) {
@@ -256,7 +256,7 @@ class ReviewCardViewHolder extends RecyclerView.ViewHolder {
   }
 
   private enum ReviewTextRow {
-    SIGNAL_CONNECTION,
+    PIRTCH_CONNECTION,
     PHONE_NUMBER,
     RECENTLY_CHANGED,
     GROUPS_IN_COMMON,

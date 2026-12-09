@@ -52,25 +52,25 @@ import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.launch
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.ComposeDialogFragment
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Dividers
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Rows
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.list.ReorderListEvent
-import org.signal.core.ui.compose.list.ReorderableItem
-import org.signal.core.ui.compose.list.rememberReorderableListState
-import org.signal.core.ui.compose.list.reorderableList
-import org.signal.core.ui.enableEdgeToEdge
-import org.signal.core.ui.util.ViewUtil
-import org.signal.core.util.logging.Log
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.ComposeDialogFragment
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Dividers
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.list.ReorderListEvent
+import org.pirtch.core.ui.compose.list.ReorderableItem
+import org.pirtch.core.ui.compose.list.rememberReorderableListState
+import org.pirtch.core.ui.compose.list.reorderableList
+import org.pirtch.core.ui.enableEdgeToEdge
+import org.pirtch.core.ui.util.ViewUtil
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.polls.Poll
 import kotlin.time.Duration.Companion.milliseconds
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Fragment to create a poll
@@ -94,7 +94,7 @@ class CreatePollFragment : ComposeDialogFragment() {
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    setStyle(STYLE_NO_FRAME, R.style.Signal_DayNight_Dialog_FullScreen_Poll) // TODO(michelle): Finalize animation
+    setStyle(STYLE_NO_FRAME, R.style.Pirtch_DayNight_Dialog_FullScreen_Poll) // TODO(michelle): Finalize animation
   }
 
   override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
@@ -116,7 +116,7 @@ class CreatePollFragment : ComposeDialogFragment() {
       onNavigationClick = {
         dismissAllowingStateLoss()
       },
-      navigationIcon = SignalIcons.X.imageVector,
+      navigationIcon = PirtchIcons.X.imageVector,
       navigationContentDescription = stringResource(CoreUiR.string.CloseButton__content_description)
     ) { paddingValues ->
       CreatePollScreen(

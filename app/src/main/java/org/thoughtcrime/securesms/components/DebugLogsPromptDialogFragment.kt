@@ -15,15 +15,15 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.os.bundleOf
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
-import org.signal.core.ui.BottomSheetUtil
-import org.signal.core.ui.FixedRoundedCornerBottomSheetDialogFragment
-import org.signal.core.util.DeviceProperties
-import org.signal.core.util.concurrent.LifecycleDisposable
-import org.signal.core.util.logging.Log
+import org.pirtch.core.ui.BottomSheetUtil
+import org.pirtch.core.ui.FixedRoundedCornerBottomSheetDialogFragment
+import org.pirtch.core.util.DeviceProperties
+import org.pirtch.core.util.concurrent.LifecycleDisposable
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.databinding.PromptLogsBottomSheetBinding
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.notifications.SlowNotificationHeuristics
 import org.thoughtcrime.securesms.util.CommunicationActions
 import org.thoughtcrime.securesms.util.NetworkUtil
@@ -51,16 +51,16 @@ class DebugLogsPromptDialogFragment : FixedRoundedCornerBottomSheetDialogFragmen
         BottomSheetUtil.show(activity.supportFragmentManager, BottomSheetUtil.STANDARD_BOTTOM_SHEET_FRAGMENT_TAG, dialog)
         Log.i(TAG, "Showing debug log dialog prompt for $purpose")
         when (purpose) {
-          Purpose.NOTIFICATIONS -> SignalStore.uiHints.lastNotificationLogsPrompt = System.currentTimeMillis()
-          Purpose.CRASH -> SignalStore.uiHints.lastCrashPrompt = System.currentTimeMillis()
-          Purpose.CONNECTIVITY_WARNING -> SignalStore.misc.lastConnectivityWarningTime = System.currentTimeMillis()
+          Purpose.NOTIFICATIONS -> PirtchStore.uiHints.lastNotificationLogsPrompt = System.currentTimeMillis()
+          Purpose.CRASH -> PirtchStore.uiHints.lastCrashPrompt = System.currentTimeMillis()
+          Purpose.CONNECTIVITY_WARNING -> PirtchStore.misc.lastConnectivityWarningTime = System.currentTimeMillis()
         }
       }
     }
   }
 
   override val peekHeightPercentage: Float = 0.66f
-  override val themeResId: Int = R.style.Widget_Signal_FixedRoundedCorners_Messages
+  override val themeResId: Int = R.style.Widget_Pirtch_FixedRoundedCorners_Messages
 
   private val binding by ViewBinderDelegate(PromptLogsBottomSheetBinding::bind)
 
@@ -95,7 +95,7 @@ class DebugLogsPromptDialogFragment : FixedRoundedCornerBottomSheetDialogFragmen
     }
 
     binding.submit.setOnClickListener {
-      val progressDialog = SignalProgressDialog.show(requireContext())
+      val progressDialog = PirtchProgressDialog.show(requireContext())
       disposables += viewModel.submitLogs().subscribe({ result ->
         submitLogs(result, purpose)
         progressDialog.dismiss()
@@ -109,7 +109,7 @@ class DebugLogsPromptDialogFragment : FixedRoundedCornerBottomSheetDialogFragmen
 
     binding.decline.setOnClickListener {
       if (purpose == Purpose.NOTIFICATIONS) {
-        SignalStore.uiHints.markDeclinedShareNotificationLogs()
+        PirtchStore.uiHints.markDeclinedShareNotificationLogs()
       }
 
       dismissAllowingStateLoss()
@@ -125,7 +125,7 @@ class DebugLogsPromptDialogFragment : FixedRoundedCornerBottomSheetDialogFragmen
     CommunicationActions.openEmail(
       requireContext(),
       SupportEmailUtil.getSupportEmailAddress(requireContext()),
-      getString(R.string.DebugLogsPromptDialogFragment__signal_android_support_request),
+      getString(R.string.DebugLogsPromptDialogFragment__pirtch_android_support_request),
       getEmailBody(debugLog, purpose)
     )
   }
@@ -151,7 +151,7 @@ class DebugLogsPromptDialogFragment : FixedRoundedCornerBottomSheetDialogFragmen
 
     return SupportEmailUtil.generateSupportEmailBody(
       requireContext(),
-      R.string.DebugLogsPromptDialogFragment__signal_android_support_request,
+      R.string.DebugLogsPromptDialogFragment__pirtch_android_support_request,
       " - $category",
       "\n\n",
       suffix.toString()

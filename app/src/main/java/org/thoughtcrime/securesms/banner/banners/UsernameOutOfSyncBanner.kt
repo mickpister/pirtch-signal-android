@@ -11,8 +11,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.banner.Banner
 import org.thoughtcrime.securesms.banner.ui.compose.Action
@@ -20,17 +20,17 @@ import org.thoughtcrime.securesms.banner.ui.compose.DefaultBanner
 import org.thoughtcrime.securesms.banner.ui.compose.Importance
 import org.thoughtcrime.securesms.keyvalue.AccountValues
 import org.thoughtcrime.securesms.keyvalue.AccountValues.UsernameSyncState
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 class UsernameOutOfSyncBanner(private val onActionClick: (UsernameSyncState) -> Unit) : Banner<UsernameSyncState>() {
 
   override val enabled: Boolean
     get() {
-      if (SignalStore.account.isLinkedDevice) {
+      if (PirtchStore.account.isLinkedDevice) {
         return false
       }
 
-      return when (SignalStore.account.usernameSyncState) {
+      return when (PirtchStore.account.usernameSyncState) {
         AccountValues.UsernameSyncState.USERNAME_AND_LINK_CORRUPTED -> true
         AccountValues.UsernameSyncState.LINK_CORRUPTED -> true
         AccountValues.UsernameSyncState.IN_SYNC -> false
@@ -38,7 +38,7 @@ class UsernameOutOfSyncBanner(private val onActionClick: (UsernameSyncState) -> 
     }
 
   override val dataFlow: Flow<UsernameSyncState>
-    get() = flowOf(SignalStore.account.usernameSyncState)
+    get() = flowOf(PirtchStore.account.usernameSyncState)
 
   @Composable
   override fun DisplayBanner(model: UsernameSyncState, contentPadding: PaddingValues) {

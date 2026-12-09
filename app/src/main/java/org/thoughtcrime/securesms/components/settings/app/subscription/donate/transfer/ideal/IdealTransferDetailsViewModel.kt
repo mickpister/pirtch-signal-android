@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 
 class IdealTransferDetailsViewModel(inAppPaymentId: InAppPaymentTable.InAppPaymentId) : ViewModel() {
 
@@ -24,7 +24,7 @@ class IdealTransferDetailsViewModel(inAppPaymentId: InAppPaymentTable.InAppPayme
   init {
     viewModelScope.launch {
       val inAppPayment = withContext(Dispatchers.Default) {
-        SignalDatabase.inAppPayments.getById(inAppPaymentId)!!
+        PirtchDatabase.inAppPayments.getById(inAppPaymentId)!!
       }
 
       internalState.update {

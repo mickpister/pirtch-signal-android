@@ -14,7 +14,7 @@ import io.mockk.mockkConstructor
 import io.mockk.unmockkConstructor
 import io.reactivex.rxjava3.core.Completable
 import org.junit.rules.ExternalResource
-import org.signal.donations.GooglePayApi
+import org.pirtch.donations.GooglePayApi
 
 /**
  * Makes Google Pay appear available and return a fake [com.google.android.gms.wallet.PaymentData] without
@@ -40,7 +40,7 @@ class GooglePayTestRule : ExternalResource() {
 
   companion object {
     /**
-     * Minimal but well-formed Google Pay payload. [org.signal.donations.GooglePayPaymentSource] parses
+     * Minimal but well-formed Google Pay payload. [org.pirtch.donations.GooglePayPaymentSource] parses
      * `paymentMethodData.tokenizationData.token` (itself a JSON object with an `id`) when the source is
      * serialized into the setup job, so a relaxed mock that returns an empty body fails before the job runs.
      */

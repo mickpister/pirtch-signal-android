@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.contactshare.screens.details
 
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 
 /** State for a received contact card. Any section can be absent. */
 data class SharedContactDetailsState(
@@ -15,20 +15,20 @@ data class SharedContactDetailsState(
   val photoUri: String? = null,
   /** True when the only name is a company, which has no initials worth drawing. */
   val isOrgOnly: Boolean = false,
-  val signalRecipientId: RecipientId? = null,
+  val pirtchRecipientId: RecipientId? = null,
   val actions: List<ContactAction> = emptyList(),
   val details: List<DetailRow> = emptyList(),
   val contextMenu: ContextMenu? = null,
   val isLoading: Boolean = false
 ) {
-  val isOnSignal: Boolean
-    get() = signalRecipientId != null
+  val isOnPirtch: Boolean
+    get() = pirtchRecipientId != null
 
   val showCallButtons: Boolean
-    get() = isOnSignal
+    get() = isOnPirtch
 
   enum class ContactAction {
-    INVITE_TO_SIGNAL,
+    INVITE_TO_PIRTCH,
     ADD_TO_PHONE_CONTACTS,
     ADD_TO_GROUP
   }

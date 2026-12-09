@@ -5,11 +5,11 @@
 
 package org.thoughtcrime.securesms.backup.v2
 
-import org.signal.archive.proto.BackupInfo
-import org.signal.archive.proto.Frame
-import org.signal.archive.stream.BackupExportWriter
-import org.signal.core.util.logging.Log
-import org.signal.core.util.writeVarInt32
+import org.pirtch.archive.proto.BackupInfo
+import org.pirtch.archive.proto.Frame
+import org.pirtch.archive.stream.BackupExportWriter
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.writeVarInt32
 import org.signal.libsignal.messagebackup.BackupJsonExporter
 import java.io.ByteArrayOutputStream
 import java.io.OutputStream

@@ -5,25 +5,25 @@ import android.text.TextUtils;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.Base64;
-import org.signal.core.util.crypto.DeviceNameCipher;
-import org.signal.core.util.logging.Log;
-import org.signal.network.crypto.UnidentifiedAccess;
-import org.signal.network.exceptions.NonSuccessfulResponseCodeException;
+import org.pirtch.core.util.Base64;
+import org.pirtch.core.util.crypto.DeviceNameCipher;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.network.crypto.UnidentifiedAccess;
+import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException;
 import org.thoughtcrime.securesms.AppCapabilities;
 import org.thoughtcrime.securesms.crypto.ProfileKeyUtil;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.jobmanager.Job;
 import org.thoughtcrime.securesms.jobmanager.JsonJobData;
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint;
-import org.signal.storage.keyvalue.PhoneNumberPrivacyValues.PhoneNumberDiscoverabilityMode;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
-import org.signal.storage.keyvalue.SvrValues;
-import org.thoughtcrime.securesms.net.SignalNetwork;
+import org.pirtch.storage.keyvalue.PhoneNumberPrivacyValues.PhoneNumberDiscoverabilityMode;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
+import org.pirtch.storage.keyvalue.SvrValues;
+import org.thoughtcrime.securesms.net.PirtchNetwork;
 import org.thoughtcrime.securesms.registration.data.RegistrationRepository;
-import org.whispersystems.signalservice.api.NetworkResultUtil;
-import org.whispersystems.signalservice.api.RequestResultUtil;
-import org.whispersystems.signalservice.api.account.AccountAttributes;
+import org.whispersystems.pirtchservice.api.NetworkResultUtil;
+import org.whispersystems.pirtchservice.api.RequestResultUtil;
+import org.whispersystems.pirtchservice.api.account.AccountAttributes;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -47,11 +47,11 @@ public class RefreshAttributesJob extends BaseJob {
    * Enqueues a routine refresh if it's been long enough since our last successful one.
    */
   public static void enqueueIfNecessary() {
-    if (!SignalStore.account().isRegistered()) {
+    if (!PirtchStore.account().isRegistered()) {
       return;
     }
 
-    long timeSinceLastRefresh = System.currentTimeMillis() - SignalStore.misc().getLastRefreshAttributesTime();
+    long timeSinceLastRefresh = System.currentTimeMillis() - PirtchStore.misc().getLastRefreshAttributesTime();
 
     if (timeSinceLastRefresh > REFRESH_INTERVAL || timeSinceLastRefresh < 0) {
       AppDependencies.getJobManager().add(new RefreshAttributesJob(false));
@@ -103,12 +103,12 @@ public class RefreshAttributesJob extends BaseJob {
 
   @Override
   public void onRun() throws IOException {
-    if (!SignalStore.account().isRegistered() || SignalStore.account().getAci() == null) {
+    if (!PirtchStore.account().isRegistered() || PirtchStore.account().getAci() == null) {
       Log.w(TAG, "Not yet registered. Skipping.");
       return;
     }
 
-    if (SignalStore.account().isUnauthorizedReceived()) {
+    if (PirtchStore.account().isUnauthorizedReceived()) {
       Log.i(TAG, "No longer authorized. Ignoring.");
       return;
     }
@@ -118,28 +118,28 @@ public class RefreshAttributesJob extends BaseJob {
       return;
     }
 
-    SvrValues svrValues = SignalStore.svr();
+    SvrValues svrValues = PirtchStore.svr();
 
     AccountAttributes.Capabilities capabilities = AppCapabilities.getCapabilities(svrValues.hasPin() && !svrValues.hasOptedOut());
 
-    if (SignalStore.account().isPrimaryDevice()) {
+    if (PirtchStore.account().isPrimaryDevice()) {
       setPrimaryDeviceAttributes(svrValues, capabilities);
     } else {
-      boolean phoneNumberDiscoverable = !SignalStore.account().isPhoneNumberless() && SignalStore.phoneNumberPrivacy().getPhoneNumberDiscoverabilityMode() == PhoneNumberDiscoverabilityMode.DISCOVERABLE;
+      boolean phoneNumberDiscoverable = !PirtchStore.account().isPhoneNumberless() && PirtchStore.phoneNumberPrivacy().getPhoneNumberDiscoverabilityMode() == PhoneNumberDiscoverabilityMode.DISCOVERABLE;
       Log.i(TAG, "Linked device, refreshing device capabilities and phone number discoverability. Capabilities: " + capabilities + ", discoverable: " + phoneNumberDiscoverable);
-      RequestResultUtil.successOrThrow(SignalNetwork.accountApi().setCapabilities(capabilities));
-      RequestResultUtil.successOrThrowNoError(SignalNetwork.accountApi().setPhoneNumberDiscoverability(phoneNumberDiscoverable));
+      RequestResultUtil.successOrThrow(PirtchNetwork.accountApi().setCapabilities(capabilities));
+      RequestResultUtil.successOrThrowNoError(PirtchNetwork.accountApi().setPhoneNumberDiscoverability(phoneNumberDiscoverable));
     }
 
     hasRefreshedThisAppCycle = true;
-    SignalStore.misc().setLastRefreshAttributesTime(System.currentTimeMillis());
+    PirtchStore.misc().setLastRefreshAttributesTime(System.currentTimeMillis());
   }
 
   private void setPrimaryDeviceAttributes(@NonNull SvrValues svrValues, @NonNull AccountAttributes.Capabilities capabilities) throws IOException {
-    int       registrationId              = SignalStore.account().getRegistrationId();
-    boolean   fetchesMessages             = SignalStore.settings().shouldStayConnectedInBackground();
+    int       registrationId              = PirtchStore.account().getRegistrationId();
+    boolean   fetchesMessages             = PirtchStore.settings().shouldStayConnectedInBackground();
     byte[]    unidentifiedAccessKey       = UnidentifiedAccess.deriveAccessKeyFrom(ProfileKeyUtil.getSelfProfileKey());
-    boolean   universalUnidentifiedAccess = SignalStore.settings().isUniversalUnidentifiedAccess();
+    boolean   universalUnidentifiedAccess = PirtchStore.settings().isUniversalUnidentifiedAccess();
     String    registrationLockV2          = null;
     int       pniRegistrationId           = RegistrationRepository.getPniRegistrationId();
     String    recoveryPassword            = svrValues.getMasterKey().deriveRegistrationRecoveryPassword();
@@ -148,12 +148,12 @@ public class RefreshAttributesJob extends BaseJob {
       registrationLockV2 = svrValues.getRegistrationLockToken();
     }
 
-    boolean phoneNumberDiscoverable = !SignalStore.account().isPhoneNumberless() && SignalStore.phoneNumberPrivacy().getPhoneNumberDiscoverabilityMode() == PhoneNumberDiscoverabilityMode.DISCOVERABLE;
+    boolean phoneNumberDiscoverable = !PirtchStore.account().isPhoneNumberless() && PirtchStore.phoneNumberPrivacy().getPhoneNumberDiscoverabilityMode() == PhoneNumberDiscoverabilityMode.DISCOVERABLE;
 
-    String deviceName = SignalStore.account().getDeviceName();
-    byte[] encryptedDeviceName = (deviceName == null) ? null : DeviceNameCipher.encryptDeviceName(deviceName.getBytes(StandardCharsets.UTF_8), SignalStore.account().getAciIdentityKey());
+    String deviceName = PirtchStore.account().getDeviceName();
+    byte[] encryptedDeviceName = (deviceName == null) ? null : DeviceNameCipher.encryptDeviceName(deviceName.getBytes(StandardCharsets.UTF_8), PirtchStore.account().getAciIdentityKey());
 
-    Log.i(TAG, "Calling setAccountAttributes() reglockV2? " + !TextUtils.isEmpty(registrationLockV2) + ", pin? " + svrValues.hasPin() + ", restoredAEP? " + SignalStore.account().restoredAccountEntropyPool() +
+    Log.i(TAG, "Calling setAccountAttributes() reglockV2? " + !TextUtils.isEmpty(registrationLockV2) + ", pin? " + svrValues.hasPin() + ", restoredAEP? " + PirtchStore.account().restoredAccountEntropyPool() +
                "\n    Recovery password? " + !TextUtils.isEmpty(recoveryPassword) +
                "\n    Phone number discoverable : " + phoneNumberDiscoverable +
                "\n    Device Name : " + (encryptedDeviceName != null) +
@@ -173,7 +173,7 @@ public class RefreshAttributesJob extends BaseJob {
         recoveryPassword
     );
 
-    NetworkResultUtil.toBasicLegacy(SignalNetwork.accountApi().setAccountAttributes(accountAttributes));
+    NetworkResultUtil.toBasicLegacy(PirtchNetwork.accountApi().setAccountAttributes(accountAttributes));
   }
 
   @Override

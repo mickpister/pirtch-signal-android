@@ -9,12 +9,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.swap
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.swap
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.contacts.paged.ChatType
-import org.thoughtcrime.securesms.database.SignalDatabase
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 
 /**
@@ -42,7 +42,7 @@ class ChatFoldersViewModel : ViewModel() {
   }
 
   suspend fun shouldShowEducationSheet(): Boolean {
-    if (SignalStore.uiHints.hasSeenChatFoldersEducationSheet) {
+    if (PirtchStore.uiHints.hasSeenChatFoldersEducationSheet) {
       return false
     }
 
@@ -107,10 +107,10 @@ class ChatFoldersViewModel : ViewModel() {
   fun setCurrentFolder(folder: ChatFolderRecord) {
     viewModelScope.launch(Dispatchers.Default) {
       val includedRecipients = folder.includedChats.mapNotNull { threadId ->
-        SignalDatabase.threads.getRecipientForThreadId(threadId)
+        PirtchDatabase.threads.getRecipientForThreadId(threadId)
       }
       val excludedRecipients = folder.excludedChats.mapNotNull { threadId ->
-        SignalDatabase.threads.getRecipientForThreadId(threadId)
+        PirtchDatabase.threads.getRecipientForThreadId(threadId)
       }
 
       val updatedFolder = ChatFolder(
@@ -253,7 +253,7 @@ class ChatFoldersViewModel : ViewModel() {
       val updatedFolder = internalState.value.currentFolder
       val includedRecipients = mutableSetOf<Recipient>()
       threadIds.forEach { threadId ->
-        val recipient = SignalDatabase.threads.getRecipientForThreadId(threadId)
+        val recipient = PirtchDatabase.threads.getRecipientForThreadId(threadId)
         if (recipient != null) {
           includedRecipients.add(recipient)
         }

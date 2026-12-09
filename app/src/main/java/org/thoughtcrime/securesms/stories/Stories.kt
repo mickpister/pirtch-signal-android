@@ -10,23 +10,23 @@ import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.schedulers.Schedulers
-import org.signal.core.models.media.Media
-import org.signal.core.models.media.SentMediaQuality
-import org.signal.core.models.media.TransformProperties
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.BottomSheetUtil
-import org.signal.core.util.ThreadUtil
-import org.signal.core.util.logging.Log
-import org.signal.core.util.orNull
-import org.signal.mediasend.MediaConstraints
+import org.pirtch.core.models.media.Media
+import org.pirtch.core.models.media.SentMediaQuality
+import org.pirtch.core.models.media.TransformProperties
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.BottomSheetUtil
+import org.pirtch.core.util.ThreadUtil
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.orNull
+import org.pirtch.mediasend.MediaConstraints
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.contacts.HeaderAction
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.DistributionListId
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.AttachmentDownloadJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.mediasend.v2.stories.ChooseStoryTypeBottomSheet
 import org.thoughtcrime.securesms.mms.OutgoingMessage
 import org.thoughtcrime.securesms.mms.VideoSlide
@@ -63,7 +63,7 @@ object Stories {
    */
   @JvmStatic
   fun isFeatureEnabled(): Boolean {
-    return !SignalStore.story.isFeatureDisabled
+    return !PirtchStore.story.isFeatureDisabled
   }
 
   fun getHeaderAction(onClick: () -> Unit): HeaderAction {
@@ -89,7 +89,7 @@ object Stories {
 
   @JvmStatic
   fun getRecipientsToSendTo(messageId: Long, sentTimestamp: Long, allowsReplies: Boolean): SendData {
-    val recipientIds: List<RecipientId> = SignalDatabase.storySends.getRecipientsToSendTo(messageId, sentTimestamp, allowsReplies)
+    val recipientIds: List<RecipientId> = PirtchDatabase.storySends.getRecipientsToSendTo(messageId, sentTimestamp, allowsReplies)
     val targets: List<Recipient> = RecipientUtil.getEligibleForSending(recipientIds.map(Recipient::resolved)).distinctBy { it.id }
     val skipped: List<RecipientId> = (recipientIds.toSet() - targets.map { it.id }.toSet()).toList()
 
@@ -98,13 +98,13 @@ object Stories {
 
   @WorkerThread
   fun onStorySettingsChanged(distributionListId: DistributionListId) {
-    val recipientId = SignalDatabase.distributionLists.getRecipientId(distributionListId) ?: error("Cannot find recipient id for distribution list.")
+    val recipientId = PirtchDatabase.distributionLists.getRecipientId(distributionListId) ?: error("Cannot find recipient id for distribution list.")
     onStorySettingsChanged(recipientId)
   }
 
   @WorkerThread
   fun onStorySettingsChanged(storyRecipientId: RecipientId) {
-    SignalDatabase.recipients.markNeedsSync(storyRecipientId)
+    PirtchDatabase.recipients.markNeedsSync(storyRecipientId)
     StorageSyncHelper.scheduleSyncForDataChange()
   }
 
@@ -117,7 +117,7 @@ object Stories {
     }
 
     Log.d(TAG, "Enqueuing downloads for up to $limit stories for $recipientId (force: $force)")
-    SignalDatabase.messages.getUnreadStories(recipientId, limit).use { reader ->
+    PirtchDatabase.messages.getUnreadStories(recipientId, limit).use { reader ->
       reader.forEach {
         enqueueAttachmentsFromStoryForDownloadSync(it as MmsMessageRecord, force)
       }
@@ -133,7 +133,7 @@ object Stories {
   @JvmStatic
   @WorkerThread
   fun enqueueAttachmentsFromStoryForDownloadSync(record: MmsMessageRecord, ignoreAutoDownloadConstraints: Boolean) {
-    SignalDatabase.attachments.getAttachmentsForMessage(record.id).filterNot { it.isSticker }.forEach {
+    PirtchDatabase.attachments.getAttachmentsForMessage(record.id).filterNot { it.isSticker }.forEach {
       val job = AttachmentDownloadJob(record.id, it.attachmentId, ignoreAutoDownloadConstraints)
       AppDependencies.jobManager.add(job)
     }

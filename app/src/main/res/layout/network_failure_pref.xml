@@ -28,14 +28,14 @@
         android:layout_marginEnd="52dp"
         android:text="@string/NetworkFailure__network_error_check_your_connection_and_try_again"
         android:textAlignment="center"
-        android:textAppearance="@style/TextAppearance.Signal.Body2"
+        android:textAppearance="@style/TextAppearance.Pirtch.Body2"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/retry_button"
-        style="@style/Signal.Widget.Button.Large.Secondary"
+        style="@style/Pirtch.Widget.Button.Large.Secondary"
         android:layout_width="wrap_content"
         android:layout_height="36dp"
         android:layout_marginTop="12dp"

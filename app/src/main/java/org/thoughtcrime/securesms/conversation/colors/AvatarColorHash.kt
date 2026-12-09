@@ -5,8 +5,8 @@
 
 package org.thoughtcrime.securesms.conversation.colors
 
-import org.signal.core.models.ServiceId
-import org.signal.core.util.CryptoUtil
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.util.CryptoUtil
 import org.thoughtcrime.securesms.groups.GroupId
 
 /**

@@ -6,13 +6,13 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.ui.fonts.SignalSymbols.Glyph;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.ui.fonts.PirtchSymbols.Glyph;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.database.CollapsedState;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.recipients.Recipient;
-import org.signal.core.ui.util.ExpirationUtil;
+import org.pirtch.core.ui.util.ExpirationUtil;
 
 import java.util.Collections;
 import java.util.function.Consumer;
@@ -126,7 +126,7 @@ public class InMemoryMessageRecord extends MessageRecord {
     @Override
     public @Nullable UpdateDescription getUpdateDisplayBody(@NonNull Context context, @Nullable Consumer<RecipientId> recipientClickHandler) {
       String update = context.getString(R.string.ConversationUpdateItem_the_disappearing_message_time_will_be_set_to_s_when_you_message_them,
-                                        ExpirationUtil.getExpirationDisplayValue(context, SignalStore.settings().getUniversalExpireTimer()));
+                                        ExpirationUtil.getExpirationDisplayValue(context, PirtchStore.settings().getUniversalExpireTimer()));
 
       return UpdateDescription.staticDescription(update, Glyph.TIMER);
     }

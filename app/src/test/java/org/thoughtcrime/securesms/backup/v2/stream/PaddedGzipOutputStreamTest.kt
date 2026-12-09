@@ -9,7 +9,7 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.signal.archive.stream.PaddedGzipOutputStream
+import org.pirtch.archive.stream.PaddedGzipOutputStream
 import org.signal.libsignal.messagebackup.MessageBackupSizing
 import java.io.ByteArrayOutputStream
 import java.util.Random

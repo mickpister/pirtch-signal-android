@@ -7,9 +7,9 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.Conversions;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.Conversions;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.components.mention.MentionAnnotation;
 import org.thoughtcrime.securesms.conversation.mutiselect.Multiselect;
 import org.thoughtcrime.securesms.conversation.mutiselect.MultiselectCollection;
@@ -21,7 +21,7 @@ import org.thoughtcrime.securesms.database.MentionUtil;
 import org.thoughtcrime.securesms.database.NoSuchMessageException;
 import org.thoughtcrime.securesms.contactshare.Contact;
 import org.thoughtcrime.securesms.contactshare.SharedContactPresentation;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.model.Mention;
 import org.thoughtcrime.securesms.database.model.MessageRecord;
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord;
@@ -305,7 +305,7 @@ public class ConversationMessage {
       MessageRecord originalMessage = null;
       if (messageRecord.isEditMessage()) {
         try {
-          originalMessage = SignalDatabase.messages().getMessageRecord(messageRecord.getOriginalMessageId().getId());
+          originalMessage = PirtchDatabase.messages().getMessageRecord(messageRecord.getOriginalMessageId().getId());
         } catch (NoSuchMessageException e) {
           Log.e(TAG, "Original message of edit message not found!", e);
         }
@@ -319,9 +319,9 @@ public class ConversationMessage {
       int collapsedSize = 0;
       long collapsedExpirationInMs = 0;
       if (CollapsedState.isHead(messageRecord.getCollapsedState())) {
-        collapsedSize = SignalDatabase.messages().getCollapsedCount(messageRecord.getId());
+        collapsedSize = PirtchDatabase.messages().getCollapsedCount(messageRecord.getId());
         if (CollapsibleEvents.getCollapsibleType(messageRecord.getType(), messageRecord.getMessageExtras()) == CollapsibleEvents.CollapsibleType.DISAPPEARING_TIMER && collapsedSize > 1) {
-          collapsedExpirationInMs = SignalDatabase.messages().getDisappearingTimerStateForCollapsedSet(messageRecord.getId());
+          collapsedExpirationInMs = PirtchDatabase.messages().getDisappearingTimerStateForCollapsedSet(messageRecord.getId());
         }
       }
 
@@ -372,7 +372,7 @@ public class ConversationMessage {
      */
     @WorkerThread
     public static @NonNull ConversationMessage createWithUnresolvedData(@NonNull Context context, @NonNull MessageRecord messageRecord, boolean hasBeenQuoted, @NonNull Recipient threadRecipient) {
-      List<Mention> mentions = messageRecord.isMms() ? SignalDatabase.mentions().getMentionsForMessage(messageRecord.getId())
+      List<Mention> mentions = messageRecord.isMms() ? PirtchDatabase.mentions().getMentionsForMessage(messageRecord.getId())
                                                      : null;
       return createWithUnresolvedData(context, messageRecord, messageRecord.getDisplayBody(context), mentions, hasBeenQuoted, threadRecipient);
     }
@@ -384,8 +384,8 @@ public class ConversationMessage {
      */
     @WorkerThread
     public static @NonNull ConversationMessage createWithUnresolvedData(@NonNull Context context, @NonNull MessageRecord messageRecord, @NonNull CharSequence body, @NonNull Recipient threadRecipient) {
-      boolean       hasBeenQuoted = SignalDatabase.messages().isQuoted(messageRecord);
-      List<Mention> mentions      = SignalDatabase.mentions().getMentionsForMessage(messageRecord.getId());
+      boolean       hasBeenQuoted = PirtchDatabase.messages().isQuoted(messageRecord);
+      List<Mention> mentions      = PirtchDatabase.mentions().getMentionsForMessage(messageRecord.getId());
 
       return createWithUnresolvedData(context, messageRecord, body, mentions, hasBeenQuoted, threadRecipient);
     }

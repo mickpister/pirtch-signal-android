@@ -9,11 +9,11 @@ import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.createSavedStateHandle
 import com.google.android.material.snackbar.Snackbar
-import org.signal.core.ui.activityViewModel
-import org.signal.core.ui.util.ViewUtil
+import org.pirtch.core.ui.activityViewModel
+import org.pirtch.core.ui.util.ViewUtil
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.KeyboardEntryDialogFragment
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.linkpreview.LinkPreviewRepository
 import org.thoughtcrime.securesms.linkpreview.LinkPreviewViewModel
 import org.thoughtcrime.securesms.linkpreview.LinkPreviewViewModelV2
@@ -53,7 +53,7 @@ class TextStoryPostLinkEntryFragment(private val shouldPreset: Boolean = false) 
     val confirmButton: View = view.findViewById(R.id.confirm_button)
     val shareALinkGroup: Group = view.findViewById(R.id.share_a_link_group)
 
-    input.setIncognitoKeyboardEnabled(SignalStore.settings.isIncognitoKeyboardEnabled)
+    input.setIncognitoKeyboardEnabled(PirtchStore.settings.isIncognitoKeyboardEnabled)
     input.addTextChangedListener(
       afterTextChanged = {
         val scheme = "https://"

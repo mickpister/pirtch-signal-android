@@ -10,7 +10,7 @@ plugins {
 }
 
 android {
-  namespace = "org.signal.microbenchmark"
+  namespace = "org.pirtch.microbenchmark"
 
   compileSdk {
     version = release(libs.versions.compileSdk.get().toInt())

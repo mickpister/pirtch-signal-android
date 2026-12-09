@@ -7,9 +7,9 @@
     <org.thoughtcrime.securesms.util.views.DarkOverflowToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/signal_m3_toolbar_height"
+        android:layout_height="@dimen/pirtch_m3_toolbar_height"
         android:background="@null"
-        android:minHeight="@dimen/signal_m3_toolbar_height"
+        android:minHeight="@dimen/pirtch_m3_toolbar_height"
         android:theme="?attr/settingsToolbarStyle"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -17,7 +17,7 @@
         app:navigationContentDescription="@string/DSLSettingsToolbar__navigate_up"
         app:navigationIcon="@drawable/symbol_arrow_start_24"
         app:title="@string/CreditCardFragment__credit_or_debit_card"
-        app:titleTextAppearance="@style/Signal.Text.TitleLarge" />
+        app:titleTextAppearance="@style/Pirtch.Text.TitleLarge" />
 
     <org.thoughtcrime.securesms.util.views.LearnMoreTextView
         android:id="@+id/description"
@@ -26,19 +26,19 @@
         android:layout_marginTop="12dp"
         android:paddingHorizontal="@dimen/gutter"
         android:text="@string/CreditCardFragment__enter_your_card_details"
-        android:textAppearance="@style/Signal.Text.BodyMedium"
-        android:textColor="@color/signal_colorOnSurfaceVariant"
+        android:textAppearance="@style/Pirtch.Text.BodyMedium"
+        android:textColor="@color/pirtch_colorOnSurfaceVariant"
         app:layout_constraintTop_toBottomOf="@id/toolbar" />
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/card_number_wrapper"
-        style="@style/Widget.Signal.TextInputLayout"
+        style="@style/Widget.Pirtch.TextInputLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="24dp"
         android:layout_marginTop="36dp"
         android:hint="@string/CreditCardFragment__card_number"
-        android:theme="@style/Signal.ThemeOverlay.TextInputLayout"
+        android:theme="@style/Pirtch.ThemeOverlay.TextInputLayout"
         app:errorEnabled="true"
         app:layout_constraintTop_toBottomOf="@id/description">
 
@@ -61,14 +61,14 @@
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/card_expiry_wrapper"
-        style="@style/Widget.Signal.TextInputLayout"
+        style="@style/Widget.Pirtch.TextInputLayout"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="24dp"
         android:layout_marginTop="18dp"
         android:hint="@string/CreditCardFragment__mm_yy"
         android:paddingEnd="18dp"
-        android:theme="@style/Signal.ThemeOverlay.TextInputLayout"
+        android:theme="@style/Pirtch.ThemeOverlay.TextInputLayout"
         app:errorEnabled="true"
         app:layout_constraintEnd_toStartOf="@id/card_cvv_wrapper"
         app:layout_constraintStart_toStartOf="parent"
@@ -89,14 +89,14 @@
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/card_cvv_wrapper"
-        style="@style/Widget.Signal.TextInputLayout"
+        style="@style/Widget.Pirtch.TextInputLayout"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="18dp"
         android:layout_marginEnd="24dp"
         android:hint="@string/CreditCardFragment__cvv"
         android:paddingStart="18dp"
-        android:theme="@style/Signal.ThemeOverlay.TextInputLayout"
+        android:theme="@style/Pirtch.ThemeOverlay.TextInputLayout"
         app:errorEnabled="true"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/card_expiry_wrapper"
@@ -115,7 +115,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/continue_button"
-        style="@style/Signal.Widget.Button.Large.Primary"
+        style="@style/Pirtch.Widget.Button.Large.Primary"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="@dimen/dsl_settings_gutter"

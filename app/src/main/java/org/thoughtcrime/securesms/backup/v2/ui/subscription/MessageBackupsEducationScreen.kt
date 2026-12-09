@@ -27,14 +27,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.theme.SignalTheme
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.thoughtcrime.securesms.R
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Educational content which allows user to proceed to set up automatic backups
@@ -49,7 +49,7 @@ fun MessageBackupsEducationScreen(
   Scaffolds.Settings(
     onNavigationClick = onNavigationClick,
     navigationContentDescription = stringResource(android.R.string.cancel),
-    navigationIcon = SignalIcons.X.imageVector,
+    navigationIcon = PirtchIcons.X.imageVector,
     title = ""
   ) {
     Column(
@@ -66,7 +66,7 @@ fun MessageBackupsEducationScreen(
       ) {
         item {
           Image(
-            painter = painterResource(id = R.drawable.image_signal_backups_clock),
+            painter = painterResource(id = R.drawable.image_pirtch_backups_clock),
             contentDescription = null,
             modifier = Modifier
               .padding(top = 24.dp)
@@ -76,7 +76,7 @@ fun MessageBackupsEducationScreen(
 
         item {
           Text(
-            text = stringResource(id = R.string.RemoteBackupsSettingsFragment__signal_backups),
+            text = stringResource(id = R.string.RemoteBackupsSettingsFragment__pirtch_backups),
             style = MaterialTheme.typography.headlineMedium,
             modifier = Modifier.padding(top = 15.dp)
           )
@@ -127,7 +127,7 @@ fun MessageBackupsEducationScreen(
       Buttons.LargeTonal(
         onClick = onNotNow,
         colors = ButtonDefaults.filledTonalButtonColors(
-          containerColor = SignalTheme.colors.colorSurface2,
+          containerColor = PirtchTheme.colors.colorSurface2,
           contentColor = MaterialTheme.colorScheme.onPrimaryContainer
         ),
         modifier = Modifier

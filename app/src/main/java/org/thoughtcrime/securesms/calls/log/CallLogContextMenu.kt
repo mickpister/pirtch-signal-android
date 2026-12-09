@@ -5,19 +5,19 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.RecyclerView
 import io.reactivex.rxjava3.kotlin.subscribeBy
-import org.signal.core.util.concurrent.LifecycleDisposable
-import org.signal.core.util.dp
+import org.pirtch.core.util.concurrent.LifecycleDisposable
+import org.pirtch.core.util.dp
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.calls.YouAreAlreadyInACallSnackbar
 import org.thoughtcrime.securesms.components.menu.ActionItem
-import org.thoughtcrime.securesms.components.menu.SignalContextMenu
+import org.thoughtcrime.securesms.components.menu.PirtchContextMenu
 import org.thoughtcrime.securesms.components.settings.conversation.ConversationSettingsActivity
 import org.thoughtcrime.securesms.conversation.ConversationIntents
 import org.thoughtcrime.securesms.database.CallTable
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.service.webrtc.links.CallLinkRoomId
 import org.thoughtcrime.securesms.util.CommunicationActions
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Context menu for row items on the Call Log screen.
@@ -32,8 +32,8 @@ class CallLogContextMenu(
   fun show(recyclerView: RecyclerView, anchor: View, call: CallLogRow.Call) {
     recyclerView.suppressLayout(true)
     anchor.isSelected = true
-    SignalContextMenu.Builder(anchor, anchor.parent as ViewGroup)
-      .preferredVerticalPosition(SignalContextMenu.VerticalPosition.BELOW)
+    PirtchContextMenu.Builder(anchor, anchor.parent as ViewGroup)
+      .preferredVerticalPosition(PirtchContextMenu.VerticalPosition.BELOW)
       .offsetY(12.dp)
       .onDismiss {
         anchor.isSelected = false
@@ -54,8 +54,8 @@ class CallLogContextMenu(
   fun show(recyclerView: RecyclerView, anchor: View, callLink: CallLogRow.CallLink) {
     recyclerView.suppressLayout(true)
     anchor.isSelected = true
-    SignalContextMenu.Builder(anchor, anchor.parent as ViewGroup)
-      .preferredVerticalPosition(SignalContextMenu.VerticalPosition.BELOW)
+    PirtchContextMenu.Builder(anchor, anchor.parent as ViewGroup)
+      .preferredVerticalPosition(PirtchContextMenu.VerticalPosition.BELOW)
       .offsetY(12.dp)
       .onDismiss {
         anchor.isSelected = false

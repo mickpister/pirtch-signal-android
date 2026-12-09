@@ -2,14 +2,14 @@ package org.thoughtcrime.securesms.conversation;
 
 import androidx.annotation.NonNull;
 
-import org.signal.remoteconfig.RemoteConfig;
+import org.pirtch.remoteconfig.RemoteConfig;
 
 import org.thoughtcrime.securesms.conversation.mutiselect.MultiselectCollection;
 import org.thoughtcrime.securesms.conversation.mutiselect.MultiselectPart;
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord;
 import org.thoughtcrime.securesms.database.model.MessageRecord;
 import org.thoughtcrime.securesms.recipients.Recipient;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.util.MessageRecordUtil;
 import org.thoughtcrime.securesms.util.MessageConstraintsUtil;
 
@@ -208,11 +208,11 @@ public final class MenuState {
         canUnpinMessage = true;
       }
 
-      if (SignalStore.labs().getStarredMessages() && !messageRecord.isUpdate() && !messageRecord.isRemoteDelete() && !messageRecord.isStarred()) {
+      if (PirtchStore.labs().getStarredMessages() && !messageRecord.isUpdate() && !messageRecord.isRemoteDelete() && !messageRecord.isStarred()) {
         canStarMessage = true;
       }
 
-      if (SignalStore.labs().getStarredMessages() && messageRecord.isStarred()) {
+      if (PirtchStore.labs().getStarredMessages() && messageRecord.isStarred()) {
         canUnstarMessage = true;
       }
     }
@@ -278,7 +278,7 @@ public final class MenuState {
     return builder.shouldShowCopyAction(!actionMessage && !remoteDelete && hasText && !hasGift && !hasPayment && !hasPoll)
                   .shouldShowDeleteAction(!hasInMemory && onlyContainsCompleteMessages(selectedParts))
                   .shouldShowReactions(!conversationRecipient.isReleaseNotes() && !conversationRecipient.isInactiveGroup())
-                  .shouldShowPaymentDetails(hasPayment && SignalStore.account().isPrimaryDevice())
+                  .shouldShowPaymentDetails(hasPayment && PirtchStore.account().isPrimaryDevice())
                   .shouldShowPollTerminate(hasPollTerminate)
                   .shouldShowPinMessage(canPinMessage)
                   .shouldShowUnpinMessage(canUnpinMessage)

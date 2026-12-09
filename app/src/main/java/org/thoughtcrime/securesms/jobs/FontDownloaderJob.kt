@@ -1,9 +1,9 @@
 package org.thoughtcrime.securesms.jobs
 
 import android.graphics.Typeface
-import org.signal.core.util.FutureTaskListener
-import org.signal.core.util.logging.Log
-import org.signal.locale.AppLocale
+import org.pirtch.core.util.FutureTaskListener
+import org.pirtch.core.util.logging.Log
+import org.pirtch.locale.AppLocale
 import org.thoughtcrime.securesms.fonts.Fonts
 import org.thoughtcrime.securesms.fonts.SupportedScript
 import org.thoughtcrime.securesms.fonts.TextFont

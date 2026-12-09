@@ -12,7 +12,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Adds a phone_number_sharing column to the recipient table.
  */
 @Suppress("ClassName")
-object V214_PhoneNumberSharingColumn : SignalDatabaseMigration {
+object V214_PhoneNumberSharingColumn : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("ALTER TABLE recipient ADD COLUMN phone_number_sharing INTEGER DEFAULT 0")
   }

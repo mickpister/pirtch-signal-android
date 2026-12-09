@@ -1,9 +1,9 @@
 package org.thoughtcrime.securesms.migrations
 
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobs.PreKeysSyncJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 /**
  * Schedules a prekey sync.
@@ -22,7 +22,7 @@ internal class PreKeysSyncMigrationJob(
   override fun isUiBlocking(): Boolean = false
 
   override fun performMigration() {
-    SignalStore.misc.lastFullPrekeyRefreshTime = 0
+    PirtchStore.misc.lastFullPrekeyRefreshTime = 0
     PreKeysSyncJob.enqueue()
   }
 

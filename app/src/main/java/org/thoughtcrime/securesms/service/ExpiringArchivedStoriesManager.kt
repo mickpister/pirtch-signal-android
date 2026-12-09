@@ -5,10 +5,10 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import androidx.annotation.WorkerThread
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.stories.archive.StoryArchiveDuration
 
 /**
@@ -28,12 +28,12 @@ class ExpiringArchivedStoriesManager(
 
   @WorkerThread
   override fun getNextClosestEvent(): Event? {
-    if (!SignalStore.story.isArchiveEnabled) return null
+    if (!PirtchStore.story.isArchiveEnabled) return null
 
-    val duration = SignalStore.story.archiveDuration
+    val duration = PirtchStore.story.archiveDuration
     if (duration == StoryArchiveDuration.FOREVER) return null
 
-    val oldestTimestamp = SignalDatabase.messages.getOldestArchivedStorySentTimestamp() ?: return null
+    val oldestTimestamp = PirtchDatabase.messages.getOldestArchivedStorySentTimestamp() ?: return null
 
     val expirationTime = oldestTimestamp + duration.durationMs
     val delay = (expirationTime - System.currentTimeMillis()).coerceAtLeast(0)
@@ -44,13 +44,13 @@ class ExpiringArchivedStoriesManager(
 
   @WorkerThread
   override fun executeEvent(event: Event) {
-    if (!SignalStore.story.isArchiveEnabled) return
+    if (!PirtchStore.story.isArchiveEnabled) return
 
-    val duration = SignalStore.story.archiveDuration
+    val duration = PirtchStore.story.archiveDuration
     if (duration == StoryArchiveDuration.FOREVER) return
 
     val threshold = System.currentTimeMillis() - duration.durationMs
-    val deletes = SignalDatabase.messages.deleteArchivedStoriesOlderThan(threshold)
+    val deletes = PirtchDatabase.messages.deleteArchivedStoriesOlderThan(threshold)
     Log.i(TAG, "Deleted $deletes archived stories before $threshold")
   }
 

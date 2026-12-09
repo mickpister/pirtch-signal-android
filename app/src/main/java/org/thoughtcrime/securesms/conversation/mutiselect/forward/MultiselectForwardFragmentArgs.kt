@@ -8,17 +8,17 @@ import androidx.annotation.StringRes
 import androidx.annotation.WorkerThread
 import kotlinx.parcelize.IgnoredOnParcel
 import kotlinx.parcelize.Parcelize
-import org.signal.core.models.media.Media
-import org.signal.core.util.StreamUtil
-import org.signal.core.util.ThreadUtil
-import org.signal.core.util.concurrent.SignalExecutors
+import org.pirtch.core.models.media.Media
+import org.pirtch.core.util.StreamUtil
+import org.pirtch.core.util.ThreadUtil
+import org.pirtch.core.util.concurrent.PirtchExecutors
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.color.ViewColorSet
 import org.thoughtcrime.securesms.conversation.ConversationMessage
 import org.thoughtcrime.securesms.conversation.MessageStyler
 import org.thoughtcrime.securesms.conversation.mutiselect.MultiselectPart
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord
 import org.thoughtcrime.securesms.mms.PartAuthority
 import org.thoughtcrime.securesms.sharing.MultiShareArgs
@@ -62,14 +62,14 @@ data class MultiselectForwardFragmentArgs @JvmOverloads constructor(
   companion object {
     @JvmStatic
     fun create(context: Context, threadId: Long, mediaUri: Uri, contentType: String?, consumer: Consumer<MultiselectForwardFragmentArgs>) {
-      SignalExecutors.BOUNDED.execute {
+      PirtchExecutors.BOUNDED.execute {
         val multiShareArgs = MultiShareArgs.Builder(setOf())
           .withDataUri(mediaUri)
           .withDataType(contentType)
           .build()
 
         val sendButtonColors: ViewColorSet? = threadId.takeIf { it > 0 }
-          ?.let { SignalDatabase.threads.getRecipientForThreadId(it) }
+          ?.let { PirtchDatabase.threads.getRecipientForThreadId(it) }
           ?.chatColors
           ?.asSingleColor()
           ?.let { ViewColorSet.forCustomColor(it) }
@@ -88,7 +88,7 @@ data class MultiselectForwardFragmentArgs @JvmOverloads constructor(
 
     @JvmStatic
     fun create(context: Context, selectedParts: Set<MultiselectPart>, consumer: Consumer<MultiselectForwardFragmentArgs>) {
-      SignalExecutors.BOUNDED.execute {
+      PirtchExecutors.BOUNDED.execute {
         val conversationMessages: Set<ConversationMessage> = selectedParts
           .map { it.conversationMessage }
           .toSet()

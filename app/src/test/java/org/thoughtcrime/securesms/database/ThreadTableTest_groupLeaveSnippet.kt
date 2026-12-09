@@ -13,9 +13,9 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.models.recipients.RecipientId
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.mms.IncomingMessage
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
@@ -40,16 +40,16 @@ class ThreadTableTest_groupLeaveSnippet {
   fun setUp() {
     alice = recipients.createRecipient("Alice Android", profileSharing = false)
     group = recipients.createGroup(alice)
-    SignalDatabase.recipients.setProfileSharing(group.recipientId, false)
-    threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(group.recipientId))
+    PirtchDatabase.recipients.setProfileSharing(group.recipientId, false)
+    threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(group.recipientId))
     insertIncomingGroupMessage(sentTimeMillis = 100)
   }
 
   @Test
   fun `given unaccepted group with only incoming messages, when updated, then snippet is a message request`() {
-    SignalDatabase.threads.update(threadId, false)
+    PirtchDatabase.threads.update(threadId, false)
 
-    val thread = SignalDatabase.threads.getThreadRecord(threadId)!!
+    val thread = PirtchDatabase.threads.getThreadRecord(threadId)!!
     assertFalse(thread.snippetExtras!!.isMessageRequestAccepted)
   }
 
@@ -57,39 +57,39 @@ class ThreadTableTest_groupLeaveSnippet {
   fun `given unaccepted group, when self leaves, then snippet is the leave and not a message request`() {
     val leaveId = insertGroupLeave(MessageTypes.BASE_SENT_TYPE, sentTimeMillis = 200)
 
-    SignalDatabase.threads.update(threadId, false)
+    PirtchDatabase.threads.update(threadId, false)
 
-    val thread = SignalDatabase.threads.getThreadRecord(threadId)!!
+    val thread = PirtchDatabase.threads.getThreadRecord(threadId)!!
     assertEquals(leaveId, thread.snippetMessageId)
     assertTrue(thread.snippetExtras!!.isMessageRequestAccepted)
   }
 
   @Test
   fun `given unaccepted group, when another member leaves, then snippet is unchanged and still a message request`() {
-    SignalDatabase.threads.update(threadId, false)
-    val messageId = SignalDatabase.threads.getThreadRecord(threadId)!!.snippetMessageId
+    PirtchDatabase.threads.update(threadId, false)
+    val messageId = PirtchDatabase.threads.getThreadRecord(threadId)!!.snippetMessageId
 
     insertGroupLeave(MessageTypes.BASE_INBOX_TYPE, sentTimeMillis = 200)
-    SignalDatabase.threads.update(threadId, false)
+    PirtchDatabase.threads.update(threadId, false)
 
-    val thread = SignalDatabase.threads.getThreadRecord(threadId)!!
+    val thread = PirtchDatabase.threads.getThreadRecord(threadId)!!
     assertEquals(messageId, thread.snippetMessageId)
     assertFalse(thread.snippetExtras!!.isMessageRequestAccepted)
   }
 
   @Test
   fun `given blocked unaccepted group, when updated, then snippet is not a message request`() {
-    SignalDatabase.recipients.setBlocked(group.recipientId, true, System.currentTimeMillis())
+    PirtchDatabase.recipients.setBlocked(group.recipientId, true, System.currentTimeMillis())
     Recipient.live(group.recipientId).refresh()
 
-    SignalDatabase.threads.update(threadId, false)
+    PirtchDatabase.threads.update(threadId, false)
 
-    val thread = SignalDatabase.threads.getThreadRecord(threadId)!!
+    val thread = PirtchDatabase.threads.getThreadRecord(threadId)!!
     assertTrue(thread.snippetExtras!!.isMessageRequestAccepted)
   }
 
   private fun insertIncomingGroupMessage(sentTimeMillis: Long) {
-    SignalDatabase.messages.insertMessageInbox(
+    PirtchDatabase.messages.insertMessageInbox(
       IncomingMessage(
         type = MessageType.NORMAL,
         from = alice,
@@ -106,7 +106,7 @@ class ThreadTableTest_groupLeaveSnippet {
 
   private fun insertGroupLeave(baseType: Long, sentTimeMillis: Long): Long {
     return TestMms.insert(
-      db = recipients.signalDatabase.writeableDatabase,
+      db = recipients.pirtchDatabase.writeableDatabase,
       recipient = Recipient.resolved(group.recipientId),
       recipientId = group.recipientId,
       sentTimeMillis = sentTimeMillis,

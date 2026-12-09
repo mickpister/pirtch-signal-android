@@ -4,11 +4,11 @@
  */
 
 plugins {
-  id("signal-library")
+  id("pirtch-library")
 }
 
 android {
-  namespace = "org.signal.core.database"
+  namespace = "org.pirtch.core.database"
 }
 
 dependencies {

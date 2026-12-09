@@ -5,7 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:theme="@style/Theme.Signal.RoundedBottomSheet.Light">
+    tools:theme="@style/Theme.Pirtch.RoundedBottomSheet.Light">
 
     <TextView
         android:id="@+id/group_join_update_title"
@@ -13,9 +13,9 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="24dp"
         android:layout_marginTop="16dp"
-        android:text="@string/GroupJoinUpdateRequiredBottomSheetDialogFragment_update_signal_to_use_group_links"
-        android:textAppearance="@style/TextAppearance.Signal.Title2.Bold"
-        android:textColor="@color/signal_text_primary"
+        android:text="@string/GroupJoinUpdateRequiredBottomSheetDialogFragment_update_pirtch_to_use_group_links"
+        android:textAppearance="@style/TextAppearance.Pirtch.Title2.Bold"
+        android:textColor="@color/pirtch_text_primary"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -27,22 +27,22 @@
         android:layout_marginTop="16dp"
         android:layout_marginEnd="24dp"
         android:text="@string/GroupJoinUpdateRequiredBottomSheetDialogFragment_update_message"
-        android:textAppearance="@style/TextAppearance.Signal.Body1"
-        android:textColor="@color/signal_text_secondary"
+        android:textAppearance="@style/TextAppearance.Pirtch.Body1"
+        android:textColor="@color/pirtch_text_secondary"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/group_join_update_title" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/group_join_update_button"
-        style="@style/Signal.Widget.Button.Large.Primary"
+        style="@style/Pirtch.Widget.Button.Large.Primary"
         android:layout_width="0dp"
         android:layout_height="64dp"
         android:layout_marginStart="16dp"
         android:layout_marginTop="32dp"
         android:layout_marginEnd="16dp"
         android:layout_marginBottom="16dp"
-        android:text="@string/GroupJoinUpdateRequiredBottomSheetDialogFragment_update_signal"
+        android:text="@string/GroupJoinUpdateRequiredBottomSheetDialogFragment_update_pirtch"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.5"

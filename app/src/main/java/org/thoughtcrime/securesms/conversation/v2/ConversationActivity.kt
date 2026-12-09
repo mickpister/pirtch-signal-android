@@ -12,10 +12,10 @@ import androidx.lifecycle.lifecycleScope
 import io.reactivex.rxjava3.subjects.PublishSubject
 import io.reactivex.rxjava3.subjects.Subject
 import kotlinx.coroutines.launch
-import org.signal.core.util.ConfigurationUtil
-import org.signal.core.util.Debouncer
-import org.signal.core.util.logging.Log
-import org.signal.core.util.logging.Log.tag
+import org.pirtch.core.util.ConfigurationUtil
+import org.pirtch.core.util.Debouncer
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.logging.Log.tag
 import org.thoughtcrime.securesms.MainActivity
 import org.thoughtcrime.securesms.PassphraseRequiredActivity
 import org.thoughtcrime.securesms.R

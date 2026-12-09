@@ -12,7 +12,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Create the table and migrate necessary data.
  */
 @Suppress("ClassName")
-object V232_CreateInAppPaymentTable : SignalDatabaseMigration {
+object V232_CreateInAppPaymentTable : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL(
       """

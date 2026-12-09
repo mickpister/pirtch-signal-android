@@ -3,13 +3,13 @@ package org.thoughtcrime.securesms.database
 import android.content.ContentValues
 import android.content.Context
 import androidx.core.content.contentValuesOf
-import org.signal.core.database.SqlUtil
-import org.signal.core.database.delete
-import org.signal.core.database.deleteAll
-import org.signal.core.database.select
-import org.signal.core.database.withinTransaction
-import org.signal.core.util.logging.Log
-import org.signal.core.util.requireNonNullString
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.database.delete
+import org.pirtch.core.database.deleteAll
+import org.pirtch.core.database.select
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.requireNonNullString
 
 /**
  * Keeps track of the numbers we've previously queried CDS for.
@@ -18,7 +18,7 @@ import org.signal.core.util.requireNonNullString
  * an accurate history of numbers we've queried so that we're only "charged" for
  * querying new numbers.
  */
-class CdsTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTable(context, databaseHelper) {
+class CdsTable(context: Context, databaseHelper: PirtchDatabase) : DatabaseTable(context, databaseHelper) {
   companion object {
     private val TAG = Log.tag(CdsTable::class.java)
 

@@ -6,9 +6,9 @@
 package org.thoughtcrime.securesms.util
 
 import android.content.Context
-import org.signal.core.util.SleepTimer
-import org.signal.core.util.UptimeSleepTimer
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.pirtch.core.util.SleepTimer
+import org.pirtch.core.util.UptimeSleepTimer
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 /**
  * A [SleepTimer] that decides between alarm-backed and uptime-backed sleeping on each call, since the websockets now outlive
@@ -20,7 +20,7 @@ class AdaptiveSleepTimer(context: Context) : SleepTimer {
   private val uptimeTimer = UptimeSleepTimer()
 
   override fun sleep(millis: Long) {
-    val needsAlarm = SignalStore.settings.shouldStayConnectedInBackground()
+    val needsAlarm = PirtchStore.settings.shouldStayConnectedInBackground()
 
     if (needsAlarm) {
       alarmTimer.sleep(millis)

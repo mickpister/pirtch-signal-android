@@ -7,19 +7,19 @@ import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.BuildConfig;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.components.settings.SettingHeader;
 import org.thoughtcrime.securesms.components.settings.SettingProgress;
 import org.thoughtcrime.securesms.components.settings.SingleSelectSetting;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.payments.currency.CurrencyExchange;
 import org.thoughtcrime.securesms.payments.currency.CurrencyExchangeRepository;
 import org.thoughtcrime.securesms.payments.currency.CurrencyUtil;
 import org.thoughtcrime.securesms.util.AsynchronousCallback;
-import org.signal.core.util.SetUtil;
+import org.pirtch.core.util.SetUtil;
 import org.thoughtcrime.securesms.util.adapter.mapping.MappingModelList;
 import org.thoughtcrime.securesms.util.livedata.Store;
 
@@ -44,10 +44,10 @@ public final class SetCurrencyViewModel extends ViewModel {
   private final LiveData<CurrencyListState> list;
 
   public SetCurrencyViewModel(@NonNull CurrencyExchangeRepository currencyExchangeRepository) {
-    this.store = new Store<>(new SetCurrencyState(SignalStore.payments().currentCurrency()));
+    this.store = new Store<>(new SetCurrencyState(PirtchStore.payments().currentCurrency()));
     this.list  = Transformations.map(this.store.getStateLiveData(), this::createListState);
 
-    this.store.update(SignalStore.payments().liveCurrentCurrency(), (currency, state) -> state.updateCurrentCurrency(currency));
+    this.store.update(PirtchStore.payments().liveCurrentCurrency(), (currency, state) -> state.updateCurrentCurrency(currency));
 
     currencyExchangeRepository.getCurrencyExchange(new AsynchronousCallback.WorkerThread<CurrencyExchange, Throwable>() {
       @Override
@@ -64,7 +64,7 @@ public final class SetCurrencyViewModel extends ViewModel {
   }
 
   public void select(@NonNull Currency selection) {
-    SignalStore.payments().setCurrentCurrency(selection);
+    PirtchStore.payments().setCurrentCurrency(selection);
   }
 
   public LiveData<CurrencyListState> getCurrencyListState() {

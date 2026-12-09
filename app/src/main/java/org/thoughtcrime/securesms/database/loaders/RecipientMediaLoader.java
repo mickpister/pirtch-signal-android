@@ -6,9 +6,9 @@ import android.database.Cursor;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.models.recipients.RecipientId;
+import org.pirtch.core.models.recipients.RecipientId;
 import org.thoughtcrime.securesms.database.MediaTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.recipients.Recipient;
 
 /**
@@ -35,7 +35,7 @@ public final class RecipientMediaLoader extends MediaLoader {
   public Cursor getCursor() {
     if (recipientId == null || recipientId.isUnknown()) return null;
 
-    long threadId = SignalDatabase.threads().getOrCreateThreadIdFor(Recipient.resolved(recipientId));
+    long threadId = PirtchDatabase.threads().getOrCreateThreadIdFor(Recipient.resolved(recipientId));
 
     return ThreadMediaLoader.createThreadMediaCursor(context, threadId, mediaType, sorting, 0);
   }

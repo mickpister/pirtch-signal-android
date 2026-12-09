@@ -8,17 +8,17 @@ package org.thoughtcrime.securesms.components.settings.app.subscription.donate
 import androidx.annotation.CheckResult
 import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.core.Single
-import org.signal.core.util.logging.Log
-import org.signal.donations.InAppPaymentType
-import org.signal.donations.PaymentSource
-import org.signal.donations.PaymentSourceType
+import org.pirtch.core.util.logging.Log
+import org.pirtch.donations.InAppPaymentType
+import org.pirtch.donations.PaymentSource
+import org.pirtch.donations.PaymentSourceType
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository.toErrorSource
 import org.thoughtcrime.securesms.components.settings.app.subscription.errors.DonationError
 import org.thoughtcrime.securesms.components.settings.app.subscription.errors.DonationError.BadgeRedemptionError
 import org.thoughtcrime.securesms.components.settings.app.subscription.errors.DonationErrorSource
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.InAppPaymentPayPalOneTimeSetupJob
@@ -58,7 +58,7 @@ object SharedInAppPaymentPipeline {
   ): Single<InAppPaymentTable.InAppPayment> {
     return InAppPaymentsRepository.observeUpdates(inAppPaymentId)
       .doOnSubscribe {
-        val inAppPayment = SignalDatabase.inAppPayments.getById(inAppPaymentId)!!
+        val inAppPayment = PirtchDatabase.inAppPayments.getById(inAppPaymentId)!!
         val job = if (inAppPayment.type.recurring) {
           if (inAppPayment.data.paymentMethodType == InAppPaymentData.PaymentMethodType.PAYPAL) {
             InAppPaymentPayPalRecurringSetupJob.create(inAppPayment, paymentSource)

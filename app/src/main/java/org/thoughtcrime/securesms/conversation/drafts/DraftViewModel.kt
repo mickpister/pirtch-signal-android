@@ -4,9 +4,9 @@ import androidx.lifecycle.ViewModel
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.core.Flowable
 import io.reactivex.rxjava3.core.Maybe
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Base64
-import org.thoughtcrime.securesms.components.location.SignalPlace
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Base64
+import org.thoughtcrime.securesms.components.location.PirtchPlace
 import org.thoughtcrime.securesms.database.DraftTable.Draft
 import org.thoughtcrime.securesms.database.MentionUtil
 import org.thoughtcrime.securesms.database.model.Mention
@@ -94,7 +94,7 @@ class DraftViewModel @JvmOverloads constructor(
     }
   }
 
-  fun setLocationDraft(place: SignalPlace) {
+  fun setLocationDraft(place: PirtchPlace) {
     store.update {
       saveDraftsIfChanged(it, it.copy(locationDraft = Draft(Draft.LOCATION, place.serialize() ?: "")))
     }

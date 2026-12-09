@@ -14,18 +14,18 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.ViewModelProvider
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.kotlin.subscribeBy
-import org.signal.core.models.media.Media
-import org.signal.core.ui.logging.LoggingFragment
-import org.signal.core.ui.permissions.Permissions
-import org.signal.core.util.concurrent.LifecycleDisposable
-import org.signal.core.util.concurrent.addTo
-import org.signal.core.util.permissions.PermissionCompat
+import org.pirtch.core.models.media.Media
+import org.pirtch.core.ui.logging.LoggingFragment
+import org.pirtch.core.ui.permissions.Permissions
+import org.pirtch.core.util.concurrent.LifecycleDisposable
+import org.pirtch.core.util.concurrent.addTo
+import org.pirtch.core.util.permissions.PermissionCompat
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.conversation.AttachmentKeyboard
 import org.thoughtcrime.securesms.conversation.AttachmentKeyboardButton
 import org.thoughtcrime.securesms.conversation.ManageContextMenu
 import org.thoughtcrime.securesms.conversation.v2.ConversationViewModel
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import java.util.function.Predicate
 
@@ -57,7 +57,7 @@ class AttachmentKeyboardFragment : LoggingFragment(R.layout.attachment_keyboard_
     attachmentKeyboardView = view.findViewById(R.id.attachment_keyboard)
     attachmentKeyboardView.apply {
       setCallback(this@AttachmentKeyboardFragment)
-      if (!SignalStore.payments.paymentsAvailability.isSendAllowed) {
+      if (!PirtchStore.payments.paymentsAvailability.isSendAllowed) {
         filterAttachmentKeyboardButtons(removePaymentFilter)
       }
     }
@@ -98,11 +98,11 @@ class AttachmentKeyboardFragment : LoggingFragment(R.layout.attachment_keyboard_
       .request(*PermissionCompat.forImagesAndVideos())
       .ifNecessary()
       .onAnyResult { viewModel.refreshRecentMedia() }
-      .withPermanentDenialDialog(getString(R.string.AttachmentManager_signal_requires_the_external_storage_permission_in_order_to_attach_photos_videos_or_audio), null, R.string.AttachmentManager_signal_allow_storage, R.string.AttachmentManager_signal_to_show_photos, true, parentFragmentManager)
+      .withPermanentDenialDialog(getString(R.string.AttachmentManager_pirtch_requires_the_external_storage_permission_in_order_to_attach_photos_videos_or_audio), null, R.string.AttachmentManager_pirtch_allow_storage, R.string.AttachmentManager_pirtch_to_show_photos, true, parentFragmentManager)
       .onSomeDenied {
         val deniedPermissions = PermissionCompat.getRequiredPermissionsForDenial()
         if (it.containsAll(deniedPermissions.toList())) {
-          Toast.makeText(requireContext(), R.string.AttachmentManager_signal_needs_storage_access, Toast.LENGTH_LONG).show()
+          Toast.makeText(requireContext(), R.string.AttachmentManager_pirtch_needs_storage_access, Toast.LENGTH_LONG).show()
         }
       }
       .execute()
@@ -127,8 +127,8 @@ class AttachmentKeyboardFragment : LoggingFragment(R.layout.attachment_keyboard_
   }
 
   private fun updateButtonsAvailable(recipient: Recipient) {
-    val paymentsValues = SignalStore.payments
-    val isPaymentsAvailable = paymentsValues.paymentsAvailability.isSendAllowed && !recipient.isSelf && !recipient.isGroup && recipient.isRegistered && SignalStore.account.isPrimaryDevice
+    val paymentsValues = PirtchStore.payments
+    val isPaymentsAvailable = paymentsValues.paymentsAvailability.isSendAllowed && !recipient.isSelf && !recipient.isGroup && recipient.isRegistered && PirtchStore.account.isPrimaryDevice
 
     if (!isPaymentsAvailable) {
       attachmentKeyboardView.filterAttachmentKeyboardButtons(removePaymentFilter)

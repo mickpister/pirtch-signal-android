@@ -7,9 +7,9 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
-import org.signal.core.util.StringUtil;
+import org.pirtch.core.util.StringUtil;
 import org.thoughtcrime.securesms.util.cjkv.CJKVUtil;
-import org.whispersystems.signalservice.api.crypto.ProfileCipher;
+import org.whispersystems.pirtchservice.api.crypto.ProfileCipher;
 
 import java.util.Objects;
 import java.util.stream.Stream;

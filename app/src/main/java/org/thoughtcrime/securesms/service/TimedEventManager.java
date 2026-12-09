@@ -14,11 +14,11 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
 
-import org.signal.core.util.PendingIntentFlags;
-import org.signal.core.util.ThreadUtil;
-import org.signal.core.util.logging.Log;
-import org.signal.core.util.ServiceUtil;
-import org.signal.remoteconfig.RemoteConfig;
+import org.pirtch.core.util.PendingIntentFlags;
+import org.pirtch.core.util.ThreadUtil;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.core.util.ServiceUtil;
+import org.pirtch.remoteconfig.RemoteConfig;
 
 /**
  * Class to help manage scheduling events to happen in the future, whether the app is open or not.

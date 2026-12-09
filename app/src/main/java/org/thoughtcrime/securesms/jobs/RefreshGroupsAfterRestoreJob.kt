@@ -6,14 +6,14 @@
 package org.thoughtcrime.securesms.jobs
 
 import androidx.annotation.WorkerThread
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.GroupRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.DataRestoreConstraint
 import org.thoughtcrime.securesms.jobmanager.impl.DecryptionsDrainedConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.profiles.AvatarHelper
 
 /**
@@ -38,7 +38,7 @@ class RefreshGroupsAfterRestoreJob private constructor(parameters: Parameters) :
     }
 
     private fun getGroupsForRefresh(limit: Int? = null): List<GroupRecord> {
-      return SignalDatabase.groups.getV2GroupsForRefresh(includeInactive = !SignalStore.account.isLinkedDevice, limit = limit)
+      return PirtchDatabase.groups.getV2GroupsForRefresh(includeInactive = !PirtchStore.account.isLinkedDevice, limit = limit)
     }
 
     private fun createAvatarJobs(groups: List<GroupRecord>): List<AvatarGroupsV2DownloadJob> {

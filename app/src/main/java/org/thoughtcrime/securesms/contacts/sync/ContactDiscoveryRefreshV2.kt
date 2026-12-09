@@ -3,24 +3,24 @@ package org.thoughtcrime.securesms.contacts.sync
 import android.content.Context
 import androidx.annotation.VisibleForTesting
 import androidx.annotation.WorkerThread
-import org.signal.contacts.SystemContactsRepository
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.logging.Log
-import org.signal.network.NetworkResult
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.contacts.SystemContactsRepository
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.NetworkResult
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.contacts.sync.FuzzyPhoneNumberHelper.InputResult
 import org.thoughtcrime.securesms.contacts.sync.FuzzyPhoneNumberHelper.OutputResult
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.RecipientTable.CdsV2Result
-import org.thoughtcrime.securesms.database.SignalDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.recipients.Recipient
-import org.thoughtcrime.securesms.util.SignalE164Util
-import org.whispersystems.signalservice.api.cds.CdsiV2Service
-import org.whispersystems.signalservice.api.push.exceptions.CdsiInvalidTokenException
-import org.whispersystems.signalservice.api.push.exceptions.CdsiResourceExhaustedException
+import org.thoughtcrime.securesms.util.PirtchE164Util
+import org.whispersystems.pirtchservice.api.cds.CdsiV2Service
+import org.whispersystems.pirtchservice.api.push.exceptions.CdsiInvalidTokenException
+import org.whispersystems.pirtchservice.api.push.exceptions.CdsiResourceExhaustedException
 import java.io.IOException
 import java.util.Optional
 import kotlin.math.roundToInt
@@ -48,13 +48,13 @@ object ContactDiscoveryRefreshV2 {
   @Synchronized
   @JvmStatic
   fun refreshAll(context: Context, timeoutMs: Long? = null): ContactDiscovery.RefreshResult {
-    val recipientE164s: Set<String> = SignalDatabase.recipients.getAllE164s().sanitize()
+    val recipientE164s: Set<String> = PirtchDatabase.recipients.getAllE164s().sanitize()
     val systemE164s: Set<String> = SystemContactsRepository.getAllDisplayNumbers(context).toE164s().sanitize()
 
     return refreshInternal(
       recipientE164s = recipientE164s,
       systemE164s = systemE164s,
-      inputPreviousE164s = SignalDatabase.cds.getAllE164s(),
+      inputPreviousE164s = PirtchDatabase.cds.getAllE164s(),
       isPartialRefresh = false,
       timeoutMs = timeoutMs
     )
@@ -93,10 +93,10 @@ object ContactDiscoveryRefreshV2 {
   @WorkerThread
   @Synchronized
   fun lookupE164(e164: String): ContactDiscovery.LookupResult? {
-    val result = SignalNetwork.cdsApi.getRegisteredUsers(
+    val result = PirtchNetwork.cdsApi.getRegisteredUsers(
       previousE164s = emptySet(),
       newE164s = setOf(e164),
-      serviceIds = SignalDatabase.recipients.getAllServiceIdProfileKeyPairs(),
+      serviceIds = PirtchDatabase.recipients.getAllServiceIdProfileKeyPairs(),
       token = Optional.empty(),
       timeoutMs = 10_000,
       libsignalNetwork = AppDependencies.libsignalNetwork
@@ -110,7 +110,7 @@ object ContactDiscoveryRefreshV2 {
         when (val e = result.exception) {
           is CdsiResourceExhaustedException -> {
             Log.w(TAG, "CDS resource exhausted! Can try again in ${e.retryAfterSeconds} seconds.")
-            SignalStore.misc.cdsBlockedUtil = System.currentTimeMillis() + e.retryAfterSeconds.seconds.inWholeMilliseconds
+            PirtchStore.misc.cdsBlockedUtil = System.currentTimeMillis() + e.retryAfterSeconds.seconds.inWholeMilliseconds
             throw e
           }
 
@@ -128,7 +128,7 @@ object ContactDiscoveryRefreshV2 {
     }
 
     return response.results[e164]?.let { item ->
-      val id = SignalDatabase.recipients.processIndividualCdsLookup(e164 = e164, aci = item.aci.orElse(null), pni = item.pni)
+      val id = PirtchDatabase.recipients.processIndividualCdsLookup(e164 = e164, aci = item.aci.orElse(null), pni = item.pni)
 
       ContactDiscovery.LookupResult(
         recipientId = id,
@@ -149,7 +149,7 @@ object ContactDiscoveryRefreshV2 {
     val tag = "refreshInternal-v2"
     val stopwatch = Stopwatch(tag)
 
-    val previousE164s: Set<String> = if (SignalStore.misc.cdsToken != null && !isPartialRefresh) inputPreviousE164s else emptySet()
+    val previousE164s: Set<String> = if (PirtchStore.misc.cdsToken != null && !isPartialRefresh) inputPreviousE164s else emptySet()
 
     val allE164s: Set<String> = recipientE164s + systemE164s
     val newRawE164s: Set<String> = allE164s - previousE164s
@@ -163,29 +163,29 @@ object ContactDiscoveryRefreshV2 {
 
     if (newE164s.size > RemoteConfig.cdsHardLimit) {
       Log.w(TAG, "[$tag] Number of new contacts (${newE164s.size.roundedString()} > hard limit (${RemoteConfig.cdsHardLimit}! Failing and marking ourselves as permanently blocked.")
-      SignalStore.misc.markCdsPermanentlyBlocked()
+      PirtchStore.misc.markCdsPermanentlyBlocked()
       throw IOException("New contacts over the CDS hard limit!")
     }
 
-    val token: ByteArray? = if (previousE164s.isNotEmpty() && !isPartialRefresh) SignalStore.misc.cdsToken else null
+    val token: ByteArray? = if (previousE164s.isNotEmpty() && !isPartialRefresh) PirtchStore.misc.cdsToken else null
 
     stopwatch.split("preamble")
 
-    val result = SignalNetwork.cdsApi.getRegisteredUsers(
+    val result = PirtchNetwork.cdsApi.getRegisteredUsers(
       previousE164s = previousE164s,
       newE164s = newE164s,
-      serviceIds = SignalDatabase.recipients.getAllServiceIdProfileKeyPairs(),
+      serviceIds = PirtchDatabase.recipients.getAllServiceIdProfileKeyPairs(),
       token = Optional.ofNullable(token),
       timeoutMs = timeoutMs,
       libsignalNetwork = AppDependencies.libsignalNetwork
     ) { tokenToSave ->
       stopwatch.split("network-pre-token")
       if (!isPartialRefresh) {
-        SignalStore.misc.cdsToken = tokenToSave
-        SignalDatabase.cds.updateAfterFullCdsQuery(previousE164s + newE164s, allE164s + newE164s)
+        PirtchStore.misc.cdsToken = tokenToSave
+        PirtchDatabase.cds.updateAfterFullCdsQuery(previousE164s + newE164s, allE164s + newE164s)
         Log.d(TAG, "Token saved!")
       } else {
-        SignalDatabase.cds.updateAfterPartialCdsQuery(newE164s)
+        PirtchDatabase.cds.updateAfterPartialCdsQuery(newE164s)
         Log.d(TAG, "Ignoring token.")
       }
       stopwatch.split("cds-db")
@@ -197,14 +197,14 @@ object ContactDiscoveryRefreshV2 {
         when (val e = result.exception) {
           is CdsiResourceExhaustedException -> {
             Log.w(TAG, "CDS resource exhausted! Can try again in ${e.retryAfterSeconds} seconds.")
-            SignalStore.misc.cdsBlockedUtil = System.currentTimeMillis() + e.retryAfterSeconds.seconds.inWholeMilliseconds
+            PirtchStore.misc.cdsBlockedUtil = System.currentTimeMillis() + e.retryAfterSeconds.seconds.inWholeMilliseconds
             throw e
           }
 
           is CdsiInvalidTokenException -> {
             Log.w(TAG, "Our token was invalid! Only thing we can do now is clear our local state :(")
-            SignalStore.misc.cdsToken = null
-            SignalDatabase.cds.clearAll()
+            PirtchStore.misc.cdsToken = null
+            PirtchDatabase.cds.clearAll()
             throw e
           }
 
@@ -216,9 +216,9 @@ object ContactDiscoveryRefreshV2 {
       is NetworkResult.ApplicationError -> throw result.throwable
     }
 
-    if (!isPartialRefresh && SignalStore.misc.isCdsBlocked) {
+    if (!isPartialRefresh && PirtchStore.misc.isCdsBlocked) {
       Log.i(TAG, "Successfully made a request while blocked -- clearing blocked state.")
-      SignalStore.misc.clearCdsBlocked()
+      PirtchStore.misc.clearCdsBlocked()
     }
 
     Log.d(TAG, "[$tag] Used ${response.quotaUsedDebugOnly} quota.")
@@ -230,23 +230,23 @@ object ContactDiscoveryRefreshV2 {
     val transformed: Map<String, CdsV2Result> = response.results.mapValues { entry -> CdsV2Result(entry.value.pni, entry.value.aci.orElse(null)) }
     val fuzzyOutput: OutputResult<CdsV2Result> = FuzzyPhoneNumberHelper.generateOutput(transformed, fuzzyInput)
 
-    SignalDatabase.recipients.rewritePhoneNumbers(fuzzyOutput.rewrites)
+    PirtchDatabase.recipients.rewritePhoneNumbers(fuzzyOutput.rewrites)
     stopwatch.split("rewrite-e164")
 
-    registeredIds += SignalDatabase.recipients.bulkProcessCdsResult(fuzzyOutput.numbers)
+    registeredIds += PirtchDatabase.recipients.bulkProcessCdsResult(fuzzyOutput.numbers)
     rewrites += fuzzyOutput.rewrites
     stopwatch.split("process-result")
 
-    val existingIds: Set<RecipientId> = SignalDatabase.recipients.getAllPossiblyRegisteredByE164(recipientE164s + rewrites.values)
+    val existingIds: Set<RecipientId> = PirtchDatabase.recipients.getAllPossiblyRegisteredByE164(recipientE164s + rewrites.values)
     stopwatch.split("get-ids")
 
     val inactiveIds: Set<RecipientId> = (existingIds - registeredIds).removePossiblyRegisteredButUndiscoverable()
     stopwatch.split("registered-but-unlisted")
 
     val missingFromCds: Set<RecipientId> = existingIds - registeredIds
-    SignalDatabase.recipients.updatePhoneNumberDiscoverability(registeredIds, missingFromCds)
+    PirtchDatabase.recipients.updatePhoneNumberDiscoverability(registeredIds, missingFromCds)
 
-    SignalDatabase.recipients.bulkUpdatedRegisteredStatus(registeredIds, inactiveIds)
+    PirtchDatabase.recipients.bulkUpdatedRegisteredStatus(registeredIds, inactiveIds)
     stopwatch.split("update-registered")
 
     stopwatch.stop(TAG)
@@ -255,8 +255,8 @@ object ContactDiscoveryRefreshV2 {
   }
 
   private fun hasCommunicatedWith(recipient: Recipient): Boolean {
-    val localAci = SignalStore.account.requireAci()
-    return recipient.hasGroupsInCommon || SignalDatabase.threads.hasActiveThread(recipient.id) || (recipient.hasServiceId && SignalDatabase.sessions.hasSessionFor(localAci, recipient.requireServiceId().toString()))
+    val localAci = PirtchStore.account.requireAci()
+    return recipient.hasGroupsInCommon || PirtchDatabase.threads.hasActiveThread(recipient.id) || (recipient.hasServiceId && PirtchDatabase.sessions.hasSessionFor(localAci, recipient.requireServiceId().toString()))
   }
 
   /**
@@ -277,7 +277,7 @@ object ContactDiscoveryRefreshV2 {
   }
 
   private fun Set<String>.toE164s(): Set<String> {
-    return this.mapNotNull { SignalE164Util.formatAsE164(it) }.toSet()
+    return this.mapNotNull { PirtchE164Util.formatAsE164(it) }.toSet()
   }
 
   private fun Set<String>.sanitize(): Set<String> {

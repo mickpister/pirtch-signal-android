@@ -23,17 +23,17 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.util.bytes
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.logging.Log
-import org.signal.core.util.safeUnregisterReceiver
-import org.signal.core.util.throttleLatest
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.util.bytes
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.safeUnregisterReceiver
+import org.pirtch.core.util.throttleLatest
 import org.thoughtcrime.securesms.BuildConfig
 import org.thoughtcrime.securesms.backup.RestoreState
 import org.thoughtcrime.securesms.database.DatabaseObserver
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.impl.BatteryNotLowConstraint
 import org.thoughtcrime.securesms.jobmanager.impl.DiskSpaceNotLowConstraint
@@ -42,7 +42,7 @@ import org.thoughtcrime.securesms.jobmanager.impl.WifiConstraint
 import org.thoughtcrime.securesms.jobs.CheckRestoreMediaLeftJob
 import org.thoughtcrime.securesms.jobs.RestoreAttachmentJob
 import org.thoughtcrime.securesms.jobs.RestoreLocalAttachmentJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
@@ -88,12 +88,12 @@ object ArchiveRestoreProgress {
     .flowOn(Dispatchers.Default)
 
   init {
-    SignalExecutors.BOUNDED.execute { update() }
+    PirtchExecutors.BOUNDED.execute { update() }
 
     throttledUpdateRequests
       .throttleLatest(THROTTLED_UPDATE_INTERVAL)
       .onEach { update() }
-      .launchIn(CoroutineScope(SupervisorJob() + SignalDispatchers.IO))
+      .launchIn(CoroutineScope(SupervisorJob() + PirtchDispatchers.IO))
   }
 
   /**
@@ -107,10 +107,10 @@ object ArchiveRestoreProgress {
   private fun createInitialState(): ArchiveRestoreProgressState {
     return ArchiveRestoreProgressState(
       restoreState = getAndRepairRestoreState(),
-      remainingRestoreSize = SignalStore.backup.totalRestorableAttachmentSize.bytes,
-      totalRestoreSize = SignalStore.backup.totalRestorableAttachmentSize.bytes,
-      hasActivelyRestoredThisRun = SignalStore.backup.totalRestorableAttachmentSize > 0,
-      totalToRestoreThisRun = SignalStore.backup.totalRestorableAttachmentSize.bytes,
+      remainingRestoreSize = PirtchStore.backup.totalRestorableAttachmentSize.bytes,
+      totalRestoreSize = PirtchStore.backup.totalRestorableAttachmentSize.bytes,
+      hasActivelyRestoredThisRun = PirtchStore.backup.totalRestorableAttachmentSize > 0,
+      totalToRestoreThisRun = PirtchStore.backup.totalRestorableAttachmentSize.bytes,
       restoreStatus = ArchiveRestoreProgressState.RestoreStatus.NONE
     )
   }
@@ -119,11 +119,11 @@ object ArchiveRestoreProgress {
    * Retrieves the persisted restore state, resetting it if necessary.
    */
   private fun getAndRepairRestoreState(): RestoreState {
-    val persisted = SignalStore.backup.restoreState
+    val persisted = PirtchStore.backup.restoreState
 
     if (persisted.isStateOnlyInMemory) {
       Log.w(TAG, "Found a stale $persisted restore state left over from a previous app session. Clearing it.")
-      SignalStore.backup.restoreState = RestoreState.NONE
+      PirtchStore.backup.restoreState = RestoreState.NONE
       return RestoreState.NONE
     }
 
@@ -132,52 +132,52 @@ object ArchiveRestoreProgress {
 
   fun onRestorePending() {
     Log.i(TAG, "onRestorePending")
-    SignalStore.backup.restoreState = RestoreState.PENDING
+    PirtchStore.backup.restoreState = RestoreState.PENDING
     update()
   }
 
   fun onRestoreFailed() {
     Log.i(TAG, "onRestoreFailed")
-    SignalStore.backup.restoreState = RestoreState.NONE
+    PirtchStore.backup.restoreState = RestoreState.NONE
     update()
   }
 
   fun onRestoreCanceled() {
-    if (SignalStore.backup.restoreState.isStateOnlyInMemory) {
+    if (PirtchStore.backup.restoreState.isStateOnlyInMemory) {
       Log.i(TAG, "onRestoreCanceled")
-      SignalStore.backup.restoreState = RestoreState.NONE
+      PirtchStore.backup.restoreState = RestoreState.NONE
       update()
     }
   }
 
   fun onStartMediaRestore() {
     Log.i(TAG, "onStartMediaRestore")
-    SignalStore.backup.restoreState = RestoreState.CALCULATING_MEDIA
-    SignalStore.backup.totalRestorableAttachmentSize = SignalDatabase.attachments.getRemainingRestorableAttachmentSize()
+    PirtchStore.backup.restoreState = RestoreState.CALCULATING_MEDIA
+    PirtchStore.backup.totalRestorableAttachmentSize = PirtchDatabase.attachments.getRemainingRestorableAttachmentSize()
     update()
   }
 
   fun onRestoringMedia() {
     Log.i(TAG, "onRestoringMedia")
-    SignalStore.backup.restoreState = RestoreState.RESTORING_MEDIA
-    SignalStore.backup.totalRestorableAttachmentSize = SignalDatabase.attachments.getRemainingRestorableAttachmentSize()
+    PirtchStore.backup.restoreState = RestoreState.RESTORING_MEDIA
+    PirtchStore.backup.totalRestorableAttachmentSize = PirtchDatabase.attachments.getRemainingRestorableAttachmentSize()
     update()
   }
 
   fun onRestoringDb() {
     Log.i(TAG, "onRestoringDb")
-    SignalStore.backup.restoreState = RestoreState.RESTORING_DB
+    PirtchStore.backup.restoreState = RestoreState.RESTORING_DB
     update()
   }
 
   fun onCancelMediaRestore() {
     Log.i(TAG, "onCancelMediaRestore")
-    SignalStore.backup.restoreState = RestoreState.CANCELING_MEDIA
+    PirtchStore.backup.restoreState = RestoreState.CANCELING_MEDIA
     update()
   }
 
   fun allMediaRestored() {
-    val shouldUpdate = if (SignalStore.backup.restoreState == RestoreState.CANCELING_MEDIA) {
+    val shouldUpdate = if (PirtchStore.backup.restoreState == RestoreState.CANCELING_MEDIA) {
       Log.i(TAG, "allMediaCanceled")
       store.update { state ->
         if (state.restoreState == RestoreState.CANCELING_MEDIA) {
@@ -190,7 +190,7 @@ object ArchiveRestoreProgress {
         }
       }
       true
-    } else if (SignalStore.backup.restoreState != RestoreState.NONE) {
+    } else if (PirtchStore.backup.restoreState != RestoreState.NONE) {
       Log.i(TAG, "allMediaRestored")
       true
     } else {
@@ -198,8 +198,8 @@ object ArchiveRestoreProgress {
     }
 
     if (shouldUpdate) {
-      SignalStore.backup.totalRestorableAttachmentSize = 0
-      SignalStore.backup.restoreState = RestoreState.NONE
+      PirtchStore.backup.totalRestorableAttachmentSize = 0
+      PirtchStore.backup.restoreState = RestoreState.NONE
       update()
       onProcessEnd()
     }
@@ -214,9 +214,9 @@ object ArchiveRestoreProgress {
    * Self-heal hook for restores that appear active (banner showing, media still remaining) but have no jobs left actually working on them.
    */
   fun checkForStalledRestore() {
-    SignalExecutors.BOUNDED.execute {
-      val stalled = SignalStore.backup.restoreState.isMediaRestoreOperation &&
-        SignalDatabase.attachments.getRemainingRestorableAttachmentSize() > 0L &&
+    PirtchExecutors.BOUNDED.execute {
+      val stalled = PirtchStore.backup.restoreState.isMediaRestoreOperation &&
+        PirtchDatabase.attachments.getRemainingRestorableAttachmentSize() > 0L &&
         AppDependencies.jobManager.areFactoriesEmpty(setOf(RestoreAttachmentJob.KEY, RestoreLocalAttachmentJob.KEY, CheckRestoreMediaLeftJob.KEY))
 
       if (stalled) {
@@ -227,7 +227,7 @@ object ArchiveRestoreProgress {
   }
 
   fun clearLocalRestoreDirectoryError() {
-    SignalStore.backup.localRestoreDirectoryError = false
+    PirtchStore.backup.localRestoreDirectoryError = false
     update()
   }
 
@@ -241,9 +241,9 @@ object ArchiveRestoreProgress {
       return
     }
 
-    if (currentState.remainingRestoreSize == 0.bytes && SignalStore.backup.restoreState == RestoreState.NONE && SignalStore.backup.totalRestorableAttachmentSize > 0) {
+    if (currentState.remainingRestoreSize == 0.bytes && PirtchStore.backup.restoreState == RestoreState.NONE && PirtchStore.backup.totalRestorableAttachmentSize > 0) {
       Log.i(TAG, "Clearing lingering restorable attachment size after the finished status was dismissed.")
-      SignalStore.backup.totalRestorableAttachmentSize = 0
+      PirtchStore.backup.totalRestorableAttachmentSize = 0
     }
 
     store.update { state ->
@@ -262,13 +262,13 @@ object ArchiveRestoreProgress {
 
   private fun update() {
     store.update { state ->
-      val remainingRestoreSize = SignalDatabase.attachments.getRemainingRestorableAttachmentSize().bytes
-      var restoreState = SignalStore.backup.restoreState
+      val remainingRestoreSize = PirtchDatabase.attachments.getRemainingRestorableAttachmentSize().bytes
+      var restoreState = PirtchStore.backup.restoreState
 
       if (restoreState.isMediaRestoreOperation) {
-        if (remainingRestoreSize == 0.bytes && SignalStore.backup.totalRestorableAttachmentSize == 0L) {
+        if (remainingRestoreSize == 0.bytes && PirtchStore.backup.totalRestorableAttachmentSize == 0L) {
           restoreState = RestoreState.NONE
-          SignalStore.backup.restoreState = restoreState
+          PirtchStore.backup.restoreState = restoreState
           unregisterUpdateListeners()
         } else {
           registerUpdateListeners()
@@ -278,18 +278,18 @@ object ArchiveRestoreProgress {
       }
 
       val status = when {
-        !WifiConstraint.isMet(AppDependencies.application) && !SignalStore.backup.restoreWithCellular -> ArchiveRestoreProgressState.RestoreStatus.WAITING_FOR_WIFI
+        !WifiConstraint.isMet(AppDependencies.application) && !PirtchStore.backup.restoreWithCellular -> ArchiveRestoreProgressState.RestoreStatus.WAITING_FOR_WIFI
         !NetworkConstraint.isMet(AppDependencies.application) -> ArchiveRestoreProgressState.RestoreStatus.WAITING_FOR_INTERNET
         !BatteryNotLowConstraint.isMet() -> ArchiveRestoreProgressState.RestoreStatus.LOW_BATTERY
         !DiskSpaceNotLowConstraint.isMet() -> ArchiveRestoreProgressState.RestoreStatus.NOT_ENOUGH_DISK_SPACE
         restoreState == RestoreState.NONE -> when {
-          SignalStore.backup.localRestoreDirectoryError -> ArchiveRestoreProgressState.RestoreStatus.LOCAL_RESTORE_DIRECTORY_UNAVAILABLE
+          PirtchStore.backup.localRestoreDirectoryError -> ArchiveRestoreProgressState.RestoreStatus.LOCAL_RESTORE_DIRECTORY_UNAVAILABLE
           state.hasActivelyRestoredThisRun -> ArchiveRestoreProgressState.RestoreStatus.FINISHED
           else -> ArchiveRestoreProgressState.RestoreStatus.NONE
         }
 
         else -> {
-          val availableBytes = SignalStore.backup.spaceAvailableOnDiskBytes
+          val availableBytes = PirtchStore.backup.spaceAvailableOnDiskBytes
 
           if (availableBytes > -1L && remainingRestoreSize > availableBytes.bytes) {
             ArchiveRestoreProgressState.RestoreStatus.NOT_ENOUGH_DISK_SPACE
@@ -299,7 +299,7 @@ object ArchiveRestoreProgress {
         }
       }
 
-      val totalRestoreSize = SignalStore.backup.totalRestorableAttachmentSize.bytes
+      val totalRestoreSize = PirtchStore.backup.totalRestorableAttachmentSize.bytes
 
       state.copy(
         restoreState = restoreState,

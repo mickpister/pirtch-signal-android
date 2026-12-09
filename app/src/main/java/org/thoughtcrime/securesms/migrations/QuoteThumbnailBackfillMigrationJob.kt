@@ -5,18 +5,18 @@
 
 package org.thoughtcrime.securesms.migrations
 
-import org.signal.core.database.update
-import org.signal.core.util.logging.Log
+import org.pirtch.core.database.update
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.database.AttachmentTable
 import org.thoughtcrime.securesms.database.AttachmentTable.Companion.DATA_FILE
 import org.thoughtcrime.securesms.database.AttachmentTable.Companion.QUOTE
 import org.thoughtcrime.securesms.database.AttachmentTable.Companion.QUOTE_PENDING_TRANSCODE
 import org.thoughtcrime.securesms.database.AttachmentTable.Companion.TABLE_NAME
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobs.QuoteThumbnailBackfillJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import java.lang.Exception
 
 /**
@@ -35,8 +35,8 @@ internal class QuoteThumbnailBackfillMigrationJob(parameters: Parameters = Param
   override fun isUiBlocking(): Boolean = false
 
   override fun performMigration() {
-    val markedCount = SignalDatabase.attachments.migrationMarkQuoteAttachmentsForThumbnailProcessing()
-    SignalStore.misc.startedQuoteThumbnailMigration = true
+    val markedCount = PirtchDatabase.attachments.migrationMarkQuoteAttachmentsForThumbnailProcessing()
+    PirtchStore.misc.startedQuoteThumbnailMigration = true
 
     Log.i(TAG, "Marked $markedCount quote attachments for thumbnail processing")
 

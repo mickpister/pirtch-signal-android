@@ -2,17 +2,17 @@ package org.thoughtcrime.securesms.recipients
 
 import androidx.annotation.VisibleForTesting
 import androidx.annotation.WorkerThread
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Util
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Util
 import org.thoughtcrime.securesms.conversation.colors.AvatarColor
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.RecipientTable.RecipientType
 import org.thoughtcrime.securesms.database.RecipientTable.RegisteredState
-import org.thoughtcrime.securesms.database.SignalDatabase
 import org.thoughtcrime.securesms.database.model.GroupRecord
 import org.thoughtcrime.securesms.database.model.RecipientRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.groups.GroupId
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.mms.PartAuthority
 import org.thoughtcrime.securesms.wallpaper.ChatWallpaper
 import org.thoughtcrime.securesms.wallpaper.UriChatWallpaper
@@ -33,12 +33,12 @@ object RecipientCreator {
 
   @JvmStatic
   fun forIndividual(record: RecipientRecord): Recipient {
-    val isSelf = record.e164 != null && record.e164 == SignalStore.account.e164 || record.aci != null && record.aci == SignalStore.account.aci
-    val isReleaseChannel = record.id == SignalStore.releaseChannel.releaseChannelRecipientId
+    val isSelf = record.e164 != null && record.e164 == PirtchStore.account.e164 || record.aci != null && record.aci == PirtchStore.account.aci
+    val isReleaseChannel = record.id == PirtchStore.releaseChannel.releaseChannelRecipientId
     var registeredState = record.registered
 
     if (isSelf) {
-      registeredState = if (SignalStore.account.isRegistered && !SignalStore.account.isUnauthorizedReceived) {
+      registeredState = if (PirtchStore.account.isRegistered && !PirtchStore.account.isUnauthorizedReceived) {
         RegisteredState.REGISTERED
       } else {
         RegisteredState.NOT_REGISTERED
@@ -171,11 +171,11 @@ object RecipientCreator {
       expireTimerVersion = record.expireTimerVersion,
       participantIdsValue = participantIds ?: LinkedList(),
       isActiveGroup = groupRecord.map { it.isActive }.orElse(false),
-      profileName = record.signalProfileName,
+      profileName = record.pirtchProfileName,
       registeredValue = registeredState,
       profileKey = record.profileKey,
       expiringProfileKeyCredential = record.expiringProfileKeyCredential,
-      profileAvatar = record.signalProfileAvatar,
+      profileAvatar = record.pirtchProfileAvatar,
       profileAvatarFileDetails = record.profileAvatarFileDetails,
       isProfileSharing = record.profileSharing,
       hiddenState = record.hiddenState,
@@ -214,7 +214,7 @@ object RecipientCreator {
 
   @WorkerThread
   private fun getGroupRecipientDetails(record: RecipientRecord): Recipient {
-    val groupRecord = SignalDatabase.groups.getGroup(record.id)
+    val groupRecord = PirtchDatabase.groups.getGroup(record.id)
 
     return if (groupRecord.isPresent) {
       forGroup(groupRecord.get(), record)
@@ -225,7 +225,7 @@ object RecipientCreator {
 
   @WorkerThread
   private fun getDistributionListRecipientDetails(record: RecipientRecord): Recipient {
-    val groupRecord = SignalDatabase.distributionLists.getList(record.distributionListId!!)
+    val groupRecord = PirtchDatabase.distributionLists.getList(record.distributionListId!!)
 
     // TODO [stories] We'll have to see what the perf is like for very large distribution lists. We may not be able to support fetching all the members.
     if (groupRecord != null) {
@@ -240,7 +240,7 @@ object RecipientCreator {
 
   @WorkerThread
   private fun getCallLinkRecipientDetails(record: RecipientRecord): Recipient {
-    val callLink = SignalDatabase.callLinks.getCallLinkByRoomId(record.callLinkRoomId!!)
+    val callLink = PirtchDatabase.callLinks.getCallLinkByRoomId(record.callLinkRoomId!!)
 
     if (callLink != null) {
       val name = callLink.state.name

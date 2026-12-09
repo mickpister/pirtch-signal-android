@@ -16,14 +16,14 @@ import org.junit.BeforeClass
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.database.update
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.logging.Log
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.database.update
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.util.Base64
-import org.signal.core.util.logging.Log
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
-import org.thoughtcrime.securesms.testutil.SignalDatabaseRule
+import org.thoughtcrime.securesms.testutil.PirtchDatabaseRule
 import org.thoughtcrime.securesms.testutil.SystemOutLogger
 import java.util.UUID
 
@@ -32,7 +32,7 @@ import java.util.UUID
 @Config(manifest = Config.NONE, application = Application::class)
 class AttachmentTableTest_createRemoteKeyForAttachmentsThatNeedArchiveUpload {
 
-  @get:Rule val signalDatabaseRule = SignalDatabaseRule()
+  @get:Rule val pirtchDatabaseRule = PirtchDatabaseRule()
 
   @get:Rule val applicationDependencies = MockAppDependenciesRule()
 
@@ -46,16 +46,16 @@ class AttachmentTableTest_createRemoteKeyForAttachmentsThatNeedArchiveUpload {
 
   @Test
   fun whenNoEligibleAttachments_returnsZero() {
-    val result = SignalDatabase.attachments.createRemoteKeyForAttachmentsThatNeedArchiveUpload()
+    val result = PirtchDatabase.attachments.createRemoteKeyForAttachmentsThatNeedArchiveUpload()
     assertThat(result.totalCount).isEqualTo(0)
   }
 
   @Test
   fun whenAttachmentHasArchiveTransferStateInProgress_returnsZero() {
     val attachmentId = insertWithData()
-    SignalDatabase.attachments.setArchiveTransferState(attachmentId, AttachmentTable.ArchiveTransferState.UPLOAD_IN_PROGRESS)
+    PirtchDatabase.attachments.setArchiveTransferState(attachmentId, AttachmentTable.ArchiveTransferState.UPLOAD_IN_PROGRESS)
 
-    val result = SignalDatabase.attachments.createRemoteKeyForAttachmentsThatNeedArchiveUpload()
+    val result = PirtchDatabase.attachments.createRemoteKeyForAttachmentsThatNeedArchiveUpload()
     assertThat(result.totalCount).isEqualTo(0)
   }
 
@@ -63,16 +63,16 @@ class AttachmentTableTest_createRemoteKeyForAttachmentsThatNeedArchiveUpload {
   fun whenAttachmentMissingDataFile_returnsZero() {
     val attachmentId = insertWithoutData() // No data file set
 
-    val result = SignalDatabase.attachments.createRemoteKeyForAttachmentsThatNeedArchiveUpload()
+    val result = PirtchDatabase.attachments.createRemoteKeyForAttachmentsThatNeedArchiveUpload()
     assertThat(result.totalCount).isEqualTo(0)
   }
 
   @Test
   fun whenTransferStateNotDone_returnsZero() {
     val attachmentId = insertWithData()
-    SignalDatabase.attachments.setTransferState(1L, attachmentId, 1) // Not TRANSFER_PROGRESS_DONE (0)
+    PirtchDatabase.attachments.setTransferState(1L, attachmentId, 1) // Not TRANSFER_PROGRESS_DONE (0)
 
-    val result = SignalDatabase.attachments.createRemoteKeyForAttachmentsThatNeedArchiveUpload()
+    val result = PirtchDatabase.attachments.createRemoteKeyForAttachmentsThatNeedArchiveUpload()
     assertThat(result.totalCount).isEqualTo(0)
   }
 
@@ -83,7 +83,7 @@ class AttachmentTableTest_createRemoteKeyForAttachmentsThatNeedArchiveUpload {
     val remoteKey = Base64.encodeWithPadding(byteArrayOf(1, 2, 3, 4))
     setRemoteKey(attachmentId, remoteKey)
 
-    val result = SignalDatabase.attachments.createRemoteKeyForAttachmentsThatNeedArchiveUpload()
+    val result = PirtchDatabase.attachments.createRemoteKeyForAttachmentsThatNeedArchiveUpload()
     assertThat(result.totalCount).isEqualTo(0)
   }
 
@@ -92,14 +92,14 @@ class AttachmentTableTest_createRemoteKeyForAttachmentsThatNeedArchiveUpload {
     val attachmentId = insertWithData()
 
     // Verify attachment has no remote key initially
-    val attachmentBefore = SignalDatabase.attachments.getAttachment(attachmentId)
+    val attachmentBefore = PirtchDatabase.attachments.getAttachment(attachmentId)
     assertThat(attachmentBefore?.remoteKey).isNull()
 
-    val result = SignalDatabase.attachments.createRemoteKeyForAttachmentsThatNeedArchiveUpload()
+    val result = PirtchDatabase.attachments.createRemoteKeyForAttachmentsThatNeedArchiveUpload()
     assertThat(result.totalCount).isEqualTo(1)
 
     // Verify remote key was created
-    val attachmentAfter = SignalDatabase.attachments.getAttachment(attachmentId)
+    val attachmentAfter = PirtchDatabase.attachments.getAttachment(attachmentId)
     assertThat(attachmentAfter?.remoteKey).isNotNull()
   }
 
@@ -110,17 +110,17 @@ class AttachmentTableTest_createRemoteKeyForAttachmentsThatNeedArchiveUpload {
     val attachmentId3 = insertWithData()
 
     // Verify all attachments have no remote keys initially
-    assertThat(SignalDatabase.attachments.getAttachment(attachmentId1)?.remoteKey).isNull()
-    assertThat(SignalDatabase.attachments.getAttachment(attachmentId2)?.remoteKey).isNull()
-    assertThat(SignalDatabase.attachments.getAttachment(attachmentId3)?.remoteKey).isNull()
+    assertThat(PirtchDatabase.attachments.getAttachment(attachmentId1)?.remoteKey).isNull()
+    assertThat(PirtchDatabase.attachments.getAttachment(attachmentId2)?.remoteKey).isNull()
+    assertThat(PirtchDatabase.attachments.getAttachment(attachmentId3)?.remoteKey).isNull()
 
-    val result = SignalDatabase.attachments.createRemoteKeyForAttachmentsThatNeedArchiveUpload()
+    val result = PirtchDatabase.attachments.createRemoteKeyForAttachmentsThatNeedArchiveUpload()
     assertThat(result.totalCount).isEqualTo(3)
 
     // Verify all remote keys were created
-    assertThat(SignalDatabase.attachments.getAttachment(attachmentId1)?.remoteKey).isNotNull()
-    assertThat(SignalDatabase.attachments.getAttachment(attachmentId2)?.remoteKey).isNotNull()
-    assertThat(SignalDatabase.attachments.getAttachment(attachmentId3)?.remoteKey).isNotNull()
+    assertThat(PirtchDatabase.attachments.getAttachment(attachmentId1)?.remoteKey).isNotNull()
+    assertThat(PirtchDatabase.attachments.getAttachment(attachmentId2)?.remoteKey).isNotNull()
+    assertThat(PirtchDatabase.attachments.getAttachment(attachmentId3)?.remoteKey).isNotNull()
   }
 
   @Test
@@ -134,19 +134,19 @@ class AttachmentTableTest_createRemoteKeyForAttachmentsThatNeedArchiveUpload {
 
     // Ineligible - archive transfer state is not NONE
     val inProgressAttachmentId = insertWithData()
-    SignalDatabase.attachments.setArchiveTransferState(inProgressAttachmentId, AttachmentTable.ArchiveTransferState.UPLOAD_IN_PROGRESS)
+    PirtchDatabase.attachments.setArchiveTransferState(inProgressAttachmentId, AttachmentTable.ArchiveTransferState.UPLOAD_IN_PROGRESS)
 
     // Ineligible - no data file
     val noDataFileAttachmentId = insertWithoutData()
 
-    val result = SignalDatabase.attachments.createRemoteKeyForAttachmentsThatNeedArchiveUpload()
+    val result = PirtchDatabase.attachments.createRemoteKeyForAttachmentsThatNeedArchiveUpload()
     assertThat(result.totalCount).isEqualTo(1)
 
     // Verify only the eligible attachment got a remote key
-    assertThat(SignalDatabase.attachments.getAttachment(eligibleAttachmentId)?.remoteKey).isNotNull()
-    assertThat(SignalDatabase.attachments.getAttachment(attachmentWithKeyId)?.remoteKey).isNotNull() // Already had one
-    assertThat(SignalDatabase.attachments.getAttachment(inProgressAttachmentId)?.remoteKey).isNull()
-    assertThat(SignalDatabase.attachments.getAttachment(noDataFileAttachmentId)?.remoteKey).isNull()
+    assertThat(PirtchDatabase.attachments.getAttachment(eligibleAttachmentId)?.remoteKey).isNotNull()
+    assertThat(PirtchDatabase.attachments.getAttachment(attachmentWithKeyId)?.remoteKey).isNotNull() // Already had one
+    assertThat(PirtchDatabase.attachments.getAttachment(inProgressAttachmentId)?.remoteKey).isNull()
+    assertThat(PirtchDatabase.attachments.getAttachment(noDataFileAttachmentId)?.remoteKey).isNull()
   }
 
   @Test
@@ -154,15 +154,15 @@ class AttachmentTableTest_createRemoteKeyForAttachmentsThatNeedArchiveUpload {
     val attachmentId = insertWithData()
 
     // First call should create remote key
-    val firstResult = SignalDatabase.attachments.createRemoteKeyForAttachmentsThatNeedArchiveUpload()
+    val firstResult = PirtchDatabase.attachments.createRemoteKeyForAttachmentsThatNeedArchiveUpload()
     assertThat(firstResult.totalCount).isEqualTo(1)
 
     // Second call should find no eligible attachments since remote key now exists
-    val secondResult = SignalDatabase.attachments.createRemoteKeyForAttachmentsThatNeedArchiveUpload()
+    val secondResult = PirtchDatabase.attachments.createRemoteKeyForAttachmentsThatNeedArchiveUpload()
     assertThat(secondResult.totalCount).isEqualTo(0)
 
     // Verify attachment still has remote key
-    assertThat(SignalDatabase.attachments.getAttachment(attachmentId)?.remoteKey).isNotNull()
+    assertThat(PirtchDatabase.attachments.getAttachment(attachmentId)?.remoteKey).isNotNull()
   }
 
   @Test
@@ -191,11 +191,11 @@ class AttachmentTableTest_createRemoteKeyForAttachmentsThatNeedArchiveUpload {
       dataHashEnd = dataHashEnd
     )
 
-    val result = SignalDatabase.attachments.createRemoteKeyForAttachmentsThatNeedArchiveUpload()
+    val result = PirtchDatabase.attachments.createRemoteKeyForAttachmentsThatNeedArchiveUpload()
     assertThat(result.totalCount).isEqualTo(1)
 
     // Verify target attachment reused the remote key, location, and digest
-    val targetAttachment = SignalDatabase.attachments.getAttachment(targetAttachmentId)!!
+    val targetAttachment = PirtchDatabase.attachments.getAttachment(targetAttachmentId)!!
     assertThat(targetAttachment.remoteKey).isEqualTo(existingRemoteKey)
     assertThat(targetAttachment.remoteLocation).isEqualTo("cdn-location-123")
     assertThat(targetAttachment.remoteDigest.contentEquals(byteArrayOf(9, 10, 11, 12))).isTrue()
@@ -235,11 +235,11 @@ class AttachmentTableTest_createRemoteKeyForAttachmentsThatNeedArchiveUpload {
       remoteKey = null
     )
 
-    val result = SignalDatabase.attachments.createRemoteKeyForAttachmentsThatNeedArchiveUpload()
+    val result = PirtchDatabase.attachments.createRemoteKeyForAttachmentsThatNeedArchiveUpload()
     assertThat(result.totalCount).isEqualTo(1)
 
     // Verify target attachment reused from the first match (by ID order desc)
-    val targetAttachment = SignalDatabase.attachments.getAttachment(targetAttachmentId)!!
+    val targetAttachment = PirtchDatabase.attachments.getAttachment(targetAttachmentId)!!
     assertThat(targetAttachment.remoteKey).isEqualTo(secondRemoteKey)
     assertThat(targetAttachment.remoteLocation).isEqualTo("second-location")
     assertThat(targetAttachment.remoteDigest.contentEquals(byteArrayOf(13, 14, 15, 16))).isTrue()
@@ -265,12 +265,12 @@ class AttachmentTableTest_createRemoteKeyForAttachmentsThatNeedArchiveUpload {
       remoteKey = null
     )
 
-    val result = SignalDatabase.attachments.createRemoteKeyForAttachmentsThatNeedArchiveUpload()
+    val result = PirtchDatabase.attachments.createRemoteKeyForAttachmentsThatNeedArchiveUpload()
     assertThat(result.totalCount).isEqualTo(2) // Both should get new keys
 
     // Verify both attachments got new keys
-    assertThat(SignalDatabase.attachments.getAttachment(sourceAttachmentId)?.remoteKey).isNotNull()
-    assertThat(SignalDatabase.attachments.getAttachment(targetAttachmentId)?.remoteKey).isNotNull()
+    assertThat(PirtchDatabase.attachments.getAttachment(sourceAttachmentId)?.remoteKey).isNotNull()
+    assertThat(PirtchDatabase.attachments.getAttachment(targetAttachmentId)?.remoteKey).isNotNull()
   }
 
   @Test
@@ -293,15 +293,15 @@ class AttachmentTableTest_createRemoteKeyForAttachmentsThatNeedArchiveUpload {
     )
 
     // Verify neither has a remote key initially
-    assertThat(SignalDatabase.attachments.getAttachment(attachmentId1)?.remoteKey).isNull()
-    assertThat(SignalDatabase.attachments.getAttachment(attachmentId2)?.remoteKey).isNull()
+    assertThat(PirtchDatabase.attachments.getAttachment(attachmentId1)?.remoteKey).isNull()
+    assertThat(PirtchDatabase.attachments.getAttachment(attachmentId2)?.remoteKey).isNull()
 
-    val result = SignalDatabase.attachments.createRemoteKeyForAttachmentsThatNeedArchiveUpload()
+    val result = PirtchDatabase.attachments.createRemoteKeyForAttachmentsThatNeedArchiveUpload()
     assertThat(result.totalCount).isEqualTo(2)
 
     // Verify both attachments got the SAME remote key
-    val attachment1 = SignalDatabase.attachments.getAttachment(attachmentId1)!!
-    val attachment2 = SignalDatabase.attachments.getAttachment(attachmentId2)!!
+    val attachment1 = PirtchDatabase.attachments.getAttachment(attachmentId1)!!
+    val attachment2 = PirtchDatabase.attachments.getAttachment(attachmentId2)!!
 
     assertThat(attachment1.remoteKey).isNotNull()
     assertThat(attachment2.remoteKey).isNotNull()
@@ -348,7 +348,7 @@ class AttachmentTableTest_createRemoteKeyForAttachmentsThatNeedArchiveUpload {
     remoteLocation: String? = null,
     remoteDigest: ByteArray? = null
   ): AttachmentId {
-    val db = SignalDatabase.attachments.writableDatabase
+    val db = PirtchDatabase.attachments.writableDatabase
 
     val values = ContentValues().apply {
       put(AttachmentTable.DATA_FILE, dataFile)
@@ -366,7 +366,7 @@ class AttachmentTableTest_createRemoteKeyForAttachmentsThatNeedArchiveUpload {
   }
 
   private fun setRemoteKey(attachmentId: AttachmentId, remoteKey: String) {
-    SignalDatabase.attachments.writableDatabase
+    PirtchDatabase.attachments.writableDatabase
       .update(AttachmentTable.TABLE_NAME)
       .values(AttachmentTable.REMOTE_KEY to remoteKey)
       .where("${AttachmentTable.ID} = ?", attachmentId.id)

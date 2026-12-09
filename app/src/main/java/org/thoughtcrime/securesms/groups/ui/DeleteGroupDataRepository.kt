@@ -6,10 +6,10 @@
 package org.thoughtcrime.securesms.groups.ui
 
 import androidx.annotation.WorkerThread
-import org.signal.core.models.recipients.RecipientId
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.remoteconfig.RemoteConfig
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.RecipientTable
-import org.thoughtcrime.securesms.database.SignalDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.groups.GroupId
 
@@ -25,7 +25,7 @@ object DeleteGroupDataRepository {
       return emptyList()
     }
 
-    val members = SignalDatabase.groups.getMembersWithoutCapability(groupId, RecipientTable.Capabilities.ADMIN_REMOVE_AND_DELETE)
+    val members = PirtchDatabase.groups.getMembersWithoutCapability(groupId, RecipientTable.Capabilities.ADMIN_REMOVE_AND_DELETE)
     AppDependencies.recipientCache.warm(members)
     return members
   }

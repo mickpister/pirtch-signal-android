@@ -9,14 +9,14 @@ import androidx.annotation.DrawableRes;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
-import org.signal.core.util.ContextUtil;
-import org.signal.remoteconfig.RemoteConfig;
+import org.pirtch.core.util.ContextUtil;
+import org.pirtch.remoteconfig.RemoteConfig;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.components.emoji.SimpleEmojiTextView;
 import org.thoughtcrime.securesms.recipients.Recipient;
-import org.signal.core.util.DrawableUtil;
-import org.signal.core.ui.util.SpanUtil;
-import org.signal.core.ui.util.ViewUtil;
+import org.pirtch.core.util.DrawableUtil;
+import org.pirtch.core.ui.util.SpanUtil;
+import org.pirtch.core.ui.util.ViewUtil;
 
 public class FromTextView extends SimpleEmojiTextView {
 
@@ -86,11 +86,11 @@ public class FromTextView extends SimpleEmojiTextView {
   }
 
   private Drawable getMuted() {
-    return getDrawable(R.drawable.ic_bell_disabled_16, R.color.signal_icon_tint_secondary);
+    return getDrawable(R.drawable.ic_bell_disabled_16, R.color.pirtch_icon_tint_secondary);
   }
 
   private Drawable getPinned() {
-    return getDrawable(R.drawable.symbol_pin_16, org.signal.core.ui.R.color.signal_colorOnSurface);
+    return getDrawable(R.drawable.symbol_pin_16, org.pirtch.core.ui.R.color.pirtch_colorOnSurface);
   }
 
   private Drawable getDrawable(@DrawableRes int drawable, int colorRes) {

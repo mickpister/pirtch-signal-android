@@ -4,11 +4,11 @@ import android.content.Context
 import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.subjects.PublishSubject
 import io.reactivex.rxjava3.subjects.Subject
-import org.signal.core.util.logging.Log
-import org.signal.donations.PaymentSourceType
-import org.signal.donations.StripeDeclineCode
-import org.signal.donations.StripeError
-import org.signal.donations.StripeFailureCode
+import org.pirtch.core.util.logging.Log
+import org.pirtch.donations.PaymentSourceType
+import org.pirtch.donations.StripeDeclineCode
+import org.pirtch.donations.StripeError
+import org.pirtch.donations.StripeFailureCode
 import org.thoughtcrime.securesms.database.InAppPaymentTable
 import org.thoughtcrime.securesms.database.model.databaseprotos.DonationErrorValue
 
@@ -94,7 +94,7 @@ sealed class DonationError(val source: DonationErrorSource, cause: Throwable) : 
    * Errors that can be thrown after we submit a payment to Stripe. It is
    * assumed that at this point, anything we submit *could* happen, so we can no
    * longer safely assume a user has not been charged. Payment errors explicitly
-   * originate from Signal service.
+   * originate from Pirtch service.
    */
   sealed class PaymentProcessingError(source: DonationErrorSource, cause: Throwable) : DonationError(source, cause) {
     class GenericError(source: DonationErrorSource) : DonationError(source, Exception("Generic Payment Error"))

@@ -7,14 +7,14 @@ import assertk.assertions.isEqualTo
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.database.count
+import org.pirtch.core.util.readToSingleInt
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.database.count
-import org.signal.core.util.readToSingleInt
 import org.thoughtcrime.securesms.backup.v2.ArchivedMediaObject
 import org.thoughtcrime.securesms.database.BackupMediaSnapshotTable.MediaEntry
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
-import org.thoughtcrime.securesms.testutil.SignalDatabaseRule
+import org.thoughtcrime.securesms.testutil.PirtchDatabaseRule
 
 @RunWith(RobolectricTestRunner::class)
 @Config(manifest = Config.NONE, application = Application::class)
@@ -24,11 +24,11 @@ class BackupMediaSnapshotTableTest {
   val appDependencies = MockAppDependenciesRule()
 
   @get:Rule
-  val signalDatabaseRule = SignalDatabaseRule()
+  val pirtchDatabaseRule = PirtchDatabaseRule()
 
   @Test
   fun givenAnEmptyTable_whenIWriteToTable_thenIExpectEmptyTable() {
-    SignalDatabase.backupMediaSnapshots.writePendingMediaEntries(generateArchiveMediaItemSequence(count = 100))
+    PirtchDatabase.backupMediaSnapshots.writePendingMediaEntries(generateArchiveMediaItemSequence(count = 100))
 
     val count = getCountForLatestSnapshot(includeThumbnails = true)
 
@@ -37,8 +37,8 @@ class BackupMediaSnapshotTableTest {
 
   @Test
   fun givenAnEmptyTable_whenIWriteToTableAndCommit_thenIExpectFilledTable() {
-    SignalDatabase.backupMediaSnapshots.writePendingMediaEntries(generateArchiveMediaItemSequence(count = 100))
-    SignalDatabase.backupMediaSnapshots.commitPendingRows()
+    PirtchDatabase.backupMediaSnapshots.writePendingMediaEntries(generateArchiveMediaItemSequence(count = 100))
+    PirtchDatabase.backupMediaSnapshots.commitPendingRows()
 
     val count = getCountForLatestSnapshot(includeThumbnails = false)
 
@@ -50,9 +50,9 @@ class BackupMediaSnapshotTableTest {
     val inputCount = 100
     val countWithThumbnails = inputCount * 2
 
-    SignalDatabase.backupMediaSnapshots.writePendingMediaEntries(generateArchiveMediaItemSequence(count = inputCount))
-    SignalDatabase.backupMediaSnapshots.writePendingMediaEntries(generateArchiveMediaItemSequence(count = inputCount, thumbnail = true))
-    SignalDatabase.backupMediaSnapshots.commitPendingRows()
+    PirtchDatabase.backupMediaSnapshots.writePendingMediaEntries(generateArchiveMediaItemSequence(count = inputCount))
+    PirtchDatabase.backupMediaSnapshots.writePendingMediaEntries(generateArchiveMediaItemSequence(count = inputCount, thumbnail = true))
+    PirtchDatabase.backupMediaSnapshots.commitPendingRows()
 
     val count = getCountForLatestSnapshot(includeThumbnails = true)
 
@@ -64,11 +64,11 @@ class BackupMediaSnapshotTableTest {
     val initialCount = 100
     val additionalCount = 25
 
-    SignalDatabase.backupMediaSnapshots.writePendingMediaEntries(generateArchiveMediaItemSequence(count = initialCount))
-    SignalDatabase.backupMediaSnapshots.commitPendingRows()
+    PirtchDatabase.backupMediaSnapshots.writePendingMediaEntries(generateArchiveMediaItemSequence(count = initialCount))
+    PirtchDatabase.backupMediaSnapshots.commitPendingRows()
 
     // This relies on how the sequence of mediaIds is generated in tests -- the ones we generate here will have the mediaIds as the ones we generated above
-    SignalDatabase.backupMediaSnapshots.writePendingMediaEntries(generateArchiveMediaItemSequence(count = additionalCount))
+    PirtchDatabase.backupMediaSnapshots.writePendingMediaEntries(generateArchiveMediaItemSequence(count = additionalCount))
 
     val pendingCount = getCountForPending(includeThumbnails = false)
     val latestVersionCount = getCountForLatestSnapshot(includeThumbnails = false)
@@ -82,12 +82,12 @@ class BackupMediaSnapshotTableTest {
     val initialCount = 100
     val additionalCount = 25
 
-    SignalDatabase.backupMediaSnapshots.writePendingMediaEntries(generateArchiveMediaItemSequence(count = initialCount))
-    SignalDatabase.backupMediaSnapshots.commitPendingRows()
+    PirtchDatabase.backupMediaSnapshots.writePendingMediaEntries(generateArchiveMediaItemSequence(count = initialCount))
+    PirtchDatabase.backupMediaSnapshots.commitPendingRows()
 
     // This relies on how the sequence of mediaIds is generated in tests -- the ones we generate here will have the mediaIds as the ones we generated above
-    SignalDatabase.backupMediaSnapshots.writePendingMediaEntries(generateArchiveMediaItemSequence(count = additionalCount))
-    SignalDatabase.backupMediaSnapshots.commitPendingRows()
+    PirtchDatabase.backupMediaSnapshots.writePendingMediaEntries(generateArchiveMediaItemSequence(count = additionalCount))
+    PirtchDatabase.backupMediaSnapshots.commitPendingRows()
 
     val pendingCount = getCountForPending(includeThumbnails = false)
     val latestVersionCount = getCountForLatestSnapshot(includeThumbnails = false)
@@ -103,14 +103,14 @@ class BackupMediaSnapshotTableTest {
     val initialCount = 100
     val additionalCount = 25
 
-    SignalDatabase.backupMediaSnapshots.writePendingMediaEntries(generateArchiveMediaItemSequence(count = initialCount))
-    SignalDatabase.backupMediaSnapshots.commitPendingRows()
+    PirtchDatabase.backupMediaSnapshots.writePendingMediaEntries(generateArchiveMediaItemSequence(count = initialCount))
+    PirtchDatabase.backupMediaSnapshots.commitPendingRows()
 
-    SignalDatabase.backupMediaSnapshots.writePendingMediaEntries(generateArchiveMediaItemSequence(count = additionalCount))
-    SignalDatabase.backupMediaSnapshots.commitPendingRows()
+    PirtchDatabase.backupMediaSnapshots.writePendingMediaEntries(generateArchiveMediaItemSequence(count = additionalCount))
+    PirtchDatabase.backupMediaSnapshots.commitPendingRows()
 
-    val page = SignalDatabase.backupMediaSnapshots.getPageOfOldMediaEntries(pageSize = 1_000)
-    SignalDatabase.backupMediaSnapshots.deleteOldMediaObjects(page.map { it.mediaId })
+    val page = PirtchDatabase.backupMediaSnapshots.getPageOfOldMediaEntries(pageSize = 1_000)
+    PirtchDatabase.backupMediaSnapshots.deleteOldMediaObjects(page.map { it.mediaId })
 
     val total = getTotalItemCount(includeThumbnails = false)
 
@@ -129,10 +129,10 @@ class BackupMediaSnapshotTableTest {
       createArchiveMediaObject(seed = 2, cdn = 2)
     )
 
-    SignalDatabase.backupMediaSnapshots.writePendingMediaEntries(localData)
-    SignalDatabase.backupMediaSnapshots.commitPendingRows()
+    PirtchDatabase.backupMediaSnapshots.writePendingMediaEntries(localData)
+    PirtchDatabase.backupMediaSnapshots.commitPendingRows()
 
-    val mismatches = SignalDatabase.backupMediaSnapshots.getMediaObjectsWithNonMatchingCdn(remoteData)
+    val mismatches = PirtchDatabase.backupMediaSnapshots.getMediaObjectsWithNonMatchingCdn(remoteData)
     assertThat(mismatches.size).isEqualTo(0)
   }
 
@@ -148,10 +148,10 @@ class BackupMediaSnapshotTableTest {
       createArchiveMediaObject(seed = 2, cdn = 99)
     )
 
-    SignalDatabase.backupMediaSnapshots.writePendingMediaEntries(localData)
-    SignalDatabase.backupMediaSnapshots.commitPendingRows()
+    PirtchDatabase.backupMediaSnapshots.writePendingMediaEntries(localData)
+    PirtchDatabase.backupMediaSnapshots.commitPendingRows()
 
-    val mismatches = SignalDatabase.backupMediaSnapshots.getMediaObjectsWithNonMatchingCdn(remoteData)
+    val mismatches = PirtchDatabase.backupMediaSnapshots.getMediaObjectsWithNonMatchingCdn(remoteData)
     assertThat(mismatches.size).isEqualTo(1)
     assertThat(mismatches[0].cdn).isEqualTo(99)
     assertThat(mismatches[0].plaintextHash).isEqualTo(localData[1].plaintextHash)
@@ -170,10 +170,10 @@ class BackupMediaSnapshotTableTest {
       createArchiveMediaObject(seed = 2, cdn = 2)
     )
 
-    SignalDatabase.backupMediaSnapshots.writePendingMediaEntries(localData)
-    SignalDatabase.backupMediaSnapshots.commitPendingRows()
+    PirtchDatabase.backupMediaSnapshots.writePendingMediaEntries(localData)
+    PirtchDatabase.backupMediaSnapshots.commitPendingRows()
 
-    val notFound = SignalDatabase.backupMediaSnapshots.getMediaObjectsThatCantBeFound(remoteData)
+    val notFound = PirtchDatabase.backupMediaSnapshots.getMediaObjectsThatCantBeFound(remoteData)
     assertThat(notFound.size).isEqualTo(0)
   }
 
@@ -189,27 +189,27 @@ class BackupMediaSnapshotTableTest {
       createArchiveMediaObject(seed = 3, cdn = 2)
     )
 
-    SignalDatabase.backupMediaSnapshots.writePendingMediaEntries(localData)
-    SignalDatabase.backupMediaSnapshots.commitPendingRows()
+    PirtchDatabase.backupMediaSnapshots.writePendingMediaEntries(localData)
+    PirtchDatabase.backupMediaSnapshots.commitPendingRows()
 
-    val notFound = SignalDatabase.backupMediaSnapshots.getMediaObjectsThatCantBeFound(remoteData)
+    val notFound = PirtchDatabase.backupMediaSnapshots.getMediaObjectsThatCantBeFound(remoteData)
     assertThat(notFound.size).isEqualTo(1)
     assertThat(notFound.first()).isEqualTo(remoteData[1])
   }
 
   @Test
   fun getCurrentSnapshotVersion_emptyTable() {
-    val version = SignalDatabase.backupMediaSnapshots.getCurrentSnapshotVersion()
+    val version = PirtchDatabase.backupMediaSnapshots.getCurrentSnapshotVersion()
 
     assertThat(version).isEqualTo(0)
   }
 
   @Test
   fun getCurrentSnapshotVersion_singleCommit() {
-    SignalDatabase.backupMediaSnapshots.writePendingMediaEntries(generateArchiveMediaItemSequence(count = 100))
-    SignalDatabase.backupMediaSnapshots.commitPendingRows()
+    PirtchDatabase.backupMediaSnapshots.writePendingMediaEntries(generateArchiveMediaItemSequence(count = 100))
+    PirtchDatabase.backupMediaSnapshots.commitPendingRows()
 
-    val version = SignalDatabase.backupMediaSnapshots.getCurrentSnapshotVersion()
+    val version = PirtchDatabase.backupMediaSnapshots.getCurrentSnapshotVersion()
 
     assertThat(version).isEqualTo(1)
   }
@@ -218,10 +218,10 @@ class BackupMediaSnapshotTableTest {
   fun getMediaObjectsLastSeenOnCdnBeforeSnapshotVersion_noneMarkedSeen() {
     val initialCount = 100
 
-    SignalDatabase.backupMediaSnapshots.writePendingMediaEntries(generateArchiveMediaItemSequence(count = initialCount))
-    SignalDatabase.backupMediaSnapshots.commitPendingRows()
+    PirtchDatabase.backupMediaSnapshots.writePendingMediaEntries(generateArchiveMediaItemSequence(count = initialCount))
+    PirtchDatabase.backupMediaSnapshots.commitPendingRows()
 
-    val notSeenCount = SignalDatabase.backupMediaSnapshots.getMediaObjectsLastSeenOnCdnBeforeSnapshotVersion(1).count
+    val notSeenCount = PirtchDatabase.backupMediaSnapshots.getMediaObjectsLastSeenOnCdnBeforeSnapshotVersion(1).count
 
     assertThat(notSeenCount).isEqualTo(initialCount)
   }
@@ -234,18 +234,18 @@ class BackupMediaSnapshotTableTest {
     val fullSizeItems = generateArchiveMediaItemSequence(count = initialCount, thumbnail = false)
     val thumbnailItems = generateArchiveMediaItemSequence(count = initialCount, thumbnail = true)
 
-    SignalDatabase.backupMediaSnapshots.writePendingMediaEntries(fullSizeItems)
-    SignalDatabase.backupMediaSnapshots.writePendingMediaEntries(thumbnailItems)
+    PirtchDatabase.backupMediaSnapshots.writePendingMediaEntries(fullSizeItems)
+    PirtchDatabase.backupMediaSnapshots.writePendingMediaEntries(thumbnailItems)
 
-    SignalDatabase.backupMediaSnapshots.commitPendingRows()
+    PirtchDatabase.backupMediaSnapshots.commitPendingRows()
 
     val fullSizeIdsToMarkSeen = fullSizeItems.take(markSeenCount).map { it.mediaId }.toList()
     val thumbnailIdsToMarkSeen = thumbnailItems.take(markSeenCount).map { it.mediaId }.toList()
 
-    SignalDatabase.backupMediaSnapshots.markSeenOnRemote(fullSizeIdsToMarkSeen, 1)
-    SignalDatabase.backupMediaSnapshots.markSeenOnRemote(thumbnailIdsToMarkSeen, 1)
+    PirtchDatabase.backupMediaSnapshots.markSeenOnRemote(fullSizeIdsToMarkSeen, 1)
+    PirtchDatabase.backupMediaSnapshots.markSeenOnRemote(thumbnailIdsToMarkSeen, 1)
 
-    val notSeenCount = SignalDatabase.backupMediaSnapshots.getMediaObjectsLastSeenOnCdnBeforeSnapshotVersion(1).count
+    val notSeenCount = PirtchDatabase.backupMediaSnapshots.getMediaObjectsLastSeenOnCdnBeforeSnapshotVersion(1).count
 
     val expectedOldCount = (initialCount * 2) - (markSeenCount * 2)
 
@@ -260,10 +260,10 @@ class BackupMediaSnapshotTableTest {
   fun getMediaIdsConfirmedOnCdn_neverSeenOnRemoteIsNotConfirmedEvenWhenMinimumIsZero() {
     val items = generateArchiveMediaItemSequence(count = 10)
 
-    SignalDatabase.backupMediaSnapshots.writePendingMediaEntries(items)
-    SignalDatabase.backupMediaSnapshots.commitPendingRows()
+    PirtchDatabase.backupMediaSnapshots.writePendingMediaEntries(items)
+    PirtchDatabase.backupMediaSnapshots.commitPendingRows()
 
-    val confirmed = SignalDatabase.backupMediaSnapshots.getMediaIdsConfirmedOnCdn(items.map { it.mediaId }, minimumLastSeenSnapshotVersion = 0)
+    val confirmed = PirtchDatabase.backupMediaSnapshots.getMediaIdsConfirmedOnCdn(items.map { it.mediaId }, minimumLastSeenSnapshotVersion = 0)
 
     assertThat(confirmed).isEmpty()
   }
@@ -272,11 +272,11 @@ class BackupMediaSnapshotTableTest {
   fun getMediaIdsConfirmedOnCdn_seenOnRemoteIsConfirmed() {
     val items = generateArchiveMediaItemSequence(count = 10)
 
-    SignalDatabase.backupMediaSnapshots.writePendingMediaEntries(items)
-    SignalDatabase.backupMediaSnapshots.commitPendingRows()
-    SignalDatabase.backupMediaSnapshots.markSeenOnRemote(items.map { it.mediaId }, 1)
+    PirtchDatabase.backupMediaSnapshots.writePendingMediaEntries(items)
+    PirtchDatabase.backupMediaSnapshots.commitPendingRows()
+    PirtchDatabase.backupMediaSnapshots.markSeenOnRemote(items.map { it.mediaId }, 1)
 
-    val confirmed = SignalDatabase.backupMediaSnapshots.getMediaIdsConfirmedOnCdn(items.map { it.mediaId }, minimumLastSeenSnapshotVersion = 1)
+    val confirmed = PirtchDatabase.backupMediaSnapshots.getMediaIdsConfirmedOnCdn(items.map { it.mediaId }, minimumLastSeenSnapshotVersion = 1)
 
     assertThat(confirmed.size).isEqualTo(items.size)
   }
@@ -290,13 +290,13 @@ class BackupMediaSnapshotTableTest {
     val items = generateArchiveMediaItemSequence(count = 10)
     val mediaIds = items.map { it.mediaId }
 
-    SignalDatabase.backupMediaSnapshots.writePendingMediaEntries(items)
-    SignalDatabase.backupMediaSnapshots.commitPendingRows()
-    SignalDatabase.backupMediaSnapshots.markSeenOnRemote(mediaIds, 1)
+    PirtchDatabase.backupMediaSnapshots.writePendingMediaEntries(items)
+    PirtchDatabase.backupMediaSnapshots.commitPendingRows()
+    PirtchDatabase.backupMediaSnapshots.markSeenOnRemote(mediaIds, 1)
 
-    SignalDatabase.backupMediaSnapshots.markSeenOnRemote(mediaIds, 0)
+    PirtchDatabase.backupMediaSnapshots.markSeenOnRemote(mediaIds, 0)
 
-    val confirmed = SignalDatabase.backupMediaSnapshots.getMediaIdsConfirmedOnCdn(mediaIds, minimumLastSeenSnapshotVersion = 1)
+    val confirmed = PirtchDatabase.backupMediaSnapshots.getMediaIdsConfirmedOnCdn(mediaIds, minimumLastSeenSnapshotVersion = 1)
 
     assertThat(confirmed.size).isEqualTo(items.size)
   }
@@ -306,26 +306,26 @@ class BackupMediaSnapshotTableTest {
     val items = generateArchiveMediaItemSequence(count = 10)
     val mediaIds = items.map { it.mediaId }
 
-    SignalDatabase.backupMediaSnapshots.writePendingMediaEntries(items)
-    SignalDatabase.backupMediaSnapshots.commitPendingRows()
-    SignalDatabase.backupMediaSnapshots.markSeenOnRemote(mediaIds, 1)
+    PirtchDatabase.backupMediaSnapshots.writePendingMediaEntries(items)
+    PirtchDatabase.backupMediaSnapshots.commitPendingRows()
+    PirtchDatabase.backupMediaSnapshots.markSeenOnRemote(mediaIds, 1)
 
-    SignalDatabase.backupMediaSnapshots.markSeenOnRemote(mediaIds, 2)
+    PirtchDatabase.backupMediaSnapshots.markSeenOnRemote(mediaIds, 2)
 
-    val confirmed = SignalDatabase.backupMediaSnapshots.getMediaIdsConfirmedOnCdn(mediaIds, minimumLastSeenSnapshotVersion = 2)
+    val confirmed = PirtchDatabase.backupMediaSnapshots.getMediaIdsConfirmedOnCdn(mediaIds, minimumLastSeenSnapshotVersion = 2)
 
     assertThat(confirmed.size).isEqualTo(items.size)
   }
 
   private fun getTotalItemCount(includeThumbnails: Boolean): Int {
     return if (includeThumbnails) {
-      SignalDatabase.backupMediaSnapshots.readableDatabase
+      PirtchDatabase.backupMediaSnapshots.readableDatabase
         .count()
         .from(BackupMediaSnapshotTable.TABLE_NAME)
         .run()
         .readToSingleInt(0)
     } else {
-      SignalDatabase.backupMediaSnapshots.readableDatabase
+      PirtchDatabase.backupMediaSnapshots.readableDatabase
         .count()
         .from(BackupMediaSnapshotTable.TABLE_NAME)
         .where("${BackupMediaSnapshotTable.IS_THUMBNAIL} = 0")
@@ -341,7 +341,7 @@ class BackupMediaSnapshotTableTest {
       ""
     }
 
-    return SignalDatabase.backupMediaSnapshots.readableDatabase
+    return PirtchDatabase.backupMediaSnapshots.readableDatabase
       .count()
       .from(BackupMediaSnapshotTable.TABLE_NAME)
       .where("${BackupMediaSnapshotTable.SNAPSHOT_VERSION} = ${BackupMediaSnapshotTable.MAX_VERSION} AND ${BackupMediaSnapshotTable.SNAPSHOT_VERSION} != ${BackupMediaSnapshotTable.UNKNOWN_VERSION}" + thumbnailFilter)
@@ -356,7 +356,7 @@ class BackupMediaSnapshotTableTest {
       ""
     }
 
-    return SignalDatabase.backupMediaSnapshots.readableDatabase
+    return PirtchDatabase.backupMediaSnapshots.readableDatabase
       .count()
       .from(BackupMediaSnapshotTable.TABLE_NAME)
       .where("${BackupMediaSnapshotTable.IS_PENDING} != 0" + thumbnailFilter)

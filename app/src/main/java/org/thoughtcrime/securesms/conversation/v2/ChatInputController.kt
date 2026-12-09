@@ -8,9 +8,9 @@ package org.thoughtcrime.securesms.conversation.v2
 import android.content.Context
 import android.view.View
 import android.widget.EditText
-import org.signal.core.ui.compose.keyboard.KeyboardSheetController
-import org.signal.core.ui.compose.keyboard.KeyboardSheetKey
-import org.signal.core.ui.util.ViewUtil
+import org.pirtch.core.ui.compose.keyboard.KeyboardSheetController
+import org.pirtch.core.ui.compose.keyboard.KeyboardSheetKey
+import org.pirtch.core.ui.util.ViewUtil
 
 /**
  * Adapts [KeyboardSheetController] to the conversation's view code, which asks for keyboards from

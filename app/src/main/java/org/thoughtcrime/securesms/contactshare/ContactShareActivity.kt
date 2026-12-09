@@ -11,9 +11,9 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.core.content.IntentCompat
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.PassphraseRequiredActivity
 
 /**
@@ -56,7 +56,7 @@ class ContactShareActivity : PassphraseRequiredActivity() {
     val startRoute = if (source != null) ContactShareRoute.Share(source) else ContactShareRoute.SelectContact
 
     setContent {
-      SignalTheme {
+      PirtchTheme {
         ContactShareNavHost(
           startRoute = startRoute,
           recipientId = recipientId,

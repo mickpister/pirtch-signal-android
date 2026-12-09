@@ -18,11 +18,11 @@
             android:layout_height="2dp"
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="16dp"
-            android:background="@color/signal_icon_tint_tab_unselected" />
+            android:background="@color/pirtch_icon_tint_tab_unselected" />
 
         <TextView
             android:id="@+id/choose_initial_my_story_title"
-            style="@style/Signal.Text.TitleLarge"
+            style="@style/Pirtch.Text.TitleLarge"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="24dp"
@@ -32,17 +32,17 @@
             android:text="@string/ChooseInitialMyStoryMembershipFragment__my_story_privacy" />
 
         <TextView
-            style="@style/Signal.Text.BodyMedium"
+            style="@style/Pirtch.Text.BodyMedium"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="24dp"
             android:layout_marginTop="24dp"
             android:gravity="center_horizontal"
             android:text="@string/ChooseInitialMyStoryMembershipFragment__choose_who_can_see_posts_to_my_story_you_can_always_make_changes_in_settings"
-            android:textColor="@color/signal_colorOnSurfaceVariant" />
+            android:textColor="@color/pirtch_colorOnSurfaceVariant" />
 
         <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/choose_initial_my_story_all_signal_connnections_row"
+            android:id="@+id/choose_initial_my_story_all_pirtch_connnections_row"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
@@ -53,7 +53,7 @@
             android:paddingStart="@dimen/dsl_settings_gutter">
 
             <com.google.android.material.radiobutton.MaterialRadioButton
-                android:id="@+id/choose_initial_my_story_all_signal_connnections_radio"
+                android:id="@+id/choose_initial_my_story_all_pirtch_connnections_radio"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:clickable="false"
@@ -62,36 +62,36 @@
                 app:layout_constraintTop_toTopOf="parent" />
 
             <TextView
-                android:id="@+id/choose_initial_my_story_all_signal_connnections_message"
-                style="@style/Signal.Text.BodyLarge"
+                android:id="@+id/choose_initial_my_story_all_pirtch_connnections_message"
+                style="@style/Pirtch.Text.BodyLarge"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="24dp"
-                android:text="@string/ChooseInitialMyStoryMembershipFragment__all_signal_connections"
+                android:text="@string/ChooseInitialMyStoryMembershipFragment__all_pirtch_connections"
                 app:layout_constrainedWidth="true"
-                app:layout_constraintBottom_toTopOf="@+id/choose_initial_my_story_all_signal_connnections_count"
-                app:layout_constraintEnd_toStartOf="@id/choose_initial_my_story_all_signal_connnections_view"
-                app:layout_constraintStart_toEndOf="@id/choose_initial_my_story_all_signal_connnections_radio"
+                app:layout_constraintBottom_toTopOf="@+id/choose_initial_my_story_all_pirtch_connnections_count"
+                app:layout_constraintEnd_toStartOf="@id/choose_initial_my_story_all_pirtch_connnections_view"
+                app:layout_constraintStart_toEndOf="@id/choose_initial_my_story_all_pirtch_connnections_radio"
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintVertical_chainStyle="packed" />
 
             <TextView
-                android:id="@+id/choose_initial_my_story_all_signal_connnections_count"
-                style="@style/Signal.Text.BodyMedium"
+                android:id="@+id/choose_initial_my_story_all_pirtch_connnections_count"
+                style="@style/Pirtch.Text.BodyMedium"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:textColor="@color/signal_colorOnSurfaceVariant"
+                android:textColor="@color/pirtch_colorOnSurfaceVariant"
                 android:visibility="gone"
                 app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="@+id/choose_initial_my_story_all_signal_connnections_message"
-                app:layout_constraintStart_toStartOf="@+id/choose_initial_my_story_all_signal_connnections_message"
-                app:layout_constraintTop_toBottomOf="@+id/choose_initial_my_story_all_signal_connnections_message"
+                app:layout_constraintEnd_toEndOf="@+id/choose_initial_my_story_all_pirtch_connnections_message"
+                app:layout_constraintStart_toStartOf="@+id/choose_initial_my_story_all_pirtch_connnections_message"
+                app:layout_constraintTop_toBottomOf="@+id/choose_initial_my_story_all_pirtch_connnections_message"
                 tools:text="Asdf"
                 tools:visibility="visible" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/choose_initial_my_story_all_signal_connnections_view"
-                style="@style/Widget.Signal.Button.TextButton"
+                android:id="@+id/choose_initial_my_story_all_pirtch_connnections_view"
+                style="@style/Widget.Pirtch.Button.TextButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/MyStorySettingsFragment__view"
@@ -102,7 +102,7 @@
         </androidx.constraintlayout.widget.ConstraintLayout>
 
         <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/choose_initial_my_story_all_signal_connnections_except_row"
+            android:id="@+id/choose_initial_my_story_all_pirtch_connnections_except_row"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="?selectableItemBackground"
@@ -112,7 +112,7 @@
             android:paddingHorizontal="24dp">
 
             <com.google.android.material.radiobutton.MaterialRadioButton
-                android:id="@+id/choose_initial_my_story_all_signal_connnections_except_radio"
+                android:id="@+id/choose_initial_my_story_all_pirtch_connnections_except_radio"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:clickable="false"
@@ -121,30 +121,30 @@
                 app:layout_constraintTop_toTopOf="parent" />
 
             <TextView
-                android:id="@+id/choose_initial_my_story_all_signal_connnections_except_message"
-                style="@style/Signal.Text.BodyLarge"
+                android:id="@+id/choose_initial_my_story_all_pirtch_connnections_except_message"
+                style="@style/Pirtch.Text.BodyLarge"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="24dp"
                 android:text="@string/ChooseInitialMyStoryMembershipFragment__all_except"
                 app:layout_constrainedWidth="true"
-                app:layout_constraintBottom_toTopOf="@+id/choose_initial_my_story_all_signal_connnections_except_count"
+                app:layout_constraintBottom_toTopOf="@+id/choose_initial_my_story_all_pirtch_connnections_except_count"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toEndOf="@id/choose_initial_my_story_all_signal_connnections_except_radio"
+                app:layout_constraintStart_toEndOf="@id/choose_initial_my_story_all_pirtch_connnections_except_radio"
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintVertical_chainStyle="packed" />
 
             <TextView
-                android:id="@+id/choose_initial_my_story_all_signal_connnections_except_count"
-                style="@style/Signal.Text.BodyMedium"
+                android:id="@+id/choose_initial_my_story_all_pirtch_connnections_except_count"
+                style="@style/Pirtch.Text.BodyMedium"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:textColor="@color/signal_colorOnSurfaceVariant"
+                android:textColor="@color/pirtch_colorOnSurfaceVariant"
                 android:visibility="gone"
                 app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="@+id/choose_initial_my_story_all_signal_connnections_except_message"
-                app:layout_constraintStart_toStartOf="@+id/choose_initial_my_story_all_signal_connnections_except_message"
-                app:layout_constraintTop_toBottomOf="@+id/choose_initial_my_story_all_signal_connnections_except_message"
+                app:layout_constraintEnd_toEndOf="@+id/choose_initial_my_story_all_pirtch_connnections_except_message"
+                app:layout_constraintStart_toStartOf="@+id/choose_initial_my_story_all_pirtch_connnections_except_message"
+                app:layout_constraintTop_toBottomOf="@+id/choose_initial_my_story_all_pirtch_connnections_except_message"
                 tools:text="Asdf"
                 tools:visibility="visible" />
 
@@ -171,7 +171,7 @@
 
             <TextView
                 android:id="@+id/choose_initial_my_story_only_share_with_message"
-                style="@style/Signal.Text.BodyLarge"
+                style="@style/Pirtch.Text.BodyLarge"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="24dp"
@@ -185,10 +185,10 @@
 
             <TextView
                 android:id="@+id/choose_initial_my_story_only_share_with_count"
-                style="@style/Signal.Text.BodyMedium"
+                style="@style/Pirtch.Text.BodyMedium"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:textColor="@color/signal_colorOnSurfaceVariant"
+                android:textColor="@color/pirtch_colorOnSurfaceVariant"
                 android:visibility="gone"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="@+id/choose_initial_my_story_only_share_with_message"
@@ -201,7 +201,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/choose_initial_my_story_save"
-            style="@style/Signal.Widget.Button.Medium.Tonal"
+            style="@style/Pirtch.Widget.Button.Medium.Tonal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="end"

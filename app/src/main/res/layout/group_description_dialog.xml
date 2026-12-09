@@ -10,7 +10,7 @@
         android:id="@+id/group_description_dialog_text"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:textAppearance="@style/TextAppearance.Signal.Body1"
+        android:textAppearance="@style/TextAppearance.Pirtch.Body1"
         tools:text="This is a test." />
 
 </FrameLayout>

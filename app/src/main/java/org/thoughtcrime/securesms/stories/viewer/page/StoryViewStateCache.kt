@@ -3,7 +3,7 @@ package org.thoughtcrime.securesms.stories.viewer.page
 import android.os.Parcel
 import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
-import org.signal.core.util.ParcelUtil
+import org.pirtch.core.util.ParcelUtil
 
 /**
  * Activity-bounds ViewModel which tracks the viewed state for stories.

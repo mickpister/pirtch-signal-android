@@ -6,20 +6,20 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
 
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.groups.GroupChangeBusyException;
-import org.signal.core.util.groups.GroupChangeFailedException;
-import org.signal.core.util.groups.MembershipNotSuitableForV2Exception;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.groups.GroupChangeBusyException;
+import org.pirtch.core.util.groups.GroupChangeFailedException;
+import org.pirtch.core.util.groups.MembershipNotSuitableForV2Exception;
+import org.pirtch.core.util.logging.Log;
 import org.signal.libsignal.zkgroup.VerificationFailedException;
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroupJoinInfo;
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroupJoinInfo;
 import org.thoughtcrime.securesms.groups.GroupManager;
 import org.thoughtcrime.securesms.groups.v2.GroupInviteLinkUrl;
 import org.thoughtcrime.securesms.jobs.AvatarGroupsV2DownloadJob;
 import org.thoughtcrime.securesms.util.AsynchronousCallback;
-import org.whispersystems.signalservice.api.groupsv2.GroupLinkNotActiveException;
-import org.whispersystems.signalservice.internal.push.exceptions.GroupPatchNotAcceptedException;
-import org.whispersystems.signalservice.internal.push.exceptions.GroupTerminatedException;
+import org.whispersystems.pirtchservice.api.groupsv2.GroupLinkNotActiveException;
+import org.whispersystems.pirtchservice.internal.push.exceptions.GroupPatchNotAcceptedException;
+import org.whispersystems.pirtchservice.internal.push.exceptions.GroupTerminatedException;
 
 import java.io.IOException;
 
@@ -36,7 +36,7 @@ final class GroupJoinRepository {
   }
 
   void getGroupDetails(@NonNull AsynchronousCallback.WorkerThread<GroupDetails, FetchGroupDetailsError> callback) {
-    SignalExecutors.UNBOUNDED.execute(() -> {
+    PirtchExecutors.UNBOUNDED.execute(() -> {
       try {
         callback.onComplete(getGroupDetails());
       } catch (GroupTerminatedException e) {
@@ -54,7 +54,7 @@ final class GroupJoinRepository {
   void joinGroup(@NonNull GroupDetails groupDetails,
                  @NonNull AsynchronousCallback.WorkerThread<JoinGroupSuccess, JoinGroupError> callback)
   {
-    SignalExecutors.UNBOUNDED.execute(() -> {
+    PirtchExecutors.UNBOUNDED.execute(() -> {
       try {
         GroupManager.GroupActionResult groupActionResult = GroupManager.joinGroup(context,
                                                                                   groupInviteLinkUrl.getGroupMasterKey(),

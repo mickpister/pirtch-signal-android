@@ -7,7 +7,7 @@ package org.thoughtcrime.securesms.wallpaper
 
 import android.app.Activity
 import android.content.Intent
-import org.signal.core.util.getParcelableExtraCompat
+import org.pirtch.core.util.getParcelableExtraCompat
 
 /**
  * Outcome of a screen that lets the user pick a wallpaper.

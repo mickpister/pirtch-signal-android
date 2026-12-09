@@ -17,13 +17,13 @@
         android:paddingTop="16dp"
         android:paddingEnd="@dimen/dsl_settings_gutter"
         android:paddingBottom="12dp"
-        android:textAppearance="@style/Signal.Text.TitleSmall"
+        android:textAppearance="@style/Pirtch.Text.TitleSmall"
         tools:text="Section Header" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/section_header_action"
-        style="@style/Signal.Widget.Button.Small.Secondary"
-        android:textColor="@color/signal_colorOnSurface"
+        style="@style/Pirtch.Widget.Button.Small.Secondary"
+        android:textColor="@color/pirtch_colorOnSurface"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center_vertical"
@@ -33,7 +33,7 @@
         app:icon="@drawable/ic_plus_12"
         app:iconSize="12dp"
         app:iconGravity="textStart"
-        app:materialThemeOverlay="@style/ThemeOverlay.Signal.Button.Surface2"
+        app:materialThemeOverlay="@style/ThemeOverlay.Pirtch.Button.Surface2"
         tools:text="New Story"
         tools:visibility="visible" />
 </LinearLayout>

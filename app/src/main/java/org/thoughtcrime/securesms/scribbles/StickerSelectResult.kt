@@ -8,11 +8,11 @@
 package org.thoughtcrime.securesms.scribbles
 
 import android.net.Uri
-import org.signal.imageeditor.core.Renderer
-import org.signal.imageeditor.core.renderers.UriGlideRenderer
-import org.signal.imageeditor.core.stickers.AnalogClockStickerRenderer
-import org.signal.imageeditor.core.stickers.DigitalClockStickerRenderer
-import org.signal.imageeditor.core.stickers.FeatureSticker
+import org.pirtch.imageeditor.core.Renderer
+import org.pirtch.imageeditor.core.renderers.UriGlideRenderer
+import org.pirtch.imageeditor.core.stickers.AnalogClockStickerRenderer
+import org.pirtch.imageeditor.core.stickers.DigitalClockStickerRenderer
+import org.pirtch.imageeditor.core.stickers.FeatureSticker
 
 /**
  * A sticker picked to place in the image editor.

@@ -4,7 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
-import org.signal.core.ui.compose.theme.SignalTheme
+import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.thoughtcrime.securesms.PassphraseRequiredActivity
 
 class StoryArchiveActivity : PassphraseRequiredActivity() {
@@ -19,7 +19,7 @@ class StoryArchiveActivity : PassphraseRequiredActivity() {
     super.onCreate(savedInstanceState, ready)
 
     setContent {
-      SignalTheme {
+      PirtchTheme {
         StoryArchiveScreen(
           onNavigationClick = { onBackPressedDispatcher.onBackPressed() }
         )

@@ -9,26 +9,26 @@ import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
 import androidx.media3.common.MimeTypes;
 
-import org.signal.core.models.database.AttachmentId;
-import org.signal.core.models.media.TransformProperties;
-import org.signal.core.util.MemoryFileDescriptor.MemoryFileException;
-import org.signal.core.util.bitmaps.BitmapDecodingException;
-import org.signal.core.util.crypto.AttachmentSecret;
-import org.signal.core.util.crypto.AttachmentSecretProvider;
-import org.signal.core.util.crypto.ModernDecryptingPartInputStream;
-import org.signal.core.util.crypto.ModernEncryptingPartOutputStream;
-import org.signal.core.util.eventbus.EventBus;
-import org.signal.core.util.logging.Log;
-import org.signal.glide.decryptableuri.DecryptableUri;
-import org.signal.mediasend.MediaConstraints;
-import org.signal.core.models.media.SentMediaQuality;
-import org.signal.remoteconfig.RemoteConfig;
+import org.pirtch.core.models.database.AttachmentId;
+import org.pirtch.core.models.media.TransformProperties;
+import org.pirtch.core.util.MemoryFileDescriptor.MemoryFileException;
+import org.pirtch.core.util.bitmaps.BitmapDecodingException;
+import org.pirtch.core.util.crypto.AttachmentSecret;
+import org.pirtch.core.util.crypto.AttachmentSecretProvider;
+import org.pirtch.core.util.crypto.ModernDecryptingPartInputStream;
+import org.pirtch.core.util.crypto.ModernEncryptingPartOutputStream;
+import org.pirtch.core.util.eventbus.EventBus;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.glide.decryptableuri.DecryptableUri;
+import org.pirtch.mediasend.MediaConstraints;
+import org.pirtch.core.models.media.SentMediaQuality;
+import org.pirtch.remoteconfig.RemoteConfig;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.attachments.Attachment;
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment;
 import org.thoughtcrime.securesms.crypto.AppAttachmentSecretStore;
 import org.thoughtcrime.securesms.database.AttachmentTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.events.PartProgressEvent;
 import org.thoughtcrime.securesms.jobmanager.Job;
 import org.thoughtcrime.securesms.jobmanager.JsonJobData;
@@ -45,7 +45,7 @@ import org.thoughtcrime.securesms.video.StreamingTranscoder;
 import org.thoughtcrime.securesms.video.TranscoderOptions;
 import org.thoughtcrime.securesms.video.exceptions.VideoPostProcessingException;
 import org.thoughtcrime.securesms.video.exceptions.VideoSourceException;
-import org.thoughtcrime.securesms.video.interfaces.TranscoderCancelationSignal;
+import org.thoughtcrime.securesms.video.interfaces.TranscoderCancelationPirtch;
 import org.thoughtcrime.securesms.video.postprocessing.Mp4FaststartPostProcessor;
 import org.thoughtcrime.securesms.video.videoconverter.exceptions.CodecUnavailableException;
 import org.thoughtcrime.securesms.video.videoconverter.exceptions.EncodingException;
@@ -131,7 +131,7 @@ public final class AttachmentCompressionJob extends BaseJob {
   public void onAdded() {
     Log.i(TAG, "onAdded() " + attachmentId.toString());
 
-    final AttachmentTable    database   = SignalDatabase.attachments();
+    final AttachmentTable    database   = PirtchDatabase.attachments();
     final DatabaseAttachment attachment = database.getAttachment(attachmentId);
     final boolean pending = attachment != null && attachment.transferState != AttachmentTable.TRANSFER_PROGRESS_DONE
                             && attachment.transferState != AttachmentTable.TRANSFER_PROGRESS_PERMANENT_FAILURE;
@@ -146,7 +146,7 @@ public final class AttachmentCompressionJob extends BaseJob {
   public void onRun() throws Exception {
     Log.d(TAG, "Running for: " + attachmentId);
 
-    AttachmentTable    database           = SignalDatabase.attachments();
+    AttachmentTable    database           = PirtchDatabase.attachments();
     DatabaseAttachment databaseAttachment = database.getAttachment(attachmentId);
 
     if (databaseAttachment == null) {
@@ -172,7 +172,7 @@ public final class AttachmentCompressionJob extends BaseJob {
 
   @Override
   public void onFailure() {
-    AttachmentTable    database           = SignalDatabase.attachments();
+    AttachmentTable    database           = PirtchDatabase.attachments();
     DatabaseAttachment databaseAttachment = database.getAttachment(attachmentId);
     if (databaseAttachment == null) {
       Log.i(TAG, "Could not find attachment " + attachmentId.id + " in DB for compression job upon failure.");
@@ -223,11 +223,11 @@ public final class AttachmentCompressionJob extends BaseJob {
                                                                               @NonNull DatabaseAttachment attachment,
                                                                               @NonNull MediaConstraints constraints,
                                                                               @NonNull EventBus eventBus,
-                                                                              @NonNull TranscoderCancelationSignal cancelationSignal)
+                                                                              @NonNull TranscoderCancelationPirtch cancelationPirtch)
       throws UndeliverableMessageException
   {
 
-    if (cancelationSignal.isCanceled()) {
+    if (cancelationPirtch.isCanceled()) {
       throw new UndeliverableMessageException("Job is canceled!");
     }
 
@@ -283,7 +283,7 @@ public final class AttachmentCompressionJob extends BaseJob {
                                                           PartProgressEvent.Type.COMPRESSION,
                                                           100,
                                                           percent));
-              }, outputStream, cancelationSignal);
+              }, outputStream, cancelationPirtch);
             } catch (EncodingException e) {
               Log.w(TAG, "Video encoding failed"
                   + " (hdr=" + e.isHdrInput
@@ -297,7 +297,7 @@ public final class AttachmentCompressionJob extends BaseJob {
                                                       PartProgressEvent.Type.COMPRESSION,
                                                       100,
                                                       100));
-            if (cancelationSignal.isCanceled()) {
+            if (cancelationPirtch.isCanceled()) {
               throw new UndeliverableMessageException("Job is canceled!");
             }
 

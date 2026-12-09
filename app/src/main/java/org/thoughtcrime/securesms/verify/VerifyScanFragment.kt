@@ -10,10 +10,10 @@ import androidx.core.view.OneShotPreDrawListener
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
-import org.signal.core.ui.util.ViewUtil
-import org.signal.core.util.concurrent.LifecycleDisposable
-import org.signal.qr.QrScannerView
-import org.signal.qr.kitkat.ScanListener
+import org.pirtch.core.ui.util.ViewUtil
+import org.pirtch.core.util.concurrent.LifecycleDisposable
+import org.pirtch.qr.QrScannerView
+import org.pirtch.qr.kitkat.ScanListener
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.ShapeScrim
 import org.thoughtcrime.securesms.util.SystemWindowInsetsSetter

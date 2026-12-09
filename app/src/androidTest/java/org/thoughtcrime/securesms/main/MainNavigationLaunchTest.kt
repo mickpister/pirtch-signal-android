@@ -29,8 +29,8 @@ import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.signal.core.models.media.Media
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.media.Media
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.MainActivity
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.conversation.ConversationArgs
@@ -40,12 +40,12 @@ import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.mediasend.v3.MediaSendV3Activity
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.stories.landing.StoriesLandingTestTags
-import org.thoughtcrime.securesms.testing.SignalActivityRule
+import org.thoughtcrime.securesms.testing.PirtchActivityRule
 import java.io.ByteArrayOutputStream
 import java.util.Collections
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
-import org.signal.mediasend.R as MediaSendR
+import org.pirtch.mediasend.R as MediaSendR
 
 /**
  * End-to-end launch tests for [MainActivity], covering cold-launch and onNewIntent paths
@@ -54,7 +54,7 @@ import org.signal.mediasend.R as MediaSendR
 @RunWith(AndroidJUnit4::class)
 class MainNavigationLaunchTest {
   @get:Rule
-  val harness = SignalActivityRule(othersCount = 2)
+  val harness = PirtchActivityRule(othersCount = 2)
 
   private val context: Context get() = harness.context
   private val recipient: RecipientId get() = harness.others.first()

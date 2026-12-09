@@ -15,8 +15,8 @@ import com.bumptech.glide.load.model.ModelLoader;
 import com.bumptech.glide.load.model.ModelLoaderFactory;
 import com.bumptech.glide.load.model.MultiModelLoaderFactory;
 
-import org.signal.core.ui.util.ViewUtil;
-import org.signal.core.util.Util;
+import org.pirtch.core.ui.util.ViewUtil;
+import org.pirtch.core.util.Util;
 import org.signal.libsignal.protocol.util.ByteUtil;
 import org.thoughtcrime.securesms.avatar.fallback.FallbackAvatarDrawable;
 import org.thoughtcrime.securesms.contacts.avatars.SystemContactPhoto;
@@ -27,7 +27,7 @@ import org.thoughtcrime.securesms.recipients.Recipient;
 import java.security.MessageDigest;
 import java.util.Objects;
 import java.util.concurrent.ExecutionException;
-import org.signal.core.util.DrawableUtil;
+import org.pirtch.core.util.DrawableUtil;
 
 public final class ConversationShortcutPhoto implements Key {
 

@@ -17,13 +17,13 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.groups.BadGroupIdException;
 import org.thoughtcrime.securesms.groups.GroupId;
 import org.thoughtcrime.securesms.recipients.ui.sharablegrouplink.GroupLinkBottomSheetDialogFragment;
-import org.signal.core.ui.BottomSheetUtil;
-import org.signal.core.ui.util.ThemeUtil;
+import org.pirtch.core.ui.BottomSheetUtil;
+import org.pirtch.core.ui.util.ThemeUtil;
 import org.thoughtcrime.securesms.util.WindowUtil;
 import org.thoughtcrime.securesms.util.views.SimpleProgressDialog;
 
@@ -58,8 +58,8 @@ public final class GroupLinkInviteFriendsBottomSheetDialogFragment extends Botto
   @Override
   public void onCreate(@Nullable Bundle savedInstanceState) {
     setStyle(DialogFragment.STYLE_NORMAL,
-             ThemeUtil.isDarkTheme(requireContext()) ? R.style.Theme_Signal_RoundedBottomSheet
-                                                     : R.style.Theme_Signal_RoundedBottomSheet_Light);
+             ThemeUtil.isDarkTheme(requireContext()) ? R.style.Theme_Pirtch_RoundedBottomSheet
+                                                     : R.style.Theme_Pirtch_RoundedBottomSheet_Light);
 
     super.onCreate(savedInstanceState);
   }

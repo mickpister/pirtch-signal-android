@@ -7,7 +7,7 @@ package org.thoughtcrime.securesms.service
 
 import android.content.Context
 import org.thoughtcrime.securesms.jobs.ArchiveCredentialRefreshJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
@@ -29,11 +29,11 @@ class ArchiveCredentialRefreshListener : PersistentAlarmManagerListener() {
 
   override fun getNextScheduledExecutionTime(context: Context): Long {
     val now = System.currentTimeMillis()
-    var nextTime = SignalStore.backup.nextCredentialRefreshTime
+    var nextTime = PirtchStore.backup.nextCredentialRefreshTime
 
     if (nextTime == 0L || nextTime > now + MAX_INTERVAL.inWholeMilliseconds) {
       nextTime = getNextTime(now)
-      SignalStore.backup.nextCredentialRefreshTime = nextTime
+      PirtchStore.backup.nextCredentialRefreshTime = nextTime
     }
 
     return nextTime
@@ -43,7 +43,7 @@ class ArchiveCredentialRefreshListener : PersistentAlarmManagerListener() {
     ArchiveCredentialRefreshJob.enqueueIfNecessary()
 
     val nextTime = getNextTime(System.currentTimeMillis())
-    SignalStore.backup.nextCredentialRefreshTime = nextTime
+    PirtchStore.backup.nextCredentialRefreshTime = nextTime
 
     return nextTime
   }

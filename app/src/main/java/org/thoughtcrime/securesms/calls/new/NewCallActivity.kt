@@ -30,12 +30,12 @@ import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import org.signal.core.ui.compose.AllDevicePreviews
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.DropdownMenus
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.theme.SignalTheme
+import org.pirtch.core.ui.compose.AllDevicePreviews
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.DropdownMenus
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.thoughtcrime.securesms.PassphraseRequiredActivity
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.calls.new.NewCallUiState.CallType
@@ -64,7 +64,7 @@ class NewCallActivity : PassphraseRequiredActivity() {
     val navigateBack = onBackPressedDispatcher::onBackPressed
 
     setContent {
-      SignalTheme {
+      PirtchTheme {
         NewCallScreen(
           closeScreen = navigateBack
         )
@@ -84,7 +84,7 @@ private fun NewCallScreen(
     object : NewCallUiCallbacks {
       override fun onSearchQueryChanged(query: String) = viewModel.onSearchQueryChanged(query)
       override fun onRecipientSelected(selection: RecipientSelection) = viewModel.startCall(selection)
-      override fun onInviteToSignal() = context.startActivity(AppSettingsActivity.invite(context))
+      override fun onInviteToPirtch() = context.startActivity(AppSettingsActivity.invite(context))
       override fun onRefresh() = viewModel.refresh()
       override fun onUserMessageDismissed(userMessage: UserMessage) = viewModel.clearUserMessage()
       override fun onBackPressed() = closeScreen()
@@ -120,7 +120,7 @@ private interface NewCallUiCallbacks :
   object Empty : NewCallUiCallbacks {
     override fun onSearchQueryChanged(query: String) = Unit
     override fun onRecipientSelected(selection: RecipientSelection) = Unit
-    override fun onInviteToSignal() = Unit
+    override fun onInviteToPirtch() = Unit
     override fun onRefresh() = Unit
     override fun onUserMessageDismissed(userMessage: UserMessage) = Unit
     override fun onBackPressed() = Unit
@@ -197,7 +197,7 @@ private fun TopAppBarActions(callbacks: NewCallUiCallbacks) {
     DropdownMenus.Item(
       text = { Text(text = stringResource(R.string.text_secure_normal__invite_friends)) },
       onClick = {
-        callbacks.onInviteToSignal()
+        callbacks.onInviteToPirtch()
         menuController.hide()
       }
     )

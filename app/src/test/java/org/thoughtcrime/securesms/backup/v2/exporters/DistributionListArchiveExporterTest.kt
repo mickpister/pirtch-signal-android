@@ -15,18 +15,18 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.archive.proto.DistributionList
+import org.pirtch.core.util.UuidUtil
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.archive.proto.DistributionList
-import org.signal.core.util.UuidUtil
 import org.thoughtcrime.securesms.backup.v2.BackupMode
 import org.thoughtcrime.securesms.backup.v2.ExportState
 import org.thoughtcrime.securesms.backup.v2.database.getAllForBackup
 import org.thoughtcrime.securesms.database.DistributionListTables
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.RecipientTable
-import org.thoughtcrime.securesms.database.SignalDatabase
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
-import org.whispersystems.signalservice.api.push.DistributionId
+import org.whispersystems.pirtchservice.api.push.DistributionId
 import java.util.UUID
 
 @RunWith(RobolectricTestRunner::class)
@@ -38,13 +38,13 @@ class DistributionListArchiveExporterTest {
 
   @Before
   fun setUp() {
-    SignalDatabase.writableDatabase.execSQL("DELETE FROM ${DistributionListTables.ListTable.TABLE_NAME}")
-    SignalDatabase.writableDatabase.execSQL("DELETE FROM ${RecipientTable.TABLE_NAME} WHERE ${RecipientTable.TYPE} = ${RecipientTable.RecipientType.DISTRIBUTION_LIST.id}")
+    PirtchDatabase.writableDatabase.execSQL("DELETE FROM ${DistributionListTables.ListTable.TABLE_NAME}")
+    PirtchDatabase.writableDatabase.execSQL("DELETE FROM ${RecipientTable.TABLE_NAME} WHERE ${RecipientTable.TYPE} = ${RecipientTable.RecipientType.DISTRIBUTION_LIST.id}")
   }
 
   @Test
   fun `My Story is exported with an empty name`() {
-    SignalDatabase.distributionLists.createList(name = DistributionId.MY_STORY.toString(), members = emptyList(), distributionId = DistributionId.MY_STORY)
+    PirtchDatabase.distributionLists.createList(name = DistributionId.MY_STORY.toString(), members = emptyList(), distributionId = DistributionId.MY_STORY)
 
     val exported = export().single { UuidUtil.fromByteString(it.distributionId) == DistributionId.MY_STORY.asUuid() }
 
@@ -53,7 +53,7 @@ class DistributionListArchiveExporterTest {
 
   @Test
   fun `My Story marked as deleted is exported as a live list`() {
-    SignalDatabase.distributionLists.createList(name = DistributionId.MY_STORY.toString(), members = emptyList(), distributionId = DistributionId.MY_STORY, deletionTimestamp = 1000L)
+    PirtchDatabase.distributionLists.createList(name = DistributionId.MY_STORY.toString(), members = emptyList(), distributionId = DistributionId.MY_STORY, deletionTimestamp = 1000L)
 
     val exported = export().single { UuidUtil.fromByteString(it.distributionId) == DistributionId.MY_STORY.asUuid() }
 
@@ -67,7 +67,7 @@ class DistributionListArchiveExporterTest {
   @Test
   fun `deleted custom list is exported as deleted`() {
     val distributionId = DistributionId.from(UUID.randomUUID())
-    SignalDatabase.distributionLists.createList(name = "Close friends", members = emptyList(), distributionId = distributionId, deletionTimestamp = 1000L)
+    PirtchDatabase.distributionLists.createList(name = "Close friends", members = emptyList(), distributionId = distributionId, deletionTimestamp = 1000L)
 
     val exported = export().single { UuidUtil.fromByteString(it.distributionId) == distributionId.asUuid() }
 
@@ -78,14 +78,14 @@ class DistributionListArchiveExporterTest {
   @Test
   fun `custom list is exported with its name`() {
     val distributionId = DistributionId.from(UUID.randomUUID())
-    SignalDatabase.distributionLists.createList(name = "Close friends", members = emptyList(), distributionId = distributionId)
+    PirtchDatabase.distributionLists.createList(name = "Close friends", members = emptyList(), distributionId = distributionId)
 
     val exported = export().single { UuidUtil.fromByteString(it.distributionId) == distributionId.asUuid() }
 
     assertThat(exported.distributionList!!.name).isEqualTo("Close friends")
   }
 
-  private fun export() = SignalDatabase.distributionLists
+  private fun export() = PirtchDatabase.distributionLists
     .getAllForBackup(recipients.self, ExportState(backupTime = 0L, backupMode = BackupMode.REMOTE, selfRecipientId = recipients.self))
     .use { exporter -> exporter.asSequence().map { it.distributionList!! }.toList() }
 }

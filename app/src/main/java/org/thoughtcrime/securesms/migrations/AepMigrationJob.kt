@@ -1,12 +1,12 @@
 package org.thoughtcrime.securesms.migrations
 
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobs.MultiDeviceKeysUpdateJob
 import org.thoughtcrime.securesms.jobs.StorageForcePushJob
 import org.thoughtcrime.securesms.jobs.Svr2MirrorJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 /**
  * Migration for when we introduce the Account Entropy Pool (AEP).
@@ -25,18 +25,18 @@ internal class AepMigrationJob(
   override fun isUiBlocking(): Boolean = false
 
   override fun performMigration() {
-    if (!SignalStore.account.isRegistered) {
+    if (!PirtchStore.account.isRegistered) {
       Log.w(TAG, "Not registered! Skipping.")
       return
     }
 
-    if (SignalStore.account.isLinkedDevice) {
+    if (PirtchStore.account.isLinkedDevice) {
       Log.i(TAG, "Not primary, skipping.")
       return
     }
 
     AppDependencies.jobManager.add(Svr2MirrorJob())
-    if (SignalStore.account.isMultiDevice) {
+    if (PirtchStore.account.isMultiDevice) {
       AppDependencies.jobManager.add(MultiDeviceKeysUpdateJob())
     }
     AppDependencies.jobManager.add(StorageForcePushJob())

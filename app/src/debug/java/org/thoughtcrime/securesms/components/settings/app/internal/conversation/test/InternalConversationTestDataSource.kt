@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.components.settings.app.internal.conversation.test
 
-import org.signal.paging.PagedDataSource
+import org.pirtch.paging.PagedDataSource
 import org.thoughtcrime.securesms.conversation.v2.data.ConversationElementKey
 import org.thoughtcrime.securesms.conversation.v2.data.ConversationMessageElement
 import org.thoughtcrime.securesms.util.adapter.mapping.MappingModel

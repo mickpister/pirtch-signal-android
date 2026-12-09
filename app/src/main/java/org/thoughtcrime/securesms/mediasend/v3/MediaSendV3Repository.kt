@@ -14,40 +14,40 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.rx3.asFlow
 import kotlinx.coroutines.withContext
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.models.media.Media
-import org.signal.core.models.media.MediaFolder
-import org.signal.core.models.media.SentMediaQuality
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.logging.Log
-import org.signal.core.util.optionalLong
-import org.signal.core.util.optionalString
-import org.signal.core.util.orNull
-import org.signal.imageeditor.core.model.EditorModel
-import org.signal.mediasend.DocumentInfo
-import org.signal.mediasend.EditorState
-import org.signal.mediasend.MediaConstraints
-import org.signal.mediasend.MediaFilterError
-import org.signal.mediasend.MediaFilterResult
-import org.signal.mediasend.MediaRecipientId
-import org.signal.mediasend.MediaSendRecipient
-import org.signal.mediasend.MediaSendRepository
-import org.signal.mediasend.MediaValidator
-import org.signal.mediasend.SaveToStorageResult
-import org.signal.mediasend.SendRequest
-import org.signal.mediasend.SendResult
-import org.signal.mediasend.StorySendRequirements
-import org.signal.mediasend.preupload.PreUploadResult
-import org.signal.mediasend.screens.edit.image.BrushWidths
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.models.media.Media
+import org.pirtch.core.models.media.MediaFolder
+import org.pirtch.core.models.media.SentMediaQuality
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.optionalLong
+import org.pirtch.core.util.optionalString
+import org.pirtch.core.util.orNull
+import org.pirtch.imageeditor.core.model.EditorModel
+import org.pirtch.mediasend.DocumentInfo
+import org.pirtch.mediasend.EditorState
+import org.pirtch.mediasend.MediaConstraints
+import org.pirtch.mediasend.MediaFilterError
+import org.pirtch.mediasend.MediaFilterResult
+import org.pirtch.mediasend.MediaRecipientId
+import org.pirtch.mediasend.MediaSendRecipient
+import org.pirtch.mediasend.MediaSendRepository
+import org.pirtch.mediasend.MediaValidator
+import org.pirtch.mediasend.SaveToStorageResult
+import org.pirtch.mediasend.SendRequest
+import org.pirtch.mediasend.SendResult
+import org.pirtch.mediasend.StorySendRequirements
+import org.pirtch.mediasend.preupload.PreUploadResult
+import org.pirtch.mediasend.screens.edit.image.BrushWidths
 import org.thoughtcrime.securesms.components.mention.MentionAnnotation
 import org.thoughtcrime.securesms.contacts.paged.ContactSearchKey
 import org.thoughtcrime.securesms.conversation.MessageSendType
 import org.thoughtcrime.securesms.conversation.MessageStyler
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.IdentityRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.mediasend.MediaRepository
 import org.thoughtcrime.securesms.mediasend.v2.MediaSelectionRepository
 import org.thoughtcrime.securesms.mms.PartAuthority
@@ -81,22 +81,22 @@ object MediaSendV3Repository : MediaSendRepository {
   private val mediaRepository = MediaRepository()
 
   override var isCameraFacingFront: Boolean
-    get() = SignalStore.misc.isCameraFacingFront
+    get() = PirtchStore.misc.isCameraFacingFront
     set(value) {
-      SignalStore.misc.isCameraFacingFront = value
+      PirtchStore.misc.isCameraFacingFront = value
     }
 
   override var sentMediaQuality: SentMediaQuality
-    get() = SignalStore.settings.sentMediaQuality
+    get() = PirtchStore.settings.sentMediaQuality
     set(value) {
-      SignalStore.settings.sentMediaQuality = value
+      PirtchStore.settings.sentMediaQuality = value
     }
 
-  override suspend fun getFolders(): List<MediaFolder> = withContext(SignalDispatchers.IO) {
+  override suspend fun getFolders(): List<MediaFolder> = withContext(PirtchDispatchers.IO) {
     mediaRepository.getFoldersSync(appContext)
   }
 
-  override suspend fun getMedia(bucketId: String): List<Media> = withContext(SignalDispatchers.IO) {
+  override suspend fun getMedia(bucketId: String): List<Media> = withContext(PirtchDispatchers.IO) {
     mediaRepository.getMediaInBucketSync(appContext, bucketId)
   }
 
@@ -169,10 +169,10 @@ object MediaSendV3Repository : MediaSendRepository {
   }
 
   override val hasDismissedSaveToStorageWarning: Boolean
-    get() = SignalStore.uiHints.hasDismissedSaveStorageWarning()
+    get() = PirtchStore.uiHints.hasDismissedSaveStorageWarning()
 
   override fun markSaveToStorageWarningDismissed() {
-    SignalStore.uiHints.markDismissedSaveStorageWarning()
+    PirtchStore.uiHints.markDismissedSaveStorageWarning()
   }
 
   override suspend fun saveImageToStorage(editorModel: EditorModel): SaveToStorageResult = withContext(Dispatchers.IO) {
@@ -261,7 +261,7 @@ object MediaSendV3Repository : MediaSendRepository {
       .map { recipient ->
         when {
           recipient.isGroup -> Recipient.resolvedList(recipient.participantIds)
-          recipient.isDistributionList -> Recipient.resolvedList(SignalDatabase.distributionLists.getMembers(recipient.distributionListId.get()))
+          recipient.isDistributionList -> Recipient.resolvedList(PirtchDatabase.distributionLists.getMembers(recipient.distributionListId.get()))
           else -> listOf(recipient)
         }
       }
@@ -307,14 +307,14 @@ object MediaSendV3Repository : MediaSendRepository {
    */
   override var brushWidths: BrushWidths
     get() = BrushWidths(
-      marker = SignalStore.imageEditor.getMarkerPercentage() / 100f,
-      highlighter = SignalStore.imageEditor.getHighlighterPercentage() / 100f,
-      blur = SignalStore.imageEditor.getBlurPercentage() / 100f
+      marker = PirtchStore.imageEditor.getMarkerPercentage() / 100f,
+      highlighter = PirtchStore.imageEditor.getHighlighterPercentage() / 100f,
+      blur = PirtchStore.imageEditor.getBlurPercentage() / 100f
     )
     set(value) {
-      SignalStore.imageEditor.setMarkerPercentage((value.marker * 100).roundToInt())
-      SignalStore.imageEditor.setHighlighterPercentage((value.highlighter * 100).roundToInt())
-      SignalStore.imageEditor.setBlurPercentage((value.blur * 100).roundToInt())
+      PirtchStore.imageEditor.setMarkerPercentage((value.marker * 100).roundToInt())
+      PirtchStore.imageEditor.setHighlighterPercentage((value.highlighter * 100).roundToInt())
+      PirtchStore.imageEditor.setBlurPercentage((value.blur * 100).roundToInt())
     }
 
   private fun PreUploadResult.toLegacyPreUploadResult(): MessageSender.PreUploadResult {
@@ -323,7 +323,7 @@ object MediaSendV3Repository : MediaSendRepository {
 
   private fun resolveSendType(sendType: Int): MessageSendType {
     return when (sendType) {
-      else -> MessageSendType.SignalMessageSendType
+      else -> MessageSendType.PirtchMessageSendType
     }
   }
 

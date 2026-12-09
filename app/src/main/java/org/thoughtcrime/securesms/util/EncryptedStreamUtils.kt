@@ -2,9 +2,9 @@ package org.thoughtcrime.securesms.util
 
 import android.content.Context
 import androidx.annotation.WorkerThread
-import org.signal.core.util.crypto.AttachmentSecretProvider
-import org.signal.core.util.crypto.ModernDecryptingPartInputStream
-import org.signal.core.util.crypto.ModernEncryptingPartOutputStream
+import org.pirtch.core.util.crypto.AttachmentSecretProvider
+import org.pirtch.core.util.crypto.ModernDecryptingPartInputStream
+import org.pirtch.core.util.crypto.ModernEncryptingPartOutputStream
 import org.thoughtcrime.securesms.crypto.AppAttachmentSecretStore
 import java.io.File
 import java.io.InputStream

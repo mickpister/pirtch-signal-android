@@ -6,7 +6,7 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
-import org.signal.core.util.concurrent.SignalExecutors;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
 import org.thoughtcrime.securesms.groups.GroupMigrationMembershipChange;
 import org.thoughtcrime.securesms.recipients.Recipient;
 
@@ -21,11 +21,11 @@ class GroupsV1MigrationInfoViewModel extends ViewModel {
     this.pendingMembers = new MutableLiveData<>();
     this.droppedMembers = new MutableLiveData<>();
 
-    SignalExecutors.BOUNDED.execute(() -> {
+    PirtchExecutors.BOUNDED.execute(() -> {
       this.pendingMembers.postValue(Recipient.resolvedList(membershipChange.getPending()));
     });
 
-    SignalExecutors.BOUNDED.execute(() -> {
+    PirtchExecutors.BOUNDED.execute(() -> {
       this.droppedMembers.postValue(Recipient.resolvedList(membershipChange.getDropped()));
     });
   }

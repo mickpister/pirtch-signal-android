@@ -6,8 +6,8 @@
 package org.thoughtcrime.securesms.dependencies
 
 import androidx.media3.exoplayer.ExoPlayer
-import org.signal.mediaviewer.MediaViewerDependencies
-import org.signal.video.exo.ExoPlayerPool
+import org.pirtch.mediaviewer.MediaViewerDependencies
+import org.pirtch.video.exo.ExoPlayerPool
 
 object MediaViewerDependenciesProvider : MediaViewerDependencies.Provider {
   override fun provideExoPlayerPool(): ExoPlayerPool<ExoPlayer> = AppDependencies.exoPlayerPool

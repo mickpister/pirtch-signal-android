@@ -25,13 +25,13 @@ import androidx.core.widget.doOnTextChanged
 import androidx.transition.TransitionManager
 import com.airbnb.lottie.SimpleColorFilter
 import io.reactivex.rxjava3.kotlin.subscribeBy
-import org.signal.core.ui.activityViewModel
-import org.signal.core.ui.util.ViewUtil
-import org.signal.core.util.concurrent.LifecycleDisposable
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.ui.activityViewModel
+import org.pirtch.core.ui.util.ViewUtil
+import org.pirtch.core.util.concurrent.LifecycleDisposable
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.KeyboardEntryDialogFragment
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.mediasend.v2.MediaAnimations
 import org.thoughtcrime.securesms.scribbles.HSVColorSlider
 import org.thoughtcrime.securesms.scribbles.HSVColorSlider.getColor
@@ -121,7 +121,7 @@ class TextStoryPostTextEntryFragment : KeyboardEntryDialogFragment(
       viewModel.setTemporaryBody(text?.toString() ?: "")
     }
     input.setText(viewModel.getBody())
-    input.setIncognitoKeyboardEnabled(SignalStore.settings.isIncognitoKeyboardEnabled)
+    input.setIncognitoKeyboardEnabled(PirtchStore.settings.isIncognitoKeyboardEnabled)
   }
 
   private fun presentHint() {

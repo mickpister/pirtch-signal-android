@@ -67,14 +67,14 @@ import androidx.core.view.ViewCompat
 import com.bumptech.glide.Glide
 import com.google.android.material.imageview.ShapeableImageView
 import com.google.android.material.shape.ShapeAppearanceModel
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.DropdownMenus
-import org.signal.core.ui.compose.SignalPreviewWrapper
-import org.signal.core.ui.compose.horizontalGutters
-import org.signal.emoji.Emojifier
-import org.signal.glide.decryptableuri.DecryptableUri
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.DropdownMenus
+import org.pirtch.core.ui.compose.PirtchPreviewWrapper
+import org.pirtch.core.ui.compose.horizontalGutters
+import org.pirtch.emoji.Emojifier
+import org.pirtch.glide.decryptableuri.DecryptableUri
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.avatar.AvatarImage
 import org.thoughtcrime.securesms.components.settings.app.subscription.BadgeImageMedium
@@ -83,7 +83,7 @@ import org.thoughtcrime.securesms.stories.landing.StoriesLandingState.StoryRow
 import org.thoughtcrime.securesms.stories.landing.StoriesLandingState.Thumbnail
 import org.thoughtcrime.securesms.util.DateUtils
 import java.util.Locale
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 @VisibleForTesting
 object StoriesLandingTestTags {
@@ -343,7 +343,7 @@ private fun StoryAvatar(
     val ring: Pair<Dp, Color>? = when (row.viewState) {
       StoryViewState.NONE -> null
       StoryViewState.UNVIEWED -> 2.5.dp to MaterialTheme.colorScheme.primary
-      StoryViewState.VIEWED -> 1.5.dp to colorResource(R.color.signal_inverse_transparent_25)
+      StoryViewState.VIEWED -> 1.5.dp to colorResource(R.color.pirtch_inverse_transparent_25)
     }
 
     AvatarImage(
@@ -467,7 +467,7 @@ private fun StoryStatus(status: StoriesLandingState.Status, contentAlpha: Float)
         Text(
           text = stringResource(if (status.isPartial) R.string.StoriesLandingScreen__partially_sent else R.string.StoriesLandingScreen__send_failed),
           style = MaterialTheme.typography.bodyMedium,
-          color = colorResource(R.color.signal_alert_primary),
+          color = colorResource(R.color.pirtch_alert_primary),
           modifier = Modifier.alpha(contentAlpha)
         )
       }
@@ -508,7 +508,7 @@ private fun StoryThumbnails(row: StoryRow, modifier: Modifier = Modifier) {
       Box(
         modifier = Modifier
           .fillMaxSize()
-          .background(colorResource(R.color.signal_background_primary), RoundedCornerShape(10.dp))
+          .background(colorResource(R.color.pirtch_background_primary), RoundedCornerShape(10.dp))
       )
     }
 
@@ -560,7 +560,7 @@ private class StoryThumbnailView(
   init {
     scaleType = ScaleType.CENTER_CROP
     shapeAppearanceModel = ShapeAppearanceModel.builder().setAllCornerSizes(cornerRadius).build()
-    setBackgroundColor(ContextCompat.getColor(context, R.color.signal_background_primary))
+    setBackgroundColor(ContextCompat.getColor(context, R.color.pirtch_background_primary))
     if (isSharedElement) {
       ViewCompat.setTransitionName(this, SHARED_ELEMENT_TRANSITION_NAME)
     }
@@ -713,7 +713,7 @@ private fun HiddenStoriesHeader(
   }
 }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @DayNightPreviews
 @Composable
 private fun StoriesLandingScreenPreview() {
@@ -723,7 +723,7 @@ private fun StoriesLandingScreenPreview() {
       isHiddenContentVisible = true,
       stories = listOf(
         previewRow(id = 1, name = "My Stories", kind = StoryRow.Kind.MY_STORY, sendingCount = 2),
-        previewRow(id = 2, name = "Signal", kind = StoryRow.Kind.RELEASE_NOTES, viewState = StoryViewState.UNVIEWED),
+        previewRow(id = 2, name = "Pirtch", kind = StoryRow.Kind.RELEASE_NOTES, viewState = StoryViewState.UNVIEWED),
         previewRow(id = 3, name = "Weekend hiking crew", kind = StoryRow.Kind.GROUP, hasReplies = true),
         previewRow(id = 4, name = "Alex Rivera", isHidden = true)
       )
@@ -732,14 +732,14 @@ private fun StoriesLandingScreenPreview() {
   )
 }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @DayNightPreviews
 @Composable
 private fun StoriesLandingScreenEmptyPreview() {
   StoriesLandingScreen(state = StoriesLandingState(isLoaded = true), onEvent = {})
 }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @DayNightPreviews
 @Composable
 private fun StoriesLandingScreenHideDialogPreview() {

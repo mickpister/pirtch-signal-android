@@ -6,14 +6,14 @@
 package org.thoughtcrime.securesms.backup.v2.processor
 
 import okio.ByteString.Companion.toByteString
-import org.signal.archive.proto.Frame
-import org.signal.archive.stream.BackupFrameEmitter
-import org.signal.core.database.insertInto
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Base64
-import org.signal.core.util.UuidUtil
-import org.signal.core.util.logging.Log
-import org.signal.core.util.toInt
+import org.pirtch.archive.proto.Frame
+import org.pirtch.archive.stream.BackupFrameEmitter
+import org.pirtch.core.database.insertInto
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.UuidUtil
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.toInt
 import org.thoughtcrime.securesms.backup.v2.ExportState
 import org.thoughtcrime.securesms.backup.v2.ImportSkips
 import org.thoughtcrime.securesms.backup.v2.ImportState
@@ -21,12 +21,12 @@ import org.thoughtcrime.securesms.conversation.colors.AvatarColor
 import org.thoughtcrime.securesms.database.NotificationProfileTables.NotificationProfileAllowedMembersTable
 import org.thoughtcrime.securesms.database.NotificationProfileTables.NotificationProfileScheduleTable
 import org.thoughtcrime.securesms.database.NotificationProfileTables.NotificationProfileTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.serialize
 import org.thoughtcrime.securesms.notifications.profiles.NotificationProfile
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
 import java.time.DayOfWeek
-import org.signal.archive.proto.NotificationProfile as NotificationProfileProto
+import org.pirtch.archive.proto.NotificationProfile as NotificationProfileProto
 
 /**
  * Handles exporting and importing [NotificationProfile] models.
@@ -35,7 +35,7 @@ object NotificationProfileArchiveProcessor {
 
   private val TAG = Log.tag(NotificationProfileArchiveProcessor::class)
 
-  fun export(db: SignalDatabase, exportState: ExportState, emitter: BackupFrameEmitter) {
+  fun export(db: PirtchDatabase, exportState: ExportState, emitter: BackupFrameEmitter) {
     db.notificationProfileTables
       .getProfiles()
       .forEach { profile ->
@@ -51,7 +51,7 @@ object NotificationProfileArchiveProcessor {
       return
     }
 
-    val profileId = SignalDatabase
+    val profileId = PirtchDatabase
       .writableDatabase
       .insertInto(NotificationProfileTable.TABLE_NAME)
       .values(
@@ -71,7 +71,7 @@ object NotificationProfileArchiveProcessor {
       return
     }
 
-    SignalDatabase
+    PirtchDatabase
       .writableDatabase
       .insertInto(NotificationProfileScheduleTable.TABLE_NAME)
       .values(
@@ -87,7 +87,7 @@ object NotificationProfileArchiveProcessor {
       .allowedMembers
       .mapNotNull { importState.remoteToLocalRecipientId[it] }
       .forEach { recipientId ->
-        SignalDatabase
+        PirtchDatabase
           .writableDatabase
           .insertInto(NotificationProfileAllowedMembersTable.TABLE_NAME)
           .values(

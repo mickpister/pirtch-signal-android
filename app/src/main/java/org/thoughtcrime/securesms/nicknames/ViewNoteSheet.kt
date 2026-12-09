@@ -32,18 +32,18 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.os.bundleOf
 import androidx.core.text.method.LinkMovementMethodCompat
 import androidx.core.text.util.LinkifyCompat
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.BottomSheets
-import org.signal.core.ui.compose.ComposeBottomSheetDialogFragment
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.viewModel
-import org.signal.core.util.addDetectedLinks
-import org.signal.core.util.getParcelableCompat
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.BottomSheets
+import org.pirtch.core.ui.compose.ComposeBottomSheetDialogFragment
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.viewModel
+import org.pirtch.core.util.addDetectedLinks
+import org.pirtch.core.util.getParcelableCompat
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.emoji.EmojiTextView
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Allows user to view the full note for a given recipient.
@@ -133,7 +133,7 @@ private fun ViewNoteBottomSheetContent(
       actions = {
         IconButton(onClick = onEditNoteClick) {
           Icon(
-            painter = SignalIcons.Edit.painter,
+            painter = PirtchIcons.Edit.painter,
             contentDescription = stringResource(id = R.string.ViewNoteSheet__edit_note)
           )
         }
@@ -150,7 +150,7 @@ private fun ViewNoteBottomSheetContent(
       factory = { context ->
         val view = EmojiTextView(context)
 
-        view.setTextAppearance(context, CoreUiR.style.Signal_Text_BodyLarge)
+        view.setTextAppearance(context, CoreUiR.style.Pirtch_Text_BodyLarge)
         view.movementMethod = LinkMovementMethodCompat.getInstance()
 
         view

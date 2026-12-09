@@ -13,10 +13,10 @@ import androidx.activity.viewModels
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.core.ui.compose.WindowOverlayHost
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.ui.navigation.NavRouter
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.core.ui.compose.WindowOverlayHost
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.ui.navigation.NavRouter
 import org.thoughtcrime.securesms.PassphraseRequiredActivity
 import org.thoughtcrime.securesms.components.settings.app.AppSettingsActivity
 import org.thoughtcrime.securesms.profiles.manage.editprofile.EditProfileNavigation
@@ -67,7 +67,7 @@ class EditProfileActivity : PassphraseRequiredActivity() {
     }
 
     setContent {
-      SignalTheme {
+      PirtchTheme {
         WindowOverlayHost {
           EditProfileNavigation(
             router = router,

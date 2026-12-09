@@ -9,11 +9,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
-import org.signal.camera.CameraCaptureMode
-import org.signal.camera.CameraScreen
-import org.signal.camera.CameraScreenEvents
-import org.signal.camera.CameraScreenState
-import org.signal.camera.rememberWindowRotation
+import org.pirtch.camera.CameraCaptureMode
+import org.pirtch.camera.CameraScreen
+import org.pirtch.camera.CameraScreenEvents
+import org.pirtch.camera.CameraScreenState
+import org.pirtch.camera.rememberWindowRotation
 import org.thoughtcrime.securesms.qr.QrCrosshair
 
 /** The camera viewfinder for scanning username QR codes, framed by a crosshair. */

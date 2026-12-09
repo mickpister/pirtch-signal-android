@@ -14,18 +14,18 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
-import org.signal.appsettings.twofactorverify.PasskeyAssertionParameters
-import org.signal.appsettings.twofactorverify.TwoFactorVerifyAction
-import org.signal.appsettings.twofactorverify.TwoFactorVerifyEvent
-import org.signal.appsettings.twofactorverify.TwoFactorVerifyMethod
-import org.signal.appsettings.twofactorverify.TwoFactorVerifyScreen
-import org.signal.core.ui.compose.CollectActions
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.ui.util.ViewUtil
-import org.signal.core.ui.viewModel
-import org.signal.core.util.logging.Log
-import org.signal.passwordmanager.PasskeyAssertionResult
-import org.signal.passwordmanager.SignalPasskeyManager
+import org.pirtch.appsettings.twofactorverify.PasskeyAssertionParameters
+import org.pirtch.appsettings.twofactorverify.TwoFactorVerifyAction
+import org.pirtch.appsettings.twofactorverify.TwoFactorVerifyEvent
+import org.pirtch.appsettings.twofactorverify.TwoFactorVerifyMethod
+import org.pirtch.appsettings.twofactorverify.TwoFactorVerifyScreen
+import org.pirtch.core.ui.compose.CollectActions
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.ui.util.ViewUtil
+import org.pirtch.core.ui.viewModel
+import org.pirtch.core.util.logging.Log
+import org.pirtch.passwordmanager.PasskeyAssertionResult
+import org.pirtch.passwordmanager.PirtchPasskeyManager
 import org.thoughtcrime.securesms.PassphraseRequiredActivity
 
 /**
@@ -54,7 +54,7 @@ class TwoFactorVerifyActivity : PassphraseRequiredActivity() {
   }
 
   private val viewModel by viewModel {
-    TwoFactorVerifyViewModel(arePasskeysSupported = SignalPasskeyManager.isSupported(this))
+    TwoFactorVerifyViewModel(arePasskeysSupported = PirtchPasskeyManager.isSupported(this))
   }
 
   override fun onCreate(savedInstanceState: Bundle?, ready: Boolean) {
@@ -65,7 +65,7 @@ class TwoFactorVerifyActivity : PassphraseRequiredActivity() {
 
       CollectActions(viewModel.actions) { action -> handleAction(action) }
 
-      SignalTheme {
+      PirtchTheme {
         TwoFactorVerifyScreen(
           state = state,
           onEvent = viewModel::onEvent
@@ -94,7 +94,7 @@ class TwoFactorVerifyActivity : PassphraseRequiredActivity() {
   private fun assertPasskey(parameters: PasskeyAssertionParameters) {
     lifecycleScope.launch {
       val result = try {
-        SignalPasskeyManager.getPasskeyAssertion(
+        PirtchPasskeyManager.getPasskeyAssertion(
           activityContext = this@TwoFactorVerifyActivity,
           rpId = parameters.relyingPartyId,
           challenge = parameters.challenge,

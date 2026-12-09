@@ -6,7 +6,7 @@ import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.schedulers.Schedulers
 import org.thoughtcrime.securesms.conversation.v2.data.AttachmentHelper
 import org.thoughtcrime.securesms.database.DatabaseObserver
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.MessageRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.recipients.Recipient
@@ -33,8 +33,8 @@ class ScheduledMessagesRepository {
 
   @WorkerThread
   private fun getScheduledMessagesSync(context: Context, threadId: Long): List<ConversationMessage> {
-    var scheduledMessages: List<MessageRecord> = SignalDatabase.messages.getScheduledMessagesInThread(threadId)
-    val threadRecipient: Recipient = requireNotNull(SignalDatabase.threads.getRecipientForThreadId(threadId))
+    var scheduledMessages: List<MessageRecord> = PirtchDatabase.messages.getScheduledMessagesInThread(threadId)
+    val threadRecipient: Recipient = requireNotNull(PirtchDatabase.threads.getRecipientForThreadId(threadId))
 
     val attachmentHelper = AttachmentHelper()
 
@@ -56,16 +56,16 @@ class ScheduledMessagesRepository {
   fun getScheduledMessageCount(threadId: Long): Observable<Int> {
     return Observable.create { emitter ->
       val databaseObserver: DatabaseObserver = AppDependencies.databaseObserver
-      val observer = DatabaseObserver.Observer { emitter.onNext(SignalDatabase.messages.getScheduledMessageCountForThread(threadId)) }
+      val observer = DatabaseObserver.Observer { emitter.onNext(PirtchDatabase.messages.getScheduledMessageCountForThread(threadId)) }
 
       databaseObserver.registerScheduledMessageObserver(threadId, observer)
 
       emitter.setCancellable { databaseObserver.unregisterObserver(observer) }
-      emitter.onNext(SignalDatabase.messages.getScheduledMessageCountForThread(threadId))
+      emitter.onNext(PirtchDatabase.messages.getScheduledMessageCountForThread(threadId))
     }.subscribeOn(Schedulers.io())
   }
 
   fun rescheduleMessage(threadId: Long, messageId: Long, scheduleTime: Long) {
-    SignalDatabase.messages.rescheduleMessage(threadId, messageId, scheduleTime)
+    PirtchDatabase.messages.rescheduleMessage(threadId, messageId, scheduleTime)
   }
 }

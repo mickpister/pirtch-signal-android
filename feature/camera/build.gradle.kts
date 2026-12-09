@@ -1,10 +1,10 @@
 plugins {
-  id("signal-library")
+  id("pirtch-library")
   alias(libs.plugins.compose.compiler)
 }
 
 android {
-  namespace = "org.signal.camera"
+  namespace = "org.pirtch.camera"
 
   buildFeatures {
     compose = true
@@ -20,7 +20,7 @@ android {
 dependencies {
   lintChecks(project(":lintchecks"))
 
-  // Signal Core
+  // Pirtch Core
   implementation(project(":core:util"))
   implementation(project(":core:ui"))
   implementation(project(":lib:glide"))

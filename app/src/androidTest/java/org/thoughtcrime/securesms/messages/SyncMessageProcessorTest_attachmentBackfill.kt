@@ -15,24 +15,24 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Base64
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Base64
 import org.thoughtcrime.securesms.database.AttachmentTable
 import org.thoughtcrime.securesms.database.MessageTable
-import org.thoughtcrime.securesms.database.SignalDatabase
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.testing.MessageContentFuzzer
-import org.thoughtcrime.securesms.testing.SignalActivityRule
+import org.thoughtcrime.securesms.testing.PirtchActivityRule
 import org.thoughtcrime.securesms.util.MediaUtil
-import org.whispersystems.signalservice.api.push.SignalServiceAddress
-import org.whispersystems.signalservice.internal.push.AddressableMessage
-import org.whispersystems.signalservice.internal.push.AttachmentPointer
-import org.whispersystems.signalservice.internal.push.Content
-import org.whispersystems.signalservice.internal.push.ConversationIdentifier
-import org.whispersystems.signalservice.internal.push.DataMessage
-import org.whispersystems.signalservice.internal.push.SyncMessage
+import org.whispersystems.pirtchservice.api.push.PirtchServiceAddress
+import org.whispersystems.pirtchservice.internal.push.AddressableMessage
+import org.whispersystems.pirtchservice.internal.push.AttachmentPointer
+import org.whispersystems.pirtchservice.internal.push.Content
+import org.whispersystems.pirtchservice.internal.push.ConversationIdentifier
+import org.whispersystems.pirtchservice.internal.push.DataMessage
+import org.whispersystems.pirtchservice.internal.push.SyncMessage
 import java.util.UUID
 
 @Suppress("ClassName")
@@ -40,34 +40,34 @@ import java.util.UUID
 class SyncMessageProcessorTest_attachmentBackfill {
 
   @get:Rule
-  val harness = SignalActivityRule(createGroup = true)
+  val harness = PirtchActivityRule(createGroup = true)
 
   private lateinit var messageHelper: MessageHelper
-  private var originalDeviceId: Int = SignalServiceAddress.DEFAULT_DEVICE_ID
+  private var originalDeviceId: Int = PirtchServiceAddress.DEFAULT_DEVICE_ID
 
   @Before
   fun setUp() {
     messageHelper = MessageHelper(harness)
-    originalDeviceId = SignalStore.account.deviceId
+    originalDeviceId = PirtchStore.account.deviceId
     // Make this device a linked device so backfill response handling activates.
-    SignalStore.account.deviceId = 2
+    PirtchStore.account.deviceId = 2
 
     // Prevent AttachmentDownloadJob onAdded from async changing the attachment state.
-    SignalStore.settings.wifiMediaDownloadAllowed = emptySet()
-    SignalStore.settings.mobileMediaDownloadAllowed = emptySet()
-    SignalStore.settings.roamingMediaDownloadAllowed = emptySet()
+    PirtchStore.settings.wifiMediaDownloadAllowed = emptySet()
+    PirtchStore.settings.mobileMediaDownloadAllowed = emptySet()
+    PirtchStore.settings.roamingMediaDownloadAllowed = emptySet()
   }
 
   @After
   fun tearDown() {
-    SignalStore.account.deviceId = originalDeviceId
+    PirtchStore.account.deviceId = originalDeviceId
     messageHelper.tearDown()
   }
 
   @Test
   fun fresh_pointer_updates_row_and_resets_transfer_state() {
     val (messageId, attachmentId) = insertIncomingMediaMessage(messageHelper.alice)
-    SignalDatabase.attachments.setTransferProgressFailed(attachmentId, messageId)
+    PirtchDatabase.attachments.setTransferProgressFailed(attachmentId, messageId)
 
     val pointer = freshPointer(cdnNumber = 3, cdnKey = "fresh-key", size = 1234, uploadTimestamp = 9_999_000L)
     deliverBackfillResponse(
@@ -79,7 +79,7 @@ class SyncMessageProcessorTest_attachmentBackfill {
 
     // transferState is not asserted: the forced download job's onAdded() races it PENDING -> STARTED. The pointer fields
     // are written synchronously and are stable.
-    val refreshed = SignalDatabase.attachments.getAttachmentsForMessage(messageId).single()
+    val refreshed = PirtchDatabase.attachments.getAttachmentsForMessage(messageId).single()
     assertThat(refreshed.remoteLocation).isEqualTo("fresh-key")
     assertThat(refreshed.cdn.cdnNumber).isEqualTo(3)
     assertThat(refreshed.size).isEqualTo(1234L)
@@ -89,7 +89,7 @@ class SyncMessageProcessorTest_attachmentBackfill {
   @Test
   fun terminal_error_marks_permanent_failure() {
     val (messageId, attachmentId) = insertIncomingMediaMessage(messageHelper.alice)
-    SignalDatabase.attachments.setTransferProgressFailed(attachmentId, messageId)
+    PirtchDatabase.attachments.setTransferProgressFailed(attachmentId, messageId)
 
     deliverBackfillResponse(
       sender = messageHelper.alice,
@@ -102,14 +102,14 @@ class SyncMessageProcessorTest_attachmentBackfill {
       )
     )
 
-    val refreshed = SignalDatabase.attachments.getAttachmentsForMessage(messageId).single()
+    val refreshed = PirtchDatabase.attachments.getAttachmentsForMessage(messageId).single()
     assertThat(refreshed.transferState).isEqualTo(AttachmentTable.TRANSFER_PROGRESS_PERMANENT_FAILURE)
   }
 
   @Test
   fun pending_status_leaves_row_unchanged() {
     val (messageId, attachmentId) = insertIncomingMediaMessage(messageHelper.alice)
-    SignalDatabase.attachments.setTransferProgressFailed(attachmentId, messageId)
+    PirtchDatabase.attachments.setTransferProgressFailed(attachmentId, messageId)
 
     deliverBackfillResponse(
       sender = messageHelper.alice,
@@ -122,14 +122,14 @@ class SyncMessageProcessorTest_attachmentBackfill {
       )
     )
 
-    val refreshed = SignalDatabase.attachments.getAttachmentsForMessage(messageId).single()
+    val refreshed = PirtchDatabase.attachments.getAttachmentsForMessage(messageId).single()
     assertThat(refreshed.transferState).isEqualTo(AttachmentTable.TRANSFER_PROGRESS_FAILED)
   }
 
   @Test
   fun message_not_found_error_marks_attachments_retryable_failed() {
     val (messageId, attachmentId) = insertIncomingMediaMessage(messageHelper.alice)
-    SignalDatabase.attachments.setTransferProgressFailed(attachmentId, messageId)
+    PirtchDatabase.attachments.setTransferProgressFailed(attachmentId, messageId)
 
     deliverBackfillResponse(
       sender = messageHelper.alice,
@@ -138,16 +138,16 @@ class SyncMessageProcessorTest_attachmentBackfill {
       error = SyncMessage.AttachmentBackfillResponse.Error.MESSAGE_NOT_FOUND
     )
 
-    val refreshed = SignalDatabase.attachments.getAttachmentsForMessage(messageId).single()
+    val refreshed = PirtchDatabase.attachments.getAttachmentsForMessage(messageId).single()
     assertThat(refreshed.transferState).isEqualTo(AttachmentTable.TRANSFER_PROGRESS_FAILED)
   }
 
   @Test
   fun primary_device_ignores_backfill_response() {
-    SignalStore.account.deviceId = SignalServiceAddress.DEFAULT_DEVICE_ID
+    PirtchStore.account.deviceId = PirtchServiceAddress.DEFAULT_DEVICE_ID
 
     val (messageId, attachmentId) = insertIncomingMediaMessage(messageHelper.alice)
-    SignalDatabase.attachments.setTransferProgressFailed(attachmentId, messageId)
+    PirtchDatabase.attachments.setTransferProgressFailed(attachmentId, messageId)
 
     deliverBackfillResponse(
       sender = messageHelper.alice,
@@ -160,16 +160,16 @@ class SyncMessageProcessorTest_attachmentBackfill {
       )
     )
 
-    val refreshed = SignalDatabase.attachments.getAttachmentsForMessage(messageId).single()
+    val refreshed = PirtchDatabase.attachments.getAttachmentsForMessage(messageId).single()
     assertThat(refreshed.transferState).isEqualTo(AttachmentTable.TRANSFER_PROGRESS_FAILED)
   }
 
   @Test
   fun multi_attachment_response_matches_positionally_with_mixed_status() {
     val messageId = insertIncomingMessageWith(messageHelper.alice, listOf(incomingImagePointer(), incomingImagePointer()))
-    val body = SignalDatabase.attachments.getAttachmentsForMessage(messageId).sortedBy { it.displayOrder }
+    val body = PirtchDatabase.attachments.getAttachmentsForMessage(messageId).sortedBy { it.displayOrder }
     assertThat(body.size).isEqualTo(2)
-    body.forEach { SignalDatabase.attachments.setTransferProgressFailed(it.attachmentId, messageId) }
+    body.forEach { PirtchDatabase.attachments.setTransferProgressFailed(it.attachmentId, messageId) }
 
     // Response is a positional array: index 0 -> body[0] (fresh pointer), index 1 -> body[1] (terminal).
     deliverBackfillResponse(
@@ -182,7 +182,7 @@ class SyncMessageProcessorTest_attachmentBackfill {
       )
     )
 
-    val refreshed = SignalDatabase.attachments.getAttachmentsForMessage(messageId).sortedBy { it.displayOrder }
+    val refreshed = PirtchDatabase.attachments.getAttachmentsForMessage(messageId).sortedBy { it.displayOrder }
     // remoteLocation proves index 0 routed to body[0]. transferState is not asserted: it races the download job's onAdded().
     assertThat(refreshed[0].remoteLocation).isEqualTo("first-key")
     assertThat(refreshed[0].cdn.cdnNumber).isEqualTo(3)
@@ -192,8 +192,8 @@ class SyncMessageProcessorTest_attachmentBackfill {
   @Test
   fun long_text_slot_is_applied_independently_of_the_body() {
     val messageId = insertIncomingMessageWith(messageHelper.alice, listOf(incomingImagePointer(), incomingLongTextPointer()))
-    val all = SignalDatabase.attachments.getAttachmentsForMessage(messageId)
-    all.forEach { SignalDatabase.attachments.setTransferProgressFailed(it.attachmentId, messageId) }
+    val all = PirtchDatabase.attachments.getAttachmentsForMessage(messageId)
+    all.forEach { PirtchDatabase.attachments.setTransferProgressFailed(it.attachmentId, messageId) }
 
     deliverBackfillResponse(
       sender = messageHelper.alice,
@@ -203,7 +203,7 @@ class SyncMessageProcessorTest_attachmentBackfill {
       longText = SyncMessage.AttachmentBackfillResponse.AttachmentData(attachment = freshPointer(cdnNumber = 3, cdnKey = "long-text-key", size = 33, uploadTimestamp = 333L))
     )
 
-    val refreshed = SignalDatabase.attachments.getAttachmentsForMessage(messageId)
+    val refreshed = PirtchDatabase.attachments.getAttachmentsForMessage(messageId)
     val bodyRow = refreshed.single { it.contentType != MediaUtil.LONG_TEXT }
     val longTextRow = refreshed.single { it.contentType == MediaUtil.LONG_TEXT }
     // The positional `attachments` array fills the body row and the separate `longText` slot fills the long-text row,
@@ -215,8 +215,8 @@ class SyncMessageProcessorTest_attachmentBackfill {
   @Test
   fun remote_attachment_list_longer_than_local_skips_extras() {
     val messageId = insertIncomingMessageWith(messageHelper.alice, listOf(incomingImagePointer()))
-    val attachmentId = SignalDatabase.attachments.getAttachmentsForMessage(messageId).single().attachmentId
-    SignalDatabase.attachments.setTransferProgressFailed(attachmentId, messageId)
+    val attachmentId = PirtchDatabase.attachments.getAttachmentsForMessage(messageId).single().attachmentId
+    PirtchDatabase.attachments.setTransferProgressFailed(attachmentId, messageId)
 
     deliverBackfillResponse(
       sender = messageHelper.alice,
@@ -229,7 +229,7 @@ class SyncMessageProcessorTest_attachmentBackfill {
     )
 
     // The single local row is routed from index 0; the extra index-1 entry has no body[1] and must be skipped, not throw.
-    val refreshed = SignalDatabase.attachments.getAttachmentsForMessage(messageId).single()
+    val refreshed = PirtchDatabase.attachments.getAttachmentsForMessage(messageId).single()
     assertThat(refreshed.remoteLocation).isEqualTo("only-key")
   }
 
@@ -254,10 +254,10 @@ class SyncMessageProcessorTest_attachmentBackfill {
     )
 
     val syncMessageId = MessageTable.SyncMessageId(sender, sentTimestamp)
-    val messageId = SignalDatabase.messages.getMessageIdOrNull(syncMessageId)
+    val messageId = PirtchDatabase.messages.getMessageIdOrNull(syncMessageId)
     assertThat(messageId, name = "messageId").isNotNull()
 
-    val attachment = SignalDatabase.attachments.getAttachmentsForMessage(messageId!!).single()
+    val attachment = PirtchDatabase.attachments.getAttachmentsForMessage(messageId!!).single()
     return messageId to attachment.attachmentId
   }
 
@@ -281,7 +281,7 @@ class SyncMessageProcessorTest_attachmentBackfill {
       serverDeliveredTimestamp = sentTimestamp + 10
     )
 
-    val messageId = SignalDatabase.messages.getMessageIdOrNull(MessageTable.SyncMessageId(sender, sentTimestamp))
+    val messageId = PirtchDatabase.messages.getMessageIdOrNull(MessageTable.SyncMessageId(sender, sentTimestamp))
     assertThat(messageId, name = "messageId").isNotNull()
     return messageId!!
   }
@@ -291,7 +291,7 @@ class SyncMessageProcessorTest_attachmentBackfill {
   private fun incomingLongTextPointer(): AttachmentPointer = MessageContentFuzzer.attachmentPointer().newBuilder().contentType(MediaUtil.LONG_TEXT).build()
 
   private fun sentTimestampFor(messageId: Long): Long {
-    return SignalDatabase.messages.getMessageRecord(messageId).dateSent
+    return PirtchDatabase.messages.getMessageRecord(messageId).dateSent
   }
 
   private fun deliverBackfillResponse(

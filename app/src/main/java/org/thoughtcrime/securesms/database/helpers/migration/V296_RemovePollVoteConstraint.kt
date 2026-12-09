@@ -12,7 +12,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Removes the UNIQUE constraint from the poll vote table
  */
 @Suppress("ClassName")
-object V296_RemovePollVoteConstraint : SignalDatabaseMigration {
+object V296_RemovePollVoteConstraint : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("DROP INDEX IF EXISTS poll_vote_poll_id_index")
     db.execSQL("DROP INDEX IF EXISTS poll_vote_poll_option_id_index")

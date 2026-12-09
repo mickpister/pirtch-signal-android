@@ -9,8 +9,8 @@ import androidx.lifecycle.MediatorLiveData;
 
 import java.util.function.Function;
 
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.concurrent.SerialExecutor;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.concurrent.SerialExecutor;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -68,7 +68,7 @@ public class Store<State> {
     private final Set<LiveData> sources;
 
     LiveDataStore(@NonNull State state) {
-      this.stateUpdater = new SerialExecutor(SignalExecutors.BOUNDED);
+      this.stateUpdater = new SerialExecutor(PirtchExecutors.BOUNDED);
       this.sources      = new HashSet<>();
       setState(state);
     }

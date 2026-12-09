@@ -5,7 +5,7 @@ import org.thoughtcrime.securesms.ContactSelectionListModels.FindByPhoneNumberMo
 import org.thoughtcrime.securesms.ContactSelectionListModels.FindByUsernameModel
 import org.thoughtcrime.securesms.ContactSelectionListModels.FindContactsBannerModel
 import org.thoughtcrime.securesms.ContactSelectionListModels.FindContactsModel
-import org.thoughtcrime.securesms.ContactSelectionListModels.InviteToSignalModel
+import org.thoughtcrime.securesms.ContactSelectionListModels.InviteToPirtchModel
 import org.thoughtcrime.securesms.ContactSelectionListModels.MoreHeaderModel
 import org.thoughtcrime.securesms.ContactSelectionListModels.NewGroupModel
 import org.thoughtcrime.securesms.ContactSelectionListModels.RefreshContactsModel
@@ -27,7 +27,7 @@ class ContactSelectionListAdapter(
 
   init {
     ContactSelectionListModels.registerNewGroup(this, onClickCallbacks::onNewGroupClicked)
-    ContactSelectionListModels.registerInviteToSignal(this, onClickCallbacks::onInviteToSignalClicked)
+    ContactSelectionListModels.registerInviteToPirtch(this, onClickCallbacks::onInviteToPirtchClicked)
     ContactSelectionListModels.registerFindContacts(this, onClickCallbacks::onFindContactsClicked)
     ContactSelectionListModels.registerFindContactsBanner(this, onClickCallbacks::onDismissFindContactsBannerClicked, onClickCallbacks::onFindContactsClicked)
     ContactSelectionListModels.registerRefreshContacts(this, onClickCallbacks::onRefreshContactsClicked)
@@ -51,7 +51,7 @@ class ContactSelectionListAdapter(
     override fun getMappingModel(arbitrary: ContactSearchData.Arbitrary): MappingModel<*> {
       return when (ContactSelectionListModels.ArbitraryRow.fromCode(arbitrary.type)) {
         ContactSelectionListModels.ArbitraryRow.NEW_GROUP -> NewGroupModel()
-        ContactSelectionListModels.ArbitraryRow.INVITE_TO_SIGNAL -> InviteToSignalModel()
+        ContactSelectionListModels.ArbitraryRow.INVITE_TO_PIRTCH -> InviteToPirtchModel()
         ContactSelectionListModels.ArbitraryRow.MORE_HEADING -> MoreHeaderModel()
         ContactSelectionListModels.ArbitraryRow.REFRESH_CONTACTS -> RefreshContactsModel()
         ContactSelectionListModels.ArbitraryRow.FIND_CONTACTS -> FindContactsModel()
@@ -64,7 +64,7 @@ class ContactSelectionListAdapter(
 
   interface OnContactSelectionClick : ClickCallbacks {
     fun onNewGroupClicked()
-    fun onInviteToSignalClicked()
+    fun onInviteToPirtchClicked()
     fun onRefreshContactsClicked()
     fun onFindContactsClicked()
     fun onDismissFindContactsBannerClicked()

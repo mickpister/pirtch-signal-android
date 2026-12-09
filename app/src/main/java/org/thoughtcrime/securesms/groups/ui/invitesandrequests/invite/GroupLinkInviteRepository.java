@@ -4,11 +4,11 @@ import android.content.Context;
 
 import androidx.annotation.NonNull;
 
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.groups.GroupChangeBusyException;
-import org.signal.core.util.groups.GroupChangeFailedException;
-import org.signal.core.util.groups.GroupInsufficientRightsException;
-import org.signal.core.util.groups.GroupNotAMemberException;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.groups.GroupChangeBusyException;
+import org.pirtch.core.util.groups.GroupChangeFailedException;
+import org.pirtch.core.util.groups.GroupInsufficientRightsException;
+import org.pirtch.core.util.groups.GroupNotAMemberException;
 import org.thoughtcrime.securesms.groups.GroupId;
 import org.thoughtcrime.securesms.groups.GroupManager;
 import org.thoughtcrime.securesms.groups.v2.GroupInviteLinkUrl;
@@ -27,7 +27,7 @@ final class GroupLinkInviteRepository {
   }
 
   void enableGroupInviteLink(boolean requireMemberApproval, @NonNull AsynchronousCallback.WorkerThread<GroupInviteLinkUrl, EnableInviteLinkError> callback) {
-    SignalExecutors.UNBOUNDED.execute(() -> {
+    PirtchExecutors.UNBOUNDED.execute(() -> {
       try {
         GroupInviteLinkUrl groupInviteLinkUrl = GroupManager.setGroupLinkEnabledState(context,
                                                                                       groupId,

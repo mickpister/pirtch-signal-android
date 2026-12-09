@@ -5,7 +5,7 @@ import androidx.annotation.NonNull;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.xbill.DNS.ARecord;
 import org.xbill.DNS.Lookup;
 import org.xbill.DNS.Record;

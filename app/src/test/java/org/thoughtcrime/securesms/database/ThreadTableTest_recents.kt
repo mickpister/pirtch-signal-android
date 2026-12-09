@@ -11,10 +11,10 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.CursorUtil
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.CursorUtil
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
 
@@ -37,7 +37,7 @@ class ThreadTableTest_recents {
   fun getRecentConversationList_excludes_blocked_recipients() {
     createActiveThreadFor(recipientId)
 
-    SignalDatabase.recipients.setBlocked(recipientId, true, 0)
+    PirtchDatabase.recipients.setBlocked(recipientId, true, 0)
 
     assertFalse(recipientId in getRecentConversationRecipients(limit = 10))
   }
@@ -46,20 +46,20 @@ class ThreadTableTest_recents {
   fun getRecentConversationList_excludes_hidden_recipients() {
     createActiveThreadFor(recipientId)
 
-    SignalDatabase.recipients.markHidden(recipientId)
+    PirtchDatabase.recipients.markHidden(recipientId)
 
     assertFalse(recipientId in getRecentConversationRecipients(limit = 10))
   }
 
   private fun createActiveThreadFor(id: RecipientId) {
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(id))
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(id))
     recipients.insertOutgoingMessage(id)
-    SignalDatabase.threads.update(threadId, true)
+    PirtchDatabase.threads.update(threadId, true)
   }
 
   @Suppress("SameParameterValue")
   private fun getRecentConversationRecipients(limit: Int = 10): Set<RecipientId> {
-    return SignalDatabase.threads
+    return PirtchDatabase.threads
       .getRecentConversationList(limit = limit, includeInactiveGroups = false, individualsOnly = false, groupsOnly = false, hideV1Groups = false, hideSms = false, hideSelf = false)
       .use { cursor ->
         buildSet {

@@ -7,15 +7,15 @@ import android.text.SpannableString
 import io.reactivex.rxjava3.core.Maybe
 import io.reactivex.rxjava3.schedulers.Schedulers
 import kotlinx.coroutines.withContext
-import org.signal.core.models.media.Media
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Base64
-import org.signal.core.util.StreamUtil
-import org.signal.core.util.concurrent.MaybeCompat
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.components.location.SignalPlace
+import org.pirtch.core.models.media.Media
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.StreamUtil
+import org.pirtch.core.util.concurrent.MaybeCompat
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.components.location.PirtchPlace
 import org.thoughtcrime.securesms.components.mention.MentionAnnotation
 import org.thoughtcrime.securesms.conversation.ConversationArgs
 import org.thoughtcrime.securesms.conversation.ConversationMessage
@@ -25,7 +25,7 @@ import org.thoughtcrime.securesms.database.DraftTable
 import org.thoughtcrime.securesms.database.DraftTable.Drafts
 import org.thoughtcrime.securesms.database.MentionUtil
 import org.thoughtcrime.securesms.database.MessageTypes
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.ThreadTable
 import org.thoughtcrime.securesms.database.adjustBodyRanges
 import org.thoughtcrime.securesms.database.model.Mention
@@ -36,7 +36,7 @@ import org.thoughtcrime.securesms.database.model.databaseprotos.BodyRangeList
 import org.thoughtcrime.securesms.database.withAttachments
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.keyboard.KeyboardUtil
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.mms.GifSlide
 import org.thoughtcrime.securesms.mms.ImageSlide
 import org.thoughtcrime.securesms.mms.PartAuthority
@@ -54,9 +54,9 @@ import java.util.concurrent.Executor
 
 class DraftRepository(
   private val context: Context = AppDependencies.application,
-  private val threadTable: ThreadTable = SignalDatabase.threads,
-  private val draftTable: DraftTable = SignalDatabase.drafts,
-  private val saveDraftsExecutor: Executor = SerialMonoLifoExecutor(SignalExecutors.BOUNDED),
+  private val threadTable: ThreadTable = PirtchDatabase.threads,
+  private val draftTable: DraftTable = PirtchDatabase.drafts,
+  private val saveDraftsExecutor: Executor = SerialMonoLifoExecutor(PirtchExecutors.BOUNDED),
   private val conversationArguments: ConversationArgs? = null
 ) {
 
@@ -78,7 +78,7 @@ class DraftRepository(
   @Suppress("ConvertTwoComparisonsToRangeCheck")
   private fun getShareOrDraftDataInternal(): Pair<ShareOrDraftData?, Drafts?>? {
     val sharedDataTimestamp: Long = conversationArguments?.shareDataTimestamp ?: -1
-    val lastShareDataTimestamp: Long = SignalStore.misc.lastProcessedShareDataTimestamp
+    val lastShareDataTimestamp: Long = PirtchStore.misc.lastProcessedShareDataTimestamp
     Log.d(TAG, "Shared this data at $sharedDataTimestamp and last processed share data at $lastShareDataTimestamp")
     if (sharedDataTimestamp > 0 && sharedDataTimestamp <= lastShareDataTimestamp) {
       Log.d(TAG, "Already processed this share data. Falling back to database drafts.")
@@ -88,7 +88,7 @@ class DraftRepository(
     }
 
     if (sharedDataTimestamp > 0) {
-      SignalStore.misc.lastProcessedShareDataTimestamp = sharedDataTimestamp
+      PirtchStore.misc.lastProcessedShareDataTimestamp = sharedDataTimestamp
     }
 
     val shareText = conversationArguments?.draftText
@@ -161,7 +161,7 @@ class DraftRepository(
       return ShareOrDraftData.SetEditMessage(messageEdit, draftText, clearQuote = drafts.none { it.type == DraftTable.Draft.QUOTE }) to drafts
     }
 
-    val location: SignalPlace? = drafts.firstOrNull { it.type == DraftTable.Draft.LOCATION }?.let { SignalPlace.deserialize(it.value) }
+    val location: PirtchPlace? = drafts.firstOrNull { it.type == DraftTable.Draft.LOCATION }?.let { PirtchPlace.deserialize(it.value) }
     if (location != null) {
       return ShareOrDraftData.SetLocation(location, draftText) to drafts
     }
@@ -180,7 +180,7 @@ class DraftRepository(
 
   fun deleteVoiceNoteDraftData(draft: DraftTable.Draft?) {
     if (draft != null) {
-      SignalExecutors.BOUNDED.execute {
+      PirtchExecutors.BOUNDED.execute {
         AppDependencies.blobs.delete(context, Uri.parse(draft.value).buildUpon().clearQuery().build())
       }
     }
@@ -195,7 +195,7 @@ class DraftRepository(
   }
 
   suspend fun saveQuoteDraftInAuthorChat(authorId: RecipientId, quoteId: Long): Long {
-    return withContext(SignalDispatchers.IO) {
+    return withContext(PirtchDispatchers.IO) {
       val threadId = threadTable.getOrCreateThreadIdFor(authorId, isGroup = false)
       val existingDrafts = draftTable.getDrafts(threadId)
       val drafts = if (existingDrafts.any { it.type == DraftTable.Draft.MESSAGE_EDIT }) {
@@ -246,23 +246,23 @@ class DraftRepository(
 
   private fun loadDraftQuoteInternal(serialized: String): ConversationMessage? {
     val quoteId: QuoteId = QuoteId.deserialize(context, serialized) ?: return null
-    val messageRecord: MessageRecord = SignalDatabase.messages.getMessageFor(quoteId.id, quoteId.author)?.let {
+    val messageRecord: MessageRecord = PirtchDatabase.messages.getMessageFor(quoteId.id, quoteId.author)?.let {
       if (it is MmsMessageRecord) {
-        it.withAttachments(SignalDatabase.attachments.getAttachmentsForMessage(it.id))
+        it.withAttachments(PirtchDatabase.attachments.getAttachmentsForMessage(it.id))
       } else {
         it
       }
     } ?: return null
 
-    val threadRecipient = requireNotNull(SignalDatabase.threads.getRecipientForThreadId(messageRecord.threadId))
+    val threadRecipient = requireNotNull(PirtchDatabase.threads.getRecipientForThreadId(messageRecord.threadId))
     return ConversationMessageFactory.createWithUnresolvedData(context, messageRecord, threadRecipient)
   }
 
   private fun loadDraftMessageEditInternal(serialized: String): ConversationMessage? {
     val messageId = MessageId.deserialize(serialized)
-    var messageRecord: MessageRecord = SignalDatabase.messages.getMessageRecordOrNull(messageId.id) ?: return null
+    var messageRecord: MessageRecord = PirtchDatabase.messages.getMessageRecordOrNull(messageId.id) ?: return null
     messageRecord = messageRecord.withAttachments()
-    val threadRecipient: Recipient = requireNotNull(SignalDatabase.threads.getRecipientForThreadId(messageRecord.threadId))
+    val threadRecipient: Recipient = requireNotNull(PirtchDatabase.threads.getRecipientForThreadId(messageRecord.threadId))
     if (messageRecord.hasTextSlide()) {
       val textSlide = messageRecord.requireTextSlide()
       if (textSlide.uri != null) {
@@ -287,7 +287,7 @@ class DraftRepository(
     data class StartSendMedia(val mediaList: List<Media>, val text: CharSequence?) : ShareOrDraftData
     data class SetMedia(val media: Uri, val mediaType: SlideFactory.MediaType, val text: CharSequence?) : ShareOrDraftData
     data class SetText(val text: CharSequence) : ShareOrDraftData
-    data class SetLocation(val location: SignalPlace, val draftText: CharSequence?) : ShareOrDraftData
+    data class SetLocation(val location: PirtchPlace, val draftText: CharSequence?) : ShareOrDraftData
     data class SetQuote(val quote: ConversationMessage, val draftText: CharSequence?) : ShareOrDraftData
     data class SetEditMessage(val messageEdit: ConversationMessage, val draftText: CharSequence?, val clearQuote: Boolean) : ShareOrDraftData
   }

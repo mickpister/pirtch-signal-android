@@ -7,15 +7,15 @@ package org.thoughtcrime.securesms.backup.v2.exporters
 
 import android.database.Cursor
 import okio.ByteString.Companion.toByteString
-import org.signal.archive.proto.DistributionList
-import org.signal.archive.proto.DistributionListItem
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
-import org.signal.core.util.requireBoolean
-import org.signal.core.util.requireLong
-import org.signal.core.util.requireNonNullString
-import org.signal.core.util.requireObject
-import org.signal.core.util.toByteArray
+import org.pirtch.archive.proto.DistributionList
+import org.pirtch.archive.proto.DistributionListItem
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.requireBoolean
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.requireNonNullString
+import org.pirtch.core.util.requireObject
+import org.pirtch.core.util.toByteArray
 import org.thoughtcrime.securesms.backup.v2.ArchiveRecipient
 import org.thoughtcrime.securesms.backup.v2.ExportOddities
 import org.thoughtcrime.securesms.backup.v2.ExportState
@@ -25,7 +25,7 @@ import org.thoughtcrime.securesms.database.DistributionListTables
 import org.thoughtcrime.securesms.database.model.DistributionListId
 import org.thoughtcrime.securesms.database.model.DistributionListPrivacyMode
 import org.thoughtcrime.securesms.database.model.DistributionListRecord
-import org.whispersystems.signalservice.api.push.DistributionId
+import org.whispersystems.pirtchservice.api.push.DistributionId
 import java.io.Closeable
 
 private val TAG = Log.tag(DistributionListArchiveExporter::class)

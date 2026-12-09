@@ -31,30 +31,30 @@ import androidx.core.graphics.withTranslation
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.rx3.await
 import kotlinx.coroutines.withContext
-import org.signal.appsettings.usernamelinks.UsernameQrCodeColorScheme
-import org.signal.core.ui.compose.QrCodeData
-import org.signal.core.ui.compose.drawQr
-import org.signal.core.ui.permissions.Permissions
+import org.pirtch.appsettings.usernamelinks.UsernameQrCodeColorScheme
+import org.pirtch.core.ui.compose.QrCodeData
+import org.pirtch.core.ui.compose.drawQr
+import org.pirtch.core.ui.permissions.Permissions
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.profiles.manage.UsernameRepository
 import org.thoughtcrime.securesms.profiles.manage.UsernameRepository.toLink
-import org.whispersystems.signalservice.api.push.UsernameLinkComponents
+import org.whispersystems.pirtchservice.api.push.UsernameLinkComponents
 import java.io.ByteArrayOutputStream
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * All of the storage, network and drawing work behind [UsernameLinkSettingsViewModel].
  */
 object UsernameLinkSettingsRepository {
 
-  fun getUsername(): String = SignalStore.account.username.orEmpty()
+  fun getUsername(): String = PirtchStore.account.username.orEmpty()
 
   /** The user's username link, or null if they don't have one yet. */
-  fun getUsernameLink(): String? = SignalStore.account.usernameLink?.toLink()
+  fun getUsernameLink(): String? = PirtchStore.account.usernameLink?.toLink()
 
-  fun getColorScheme(): UsernameQrCodeColorScheme = SignalStore.misc.usernameQrCodeColorScheme
+  fun getColorScheme(): UsernameQrCodeColorScheme = PirtchStore.misc.usernameQrCodeColorScheme
 
   fun hasCameraPermission(): Boolean = Permissions.hasAll(AppDependencies.application, Manifest.permission.CAMERA)
 
@@ -88,7 +88,7 @@ object UsernameLinkSettingsRepository {
         AppDependencies.blobs
           .forData(bytes)
           .withMimeType("image/png")
-          .withFileName("SignalUsernameQr.png")
+          .withFileName("PirtchUsernameQr.png")
           .createForSingleSessionInMemory()
       } finally {
         bitmap.recycle()
@@ -173,7 +173,7 @@ object UsernameLinkSettingsRepository {
       }
     }
 
-    // Draw the signal logo -- unfortunately can't have the normal QR code drawing handle it because it requires a composable ImageBitmap
+    // Draw the pirtch logo -- unfortunately can't have the normal QR code drawing handle it because it requires a composable ImageBitmap
     BitmapFactory.decodeResource(AppDependencies.application.resources, CoreUiR.drawable.qrcode_logo).also { logoBitmap ->
       val tintedPaint = Paint().apply {
         colorFilter = PorterDuffColorFilter(colorScheme.foregroundColor.toArgb(), PorterDuff.Mode.SRC_IN)

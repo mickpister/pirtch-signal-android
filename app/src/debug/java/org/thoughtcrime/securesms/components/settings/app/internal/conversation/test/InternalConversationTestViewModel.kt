@@ -6,8 +6,8 @@
 package org.thoughtcrime.securesms.components.settings.app.internal.conversation.test
 
 import androidx.lifecycle.ViewModel
-import org.signal.paging.PagedData
-import org.signal.paging.PagingConfig
+import org.pirtch.paging.PagedData
+import org.pirtch.paging.PagingConfig
 
 class InternalConversationTestViewModel : ViewModel() {
   private val generator = ConversationElementGenerator()

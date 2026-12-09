@@ -9,7 +9,7 @@ import io.reactivex.rxjava3.kotlin.subscribeBy
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
-import org.signal.paging.ProxyPagingController
+import org.pirtch.paging.ProxyPagingController
 import org.thoughtcrime.securesms.database.model.MessageId
 
 class StoryGroupReplyViewModel(storyId: Long, repository: StoryGroupReplyRepository) : ViewModel() {

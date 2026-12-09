@@ -1,14 +1,14 @@
 package org.thoughtcrime.securesms.database.helpers.migration
 
 import android.app.Application
-import org.signal.core.database.SqlUtil
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.logging.Log
-import org.signal.storage.keyvalue.PlainTextKeyValueStore
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.logging.Log
+import org.pirtch.storage.keyvalue.PlainTextKeyValueStore
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 
 @Suppress("ClassName")
-object V168_SingleMessageTableMigration : SignalDatabaseMigration {
+object V168_SingleMessageTableMigration : PirtchDatabaseMigration {
   private val TAG = Log.tag(V168_SingleMessageTableMigration::class.java)
 
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {

@@ -10,10 +10,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.navigateBack
-import org.signal.core.ui.compose.CollectActions
-import org.signal.core.util.AppUtil
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.core.ui.compose.CollectActions
+import org.pirtch.core.util.AppUtil
 
 /**
  * The remote config override screen, wired to its view model, leaving through [parentEventEmitter].

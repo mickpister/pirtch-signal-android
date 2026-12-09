@@ -6,11 +6,11 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import androidx.annotation.WorkerThread
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.PendingIntentFlags
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.PendingIntentFlags
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.conversation.ConversationIntents
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.IndividualSendJobV2
@@ -29,7 +29,7 @@ class ScheduledMessageManager(
     private val TAG = Log.tag(ScheduledMessageManager::class.java)
   }
 
-  private val messagesTable = SignalDatabase.messages
+  private val messagesTable = PirtchDatabase.messages
 
   init {
     scheduleIfNecessary()
@@ -55,7 +55,7 @@ class ScheduledMessageManager(
   override fun executeEvent(event: Event) {
     val scheduledMessagesToSend = messagesTable.getScheduledMessagesBefore(System.currentTimeMillis())
     for (record in scheduledMessagesToSend) {
-      val expiresIn = SignalDatabase.recipients.getExpiresInSeconds(record.toRecipient.id)
+      val expiresIn = PirtchDatabase.recipients.getExpiresInSeconds(record.toRecipient.id)
       val isNoteToSelf = record.toRecipient.isSelf
       if (messagesTable.clearScheduledStatus(record.threadId, record.id, expiresIn.seconds.inWholeMilliseconds, markUnread = isNoteToSelf)) {
         if (record.toRecipient.isPushGroup) {

@@ -10,15 +10,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.navigateBack
-import org.signal.core.ui.compose.ComposeFragment
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Rows
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.theme.SignalTheme
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.core.ui.compose.ComposeFragment
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.app.appSettingsRouter
 import org.thoughtcrime.securesms.stories.dialogs.StoryDialogs
@@ -44,7 +44,7 @@ fun InternalStoryDialogLauncherEntry(parentEventEmitter: (AppSettingsNavigationE
   val context = LocalContext.current
   val callback = remember(context, parentEventEmitter) { DefaultInternalStoryDialogLauncherCallback(context, parentEventEmitter) }
 
-  SignalTheme {
+  PirtchTheme {
     InternalStoryDialogLauncherScreen(
       callback = callback
     )
@@ -117,7 +117,7 @@ fun InternalStoryDialogLauncherScreen(
   Scaffolds.Settings(
     title = stringResource(R.string.preferences__internal_stories_dialog_launcher),
     onNavigationClick = callback::onNavigationClick,
-    navigationIcon = SignalIcons.ArrowStart.imageVector
+    navigationIcon = PirtchIcons.ArrowStart.imageVector
   ) { paddingValues ->
     LazyColumn(
       modifier = Modifier.padding(paddingValues)

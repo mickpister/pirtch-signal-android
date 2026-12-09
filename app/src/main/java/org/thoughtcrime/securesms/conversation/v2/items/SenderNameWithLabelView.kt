@@ -16,15 +16,15 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
-import org.signal.core.ui.util.ThemeUtil
-import org.signal.core.ui.util.ViewUtil
-import org.signal.core.util.dp
-import org.signal.core.util.isNotNullOrBlank
+import org.pirtch.core.ui.util.ThemeUtil
+import org.pirtch.core.ui.util.ViewUtil
+import org.pirtch.core.util.dp
+import org.pirtch.core.util.isNotNullOrBlank
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.emoji.EmojiTextView
 import org.thoughtcrime.securesms.groups.memberlabel.MemberLabel
 import org.thoughtcrime.securesms.util.visible
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Displays a sender and their member label. The XML version of [MemberLabelPill] used in conversations
@@ -92,7 +92,7 @@ class SenderNameWithLabelView(context: Context, attrs: AttributeSet? = null) : V
   }
 
   fun applyQuoteAuthorStyle() {
-    nameView.setTextAppearance(CoreUiR.style.Signal_Text_LabelLarge)
+    nameView.setTextAppearance(CoreUiR.style.Pirtch_Text_LabelLarge)
   }
 
   private fun presentLabel(label: MemberLabel) {

@@ -1,12 +1,12 @@
 package org.thoughtcrime.securesms.keyvalue
 
-import org.signal.storage.keyvalue.KeyValueStore
-import org.signal.storage.keyvalue.SignalStoreValues
+import org.pirtch.storage.keyvalue.KeyValueStore
+import org.pirtch.storage.keyvalue.PirtchStoreValues
 import org.thoughtcrime.securesms.conversation.colors.ChatColors
 import org.thoughtcrime.securesms.database.model.databaseprotos.ChatColor
 import java.io.IOException
 
-class ChatColorsValues internal constructor(store: KeyValueStore) : SignalStoreValues(store) {
+class ChatColorsValues internal constructor(store: KeyValueStore) : PirtchStoreValues(store) {
 
   companion object {
     private const val KEY_CHAT_COLORS = "chat_colors.chat_colors"

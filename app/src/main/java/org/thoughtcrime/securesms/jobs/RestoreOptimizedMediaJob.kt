@@ -5,13 +5,13 @@
 
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.backup.v2.ArchiveRestoreProgress
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.service.BackupMediaRestoreService
 
 /**
@@ -31,12 +31,12 @@ class RestoreOptimizedMediaJob private constructor(parameters: Parameters) : Job
 
     @JvmStatic
     fun enqueueIfNecessary() {
-      if (SignalStore.account.isLinkedDevice && SignalStore.backup.optimizeStorage) {
+      if (PirtchStore.account.isLinkedDevice && PirtchStore.backup.optimizeStorage) {
         Log.w(TAG, "Storage optimization is not supported on linked devices. Disabling and restoring all media.")
-        SignalStore.backup.optimizeStorage = false
+        PirtchStore.backup.optimizeStorage = false
       }
 
-      if (SignalStore.backup.backsUpMedia && !SignalStore.backup.optimizeStorage) {
+      if (PirtchStore.backup.backsUpMedia && !PirtchStore.backup.optimizeStorage) {
         AppDependencies.jobManager.add(RestoreOptimizedMediaJob())
       }
     }
@@ -51,17 +51,17 @@ class RestoreOptimizedMediaJob private constructor(parameters: Parameters) : Job
   )
 
   override fun run(): Result {
-    if (SignalStore.backup.optimizeStorage && !SignalStore.backup.userManuallySkippedMediaRestore) {
+    if (PirtchStore.backup.optimizeStorage && !PirtchStore.backup.userManuallySkippedMediaRestore) {
       Log.i(TAG, "User is optimizing media and has not skipped restore, skipping.")
       return Result.success()
     }
 
-    if (!SignalStore.backup.optimizeStorage && SignalStore.backup.userManuallySkippedMediaRestore) {
+    if (!PirtchStore.backup.optimizeStorage && PirtchStore.backup.userManuallySkippedMediaRestore) {
       Log.i(TAG, "User is not optimizing media but elected to skip media restore, skipping.")
       return Result.success()
     }
 
-    val restorableAttachments = SignalDatabase.attachments.getRestorableOptimizedAttachments()
+    val restorableAttachments = PirtchDatabase.attachments.getRestorableOptimizedAttachments()
 
     if (restorableAttachments.isEmpty()) {
       return Result.success()

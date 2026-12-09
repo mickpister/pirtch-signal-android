@@ -22,11 +22,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import org.signal.appsettings.managestorage.StorageUsage
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.appsettings.managestorage.StorageUsage
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.StickerTables
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import java.io.File
@@ -40,7 +40,7 @@ import java.io.File
  */
 class StorageUsageRepository(
   private val context: Context = AppDependencies.application,
-  private val scope: CoroutineScope = CoroutineScope(SignalDispatchers.IO + SupervisorJob())
+  private val scope: CoroutineScope = CoroutineScope(PirtchDispatchers.IO + SupervisorJob())
 ) {
 
   companion object {
@@ -72,11 +72,11 @@ class StorageUsageRepository(
   private fun computeStorageUsage(): StorageUsage {
     val stopwatch = Stopwatch("storage-usage")
 
-    val media = SignalDatabase.media.getStorageBreakdown()
+    val media = PirtchDatabase.media.getStorageBreakdown()
     stopwatch.split("media")
 
-    val messages = context.getDatabasePath(SignalDatabase.DATABASE_NAME).parentFile?.listFiles()
-      ?.filter { it.name == SignalDatabase.DATABASE_NAME || it.name.startsWith("${SignalDatabase.DATABASE_NAME}-") }
+    val messages = context.getDatabasePath(PirtchDatabase.DATABASE_NAME).parentFile?.listFiles()
+      ?.filter { it.name == PirtchDatabase.DATABASE_NAME || it.name.startsWith("${PirtchDatabase.DATABASE_NAME}-") }
       ?.sumOf { it.sizeOnDisk() }
       ?: 0
     stopwatch.split("messages")

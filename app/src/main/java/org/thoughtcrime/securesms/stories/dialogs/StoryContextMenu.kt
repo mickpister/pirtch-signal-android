@@ -16,16 +16,16 @@ import com.bumptech.glide.load.Options
 import io.reactivex.rxjava3.core.Single
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.signal.core.util.Base64
-import org.signal.core.util.DimensionUnit
-import org.signal.core.util.bitmaps.BitmapUtil
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.DimensionUnit
+import org.pirtch.core.util.bitmaps.BitmapUtil
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.attachments.AttachmentSaver
 import org.thoughtcrime.securesms.components.menu.ActionItem
-import org.thoughtcrime.securesms.components.menu.SignalContextMenu
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.components.menu.PirtchContextMenu
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.MessageRecord
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord
 import org.thoughtcrime.securesms.database.model.databaseprotos.StoryTextPost
@@ -38,7 +38,7 @@ import org.thoughtcrime.securesms.util.DeleteDialog
 import org.thoughtcrime.securesms.util.MediaUtil
 import org.thoughtcrime.securesms.util.SaveAttachmentUtil
 import java.io.ByteArrayInputStream
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 object StoryContextMenu {
 
@@ -46,7 +46,7 @@ object StoryContextMenu {
 
   fun delete(context: Context, record: MessageRecord): Single<Boolean> {
     val recipient = record.toRecipient
-    val isGroupTerminated = recipient.isPushV2Group && !SignalDatabase.groups.isActive(recipient.requireGroupId())
+    val isGroupTerminated = recipient.isPushV2Group && !PirtchDatabase.groups.isActive(recipient.requireGroupId())
 
     return if (isGroupTerminated) {
       DeleteDialog.show(
@@ -260,8 +260,8 @@ object StoryContextMenu {
       )
     }
 
-    SignalContextMenu.Builder(anchorView, rootView)
-      .preferredHorizontalPosition(SignalContextMenu.HorizontalPosition.START)
+    PirtchContextMenu.Builder(anchorView, rootView)
+      .preferredHorizontalPosition(PirtchContextMenu.HorizontalPosition.START)
       .onDismiss {
         callbacks.onDismissed()
       }

@@ -1,11 +1,11 @@
 package org.thoughtcrime.securesms.profiles.edit.pnp
 
 import io.reactivex.rxjava3.core.Completable
-import org.signal.storage.keyvalue.PhoneNumberPrivacyValues
+import org.pirtch.storage.keyvalue.PhoneNumberPrivacyValues
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.ProfileUploadJob
 import org.thoughtcrime.securesms.jobs.RefreshAttributesJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
 
 /**
@@ -14,7 +14,7 @@ import org.thoughtcrime.securesms.storage.StorageSyncHelper
 class WhoCanFindMeByPhoneNumberRepository {
 
   fun getCurrentState(): WhoCanFindMeByPhoneNumberState {
-    return when (SignalStore.phoneNumberPrivacy.phoneNumberDiscoverabilityMode) {
+    return when (PirtchStore.phoneNumberPrivacy.phoneNumberDiscoverabilityMode) {
       PhoneNumberPrivacyValues.PhoneNumberDiscoverabilityMode.DISCOVERABLE -> WhoCanFindMeByPhoneNumberState.EVERYONE
       PhoneNumberPrivacyValues.PhoneNumberDiscoverabilityMode.NOT_DISCOVERABLE -> WhoCanFindMeByPhoneNumberState.NOBODY
       PhoneNumberPrivacyValues.PhoneNumberDiscoverabilityMode.UNDECIDED -> WhoCanFindMeByPhoneNumberState.EVERYONE
@@ -25,11 +25,11 @@ class WhoCanFindMeByPhoneNumberRepository {
     return Completable.fromAction {
       when (whoCanFindMeByPhoneNumberState) {
         WhoCanFindMeByPhoneNumberState.EVERYONE -> {
-          SignalStore.phoneNumberPrivacy.phoneNumberDiscoverabilityMode = PhoneNumberPrivacyValues.PhoneNumberDiscoverabilityMode.DISCOVERABLE
+          PirtchStore.phoneNumberPrivacy.phoneNumberDiscoverabilityMode = PhoneNumberPrivacyValues.PhoneNumberDiscoverabilityMode.DISCOVERABLE
         }
         WhoCanFindMeByPhoneNumberState.NOBODY -> {
-          SignalStore.phoneNumberPrivacy.phoneNumberSharingMode = PhoneNumberPrivacyValues.PhoneNumberSharingMode.NOBODY
-          SignalStore.phoneNumberPrivacy.phoneNumberDiscoverabilityMode = PhoneNumberPrivacyValues.PhoneNumberDiscoverabilityMode.NOT_DISCOVERABLE
+          PirtchStore.phoneNumberPrivacy.phoneNumberSharingMode = PhoneNumberPrivacyValues.PhoneNumberSharingMode.NOBODY
+          PirtchStore.phoneNumberPrivacy.phoneNumberDiscoverabilityMode = PhoneNumberPrivacyValues.PhoneNumberDiscoverabilityMode.NOT_DISCOVERABLE
         }
       }
 

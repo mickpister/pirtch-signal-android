@@ -17,7 +17,7 @@
         android:layout_height="wrap_content"
         android:gravity="center"
         android:text="@string/OldDeviceTransferComplete__go_to_your_new_device"
-        android:textAppearance="@style/Signal.Text.Headline.Registration"
+        android:textAppearance="@style/Pirtch.Text.Headline.Registration"
         app:layout_constraintBottom_toTopOf="@+id/old_device_trasnfer_complete_fragment_subtitle"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -32,8 +32,8 @@
         android:layout_marginTop="@dimen/transfer_item_spacing"
         android:layout_marginBottom="8dp"
         android:gravity="center"
-        android:text="@string/OldDeviceTransferComplete__your_signal_data_has_Been_transferred_to_your_new_device"
-        android:textAppearance="@style/TextAppearance.Signal.Body1"
+        android:text="@string/OldDeviceTransferComplete__your_pirtch_data_has_Been_transferred_to_your_new_device"
+        android:textAppearance="@style/TextAppearance.Pirtch.Body1"
         app:layout_constraintBottom_toTopOf="@+id/old_device_trasnfer_complete_fragment_success"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -53,7 +53,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/old_device_transfer_complete_fragment_close"
-        style="@style/Signal.Widget.Button.Large.Secondary"
+        style="@style/Pirtch.Widget.Button.Large.Secondary"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/OldDeviceTransferComplete__close"

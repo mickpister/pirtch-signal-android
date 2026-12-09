@@ -16,16 +16,16 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.thoughtcrime.securesms.database.CallTable
-import org.thoughtcrime.securesms.database.SignalDatabase
-import org.thoughtcrime.securesms.testing.SignalActivityRule
-import org.whispersystems.signalservice.internal.push.SyncMessage
+import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.testing.PirtchActivityRule
+import org.whispersystems.pirtchservice.internal.push.SyncMessage
 
 @Suppress("ClassName")
 @RunWith(AndroidJUnit4::class)
 class SyncMessageProcessorTest_callEvents {
 
   @get:Rule
-  val harness = SignalActivityRule(createGroup = true)
+  val harness = PirtchActivityRule(createGroup = true)
 
   private lateinit var messageHelper: MessageHelper
 
@@ -43,11 +43,11 @@ class SyncMessageProcessorTest_callEvents {
   fun givenADeletedCall_whenAcceptedSyncArrives_thenCallStaysDeleted() {
     val callId = 1L
     val peer = messageHelper.alice
-    SignalDatabase.calls.insertDeletedCallFromSyncEvent(callId, peer, CallTable.Type.VIDEO_CALL, CallTable.Direction.INCOMING, System.currentTimeMillis())
+    PirtchDatabase.calls.insertDeletedCallFromSyncEvent(callId, peer, CallTable.Type.VIDEO_CALL, CallTable.Direction.INCOMING, System.currentTimeMillis())
 
     messageHelper.syncCallEvent(callId, System.currentTimeMillis(), peer, SyncMessage.CallEvent.Type.VIDEO_CALL, SyncMessage.CallEvent.Direction.INCOMING, SyncMessage.CallEvent.Event.ACCEPTED)
 
-    val call = SignalDatabase.calls.getCallById(callId, peer)!!
+    val call = PirtchDatabase.calls.getCallById(callId, peer)!!
     assertThat(call.event).isEqualTo(CallTable.Event.DELETE)
     assertThat(call.messageId).isNull()
   }
@@ -56,11 +56,11 @@ class SyncMessageProcessorTest_callEvents {
   fun givenADeletedCall_whenNotAcceptedSyncArrives_thenCallStaysDeleted() {
     val callId = 1L
     val peer = messageHelper.alice
-    SignalDatabase.calls.insertDeletedCallFromSyncEvent(callId, peer, CallTable.Type.VIDEO_CALL, CallTable.Direction.INCOMING, System.currentTimeMillis())
+    PirtchDatabase.calls.insertDeletedCallFromSyncEvent(callId, peer, CallTable.Type.VIDEO_CALL, CallTable.Direction.INCOMING, System.currentTimeMillis())
 
     messageHelper.syncCallEvent(callId, System.currentTimeMillis(), peer, SyncMessage.CallEvent.Type.VIDEO_CALL, SyncMessage.CallEvent.Direction.INCOMING, SyncMessage.CallEvent.Event.NOT_ACCEPTED)
 
-    val call = SignalDatabase.calls.getCallById(callId, peer)!!
+    val call = PirtchDatabase.calls.getCallById(callId, peer)!!
     assertThat(call.event).isEqualTo(CallTable.Event.DELETE)
     assertThat(call.messageId).isNull()
   }
@@ -69,24 +69,24 @@ class SyncMessageProcessorTest_callEvents {
   fun givenADeletedCall_whenDeleteSyncArrives_thenCallStaysDeleted() {
     val callId = 1L
     val peer = messageHelper.alice
-    SignalDatabase.calls.insertDeletedCallFromSyncEvent(callId, peer, CallTable.Type.VIDEO_CALL, CallTable.Direction.INCOMING, System.currentTimeMillis())
+    PirtchDatabase.calls.insertDeletedCallFromSyncEvent(callId, peer, CallTable.Type.VIDEO_CALL, CallTable.Direction.INCOMING, System.currentTimeMillis())
 
     messageHelper.syncCallEvent(callId, System.currentTimeMillis(), peer, SyncMessage.CallEvent.Type.VIDEO_CALL, SyncMessage.CallEvent.Direction.INCOMING, SyncMessage.CallEvent.Event.DELETE)
 
-    val call = SignalDatabase.calls.getCallById(callId, peer)!!
+    val call = PirtchDatabase.calls.getCallById(callId, peer)!!
     assertThat(call.event).isEqualTo(CallTable.Event.DELETE)
-    assertThat(SignalDatabase.calls.getOldestDeletionTimestamp()).isGreaterThan(0L)
+    assertThat(PirtchDatabase.calls.getOldestDeletionTimestamp()).isGreaterThan(0L)
   }
 
   @Test
   fun givenAnAcceptedCall_whenNotAcceptedSyncArrives_thenCallStaysAccepted() {
     val callId = 1L
     val peer = messageHelper.alice
-    SignalDatabase.calls.insertOneToOneCall(callId, System.currentTimeMillis(), peer, CallTable.Type.VIDEO_CALL, CallTable.Direction.INCOMING, CallTable.Event.ACCEPTED)
+    PirtchDatabase.calls.insertOneToOneCall(callId, System.currentTimeMillis(), peer, CallTable.Type.VIDEO_CALL, CallTable.Direction.INCOMING, CallTable.Event.ACCEPTED)
 
     messageHelper.syncCallEvent(callId, System.currentTimeMillis(), peer, SyncMessage.CallEvent.Type.VIDEO_CALL, SyncMessage.CallEvent.Direction.INCOMING, SyncMessage.CallEvent.Event.NOT_ACCEPTED)
 
-    val call = SignalDatabase.calls.getCallById(callId, peer)!!
+    val call = PirtchDatabase.calls.getCallById(callId, peer)!!
     assertThat(call.event).isEqualTo(CallTable.Event.ACCEPTED)
   }
 
@@ -94,11 +94,11 @@ class SyncMessageProcessorTest_callEvents {
   fun givenAMissedCall_whenAcceptedSyncArrives_thenCallIsAccepted() {
     val callId = 1L
     val peer = messageHelper.alice
-    SignalDatabase.calls.insertOneToOneCall(callId, System.currentTimeMillis(), peer, CallTable.Type.VIDEO_CALL, CallTable.Direction.INCOMING, CallTable.Event.MISSED)
+    PirtchDatabase.calls.insertOneToOneCall(callId, System.currentTimeMillis(), peer, CallTable.Type.VIDEO_CALL, CallTable.Direction.INCOMING, CallTable.Event.MISSED)
 
     messageHelper.syncCallEvent(callId, System.currentTimeMillis(), peer, SyncMessage.CallEvent.Type.VIDEO_CALL, SyncMessage.CallEvent.Direction.INCOMING, SyncMessage.CallEvent.Event.ACCEPTED)
 
-    val call = SignalDatabase.calls.getCallById(callId, peer)!!
+    val call = PirtchDatabase.calls.getCallById(callId, peer)!!
     assertThat(call.event).isEqualTo(CallTable.Event.ACCEPTED)
   }
 }

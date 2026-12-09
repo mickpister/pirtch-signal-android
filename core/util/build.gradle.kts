@@ -1,12 +1,12 @@
 plugins {
-  id("signal-library")
+  id("pirtch-library")
   id("com.squareup.wire")
   id("kotlin-parcelize")
   alias(libs.plugins.kotlinx.serialization)
 }
 
 android {
-  namespace = "org.signal.core.util"
+  namespace = "org.pirtch.core.util"
 }
 
 dependencies {

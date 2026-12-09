@@ -21,8 +21,8 @@
         android:paddingTop="1dp"
         android:paddingEnd="5.5dp"
         android:paddingBottom="1dp"
-        android:textAppearance="@style/Signal.Text.MaterialCaption"
-        android:textColor="@color/signal_light_colorBackground"
+        android:textAppearance="@style/Pirtch.Text.MaterialCaption"
+        android:textColor="@color/pirtch_light_colorBackground"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
@@ -40,6 +40,6 @@
         app:layout_constraintStart_toEndOf="@id/media_count_indicator_text"
         app:layout_constraintTop_toTopOf="parent"
         app:srcCompat="@drawable/symbol_chevron_right_24"
-        app:tint="@color/signal_colorOnSurface" />
+        app:tint="@color/pirtch_colorOnSurface" />
 
 </merge>

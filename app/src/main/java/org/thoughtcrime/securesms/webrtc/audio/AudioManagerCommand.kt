@@ -3,13 +3,13 @@ package org.thoughtcrime.securesms.webrtc.audio
 import android.net.Uri
 import android.os.Parcel
 import android.os.Parcelable
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.ParcelUtil
-import org.signal.core.util.readParcelableCompat
-import org.signal.core.util.readSerializableCompat
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.ParcelUtil
+import org.pirtch.core.util.readParcelableCompat
+import org.pirtch.core.util.readSerializableCompat
 
 /**
- * Commands that can be issued to [SignalAudioManager] to perform various tasks.
+ * Commands that can be issued to [PirtchAudioManager] to perform various tasks.
  *
  * Additional context: The audio management is tied closely with the Android audio and thus benefits from being
  * tied to the [org.thoughtcrime.securesms.service.webrtc.ActiveCallManager] lifecycle. Because of this, all
@@ -110,7 +110,7 @@ sealed class AudioManagerCommand : Parcelable {
     }
   }
 
-  class SetDefaultDevice(val recipientId: RecipientId?, val device: SignalAudioManager.AudioDevice, val clearUserEarpieceSelection: Boolean) : AudioManagerCommand() {
+  class SetDefaultDevice(val recipientId: RecipientId?, val device: PirtchAudioManager.AudioDevice, val clearUserEarpieceSelection: Boolean) : AudioManagerCommand() {
     override fun writeToParcel(parcel: Parcel, flags: Int) {
       parcel.writeParcelable(recipientId, flags)
       parcel.writeSerializable(device)
@@ -122,7 +122,7 @@ sealed class AudioManagerCommand : Parcelable {
       val CREATOR: Parcelable.Creator<SetDefaultDevice> = ParcelCheat { parcel ->
         SetDefaultDevice(
           recipientId = parcel.readParcelableCompat(RecipientId::class.java),
-          device = parcel.readSerializableCompat(SignalAudioManager.AudioDevice::class.java)!!,
+          device = parcel.readSerializableCompat(PirtchAudioManager.AudioDevice::class.java)!!,
           clearUserEarpieceSelection = ParcelUtil.readBoolean(parcel)
         )
       }

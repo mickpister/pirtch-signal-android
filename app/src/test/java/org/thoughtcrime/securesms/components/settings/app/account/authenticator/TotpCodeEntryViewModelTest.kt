@@ -21,13 +21,13 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.signal.appsettings.account.TwoFactorMethod
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.appsettings.routes.PopUpTo
-import org.signal.appsettings.totpcodeentry.TotpCodeEntryEvent
-import org.signal.appsettings.totpcodeentry.TotpCodeEntryState.Error
-import org.signal.uicomponents.codeentryfield.CodeEntryFieldEvents
+import org.pirtch.appsettings.account.TwoFactorMethod
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.appsettings.routes.PopUpTo
+import org.pirtch.appsettings.totpcodeentry.TotpCodeEntryEvent
+import org.pirtch.appsettings.totpcodeentry.TotpCodeEntryState.Error
+import org.pirtch.uicomponents.codeentryfield.CodeEntryFieldEvents
 import org.thoughtcrime.securesms.testing.CoroutineDispatcherRule
 
 @OptIn(ExperimentalCoroutinesApi::class)

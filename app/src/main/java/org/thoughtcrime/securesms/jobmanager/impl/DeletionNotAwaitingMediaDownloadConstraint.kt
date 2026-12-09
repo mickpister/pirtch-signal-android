@@ -9,7 +9,7 @@ import android.app.job.JobInfo
 import org.thoughtcrime.securesms.backup.DeletionState
 import org.thoughtcrime.securesms.jobmanager.Constraint
 import org.thoughtcrime.securesms.jobmanager.ConstraintObserver
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 /**
  * When we are awaiting media download, we want to suppress the running of the
@@ -21,7 +21,7 @@ object DeletionNotAwaitingMediaDownloadConstraint : Constraint {
   const val KEY = "DeletionNotAwaitingMediaDownloadConstraint"
 
   override fun isMet(): Boolean {
-    return SignalStore.backup.deletionState != DeletionState.AWAITING_MEDIA_DOWNLOAD
+    return PirtchStore.backup.deletionState != DeletionState.AWAITING_MEDIA_DOWNLOAD
   }
 
   override fun getFactoryKey(): String = KEY

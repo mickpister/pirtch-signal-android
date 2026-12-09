@@ -5,11 +5,11 @@
 
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.util.logging.Log
-import org.signal.donations.PaymentSource
-import org.signal.donations.PaymentSourceType
-import org.signal.donations.StripeApi
-import org.signal.donations.StripeIntentAccessor
+import org.pirtch.core.util.logging.Log
+import org.pirtch.donations.PaymentSource
+import org.pirtch.donations.PaymentSourceType
+import org.pirtch.donations.StripeApi
+import org.pirtch.donations.StripeIntentAccessor
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository.toErrorSource
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository.toPaymentSourceType
@@ -18,11 +18,11 @@ import org.thoughtcrime.securesms.components.settings.app.subscription.errors.Do
 import org.thoughtcrime.securesms.components.settings.app.subscription.errors.toDonationError
 import org.thoughtcrime.securesms.components.settings.app.subscription.toProto
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobs.protos.InAppPaymentSetupJobData
-import org.whispersystems.signalservice.internal.push.exceptions.InAppPaymentProcessorError
+import org.whispersystems.pirtchservice.internal.push.exceptions.InAppPaymentProcessorError
 import java.io.IOException
 
 /**
@@ -88,7 +88,7 @@ abstract class InAppPaymentSetupJob(
       info("In REQUIRED_ACTION_COMPLETED state, performing post-3ds work.")
 
       info("Moving payment to TRANSACTING state.")
-      val freshPayment = SignalDatabase.inAppPayments.moveToTransacting(inAppPaymentId)!!
+      val freshPayment = PirtchDatabase.inAppPayments.moveToTransacting(inAppPaymentId)!!
 
       return try {
         performPostUserAction(freshPayment)
@@ -100,15 +100,15 @@ abstract class InAppPaymentSetupJob(
 
     try {
       info("Moving payment to TRANSACTING state.")
-      val freshPayment = SignalDatabase.inAppPayments.moveToTransacting(inAppPaymentId)!!
+      val freshPayment = PirtchDatabase.inAppPayments.moveToTransacting(inAppPaymentId)!!
 
       when (val action = performPreUserAction(freshPayment)) {
         is RequiredUserAction.StripeActionRequired -> {
           info("Stripe requires an action. Moving InAppPayment to REQUIRES_ACTION state.")
 
           val stripeSecure3DSAction = action.action
-          val freshInAppPayment = SignalDatabase.inAppPayments.getById(inAppPaymentId)!!
-          SignalDatabase.inAppPayments.update(
+          val freshInAppPayment = PirtchDatabase.inAppPayments.getById(inAppPaymentId)!!
+          PirtchDatabase.inAppPayments.update(
             inAppPayment = freshInAppPayment.copy(
               state = InAppPaymentTable.State.REQUIRES_ACTION,
               data = freshInAppPayment.data.newBuilder().stripeRequiresAction(
@@ -127,7 +127,7 @@ abstract class InAppPaymentSetupJob(
         }
 
         is RequiredUserAction.StripeActionNotRequired -> {
-          val iap = SignalDatabase.inAppPayments.getById(inAppPaymentId)!!
+          val iap = PirtchDatabase.inAppPayments.getById(inAppPaymentId)!!
           val withCompletionData = iap.copy(
             data = iap.data.newBuilder().stripeActionComplete(
               stripeActionComplete = InAppPaymentData.StripeActionCompleteState(
@@ -138,15 +138,15 @@ abstract class InAppPaymentSetupJob(
             ).build()
           )
 
-          SignalDatabase.inAppPayments.update(withCompletionData)
+          PirtchDatabase.inAppPayments.update(withCompletionData)
           return performPostUserAction(
             inAppPayment = withCompletionData
           )
         }
 
         is RequiredUserAction.PayPalActionRequired -> {
-          val freshInAppPayment = SignalDatabase.inAppPayments.getById(inAppPaymentId)!!
-          SignalDatabase.inAppPayments.update(
+          val freshInAppPayment = PirtchDatabase.inAppPayments.getById(inAppPaymentId)!!
+          PirtchDatabase.inAppPayments.update(
             inAppPayment = freshInAppPayment.copy(
               state = InAppPaymentTable.State.REQUIRES_ACTION,
               data = freshInAppPayment.data.newBuilder().payPalRequiresAction(
@@ -172,7 +172,7 @@ abstract class InAppPaymentSetupJob(
   abstract fun performPostUserAction(inAppPayment: InAppPaymentTable.InAppPayment): Result
 
   private fun getAndValidateInAppPayment(inAppPaymentId: InAppPaymentTable.InAppPaymentId): InAppPaymentTable.InAppPayment? {
-    val inAppPayment = SignalDatabase.inAppPayments.getById(inAppPaymentId)
+    val inAppPayment = PirtchDatabase.inAppPayments.getById(inAppPaymentId)
 
     val isValid: Boolean = if (inAppPayment?.state == InAppPaymentTable.State.CREATED || inAppPayment?.state == InAppPaymentTable.State.REQUIRED_ACTION_COMPLETED) {
       val isStripeAndHasStripeCompletionData = inAppPayment.data.paymentMethodType.toPaymentSourceType() is PaymentSourceType.Stripe && inAppPayment.data.stripeActionComplete != null
@@ -212,7 +212,7 @@ abstract class InAppPaymentSetupJob(
   protected fun awaitAuthorization(inAppPaymentId: InAppPaymentTable.InAppPaymentId, stripeIntentAccessor: StripeIntentAccessor, exception: IOException): Result {
     warning("Network failure after confirming intent. Deferring to InAppPaymentAuthCheckJob.", exception)
 
-    val freshPayment = SignalDatabase.inAppPayments.getById(inAppPaymentId)!!
+    val freshPayment = PirtchDatabase.inAppPayments.getById(inAppPaymentId)!!
     val waitingForAuth = InAppPaymentsRepository.toWaitingForAuthorization(freshPayment, stripeIntentAccessor.intentId, stripeIntentAccessor.intentClientSecret)
     if (waitingForAuth == null) {
       warning("Could not move payment to WAITING_FOR_AUTHORIZATION. Failing.")
@@ -220,7 +220,7 @@ abstract class InAppPaymentSetupJob(
       return Result.failure()
     }
 
-    SignalDatabase.inAppPayments.update(waitingForAuth)
+    PirtchDatabase.inAppPayments.update(waitingForAuth)
     InAppPaymentAuthCheckJob.enqueueIfNeeded()
     return Result.success()
   }
@@ -228,7 +228,7 @@ abstract class InAppPaymentSetupJob(
   protected fun handleFailure(inAppPaymentId: InAppPaymentTable.InAppPaymentId, exception: Exception) {
     warning("Failed to process transaction.", exception)
 
-    val freshPayment = SignalDatabase.inAppPayments.getById(inAppPaymentId)!!
+    val freshPayment = PirtchDatabase.inAppPayments.getById(inAppPaymentId)!!
 
     val donationError: DonationError = when (exception) {
       is DonationError -> exception
@@ -236,7 +236,7 @@ abstract class InAppPaymentSetupJob(
       else -> DonationError.genericBadgeRedemptionFailure(freshPayment.type.toErrorSource())
     }
 
-    SignalDatabase.inAppPayments.update(
+    PirtchDatabase.inAppPayments.update(
       freshPayment.copy(
         notified = false,
         state = InAppPaymentTable.State.END,

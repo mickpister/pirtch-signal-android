@@ -14,26 +14,26 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.signal.appsettings.account.AccountSettingsAction
-import org.signal.appsettings.account.AccountSettingsEvent
-import org.signal.appsettings.account.AccountSettingsState
-import org.signal.appsettings.account.AccountSettingsState.Dialog
-import org.signal.appsettings.account.AccountSettingsState.LoadState
-import org.signal.appsettings.account.AccountSettingsState.SignalLogin
-import org.signal.appsettings.account.TwoFactorMethod
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.appsettings.routes.navigateBack
-import org.signal.appsettings.routes.navigateTo
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.logging.Log
+import org.pirtch.appsettings.account.AccountSettingsAction
+import org.pirtch.appsettings.account.AccountSettingsEvent
+import org.pirtch.appsettings.account.AccountSettingsState
+import org.pirtch.appsettings.account.AccountSettingsState.Dialog
+import org.pirtch.appsettings.account.AccountSettingsState.LoadState
+import org.pirtch.appsettings.account.AccountSettingsState.PirtchLogin
+import org.pirtch.appsettings.account.TwoFactorMethod
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.appsettings.routes.navigateTo
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.service.TwoFactorMethodService
 import org.signal.libsignal.net.MfaKeyKind
 import org.signal.libsignal.net.RequestResult
-import org.signal.network.service.TwoFactorMethodService
 import org.thoughtcrime.securesms.lock.v2.PinKeyboardType
 import org.thoughtcrime.securesms.lock.v2.SvrConstants
-import org.thoughtcrime.securesms.net.SignalNetwork
-import org.signal.network.service.TwoFactorMethodService.TwoFactorMethod as ServiceTwoFactorMethod
+import org.thoughtcrime.securesms.net.PirtchNetwork
+import org.pirtch.network.service.TwoFactorMethodService.TwoFactorMethod as ServiceTwoFactorMethod
 
 /**
  * Drives the account settings screen shown on a primary device, which is where PIN, registration lock, and account
@@ -43,7 +43,7 @@ class AccountSettingsViewModel(
   private val parentEventEmitter: (AppSettingsNavigationEvent) -> Unit,
   private val accountRepository: AccountSettingsRepository,
   arePasskeysSupported: Boolean,
-  private val twoFactorMethodService: TwoFactorMethodService = SignalNetwork.twoFactorMethodService
+  private val twoFactorMethodService: TwoFactorMethodService = PirtchNetwork.twoFactorMethodService
 ) : EventDrivenViewModel<AccountSettingsEvent>(TAG, shouldLogEvents = true) {
 
   companion object {
@@ -94,10 +94,10 @@ class AccountSettingsViewModel(
         applyRegistrationLockConfirmed()
       }
       AccountSettingsEvent.AccountAndRecoveryClicked -> {
-        _actions.send(AccountSettingsAction.AuthenticateToViewSignalLoginDetails)
+        _actions.send(AccountSettingsAction.AuthenticateToViewPirtchLoginDetails)
       }
-      AccountSettingsEvent.SignalLoginDetailsAuthenticated -> {
-        parentEventEmitter.navigateTo(AppSettingsRoute.AccountRoute.SignalLoginDetails)
+      AccountSettingsEvent.PirtchLoginDetailsAuthenticated -> {
+        parentEventEmitter.navigateTo(AppSettingsRoute.AccountRoute.PirtchLoginDetails)
       }
       AccountSettingsEvent.AddTotpAppClicked -> {
         applyAddTotpAppClicked()
@@ -148,7 +148,7 @@ class AccountSettingsViewModel(
       AccountSettingsEvent.RequestAccountDataClicked -> {
         parentEventEmitter.navigateTo(AppSettingsRoute.AccountRoute.ExportAccountData)
       }
-      AccountSettingsEvent.UpdateSignalClicked -> {
+      AccountSettingsEvent.UpdatePirtchClicked -> {
         _actions.send(AccountSettingsAction.OpenPlayStore)
       }
       AccountSettingsEvent.ReRegisterClicked -> {
@@ -220,16 +220,16 @@ class AccountSettingsViewModel(
   }
 
   private suspend fun applyAddTotpAppClicked() {
-    val signalLogin = _state.value.signalLogin
+    val pirtchLogin = _state.value.pirtchLogin
     when {
-      signalLogin?.atMaxTotpApps == true -> _state.update { it.copy(dialog = Dialog.MaxTotpAppsReached) }
-      signalLogin?.atMaxTwoFactorMethods == true -> _state.update { it.copy(dialog = Dialog.MaxTwoFactorMethodsReached) }
+      pirtchLogin?.atMaxTotpApps == true -> _state.update { it.copy(dialog = Dialog.MaxTotpAppsReached) }
+      pirtchLogin?.atMaxTwoFactorMethods == true -> _state.update { it.copy(dialog = Dialog.MaxTwoFactorMethodsReached) }
       else -> _actions.send(AccountSettingsAction.AuthenticateToAddTotpApp)
     }
   }
 
   private suspend fun applyAddPasskeyClicked() {
-    if (_state.value.signalLogin?.atMaxTwoFactorMethods == true) {
+    if (_state.value.pirtchLogin?.atMaxTwoFactorMethods == true) {
       _state.update { it.copy(dialog = Dialog.MaxTwoFactorMethodsReached) }
     } else {
       _actions.send(AccountSettingsAction.AuthenticateToAddPasskey)
@@ -270,7 +270,7 @@ class AccountSettingsViewModel(
         clientDeprecated = accountRepository.isClientDeprecated(),
         isPhoneNumberless = isPhoneNumberless,
         // Held onto across refreshes so a resume doesn't drop the list back to its loading state.
-        signalLogin = if (isPhoneNumberless) it.signalLogin ?: SignalLogin(maxTotpApps = accountRepository.getMaxTotpApps(), maxTwoFactorMethods = accountRepository.getMaxTwoFactorMethods()) else null
+        pirtchLogin = if (isPhoneNumberless) it.pirtchLogin ?: PirtchLogin(maxTotpApps = accountRepository.getMaxTotpApps(), maxTwoFactorMethods = accountRepository.getMaxTwoFactorMethods()) else null
       )
     }
 
@@ -293,8 +293,8 @@ class AccountSettingsViewModel(
     }
 
     _state.update { state ->
-      val signalLogin = state.signalLogin ?: return@update state
-      state.copy(signalLogin = signalLogin.copy(twoFactorMethods = methods, loadState = loadState))
+      val pirtchLogin = state.pirtchLogin ?: return@update state
+      state.copy(pirtchLogin = pirtchLogin.copy(twoFactorMethods = methods, loadState = loadState))
     }
   }
 

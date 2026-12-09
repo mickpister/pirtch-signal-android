@@ -8,10 +8,10 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.setFragmentResult
 import androidx.fragment.app.viewModels
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.util.ViewUtil
-import org.signal.core.util.concurrent.LifecycleDisposable
-import org.signal.core.util.getParcelableCompat
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.util.ViewUtil
+import org.pirtch.core.util.concurrent.LifecycleDisposable
+import org.pirtch.core.util.getParcelableCompat
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.KeyboardEntryDialogFragment
 import org.thoughtcrime.securesms.reactions.any.ReactWithAnyEmojiBottomSheetDialogFragment
@@ -29,7 +29,7 @@ class StoryDirectReplyDialogFragment :
   private var isRequestingReactWithAny = false
   private var isReactClosingAfterSend = false
 
-  override val themeResId: Int = R.style.Theme_Signal_RoundedBottomSheet_Stories
+  override val themeResId: Int = R.style.Theme_Pirtch_RoundedBottomSheet_Stories
 
   private val viewModel: StoryDirectReplyViewModel by viewModels(
     factoryProducer = {

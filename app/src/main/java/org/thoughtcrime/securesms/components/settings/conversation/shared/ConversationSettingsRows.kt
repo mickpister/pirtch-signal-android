@@ -20,17 +20,17 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Rows
-import org.signal.core.ui.compose.Rows.TextAndLabel
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.emoji.EmojiText
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.Rows.TextAndLabel
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.emoji.EmojiText
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.avatar.AvatarImage
 import org.thoughtcrime.securesms.profiles.ProfileName
 import org.thoughtcrime.securesms.recipients.Recipient
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 private val LARGE_ICON_SIZE = 40.dp
 
@@ -53,7 +53,7 @@ fun LargeIconRow(
         modifier = Modifier
           .size(LARGE_ICON_SIZE)
           .alpha(if (enabled) 1f else Rows.DISABLED_ALPHA)
-          .background(color = SignalTheme.colors.colorSurface1, shape = CircleShape)
+          .background(color = PirtchTheme.colors.colorSurface1, shape = CircleShape)
       ) {
         Icon(
           painter = painterResource(icon),

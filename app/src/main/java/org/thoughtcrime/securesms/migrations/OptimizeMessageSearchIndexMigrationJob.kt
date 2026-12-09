@@ -1,6 +1,6 @@
 package org.thoughtcrime.securesms.migrations
 
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobs.OptimizeMessageSearchIndexJob
 

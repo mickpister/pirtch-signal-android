@@ -27,16 +27,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.compose.BottomSheets
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.ComposeBottomSheetDialogFragment
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.BottomSheets
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.ComposeBottomSheetDialogFragment
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Rows
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.jobs.BackupMessagesJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.signal.core.ui.R as CoreUiR
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Bottom sheet shown after a successful paid backup subscription from a storage upsell megaphone.
@@ -50,7 +50,7 @@ class BackupSetupCompleteBottomSheet : ComposeBottomSheetDialogFragment() {
   override fun SheetContent() {
     SetupCompleteSheetContent(
       onBackUpNowClick = { optimizeStorage ->
-        SignalStore.backup.optimizeStorage = optimizeStorage
+        PirtchStore.backup.optimizeStorage = optimizeStorage
         BackupMessagesJob.enqueue()
         dismissAllowingStateLoss()
       }
@@ -75,7 +75,7 @@ private fun SetupCompleteSheetContent(
     Spacer(modifier = Modifier.size(26.dp))
 
     Image(
-      imageVector = ImageVector.vectorResource(id = R.drawable.image_signal_backups_subscribed),
+      imageVector = ImageVector.vectorResource(id = R.drawable.image_pirtch_backups_subscribed),
       contentDescription = null,
       modifier = Modifier
         .size(80.dp)

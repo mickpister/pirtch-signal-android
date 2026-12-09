@@ -6,8 +6,8 @@
 package org.thoughtcrime.securesms.database
 
 import android.database.Cursor
-import org.signal.spinner.ColumnTransformer
-import org.signal.spinner.DefaultColumnTransformer
+import org.pirtch.spinner.ColumnTransformer
+import org.pirtch.spinner.DefaultColumnTransformer
 
 object IdPopupTransformer : ColumnTransformer {
 

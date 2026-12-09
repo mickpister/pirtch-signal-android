@@ -5,7 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@color/signal_colorSurface"
+    android:background="@color/pirtch_colorSurface"
     android:paddingTop="10dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -66,7 +66,7 @@
             android:background="?selectableItemBackgroundBorderless"
             app:force_outline="true"
             android:layout_gravity="bottom"
-            app:tint="@color/signal_colorOnSurface"
+            app:tint="@color/pirtch_colorOnSurface"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent" />
 
@@ -83,7 +83,7 @@
             android:inputType="textAutoCorrect|textCapSentences|textMultiLine"
             android:maxLines="3"
             android:paddingBottom="2dp"
-            android:textAppearance="@style/Signal.Text.Body"
+            android:textAppearance="@style/Pirtch.Text.Body"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@id/emoji_toggle"
@@ -103,7 +103,7 @@
         android:padding="8dp"
         android:layout_marginEnd="16dp"
         android:visibility="gone"
-        app:backgroundTint="@color/signal_light_colorPrimary"
+        app:backgroundTint="@color/pirtch_light_colorPrimary"
         app:srcCompat="@drawable/ic_send_24"
         app:layout_constraintBottom_toBottomOf="@+id/bubble"
         app:layout_constraintEnd_toEndOf="parent"/>

@@ -1,7 +1,7 @@
 package org.thoughtcrime.securesms.conversation.colors
 
 import androidx.compose.ui.graphics.toArgb
-import org.signal.core.ui.compose.theme.NameColors
+import org.pirtch.core.ui.compose.theme.NameColors
 
 /**
  * Namespaced collection of supported bubble colors and name colors.

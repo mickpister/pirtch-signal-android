@@ -7,7 +7,7 @@ package org.thoughtcrime.securesms.components.settings.app.subscription.manage
 
 import android.widget.ProgressBar
 import android.widget.TextView
-import org.signal.core.util.money.FiatMoney
+import org.pirtch.core.util.money.FiatMoney
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.badges.BadgeImageView
 import org.thoughtcrime.securesms.badges.Badges

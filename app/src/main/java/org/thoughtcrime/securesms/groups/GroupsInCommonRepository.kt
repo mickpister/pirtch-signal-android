@@ -14,11 +14,11 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.rx3.asFlow
 import kotlinx.coroutines.withContext
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
-import org.signal.core.util.logging.logV
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.logging.logV
 import org.thoughtcrime.securesms.R
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.recipients.Recipient
 
 /**
@@ -34,7 +34,7 @@ object GroupsInCommonRepository {
   }
 
   suspend fun getGroupsInCommonCount(recipientId: RecipientId): Int = withContext(Dispatchers.Default) {
-    SignalDatabase.groups
+    PirtchDatabase.groups
       .getPushGroupsContainingMember(recipientId)
       .count { it.members.contains(Recipient.self().id) }
   }
@@ -62,7 +62,7 @@ object GroupsInCommonRepository {
   }
 
   private suspend fun getGroupsContainingRecipient(context: Context, recipientId: RecipientId): List<GroupInCommon> = withContext(Dispatchers.Default) {
-    SignalDatabase.groups
+    PirtchDatabase.groups
       .getPushGroupsContainingMember(recipientId)
       .asSequence()
       .filter { it.members.contains(Recipient.self().id) }

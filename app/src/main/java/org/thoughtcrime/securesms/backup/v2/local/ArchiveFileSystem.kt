@@ -15,21 +15,21 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.supervisorScope
-import org.signal.archive.local.ArchivedFilesReader
-import org.signal.core.models.backup.MediaName
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.androidx.DocumentFileInfo
-import org.signal.core.util.androidx.DocumentFileUtil
-import org.signal.core.util.androidx.DocumentFileUtil.OperationResult
-import org.signal.core.util.androidx.DocumentFileUtil.delete
-import org.signal.core.util.androidx.DocumentFileUtil.hasFile
-import org.signal.core.util.androidx.DocumentFileUtil.inputStream
-import org.signal.core.util.androidx.DocumentFileUtil.listFiles
-import org.signal.core.util.androidx.DocumentFileUtil.mkdirp
-import org.signal.core.util.androidx.DocumentFileUtil.newFile
-import org.signal.core.util.androidx.DocumentFileUtil.outputStream
-import org.signal.core.util.androidx.DocumentFileUtil.renameTo
-import org.signal.core.util.logging.Log
+import org.pirtch.archive.local.ArchivedFilesReader
+import org.pirtch.core.models.backup.MediaName
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.androidx.DocumentFileInfo
+import org.pirtch.core.util.androidx.DocumentFileUtil
+import org.pirtch.core.util.androidx.DocumentFileUtil.OperationResult
+import org.pirtch.core.util.androidx.DocumentFileUtil.delete
+import org.pirtch.core.util.androidx.DocumentFileUtil.hasFile
+import org.pirtch.core.util.androidx.DocumentFileUtil.inputStream
+import org.pirtch.core.util.androidx.DocumentFileUtil.listFiles
+import org.pirtch.core.util.androidx.DocumentFileUtil.mkdirp
+import org.pirtch.core.util.androidx.DocumentFileUtil.newFile
+import org.pirtch.core.util.androidx.DocumentFileUtil.outputStream
+import org.pirtch.core.util.androidx.DocumentFileUtil.renameTo
+import org.pirtch.core.util.logging.Log
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -51,8 +51,8 @@ class ArchiveFileSystem private constructor(private val context: Context, root: 
   companion object {
     val TAG = Log.tag(ArchiveFileSystem::class.java)
 
-    const val MAIN_DIRECTORY_NAME = "SignalBackups"
-    const val BACKUP_DIRECTORY_PREFIX: String = "signal-backup"
+    const val MAIN_DIRECTORY_NAME = "PirtchBackups"
+    const val BACKUP_DIRECTORY_PREFIX: String = "pirtch-backup"
     const val TEMP_BACKUP_DIRECTORY_SUFFIX: String = "tmp"
     private const val NO_MEDIA_FILE_NAME = ".nomedia"
 
@@ -100,7 +100,7 @@ class ArchiveFileSystem private constructor(private val context: Context, root: 
 
     @VisibleForTesting
     fun openForRestore(context: Context, root: DocumentFile): ArchiveFileSystem? {
-      if (root.findFile(MAIN_DIRECTORY_NAME) == null && !looksLikeSignalBackupsDirectory(root)) return null
+      if (root.findFile(MAIN_DIRECTORY_NAME) == null && !looksLikePirtchBackupsDirectory(root)) return null
       return try {
         ArchiveFileSystem(context, root, readOnly = true)
       } catch (e: IOException) {
@@ -110,14 +110,14 @@ class ArchiveFileSystem private constructor(private val context: Context, root: 
     }
 
     /**
-     * Returns true if [dir] appears to be a SignalBackups directory based on its expected internal
+     * Returns true if [dir] appears to be a PirtchBackups directory based on its expected internal
      * structure. We can't rely on the directory being named [MAIN_DIRECTORY_NAME], since users may
      * rename it or restore it into a differently-named folder (e.g. when transferring a backup
      * between devices). A directory is therefore considered a backups directory if it either matches
      * the expected name or directly contains the archive contents (a "files" subdirectory alongside
      * at least one snapshot directory).
      */
-    private fun looksLikeSignalBackupsDirectory(dir: DocumentFile): Boolean {
+    private fun looksLikePirtchBackupsDirectory(dir: DocumentFile): Boolean {
       if (dir.findFile("files") == null) {
         return false
       }
@@ -153,15 +153,15 @@ class ArchiveFileSystem private constructor(private val context: Context, root: 
     }
 
     /**
-     * Recursively delete the entire SignalBackups directory using parallelized SAF calls.
+     * Recursively delete the entire PirtchBackups directory using parallelized SAF calls.
      */
     @JvmStatic
     @JvmOverloads
-    fun deleteAll(signalBackupsDir: DocumentFile, progressListener: AllFilesProgressListener? = null) {
+    fun deleteAll(pirtchBackupsDir: DocumentFile, progressListener: AllFilesProgressListener? = null) {
       Log.i(TAG, "Deleting all backup data")
 
       val units = mutableListOf<DocumentFile>()
-      for (child in signalBackupsDir.listFiles()) {
+      for (child in pirtchBackupsDir.listFiles()) {
         if (child.isDirectory && child.name == "files") {
           units += child.listFiles()
         } else {
@@ -170,7 +170,7 @@ class ArchiveFileSystem private constructor(private val context: Context, root: 
       }
 
       if (units.isEmpty()) {
-        signalBackupsDir.delete()
+        pirtchBackupsDir.delete()
         return
       }
 
@@ -195,45 +195,45 @@ class ArchiveFileSystem private constructor(private val context: Context, root: 
         }
       }
 
-      for (child in signalBackupsDir.listFiles()) {
+      for (child in pirtchBackupsDir.listFiles()) {
         child.delete()
       }
-      signalBackupsDir.delete()
+      pirtchBackupsDir.delete()
 
       Log.d(TAG, "Deleted ${deleted.get()}/$total top-level units")
     }
   }
 
-  private val signalBackups: DocumentFile
+  private val pirtchBackups: DocumentFile
 
   /** File access to shared super-set of archive related files (e.g., media + attachments) */
   val filesFileSystem: FilesFileSystem
 
   /**
-   * True if this file system was opened directly from the SignalBackups directory itself (rather than its parent).
+   * True if this file system was opened directly from the PirtchBackups directory itself (rather than its parent).
    * In this case, the URI cannot be reused as a backup destination since we lack access to the parent directory.
    */
-  val isRootedAtSignalBackups: Boolean
+  val isRootedAtPirtchBackups: Boolean
 
   init {
     if (readOnly) {
       val child = root.findFile(MAIN_DIRECTORY_NAME)
       if (child != null) {
-        signalBackups = child
-        isRootedAtSignalBackups = false
-      } else if (looksLikeSignalBackupsDirectory(root)) {
-        signalBackups = root
-        isRootedAtSignalBackups = true
+        pirtchBackups = child
+        isRootedAtPirtchBackups = false
+      } else if (looksLikePirtchBackupsDirectory(root)) {
+        pirtchBackups = root
+        isRootedAtPirtchBackups = true
       } else {
-        throw IOException("SignalBackups directory not found in $root")
+        throw IOException("PirtchBackups directory not found in $root")
       }
-      val filesDirectory = signalBackups.findFile("files") ?: throw IOException("files directory not found in $signalBackups")
+      val filesDirectory = pirtchBackups.findFile("files") ?: throw IOException("files directory not found in $pirtchBackups")
       filesFileSystem = FilesFileSystem(context, filesDirectory, readOnly = true)
     } else {
-      isRootedAtSignalBackups = false
-      signalBackups = root.mkdirp(MAIN_DIRECTORY_NAME) ?: throw IOException("Unable to create main backups directory")
-      ensureNoMedia(signalBackups)
-      val filesDirectory = signalBackups.mkdirp("files") ?: throw IOException("Unable to create files directory")
+      isRootedAtPirtchBackups = false
+      pirtchBackups = root.mkdirp(MAIN_DIRECTORY_NAME) ?: throw IOException("Unable to create main backups directory")
+      ensureNoMedia(pirtchBackups)
+      val filesDirectory = pirtchBackups.mkdirp("files") ?: throw IOException("Unable to create files directory")
       filesFileSystem = FilesFileSystem(context, filesDirectory)
     }
   }
@@ -243,7 +243,7 @@ class ArchiveFileSystem private constructor(private val context: Context, root: 
    * previous catastrophic backup failures.
    */
   fun deleteOldTemporaryBackups() {
-    for (file in signalBackups.listFiles()) {
+    for (file in pirtchBackups.listFiles()) {
       if (file.isDirectory) {
         val name = file.name
         if (name != null && name.startsWith(BACKUP_DIRECTORY_PREFIX) && name.endsWith(TEMP_BACKUP_DIRECTORY_SUFFIX)) {
@@ -275,13 +275,13 @@ class ArchiveFileSystem private constructor(private val context: Context, root: 
     val timestamp = SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }.format(Date())
     val snapshotDirectoryName = "${BACKUP_DIRECTORY_PREFIX}-$timestamp"
 
-    if (signalBackups.hasFile(snapshotDirectoryName)) {
+    if (pirtchBackups.hasFile(snapshotDirectoryName)) {
       Log.w(TAG, "Backup directory already exists!")
       return null
     }
 
     val workingSnapshotDirectoryName = "$snapshotDirectoryName-$TEMP_BACKUP_DIRECTORY_SUFFIX"
-    val workingSnapshotDirectory = signalBackups.createDirectory(workingSnapshotDirectoryName) ?: return null
+    val workingSnapshotDirectory = pirtchBackups.createDirectory(workingSnapshotDirectoryName) ?: return null
 
     return SnapshotFileSystem(context, snapshotDirectoryName, workingSnapshotDirectoryName, workingSnapshotDirectory)
   }
@@ -293,14 +293,14 @@ class ArchiveFileSystem private constructor(private val context: Context, root: 
    */
   fun cleanupSnapshot(snapshotFileSystem: SnapshotFileSystem): Boolean {
     check(snapshotFileSystem.workingSnapshotDirectoryName.isNotEmpty()) { "Cannot call cleanup on unnamed snapshot" }
-    return signalBackups.findFile(snapshotFileSystem.workingSnapshotDirectoryName)?.delete() ?: false
+    return pirtchBackups.findFile(snapshotFileSystem.workingSnapshotDirectoryName)?.delete() ?: false
   }
 
   /**
    * List all snapshots found in this directory sorted by creation timestamp, newest first.
    */
   fun listSnapshots(): List<SnapshotInfo> {
-    return signalBackups
+    return pirtchBackups
       .listFiles()
       .asSequence()
       .filter { it.isDirectory }

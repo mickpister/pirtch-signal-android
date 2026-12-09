@@ -12,12 +12,12 @@ import android.os.SystemClock;
 import androidx.core.app.AlarmManagerCompat;
 import androidx.core.content.ContextCompat;
 
-import org.signal.core.util.PendingIntentFlags;
-import org.signal.core.util.logging.Log;
-import org.signal.core.util.SleepTimer;
+import org.pirtch.core.util.PendingIntentFlags;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.core.util.SleepTimer;
 
 import java.util.concurrent.ConcurrentSkipListSet;
-import org.signal.core.util.ServiceUtil;
+import org.pirtch.core.util.ServiceUtil;
 
 /**
  * A sleep timer that is based on elapsed realtime, so that it works properly, even in low-power sleep modes.

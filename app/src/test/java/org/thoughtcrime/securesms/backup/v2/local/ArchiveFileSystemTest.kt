@@ -33,7 +33,7 @@ class ArchiveFileSystemTest {
   @Test
   fun `openForRestore succeeds when given the parent directory`() {
     val parent = temporaryFolder.newFolder()
-    buildSignalBackupsStructure(parent)
+    buildPirtchBackupsStructure(parent)
 
     val result = ArchiveFileSystem.openForRestore(context, DocumentFile.fromFile(parent))
 
@@ -41,50 +41,50 @@ class ArchiveFileSystemTest {
   }
 
   @Test
-  fun `openForRestore isRootedAtSignalBackups is false when given the parent directory`() {
+  fun `openForRestore isRootedAtPirtchBackups is false when given the parent directory`() {
     val parent = temporaryFolder.newFolder()
-    buildSignalBackupsStructure(parent)
+    buildPirtchBackupsStructure(parent)
 
     val result = ArchiveFileSystem.openForRestore(context, DocumentFile.fromFile(parent))!!
 
-    assertThat(result.isRootedAtSignalBackups).isFalse()
+    assertThat(result.isRootedAtPirtchBackups).isFalse()
   }
 
   @Test
-  fun `openForRestore succeeds when given the SignalBackups directory directly`() {
+  fun `openForRestore succeeds when given the PirtchBackups directory directly`() {
     val parent = temporaryFolder.newFolder()
-    val signalBackups = buildSignalBackupsStructure(parent)
+    val pirtchBackups = buildPirtchBackupsStructure(parent)
 
-    val result = ArchiveFileSystem.openForRestore(context, DocumentFile.fromFile(signalBackups))
+    val result = ArchiveFileSystem.openForRestore(context, DocumentFile.fromFile(pirtchBackups))
 
     assertThat(result).isNotNull()
   }
 
   @Test
-  fun `openForRestore isRootedAtSignalBackups is true when given the SignalBackups directory directly`() {
+  fun `openForRestore isRootedAtPirtchBackups is true when given the PirtchBackups directory directly`() {
     val parent = temporaryFolder.newFolder()
-    val signalBackups = buildSignalBackupsStructure(parent)
+    val pirtchBackups = buildPirtchBackupsStructure(parent)
 
-    val result = ArchiveFileSystem.openForRestore(context, DocumentFile.fromFile(signalBackups))!!
+    val result = ArchiveFileSystem.openForRestore(context, DocumentFile.fromFile(pirtchBackups))!!
 
-    assertThat(result.isRootedAtSignalBackups).isTrue()
+    assertThat(result.isRootedAtPirtchBackups).isTrue()
   }
 
   @Test
-  fun `openForRestore isRootedAtSignalBackups is false when parent is named SignalBackups but contains a real SignalBackups subfolder`() {
-    val outerSignalBackups = temporaryFolder.newFolder(ArchiveFileSystem.MAIN_DIRECTORY_NAME)
-    buildSignalBackupsStructure(outerSignalBackups)
+  fun `openForRestore isRootedAtPirtchBackups is false when parent is named PirtchBackups but contains a real PirtchBackups subfolder`() {
+    val outerPirtchBackups = temporaryFolder.newFolder(ArchiveFileSystem.MAIN_DIRECTORY_NAME)
+    buildPirtchBackupsStructure(outerPirtchBackups)
 
-    val result = ArchiveFileSystem.openForRestore(context, DocumentFile.fromFile(outerSignalBackups))!!
+    val result = ArchiveFileSystem.openForRestore(context, DocumentFile.fromFile(outerPirtchBackups))!!
 
-    assertThat(result.isRootedAtSignalBackups).isFalse()
+    assertThat(result.isRootedAtPirtchBackups).isFalse()
   }
 
   @Test
-  fun `openForRestore returns null for a directory named SignalBackups without expected structure`() {
-    val fakeSignalBackups = temporaryFolder.newFolder(ArchiveFileSystem.MAIN_DIRECTORY_NAME)
+  fun `openForRestore returns null for a directory named PirtchBackups without expected structure`() {
+    val fakePirtchBackups = temporaryFolder.newFolder(ArchiveFileSystem.MAIN_DIRECTORY_NAME)
 
-    val result = ArchiveFileSystem.openForRestore(context, DocumentFile.fromFile(fakeSignalBackups))
+    val result = ArchiveFileSystem.openForRestore(context, DocumentFile.fromFile(fakePirtchBackups))
 
     assertThat(result).isNull()
   }
@@ -100,7 +100,7 @@ class ArchiveFileSystemTest {
 
   @Test
   fun `openForRestore succeeds when the archive lives in a differently-named directory`() {
-    val renamed = temporaryFolder.newFolder("Signal")
+    val renamed = temporaryFolder.newFolder("Pirtch")
     buildArchiveContents(renamed)
 
     val result = ArchiveFileSystem.openForRestore(context, DocumentFile.fromFile(renamed))
@@ -109,18 +109,18 @@ class ArchiveFileSystemTest {
   }
 
   @Test
-  fun `openForRestore isRootedAtSignalBackups is true for a differently-named archive directory`() {
-    val renamed = temporaryFolder.newFolder("Signal")
+  fun `openForRestore isRootedAtPirtchBackups is true for a differently-named archive directory`() {
+    val renamed = temporaryFolder.newFolder("Pirtch")
     buildArchiveContents(renamed)
 
     val result = ArchiveFileSystem.openForRestore(context, DocumentFile.fromFile(renamed))!!
 
-    assertThat(result.isRootedAtSignalBackups).isTrue()
+    assertThat(result.isRootedAtPirtchBackups).isTrue()
   }
 
   @Test
   fun `openForRestore returns null for a differently-named directory that only contains a files folder`() {
-    val renamed = temporaryFolder.newFolder("Signal")
+    val renamed = temporaryFolder.newFolder("Pirtch")
     renamed.resolve("files").mkdir()
 
     val result = ArchiveFileSystem.openForRestore(context, DocumentFile.fromFile(renamed))
@@ -129,12 +129,12 @@ class ArchiveFileSystemTest {
   }
 
   /**
-   * Creates the SignalBackups directory structure inside [parent] and returns the SignalBackups directory.
+   * Creates the PirtchBackups directory structure inside [parent] and returns the PirtchBackups directory.
    */
-  private fun buildSignalBackupsStructure(parent: java.io.File): java.io.File {
-    val signalBackups = parent.resolve(ArchiveFileSystem.MAIN_DIRECTORY_NAME).also { it.mkdir() }
-    signalBackups.resolve("files").mkdir()
-    return signalBackups
+  private fun buildPirtchBackupsStructure(parent: java.io.File): java.io.File {
+    val pirtchBackups = parent.resolve(ArchiveFileSystem.MAIN_DIRECTORY_NAME).also { it.mkdir() }
+    pirtchBackups.resolve("files").mkdir()
+    return pirtchBackups
   }
 
   /**

@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.backup.v2
 
-import org.signal.core.util.LongSerializer
+import org.pirtch.core.util.LongSerializer
 
 /**
  * Describes how often a users messages are backed up.

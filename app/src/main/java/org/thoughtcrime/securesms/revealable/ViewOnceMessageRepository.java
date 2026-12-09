@@ -4,11 +4,11 @@ import android.content.Context;
 
 import androidx.annotation.NonNull;
 
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.database.MessageTable;
 import org.thoughtcrime.securesms.database.NoSuchMessageException;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.jobs.MultiDeviceViewedUpdateJob;
@@ -24,11 +24,11 @@ class ViewOnceMessageRepository {
   private final MessageTable mmsDatabase;
 
   ViewOnceMessageRepository(@NonNull Context context) {
-    this.mmsDatabase = SignalDatabase.messages();
+    this.mmsDatabase = PirtchDatabase.messages();
   }
 
   void getMessage(long messageId, @NonNull Callback<Optional<MmsMessageRecord>> callback) {
-    SignalExecutors.BOUNDED.execute(() -> {
+    PirtchExecutors.BOUNDED.execute(() -> {
       try {
         MmsMessageRecord record = (MmsMessageRecord) mmsDatabase.getMessageRecord(messageId);
 

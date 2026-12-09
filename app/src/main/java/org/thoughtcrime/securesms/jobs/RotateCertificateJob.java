@@ -4,16 +4,16 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
 
-import org.signal.core.util.logging.Log;
-import org.signal.network.exceptions.NonSuccessfulResponseCodeException;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException;
 import org.thoughtcrime.securesms.jobmanager.Job;
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint;
 import org.thoughtcrime.securesms.jobmanager.impl.SealedSenderConstraint;
-import org.signal.storage.keyvalue.CertificateType;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
-import org.thoughtcrime.securesms.net.SignalNetwork;
+import org.pirtch.storage.keyvalue.CertificateType;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
+import org.thoughtcrime.securesms.net.PirtchNetwork;
 import org.thoughtcrime.securesms.util.ExceptionHelper;
-import org.whispersystems.signalservice.api.NetworkResultUtil;
+import org.whispersystems.pirtchservice.api.NetworkResultUtil;
 
 import java.io.IOException;
 import java.util.Collection;
@@ -54,20 +54,20 @@ public final class RotateCertificateJob extends BaseJob {
 
   @Override
   public void onRun() throws IOException {
-    if (!SignalStore.account().isRegistered()) {
+    if (!PirtchStore.account().isRegistered()) {
       Log.w(TAG, "Not yet registered. Ignoring.");
       return;
     }
 
-    if (SignalStore.account().isUnauthorizedReceived()) {
+    if (PirtchStore.account().isUnauthorizedReceived()) {
       Log.i(TAG, "No longer authorized. Ignoring.");
       return;
     }
 
     synchronized (RotateCertificateJob.class) {
-      Collection<CertificateType> certificateTypes = SignalStore.phoneNumberPrivacy()
+      Collection<CertificateType> certificateTypes = PirtchStore.phoneNumberPrivacy()
                                                                 .getAllCertificateTypes();
-      Collection<CertificateType> requiredTypes    = SignalStore.phoneNumberPrivacy()
+      Collection<CertificateType> requiredTypes    = PirtchStore.phoneNumberPrivacy()
                                                                 .getRequiredCertificateTypes();
 
       Log.i(TAG, "Rotating these certificates " + certificateTypes);
@@ -77,8 +77,8 @@ public final class RotateCertificateJob extends BaseJob {
 
         try {
           switch (certificateType) {
-            case ACI_AND_E164: certificate = NetworkResultUtil.toBasicLegacy(SignalNetwork.certificateApi().getSenderCertificate()); break;
-            case ACI_ONLY    : certificate = NetworkResultUtil.toBasicLegacy(SignalNetwork.certificateApi().getSenderCertificateForPhoneNumberPrivacy()); break;
+            case ACI_AND_E164: certificate = NetworkResultUtil.toBasicLegacy(PirtchNetwork.certificateApi().getSenderCertificate()); break;
+            case ACI_ONLY    : certificate = NetworkResultUtil.toBasicLegacy(PirtchNetwork.certificateApi().getSenderCertificateForPhoneNumberPrivacy()); break;
             default          : throw new AssertionError();
           }
         } catch (NonSuccessfulResponseCodeException e) {
@@ -90,7 +90,7 @@ public final class RotateCertificateJob extends BaseJob {
         }
 
         Log.i(TAG, String.format("Successfully got %s certificate", certificateType));
-        SignalStore.certificate()
+        PirtchStore.certificate()
                    .setUnidentifiedAccessCertificate(certificateType, certificate);
       }
     }
@@ -100,7 +100,7 @@ public final class RotateCertificateJob extends BaseJob {
 
   @WorkerThread
   public static void markRotated() {
-    SignalStore.certificate().setLastRotationTime(System.currentTimeMillis());
+    PirtchStore.certificate().setLastRotationTime(System.currentTimeMillis());
     SealedSenderConstraint.refresh();
   }
 

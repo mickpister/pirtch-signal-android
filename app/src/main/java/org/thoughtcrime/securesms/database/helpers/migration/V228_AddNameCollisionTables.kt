@@ -11,7 +11,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
 /**
  * Adds the tables for managing name collisions
  */
-object V228_AddNameCollisionTables : SignalDatabaseMigration {
+object V228_AddNameCollisionTables : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL(
       """

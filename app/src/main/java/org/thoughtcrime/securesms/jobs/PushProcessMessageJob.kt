@@ -2,13 +2,13 @@ package org.thoughtcrime.securesms.jobs
 
 import okio.ByteString
 import okio.ByteString.Companion.toByteString
-import org.signal.core.models.ServiceId
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.groups.GroupChangeBusyException
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.groups.GroupChangeBusyException
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.exceptions.PushNetworkException
 import org.signal.libsignal.protocol.message.CiphertextMessage
-import org.signal.network.exceptions.PushNetworkException
-import org.thoughtcrime.securesms.database.SignalDatabase.Companion.groups
+import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.groups
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.BackoffUtil
@@ -17,20 +17,20 @@ import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.messages.BatchCache
 import org.thoughtcrime.securesms.messages.MessageContentProcessor
 import org.thoughtcrime.securesms.messages.MessageDecryptor
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.groupId
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.groupId
 import org.thoughtcrime.securesms.recipients.RecipientIds
 import org.thoughtcrime.securesms.util.GroupUtil
-import org.thoughtcrime.securesms.util.SignalLocalMetrics
-import org.whispersystems.signalservice.api.crypto.EnvelopeMetadata
-import org.whispersystems.signalservice.api.crypto.protos.CompleteMessage
-import org.whispersystems.signalservice.api.groupsv2.NoCredentialForRedemptionTimeException
-import org.whispersystems.signalservice.internal.push.Content
-import org.whispersystems.signalservice.internal.push.Envelope
-import org.whispersystems.signalservice.internal.util.Util
+import org.thoughtcrime.securesms.util.PirtchLocalMetrics
+import org.whispersystems.pirtchservice.api.crypto.EnvelopeMetadata
+import org.whispersystems.pirtchservice.api.crypto.protos.CompleteMessage
+import org.whispersystems.pirtchservice.api.groupsv2.NoCredentialForRedemptionTimeException
+import org.whispersystems.pirtchservice.internal.push.Content
+import org.whispersystems.pirtchservice.internal.push.Envelope
+import org.whispersystems.pirtchservice.internal.util.Util
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 import kotlin.time.Duration.Companion.seconds
-import org.whispersystems.signalservice.api.crypto.protos.EnvelopeMetadata as EnvelopeMetadataProto
+import org.whispersystems.pirtchservice.api.crypto.protos.EnvelopeMetadata as EnvelopeMetadataProto
 
 class PushProcessMessageJob private constructor(
   parameters: Parameters,
@@ -130,7 +130,7 @@ class PushProcessMessageJob private constructor(
       return QUEUE_PREFIX + recipientId.toQueueKey()
     }
 
-    fun processOrDefer(messageProcessor: MessageContentProcessor, result: MessageDecryptor.Result.Success, localReceiveMetric: SignalLocalMetrics.MessageReceive, batchCache: BatchCache): PushProcessMessageJob? {
+    fun processOrDefer(messageProcessor: MessageContentProcessor, result: MessageDecryptor.Result.Success, localReceiveMetric: PirtchLocalMetrics.MessageReceive, batchCache: BatchCache): PushProcessMessageJob? {
       val groupContext = GroupUtil.getGroupContextIfPresent(result.content)
       val groupId = groupContext?.groupId
       var requireNetwork = false

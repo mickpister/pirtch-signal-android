@@ -11,8 +11,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.thoughtcrime.securesms.mediakeyboard.SignalEmojiPicker
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.thoughtcrime.securesms.mediakeyboard.PirtchEmojiPicker
 
 /**
  * Names notification profile [profileId], or a new one when it is [EditNotificationProfileViewModel.NEW_PROFILE], wired
@@ -34,6 +34,6 @@ fun EditNotificationProfileEntry(
   EditNotificationProfileScreen(
     state = state,
     onEvent = viewModel::onEvent,
-    emojiPicker = { onEmojiSelected -> SignalEmojiPicker(onEmojiSelected) }
+    emojiPicker = { onEmojiSelected -> PirtchEmojiPicker(onEmojiSelected) }
   )
 }

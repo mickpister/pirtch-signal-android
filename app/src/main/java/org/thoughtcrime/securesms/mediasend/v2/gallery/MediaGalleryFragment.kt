@@ -19,14 +19,14 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.map
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.ItemTouchHelper
-import org.signal.core.models.media.Media
-import org.signal.core.ui.WindowBreakpoint
-import org.signal.core.ui.getWindowBreakpoint
-import org.signal.core.ui.permissions.Permissions
-import org.signal.core.ui.util.StorageUtil
-import org.signal.core.ui.util.ViewUtil
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.permissions.PermissionCompat
+import org.pirtch.core.models.media.Media
+import org.pirtch.core.ui.WindowBreakpoint
+import org.pirtch.core.ui.getWindowBreakpoint
+import org.pirtch.core.ui.permissions.Permissions
+import org.pirtch.core.ui.util.StorageUtil
+import org.pirtch.core.ui.util.ViewUtil
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.permissions.PermissionCompat
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.recyclerview.GridDividerDecoration
 import org.thoughtcrime.securesms.conversation.ManageContextMenu
@@ -37,7 +37,7 @@ import org.thoughtcrime.securesms.util.adapter.mapping.MappingAdapter
 import org.thoughtcrime.securesms.util.fragments.requireListener
 import org.thoughtcrime.securesms.util.livedata.LiveDataUtil
 import org.thoughtcrime.securesms.util.visible
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Displays a collection of files and folders to the user to allow them to select
@@ -71,7 +71,7 @@ class MediaGalleryFragment : Fragment(R.layout.v2_media_gallery_fragment) {
   }
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-    viewStateLiveData = MutableLiveData(ViewState(chatColor = ContextCompat.getColor(requireContext(), CoreUiR.color.signal_light_colorPrimary)))
+    viewStateLiveData = MutableLiveData(ViewState(chatColor = ContextCompat.getColor(requireContext(), CoreUiR.color.pirtch_light_colorPrimary)))
     callbacks = requireListener()
     val binding = V2MediaGalleryFragmentBinding.bind(view)
 
@@ -252,7 +252,7 @@ class MediaGalleryFragment : Fragment(R.layout.v2_media_gallery_fragment) {
       } else {
         binding.mediaGalleryMissingPermissions.visible = true
         binding.mediaGalleryManageContainer.visible = false
-        binding.mediaGalleryPermissionText.text = getString(R.string.AttachmentKeyboard_Signal_needs_permission_to_show_your_photos_and_videos)
+        binding.mediaGalleryPermissionText.text = getString(R.string.AttachmentKeyboard_Pirtch_needs_permission_to_show_your_photos_and_videos)
         binding.mediaGalleryAllowAccess.text = getString(R.string.AttachmentKeyboard_allow_access)
         binding.mediaGalleryAllowAccess.setOnClickListener { requestRequiredPermissions() }
         shouldEnableScrolling = false
@@ -348,17 +348,17 @@ class MediaGalleryFragment : Fragment(R.layout.v2_media_gallery_fragment) {
       .ifNecessary()
       .onAnyResult { refreshMediaGallery() }
       .withPermanentDenialDialog(
-        getString(R.string.AttachmentManager_signal_requires_the_external_storage_permission_in_order_to_attach_photos_videos_or_audio),
+        getString(R.string.AttachmentManager_pirtch_requires_the_external_storage_permission_in_order_to_attach_photos_videos_or_audio),
         null,
-        R.string.AttachmentManager_signal_allow_storage,
-        R.string.AttachmentManager_signal_to_show_photos,
+        R.string.AttachmentManager_pirtch_allow_storage,
+        R.string.AttachmentManager_pirtch_to_show_photos,
         true,
         parentFragmentManager
       )
       .onSomeDenied {
         val deniedPermission = PermissionCompat.getRequiredPermissionsForDenial()
         if (it.containsAll(deniedPermission.toList())) {
-          Toast.makeText(requireContext(), R.string.AttachmentManager_signal_needs_storage_access, Toast.LENGTH_LONG).show()
+          Toast.makeText(requireContext(), R.string.AttachmentManager_pirtch_needs_storage_access, Toast.LENGTH_LONG).show()
         }
       }
       .execute()

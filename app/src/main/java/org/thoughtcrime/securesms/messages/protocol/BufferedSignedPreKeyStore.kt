@@ -1,11 +1,11 @@
 package org.thoughtcrime.securesms.messages.protocol
 
-import org.signal.core.models.ServiceId
+import org.pirtch.core.models.ServiceId
 import org.signal.libsignal.protocol.InvalidKeyIdException
 import org.signal.libsignal.protocol.state.SignedPreKeyRecord
 import org.signal.libsignal.protocol.state.SignedPreKeyStore
-import org.thoughtcrime.securesms.database.SignalDatabase
-import org.whispersystems.signalservice.api.SignalServiceAccountDataStore
+import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.whispersystems.pirtchservice.api.PirtchServiceAccountDataStore
 
 /**
  * An in-memory signed prekey store that is intended to be used temporarily while decrypting messages.
@@ -24,7 +24,7 @@ class BufferedSignedPreKeyStore(private val selfServiceId: ServiceId) : SignedPr
   @kotlin.jvm.Throws(InvalidKeyIdException::class)
   override fun loadSignedPreKey(id: Int): SignedPreKeyRecord {
     return store.computeIfAbsent(id) {
-      SignalDatabase.signedPreKeys.get(selfServiceId, id) ?: throw InvalidKeyIdException("Missing signed prekey with ID: $id")
+      PirtchDatabase.signedPreKeys.get(selfServiceId, id) ?: throw InvalidKeyIdException("Missing signed prekey with ID: $id")
     }
   }
 
@@ -32,7 +32,7 @@ class BufferedSignedPreKeyStore(private val selfServiceId: ServiceId) : SignedPr
     return if (hasLoadedAll) {
       store.values.toList()
     } else {
-      val records = SignalDatabase.signedPreKeys.getAll(selfServiceId)
+      val records = PirtchDatabase.signedPreKeys.getAll(selfServiceId)
       records.forEach { store[it.id] = it }
       hasLoadedAll = true
 
@@ -54,7 +54,7 @@ class BufferedSignedPreKeyStore(private val selfServiceId: ServiceId) : SignedPr
     removed += id
   }
 
-  fun flushToDisk(persistentStore: SignalServiceAccountDataStore) {
+  fun flushToDisk(persistentStore: PirtchServiceAccountDataStore) {
     for (id in removed) {
       persistentStore.removeSignedPreKey(id)
     }

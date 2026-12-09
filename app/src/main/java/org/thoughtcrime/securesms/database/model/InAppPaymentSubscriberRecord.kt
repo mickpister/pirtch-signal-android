@@ -5,10 +5,10 @@
 
 package org.thoughtcrime.securesms.database.model
 
-import org.signal.donations.InAppPaymentType
+import org.pirtch.donations.InAppPaymentType
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
-import org.whispersystems.signalservice.api.storage.IAPSubscriptionId
-import org.whispersystems.signalservice.api.subscriptions.SubscriberId
+import org.whispersystems.pirtchservice.api.storage.IAPSubscriptionId
+import org.whispersystems.pirtchservice.api.subscriptions.SubscriberId
 import java.util.Currency
 import java.util.concurrent.locks.Lock
 import java.util.concurrent.locks.ReentrantLock

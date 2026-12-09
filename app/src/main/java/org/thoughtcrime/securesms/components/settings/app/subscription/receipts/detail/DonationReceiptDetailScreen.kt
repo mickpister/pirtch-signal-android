@@ -28,16 +28,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.Dividers
-import org.signal.core.ui.compose.Rows
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.SignalPreviewWrapper
-import org.signal.core.ui.compose.horizontalGutters
-import org.signal.core.util.money.FiatMoney
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.Dividers
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.PirtchPreviewWrapper
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.horizontalGutters
+import org.pirtch.core.util.money.FiatMoney
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.app.subscription.receipts.labelRes
 import org.thoughtcrime.securesms.database.model.InAppPaymentReceiptRecord
@@ -45,7 +45,7 @@ import org.thoughtcrime.securesms.payments.FiatMoneyUtil
 import org.thoughtcrime.securesms.util.DateUtils
 import java.math.BigDecimal
 import java.util.Currency
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 @VisibleForTesting
 object DonationReceiptDetailTestTags {
@@ -65,7 +65,7 @@ fun DonationReceiptDetailScreen(
   Scaffolds.Settings(
     title = "",
     onNavigationClick = { onEvent(DonationReceiptDetailEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = PirtchIcons.ArrowStart.imageVector,
     modifier = modifier
   ) { paddingValues ->
     Column(
@@ -104,7 +104,7 @@ fun DonationReceiptDetailScreen(
 private fun LazyListScope.receiptDetails(record: InAppPaymentReceiptRecord) {
   item {
     Image(
-      painter = painterResource(CoreUiR.drawable.image_signal_logo_wordmark),
+      painter = painterResource(CoreUiR.drawable.image_pirtch_logo_wordmark),
       contentDescription = null,
       modifier = Modifier.fillMaxWidth()
     )
@@ -153,7 +153,7 @@ private fun LazyListScope.receiptDetails(record: InAppPaymentReceiptRecord) {
   }
 }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @DayNightPreviews
 @Composable
 private fun DonationReceiptDetailScreenPreview() {
@@ -170,7 +170,7 @@ private fun DonationReceiptDetailScreenPreview() {
   )
 }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @DayNightPreviews
 @Composable
 private fun DonationReceiptDetailScreenLoadingPreview() {

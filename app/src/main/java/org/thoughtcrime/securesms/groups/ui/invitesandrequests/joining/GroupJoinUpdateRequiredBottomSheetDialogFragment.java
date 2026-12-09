@@ -15,9 +15,9 @@ import androidx.fragment.app.FragmentManager;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 
 import org.thoughtcrime.securesms.R;
-import org.signal.core.ui.BottomSheetUtil;
-import org.signal.core.ui.util.ThemeUtil;
-import org.signal.core.util.PlayStoreUtil;
+import org.pirtch.core.ui.BottomSheetUtil;
+import org.pirtch.core.ui.util.ThemeUtil;
+import org.pirtch.core.util.PlayStoreUtil;
 import org.thoughtcrime.securesms.util.WindowUtil;
 
 public final class GroupJoinUpdateRequiredBottomSheetDialogFragment extends BottomSheetDialogFragment {
@@ -33,8 +33,8 @@ public final class GroupJoinUpdateRequiredBottomSheetDialogFragment extends Bott
   @Override
   public void onCreate(@Nullable Bundle savedInstanceState) {
     setStyle(DialogFragment.STYLE_NORMAL,
-             ThemeUtil.isDarkTheme(requireContext()) ? R.style.Theme_Signal_RoundedBottomSheet
-                                                     : R.style.Theme_Signal_RoundedBottomSheet_Light);
+             ThemeUtil.isDarkTheme(requireContext()) ? R.style.Theme_Pirtch_RoundedBottomSheet
+                                                     : R.style.Theme_Pirtch_RoundedBottomSheet_Light);
 
     super.onCreate(savedInstanceState);
   }
@@ -54,9 +54,9 @@ public final class GroupJoinUpdateRequiredBottomSheetDialogFragment extends Bott
   public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
     super.onViewCreated(view, savedInstanceState);
 
-    groupJoinTitle.setText(R.string.GroupJoinUpdateRequiredBottomSheetDialogFragment_update_signal_to_use_group_links);
+    groupJoinTitle.setText(R.string.GroupJoinUpdateRequiredBottomSheetDialogFragment_update_pirtch_to_use_group_links);
     groupJoinExplain.setText(R.string.GroupJoinUpdateRequiredBottomSheetDialogFragment_update_message);
-    groupJoinButton.setText(R.string.GroupJoinUpdateRequiredBottomSheetDialogFragment_update_signal);
+    groupJoinButton.setText(R.string.GroupJoinUpdateRequiredBottomSheetDialogFragment_update_pirtch);
     groupJoinButton.setOnClickListener(v -> {
       PlayStoreUtil.openPlayStoreOrOurApkDownloadPage(requireContext());
       dismiss();

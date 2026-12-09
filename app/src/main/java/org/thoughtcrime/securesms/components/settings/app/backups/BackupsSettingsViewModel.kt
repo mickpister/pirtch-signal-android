@@ -15,13 +15,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.appsettings.routes.navigateBack
-import org.signal.appsettings.routes.navigateTo
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.logging.Log
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.appsettings.routes.navigateTo
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.logging.Log
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
@@ -74,7 +74,7 @@ class BackupsSettingsViewModel(
       }
     }
 
-    viewModelScope.launch(SignalDispatchers.Default) {
+    viewModelScope.launch(PirtchDispatchers.Default) {
       repository.lastBackupTimeFlow().collect { lastBackupTime ->
         _state.update { it.copy(lastBackupAt = lastBackupTime.milliseconds) }
       }

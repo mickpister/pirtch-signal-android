@@ -8,11 +8,11 @@ package org.thoughtcrime.securesms.mediaoverview.v2
 import androidx.paging.PagingData
 import androidx.paging.insertSeparators
 import androidx.paging.map
-import org.signal.core.util.mebiBytes
-import org.signal.mediaoverview.MediaOverviewItem
-import org.signal.mediaoverview.MediaOverviewRow
-import org.signal.mediaoverview.MediaOverviewState.SectionHeader
-import org.signal.mediaoverview.MediaOverviewState.Sorting
+import org.pirtch.core.util.mebiBytes
+import org.pirtch.mediaoverview.MediaOverviewItem
+import org.pirtch.mediaoverview.MediaOverviewRow
+import org.pirtch.mediaoverview.MediaOverviewState.SectionHeader
+import org.pirtch.mediaoverview.MediaOverviewState.Sorting
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth

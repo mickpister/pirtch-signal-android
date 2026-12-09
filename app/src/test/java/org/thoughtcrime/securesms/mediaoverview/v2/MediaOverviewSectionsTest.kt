@@ -10,11 +10,11 @@ import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
 import org.junit.Test
-import org.signal.core.models.database.AttachmentId
-import org.signal.mediaoverview.MediaOverviewItem
-import org.signal.mediaoverview.MediaOverviewRow
-import org.signal.mediaoverview.MediaOverviewState.SectionHeader
-import org.signal.mediaoverview.MediaOverviewState.Sorting
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.mediaoverview.MediaOverviewItem
+import org.pirtch.mediaoverview.MediaOverviewRow
+import org.pirtch.mediaoverview.MediaOverviewState.SectionHeader
+import org.pirtch.mediaoverview.MediaOverviewState.Sorting
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneOffset

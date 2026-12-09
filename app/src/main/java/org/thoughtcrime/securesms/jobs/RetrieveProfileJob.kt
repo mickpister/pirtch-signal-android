@@ -4,32 +4,32 @@ import androidx.annotation.WorkerThread
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Base64.decode
-import org.signal.core.util.ExpiringProfileCredentialUtil
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.Util
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.crypto.InvalidCiphertextException
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Base64.decode
+import org.pirtch.core.util.ExpiringProfileCredentialUtil
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.crypto.InvalidCiphertextException
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.api.ProfileRepository
+import org.pirtch.network.api.ProfileRepository.IdProfilePair
+import org.pirtch.network.api.ProfileRepository.PirtchServiceProfileWithCredential
+import org.pirtch.network.api.ProfileRepository.ProfileFetchRequest
+import org.pirtch.network.api.ProfileRepository.ProfileFetchResult
 import org.signal.libsignal.protocol.IdentityKey
 import org.signal.libsignal.protocol.InvalidKeyException
 import org.signal.libsignal.zkgroup.profiles.ExpiringProfileKeyCredential
 import org.signal.libsignal.zkgroup.profiles.ProfileKey
-import org.signal.network.api.ProfileRepository
-import org.signal.network.api.ProfileRepository.IdProfilePair
-import org.signal.network.api.ProfileRepository.ProfileFetchRequest
-import org.signal.network.api.ProfileRepository.ProfileFetchResult
-import org.signal.network.api.ProfileRepository.SignalServiceProfileWithCredential
 import org.thoughtcrime.securesms.badges.Badges
 import org.thoughtcrime.securesms.crypto.ProfileKeyUtil
 import org.thoughtcrime.securesms.crypto.SealedSenderAccessUtil
 import org.thoughtcrime.securesms.database.GroupTable
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.database.RecipientTable.Companion.maskCapabilitiesToLong
 import org.thoughtcrime.securesms.database.RecipientTable.PhoneNumberSharingState
 import org.thoughtcrime.securesms.database.RecipientTable.SealedSenderAccessMode
-import org.thoughtcrime.securesms.database.SignalDatabase
 import org.thoughtcrime.securesms.database.model.IdentityRecord
 import org.thoughtcrime.securesms.database.model.RecipientRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
@@ -37,8 +37,8 @@ import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.JsonJobData
 import org.thoughtcrime.securesms.jobmanager.impl.DataRestoreConstraint
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.notifications.v2.ConversationId.Companion.forConversation
 import org.thoughtcrime.securesms.profiles.ProfileName
 import org.thoughtcrime.securesms.recipients.Recipient
@@ -48,8 +48,8 @@ import org.thoughtcrime.securesms.storage.StorageSyncHelper
 import org.thoughtcrime.securesms.transport.RetryLaterException
 import org.thoughtcrime.securesms.util.IdentityUtil
 import org.thoughtcrime.securesms.util.ProfileUtil
-import org.whispersystems.signalservice.api.crypto.ProfileCipher
-import org.whispersystems.signalservice.api.profiles.SignalServiceProfile
+import org.whispersystems.pirtchservice.api.crypto.ProfileCipher
+import org.whispersystems.pirtchservice.api.profiles.PirtchServiceProfile
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 import kotlin.time.Duration.Companion.hours
@@ -91,7 +91,7 @@ class RetrieveProfileJob private constructor(parameters: Parameters, private val
 
   @Throws(IOException::class, RetryLaterException::class)
   public override fun onRun() {
-    if (!SignalStore.account.isRegistered) {
+    if (!PirtchStore.account.isRegistered) {
       Log.w(TAG, "Unregistered. Skipping.")
       return
     }
@@ -101,7 +101,7 @@ class RetrieveProfileJob private constructor(parameters: Parameters, private val
     val now = System.currentTimeMillis().milliseconds
     val debounceThreshold = if (skipDebounce) null else now - PROFILE_FETCH_DEBOUNCE_TIME
     val unregisteredDebounceThreshold = if (skipDebounce) null else now - UNREGISTERED_PROFILE_FETCH_DEBOUNCE_TIME
-    val recipientsToFetch = SignalDatabase
+    val recipientsToFetch = PirtchDatabase
       .recipients
       .getRecordsForProfileFetch(recipientIds, debounceThreshold, unregisteredDebounceThreshold)
       .map { RecipientCreator.forRecord(it) }
@@ -135,12 +135,12 @@ class RetrieveProfileJob private constructor(parameters: Parameters, private val
 
     val response: ProfileFetchResult<RecipientId> = runBlocking {
       withContext(Dispatchers.IO) {
-        ProfileRepository(SignalNetwork.profileApi).fetchProfiles(requests)
+        ProfileRepository(PirtchNetwork.profileApi).fetchProfiles(requests)
       }
     }
     stopwatch.split("responses")
 
-    val localRecords = SignalDatabase.recipients.getExistingRecords(fetchingRecipientIds)
+    val localRecords = PirtchDatabase.recipients.getExistingRecords(fetchingRecipientIds)
     Log.d(TAG, "Fetched ${localRecords.size} existing records.")
     stopwatch.split("disk-fetch")
 
@@ -173,7 +173,7 @@ class RetrieveProfileJob private constructor(parameters: Parameters, private val
     Log.d(TAG, "Committing updates to " + updatedProfiles.size + " of " + response.successes.size + " retrieved profiles.")
     val avatarJobs = mutableListOf<RetrieveProfileAvatarJob>()
     updatedProfiles.chunked(150).forEach { list: List<IdProfilePair<RecipientId>> ->
-      SignalDatabase.runInTransaction {
+      PirtchDatabase.runInTransaction {
         for (idProfilePair in list) {
           process(recipientsById[idProfilePair.id]!!, idProfilePair.profileWithCredential, avatarJobs)
         }
@@ -181,23 +181,23 @@ class RetrieveProfileJob private constructor(parameters: Parameters, private val
     }
     stopwatch.split("process")
 
-    SignalDatabase.recipients.markProfilesFetched(successIds + response.unregistered, System.currentTimeMillis())
+    PirtchDatabase.recipients.markProfilesFetched(successIds + response.unregistered, System.currentTimeMillis())
     stopwatch.split("mark-fetched")
 
     if (newlyRegisteredIds.isNotEmpty()) {
       Log.i(TAG, "Marking " + newlyRegisteredIds.size + " users as registered.")
-      SignalDatabase.recipients.bulkUpdatedRegisteredStatus(newlyRegisteredIds, emptySet())
+      PirtchDatabase.recipients.bulkUpdatedRegisteredStatus(newlyRegisteredIds, emptySet())
     }
     if (response.unregistered.isNotEmpty()) {
       Log.i(TAG, "Marking ${response.unregistered.size} users as unregistered.")
-      SignalDatabase.recipients.markUnregistered(response.unregistered)
+      PirtchDatabase.recipients.markUnregistered(response.unregistered)
     }
     stopwatch.split("registered-update")
 
     if (response.verificationFailures.isNotEmpty()) {
       Log.i(TAG, "Removing profile keys for ${response.verificationFailures.size} users due to verification errors")
       for (recipientId in response.verificationFailures) {
-        SignalDatabase.recipients.clearProfileKeyData(recipientId)
+        PirtchDatabase.recipients.clearProfileKeyData(recipientId)
       }
     }
     stopwatch.split("verification-update")
@@ -243,8 +243,8 @@ class RetrieveProfileJob private constructor(parameters: Parameters, private val
   override fun onFailure() {}
 
   @Throws(InvalidCiphertextException::class, IOException::class)
-  private fun isUpdated(localRecipientRecord: RecipientRecord, remoteProfile: SignalServiceProfile, remoteExpiringProfileKeyCredential: ExpiringProfileKeyCredential?): Boolean {
-    if (localRecipientRecord.signalProfileAvatar != remoteProfile.avatar) {
+  private fun isUpdated(localRecipientRecord: RecipientRecord, remoteProfile: PirtchServiceProfile, remoteExpiringProfileKeyCredential: ExpiringProfileKeyCredential?): Boolean {
+    if (localRecipientRecord.pirtchProfileAvatar != remoteProfile.avatar) {
       return true
     }
 
@@ -273,7 +273,7 @@ class RetrieveProfileJob private constructor(parameters: Parameters, private val
     }
 
     val newProfileName = ProfileName.fromSerialized(ProfileUtil.decryptString(profileKey, remoteProfile.name))
-    if (localRecipientRecord.signalProfileName != newProfileName) {
+    if (localRecipientRecord.pirtchProfileName != newProfileName) {
       return true
     }
 
@@ -296,7 +296,7 @@ class RetrieveProfileJob private constructor(parameters: Parameters, private val
     return false
   }
 
-  private fun process(recipient: Recipient, profileAndCredential: SignalServiceProfileWithCredential, avatarJobs: MutableList<RetrieveProfileAvatarJob>) {
+  private fun process(recipient: Recipient, profileAndCredential: PirtchServiceProfileWithCredential, avatarJobs: MutableList<RetrieveProfileAvatarJob>) {
     val (profile, expiringCredential) = profileAndCredential
     val recipientProfileKey = ProfileKeyUtil.profileKeyOrNull(recipient.profileKey)
 
@@ -334,7 +334,7 @@ class RetrieveProfileJob private constructor(parameters: Parameters, private val
         clearSharedName = clearSharedName
       )
 
-      SignalDatabase.recipients.applyProfileUpdate(recipient.id, update)
+      PirtchDatabase.recipients.applyProfileUpdate(recipient.id, update)
       profileNameResult?.let { handleProfileNameSideEffects(recipient, it) }
     } else {
       val update = RecipientTable.ProfileUpdate(
@@ -343,7 +343,7 @@ class RetrieveProfileJob private constructor(parameters: Parameters, private val
         sealedSenderAccessMode = if (accessMode != recipient.sealedSenderAccessMode) accessMode else null
       )
 
-      SignalDatabase.recipients.applyProfileUpdate(recipient.id, update)
+      PirtchDatabase.recipients.applyProfileUpdate(recipient.id, update)
     }
 
     if (recipient.profileKey != null && profile.avatar != recipient.profileAvatar) {
@@ -371,7 +371,7 @@ class RetrieveProfileJob private constructor(parameters: Parameters, private val
       if (existingIdentityKey == identityKey) {
         if (syncConfirmedIdentityKey) {
           Log.i(TAG, "Server confirmed our identity key for ${recipient.id}. Syncing it so the conflicting peer record is replaced.")
-          SignalDatabase.recipients.markNeedsSync(recipient.id)
+          PirtchDatabase.recipients.markNeedsSync(recipient.id)
           StorageSyncHelper.scheduleSyncForDataChange()
         }
         return
@@ -428,8 +428,8 @@ class RetrieveProfileJob private constructor(parameters: Parameters, private val
 
       val previousName: PreviousName? = if (learnedFirstTime) {
         recipient.sharedName.takeUnless { it.isEmpty }?.let { PreviousName.SharedName(it.toString()) }
-          ?: SignalDatabase.recipients.getUsername(recipient.id)?.let { PreviousName.Username(it) }
-          ?: SignalDatabase.recipients.getE164sForIds(listOf(recipient.id)).firstOrNull()?.let { PreviousName.E164(it) }
+          ?: PirtchDatabase.recipients.getUsername(recipient.id)?.let { PreviousName.Username(it) }
+          ?: PirtchDatabase.recipients.getE164sForIds(listOf(recipient.id)).firstOrNull()?.let { PreviousName.E164(it) }
       } else {
         null
       }
@@ -490,9 +490,9 @@ class RetrieveProfileJob private constructor(parameters: Parameters, private val
       } else {
         Log.i(TAG, "Learned profile name for first time, inserting event")
         when (previous) {
-          is PreviousName.SharedName -> SignalDatabase.messages.insertLearnedProfileNameChangeMessage(recipient, sharedName = previous.sharedName)
-          is PreviousName.Username -> SignalDatabase.messages.insertLearnedProfileNameChangeMessage(recipient, username = previous.username)
-          is PreviousName.E164 -> SignalDatabase.messages.insertLearnedProfileNameChangeMessage(recipient, e164 = previous.e164)
+          is PreviousName.SharedName -> PirtchDatabase.messages.insertLearnedProfileNameChangeMessage(recipient, sharedName = previous.sharedName)
+          is PreviousName.Username -> PirtchDatabase.messages.insertLearnedProfileNameChangeMessage(recipient, username = previous.username)
+          is PreviousName.E164 -> PirtchDatabase.messages.insertLearnedProfileNameChangeMessage(recipient, e164 = previous.e164)
         }
       }
     }
@@ -510,7 +510,7 @@ class RetrieveProfileJob private constructor(parameters: Parameters, private val
 
       if (writeChangeEvent) {
         Log.i(TAG, "Writing a profile name change event for ${recipient.id}")
-        SignalDatabase.messages.insertProfileNameChangeMessages(recipient, remoteDisplayName, localDisplayName)
+        PirtchDatabase.messages.insertProfileNameChangeMessages(recipient, remoteDisplayName, localDisplayName)
       } else {
         Log.i(TAG, "Name changed, but wasn't relevant to write an event. blocked: ${recipient.isBlocked}, group: ${recipient.isGroup}, self: ${recipient.isSelf}, firstSet: ${localDisplayName.isEmpty()}, displayChange: ${remoteDisplayName != localDisplayName}")
       }
@@ -525,17 +525,17 @@ class RetrieveProfileJob private constructor(parameters: Parameters, private val
         !recipient.isSelf &&
         !recipient.isHidden
       ) {
-        val threadId = SignalDatabase.threads.getThreadIdFor(recipient.id)
+        val threadId = PirtchDatabase.threads.getThreadIdFor(recipient.id)
         if (threadId != null && !RecipientUtil.isMessageRequestAccepted(threadId, recipient)) {
-          SignalDatabase.nameCollisions.handleIndividualNameCollision(recipient.id)
+          PirtchDatabase.nameCollisions.handleIndividualNameCollision(recipient.id)
         }
       }
 
       if (writeChangeEvent || localDisplayName.isEmpty()) {
         AppDependencies.databaseObserver.notifyConversationListListeners()
-        val threadId = SignalDatabase.threads.getThreadIdFor(recipient.id)
+        val threadId = PirtchDatabase.threads.getThreadIdFor(recipient.id)
         if (threadId != null) {
-          SignalDatabase.runPostSuccessfulTransaction {
+          PirtchDatabase.runPostSuccessfulTransaction {
             AppDependencies.messageNotifier.updateNotification(context, forConversation(threadId))
           }
         }
@@ -623,7 +623,7 @@ class RetrieveProfileJob private constructor(parameters: Parameters, private val
         val recipient = Recipient.resolved(recipientId)
         when {
           recipient.isSelf -> includeSelf = true
-          recipient.isGroup -> combined += SignalDatabase.groups.getGroupMemberIds(recipient.requireGroupId(), GroupTable.MemberSet.FULL_MEMBERS_EXCLUDING_SELF)
+          recipient.isGroup -> combined += PirtchDatabase.groups.getGroupMemberIds(recipient.requireGroupId(), GroupTable.MemberSet.FULL_MEMBERS_EXCLUDING_SELF)
           else -> combined.add(recipientId)
         }
       }
@@ -653,20 +653,20 @@ class RetrieveProfileJob private constructor(parameters: Parameters, private val
      */
     @JvmStatic
     fun enqueueRoutineFetchIfNecessary() {
-      if (!SignalStore.registration.isRegistrationComplete || !SignalStore.account.isRegistered || SignalStore.account.aci == null) {
+      if (!PirtchStore.registration.isRegistrationComplete || !PirtchStore.account.isRegistered || PirtchStore.account.aci == null) {
         Log.i(TAG, "Registration not complete. Skipping.")
         return
       }
 
-      val timeSinceRefresh = System.currentTimeMillis() - SignalStore.misc.lastProfileRefreshTime
+      val timeSinceRefresh = System.currentTimeMillis() - PirtchStore.misc.lastProfileRefreshTime
       if (timeSinceRefresh < TimeUnit.HOURS.toMillis(12)) {
         Log.i(TAG, "Too soon to refresh. Did the last refresh $timeSinceRefresh ms ago.")
         return
       }
 
-      SignalExecutors.BOUNDED.execute {
+      PirtchExecutors.BOUNDED.execute {
         val current = System.currentTimeMillis()
-        val ids: List<RecipientId> = SignalDatabase.recipients.getRecipientsForRoutineProfileFetch(
+        val ids: List<RecipientId> = PirtchDatabase.recipients.getRecipientsForRoutineProfileFetch(
           lastInteractionThreshold = current - TimeUnit.DAYS.toMillis(30),
           lastProfileFetchThreshold = current - TimeUnit.DAYS.toMillis(1),
           limit = 50
@@ -679,7 +679,7 @@ class RetrieveProfileJob private constructor(parameters: Parameters, private val
           Log.i(TAG, "No recipients to refresh.")
         }
 
-        SignalStore.misc.lastProfileRefreshTime = System.currentTimeMillis()
+        PirtchStore.misc.lastProfileRefreshTime = System.currentTimeMillis()
       }
     }
   }

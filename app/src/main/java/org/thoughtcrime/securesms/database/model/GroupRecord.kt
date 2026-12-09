@@ -1,18 +1,18 @@
 package org.thoughtcrime.securesms.database.model
 
 import androidx.annotation.WorkerThread
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.storageservice.storage.protos.groups.AccessControl
+import org.pirtch.storageservice.storage.protos.groups.local.EnabledState
 import org.signal.libsignal.zkgroup.groups.GroupMasterKey
-import org.signal.storageservice.storage.protos.groups.AccessControl
-import org.signal.storageservice.storage.protos.groups.local.EnabledState
 import org.thoughtcrime.securesms.database.GroupTable
 import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.groups.GroupAccessControl
 import org.thoughtcrime.securesms.groups.GroupId
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
-import org.whispersystems.signalservice.api.groupsv2.DecryptedGroupUtil
-import org.whispersystems.signalservice.api.push.DistributionId
+import org.whispersystems.pirtchservice.api.groupsv2.DecryptedGroupUtil
+import org.whispersystems.pirtchservice.api.push.DistributionId
 import java.util.Optional
 
 class GroupRecord(
@@ -211,7 +211,7 @@ class GroupRecord(
     return if (hasV2GroupProperties) {
       val memberLevel = requireV2GroupProperties().memberLevel(recipient.serviceId)
       if (recipient.isSelf && memberLevel == GroupTable.MemberLevel.NOT_A_MEMBER) {
-        requireV2GroupProperties().memberLevel(Optional.ofNullable(SignalStore.account.pni))
+        requireV2GroupProperties().memberLevel(Optional.ofNullable(PirtchStore.account.pni))
       } else {
         memberLevel
       }

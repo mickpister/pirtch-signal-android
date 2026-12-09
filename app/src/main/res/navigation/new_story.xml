@@ -24,7 +24,7 @@
 
         <argument
             android:name="recipients"
-            app:argType="org.signal.core.models.recipients.RecipientId[]" />
+            app:argType="org.pirtch.core.models.recipients.RecipientId[]" />
 
     </fragment>
 </navigation>

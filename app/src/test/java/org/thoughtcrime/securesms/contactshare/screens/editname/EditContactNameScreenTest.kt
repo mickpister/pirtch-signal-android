@@ -18,10 +18,10 @@ import assertk.assertions.containsExactly
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.ui.CoreUiDependenciesRule
+import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.ui.CoreUiDependenciesRule
-import org.signal.core.ui.compose.theme.SignalTheme
 
 /**
  * Checks that each name field emits the event for its own part, and that saving is gated on there
@@ -83,7 +83,7 @@ class EditContactNameScreenTest {
 
   @Test
   fun `a company only card can still be saved`() {
-    setContent(createState(organization = "Signal Messenger"))
+    setContent(createState(organization = "Pirtch Messenger"))
 
     composeTestRule.onNodeWithTag(EditContactNameTestTags.DONE_BUTTON).assertIsEnabled()
   }
@@ -92,7 +92,7 @@ class EditContactNameScreenTest {
     val emitted = mutableListOf<EditContactNameEvent>()
 
     composeTestRule.setContent {
-      SignalTheme {
+      PirtchTheme {
         EditContactNameScreen(state = state, onEvent = { emitted += it })
       }
     }

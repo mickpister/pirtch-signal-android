@@ -9,8 +9,8 @@ import androidx.lifecycle.LifecycleOwner;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import org.signal.core.util.concurrent.SimpleTask;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.concurrent.SimpleTask;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.util.views.SimpleProgressDialog;
 
@@ -49,7 +49,7 @@ public final class PinOptOutDialog {
                                         .create();
 
     dialog.setOnShowListener(dialogInterface -> {
-      dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(ContextCompat.getColor(context, R.color.signal_alert_primary));
+      dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(ContextCompat.getColor(context, R.color.pirtch_alert_primary));
     });
 
     dialog.show();

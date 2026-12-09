@@ -21,7 +21,7 @@ import com.google.android.material.tabs.TabLayoutMediator;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.components.emoji.EmojiImageView;
 import org.thoughtcrime.securesms.database.model.MessageId;
-import org.signal.core.util.concurrent.LifecycleDisposable;
+import org.pirtch.core.util.concurrent.LifecycleDisposable;
 import org.thoughtcrime.securesms.util.WindowUtil;
 
 import java.util.Objects;
@@ -73,7 +73,7 @@ public final class ReactionsBottomSheetDialogFragment extends BottomSheetDialogF
 
   @Override
   public void onCreate(@Nullable Bundle savedInstanceState) {
-    setStyle(DialogFragment.STYLE_NORMAL, R.style.Theme_Signal_BottomSheetDialog_Fixed_ReactWithAny);
+    setStyle(DialogFragment.STYLE_NORMAL, R.style.Theme_Pirtch_BottomSheetDialog_Fixed_ReactWithAny);
 
     super.onCreate(savedInstanceState);
   }

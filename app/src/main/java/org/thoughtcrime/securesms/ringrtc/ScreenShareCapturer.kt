@@ -8,8 +8,8 @@ import android.os.Build
 import android.util.DisplayMetrics
 import android.view.Display
 import android.view.WindowManager
-import org.signal.core.util.logging.Log
-import org.signal.core.util.logging.Log.tag
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.logging.Log.tag
 import org.thoughtcrime.securesms.components.webrtc.EglBaseWrapper
 import org.webrtc.CapturerObserver
 import org.webrtc.EglBase

@@ -12,7 +12,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.platform.LocalView
 
 /**
- * Keeps password managers from offering to save what's typed on the current screen, as a [org.signal.core.ui.compose.ComposeFragment]
+ * Keeps password managers from offering to save what's typed on the current screen, as a [org.pirtch.core.ui.compose.ComposeFragment]
  * with autofill disabled does, for screens hosted as Nav3 entries instead.
  */
 @Composable

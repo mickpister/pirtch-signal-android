@@ -5,17 +5,17 @@
 
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.database.withinTransaction
-import org.signal.core.util.Base64
-import org.signal.core.util.Util
-import org.signal.core.util.copyTo
-import org.signal.core.util.logging.Log
-import org.signal.core.util.stream.NullOutputStream
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.copyTo
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.stream.NullOutputStream
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobs.protos.BackfillDigestsForDataFileJobData
-import org.whispersystems.signalservice.api.crypto.AttachmentCipherOutputStream
-import org.whispersystems.signalservice.internal.crypto.PaddingInputStream
+import org.whispersystems.pirtchservice.api.crypto.AttachmentCipherOutputStream
+import org.whispersystems.pirtchservice.internal.crypto.PaddingInputStream
 import java.io.IOException
 
 /**
@@ -51,15 +51,15 @@ class BackfillDigestsForDataFileJob private constructor(
   override fun getFactoryKey(): String = KEY
 
   override fun run(): Result {
-    val (originalKey, decryptingStream) = SignalDatabase.writableDatabase.withinTransaction {
-      val attachment = SignalDatabase.attachments.getMostRecentValidAttachmentUsingDataFile(dataFile)
+    val (originalKey, decryptingStream) = PirtchDatabase.writableDatabase.withinTransaction {
+      val attachment = PirtchDatabase.attachments.getMostRecentValidAttachmentUsingDataFile(dataFile)
       if (attachment == null) {
         Log.w(TAG, "No attachments using file $dataFile exist anymore! Skipping.")
         return Result.failure()
       }
 
       val stream = try {
-        SignalDatabase.attachments.getAttachmentStream(attachment.attachmentId, offset = 0)
+        PirtchDatabase.attachments.getAttachmentStream(attachment.attachmentId, offset = 0)
       } catch (e: IOException) {
         Log.w(TAG, "Could not open a stream for ${attachment.attachmentId}. Assuming that the file no longer exists. Skipping.", e)
         return Result.failure()
@@ -76,7 +76,7 @@ class BackfillDigestsForDataFileJob private constructor(
 
     val digest = cipherOutputStream.transmittedDigest
 
-    SignalDatabase.attachments.updateRemoteKeyAndDigestByDataFile(
+    PirtchDatabase.attachments.updateRemoteKeyAndDigestByDataFile(
       dataFile = dataFile,
       key = key,
       digest = digest

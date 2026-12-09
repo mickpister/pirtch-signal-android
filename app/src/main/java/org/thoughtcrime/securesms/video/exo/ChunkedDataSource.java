@@ -25,7 +25,7 @@ import java.util.concurrent.TimeUnit;
 import okhttp3.OkHttpClient;
 
 /**
- * DataSource which utilizes ChunkedDataFetcher to download video content via Signal content proxy.
+ * DataSource which utilizes ChunkedDataFetcher to download video content via Pirtch content proxy.
  */
 @OptIn(markerClass = UnstableApi.class)
 class ChunkedDataSource implements DataSource {

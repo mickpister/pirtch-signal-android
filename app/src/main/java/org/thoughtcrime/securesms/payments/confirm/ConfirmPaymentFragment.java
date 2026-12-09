@@ -28,26 +28,26 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import org.signal.core.util.StringUtil;
-import org.signal.core.util.ThreadUtil;
-import org.signal.core.util.logging.Log;
-import org.signal.core.ui.biometrics.BiometricDeviceAuthentication;
-import org.signal.core.ui.biometrics.BiometricDeviceLockContract;
+import org.pirtch.core.util.StringUtil;
+import org.pirtch.core.util.ThreadUtil;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.core.ui.biometrics.BiometricDeviceAuthentication;
+import org.pirtch.core.ui.biometrics.BiometricDeviceLockContract;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.components.settings.app.AppSettingsActivity;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.payments.CanNotSendPaymentDialog;
 import org.thoughtcrime.securesms.payments.FiatMoneyUtil;
 import org.thoughtcrime.securesms.payments.Payee;
 import org.thoughtcrime.securesms.payments.preferences.PaymentsHomeFragmentDirections;
 import org.thoughtcrime.securesms.payments.preferences.RecipientHasNotEnabledPaymentsDialog;
 import org.thoughtcrime.securesms.recipients.Recipient;
-import org.signal.core.ui.BottomSheetUtil;
-import org.signal.core.util.ServiceUtil;
+import org.pirtch.core.ui.BottomSheetUtil;
+import org.pirtch.core.util.ServiceUtil;
 import org.thoughtcrime.securesms.util.WindowUtil;
 import org.thoughtcrime.securesms.util.adapter.mapping.MappingModelList;
 import org.thoughtcrime.securesms.util.navigation.SafeNavigation;
-import org.whispersystems.signalservice.api.payments.FormatterOptions;
+import org.whispersystems.pirtchservice.api.payments.FormatterOptions;
 
 import java.util.concurrent.TimeUnit;
 
@@ -77,7 +77,7 @@ public class ConfirmPaymentFragment extends BottomSheetDialogFragment {
 
   @Override
   public void onCreate(@Nullable Bundle savedInstanceState) {
-    setStyle(DialogFragment.STYLE_NORMAL, R.style.Signal_DayNight_BottomSheet_Rounded);
+    setStyle(DialogFragment.STYLE_NORMAL, R.style.Pirtch_DayNight_BottomSheet_Rounded);
     super.onCreate(savedInstanceState);
   }
 
@@ -141,7 +141,7 @@ public class ConfirmPaymentFragment extends BottomSheetDialogFragment {
     });
 
     BiometricPrompt.PromptInfo promptInfo = BiometricDeviceAuthentication.createPromptInfoBuilder()
-                                                                         .setTitle(requireContext().getString(R.string.BiometricDeviceAuthentication__signal))
+                                                                         .setTitle(requireContext().getString(R.string.BiometricDeviceAuthentication__pirtch))
                                                                          .setConfirmationRequired(false)
                                                                          .build();
     biometricAuth = new BiometricDeviceAuthentication(BiometricManager.from(requireActivity()),
@@ -205,7 +205,7 @@ public class ConfirmPaymentFragment extends BottomSheetDialogFragment {
 
   private static CharSequence mono(Context context, CharSequence address) {
     SpannableString spannable = new SpannableString(address);
-    spannable.setSpan(new TextAppearanceSpan(context, org.signal.core.ui.R.style.TextAppearance_Signal_Mono),
+    spannable.setSpan(new TextAppearanceSpan(context, org.pirtch.core.ui.R.style.TextAppearance_Pirtch_Mono),
                       0,
                       address.length(),
                       Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -215,7 +215,7 @@ public class ConfirmPaymentFragment extends BottomSheetDialogFragment {
 
 
   private boolean isPaymentLockEnabled(Context context) {
-    return SignalStore.payments().isPaymentLockEnabled() && ServiceUtil.getKeyguardManager(context).isKeyguardSecure();
+    return PirtchStore.payments().isPaymentLockEnabled() && ServiceUtil.getKeyguardManager(context).isKeyguardSecure();
   }
 
   private class Callbacks implements ConfirmPaymentAdapter.Callbacks {
@@ -243,7 +243,7 @@ public class ConfirmPaymentFragment extends BottomSheetDialogFragment {
     }
 
     public Unit showConfirmDeviceCredentialIntent() {
-      activityResultLauncher.launch(getString(R.string.BiometricDeviceAuthentication__signal));
+      activityResultLauncher.launch(getString(R.string.BiometricDeviceAuthentication__pirtch));
       return Unit.INSTANCE;
     }
   }

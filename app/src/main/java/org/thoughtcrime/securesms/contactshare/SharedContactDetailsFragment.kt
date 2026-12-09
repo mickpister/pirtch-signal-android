@@ -20,13 +20,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.CollectActions
-import org.signal.core.ui.compose.ComposeFragment
-import org.signal.core.ui.viewModel
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.logging.Log
-import org.signal.core.util.requireParcelableCompat
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.CollectActions
+import org.pirtch.core.ui.compose.ComposeFragment
+import org.pirtch.core.ui.viewModel
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.requireParcelableCompat
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.calls.YouAreAlreadyInACallSnackbar
 import org.thoughtcrime.securesms.contactshare.screens.details.SharedContactDetailsAction
@@ -34,11 +34,11 @@ import org.thoughtcrime.securesms.contactshare.screens.details.SharedContactDeta
 import org.thoughtcrime.securesms.contactshare.screens.details.SharedContactDetailsScreen
 import org.thoughtcrime.securesms.contactshare.screens.details.SharedContactDetailsViewModel
 import org.thoughtcrime.securesms.conversation.v2.AddToContactsContract
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.groups.ui.addtogroup.AddToGroupsActivity
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.CommunicationActions
-import org.signal.core.util.R as CoreUtilsR
+import org.pirtch.core.util.R as CoreUtilsR
 
 /**
  * Shows what a sender chose to share on a received contact card.
@@ -110,7 +110,7 @@ class SharedContactDetailsFragment : ComposeFragment() {
         CommunicationActions.openEmail(
           requireContext(),
           action.email,
-          getString(R.string.SharedContactDetailsScreen__join_me_on_signal),
+          getString(R.string.SharedContactDetailsScreen__join_me_on_pirtch),
           inviteText()
         )
       }
@@ -137,8 +137,8 @@ class SharedContactDetailsFragment : ComposeFragment() {
 
   private fun addToGroup(recipientId: RecipientId) {
     lifecycleScope.launch {
-      val existingGroups = withContext(SignalDispatchers.IO) {
-        SignalDatabase.groups.getPushGroupsContainingMember(recipientId).map { it.recipientId }
+      val existingGroups = withContext(PirtchDispatchers.IO) {
+        PirtchDatabase.groups.getPushGroupsContainingMember(recipientId).map { it.recipientId }
       }
 
       launchIntent(
@@ -153,7 +153,7 @@ class SharedContactDetailsFragment : ComposeFragment() {
 
     lifecycleScope.launch {
       // Building the intent reads and recompresses the avatar, so it cannot run on the main thread.
-      val intent = withContext(SignalDispatchers.IO) { ContactUtil.buildAddToContactsIntent(requireContext(), contact) }
+      val intent = withContext(PirtchDispatchers.IO) { ContactUtil.buildAddToContactsIntent(requireContext(), contact) }
 
       launchIntent(
         intent = intent,
@@ -172,7 +172,7 @@ class SharedContactDetailsFragment : ComposeFragment() {
     }
   }
 
-  private fun inviteText(): String = getString(CoreUtilsR.string.Invite__lets_switch_to_signal, getString(CoreUtilsR.string.install_url))
+  private fun inviteText(): String = getString(CoreUtilsR.string.Invite__lets_switch_to_pirtch, getString(CoreUtilsR.string.install_url))
 
   private fun toast(message: Int) = Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
 }

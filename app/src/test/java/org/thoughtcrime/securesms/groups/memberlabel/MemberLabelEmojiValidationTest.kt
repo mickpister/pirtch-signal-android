@@ -13,9 +13,9 @@ import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.emoji.EmojiSource
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.emoji.EmojiSource
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
 
 @RunWith(RobolectricTestRunner::class)

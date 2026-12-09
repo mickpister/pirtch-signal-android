@@ -5,11 +5,11 @@
 
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.models.recipients.RecipientId
-import org.signal.donations.InAppPaymentType
-import org.signal.donations.PaymentSource
-import org.signal.donations.StripeApi
-import org.signal.donations.StripeIntentAccessor
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.donations.InAppPaymentType
+import org.pirtch.donations.PaymentSource
+import org.pirtch.donations.StripeApi
+import org.pirtch.donations.StripeIntentAccessor
 import org.signal.libsignal.net.RequestResult
 import org.thoughtcrime.securesms.components.settings.app.subscription.DonationSerializationHelper.toFiatMoney
 import org.thoughtcrime.securesms.components.settings.app.subscription.OneTimeInAppPaymentRepository
@@ -21,7 +21,7 @@ import org.thoughtcrime.securesms.database.InAppPaymentTable
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobs.protos.InAppPaymentSetupJobData
 import org.thoughtcrime.securesms.recipients.Recipient
-import org.whispersystems.signalservice.api.successOrThrow
+import org.whispersystems.pirtchservice.api.successOrThrow
 
 /**
  *  Handles one-time Stripe transactions.

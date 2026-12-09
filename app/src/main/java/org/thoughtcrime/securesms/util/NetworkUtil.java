@@ -9,9 +9,9 @@ import android.telephony.TelephonyManager;
 
 import androidx.annotation.NonNull;
 
-import org.signal.core.util.ServiceUtil;
+import org.pirtch.core.util.ServiceUtil;
 import org.signal.ringrtc.CallManager;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.webrtc.PeerConnection;
 
 public final class NetworkUtil {
@@ -67,8 +67,8 @@ public final class NetworkUtil {
   }
 
   public static @NonNull CallManager.DataMode getCallingDataMode(@NonNull Context context, @NonNull PeerConnection.AdapterType networkAdapter) {
-    if (SignalStore.internal().getCallingDataMode() != CallManager.DataMode.NORMAL) {
-      return SignalStore.internal().getCallingDataMode();
+    if (PirtchStore.internal().getCallingDataMode() != CallManager.DataMode.NORMAL) {
+      return PirtchStore.internal().getCallingDataMode();
     }
 
     return useLowDataCalling(context, networkAdapter) ? CallManager.DataMode.LOW : CallManager.DataMode.NORMAL;
@@ -123,7 +123,7 @@ public final class NetworkUtil {
   }
 
   private static boolean useLowDataCalling(@NonNull Context context, @NonNull PeerConnection.AdapterType networkAdapter) {
-    switch (SignalStore.settings().getCallDataMode()) {
+    switch (PirtchStore.settings().getCallDataMode()) {
       case HIGH_ON_WIFI:
         switch (networkAdapter) {
           case UNKNOWN:

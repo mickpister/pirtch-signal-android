@@ -1,25 +1,25 @@
 package org.thoughtcrime.securesms.database
 
 import android.content.Context
-import org.signal.core.database.SqlUtil
-import org.signal.core.database.select
-import org.signal.core.models.ServiceId
-import org.signal.core.models.ServiceId.PNI
-import org.signal.core.util.CursorUtil
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToSet
-import org.signal.core.util.requireInt
-import org.signal.core.util.requireNonNullBlob
-import org.signal.core.util.requireNonNullString
-import org.signal.core.util.requireString
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.database.select
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.ServiceId.PNI
+import org.pirtch.core.util.CursorUtil
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToSet
+import org.pirtch.core.util.requireInt
+import org.pirtch.core.util.requireNonNullBlob
+import org.pirtch.core.util.requireNonNullString
+import org.pirtch.core.util.requireString
 import org.signal.libsignal.protocol.InvalidSessionException
 import org.signal.libsignal.protocol.SignalProtocolAddress
 import org.signal.libsignal.protocol.state.SessionRecord
-import org.whispersystems.signalservice.api.push.SignalServiceAddress
+import org.whispersystems.pirtchservice.api.push.PirtchServiceAddress
 import java.io.IOException
 import java.util.LinkedList
 
-class SessionTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTable(context, databaseHelper) {
+class SessionTable(context: Context, databaseHelper: PirtchDatabase) : DatabaseTable(context, databaseHelper) {
   companion object {
     private val TAG = Log.tag(SessionTable::class.java)
 
@@ -174,7 +174,7 @@ class SessionTable(context: Context, databaseHelper: SignalDatabase) : DatabaseT
   fun getSubDevices(serviceId: ServiceId, addressName: String): List<Int> {
     val projection = arrayOf(DEVICE)
     val selection = "$ACCOUNT_ID = ? AND $ADDRESS = ? AND $DEVICE != ?"
-    val args = SqlUtil.buildArgs(serviceId, addressName, SignalServiceAddress.DEFAULT_DEVICE_ID)
+    val args = SqlUtil.buildArgs(serviceId, addressName, PirtchServiceAddress.DEFAULT_DEVICE_ID)
 
     val results: MutableList<Int> = mutableListOf()
 

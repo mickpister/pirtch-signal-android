@@ -6,14 +6,14 @@
 package org.thoughtcrime.securesms.conversation.v2.data
 
 import androidx.annotation.WorkerThread
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.UuidUtil
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.roundedString
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.UuidUtil
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.roundedString
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment
 import org.thoughtcrime.securesms.contactshare.SharedContactPresentation
 import org.thoughtcrime.securesms.database.CallTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.Mention
 import org.thoughtcrime.securesms.database.model.MessageRecord
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord
@@ -64,22 +64,22 @@ object MessageDataFetcher {
     val context = AppDependencies.application
 
     val messageIds: List<Long> = messageRecords.map { it.id }
-    val executor = SignalExecutors.BOUNDED
+    val executor = PirtchExecutors.BOUNDED
 
     val mentionsFuture = executor.submitTimed {
-      SignalDatabase.mentions.getMentionsForMessages(messageIds)
+      PirtchDatabase.mentions.getMentionsForMessages(messageIds)
     }
 
     val hasBeenQuotedFuture = executor.submitTimed {
-      SignalDatabase.messages.isQuoted(messageRecords)
+      PirtchDatabase.messages.isQuoted(messageRecords)
     }
 
     val reactionsFuture = executor.submitTimed {
-      SignalDatabase.reactions.getReactionsForMessages(messageIds)
+      PirtchDatabase.reactions.getReactionsForMessages(messageIds)
     }
 
     val attachmentsFuture = executor.submitTimed {
-      SignalDatabase.attachments.getAttachmentsForMessages(messageIds)
+      PirtchDatabase.attachments.getAttachmentsForMessages(messageIds)
     }
 
     val paymentsFuture = executor.submitTimed {
@@ -89,14 +89,14 @@ object MessageDataFetcher {
         .filter { it.first != null }
         .associate { it.first!! to it.second }
 
-      SignalDatabase
+      PirtchDatabase
         .payments
         .getPayments(paymentUuidToMessageId.keys)
         .associateBy { paymentUuidToMessageId[it.uuid]!! }
     }
 
     val callsFuture = executor.submitTimed {
-      SignalDatabase.calls.getCallsForCache(messageIds)
+      PirtchDatabase.calls.getCallsForCache(messageIds)
     }
 
     val recipientsFuture = executor.submitTimed {
@@ -109,7 +109,7 @@ object MessageDataFetcher {
     }
 
     val pollsFuture = executor.submitTimed {
-      SignalDatabase.polls.getPollsForMessages(messageIds)
+      PirtchDatabase.polls.getPollsForMessages(messageIds)
     }
 
     val memberLabelsFuture = if (threadRecipient != null && threadRecipient.isPushV2Group) {
@@ -137,7 +137,7 @@ object MessageDataFetcher {
         .mapNotNull { record -> record.sharedContacts.firstOrNull()?.let { record.id to it } }
 
       val groupRecord = if (contacts.isNotEmpty() && threadRecipient != null && threadRecipient.isPushV2Group && RecipientUtil.isMessageRequestAccepted(Recipient.resolved(threadRecipient.id))) {
-        SignalDatabase.groups.getGroup(threadRecipient.requireGroupId()).getOrNull()
+        PirtchDatabase.groups.getGroup(threadRecipient.requireGroupId()).getOrNull()
       } else {
         null
       }

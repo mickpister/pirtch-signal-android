@@ -4,9 +4,9 @@ import android.content.Context;
 
 import androidx.annotation.NonNull;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.database.MessageTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.model.MessageRecord;
 
 import java.util.Comparator;
@@ -29,8 +29,8 @@ public class ExpiringMessageManager {
 
   public ExpiringMessageManager(Context context) {
     this.context     = context.getApplicationContext();
-    this.smsDatabase = SignalDatabase.messages();
-    this.mmsDatabase = SignalDatabase.messages();
+    this.smsDatabase = PirtchDatabase.messages();
+    this.mmsDatabase = PirtchDatabase.messages();
 
     executor.execute(new LoadTask());
     executor.execute(new ProcessTask());

@@ -7,8 +7,8 @@ package org.thoughtcrime.securesms.database.helpers.migration
 
 import android.app.Application
 import androidx.core.content.contentValuesOf
-import org.signal.core.database.update
-import org.signal.core.util.logging.Log
+import org.pirtch.core.database.update
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
 
@@ -24,7 +24,7 @@ import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
  * Because the data column is a protobuf encoded blob, we cannot do a raw query here.
  */
 @Suppress("ClassName")
-object V236_FixInAppSubscriberCurrencyIfAble : SignalDatabaseMigration {
+object V236_FixInAppSubscriberCurrencyIfAble : PirtchDatabaseMigration {
 
   private val TAG = Log.tag(V236_FixInAppSubscriberCurrencyIfAble::class)
 

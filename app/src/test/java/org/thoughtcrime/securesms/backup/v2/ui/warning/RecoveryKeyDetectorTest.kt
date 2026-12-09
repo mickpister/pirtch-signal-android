@@ -9,7 +9,7 @@ import assertk.assertThat
 import assertk.assertions.isFalse
 import assertk.assertions.isTrue
 import org.junit.Test
-import org.signal.core.models.AccountEntropyPool
+import org.pirtch.core.models.AccountEntropyPool
 
 class RecoveryKeyDetectorTest {
 

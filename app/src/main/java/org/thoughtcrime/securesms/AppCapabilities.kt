@@ -1,12 +1,12 @@
 package org.thoughtcrime.securesms
 
 import org.thoughtcrime.securesms.util.Environment
-import org.whispersystems.signalservice.api.account.AccountAttributes
+import org.whispersystems.pirtchservice.api.account.AccountAttributes
 
 object AppCapabilities {
   /**
    * @param storageCapable Whether or not the user can use storage service. This is another way of
-   * asking if the user has set a Signal PIN or not.
+   * asking if the user has set a Pirtch PIN or not.
    */
   @JvmStatic
   fun getCapabilities(storageCapable: Boolean): AccountAttributes.Capabilities {

@@ -32,11 +32,11 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.signal.appsettings.phonenumberprivacy.PhoneNumberPrivacySettingsAction
-import org.signal.appsettings.phonenumberprivacy.PhoneNumberPrivacySettingsEvent
-import org.signal.appsettings.phonenumberprivacy.PhoneNumberPrivacySettingsState
-import org.signal.appsettings.phonenumberprivacy.PhoneNumberPrivacySettingsState.Dialog
-import org.signal.appsettings.phonenumberprivacy.PhoneNumberPrivacySettingsState.Snackbar
+import org.pirtch.appsettings.phonenumberprivacy.PhoneNumberPrivacySettingsAction
+import org.pirtch.appsettings.phonenumberprivacy.PhoneNumberPrivacySettingsEvent
+import org.pirtch.appsettings.phonenumberprivacy.PhoneNumberPrivacySettingsState
+import org.pirtch.appsettings.phonenumberprivacy.PhoneNumberPrivacySettingsState.Dialog
+import org.pirtch.appsettings.phonenumberprivacy.PhoneNumberPrivacySettingsState.Snackbar
 import org.thoughtcrime.securesms.testing.CoroutineDispatcherRule
 
 @OptIn(ExperimentalCoroutinesApi::class)

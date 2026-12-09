@@ -21,14 +21,14 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.rx3.asObservable
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.MessageRecord
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.util.MediaUtil
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration
@@ -85,11 +85,11 @@ object AttachmentBackfill {
    */
   @JvmStatic
   fun maybeRequest(messageId: Long, attachment: DatabaseAttachment) {
-    if (SignalStore.account.isPrimaryDevice) {
+    if (PirtchStore.account.isPrimaryDevice) {
       return
     }
 
-    val record = SignalDatabase.messages.getMessageRecordOrNull(messageId)
+    val record = PirtchDatabase.messages.getMessageRecordOrNull(messageId)
     if (record == null) {
       Log.d(TAG, "[$messageId] Skipping backfill: message missing.")
       return
@@ -221,8 +221,8 @@ object AttachmentBackfill {
    */
   @JvmStatic
   fun backfillAttachmentsForMessage(messageId: Long): List<DatabaseAttachment> {
-    val record = SignalDatabase.messages.getMessageRecordOrNull(messageId) ?: return emptyList()
-    return SignalDatabase.attachments
+    val record = PirtchDatabase.messages.getMessageRecordOrNull(messageId) ?: return emptyList()
+    return PirtchDatabase.attachments
       .getAttachmentsForMessage(messageId)
       .filter { isEligibleForBackfill(record, it) }
       .sortedBy { it.displayOrder }

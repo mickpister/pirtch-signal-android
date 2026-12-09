@@ -23,7 +23,7 @@ data class SelectContactState(
   val showFullScreenPermissionPrompt: Boolean
     get() = contactsPermission == ContactsPermissionState.DENIED && isEmpty && query.isEmpty()
 
-  /** Shown above the list, so Signal contacts stay reachable while the prompt is up. */
+  /** Shown above the list, so Pirtch contacts stay reachable while the prompt is up. */
   val showPermissionCard: Boolean
     get() = contactsPermission == ContactsPermissionState.DENIED && !isEmpty && query.isEmpty()
 
@@ -39,7 +39,7 @@ data class SelectContactState(
     /** No permission, and the prompt has not been dismissed. */
     DENIED,
 
-    /** No permission, and the user said no thanks. Only Signal contacts from here on. */
+    /** No permission, and the user said no thanks. Only Pirtch contacts from here on. */
     DISMISSED,
 
     /** Denied at the device level, so the system will not prompt for it again. */

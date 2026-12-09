@@ -7,7 +7,7 @@ package org.thoughtcrime.securesms.video.videoconverter.utils
 
 import android.media.MediaCodecList
 import android.media.MediaFormat
-import org.signal.core.util.isNotNullOrBlank
+import org.pirtch.core.util.isNotNullOrBlank
 
 object DeviceCapabilities {
   @JvmStatic

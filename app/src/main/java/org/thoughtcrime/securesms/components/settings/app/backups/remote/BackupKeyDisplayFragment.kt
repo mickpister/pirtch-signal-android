@@ -10,7 +10,7 @@ import androidx.core.os.bundleOf
 import androidx.fragment.app.setFragmentResult
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
-import org.signal.core.ui.compose.ComposeFragment
+import org.pirtch.core.ui.compose.ComposeFragment
 
 /**
  * Fragment which only displays the backup key to the user.

@@ -22,19 +22,19 @@ import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.util.StorageUtil
+import org.pirtch.storage.keyvalue.UiHintValues
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.util.StorageUtil
-import org.signal.storage.keyvalue.UiHintValues
 import org.thoughtcrime.securesms.attachments.AttachmentSaver.Host
 import org.thoughtcrime.securesms.attachments.AttachmentSaver.RequestPermissionResult
 import org.thoughtcrime.securesms.attachments.AttachmentSaver.SaveToStorageWarningResult
 import org.thoughtcrime.securesms.database.FakeMessageRecords
 import org.thoughtcrime.securesms.database.MediaTable
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.mms.AudioSlide
 import org.thoughtcrime.securesms.mms.DocumentSlide
 import org.thoughtcrime.securesms.mms.ImageSlide
@@ -93,8 +93,8 @@ class AttachmentSaverTest {
       every { hasDismissedSaveStorageWarning() } returns hasDismissedSaveStorageWarning
     }
 
-    mockkObject(SignalStore)
-    every { SignalStore.uiHints } returns uiHints
+    mockkObject(PirtchStore)
+    every { PirtchStore.uiHints } returns uiHints
 
     mockkStatic(StorageUtil::class)
     every { StorageUtil.canWriteToMediaStore() } returns canWriteToMediaStore
@@ -110,7 +110,7 @@ class AttachmentSaverTest {
 
   @After
   fun tearDown() {
-    unmockkObject(SignalStore)
+    unmockkObject(PirtchStore)
     unmockkObject(SaveAttachmentUtil)
     unmockkStatic(StorageUtil::class)
   }

@@ -8,38 +8,38 @@ package org.thoughtcrime.securesms.backup.v2.importer
 import android.content.ContentValues
 import androidx.annotation.VisibleForTesting
 import androidx.core.content.contentValuesOf
-import org.signal.archive.proto.BodyRange
-import org.signal.archive.proto.ChatItem
-import org.signal.archive.proto.ChatUpdateMessage
-import org.signal.archive.proto.ContactAttachment
-import org.signal.archive.proto.DirectStoryReplyMessage
-import org.signal.archive.proto.GroupCall
-import org.signal.archive.proto.IndividualCall
-import org.signal.archive.proto.LinkPreview
-import org.signal.archive.proto.MessageAttachment
-import org.signal.archive.proto.PaymentNotification
-import org.signal.archive.proto.Quote
-import org.signal.archive.proto.Reaction
-import org.signal.archive.proto.SendStatus
-import org.signal.archive.proto.SimpleChatUpdate
-import org.signal.archive.proto.StandardMessage
-import org.signal.archive.proto.Sticker
-import org.signal.archive.proto.ViewOnceMessage
-import org.signal.core.database.SqlUtil
-import org.signal.core.database.update
-import org.signal.core.models.ServiceId
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Base64
-import org.signal.core.util.Hex
-import org.signal.core.util.JsonUtils
-import org.signal.core.util.UuidUtil
-import org.signal.core.util.asList
-import org.signal.core.util.forEach
-import org.signal.core.util.logging.Log
-import org.signal.core.util.nullIfBlank
-import org.signal.core.util.orNull
-import org.signal.core.util.requireLong
-import org.signal.core.util.toInt
+import org.pirtch.archive.proto.BodyRange
+import org.pirtch.archive.proto.ChatItem
+import org.pirtch.archive.proto.ChatUpdateMessage
+import org.pirtch.archive.proto.ContactAttachment
+import org.pirtch.archive.proto.DirectStoryReplyMessage
+import org.pirtch.archive.proto.GroupCall
+import org.pirtch.archive.proto.IndividualCall
+import org.pirtch.archive.proto.LinkPreview
+import org.pirtch.archive.proto.MessageAttachment
+import org.pirtch.archive.proto.PaymentNotification
+import org.pirtch.archive.proto.Quote
+import org.pirtch.archive.proto.Reaction
+import org.pirtch.archive.proto.SendStatus
+import org.pirtch.archive.proto.SimpleChatUpdate
+import org.pirtch.archive.proto.StandardMessage
+import org.pirtch.archive.proto.Sticker
+import org.pirtch.archive.proto.ViewOnceMessage
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.database.update
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.Hex
+import org.pirtch.core.util.JsonUtils
+import org.pirtch.core.util.UuidUtil
+import org.pirtch.core.util.asList
+import org.pirtch.core.util.forEach
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.nullIfBlank
+import org.pirtch.core.util.orNull
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.toInt
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.attachments.PointerAttachment
 import org.thoughtcrime.securesms.attachments.TombstoneAttachment
@@ -52,10 +52,10 @@ import org.thoughtcrime.securesms.database.CallTable
 import org.thoughtcrime.securesms.database.GroupReceiptTable
 import org.thoughtcrime.securesms.database.MessageTable
 import org.thoughtcrime.securesms.database.MessageTypes
+import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.recipients
 import org.thoughtcrime.securesms.database.ReactionTable
 import org.thoughtcrime.securesms.database.SQLiteDatabase
-import org.thoughtcrime.securesms.database.SignalDatabase
-import org.thoughtcrime.securesms.database.SignalDatabase.Companion.recipients
 import org.thoughtcrime.securesms.database.documents.IdentityKeyMismatch
 import org.thoughtcrime.securesms.database.documents.IdentityKeyMismatchSet
 import org.thoughtcrime.securesms.database.documents.NetworkFailure
@@ -86,13 +86,13 @@ import org.thoughtcrime.securesms.recipients.RecipientIds
 import org.thoughtcrime.securesms.stickers.StickerLocator
 import org.thoughtcrime.securesms.util.Environment
 import org.thoughtcrime.securesms.util.MessageUtil
-import org.whispersystems.signalservice.api.payments.Money
-import org.whispersystems.signalservice.internal.push.DataMessage
+import org.whispersystems.pirtchservice.api.payments.Money
+import org.whispersystems.pirtchservice.internal.push.DataMessage
 import java.math.BigDecimal
 import java.sql.SQLException
 import java.util.Optional
 import java.util.UUID
-import org.signal.archive.proto.GiftBadge as BackupGiftBadge
+import org.pirtch.archive.proto.GiftBadge as BackupGiftBadge
 
 /**
  * An object that will ingest all of the [ChatItem]s you want to write, buffer them until hitting a specified batch size, and then batch insert them
@@ -366,8 +366,8 @@ class ChatItemArchiveImporter(
         }
       } else if (pollTerminate != null) {
         followUps += { endPollMessageId ->
-          val pollMessageId = SignalDatabase.messages.getMessageFor(pollTerminate.targetSentTimestamp, fromRecipientId)?.id ?: -1
-          val pollId = SignalDatabase.polls.getPollId(pollMessageId)
+          val pollMessageId = PirtchDatabase.messages.getMessageFor(pollTerminate.targetSentTimestamp, fromRecipientId)?.id ?: -1
+          val pollId = PirtchDatabase.polls.getPollId(pollMessageId)
 
           val messageExtras = MessageExtras(pollTerminate = PollTerminate(question = pollTerminate.question, messageId = pollMessageId, targetTimestamp = pollTerminate.targetSentTimestamp))
           db.update(MessageTable.TABLE_NAME)
@@ -376,7 +376,7 @@ class ChatItemArchiveImporter(
             .run()
 
           if (pollId != null) {
-            SignalDatabase.polls.endPoll(pollId = pollId, endingMessageId = endPollMessageId)
+            PirtchDatabase.polls.endPoll(pollId = pollId, endingMessageId = endPollMessageId)
           }
         }
       } else if (pinMessage != null) {
@@ -384,7 +384,7 @@ class ChatItemArchiveImporter(
           val targetAuthorId = importState.remoteToLocalRecipientId[pinMessage.authorId]
           val targetAuthorAci = targetAuthorId?.let { recipients.getRecord(it).aci }
           if (targetAuthorId != null && targetAuthorAci != null) {
-            val pinnedMessageId = SignalDatabase.messages.getMessageFor(pinMessage.targetSentTimestamp, targetAuthorId)?.id ?: -1
+            val pinnedMessageId = PirtchDatabase.messages.getMessageFor(pinMessage.targetSentTimestamp, targetAuthorId)?.id ?: -1
             val messageExtras = MessageExtras(
               pinnedMessage = PinnedMessage(
                 pinnedMessageId = pinnedMessageId,
@@ -470,14 +470,14 @@ class ChatItemArchiveImporter(
         val contactAttachment: Attachment? = contact.avatarAttachment
         followUps += { messageRowId ->
           val attachmentMap = if (contactAttachment != null) {
-            SignalDatabase.attachments.insertAttachmentsForMessage(messageRowId, listOf(contactAttachment), emptyList())
+            PirtchDatabase.attachments.insertAttachmentsForMessage(messageRowId, listOf(contactAttachment), emptyList())
           } else {
             emptyMap()
           }
           db.update(
             MessageTable.TABLE_NAME,
             contentValuesOf(
-              MessageTable.SHARED_CONTACTS to SignalDatabase.messages.getSerializedSharedContacts(attachmentMap, listOf(contact))
+              MessageTable.SHARED_CONTACTS to PirtchDatabase.messages.getSerializedSharedContacts(attachmentMap, listOf(contact))
             ),
             "${MessageTable.ID} = ?",
             SqlUtil.buildArgs(messageRowId)
@@ -495,10 +495,10 @@ class ChatItemArchiveImporter(
 
       if (longTextAttachment != null) {
         followUps += { messageRowId ->
-          val ids = SignalDatabase.attachments.insertAttachmentsForMessage(messageRowId, listOf(longTextAttachment), emptyList())
+          val ids = PirtchDatabase.attachments.insertAttachmentsForMessage(messageRowId, listOf(longTextAttachment), emptyList())
           ids.values.firstOrNull()?.let { attachmentId ->
-            SignalDatabase.attachments.setTransferState(messageRowId, attachmentId, AttachmentTable.TRANSFER_PROGRESS_DONE)
-            SignalDatabase.attachments.createRemoteKeyIfNecessary(attachmentId)
+            PirtchDatabase.attachments.setTransferState(messageRowId, attachmentId, AttachmentTable.TRANSFER_PROGRESS_DONE)
+            PirtchDatabase.attachments.createRemoteKeyIfNecessary(attachmentId)
           }
         }
       }
@@ -509,7 +509,7 @@ class ChatItemArchiveImporter(
       val mentions = standardMessage.text?.bodyRanges.filterToLocalMentions()
       if (mentions.isNotEmpty()) {
         followUps += { messageId ->
-          SignalDatabase.mentions.insert(threadId, messageId, mentions)
+          PirtchDatabase.mentions.insert(threadId, messageId, mentions)
         }
       }
       val linkPreviews = standardMessage.linkPreview.map { it.toLocalLinkPreview() }
@@ -530,21 +530,21 @@ class ChatItemArchiveImporter(
       if (hasAttachments || linkPreviews.isNotEmpty()) {
         followUps += { messageRowId ->
           val attachmentMap = if (hasAttachments) {
-            SignalDatabase.attachments.insertAttachmentsForMessage(messageRowId, attachments + linkPreviewAttachments + longTextAttachment.asList(), quoteAttachments)
+            PirtchDatabase.attachments.insertAttachmentsForMessage(messageRowId, attachments + linkPreviewAttachments + longTextAttachment.asList(), quoteAttachments)
           } else {
             emptyMap()
           }
 
           if (longTextAttachment != null) {
             attachmentMap[longTextAttachment]?.let { attachmentId ->
-              SignalDatabase.attachments.setTransferState(messageRowId, attachmentId, AttachmentTable.TRANSFER_PROGRESS_DONE)
-              SignalDatabase.attachments.createRemoteKeyIfNecessary(attachmentId)
+              PirtchDatabase.attachments.setTransferState(messageRowId, attachmentId, AttachmentTable.TRANSFER_PROGRESS_DONE)
+              PirtchDatabase.attachments.createRemoteKeyIfNecessary(attachmentId)
             }
           }
 
           if (linkPreviews.isNotEmpty()) {
             db.update(MessageTable.TABLE_NAME)
-              .values(MessageTable.LINK_PREVIEWS to SignalDatabase.messages.getSerializedLinkPreviews(attachmentMap, linkPreviews))
+              .values(MessageTable.LINK_PREVIEWS to PirtchDatabase.messages.getSerializedLinkPreviews(attachmentMap, linkPreviews))
               .where("${MessageTable.ID} = ?", messageRowId)
               .run()
           }
@@ -558,7 +558,7 @@ class ChatItemArchiveImporter(
       val attachment = sticker.toLocalAttachment()
       if (attachment != null) {
         followUps += { messageRowId ->
-          SignalDatabase.attachments.insertAttachmentsForMessage(messageRowId, listOf(attachment), emptyList())
+          PirtchDatabase.attachments.insertAttachmentsForMessage(messageRowId, listOf(attachment), emptyList())
         }
       }
     }
@@ -568,7 +568,7 @@ class ChatItemArchiveImporter(
       val attachment = viewOnceMessage.attachment?.toLocalAttachment()
       if (attachment != null) {
         followUps += { messageRowId ->
-          SignalDatabase.attachments.insertAttachmentsForMessage(messageRowId, listOf(attachment), emptyList())
+          PirtchDatabase.attachments.insertAttachmentsForMessage(messageRowId, listOf(attachment), emptyList())
         }
       }
     }
@@ -579,7 +579,7 @@ class ChatItemArchiveImporter(
       contentValues.put(MessageTable.VOTES_LAST_SEEN, System.currentTimeMillis())
 
       followUps += { messageRowId ->
-        val pollId = SignalDatabase.polls.insertPoll(
+        val pollId = PirtchDatabase.polls.insertPoll(
           question = poll.question,
           allowMultipleVotes = poll.allowMultiple,
           options = poll.options.map { it.option },
@@ -587,18 +587,18 @@ class ChatItemArchiveImporter(
           messageId = messageRowId
         )
 
-        val localOptionIds = SignalDatabase.polls.getPollOptionIds(pollId)
+        val localOptionIds = PirtchDatabase.polls.getPollOptionIds(pollId)
         poll.options.forEachIndexed { index, option ->
           val localVoterIds = option.votes.map { importState.remoteToLocalRecipientId[it.voterId]?.toLong() }
           val voteCounts = option.votes.map { it.voteCount }
           val localVoters = localVoterIds.mapIndexedNotNull { index, id -> id?.let { Voter(id = id, voteCount = voteCounts[index]) } }
-          SignalDatabase.polls.addPollVotes(pollId = pollId, optionId = localOptionIds[index], voters = localVoters)
+          PirtchDatabase.polls.addPollVotes(pollId = pollId, optionId = localOptionIds[index], voters = localVoters)
         }
 
         if (poll.hasEnded) {
           // At this point, we don't know what message ended the poll. Instead, we set it to -1 to indicate that it
           // is ended and will update endingMessageId when we process the poll terminate message (if it exists).
-          SignalDatabase.polls.endPoll(pollId = pollId, endingMessageId = -1)
+          PirtchDatabase.polls.endPoll(pollId = pollId, endingMessageId = -1)
         }
       }
     }
@@ -767,7 +767,7 @@ class ChatItemArchiveImporter(
 
     val mobileCoinIdentification = transaction?.mobileCoinIdentification?.toLocal() ?: return null
 
-    return SignalDatabase.payments.restoreFromBackup(
+    return PirtchDatabase.payments.restoreFromBackup(
       chatRecipientId,
       transaction.timestamp ?: 0,
       transaction.blockIndex ?: 0,
@@ -908,7 +908,7 @@ class ChatItemArchiveImporter(
         val typeWithoutBase = (getAsLong(MessageTable.TYPE) and MessageTypes.BASE_TYPE_MASK.inv())
         typeFlags = when (simpleUpdate.type) {
           SimpleChatUpdate.Type.UNKNOWN -> typeWithoutBase
-          SimpleChatUpdate.Type.JOINED_SIGNAL -> MessageTypes.JOINED_TYPE or typeWithoutBase
+          SimpleChatUpdate.Type.JOINED_PIRTCH -> MessageTypes.JOINED_TYPE or typeWithoutBase
           SimpleChatUpdate.Type.IDENTITY_UPDATE -> MessageTypes.KEY_EXCHANGE_IDENTITY_UPDATE_BIT or typeWithoutBase
           SimpleChatUpdate.Type.IDENTITY_VERIFIED -> MessageTypes.KEY_EXCHANGE_IDENTITY_VERIFIED_BIT or typeWithoutBase or MessageTypes.BASE_SENT_TYPE
           SimpleChatUpdate.Type.IDENTITY_DEFAULT -> MessageTypes.KEY_EXCHANGE_IDENTITY_DEFAULT_BIT or typeWithoutBase or MessageTypes.BASE_SENT_TYPE
@@ -1050,7 +1050,7 @@ class ChatItemArchiveImporter(
   }
 
   private fun ContentValues.addFailedPaymentNotification(chatItem: ChatItem, amount: Money, fee: Money, chatRecipientId: RecipientId) {
-    val uuid = SignalDatabase.payments.restoreFromBackup(
+    val uuid = PirtchDatabase.payments.restoreFromBackup(
       chatRecipientId,
       0,
       0,
@@ -1334,12 +1334,12 @@ class ChatItemArchiveImporter(
     return Contact.Name(this?.givenName, this?.familyName, this?.prefix, this?.suffix, this?.middleName, this?.nickname)
   }
 
-  private fun ContactAttachment.SignalNickname?.toLocal(): Contact.SignalNickname? {
+  private fun ContactAttachment.PirtchNickname?.toLocal(): Contact.PirtchNickname? {
     if (this == null) {
       return null
     }
 
-    return Contact.SignalNickname(given, family).takeUnless { it.isEmpty }
+    return Contact.PirtchNickname(given, family).takeUnless { it.isEmpty }
   }
 
   private fun ContactAttachment.Phone.Type?.toLocal(): Contact.Phone.Type {

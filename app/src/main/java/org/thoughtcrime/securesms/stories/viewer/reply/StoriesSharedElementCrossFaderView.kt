@@ -13,9 +13,9 @@ import com.bumptech.glide.load.engine.GlideException
 import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.Target
 import com.google.android.material.card.MaterialCardView
-import org.signal.blurhash.BlurHash
-import org.signal.core.util.DimensionUnit
-import org.signal.glide.decryptableuri.DecryptableUri
+import org.pirtch.blurhash.BlurHash
+import org.pirtch.core.util.DimensionUnit
+import org.pirtch.glide.decryptableuri.DecryptableUri
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.animation.transitions.CrossfaderTransition
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord

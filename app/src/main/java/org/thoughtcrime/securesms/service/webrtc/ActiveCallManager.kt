@@ -32,17 +32,17 @@ import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.disposables.Disposable
 import io.reactivex.rxjava3.kotlin.subscribeBy
 import io.reactivex.rxjava3.schedulers.Schedulers
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.permissions.Permissions
-import org.signal.core.util.AppForegroundObserver
-import org.signal.core.util.DeviceProperties
-import org.signal.core.util.PendingIntentFlags
-import org.signal.core.util.SafeForegroundService
-import org.signal.core.util.ThreadUtil
-import org.signal.core.util.UnableToStartException
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.logging.Log
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.permissions.Permissions
+import org.pirtch.core.util.AppForegroundObserver
+import org.pirtch.core.util.DeviceProperties
+import org.pirtch.core.util.PendingIntentFlags
+import org.pirtch.core.util.SafeForegroundService
+import org.pirtch.core.util.ThreadUtil
+import org.pirtch.core.util.UnableToStartException
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.logging.Log
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.webrtc.v2.CallIntent
 import org.thoughtcrime.securesms.dependencies.AppDependencies
@@ -51,8 +51,8 @@ import org.thoughtcrime.securesms.util.TelephonyUtil
 import org.thoughtcrime.securesms.webrtc.CallNotificationBuilder
 import org.thoughtcrime.securesms.webrtc.UncaughtExceptionHandlerManager
 import org.thoughtcrime.securesms.webrtc.audio.AudioManagerCommand
-import org.thoughtcrime.securesms.webrtc.audio.SignalAudioManager
-import org.thoughtcrime.securesms.webrtc.audio.SignalAudioManager.Companion.create
+import org.thoughtcrime.securesms.webrtc.audio.PirtchAudioManager
+import org.thoughtcrime.securesms.webrtc.audio.PirtchAudioManager.Companion.create
 import org.thoughtcrime.securesms.webrtc.audio.TelecomAudioManager
 import org.thoughtcrime.securesms.webrtc.locks.LockManager
 import java.util.concurrent.CountDownLatch
@@ -61,14 +61,14 @@ import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
 /**
- * Entry point for [SignalCallManager] and friends to interact with the Android system.
+ * Entry point for [PirtchCallManager] and friends to interact with the Android system.
  *
  * The foreground service is required once a call is established. While an incoming call rings it is
  * only attempted, since the system usually won't let us start it from the background.
  */
 class ActiveCallManager(
   private val application: Context
-) : SignalAudioManager.EventListener {
+) : PirtchAudioManager.EventListener {
 
   companion object {
     private val TAG = Log.tag(ActiveCallManager::class.java)
@@ -101,12 +101,12 @@ class ActiveCallManager(
 
     @JvmStatic
     fun denyCall() {
-      AppDependencies.signalCallManager.denyCall()
+      AppDependencies.pirtchCallManager.denyCall()
     }
 
     @JvmStatic
     fun hangup() {
-      AppDependencies.signalCallManager.localHangup()
+      AppDependencies.pirtchCallManager.localHangup()
     }
 
     @JvmStatic
@@ -184,12 +184,12 @@ class ActiveCallManager(
     }
   }
 
-  private val callManager = AppDependencies.signalCallManager
+  private val callManager = AppDependencies.pirtchCallManager
 
   private var networkReceiver: NetworkReceiver? = null
   private var powerButtonReceiver: PowerButtonReceiver? = null
   private var uncaughtExceptionHandlerManager: UncaughtExceptionHandlerManager? = null
-  private var signalAudioManager: SignalAudioManager? = null
+  private var pirtchAudioManager: PirtchAudioManager? = null
   private var previousNotificationId = -1
   private var previousNotificationType = -1
   private var previousNotificationDisposable = Disposable.disposed()
@@ -227,8 +227,8 @@ class ActiveCallManager(
     uncaughtExceptionHandlerManager?.unregister()
     uncaughtExceptionHandlerManager = null
 
-    signalAudioManager?.shutdown()
-    signalAudioManager = null
+    pirtchAudioManager?.shutdown()
+    pirtchAudioManager = null
 
     unregisterNetworkReceiver()
     unregisterPowerButtonReceiver()
@@ -297,7 +297,7 @@ class ActiveCallManager(
   }
 
   fun sendAudioCommand(audioCommand: AudioManagerCommand) {
-    val existingAudioManager = signalAudioManager
+    val existingAudioManager = pirtchAudioManager
     if (existingAudioManager != null && audioCommand is AudioManagerCommand.Initialize && audioCommand.usesTelecom != (existingAudioManager is TelecomAudioManager)) {
       Log.i(TAG, "Audio manager type does not match usesTelecom: ${audioCommand.usesTelecom}, recreating")
       val shutdownLatch = CountDownLatch(1)
@@ -310,10 +310,10 @@ class ActiveCallManager(
         Log.i(TAG, "Clearing communication device left by the previous audio manager")
         AppDependencies.androidCallAudioManager.clearCommunicationDevice()
       }
-      signalAudioManager = null
+      pirtchAudioManager = null
     }
 
-    if (signalAudioManager == null) {
+    if (pirtchAudioManager == null) {
       val usesTelecom = if (audioCommand is AudioManagerCommand.Initialize) {
         audioCommand.usesTelecom
       } else {
@@ -321,11 +321,11 @@ class ActiveCallManager(
         false
       }
 
-      signalAudioManager = create(context = application, eventListener = this, usesTelecom = usesTelecom)
+      pirtchAudioManager = create(context = application, eventListener = this, usesTelecom = usesTelecom)
     }
 
-    Log.i(TAG, "Sending audio command [" + audioCommand.javaClass.simpleName + "] to " + signalAudioManager?.javaClass?.simpleName)
-    signalAudioManager!!.handleCommand(audioCommand)
+    Log.i(TAG, "Sending audio command [" + audioCommand.javaClass.simpleName + "] to " + pirtchAudioManager?.javaClass?.simpleName)
+    pirtchAudioManager!!.handleCommand(audioCommand)
   }
 
   fun changePowerButton(enabled: Boolean) {
@@ -397,7 +397,7 @@ class ActiveCallManager(
     }
   }
 
-  override fun onAudioDeviceChanged(activeDevice: SignalAudioManager.AudioDevice, devices: Set<SignalAudioManager.AudioDevice>) {
+  override fun onAudioDeviceChanged(activeDevice: PirtchAudioManager.AudioDevice, devices: Set<PirtchAudioManager.AudioDevice>) {
     callManager.onAudioDeviceChanged(activeDevice, devices)
   }
 
@@ -423,8 +423,8 @@ class ActiveCallManager(
     override fun onCallStateChanged(state: Int, phoneNumber: String) {
       super.onCallStateChanged(state, phoneNumber)
       if (state == TelephonyManager.CALL_STATE_OFFHOOK) {
-        Log.i(TAG, "Device phone call ended Signal call.")
-        AppDependencies.signalCallManager.localHangup()
+        Log.i(TAG, "Device phone call ended Pirtch call.")
+        AppDependencies.pirtchCallManager.localHangup()
       }
     }
   }
@@ -522,7 +522,7 @@ class ActiveCallManager(
       }
 
       fun refreshServiceType(context: Context, reason: String) {
-        SignalExecutors.BOUNDED.execute {
+        PirtchExecutors.BOUNDED.execute {
           serviceLock.withLock {
             val extras = lastExtras ?: return@execute
             Log.i(TAG, "Refreshing service type, reason: $reason degraded: $isServiceTypeDegraded")
@@ -577,7 +577,7 @@ class ActiveCallManager(
 
     override fun onTimeout(startId: Int, fgsType: Int) {
       Log.w(TAG, "ActiveCallForegroundService has timed out. Hanging up. startId: $startId, foregroundServiceType: $fgsType")
-      AppDependencies.signalCallManager.localHangup()
+      AppDependencies.pirtchCallManager.localHangup()
       activeCallManagerLock.withLock {
         activeCallManager?.shutdown(fromTimeout = true)
         activeCallManager = null
@@ -645,7 +645,7 @@ class ActiveCallManager(
       isServiceTypeDegraded = !SafeForegroundService.isStopping(intent) && !intent.getBooleanExtra(EXTRA_RINGING, false)
       if (isServiceTypeDegraded && isServiceRequested && !hasPromptedForDegradedService && Permissions.hasAll(this, Manifest.permission.RECORD_AUDIO)) {
         hasPromptedForDegradedService = true
-        promptToOpenCallScreen(this, R.string.CallNotificationBuilder__the_other_person_cant_hear_you_until_you_open_signal)
+        promptToOpenCallScreen(this, R.string.CallNotificationBuilder__the_other_person_cant_hear_you_until_you_open_pirtch)
       }
       return type
     }
@@ -692,7 +692,7 @@ class ActiveCallManager(
       isScreenSharing = intent.getBooleanExtra(EXTRA_SCREEN_SHARING, false)
 
       if (isScreenSharing && !wasScreenSharing) {
-        AppDependencies.signalCallManager.onScreenSharingServiceReady()
+        AppDependencies.pirtchCallManager.onScreenSharingServiceReady()
       }
     }
 
@@ -724,8 +724,8 @@ class ActiveCallManager(
     override fun onReceive(context: Context?, intent: Intent?) {
       Log.d(TAG, "action: ${intent?.action}")
       when (intent?.action) {
-        ACTION_DENY -> AppDependencies.signalCallManager.denyCall()
-        ACTION_HANGUP -> AppDependencies.signalCallManager.localHangup()
+        ACTION_DENY -> AppDependencies.pirtchCallManager.denyCall()
+        ACTION_HANGUP -> AppDependencies.pirtchCallManager.localHangup()
       }
     }
   }
@@ -736,7 +736,7 @@ class ActiveCallManager(
       val connectivityManager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
       val activeNetworkInfo = connectivityManager.activeNetworkInfo
 
-      AppDependencies.signalCallManager.apply {
+      AppDependencies.pirtchCallManager.apply {
         networkChange(activeNetworkInfo != null && activeNetworkInfo.isConnected)
         dataModeUpdate()
       }
@@ -746,7 +746,7 @@ class ActiveCallManager(
   private class PowerButtonReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
       if (Intent.ACTION_SCREEN_OFF == intent.action) {
-        AppDependencies.signalCallManager.screenOff()
+        AppDependencies.pirtchCallManager.screenOff()
       }
     }
   }

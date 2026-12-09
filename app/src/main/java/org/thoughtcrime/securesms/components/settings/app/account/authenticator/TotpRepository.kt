@@ -5,33 +5,33 @@
 
 package org.thoughtcrime.securesms.components.settings.app.account.authenticator
 
-import org.signal.core.models.MasterKey
-import org.signal.core.util.Base32
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.MasterKey
+import org.pirtch.core.util.Base32
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.api.AccountApiV2
+import org.pirtch.remoteconfig.RemoteConfig
 import org.signal.libsignal.net.MfaMetadata
 import org.signal.libsignal.net.MfaNotVerifiedException
 import org.signal.libsignal.net.RequestResult
 import org.signal.libsignal.net.TooManyMfaKeysException
 import org.signal.libsignal.net.TooManyTotpKeysException
 import org.signal.libsignal.net.TotpParameters
-import org.signal.network.api.AccountApiV2
-import org.signal.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import java.net.URLEncoder
 import java.time.Instant
-import org.signal.appsettings.R as AppSettingsR
+import org.pirtch.appsettings.R as AppSettingsR
 
 /**
  * Pairing an authenticator app, sitting between the setup screens and the TOTP endpoints on [AccountApiV2].
  *
  * Everything that isn't specific to TOTP -- listing, renaming, removing -- is the same request whatever kind of second
- * factor it acts on, and lives on [TwoFactorMethodService][org.signal.network.service.TwoFactorMethodService].
+ * factor it acts on, and lives on [TwoFactorMethodService][org.pirtch.network.service.TwoFactorMethodService].
  */
 class TotpRepository(
-  private val api: AccountApiV2 = SignalNetwork.accountApiV2,
-  private val masterKeyProvider: () -> MasterKey = { SignalStore.svr.masterKey },
+  private val api: AccountApiV2 = PirtchNetwork.accountApiV2,
+  private val masterKeyProvider: () -> MasterKey = { PirtchStore.svr.masterKey },
   private val clock: () -> Long = System::currentTimeMillis,
   private val defaultAppName: () -> String = { AppDependencies.application.getString(AppSettingsR.string.TotpRepository__authenticator) }
 ) {
@@ -39,7 +39,7 @@ class TotpRepository(
   companion object {
     private val TAG = Log.tag(TotpRepository::class)
 
-    private const val ISSUER = "Signal"
+    private const val ISSUER = "Pirtch"
 
     /** The algorithm names the Key Uri Format defines, keyed by what [TotpParameters.algorithm] calls them. */
     private val URI_ALGORITHMS = mapOf(

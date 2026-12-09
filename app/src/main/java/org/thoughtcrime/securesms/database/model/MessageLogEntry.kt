@@ -1,8 +1,8 @@
 package org.thoughtcrime.securesms.database.model
 
-import org.signal.core.models.recipients.RecipientId
-import org.whispersystems.signalservice.api.crypto.ContentHint
-import org.whispersystems.signalservice.internal.push.Content
+import org.pirtch.core.models.recipients.RecipientId
+import org.whispersystems.pirtchservice.api.crypto.ContentHint
+import org.whispersystems.pirtchservice.internal.push.Content
 
 /**
  * Model class for reading from the [org.thoughtcrime.securesms.database.MessageSendLogTables].

@@ -30,10 +30,10 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.signal.appsettings.screenlock.ScreenLockSettingsAction
-import org.signal.appsettings.screenlock.ScreenLockSettingsEvent
-import org.signal.appsettings.screenlock.ScreenLockSettingsState
-import org.signal.appsettings.screenlock.ScreenLockSettingsState.Dialog
+import org.pirtch.appsettings.screenlock.ScreenLockSettingsAction
+import org.pirtch.appsettings.screenlock.ScreenLockSettingsEvent
+import org.pirtch.appsettings.screenlock.ScreenLockSettingsState
+import org.pirtch.appsettings.screenlock.ScreenLockSettingsState.Dialog
 import org.thoughtcrime.securesms.testing.CoroutineDispatcherRule
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours

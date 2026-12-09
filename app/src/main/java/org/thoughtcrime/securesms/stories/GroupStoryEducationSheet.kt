@@ -5,10 +5,10 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import com.google.android.material.button.MaterialButton
-import org.signal.core.ui.FixedRoundedCornerBottomSheetDialogFragment
-import org.signal.core.util.concurrent.SignalExecutors
+import org.pirtch.core.ui.FixedRoundedCornerBottomSheetDialogFragment
+import org.pirtch.core.util.concurrent.PirtchExecutors
 import org.thoughtcrime.securesms.R
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.fragments.requireListener
 
@@ -28,8 +28,8 @@ class GroupStoryEducationSheet : FixedRoundedCornerBottomSheetDialogFragment() {
   }
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-    SignalStore.story.userHasSeenGroupStoryEducationSheet = true
-    SignalExecutors.BOUNDED_IO.execute { Stories.onStorySettingsChanged(Recipient.self().id) }
+    PirtchStore.story.userHasSeenGroupStoryEducationSheet = true
+    PirtchExecutors.BOUNDED_IO.execute { Stories.onStorySettingsChanged(Recipient.self().id) }
 
     view.findViewById<MaterialButton>(R.id.next).setOnClickListener {
       requireListener<Callback>().onGroupStoryEducationSheetNext()

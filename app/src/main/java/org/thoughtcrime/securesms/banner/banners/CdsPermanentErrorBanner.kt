@@ -11,15 +11,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentManager
 import kotlinx.coroutines.flow.flowOf
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.banner.Banner
 import org.thoughtcrime.securesms.banner.ui.compose.Action
 import org.thoughtcrime.securesms.banner.ui.compose.DefaultBanner
 import org.thoughtcrime.securesms.banner.ui.compose.Importance
 import org.thoughtcrime.securesms.contacts.sync.CdsPermanentErrorBottomSheet
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import kotlin.time.Duration.Companion.days
 
 class CdsPermanentErrorBanner(private val fragmentManager: FragmentManager) : Banner<Unit>() {
@@ -34,8 +34,8 @@ class CdsPermanentErrorBanner(private val fragmentManager: FragmentManager) : Ba
 
   override val enabled: Boolean
     get() {
-      val timeUntilUnblock = SignalStore.misc.cdsBlockedUtil - System.currentTimeMillis()
-      return SignalStore.misc.isCdsBlocked && timeUntilUnblock >= PERMANENT_TIME_CUTOFF
+      val timeUntilUnblock = PirtchStore.misc.cdsBlockedUtil - System.currentTimeMillis()
+      return PirtchStore.misc.isCdsBlocked && timeUntilUnblock >= PERMANENT_TIME_CUTOFF
     }
 
   override val dataFlow

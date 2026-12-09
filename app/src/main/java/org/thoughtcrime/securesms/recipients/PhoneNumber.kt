@@ -5,10 +5,10 @@
 
 package org.thoughtcrime.securesms.recipients
 
-import org.thoughtcrime.securesms.util.SignalE164Util
+import org.thoughtcrime.securesms.util.PirtchE164Util
 
 @JvmInline
 value class PhoneNumber(val value: String) {
   val displayText: String
-    get() = SignalE164Util.prettyPrint(value)
+    get() = PirtchE164Util.prettyPrint(value)
 }

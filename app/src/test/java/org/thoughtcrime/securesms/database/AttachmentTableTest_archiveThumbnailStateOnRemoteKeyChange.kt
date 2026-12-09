@@ -12,12 +12,12 @@ import org.junit.BeforeClass
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.database.update
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.api.AttachmentUploadResult
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.database.update
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.util.logging.Log
-import org.signal.network.api.AttachmentUploadResult
 import org.thoughtcrime.securesms.attachments.ArchivedAttachment
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.database.AttachmentTable.ArchiveTransferState
@@ -25,7 +25,7 @@ import org.thoughtcrime.securesms.mms.IncomingMessage
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
 import org.thoughtcrime.securesms.testutil.SystemOutLogger
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachmentRemoteId
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachmentRemoteId
 import java.util.UUID
 import kotlin.random.Random
 
@@ -52,14 +52,14 @@ class AttachmentTableTest_archiveThumbnailStateOnRemoteKeyChange {
   fun `given an archived attachment, when I download identical bytes under a new key, then I expect the thumbnail state reset`() {
     val data = Random.nextBytes(2048)
     val (existingMessageId, existingId) = insertAttachment()
-    SignalDatabase.attachments.finalizeAttachmentAfterDownload(existingMessageId, existingId, data.inputStream(), notify = false)
+    PirtchDatabase.attachments.finalizeAttachmentAfterDownload(existingMessageId, existingId, data.inputStream(), notify = false)
     markFullyArchived(existingId)
 
     val (newMessageId, newId) = insertAttachment()
-    SignalDatabase.attachments.finalizeAttachmentAfterDownload(newMessageId, newId, data.inputStream(), notify = false)
+    PirtchDatabase.attachments.finalizeAttachmentAfterDownload(newMessageId, newId, data.inputStream(), notify = false)
 
-    val existing = SignalDatabase.attachments.getAttachment(existingId)!!
-    val new = SignalDatabase.attachments.getAttachment(newId)!!
+    val existing = PirtchDatabase.attachments.getAttachment(existingId)!!
+    val new = PirtchDatabase.attachments.getAttachment(newId)!!
     assertThat(existing.remoteKey).isEqualTo(new.remoteKey)
     assertThat(existing.archiveTransferState).isEqualTo(ArchiveTransferState.NONE)
     assertThat(existing.archiveThumbnailTransferState).isEqualTo(ArchiveTransferState.NONE)
@@ -69,13 +69,13 @@ class AttachmentTableTest_archiveThumbnailStateOnRemoteKeyChange {
   @Test
   fun `given an archived attachment, when I download different bytes, then I expect the thumbnail state untouched`() {
     val (existingMessageId, existingId) = insertAttachment()
-    SignalDatabase.attachments.finalizeAttachmentAfterDownload(existingMessageId, existingId, Random.nextBytes(2048).inputStream(), notify = false)
+    PirtchDatabase.attachments.finalizeAttachmentAfterDownload(existingMessageId, existingId, Random.nextBytes(2048).inputStream(), notify = false)
     markFullyArchived(existingId)
 
     val (newMessageId, newId) = insertAttachment()
-    SignalDatabase.attachments.finalizeAttachmentAfterDownload(newMessageId, newId, Random.nextBytes(2048).inputStream(), notify = false)
+    PirtchDatabase.attachments.finalizeAttachmentAfterDownload(newMessageId, newId, Random.nextBytes(2048).inputStream(), notify = false)
 
-    val existing = SignalDatabase.attachments.getAttachment(existingId)!!
+    val existing = PirtchDatabase.attachments.getAttachment(existingId)!!
     assertThat(existing.archiveTransferState).isEqualTo(ArchiveTransferState.FINISHED)
     assertThat(existing.archiveThumbnailTransferState).isEqualTo(ArchiveTransferState.FINISHED)
   }
@@ -83,18 +83,18 @@ class AttachmentTableTest_archiveThumbnailStateOnRemoteKeyChange {
   @Test
   fun `given an archived attachment, when I finalize an upload under a new key, then I expect the thumbnail state reset`() {
     val (messageId, attachmentId) = insertAttachment()
-    SignalDatabase.attachments.finalizeAttachmentAfterDownload(messageId, attachmentId, Random.nextBytes(2048).inputStream(), notify = false)
+    PirtchDatabase.attachments.finalizeAttachmentAfterDownload(messageId, attachmentId, Random.nextBytes(2048).inputStream(), notify = false)
     markFullyArchived(attachmentId)
 
-    SignalDatabase.attachments.finalizeAttachmentAfterUpload(attachmentId, uploadResult())
+    PirtchDatabase.attachments.finalizeAttachmentAfterUpload(attachmentId, uploadResult())
 
-    val attachment = SignalDatabase.attachments.getAttachment(attachmentId)!!
+    val attachment = PirtchDatabase.attachments.getAttachment(attachmentId)!!
     assertThat(attachment.archiveTransferState).isEqualTo(ArchiveTransferState.NONE)
     assertThat(attachment.archiveThumbnailTransferState).isEqualTo(ArchiveTransferState.NONE)
   }
 
   private fun markFullyArchived(attachmentId: AttachmentId) {
-    SignalDatabase.attachments.writableDatabase
+    PirtchDatabase.attachments.writableDatabase
       .update(AttachmentTable.TABLE_NAME)
       .values(
         AttachmentTable.ARCHIVE_CDN to 3,
@@ -107,7 +107,7 @@ class AttachmentTableTest_archiveThumbnailStateOnRemoteKeyChange {
 
   private fun insertAttachment(): Pair<Long, AttachmentId> {
     val from = recipients.createRecipient("Some Contact")
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(from))
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(from))
 
     val message = IncomingMessage(
       type = MessageType.NORMAL,
@@ -119,8 +119,8 @@ class AttachmentTableTest_archiveThumbnailStateOnRemoteKeyChange {
       attachments = listOf(createAttachment())
     )
 
-    val messageId = SignalDatabase.messages.insertMessageInbox(message, threadId).get().messageId
-    return messageId to SignalDatabase.attachments.getAttachmentsForMessage(messageId).first().attachmentId
+    val messageId = PirtchDatabase.messages.insertMessageInbox(message, threadId).get().messageId
+    return messageId to PirtchDatabase.attachments.getAttachmentsForMessage(messageId).first().attachmentId
   }
 
   private fun createAttachment(): Attachment {
@@ -153,7 +153,7 @@ class AttachmentTableTest_archiveThumbnailStateOnRemoteKeyChange {
 
   private fun uploadResult(): AttachmentUploadResult {
     return AttachmentUploadResult(
-      remoteId = SignalServiceAttachmentRemoteId.V4("cdn-key"),
+      remoteId = PirtchServiceAttachmentRemoteId.V4("cdn-key"),
       cdnNumber = 3,
       key = Random.nextBytes(64),
       digest = Random.nextBytes(32),

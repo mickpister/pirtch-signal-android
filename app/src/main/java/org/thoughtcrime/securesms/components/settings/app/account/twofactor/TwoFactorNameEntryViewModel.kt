@@ -12,23 +12,23 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
-import org.signal.appsettings.account.TwoFactorMethod
-import org.signal.appsettings.account.TwoFactorMethodNamed
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.appsettings.routes.PopUpTo
-import org.signal.appsettings.routes.navigateBack
-import org.signal.appsettings.twofactornameentry.TwoFactorNameEntryAction
-import org.signal.appsettings.twofactornameentry.TwoFactorNameEntryEvent
-import org.signal.appsettings.twofactornameentry.TwoFactorNameEntryState
-import org.signal.core.models.MasterKey
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.StringUtil
-import org.signal.core.util.logging.Log
+import org.pirtch.appsettings.account.TwoFactorMethod
+import org.pirtch.appsettings.account.TwoFactorMethodNamed
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.appsettings.routes.PopUpTo
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.appsettings.twofactornameentry.TwoFactorNameEntryAction
+import org.pirtch.appsettings.twofactornameentry.TwoFactorNameEntryEvent
+import org.pirtch.appsettings.twofactornameentry.TwoFactorNameEntryState
+import org.pirtch.core.models.MasterKey
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.StringUtil
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.service.TwoFactorMethodService
 import org.signal.libsignal.net.RequestResult
-import org.signal.network.service.TwoFactorMethodService
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import java.time.Instant
 
 /**
@@ -41,8 +41,8 @@ class TwoFactorNameEntryViewModel(
   private val kind: TwoFactorMethod.Kind,
   private val createdAt: Long,
   private val renamedMethod: TwoFactorMethod? = null,
-  private val service: TwoFactorMethodService = SignalNetwork.twoFactorMethodService,
-  private val masterKeyProvider: () -> MasterKey = { SignalStore.svr.masterKey },
+  private val service: TwoFactorMethodService = PirtchNetwork.twoFactorMethodService,
+  private val masterKeyProvider: () -> MasterKey = { PirtchStore.svr.masterKey },
   private val clock: () -> Long = System::currentTimeMillis
 ) : EventDrivenViewModel<TwoFactorNameEntryEvent>(TAG, shouldLogEvents = true) {
 

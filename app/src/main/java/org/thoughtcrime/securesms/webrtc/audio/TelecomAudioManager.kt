@@ -12,12 +12,12 @@ import android.media.AudioManager
 import android.net.Uri
 import androidx.annotation.RequiresApi
 import androidx.annotation.VisibleForTesting
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.service.webrtc.AndroidTelecomUtil
 
 /**
- * Lightweight [SignalAudioManager] used when Jetpack Core Telecom is managing the call.
+ * Lightweight [PirtchAudioManager] used when Jetpack Core Telecom is managing the call.
  *
  * Core Telecom owns device routing (earpiece, speaker, bluetooth, wired headset) and audio focus
  * via the platform telecom framework. This manager only handles:
@@ -27,10 +27,10 @@ import org.thoughtcrime.securesms.service.webrtc.AndroidTelecomUtil
  * - Forwarding user device selection to Core Telecom via [AndroidTelecomUtil]
  *
  * Device availability and active device updates flow from [org.thoughtcrime.securesms.service.webrtc.TelecomCallController] directly
- * to [org.thoughtcrime.securesms.service.webrtc.SignalCallManager.onAudioDeviceChanged], bypassing this class entirely.
+ * to [org.thoughtcrime.securesms.service.webrtc.PirtchCallManager.onAudioDeviceChanged], bypassing this class entirely.
  */
 @RequiresApi(31)
-class TelecomAudioManager(context: Context, eventListener: EventListener?) : SignalAudioManager(context, eventListener) {
+class TelecomAudioManager(context: Context, eventListener: EventListener?) : PirtchAudioManager(context, eventListener) {
 
   companion object {
     private val TAG = Log.tag(TelecomAudioManager::class)

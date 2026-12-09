@@ -1,11 +1,11 @@
 package org.thoughtcrime.securesms.util
 
 import android.content.Context
-import org.signal.core.util.kibiBytes
-import org.signal.core.util.splitByByteLength
+import org.pirtch.core.util.kibiBytes
+import org.pirtch.core.util.splitByByteLength
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.mms.TextSlide
-import org.whispersystems.signalservice.api.messages.SignalServiceMessageLimits
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceMessageLimits
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -22,12 +22,12 @@ object MessageUtil {
    */
   @JvmStatic
   fun getSplitMessage(context: Context, rawText: String): SplitResult {
-    val (trimmed, remainder) = rawText.splitByByteLength(SignalServiceMessageLimits.MAX_INLINE_BODY_SIZE_BYTES)
+    val (trimmed, remainder) = rawText.splitByByteLength(PirtchServiceMessageLimits.MAX_INLINE_BODY_SIZE_BYTES)
 
     return if (remainder != null) {
       val textData = rawText.toByteArray()
       val timestamp = SimpleDateFormat("yyyy-MM-dd-HHmmss", Locale.US).format(Date())
-      val filename = String.format("signal-%s.txt", timestamp)
+      val filename = String.format("pirtch-%s.txt", timestamp)
       val textUri = AppDependencies.blobs
         .forData(textData)
         .withMimeType(MediaUtil.LONG_TEXT)

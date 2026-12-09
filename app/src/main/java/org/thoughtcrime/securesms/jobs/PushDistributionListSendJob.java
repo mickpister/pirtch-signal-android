@@ -6,9 +6,9 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.Util;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.Util;
+import org.pirtch.core.util.logging.Log;
 import org.signal.libsignal.protocol.NoSessionException;
 import org.thoughtcrime.securesms.attachments.Attachment;
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment;
@@ -16,7 +16,7 @@ import org.thoughtcrime.securesms.database.GroupReceiptTable;
 import org.thoughtcrime.securesms.database.MessageTable;
 import org.thoughtcrime.securesms.database.NoSuchMessageException;
 import org.thoughtcrime.securesms.database.SentStorySyncManifest;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.documents.IdentityKeyMismatch;
 import org.thoughtcrime.securesms.database.documents.NetworkFailure;
 import org.thoughtcrime.securesms.database.model.MessageId;
@@ -34,13 +34,13 @@ import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.stories.Stories;
 import org.thoughtcrime.securesms.transport.RetryLaterException;
 import org.thoughtcrime.securesms.transport.UndeliverableMessageException;
-import org.whispersystems.signalservice.api.crypto.UntrustedIdentityException;
-import org.whispersystems.signalservice.api.messages.SendMessageResult;
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachment;
-import org.whispersystems.signalservice.api.messages.SignalServiceStoryMessage;
-import org.whispersystems.signalservice.api.messages.SignalServiceStoryMessageRecipient;
-import org.whispersystems.signalservice.api.push.exceptions.ServerRejectedException;
-import org.whispersystems.signalservice.internal.push.BodyRange;
+import org.whispersystems.pirtchservice.api.crypto.UntrustedIdentityException;
+import org.whispersystems.pirtchservice.api.messages.SendMessageResult;
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachment;
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceStoryMessage;
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceStoryMessageRecipient;
+import org.whispersystems.pirtchservice.api.push.exceptions.ServerRejectedException;
+import org.whispersystems.pirtchservice.internal.push.BodyRange;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -99,7 +99,7 @@ public final class PushDistributionListSendJob extends PushSendJob {
         throw new AssertionError("Not a distribution list! MessageId: " + messageId);
       }
 
-      OutgoingMessage message = SignalDatabase.messages().getOutgoingMessage(messageId);
+      OutgoingMessage message = PirtchDatabase.messages().getOutgoingMessage(messageId);
 
       if (!message.getStoryType().isStory()) {
         throw new AssertionError("Only story messages are currently supported! MessageId: " + messageId);
@@ -112,7 +112,7 @@ public final class PushDistributionListSendJob extends PushSendJob {
         }
         
         DatabaseAttachment storyAttachment = (DatabaseAttachment) message.getAttachments().get(0);
-        SignalDatabase.attachments().updateAttachmentCaption(storyAttachment.attachmentId, message.getBody());
+        PirtchDatabase.attachments().updateAttachmentCaption(storyAttachment.attachmentId, message.getBody());
       }
 
       Set<String> attachmentUploadIds = enqueueCompressingAndUploadAttachmentsChains(jobManager, message);
@@ -120,7 +120,7 @@ public final class PushDistributionListSendJob extends PushSendJob {
       jobManager.add(new PushDistributionListSendJob(messageId, destination, !attachmentUploadIds.isEmpty(), filterRecipientIds), attachmentUploadIds, attachmentUploadIds.isEmpty() ? null : destination.toQueueKey());
     } catch (NoSuchMessageException | MmsException e) {
       Log.w(TAG, "Failed to enqueue message.", e);
-      SignalDatabase.messages().markAsSentFailed(messageId);
+      PirtchDatabase.messages().markAsSentFailed(messageId);
       notifyMediaMessageDeliveryFailed(context, messageId);
     }
   }
@@ -139,14 +139,14 @@ public final class PushDistributionListSendJob extends PushSendJob {
 
   @Override
   public void onAdded() {
-    SignalDatabase.messages().markAsSending(messageId);
+    PirtchDatabase.messages().markAsSending(messageId);
   }
 
   @Override
   public void onPushSend()
       throws IOException, MmsException, NoSuchMessageException, RetryLaterException
   {
-    MessageTable             database                   = SignalDatabase.messages();
+    MessageTable             database                   = PirtchDatabase.messages();
     OutgoingMessage          message                    = database.getOutgoingMessage(messageId);
     Set<NetworkFailure>      existingNetworkFailures    = new HashSet<>(message.getNetworkFailures());
     Set<IdentityKeyMismatch> existingIdentityMismatches = new HashSet<>(message.getIdentityKeyMismatches());
@@ -198,7 +198,7 @@ public final class PushDistributionListSendJob extends PushSendJob {
 
   @Override
   public void onFailure() {
-    SignalDatabase.messages().markAsSentFailed(messageId);
+    PirtchDatabase.messages().markAsSentFailed(messageId);
   }
 
   private List<SendMessageResult> deliver(@NonNull OutgoingMessage message, @NonNull List<Recipient> destinations)
@@ -206,22 +206,22 @@ public final class PushDistributionListSendJob extends PushSendJob {
   {
     try {
       List<Attachment>                    attachments        = message.getAttachments().stream().filter(attachment -> !attachment.isSticker()).collect(Collectors.toList());
-      List<SignalServiceAttachment> attachmentPointers = getAttachmentPointersFor(attachments);
+      List<PirtchServiceAttachment> attachmentPointers = getAttachmentPointersFor(attachments);
       List<BodyRange>               bodyRanges         = getBodyRanges(message);
-      boolean                             isRecipientUpdate  = SignalDatabase.groupReceipts().getGroupReceiptInfo(messageId).stream()
+      boolean                             isRecipientUpdate  = PirtchDatabase.groupReceipts().getGroupReceiptInfo(messageId).stream()
                                                                              .anyMatch(info -> info.getStatus() > GroupReceiptTable.STATUS_UNDELIVERED);
 
-      final SignalServiceStoryMessage storyMessage;
+      final PirtchServiceStoryMessage storyMessage;
       if (message.getStoryType().isTextStory()) {
-        storyMessage = SignalServiceStoryMessage.forTextAttachment(Recipient.self().getProfileKey(), null, StorySendUtil.deserializeBodyToStoryTextAttachment(message, this::getPreviewsFor), message.getStoryType().isStoryWithReplies(), bodyRanges);
+        storyMessage = PirtchServiceStoryMessage.forTextAttachment(Recipient.self().getProfileKey(), null, StorySendUtil.deserializeBodyToStoryTextAttachment(message, this::getPreviewsFor), message.getStoryType().isStoryWithReplies(), bodyRanges);
       } else if (!attachmentPointers.isEmpty()) {
-        storyMessage = SignalServiceStoryMessage.forFileAttachment(Recipient.self().getProfileKey(), null, attachmentPointers.get(0), message.getStoryType().isStoryWithReplies(), bodyRanges);
+        storyMessage = PirtchServiceStoryMessage.forFileAttachment(Recipient.self().getProfileKey(), null, attachmentPointers.get(0), message.getStoryType().isStoryWithReplies(), bodyRanges);
       } else {
         throw new UndeliverableMessageException("No attachment on non-text story.");
       }
 
-      SentStorySyncManifest                   manifest           = SignalDatabase.storySends().getFullSentStorySyncManifest(messageId, message.getSentTimeMillis());
-      Set<SignalServiceStoryMessageRecipient> manifestCollection = manifest != null ? manifest.toRecipientsSet() : Collections.emptySet();
+      SentStorySyncManifest                   manifest           = PirtchDatabase.storySends().getFullSentStorySyncManifest(messageId, message.getSentTimeMillis());
+      Set<PirtchServiceStoryMessageRecipient> manifestCollection = manifest != null ? manifest.toRecipientsSet() : Collections.emptySet();
 
       Log.d(TAG, "[" + messageId + "] Sending a story message with a manifest of size " + manifestCollection.size());
 

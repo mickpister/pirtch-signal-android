@@ -7,8 +7,8 @@ package org.thoughtcrime.securesms.jobmanager.impl
 
 import android.app.job.JobInfo
 import android.os.Build
-import org.signal.core.util.DiskUtil
-import org.signal.core.util.mebiBytes
+import org.pirtch.core.util.DiskUtil
+import org.pirtch.core.util.mebiBytes
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Constraint
 import kotlin.time.Duration.Companion.seconds

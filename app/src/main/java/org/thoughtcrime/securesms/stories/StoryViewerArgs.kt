@@ -3,8 +3,8 @@ package org.thoughtcrime.securesms.stories
 import android.net.Uri
 import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
-import org.signal.blurhash.BlurHash
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.blurhash.BlurHash
+import org.pirtch.core.models.recipients.RecipientId
 
 /**
  * Arguments for launching the story viewer, prefilled with sensible defaults.

@@ -1,24 +1,24 @@
 package org.thoughtcrime.securesms.testing
 
-import org.signal.core.models.ServiceId
+import org.pirtch.core.models.ServiceId
 import org.signal.libsignal.protocol.IdentityKeyPair
 import org.signal.libsignal.protocol.ecc.ECKeyPair
 import org.signal.libsignal.protocol.state.PreKeyRecord
 import org.signal.libsignal.protocol.util.KeyHelper
 import org.signal.libsignal.protocol.util.Medium
 import org.thoughtcrime.securesms.crypto.PreKeyUtil
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.whispersystems.signalservice.api.messages.multidevice.DeviceInfo
-import org.whispersystems.signalservice.api.push.SignedPreKeyEntity
-import org.whispersystems.signalservice.internal.push.AuthCredentials
-import org.whispersystems.signalservice.internal.push.DeviceInfoList
-import org.whispersystems.signalservice.internal.push.PreKeyEntity
-import org.whispersystems.signalservice.internal.push.PreKeyResponse
-import org.whispersystems.signalservice.internal.push.PreKeyResponseItem
-import org.whispersystems.signalservice.internal.push.RegistrationLockFailure
-import org.whispersystems.signalservice.internal.push.RegistrationSessionMetadataJson
-import org.whispersystems.signalservice.internal.push.VerifyAccountResponse
-import org.whispersystems.signalservice.internal.push.WhoAmIResponse
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.whispersystems.pirtchservice.api.messages.multidevice.DeviceInfo
+import org.whispersystems.pirtchservice.api.push.SignedPreKeyEntity
+import org.whispersystems.pirtchservice.internal.push.AuthCredentials
+import org.whispersystems.pirtchservice.internal.push.DeviceInfoList
+import org.whispersystems.pirtchservice.internal.push.PreKeyEntity
+import org.whispersystems.pirtchservice.internal.push.PreKeyResponse
+import org.whispersystems.pirtchservice.internal.push.PreKeyResponseItem
+import org.whispersystems.pirtchservice.internal.push.RegistrationLockFailure
+import org.whispersystems.pirtchservice.internal.push.RegistrationSessionMetadataJson
+import org.whispersystems.pirtchservice.internal.push.VerifyAccountResponse
+import org.whispersystems.pirtchservice.internal.push.WhoAmIResponse
 import java.security.SecureRandom
 
 /**
@@ -63,7 +63,7 @@ object MockProvider {
     )
   }
 
-  fun createPreKeyResponse(identity: IdentityKeyPair = SignalStore.account.aciIdentityKey, deviceId: Int): PreKeyResponse {
+  fun createPreKeyResponse(identity: IdentityKeyPair = PirtchStore.account.aciIdentityKey, deviceId: Int): PreKeyResponse {
     val signedPreKeyRecord = PreKeyUtil.generateSignedPreKey(SecureRandom().nextInt(Medium.MAX_VALUE), identity.privateKey)
     val oneTimePreKey = PreKeyRecord(SecureRandom().nextInt(Medium.MAX_VALUE), ECKeyPair.generate())
 

@@ -23,23 +23,23 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.appsettings.routes.navigateBack
-import org.signal.appsettings.routes.navigateTo
-import org.signal.core.ui.BottomSheetUtil
-import org.signal.core.ui.permissions.PermissionDeniedBottomSheet
-import org.signal.core.ui.permissions.RationaleDialog
-import org.signal.core.util.AppUtil
-import org.signal.core.util.Util
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.concurrent.SimpleTask
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToList
-import org.signal.core.util.requireLong
-import org.signal.core.util.requireString
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.appsettings.routes.navigateTo
+import org.pirtch.core.ui.BottomSheetUtil
+import org.pirtch.core.ui.permissions.PermissionDeniedBottomSheet
+import org.pirtch.core.ui.permissions.RationaleDialog
+import org.pirtch.core.util.AppUtil
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.concurrent.SimpleTask
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.requireString
+import org.pirtch.storageservice.protos.calls.quality.SubmitCallQualitySurveyRequest
 import org.signal.ringrtc.CallManager
-import org.signal.storageservice.protos.calls.quality.SubmitCallQualitySurveyRequest
 import org.thoughtcrime.securesms.BuildConfig
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.calls.quality.CallQualityBottomSheetFragment
@@ -58,7 +58,7 @@ import org.thoughtcrime.securesms.database.LocalMetricsDatabase
 import org.thoughtcrime.securesms.database.LogDatabase
 import org.thoughtcrime.securesms.database.MegaphoneDatabase
 import org.thoughtcrime.securesms.database.OneTimePreKeyTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.database.model.MessageRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
@@ -76,7 +76,7 @@ import org.thoughtcrime.securesms.jobs.RetrieveRemoteAnnouncementsJob
 import org.thoughtcrime.securesms.jobs.RotateProfileKeyJob
 import org.thoughtcrime.securesms.jobs.StorageForcePushJob
 import org.thoughtcrime.securesms.jobs.UnreadReminderJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.megaphone.MegaphoneRepository
 import org.thoughtcrime.securesms.megaphone.Megaphones
 import org.thoughtcrime.securesms.payments.DataExportUtil
@@ -88,7 +88,7 @@ import org.thoughtcrime.securesms.util.ConversationUtil
 import org.thoughtcrime.securesms.util.adapter.mapping.MappingAdapter
 import org.thoughtcrime.securesms.util.navigation.safeNavigate
 import org.thoughtcrime.securesms.util.setIncognitoKeyboardEnabled
-import org.whispersystems.signalservice.api.push.UsernameLinkComponents
+import org.whispersystems.pirtchservice.api.push.UsernameLinkComponents
 import java.util.Optional
 import java.util.UUID
 import java.util.concurrent.TimeUnit
@@ -118,13 +118,13 @@ class InternalSettingsFragment : DSLSettingsFragment(R.string.preferences__inter
     super.onPause()
     val firstVisiblePosition: Int? = layoutManager?.findFirstVisibleItemPosition()
     if (firstVisiblePosition != null) {
-      SignalStore.internal.lastScrollPosition = firstVisiblePosition
+      PirtchStore.internal.lastScrollPosition = firstVisiblePosition
     }
   }
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
     super.onViewCreated(view, savedInstanceState)
-    scrollToPosition = SignalStore.internal.lastScrollPosition
+    scrollToPosition = PirtchStore.internal.lastScrollPosition
     initializeSearch(view)
 
     setFragmentResultListener(CallQualityBottomSheetFragment.REQUEST_KEY) { _, bundle ->
@@ -208,7 +208,7 @@ class InternalSettingsFragment : DSLSettingsFragment(R.string.preferences__inter
 
     searchMenuItem?.setOnActionExpandListener(object : MenuItem.OnActionExpandListener {
       override fun onMenuItemActionExpand(item: MenuItem): Boolean {
-        searchView.setIncognitoKeyboardEnabled(SignalStore.settings.isIncognitoKeyboardEnabled)
+        searchView.setIncognitoKeyboardEnabled(PirtchStore.settings.isIncognitoKeyboardEnabled)
         searchView.setOnQueryTextListener(queryListener)
         return true
       }
@@ -392,7 +392,7 @@ class InternalSettingsFragment : DSLSettingsFragment(R.string.preferences__inter
         title = DSLSettingsText.from("Collapse chat updates"),
         summary = DSLSettingsText.from("Collapses certain consecutive chat updates - cannot be undone."),
         onClick = {
-          SignalStore.misc.completedCollapsedEventsMigration = false
+          PirtchStore.misc.completedCollapsedEventsMigration = false
           AppDependencies.jobManager.add(BackfillCollapsedMessageJob())
         }
       )
@@ -401,7 +401,7 @@ class InternalSettingsFragment : DSLSettingsFragment(R.string.preferences__inter
         title = DSLSettingsText.from("Reset assistant screen security prompt"),
         summary = DSLSettingsText.from("Clears the 90-day cooldown after choosing to re-enable screenshots. Screen security must also be off for the prompt to show."),
         onClick = {
-          SignalStore.settings.assistantScreenSecurityDeclinedAt = 0
+          PirtchStore.settings.assistantScreenSecurityDeclinedAt = 0
           Toast.makeText(requireContext(), "Prompt reset", Toast.LENGTH_SHORT).show()
         }
       )
@@ -456,7 +456,7 @@ class InternalSettingsFragment : DSLSettingsFragment(R.string.preferences__inter
         title = DSLSettingsText.from("Force prekey rotation"),
         summary = DSLSettingsText.from("Clears the last forced refresh time and enqueues a forced PreKeysSyncJob, rotating all ACI and PNI prekeys."),
         onClick = {
-          SignalStore.misc.lastForcedPreKeyRefresh = 0
+          PirtchStore.misc.lastForcedPreKeyRefresh = 0
           AppDependencies.jobManager.add(PreKeysSyncJob.create(forceRotationRequested = true))
           Toast.makeText(requireContext(), "Enqueued forced prekey rotation", Toast.LENGTH_SHORT).show()
         }
@@ -482,9 +482,9 @@ class InternalSettingsFragment : DSLSettingsFragment(R.string.preferences__inter
             .setTitle("Delete all prekeys?")
             .setMessage("Are you sure? This will delete all prekeys for both ACI and PNI accounts. This WILL cause problems.")
             .setPositiveButton(android.R.string.ok) { _, _ ->
-              SignalDatabase.signedPreKeys.debugDeleteAll()
-              SignalDatabase.oneTimePreKeys.debugDeleteAll()
-              SignalDatabase.kyberPreKeys.debugDeleteAll()
+              PirtchDatabase.signedPreKeys.debugDeleteAll()
+              PirtchDatabase.oneTimePreKeys.debugDeleteAll()
+              PirtchDatabase.kyberPreKeys.debugDeleteAll()
 
               Toast.makeText(requireContext(), "All prekeys deleted!", Toast.LENGTH_SHORT).show()
             }
@@ -505,15 +505,15 @@ class InternalSettingsFragment : DSLSettingsFragment(R.string.preferences__inter
         title = DSLSettingsText.from("Run unread reminder job"),
         summary = DSLSettingsText.from("Generates an unread reminder notification based on unreads and muted preferences. Skips the three day cooldown."),
         onClick = {
-          SignalDatabase.threads.getMutedThreadIds(0).forEach { threadId -> UnreadReminderJob.enqueue(threadId, 0) }
+          PirtchDatabase.threads.getMutedThreadIds(0).forEach { threadId -> UnreadReminderJob.enqueue(threadId, 0) }
         }
       )
 
       switchPref(
         title = DSLSettingsText.from("Enable ANR-induced crashing"),
-        isChecked = SignalStore.internal.anrDetectionCrashes,
+        isChecked = PirtchStore.internal.anrDetectionCrashes,
         onClick = {
-          SignalStore.internal.anrDetectionCrashes = !SignalStore.internal.anrDetectionCrashes
+          PirtchStore.internal.anrDetectionCrashes = !PirtchStore.internal.anrDetectionCrashes
         }
       )
 
@@ -736,14 +736,14 @@ class InternalSettingsFragment : DSLSettingsFragment(R.string.preferences__inter
 
       radioPref(
         title = DSLSettingsText.from("Production server"),
-        summary = DSLSettingsText.from(BuildConfig.SIGNAL_SFU_URL),
-        isChecked = state.callingServer == BuildConfig.SIGNAL_SFU_URL,
+        summary = DSLSettingsText.from(BuildConfig.PIRTCH_SFU_URL),
+        isChecked = state.callingServer == BuildConfig.PIRTCH_SFU_URL,
         onClick = {
-          viewModel.setInternalGroupCallingServer(BuildConfig.SIGNAL_SFU_URL)
+          viewModel.setInternalGroupCallingServer(BuildConfig.PIRTCH_SFU_URL)
         }
       )
 
-      BuildConfig.SIGNAL_SFU_INTERNAL_NAMES.zip(BuildConfig.SIGNAL_SFU_INTERNAL_URLS)
+      BuildConfig.PIRTCH_SFU_INTERNAL_NAMES.zip(BuildConfig.PIRTCH_SFU_INTERNAL_URLS)
         .forEach { (name, server) ->
           radioPref(
             title = DSLSettingsText.from("$name server"),
@@ -969,7 +969,7 @@ class InternalSettingsFragment : DSLSettingsFragment(R.string.preferences__inter
         clickPref(
           title = DSLSettingsText.from("Clear keep-alive timestamps"),
           onClick = {
-            SignalStore.inAppPayments.setLastEndOfPeriod(0L)
+            PirtchStore.inAppPayments.setLastEndOfPeriod(0L)
             Toast.makeText(context, "Cleared", Toast.LENGTH_SHORT).show()
           }
         )
@@ -980,7 +980,7 @@ class InternalSettingsFragment : DSLSettingsFragment(R.string.preferences__inter
         clickPref(
           title = DSLSettingsText.from("Clear pending one-time donation."),
           onClick = {
-            SignalStore.inAppPayments.setPendingOneTimeDonation(null)
+            PirtchStore.inAppPayments.setPendingOneTimeDonation(null)
           }
         )
       } else {
@@ -1006,14 +1006,14 @@ class InternalSettingsFragment : DSLSettingsFragment(R.string.preferences__inter
       clickPref(
         title = DSLSettingsText.from("Set last version seen back 10 versions"),
         onClick = {
-          SignalStore.releaseChannel.highestVersionNoteReceived = max(SignalStore.releaseChannel.highestVersionNoteReceived - 10, 0)
+          PirtchStore.releaseChannel.highestVersionNoteReceived = max(PirtchStore.releaseChannel.highestVersionNoteReceived - 10, 0)
         }
       )
 
       clickPref(
         title = DSLSettingsText.from("Reset donation megaphone"),
         onClick = {
-          SignalDatabase.remoteMegaphones.debugRemoveAll()
+          PirtchDatabase.remoteMegaphones.debugRemoveAll()
           MegaphoneDatabase.getInstance(AppDependencies.application).let {
             it.delete(Megaphones.Event.REMOTE_MEGAPHONE)
             it.markFirstVisible(Megaphones.Event.DONATE_Q2_2022, System.currentTimeMillis() - TimeUnit.DAYS.toMillis(31))
@@ -1026,7 +1026,7 @@ class InternalSettingsFragment : DSLSettingsFragment(R.string.preferences__inter
       clickPref(
         title = DSLSettingsText.from("Fetch release channel"),
         onClick = {
-          SignalStore.releaseChannel.previousManifestMd5 = ByteArray(0)
+          PirtchStore.releaseChannel.previousManifestMd5 = ByteArray(0)
           RetrieveRemoteAnnouncementsJob.enqueue(force = true)
         }
       )
@@ -1104,7 +1104,7 @@ class InternalSettingsFragment : DSLSettingsFragment(R.string.preferences__inter
         title = DSLSettingsText.from("Clear choose initial my story privacy state"),
         isEnabled = true,
         onClick = {
-          SignalStore.story.userHasBeenNotifiedAboutStories = false
+          PirtchStore.story.userHasBeenNotifiedAboutStories = false
         }
       )
 
@@ -1112,7 +1112,7 @@ class InternalSettingsFragment : DSLSettingsFragment(R.string.preferences__inter
         title = DSLSettingsText.from("Clear first time navigation state"),
         isEnabled = true,
         onClick = {
-          SignalStore.story.userHasSeenFirstNavView = false
+          PirtchStore.story.userHasSeenFirstNavView = false
         }
       )
 
@@ -1146,8 +1146,8 @@ class InternalSettingsFragment : DSLSettingsFragment(R.string.preferences__inter
             .setPositiveButton(android.R.string.ok) { _, _ ->
               val random = "${(1..5).map { ('a'..'z').random() }.joinToString(separator = "") }.${Random.nextInt(10, 100)}"
 
-              SignalStore.account.username = random
-              SignalDatabase.recipients.setUsername(Recipient.self().id, random)
+              PirtchStore.account.username = random
+              PirtchDatabase.recipients.setUsername(Recipient.self().id, random)
               StorageSyncHelper.scheduleSyncForDataChange()
 
               Toast.makeText(context, "Done", Toast.LENGTH_SHORT).show()
@@ -1165,9 +1165,9 @@ class InternalSettingsFragment : DSLSettingsFragment(R.string.preferences__inter
             .setTitle("Corrupt your username link?")
             .setMessage("Are you sure? You'll have to reset your link.")
             .setPositiveButton(android.R.string.ok) { _, _ ->
-              SignalStore.account.usernameLink = UsernameLinkComponents(
+              PirtchStore.account.usernameLink = UsernameLinkComponents(
                 entropy = Util.getSecretBytes(32),
-                serverId = SignalStore.account.usernameLink?.serverId ?: UUID.randomUUID()
+                serverId = PirtchStore.account.usernameLink?.serverId ?: UUID.randomUUID()
               )
               StorageSyncHelper.scheduleSyncForDataChange()
               Toast.makeText(context, "Done", Toast.LENGTH_SHORT).show()
@@ -1182,7 +1182,7 @@ class InternalSettingsFragment : DSLSettingsFragment(R.string.preferences__inter
       clickPref(
         title = DSLSettingsText.from("Reset pull to refresh tip count"),
         onClick = {
-          SignalStore.uiHints.resetNeverDisplayPullToRefreshCount()
+          PirtchStore.uiHints.resetNeverDisplayPullToRefreshCount()
         }
       )
 
@@ -1207,14 +1207,14 @@ class InternalSettingsFragment : DSLSettingsFragment(R.string.preferences__inter
   private fun onUnregisterClicked() {
     MaterialAlertDialogBuilder(requireContext())
       .setTitle("Unregister?")
-      .setMessage("Are you sure? You'll have to re-register to use Signal again -- no promises that the process will go smoothly.")
+      .setMessage("Are you sure? You'll have to re-register to use Pirtch again -- no promises that the process will go smoothly.")
       .setPositiveButton(android.R.string.ok) { _, _ ->
         lifecycleScope.launch {
           when (AdvancedPrivacySettingsRepository.disablePushMessages()) {
             AdvancedPrivacySettingsRepository.DisablePushMessagesResult.SUCCESS -> {
-              SignalStore.account.setRegistered(false)
-              SignalStore.registration.clearRegistrationComplete()
-              SignalStore.registration.hasUploadedProfile = false
+              PirtchStore.account.setRegistered(false)
+              PirtchStore.registration.clearRegistrationComplete()
+              PirtchStore.registration.hasUploadedProfile = false
               Toast.makeText(context, "Unregistered!", Toast.LENGTH_SHORT).show()
             }
 
@@ -1229,7 +1229,7 @@ class InternalSettingsFragment : DSLSettingsFragment(R.string.preferences__inter
   }
 
   private fun onCopyServicePasswordClicked() {
-    val servicePassword = SignalStore.account.servicePassword
+    val servicePassword = PirtchStore.account.servicePassword
     if (servicePassword == null) {
       Toast.makeText(requireContext(), "No service password set!", Toast.LENGTH_SHORT).show()
       return
@@ -1262,7 +1262,7 @@ class InternalSettingsFragment : DSLSettingsFragment(R.string.preferences__inter
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
 
         SimpleTask.run<Any?>(
-          SignalExecutors.UNBOUNDED,
+          PirtchExecutors.UNBOUNDED,
           {
             val tsv = DataExportUtil.createTsv()
             val clip = ClipData.newPlainText(context.getString(R.string.app_name), tsv)
@@ -1303,7 +1303,7 @@ class InternalSettingsFragment : DSLSettingsFragment(R.string.preferences__inter
   private fun refreshRemoteValues() {
     val starterToast = Toast.makeText(context, "Running remote config refresh, app will restart after completion.", Toast.LENGTH_LONG).apply { show() }
     lifecycleScope.launch(Dispatchers.IO) {
-      SignalStore.remoteConfig.eTag = ""
+      PirtchStore.remoteConfig.eTag = ""
       val result: Optional<JobTracker.JobState> = AppDependencies.jobManager.runSynchronously(RemoteConfigRefreshJob(), TimeUnit.SECONDS.toMillis(10))
 
       withContext(Dispatchers.Main) {
@@ -1341,13 +1341,13 @@ class InternalSettingsFragment : DSLSettingsFragment(R.string.preferences__inter
   }
 
   private fun clearAllSenderKeyState() {
-    SignalDatabase.senderKeys.deleteAll()
-    SignalDatabase.senderKeyShared.deleteAll()
+    PirtchDatabase.senderKeys.deleteAll()
+    PirtchDatabase.senderKeyShared.deleteAll()
     Toast.makeText(context, "Deleted all sender key state.", Toast.LENGTH_SHORT).show()
   }
 
   private fun clearAllSenderKeySharedState() {
-    SignalDatabase.senderKeyShared.deleteAll()
+    PirtchDatabase.senderKeyShared.deleteAll()
     Toast.makeText(context, "Deleted all sender key shared state.", Toast.LENGTH_SHORT).show()
   }
 
@@ -1365,8 +1365,8 @@ class InternalSettingsFragment : DSLSettingsFragment(R.string.preferences__inter
   }
 
   private fun clearCdsHistory() {
-    SignalDatabase.cds.clearAll()
-    SignalStore.misc.cdsToken = null
+    PirtchDatabase.cds.clearAll()
+    PirtchStore.misc.cdsToken = null
     Toast.makeText(context, "Cleared all CDS history.", Toast.LENGTH_SHORT).show()
   }
 
@@ -1375,7 +1375,7 @@ class InternalSettingsFragment : DSLSettingsFragment(R.string.preferences__inter
       .setTitle("Clear all serviceIds?")
       .setMessage("Are you sure? Never do this on a non-test device.")
       .setPositiveButton(android.R.string.ok) { _, _ ->
-        SignalDatabase.recipients.debugClearServiceIds()
+        PirtchDatabase.recipients.debugClearServiceIds()
         Toast.makeText(context, "Cleared all service IDs.", Toast.LENGTH_SHORT).show()
       }
       .setNegativeButton(android.R.string.cancel) { d, _ ->
@@ -1389,7 +1389,7 @@ class InternalSettingsFragment : DSLSettingsFragment(R.string.preferences__inter
       .setTitle("Clear all profile keys?")
       .setMessage("Are you sure? Never do this on a non-test device.")
       .setPositiveButton(android.R.string.ok) { _, _ ->
-        SignalDatabase.recipients.debugClearProfileData()
+        PirtchDatabase.recipients.debugClearProfileData()
         Toast.makeText(context, "Cleared all profile keys.", Toast.LENGTH_SHORT).show()
       }
       .setNegativeButton(android.R.string.cancel) { d, _ ->
@@ -1408,7 +1408,7 @@ class InternalSettingsFragment : DSLSettingsFragment(R.string.preferences__inter
 
   private fun logPreKeyIds() {
     SimpleTask.run({
-      val oneTimePreKeys = SignalDatabase.rawDatabase
+      val oneTimePreKeys = PirtchDatabase.rawDatabase
         .query("SELECT * FROM ${OneTimePreKeyTable.TABLE_NAME}")
         .readToList { c ->
           c.requireString(OneTimePreKeyTable.ACCOUNT_ID) to c.requireLong(OneTimePreKeyTable.KEY_ID)
@@ -1496,7 +1496,7 @@ class InternalSettingsFragment : DSLSettingsFragment(R.string.preferences__inter
         return@promptUserForString
       }
 
-      val messages = SignalDatabase.messages.getMessagesBySentTimestamp(number)
+      val messages = PirtchDatabase.messages.getMessagesBySentTimestamp(number)
       if (messages.isEmpty()) {
         Toast.makeText(requireContext(), "Could not find a message with that timestamp!", Toast.LENGTH_SHORT).show()
         return@promptUserForString
@@ -1508,8 +1508,8 @@ class InternalSettingsFragment : DSLSettingsFragment(R.string.preferences__inter
       }
 
       val message: MessageRecord = messages[0]
-      val startingPosition = SignalDatabase.messages.getMessagePositionInConversation(message.threadId, message.dateReceived)
-      val threadRecipientId = SignalDatabase.threads.getRecipientIdForThreadId(message.threadId) ?: return@promptUserForString
+      val startingPosition = PirtchDatabase.messages.getMessagePositionInConversation(message.threadId, message.dateReceived)
+      val threadRecipientId = PirtchDatabase.threads.getRecipientIdForThreadId(message.threadId) ?: return@promptUserForString
       val intent = ConversationIntents
         .createBuilderSync(requireContext(), threadRecipientId, message.threadId)
         .withStartingPosition(startingPosition)

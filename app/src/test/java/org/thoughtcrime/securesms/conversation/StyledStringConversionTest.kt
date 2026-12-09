@@ -23,11 +23,11 @@ import assertk.assertions.isEqualTo
 import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.uicomponents.styledtext.LinkRange
+import org.pirtch.uicomponents.styledtext.StyleRange
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
-import org.signal.uicomponents.styledtext.LinkRange
-import org.signal.uicomponents.styledtext.StyleRange
 import org.thoughtcrime.securesms.components.mention.MentionAnnotation
 import org.thoughtcrime.securesms.components.spoiler.SpoilerAnnotation
 

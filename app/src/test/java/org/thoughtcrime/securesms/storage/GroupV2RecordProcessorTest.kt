@@ -10,16 +10,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.signal.core.util.Hex.fromStringCondensed
+import org.pirtch.core.util.Hex.fromStringCondensed
 import org.signal.libsignal.zkgroup.groups.GroupMasterKey
 import org.thoughtcrime.securesms.database.GroupTable
 import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.keyvalue.AccountValues
-import org.thoughtcrime.securesms.testutil.MockSignalStoreRule
-import org.whispersystems.signalservice.api.storage.SignalGroupV2Record
-import org.whispersystems.signalservice.api.storage.StorageId
-import org.whispersystems.signalservice.internal.storage.protos.GroupV2Record
-import org.whispersystems.signalservice.internal.storage.protos.OptionalBool
+import org.thoughtcrime.securesms.testutil.MockPirtchStoreRule
+import org.whispersystems.pirtchservice.api.storage.PirtchGroupV2Record
+import org.whispersystems.pirtchservice.api.storage.StorageId
+import org.whispersystems.pirtchservice.internal.storage.protos.GroupV2Record
+import org.whispersystems.pirtchservice.internal.storage.protos.OptionalBool
 import java.util.Random
 
 class GroupV2RecordProcessorTest {
@@ -31,12 +31,12 @@ class GroupV2RecordProcessorTest {
 
     private val random = Random()
 
-    private fun record(verifiedNameHash: ByteArray?): SignalGroupV2Record {
+    private fun record(verifiedNameHash: ByteArray?): PirtchGroupV2Record {
       val proto = GroupV2Record.Builder()
         .masterKey(MASTER_KEY)
         .verifiedNameHash(verifiedNameHash?.toByteString() ?: ByteString.EMPTY)
         .build()
-      return SignalGroupV2Record(StorageId.forGroupV2(randomKey()), proto)
+      return PirtchGroupV2Record(StorageId.forGroupV2(randomKey()), proto)
     }
 
     private fun record(
@@ -44,7 +44,7 @@ class GroupV2RecordProcessorTest {
       notifyForMentionsIfMuted: OptionalBool = OptionalBool.UNSET,
       notifyForRepliesIfMuted: OptionalBool = OptionalBool.UNSET,
       showUnreadReminders: OptionalBool = OptionalBool.UNSET
-    ): SignalGroupV2Record {
+    ): PirtchGroupV2Record {
       val proto = GroupV2Record.Builder()
         .masterKey(MASTER_KEY)
         .notifyForCallsIfMuted(notifyForCallsIfMuted)
@@ -52,7 +52,7 @@ class GroupV2RecordProcessorTest {
         .notifyForRepliesIfMuted(notifyForRepliesIfMuted)
         .showUnreadReminders(showUnreadReminders)
         .build()
-      return SignalGroupV2Record(StorageId.forGroupV2(randomKey()), proto)
+      return PirtchGroupV2Record(StorageId.forGroupV2(randomKey()), proto)
     }
 
     private fun randomKey(): ByteArray {
@@ -67,13 +67,13 @@ class GroupV2RecordProcessorTest {
   }
 
   @get:Rule
-  val signalStore = MockSignalStoreRule(relaxed = setOf(AccountValues::class))
+  val pirtchStore = MockPirtchStoreRule(relaxed = setOf(AccountValues::class))
 
   private lateinit var processor: GroupV2RecordProcessor
 
   @Before
   fun setUp() {
-    every { signalStore.account.isPrimaryDevice } returns true
+    every { pirtchStore.account.isPrimaryDevice } returns true
 
     processor = GroupV2RecordProcessor(mockk<RecipientTable>(relaxed = true), mockk<GroupTable>(relaxed = true))
   }

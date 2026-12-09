@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.database.model.DistributionListId
 import org.thoughtcrime.securesms.database.model.DistributionListPrivacyMode
 
@@ -35,9 +35,9 @@ class BaseStoryRecipientSelectionViewModel(
   }
 
   suspend fun toggleSelectAll(): Set<RecipientId> {
-    val allSignalRecipients = BaseStoryRecipientSelectionRepository.getAllSignalContacts()
-    internalState.update { it.copy(selection = allSignalRecipients) }
-    return allSignalRecipients
+    val allPirtchRecipients = BaseStoryRecipientSelectionRepository.getAllPirtchContacts()
+    internalState.update { it.copy(selection = allPirtchRecipients) }
+    return allPirtchRecipients
   }
 
   fun addRecipient(recipientId: RecipientId) {

@@ -1,10 +1,10 @@
 package org.thoughtcrime.securesms.migrations
 
-import org.signal.core.util.logging.Log
-import org.signal.core.util.logging.Log.tag
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.logging.Log.tag
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.jobmanager.Job
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
 
 /**
@@ -26,12 +26,12 @@ internal class MentionsStorageServiceMigrationJob private constructor(parameters
   override fun getFactoryKey(): String = KEY
 
   override fun performMigration() {
-    if (!SignalStore.account.isRegistered || SignalStore.account.aci == null) {
+    if (!PirtchStore.account.isRegistered || PirtchStore.account.aci == null) {
       Log.i(TAG, "Unregistered, skipping.")
       return
     }
 
-    SignalDatabase.recipients.markAllGV2NeedsSync()
+    PirtchDatabase.recipients.markAllGV2NeedsSync()
     StorageSyncHelper.scheduleSyncForDataChange()
   }
 

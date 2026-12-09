@@ -2,9 +2,9 @@ package org.thoughtcrime.securesms.backup;
 
 import androidx.annotation.NonNull;
 
-import org.signal.core.util.Conversions;
-import org.signal.core.util.StreamUtil;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.Conversions;
+import org.pirtch.core.util.StreamUtil;
+import org.pirtch.core.util.logging.Log;
 import org.signal.libsignal.protocol.kdf.HKDF;
 import org.signal.libsignal.protocol.util.ByteUtil;
 import org.thoughtcrime.securesms.backup.proto.BackupFrame;

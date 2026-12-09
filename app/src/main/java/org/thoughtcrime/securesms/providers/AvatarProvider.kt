@@ -14,23 +14,23 @@ import android.database.Cursor
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.ParcelFileDescriptor
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.PartAuthorityUris
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.contentproviders.BaseContentProvider
-import org.signal.core.util.crypto.AttachmentSecretProvider
-import org.signal.core.util.logging.AndroidLogger
-import org.signal.core.util.logging.Log
-import org.signal.remoteconfig.RemoteConfig
-import org.signal.storage.database.DatabaseSecretProvider
-import org.signal.storage.database.SqlCipherLibraryLoader
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.PartAuthorityUris
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.contentproviders.BaseContentProvider
+import org.pirtch.core.util.crypto.AttachmentSecretProvider
+import org.pirtch.core.util.logging.AndroidLogger
+import org.pirtch.core.util.logging.Log
+import org.pirtch.remoteconfig.RemoteConfig
+import org.pirtch.storage.database.DatabaseSecretProvider
+import org.pirtch.storage.database.SqlCipherLibraryLoader
 import org.thoughtcrime.securesms.ApplicationContext
 import org.thoughtcrime.securesms.BuildConfig
 import org.thoughtcrime.securesms.crypto.AppAttachmentSecretStore
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.dependencies.ApplicationDependencyProvider
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.logging.PersistentLogger
 import org.thoughtcrime.securesms.profiles.AvatarHelper
 import org.thoughtcrime.securesms.recipients.Recipient
@@ -75,13 +75,13 @@ class AvatarProvider : BaseContentProvider() {
     PartAuthorityUris.init(BuildConfig.APPLICATION_ID)
 
     SqlCipherLibraryLoader.load()
-    SignalDatabase.init(
+    PirtchDatabase.init(
       application,
       DatabaseSecretProvider.getOrCreateDatabaseSecret(application),
       AttachmentSecretProvider.getInstance(application, AppAttachmentSecretStore).getOrCreateAttachmentSecret()
     )
 
-    SignalStore.init(application)
+    PirtchStore.init(application)
 
     Log.initialize(RemoteConfig::internalUser, AndroidLogger, PersistentLogger.getInstance(application))
 
@@ -109,15 +109,15 @@ class AvatarProvider : BaseContentProvider() {
       return null
     }
 
-    if (SignalDatabase.instance == null) {
-      Log.w(TAG, "SignalDatabase unavailable")
+    if (PirtchDatabase.instance == null) {
+      Log.w(TAG, "PirtchDatabase unavailable")
       return null
     }
 
     if (uriMatcher.match(uri) == AVATAR) {
       if (VERBOSE) Log.i(TAG, "Loading avatar.")
       try {
-        val recipient = getRecipientId(uri)?.let { RecipientCreator.forRecord(SignalDatabase.recipients.getRecord(it)) } ?: return null
+        val recipient = getRecipientId(uri)?.let { RecipientCreator.forRecord(PirtchDatabase.recipients.getRecord(it)) } ?: return null
         return getParcelFileDescriptorForAvatar(recipient)
       } catch (ioe: IOException) {
         Log.w(TAG, ioe)
@@ -134,8 +134,8 @@ class AvatarProvider : BaseContentProvider() {
 
     val application = init() ?: return null
 
-    if (SignalDatabase.instance == null) {
-      Log.w(TAG, "SignalDatabase unavailable")
+    if (PirtchDatabase.instance == null) {
+      Log.w(TAG, "PirtchDatabase unavailable")
       return null
     }
 
@@ -160,8 +160,8 @@ class AvatarProvider : BaseContentProvider() {
 
     init() ?: return null
 
-    if (SignalDatabase.instance == null) {
-      Log.w(TAG, "SignalDatabase unavailable")
+    if (PirtchDatabase.instance == null) {
+      Log.w(TAG, "PirtchDatabase unavailable")
       return null
     }
 
@@ -198,7 +198,7 @@ class AvatarProvider : BaseContentProvider() {
     }
 
     val recipientId = RecipientId.from(rawRecipientId)
-    if (!SignalDatabase.recipients.containsId(recipientId)) {
+    if (!PirtchDatabase.recipients.containsId(recipientId)) {
       Log.w(TAG, "Recipient does not exist.")
       return null
     }
@@ -209,7 +209,7 @@ class AvatarProvider : BaseContentProvider() {
   private fun getParcelFileDescriptorForAvatar(recipient: Recipient): ParcelFileDescriptor {
     val pipe: Array<ParcelFileDescriptor> = ParcelFileDescriptor.createPipe()
 
-    SignalExecutors.UNBOUNDED.execute {
+    PirtchExecutors.UNBOUNDED.execute {
       ParcelFileDescriptor.AutoCloseOutputStream(pipe[1]).use { output ->
         if (VERBOSE) Log.i(TAG, "Writing to pipe:${recipient.id}")
 

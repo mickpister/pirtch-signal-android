@@ -5,8 +5,8 @@ import androidx.annotation.WorkerThread;
 
 import java.util.stream.Collectors;
 
-import org.signal.core.util.MapUtil;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.MapUtil;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.payments.MobileCoinLedgerWrapper;
 import org.thoughtcrime.securesms.payments.Payment;
 import org.thoughtcrime.securesms.payments.PaymentDecorator;
@@ -14,7 +14,7 @@ import org.thoughtcrime.securesms.payments.ReconstructedPayment;
 import org.thoughtcrime.securesms.payments.State;
 import org.thoughtcrime.securesms.payments.history.TransactionReconstruction;
 import org.thoughtcrime.securesms.payments.proto.PaymentMetaData;
-import org.whispersystems.signalservice.api.payments.Money;
+import org.whispersystems.pirtchservice.api.payments.Money;
 
 import java.util.ArrayList;
 import java.util.Collection;

@@ -7,21 +7,21 @@ package org.thoughtcrime.securesms.jobs
 
 import arrow.core.getOrElse
 import okio.ByteString.Companion.toByteString
-import org.signal.core.util.logging.Log
-import org.signal.donations.InAppPaymentType
+import org.pirtch.core.util.logging.Log
+import org.pirtch.donations.InAppPaymentType
+import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException
 import org.signal.libsignal.zkgroup.VerificationFailedException
 import org.signal.libsignal.zkgroup.receipts.ReceiptCredential
 import org.signal.libsignal.zkgroup.receipts.ReceiptCredentialPresentation
 import org.signal.libsignal.zkgroup.receipts.ReceiptCredentialRequestContext
 import org.signal.libsignal.zkgroup.receipts.ReceiptCredentialResponse
-import org.signal.network.exceptions.NonSuccessfulResponseCodeException
 import org.thoughtcrime.securesms.backup.v2.BackupRepository
 import org.thoughtcrime.securesms.backup.v2.MessageBackupTier
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository.requireSubscriberType
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository.toInAppPaymentDataChargeFailure
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InAppPaymentReceiptRecord
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
@@ -29,13 +29,13 @@ import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.JobManager.Chain
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
-import org.whispersystems.signalservice.api.subscriptions.ActiveSubscription
-import org.whispersystems.signalservice.api.subscriptions.ActiveSubscription.ChargeFailure
-import org.whispersystems.signalservice.api.subscriptions.ActiveSubscription.Subscription
-import org.whispersystems.signalservice.internal.ServiceResponse
-import org.whispersystems.signalservice.internal.push.SubscriptionsConfiguration
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
+import org.whispersystems.pirtchservice.api.subscriptions.ActiveSubscription
+import org.whispersystems.pirtchservice.api.subscriptions.ActiveSubscription.ChargeFailure
+import org.whispersystems.pirtchservice.api.subscriptions.ActiveSubscription.Subscription
+import org.whispersystems.pirtchservice.internal.ServiceResponse
+import org.whispersystems.pirtchservice.internal.push.SubscriptionsConfiguration
 import java.io.IOException
 import java.util.Currency
 import kotlin.concurrent.withLock
@@ -88,10 +88,10 @@ class InAppPaymentRecurringContextJob private constructor(
   }
 
   override fun onAdded() {
-    val inAppPayment = SignalDatabase.inAppPayments.getById(inAppPaymentId)
+    val inAppPayment = PirtchDatabase.inAppPayments.getById(inAppPaymentId)
     info("Added context job for payment with state ${inAppPayment?.state}")
     if (inAppPayment?.state == InAppPaymentTable.State.TRANSACTING) {
-      SignalDatabase.inAppPayments.update(
+      PirtchDatabase.inAppPayments.update(
         inAppPayment.copy(
           state = InAppPaymentTable.State.PENDING
         )
@@ -106,14 +106,14 @@ class InAppPaymentRecurringContextJob private constructor(
   override fun onFailure() {
     warning("A permanent failure occurred.")
 
-    val inAppPayment = SignalDatabase.inAppPayments.getById(inAppPaymentId)
+    val inAppPayment = PirtchDatabase.inAppPayments.getById(inAppPaymentId)
     val isRedeemed = inAppPayment?.state == InAppPaymentTable.State.END && inAppPayment.data.redemption?.stage == InAppPaymentData.RedemptionState.Stage.REDEEMED
     if (isRedeemed) {
       info("Already redeemed. Exiting quietly.")
       return
     } else if (inAppPayment != null && inAppPayment.data.error == null) {
       warning("Unredeemed payment failed.")
-      SignalDatabase.inAppPayments.update(
+      PirtchDatabase.inAppPayments.update(
         inAppPayment.copy(
           notified = false,
           state = InAppPaymentTable.State.END,
@@ -132,7 +132,7 @@ class InAppPaymentRecurringContextJob private constructor(
       return super.getNextRunAttemptBackoff(pastAttemptCount, exception)
     }
 
-    val inAppPayment = SignalDatabase.inAppPayments.getById(inAppPaymentId)
+    val inAppPayment = PirtchDatabase.inAppPayments.getById(inAppPaymentId)
     return if (inAppPayment != null) {
       when (inAppPayment.data.paymentMethodType) {
         InAppPaymentData.PaymentMethodType.SEPA_DEBIT, InAppPaymentData.PaymentMethodType.IDEAL -> 1.days.inWholeMilliseconds
@@ -150,12 +150,12 @@ class InAppPaymentRecurringContextJob private constructor(
   }
 
   private fun doRun() {
-    if (!SignalStore.account.isRegistered) {
+    if (!PirtchStore.account.isRegistered) {
       warning("User is not registered. Failing.")
       throw Exception("Unregistered users cannot perform this job.")
     }
 
-    if (SignalStore.account.isLinkedDevice && SignalDatabase.inAppPayments.getById(inAppPaymentId)?.type == InAppPaymentType.RECURRING_BACKUP) {
+    if (PirtchStore.account.isLinkedDevice && PirtchDatabase.inAppPayments.getById(inAppPaymentId)?.type == InAppPaymentType.RECURRING_BACKUP) {
       warning("Linked device. Failing.")
       throw Exception("Linked devices cannot perform this job for backups")
     }
@@ -184,10 +184,10 @@ class InAppPaymentRecurringContextJob private constructor(
 
       if (inAppPayment.type.requireSubscriberType() == InAppPaymentSubscriberRecord.Type.DONATION) {
         info("Recording last end of period (${subscription.endOfCurrentPeriod}).")
-        SignalStore.inAppPayments.setLastEndOfPeriod(subscription.endOfCurrentPeriod)
+        PirtchStore.inAppPayments.setLastEndOfPeriod(subscription.endOfCurrentPeriod)
       }
 
-      SignalDatabase.inAppPayments.update(
+      PirtchDatabase.inAppPayments.update(
         inAppPayment.copy(
           endOfPeriod = subscription.endOfCurrentPeriod.seconds,
           data = inAppPayment.data.newBuilder().redemption(
@@ -198,7 +198,7 @@ class InAppPaymentRecurringContextJob private constructor(
         )
       )
 
-      requireNotNull(SignalDatabase.inAppPayments.getById(inAppPaymentId))
+      requireNotNull(PirtchDatabase.inAppPayments.getById(inAppPaymentId))
     } else {
       inAppPayment
     }
@@ -218,7 +218,7 @@ class InAppPaymentRecurringContextJob private constructor(
   ): Boolean {
     @Suppress("UsePropertyAccessSyntax")
     val whoAmIResponse = try {
-      AppDependencies.signalServiceAccountManager.getWhoAmI()
+      AppDependencies.pirtchServiceAccountManager.getWhoAmI()
     } catch (e: NonSuccessfulResponseCodeException) {
       warning("Failed to download whoAmI information for user: HTTP ${e.code}", e)
       if (isRetryableErrorCode(e.code)) {
@@ -271,9 +271,9 @@ class InAppPaymentRecurringContextJob private constructor(
   }
 
   private fun markInAppPaymentCompleted(inAppPayment: InAppPaymentTable.InAppPayment, subscription: Subscription) {
-    SignalDatabase.donationReceipts.addReceipt(InAppPaymentReceiptRecord.createForSubscription(subscription))
+    PirtchDatabase.donationReceipts.addReceipt(InAppPaymentReceiptRecord.createForSubscription(subscription))
 
-    SignalDatabase.inAppPayments.update(
+    PirtchDatabase.inAppPayments.update(
       inAppPayment = inAppPayment.copy(
         state = InAppPaymentTable.State.END,
         data = inAppPayment.data.newBuilder().redemption(
@@ -288,7 +288,7 @@ class InAppPaymentRecurringContextJob private constructor(
   }
 
   private fun getAndValidateInAppPayment(): Pair<InAppPaymentTable.InAppPayment, ReceiptCredentialRequestContext> {
-    val inAppPayment = SignalDatabase.inAppPayments.getById(inAppPaymentId)
+    val inAppPayment = PirtchDatabase.inAppPayments.getById(inAppPaymentId)
     if (inAppPayment == null) {
       warning("Not found")
       throw IOException("InAppPayment for given ID not found.")
@@ -336,7 +336,7 @@ class InAppPaymentRecurringContextJob private constructor(
         ).build()
       )
 
-      SignalDatabase.inAppPayments.update(updatedPayment)
+      PirtchDatabase.inAppPayments.update(updatedPayment)
       updatedPayment to requestContext
     } else {
       inAppPayment to ReceiptCredentialRequestContext(inAppPayment.data.redemption.receiptCredentialRequestContext.toByteArray())
@@ -344,7 +344,7 @@ class InAppPaymentRecurringContextJob private constructor(
   }
 
   private fun getActiveSubscription(inAppPayment: InAppPaymentTable.InAppPayment): ActiveSubscription {
-    val activeSubscriptionResponse = SignalNetwork.donationsService.getSubscription(inAppPayment.subscriberId)
+    val activeSubscriptionResponse = PirtchNetwork.donationsService.getSubscription(inAppPayment.subscriberId)
     return if (activeSubscriptionResponse.result.isPresent) {
       activeSubscriptionResponse.result.get()
     } else if (activeSubscriptionResponse.applicationError.isPresent) {
@@ -370,7 +370,7 @@ class InAppPaymentRecurringContextJob private constructor(
       if (inAppPayment.data.redemption!!.keepAlive == true && !subscription.isCanceled) {
         warning("Payment failure for uncanceled subscription during keep-alive, allow keep-alive to retry later.")
 
-        SignalDatabase.inAppPayments.update(
+        PirtchDatabase.inAppPayments.update(
           inAppPayment.copy(
             notified = true,
             data = inAppPayment.data.copy(
@@ -420,10 +420,10 @@ class InAppPaymentRecurringContextJob private constructor(
   }
 
   private fun handlePaymentFailure(inAppPayment: InAppPaymentTable.InAppPayment, subscription: Subscription, chargeFailure: ChargeFailure?) {
-    val record = SignalDatabase.inAppPaymentSubscribers.getBySubscriberId(subscriberId = inAppPayment.subscriberId!!)
+    val record = PirtchDatabase.inAppPaymentSubscribers.getBySubscriberId(subscriberId = inAppPayment.subscriberId!!)
     if (record == null) {
       warning("Could not find subscriber record in local database. Building from payment data.")
-      SignalDatabase.inAppPaymentSubscribers.insertOrReplace(
+      PirtchDatabase.inAppPaymentSubscribers.insertOrReplace(
         InAppPaymentSubscriberRecord(
           subscriberId = inAppPayment.subscriberId,
           currency = if (inAppPayment.type == InAppPaymentType.RECURRING_BACKUP) null else Currency.getInstance(inAppPayment.data.amount!!.currencyCode),
@@ -435,7 +435,7 @@ class InAppPaymentRecurringContextJob private constructor(
       )
     } else {
       info("Marking requiresCancel as true in subscriber record due to payment failure.")
-      SignalDatabase.inAppPaymentSubscribers.insertOrReplace(
+      PirtchDatabase.inAppPaymentSubscribers.insertOrReplace(
         record.copy(requiresCancel = true)
       )
     }
@@ -443,7 +443,7 @@ class InAppPaymentRecurringContextJob private constructor(
     if (inAppPayment.data.redemption?.keepAlive == true) {
       info("Cancellation occurred during keep-alive. Setting cancellation state.")
 
-      SignalDatabase.inAppPayments.update(
+      PirtchDatabase.inAppPayments.update(
         inAppPayment.copy(
           notified = false,
           state = InAppPaymentTable.State.END,
@@ -465,7 +465,7 @@ class InAppPaymentRecurringContextJob private constructor(
     } else if (chargeFailure != null) {
       info("Charge failure detected: $chargeFailure")
 
-      SignalDatabase.inAppPayments.update(
+      PirtchDatabase.inAppPayments.update(
         inAppPayment.copy(
           notified = false,
           state = InAppPaymentTable.State.END,
@@ -477,7 +477,7 @@ class InAppPaymentRecurringContextJob private constructor(
     } else {
       info("Generic payment failure detected.")
 
-      SignalDatabase.inAppPayments.update(
+      PirtchDatabase.inAppPayments.update(
         inAppPayment.copy(
           notified = false,
           state = InAppPaymentTable.State.END,
@@ -498,7 +498,7 @@ class InAppPaymentRecurringContextJob private constructor(
     requestContext: ReceiptCredentialRequestContext
   ) {
     info("Submitting receipt credential request")
-    val response: ServiceResponse<ReceiptCredentialResponse> = SignalNetwork.donationsService.submitReceiptCredentialRequestSync(inAppPayment.subscriberId!!, requestContext.request)
+    val response: ServiceResponse<ReceiptCredentialResponse> = PirtchNetwork.donationsService.submitReceiptCredentialRequestSync(inAppPayment.subscriberId!!, requestContext.request)
 
     if (response.applicationError.isPresent) {
       handleApplicationError(inAppPayment, response)
@@ -549,7 +549,7 @@ class InAppPaymentRecurringContextJob private constructor(
 
         if (inAppPayment.type == InAppPaymentType.RECURRING_DONATION) {
           info("Token already redeemed for recurring donation. Treating as successful redemption.")
-          SignalDatabase.inAppPayments.update(
+          PirtchDatabase.inAppPayments.update(
             inAppPayment = inAppPayment.copy(
               state = InAppPaymentTable.State.END,
               data = inAppPayment.data.newBuilder().redemption(
@@ -563,7 +563,7 @@ class InAppPaymentRecurringContextJob private constructor(
         // During keep-alive processing, we don't alert the user about redemption failures.
         if (inAppPayment.type == InAppPaymentType.RECURRING_BACKUP && inAppPayment.data.redemption?.keepAlive != true) {
           info("Displaying redemption failure for non-keep-alive processing.")
-          SignalStore.backup.hasBackupAlreadyRedeemedError = true
+          PirtchStore.backup.hasBackupAlreadyRedeemedError = true
         }
 
         updateInAppPaymentWithTokenAlreadyRedeemedError(inAppPayment)
@@ -611,8 +611,8 @@ class InAppPaymentRecurringContextJob private constructor(
     }
 
     info("Validated credential. Recording receipt and handing off to redemption job.")
-    SignalDatabase.donationReceipts.addReceipt(InAppPaymentReceiptRecord.createForSubscription(subscription))
-    SignalDatabase.inAppPayments.update(
+    PirtchDatabase.donationReceipts.addReceipt(InAppPaymentReceiptRecord.createForSubscription(subscription))
+    PirtchDatabase.inAppPayments.update(
       inAppPayment = inAppPayment.copy(
         data = inAppPayment.data.newBuilder().redemption(
           redemption = inAppPayment.data.redemption!!.copy(
@@ -648,7 +648,7 @@ class InAppPaymentRecurringContextJob private constructor(
   }
 
   private fun updateInAppPaymentWithTokenAlreadyRedeemedError(inAppPayment: InAppPaymentTable.InAppPayment) {
-    SignalDatabase.inAppPayments.update(
+    PirtchDatabase.inAppPayments.update(
       inAppPayment = inAppPayment.copy(
         state = InAppPaymentTable.State.END,
         data = inAppPayment.data.newBuilder()
@@ -664,7 +664,7 @@ class InAppPaymentRecurringContextJob private constructor(
   }
 
   private fun updateInAppPaymentWithGenericRedemptionError(inAppPayment: InAppPaymentTable.InAppPayment) {
-    SignalDatabase.inAppPayments.update(
+    PirtchDatabase.inAppPayments.update(
       inAppPayment = inAppPayment.copy(
         state = InAppPaymentTable.State.END,
         data = inAppPayment.data.copy(

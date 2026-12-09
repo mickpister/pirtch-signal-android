@@ -34,14 +34,14 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.compose.BottomSheets
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.horizontalGutters
-import org.signal.core.util.money.FiatMoney
-import org.signal.donations.DonateWithGooglePayButton
-import org.signal.donations.InAppPaymentType
+import org.pirtch.core.ui.compose.BottomSheets
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.horizontalGutters
+import org.pirtch.core.util.money.FiatMoney
+import org.pirtch.donations.DonateWithGooglePayButton
+import org.pirtch.donations.InAppPaymentType
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.badges.Badges
 import org.thoughtcrime.securesms.components.settings.app.subscription.BadgeImage112
@@ -247,7 +247,7 @@ private fun TitleAndSubtitle(inAppPayment: InAppPaymentTable.InAppPayment) {
 @Composable
 private fun RecurringDonationTitleAndSubtitle(inAppPayment: InAppPaymentTable.InAppPayment) {
   Text(
-    text = stringResource(R.string.GatewaySelectorBottomSheet__donate_s_month_to_signal, rememberFormattedAmount(inAppPayment)),
+    text = stringResource(R.string.GatewaySelectorBottomSheet__donate_s_month_to_pirtch, rememberFormattedAmount(inAppPayment)),
     style = MaterialTheme.typography.titleLarge,
     modifier = Modifier.padding(bottom = 6.dp)
   )
@@ -262,7 +262,7 @@ private fun RecurringDonationTitleAndSubtitle(inAppPayment: InAppPaymentTable.In
 @Composable
 private fun OneTimeDonationTitleAndSubtitle(inAppPayment: InAppPaymentTable.InAppPayment) {
   Text(
-    text = stringResource(R.string.GatewaySelectorBottomSheet__donate_s_to_signal, rememberFormattedAmount(inAppPayment)),
+    text = stringResource(R.string.GatewaySelectorBottomSheet__donate_s_to_pirtch, rememberFormattedAmount(inAppPayment)),
     style = MaterialTheme.typography.titleLarge,
     modifier = Modifier.padding(bottom = 6.dp)
   )
@@ -277,7 +277,7 @@ private fun OneTimeDonationTitleAndSubtitle(inAppPayment: InAppPaymentTable.InAp
 @Composable
 private fun OneTimeGiftTitleAndSubtitle(inAppPayment: InAppPaymentTable.InAppPayment) {
   Text(
-    text = stringResource(R.string.GatewaySelectorBottomSheet__donate_s_to_signal, rememberFormattedAmount(inAppPayment)),
+    text = stringResource(R.string.GatewaySelectorBottomSheet__donate_s_to_pirtch, rememberFormattedAmount(inAppPayment)),
     style = MaterialTheme.typography.titleLarge,
     modifier = Modifier.padding(bottom = 6.dp)
   )

@@ -8,23 +8,23 @@ package org.thoughtcrime.securesms.database
 import android.content.Context
 import android.database.Cursor
 import com.google.protobuf.InvalidProtocolBufferException
-import org.signal.core.models.ServiceId
-import org.signal.core.models.badges.Badge
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Base64
-import org.signal.core.util.Bitmask
-import org.signal.core.util.Util
-import org.signal.core.util.logging.Log
-import org.signal.core.util.optionalBlob
-import org.signal.core.util.optionalBoolean
-import org.signal.core.util.optionalInt
-import org.signal.core.util.optionalLong
-import org.signal.core.util.optionalString
-import org.signal.core.util.requireBlob
-import org.signal.core.util.requireBoolean
-import org.signal.core.util.requireInt
-import org.signal.core.util.requireLong
-import org.signal.core.util.requireString
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.badges.Badge
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.Bitmask
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.optionalBlob
+import org.pirtch.core.util.optionalBoolean
+import org.pirtch.core.util.optionalInt
+import org.pirtch.core.util.optionalLong
+import org.pirtch.core.util.optionalString
+import org.pirtch.core.util.requireBlob
+import org.pirtch.core.util.requireBoolean
+import org.pirtch.core.util.requireInt
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.requireString
 import org.signal.libsignal.zkgroup.InvalidInputException
 import org.signal.libsignal.zkgroup.profiles.ExpiringProfileKeyCredential
 import org.signal.libsignal.zkgroup.profiles.ProfileKey
@@ -143,8 +143,8 @@ object RecipientTableCursorUtil {
       systemContactPhotoUri = cursor.requireString(RecipientTable.SYSTEM_PHOTO_URI),
       systemPhoneLabel = cursor.requireString(RecipientTable.SYSTEM_PHONE_LABEL),
       systemContactUri = cursor.requireString(RecipientTable.SYSTEM_CONTACT_URI),
-      signalProfileName = ProfileName.fromParts(cursor.requireString(RecipientTable.PROFILE_GIVEN_NAME), cursor.requireString(RecipientTable.PROFILE_FAMILY_NAME)),
-      signalProfileAvatar = cursor.requireString(RecipientTable.PROFILE_AVATAR),
+      pirtchProfileName = ProfileName.fromParts(cursor.requireString(RecipientTable.PROFILE_GIVEN_NAME), cursor.requireString(RecipientTable.PROFILE_FAMILY_NAME)),
+      pirtchProfileAvatar = cursor.requireString(RecipientTable.PROFILE_AVATAR),
       profileAvatarFileDetails = AvatarHelper.getAvatarFileDetails(context, recipientId),
       profileSharing = cursor.requireBoolean(RecipientTable.PROFILE_SHARING),
       notificationChannel = cursor.requireString(RecipientTable.NOTIFICATION_CHANNEL),

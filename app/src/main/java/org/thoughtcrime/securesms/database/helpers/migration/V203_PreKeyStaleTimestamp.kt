@@ -13,7 +13,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Keep track of a "stale timestamp" for one-time prekeys so that we can know when it's safe to delete them.
  */
 @Suppress("ClassName")
-object V203_PreKeyStaleTimestamp : SignalDatabaseMigration {
+object V203_PreKeyStaleTimestamp : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     // Note: Because of a sequencing issue between beta/nightly, we had two V202 migrations (of which this used to be one of them),
     //       so we have to do some conditional migrating based on the user's current state.

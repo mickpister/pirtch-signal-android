@@ -7,17 +7,17 @@ import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.permissions.Permissions
-import org.signal.core.util.ServiceUtil
-import org.signal.core.util.ThreadUtil
-import org.signal.core.util.getParcelableCompat
-import org.signal.qr.kitkat.ScanListener
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.permissions.Permissions
+import org.pirtch.core.util.ServiceUtil
+import org.pirtch.core.util.ThreadUtil
+import org.pirtch.core.util.getParcelableCompat
+import org.pirtch.qr.kitkat.ScanListener
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.WrapperDialogFragment
 import org.thoughtcrime.securesms.crypto.IdentityKeyParcelable
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.signal.mediasend.R as MediaSendR
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.pirtch.mediasend.R as MediaSendR
 
 /**
  * Fragment to assist user in verifying recipient identity utilizing keys.
@@ -71,7 +71,7 @@ class VerifyIdentityFragment : Fragment(R.layout.fragment_container), ScanListen
     VerifyDisplayFragment.create(
       recipientId,
       remoteIdentity,
-      IdentityKeyParcelable(SignalStore.account.aciIdentityKey.publicKey),
+      IdentityKeyParcelable(PirtchStore.account.aciIdentityKey.publicKey),
       isVerified
     )
   }
@@ -106,7 +106,7 @@ class VerifyIdentityFragment : Fragment(R.layout.fragment_container), ScanListen
       .request(Manifest.permission.CAMERA)
       .ifNecessary()
       .withRationaleDialog(getString(MediaSendR.string.CameraXFragment_allow_access_camera), getString(MediaSendR.string.CameraXFragment_to_scan_qr_code_allow_camera), R.drawable.ic_camera_24)
-      .withPermanentDenialDialog(getString(R.string.VerifyIdentityActivity_signal_needs_the_camera_permission_in_order_to_scan_a_qr_code_but_it_has_been_permanently_denied), null, MediaSendR.string.CameraXFragment_allow_access_camera, MediaSendR.string.CameraXFragment_to_scan_qr_codes, getParentFragmentManager())
+      .withPermanentDenialDialog(getString(R.string.VerifyIdentityActivity_pirtch_needs_the_camera_permission_in_order_to_scan_a_qr_code_but_it_has_been_permanently_denied), null, MediaSendR.string.CameraXFragment_allow_access_camera, MediaSendR.string.CameraXFragment_to_scan_qr_codes, getParentFragmentManager())
       .onAllGranted {
         childFragmentManager.beginTransaction()
           .setCustomAnimations(R.anim.slide_from_top, R.anim.slide_to_bottom, R.anim.slide_from_bottom, R.anim.slide_to_top)
@@ -114,7 +114,7 @@ class VerifyIdentityFragment : Fragment(R.layout.fragment_container), ScanListen
           .addToBackStack(null)
           .commitAllowingStateLoss()
       }
-      .onAnyDenied { Toast.makeText(requireContext(), MediaSendR.string.CameraXFragment_signal_needs_camera_access_scan_qr_code, Toast.LENGTH_LONG).show() }
+      .onAnyDenied { Toast.makeText(requireContext(), MediaSendR.string.CameraXFragment_pirtch_needs_camera_access_scan_qr_code, Toast.LENGTH_LONG).show() }
       .execute()
   }
 

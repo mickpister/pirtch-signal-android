@@ -3,7 +3,7 @@ package org.thoughtcrime.securesms.media
 import android.content.Context
 import android.net.Uri
 import androidx.annotation.RequiresApi
-import org.thoughtcrime.securesms.database.SignalDatabase.Companion.attachments
+import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.attachments
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.mms.PartAuthority
 import org.thoughtcrime.securesms.mms.PartUriParser

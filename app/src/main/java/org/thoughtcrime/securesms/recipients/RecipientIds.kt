@@ -7,13 +7,13 @@ package org.thoughtcrime.securesms.recipients
 
 import android.annotation.SuppressLint
 import androidx.annotation.AnyThread
-import org.signal.core.models.ServiceId
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
-import org.signal.core.util.orNull
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.orNull
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.groups.GroupId
-import org.whispersystems.signalservice.api.push.SignalServiceAddress
+import org.whispersystems.pirtchservice.api.push.PirtchServiceAddress
 
 /**
  * Resolves [RecipientId]s from identifiers that require a cache or database lookup. Unlike [RecipientId.from],
@@ -24,7 +24,7 @@ object RecipientIds {
   private val TAG = Log.tag(RecipientIds::class)
 
   @JvmStatic
-  fun from(address: SignalServiceAddress): RecipientId = from(address.serviceId, address.number.orNull())
+  fun from(address: PirtchServiceAddress): RecipientId = from(address.serviceId, address.number.orNull())
 
   @JvmStatic
   fun from(serviceId: ServiceId): RecipientId = from(serviceId, null)
@@ -37,7 +37,7 @@ object RecipientIds {
     var recipientId = RecipientIdCache.INSTANCE.get(groupId)
     if (recipientId == null) {
       Log.d(TAG, "RecipientId cache miss for $groupId")
-      recipientId = SignalDatabase.recipients.getOrInsertFromPossiblyMigratedGroupId(groupId)
+      recipientId = PirtchDatabase.recipients.getOrInsertFromPossiblyMigratedGroupId(groupId)
       if (groupId.isV2) {
         RecipientIdCache.INSTANCE.put(groupId, recipientId)
       }
@@ -71,12 +71,12 @@ object RecipientIds {
     }
 
     if (serviceId == ServiceId.ACI.DELETED_CONTACT) {
-      return SignalDatabase.recipients.getOrCreateDeletedContactId()
+      return PirtchDatabase.recipients.getOrCreateDeletedContactId()
     }
 
     var recipientId = RecipientIdCache.INSTANCE.get(serviceId, e164)
     if (recipientId == null) {
-      recipientId = SignalDatabase.recipients.getAndPossiblyMerge(serviceId, e164)
+      recipientId = PirtchDatabase.recipients.getAndPossiblyMerge(serviceId, e164)
       RecipientIdCache.INSTANCE.put(recipientId, e164, serviceId)
     }
 

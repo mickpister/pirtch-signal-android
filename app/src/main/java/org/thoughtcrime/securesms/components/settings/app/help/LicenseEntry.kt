@@ -9,8 +9,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import org.signal.appsettings.help.LicenseScreen
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.help.LicenseScreen
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
 
 /**
  * The open source licenses, wired to their view model.

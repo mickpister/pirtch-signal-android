@@ -11,7 +11,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
 /**
  * Add a separate column to track thumbnail restore state
  */
-object V234_ThumbnailRestoreStateColumn : SignalDatabaseMigration {
+object V234_ThumbnailRestoreStateColumn : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("ALTER TABLE attachment ADD COLUMN thumbnail_restore_state INTEGER DEFAULT 0")
   }

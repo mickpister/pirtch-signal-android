@@ -13,7 +13,7 @@ import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.LifecycleOwner
-import org.signal.core.ui.isSplitPane
+import org.pirtch.core.ui.isSplitPane
 import org.thoughtcrime.securesms.MainActivity
 import org.thoughtcrime.securesms.components.settings.app.AppSettingsNavigationActivity
 import org.thoughtcrime.securesms.components.settings.conversation.ConversationSettingsNavHostFragment

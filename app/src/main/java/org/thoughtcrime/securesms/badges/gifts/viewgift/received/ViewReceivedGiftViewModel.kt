@@ -7,22 +7,22 @@ import io.reactivex.rxjava3.core.Flowable
 import io.reactivex.rxjava3.disposables.CompositeDisposable
 import io.reactivex.rxjava3.kotlin.plusAssign
 import kotlinx.coroutines.rx3.rxCompletable
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.badges.BadgeRepository
 import org.thoughtcrime.securesms.badges.gifts.viewgift.ViewGiftRepository
 import org.thoughtcrime.securesms.components.settings.app.subscription.errors.DonationError
 import org.thoughtcrime.securesms.components.settings.app.subscription.errors.DonationError.BadgeRedemptionError
 import org.thoughtcrime.securesms.components.settings.app.subscription.errors.DonationErrorSource
 import org.thoughtcrime.securesms.database.DatabaseObserver.MessageObserver
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.MessageId
 import org.thoughtcrime.securesms.database.model.databaseprotos.GiftBadge
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.InAppPaymentRedemptionJob
 import org.thoughtcrime.securesms.jobs.MultiDeviceProfileContentUpdateJob
 import org.thoughtcrime.securesms.jobs.RefreshOwnProfileJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.requireGiftBadge
 import org.thoughtcrime.securesms.util.rx.RxStore
@@ -61,7 +61,7 @@ class ViewReceivedGiftViewModel(
       .subscribe { badge ->
         val otherBadges = Recipient.self().badges.filterNot { it.id == badge.id }
         val hasOtherBadges = otherBadges.isNotEmpty()
-        val displayingBadges = SignalStore.inAppPayments.getDisplayBadgesOnProfile()
+        val displayingBadges = PirtchStore.inAppPayments.getDisplayBadgesOnProfile()
         val displayingOtherBadges = hasOtherBadges && displayingBadges
 
         store.update {
@@ -112,7 +112,7 @@ class ViewReceivedGiftViewModel(
         }
 
         Log.d(TAG, "Received update for $messageId while awaiting completion of redemption.")
-        val message = SignalDatabase.messages.getMessageRecord(messageId.id)
+        val message = PirtchDatabase.messages.getMessageRecord(messageId.id)
         when (message.requireGiftBadge().redemptionState) {
           GiftBadge.RedemptionState.REDEEMED -> emitter.onComplete()
           GiftBadge.RedemptionState.FAILED -> emitter.onError(DonationError.genericBadgeRedemptionFailure(DonationErrorSource.GIFT_REDEMPTION))

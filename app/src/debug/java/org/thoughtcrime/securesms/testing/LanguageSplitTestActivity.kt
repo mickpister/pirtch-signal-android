@@ -7,7 +7,7 @@ package org.thoughtcrime.securesms.testing
 
 import android.os.Bundle
 import androidx.activity.compose.setContent
-import org.signal.core.ui.compose.theme.SignalTheme
+import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.thoughtcrime.securesms.BaseActivity
 import org.thoughtcrime.securesms.components.settings.app.appearance.AppearanceSettingsEntry
 
@@ -20,7 +20,7 @@ class LanguageSplitTestActivity : BaseActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     setContent {
-      SignalTheme {
+      PirtchTheme {
         AppearanceSettingsEntry(parentEventEmitter = {})
       }
     }

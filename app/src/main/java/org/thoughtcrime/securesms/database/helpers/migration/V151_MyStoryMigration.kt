@@ -3,10 +3,10 @@ package org.thoughtcrime.securesms.database.helpers.migration
 import android.app.Application
 import android.database.Cursor
 import androidx.core.content.contentValuesOf
-import org.signal.core.database.SqlUtil
-import org.signal.core.util.Base64
-import org.signal.core.util.CursorUtil
-import org.signal.core.util.logging.Log
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.CursorUtil
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
 
@@ -14,7 +14,7 @@ import org.thoughtcrime.securesms.storage.StorageSyncHelper
  * Performs a check and ensures that MyStory exists at the correct distribution list id and correct distribution id.
  */
 @Suppress("ClassName")
-object V151_MyStoryMigration : SignalDatabaseMigration {
+object V151_MyStoryMigration : PirtchDatabaseMigration {
 
   private val TAG = Log.tag(V151_MyStoryMigration::class.java)
 

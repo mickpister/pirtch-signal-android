@@ -41,14 +41,14 @@ import com.google.android.material.transition.platform.MaterialContainerTransfor
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import org.signal.core.ui.compose.CollectActions
-import org.signal.core.ui.compose.DragToDismissState
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.util.logging.Log
-import org.signal.mediaviewer.MediaViewerAction
-import org.signal.mediaviewer.MediaViewerEvent
-import org.signal.mediaviewer.MediaViewerScreen
-import org.signal.mediaviewer.MediaViewerState
+import org.pirtch.core.ui.compose.CollectActions
+import org.pirtch.core.ui.compose.DragToDismissState
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.util.logging.Log
+import org.pirtch.mediaviewer.MediaViewerAction
+import org.pirtch.mediaviewer.MediaViewerEvent
+import org.pirtch.mediaviewer.MediaViewerScreen
+import org.pirtch.mediaviewer.MediaViewerState
 import org.thoughtcrime.securesms.PassphraseRequiredActivity
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.attachments.AttachmentSaver
@@ -134,7 +134,7 @@ class MediaViewerActivity : PassphraseRequiredActivity(), VoiceNoteMediaControll
     WindowUtil.setLightNavigationBarFromTheme(this)
 
     findViewById<ComposeView>(R.id.compose_view).setContent {
-      SignalTheme {
+      PirtchTheme {
         val state by viewModel.state.collectAsStateWithLifecycle()
 
         CollectActions(viewModel.actions) { handleAction(it) }

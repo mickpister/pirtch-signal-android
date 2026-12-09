@@ -8,7 +8,7 @@ package org.thoughtcrime.securesms.groups.memberlabel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.signal.core.util.StringUtil
+import org.pirtch.core.util.StringUtil
 
 class MemberLabelSanitizationTest {
   @Test

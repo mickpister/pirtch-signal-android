@@ -7,17 +7,17 @@ package org.thoughtcrime.securesms.jobs
 
 import androidx.annotation.WorkerThread
 import okio.ByteString.Companion.toByteString
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.database.CallTable
 import org.thoughtcrime.securesms.jobmanager.CoroutineJob
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.jobmanager.impl.SealedSenderConstraint
 import org.thoughtcrime.securesms.jobs.protos.CallLogEventSendJobData
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.OutgoingContent
-import org.whispersystems.signalservice.internal.push.SyncMessage
+import org.whispersystems.pirtchservice.internal.push.SyncMessage
 import java.util.concurrent.TimeUnit
 
 /**
@@ -102,7 +102,7 @@ class CallLogEventSendJob private constructor(
   override fun onFailure() = Unit
 
   override suspend fun doRun(): Result {
-    val result = SignalNetwork.messageService.sendSyncMessage(
+    val result = PirtchNetwork.messageService.sendSyncMessage(
       timestamp = System.currentTimeMillis(),
       envelopeContent = OutgoingContent.syncCallLogEvent(callLogEvent),
       urgent = false,

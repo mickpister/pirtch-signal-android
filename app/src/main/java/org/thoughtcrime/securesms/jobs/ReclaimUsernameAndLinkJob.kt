@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.BackoffUtil
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint

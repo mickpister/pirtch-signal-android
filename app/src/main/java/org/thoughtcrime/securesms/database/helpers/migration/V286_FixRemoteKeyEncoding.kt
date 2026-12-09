@@ -7,18 +7,18 @@ package org.thoughtcrime.securesms.database.helpers.migration
 
 import android.app.Application
 import androidx.core.content.contentValuesOf
-import org.signal.core.util.Base64
-import org.signal.core.util.forEach
-import org.signal.core.util.logging.Log
-import org.signal.core.util.requireLong
-import org.signal.core.util.requireNonNullString
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.forEach
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.requireNonNullString
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 
 /**
  * Ensure remote_key is encoded with padding, fixing archive restore attachments not using padding.
  */
 @Suppress("ClassName")
-object V286_FixRemoteKeyEncoding : SignalDatabaseMigration {
+object V286_FixRemoteKeyEncoding : PirtchDatabaseMigration {
 
   private val TAG = Log.tag(V286_FixRemoteKeyEncoding::class)
 

@@ -8,7 +8,7 @@ import androidx.annotation.Nullable;
 
 import org.thoughtcrime.securesms.payments.preferences.model.PayeeParcelable;
 import org.thoughtcrime.securesms.payments.proto.PaymentMetaData;
-import org.whispersystems.signalservice.api.payments.Money;
+import org.whispersystems.pirtchservice.api.payments.Money;
 
 import java.io.IOException;
 import java.util.UUID;

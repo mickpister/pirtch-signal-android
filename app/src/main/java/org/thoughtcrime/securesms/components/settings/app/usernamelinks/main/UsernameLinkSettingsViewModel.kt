@@ -16,23 +16,23 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.appsettings.routes.navigateBack
-import org.signal.appsettings.routes.navigateTo
-import org.signal.appsettings.usernamelinks.QrCodeState
-import org.signal.appsettings.usernamelinks.UsernameLinkSettingsAction
-import org.signal.appsettings.usernamelinks.UsernameLinkSettingsEvent
-import org.signal.appsettings.usernamelinks.UsernameLinkSettingsState
-import org.signal.appsettings.usernamelinks.UsernameLinkSettingsState.Dialog
-import org.signal.appsettings.usernamelinks.UsernameLinkSettingsState.LinkState
-import org.signal.appsettings.usernamelinks.UsernameLinkSettingsState.ResetOutcome
-import org.signal.appsettings.usernamelinks.UsernameLinkSettingsState.Snackbar
-import org.signal.appsettings.usernamelinks.UsernameLinkSettingsState.Tab
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.ui.compose.PermissionController
-import org.signal.core.util.logging.Log
-import org.signal.appsettings.R as AppSettingsR
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.appsettings.routes.navigateTo
+import org.pirtch.appsettings.usernamelinks.QrCodeState
+import org.pirtch.appsettings.usernamelinks.UsernameLinkSettingsAction
+import org.pirtch.appsettings.usernamelinks.UsernameLinkSettingsEvent
+import org.pirtch.appsettings.usernamelinks.UsernameLinkSettingsState
+import org.pirtch.appsettings.usernamelinks.UsernameLinkSettingsState.Dialog
+import org.pirtch.appsettings.usernamelinks.UsernameLinkSettingsState.LinkState
+import org.pirtch.appsettings.usernamelinks.UsernameLinkSettingsState.ResetOutcome
+import org.pirtch.appsettings.usernamelinks.UsernameLinkSettingsState.Snackbar
+import org.pirtch.appsettings.usernamelinks.UsernameLinkSettingsState.Tab
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.ui.compose.PermissionController
+import org.pirtch.core.util.logging.Log
+import org.pirtch.appsettings.R as AppSettingsR
 
 /**
  * Drives the user's username QR code and link, and the scanner for other people's codes.

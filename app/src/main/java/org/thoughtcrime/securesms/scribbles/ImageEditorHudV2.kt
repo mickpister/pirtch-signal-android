@@ -19,17 +19,17 @@ import androidx.core.animation.doOnEnd
 import androidx.core.content.ContextCompat
 import com.airbnb.lottie.SimpleColorFilter
 import com.google.android.material.materialswitch.MaterialSwitch
-import org.signal.core.ui.util.ViewUtil
-import org.signal.core.util.Debouncer
+import org.pirtch.core.ui.util.ViewUtil
+import org.pirtch.core.util.Debouncer
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.TooltipPopup
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.mediasend.v2.MediaAnimations
 import org.thoughtcrime.securesms.scribbles.HSVColorSlider.getColor
 import org.thoughtcrime.securesms.scribbles.HSVColorSlider.setColor
 import org.thoughtcrime.securesms.scribbles.HSVColorSlider.setUpForColor
 import org.thoughtcrime.securesms.util.visible
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 class ImageEditorHudV2 @JvmOverloads constructor(
   context: Context,
@@ -194,9 +194,9 @@ class ImageEditorHudV2 @JvmOverloads constructor(
         brushPreview.setThickness(getActiveBrushWidth())
 
         when (currentMode) {
-          Mode.DRAW -> SignalStore.imageEditor.setMarkerPercentage(progress)
-          Mode.BLUR -> SignalStore.imageEditor.setBlurPercentage(progress)
-          Mode.HIGHLIGHT -> SignalStore.imageEditor.setHighlighterPercentage(progress)
+          Mode.DRAW -> PirtchStore.imageEditor.setMarkerPercentage(progress)
+          Mode.BLUR -> PirtchStore.imageEditor.setBlurPercentage(progress)
+          Mode.HIGHLIGHT -> PirtchStore.imageEditor.setHighlighterPercentage(progress)
           else -> Unit
         }
       }
@@ -361,7 +361,7 @@ class ImageEditorHudV2 @JvmOverloads constructor(
   private fun presentModeDraw() {
     drawButton.isSelected = true
     brushToggle.setImageResource(CoreUiR.drawable.symbol_brush_pen_24)
-    widthSeekBar.progress = SignalStore.imageEditor.getMarkerPercentage()
+    widthSeekBar.progress = PirtchStore.imageEditor.getMarkerPercentage()
     listener?.onColorChange(getActiveColor())
     updateColorIndicator()
     animateModeChange(
@@ -374,7 +374,7 @@ class ImageEditorHudV2 @JvmOverloads constructor(
   private fun presentModeHighlight() {
     drawButton.isSelected = true
     brushToggle.setImageResource(CoreUiR.drawable.symbol_brush_highlighter_24)
-    widthSeekBar.progress = SignalStore.imageEditor.getHighlighterPercentage()
+    widthSeekBar.progress = PirtchStore.imageEditor.getHighlighterPercentage()
     listener?.onColorChange(getActiveColor())
     updateColorIndicator()
     animateModeChange(
@@ -386,7 +386,7 @@ class ImageEditorHudV2 @JvmOverloads constructor(
 
   private fun presentModeBlur() {
     blurButton.isSelected = true
-    widthSeekBar.progress = SignalStore.imageEditor.getBlurPercentage()
+    widthSeekBar.progress = PirtchStore.imageEditor.getBlurPercentage()
     listener?.onColorChange(getActiveColor())
     updateColorIndicator()
     animateModeChange(
@@ -526,9 +526,9 @@ class ImageEditorHudV2 @JvmOverloads constructor(
     private const val ANIMATION_DURATION = 250L
 
     private val DRAW_WIDTH_BOUNDARIES: Map<Mode, Pair<Float, Float>> = mapOf(
-      Mode.DRAW to SignalStore.imageEditor.getMarkerWidthRange(),
-      Mode.HIGHLIGHT to SignalStore.imageEditor.getHighlighterWidthRange(),
-      Mode.BLUR to SignalStore.imageEditor.getBlurWidthRange()
+      Mode.DRAW to PirtchStore.imageEditor.getMarkerWidthRange(),
+      Mode.HIGHLIGHT to PirtchStore.imageEditor.getHighlighterWidthRange(),
+      Mode.BLUR to PirtchStore.imageEditor.getBlurWidthRange()
     )
 
     private fun withHighlighterAlpha(color: Int): Int {

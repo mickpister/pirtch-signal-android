@@ -19,7 +19,7 @@ package org.thoughtcrime.securesms.crypto;
 
 import androidx.annotation.NonNull;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.signal.libsignal.protocol.InvalidKeyIdException;
 import org.signal.libsignal.protocol.ecc.ECKeyPair;
 import org.signal.libsignal.protocol.ecc.ECPrivateKey;
@@ -31,7 +31,7 @@ import org.signal.libsignal.protocol.state.SignalProtocolStore;
 import org.signal.libsignal.protocol.state.SignedPreKeyRecord;
 import org.signal.libsignal.protocol.util.Medium;
 import org.thoughtcrime.securesms.crypto.storage.PreKeyMetadataStore;
-import org.whispersystems.signalservice.api.SignalServiceAccountDataStore;
+import org.whispersystems.pirtchservice.api.PirtchServiceAccountDataStore;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -47,7 +47,7 @@ public class PreKeyUtil {
   private static final int  BATCH_SIZE  = 100;
   private static final long ARCHIVE_AGE = TimeUnit.DAYS.toMillis(30);
 
-  public synchronized static @NonNull List<PreKeyRecord> generateAndStoreOneTimeEcPreKeys(@NonNull SignalServiceAccountDataStore protocolStore, @NonNull PreKeyMetadataStore metadataStore) {
+  public synchronized static @NonNull List<PreKeyRecord> generateAndStoreOneTimeEcPreKeys(@NonNull PirtchServiceAccountDataStore protocolStore, @NonNull PreKeyMetadataStore metadataStore) {
     int                      startingId = metadataStore.getNextEcOneTimePreKeyId();
     final List<PreKeyRecord> records    = generateOneTimeEcPreKeys(startingId);
 
@@ -91,7 +91,7 @@ public class PreKeyUtil {
 
   }
 
-  public synchronized static @NonNull List<KyberPreKeyRecord> generateAndStoreOneTimeKyberPreKeys(@NonNull SignalServiceAccountDataStore protocolStore, @NonNull PreKeyMetadataStore metadataStore) {
+  public synchronized static @NonNull List<KyberPreKeyRecord> generateAndStoreOneTimeKyberPreKeys(@NonNull PirtchServiceAccountDataStore protocolStore, @NonNull PreKeyMetadataStore metadataStore) {
     int                     startingId = metadataStore.getNextKyberPreKeyId();
     List<KyberPreKeyRecord> records    = generateOneTimeKyberPreKeyRecords(startingId, protocolStore.getIdentityKeyPair().getPrivateKey());
 
@@ -166,11 +166,11 @@ public class PreKeyUtil {
     metadataStore.setNextSignedPreKeyId((record.getId() + 1) % Medium.MAX_VALUE);
   }
 
-  public synchronized static @NonNull KyberPreKeyRecord generateAndStoreLastResortKyberPreKey(@NonNull SignalServiceAccountDataStore protocolStore, @NonNull PreKeyMetadataStore metadataStore) {
+  public synchronized static @NonNull KyberPreKeyRecord generateAndStoreLastResortKyberPreKey(@NonNull PirtchServiceAccountDataStore protocolStore, @NonNull PreKeyMetadataStore metadataStore) {
     return generateAndStoreLastResortKyberPreKey(protocolStore, metadataStore, protocolStore.getIdentityKeyPair().getPrivateKey());
   }
 
-  public synchronized static @NonNull KyberPreKeyRecord generateAndStoreLastResortKyberPreKey(@NonNull SignalServiceAccountDataStore protocolStore,
+  public synchronized static @NonNull KyberPreKeyRecord generateAndStoreLastResortKyberPreKey(@NonNull PirtchServiceAccountDataStore protocolStore,
                                                                                               @NonNull PreKeyMetadataStore metadataStore,
                                                                                               @NonNull ECPrivateKey privateKey)
   {
@@ -194,7 +194,7 @@ public class PreKeyUtil {
     return new KyberPreKeyRecord(id, System.currentTimeMillis(), keyPair, signature);
   }
 
-  public synchronized static void storeLastResortKyberPreKey(@NonNull SignalServiceAccountDataStore protocolStore, @NonNull PreKeyMetadataStore metadataStore, KyberPreKeyRecord record) {
+  public synchronized static void storeLastResortKyberPreKey(@NonNull PirtchServiceAccountDataStore protocolStore, @NonNull PreKeyMetadataStore metadataStore, KyberPreKeyRecord record) {
     Log.i(TAG, "Storing last resort kyber prekeys...");
     protocolStore.storeLastResortKyberPreKey(record.getId(), record);
     metadataStore.setNextKyberPreKeyId((record.getId() + 1) % Medium.MAX_VALUE);
@@ -234,7 +234,7 @@ public class PreKeyUtil {
   /**
    * Finds all of the signed prekeys that are older than the archive age, and archive all but the youngest of those.
    */
-  public synchronized static void cleanLastResortKyberPreKeys(@NonNull SignalServiceAccountDataStore protocolStore, @NonNull PreKeyMetadataStore metadataStore) {
+  public synchronized static void cleanLastResortKyberPreKeys(@NonNull PirtchServiceAccountDataStore protocolStore, @NonNull PreKeyMetadataStore metadataStore) {
     Log.i(TAG, "Cleaning kyber prekeys...");
 
     int activeLastResortKeyId = metadataStore.getLastResortKyberPreKeyId();
@@ -261,7 +261,7 @@ public class PreKeyUtil {
     }
   }
 
-  public synchronized static void cleanOneTimePreKeys(@NonNull SignalServiceAccountDataStore protocolStore) {
+  public synchronized static void cleanOneTimePreKeys(@NonNull PirtchServiceAccountDataStore protocolStore) {
     long threshold = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(90);
     int  minCount  = 200;
 

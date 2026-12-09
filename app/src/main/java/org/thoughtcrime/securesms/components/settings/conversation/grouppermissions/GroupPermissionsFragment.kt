@@ -3,9 +3,9 @@ package org.thoughtcrime.securesms.components.settings.conversation.grouppermiss
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.signal.chatsettings.screens.grouppermissions.GroupPermissionsScreen
-import org.signal.core.ui.compose.ComposeFragment
-import org.signal.core.ui.viewModel
+import org.pirtch.chatsettings.screens.grouppermissions.GroupPermissionsScreen
+import org.pirtch.core.ui.compose.ComposeFragment
+import org.pirtch.core.ui.viewModel
 
 /**
  * Fragment wrapping [GroupPermissionsScreen] to allow an admin to set which actions non-admins can take in a group.

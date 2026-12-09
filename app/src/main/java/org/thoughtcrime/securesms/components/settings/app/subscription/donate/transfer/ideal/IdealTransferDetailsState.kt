@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.components.settings.app.subscription.donate.transfer.ideal
 
-import org.signal.donations.StripeApi
+import org.pirtch.donations.StripeApi
 import org.thoughtcrime.securesms.components.settings.app.subscription.donate.transfer.BankDetailsValidator
 import org.thoughtcrime.securesms.database.InAppPaymentTable
 

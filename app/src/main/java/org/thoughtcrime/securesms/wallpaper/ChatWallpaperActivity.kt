@@ -9,8 +9,8 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.result.contract.ActivityResultContract
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.getParcelableExtraCompat
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.getParcelableExtraCompat
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.NavGraphHostActivity
 

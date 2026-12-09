@@ -19,7 +19,7 @@ import androidx.annotation.Nullable;
 import com.google.i18n.phonenumbers.AsYouTypeFormatter;
 import com.google.i18n.phonenumbers.PhoneNumberUtil;
 
-import org.signal.core.util.E164Util;
+import org.pirtch.core.util.E164Util;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.components.LabeledEditText;
 import org.thoughtcrime.securesms.registration.ui.countrycode.Country;

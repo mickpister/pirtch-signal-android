@@ -4,16 +4,16 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.database.Cursor
 import androidx.compose.runtime.Immutable
-import org.signal.core.database.SqlUtil
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.JsonUtils
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToList
-import org.signal.core.util.readToSingleInt
-import org.signal.core.util.readToSingleObject
-import org.signal.core.util.requireLong
-import org.signal.core.util.requireString
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.JsonUtils
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.readToSingleInt
+import org.pirtch.core.util.readToSingleObject
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.requireString
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment
 import org.thoughtcrime.securesms.linkpreview.LinkPreview
 import org.thoughtcrime.securesms.util.MediaUtil
@@ -21,7 +21,7 @@ import org.thoughtcrime.securesms.util.MediaUtil.SlideType
 import java.io.IOException
 
 @SuppressLint("RecipientIdDatabaseReferenceUsage", "ThreadIdDatabaseReferenceUsage") // Not a real table, just a view
-class MediaTable internal constructor(context: Context?, databaseHelper: SignalDatabase?) : DatabaseTable(context, databaseHelper) {
+class MediaTable internal constructor(context: Context?, databaseHelper: PirtchDatabase?) : DatabaseTable(context, databaseHelper) {
 
   companion object {
     private val TAG = Log.tag(MediaTable::class)
@@ -624,7 +624,7 @@ class MediaTable internal constructor(context: Context?, databaseHelper: SignalD
         val attachmentIdIdx = cursor.getColumnIndex(AttachmentTable.ID)
         val hasAttachment = attachmentIdIdx != -1 && !cursor.isNull(attachmentIdIdx)
         return MediaRecord(
-          attachment = if (hasAttachment) SignalDatabase.attachments.getAttachment(cursor) else null,
+          attachment = if (hasAttachment) PirtchDatabase.attachments.getAttachment(cursor) else null,
           recipientId = RecipientId.from(cursor.requireLong(MessageTable.FROM_RECIPIENT_ID)),
           threadId = cursor.requireLong(MessageTable.THREAD_ID),
           threadRecipientId = RecipientId.from(cursor.requireLong(THREAD_RECIPIENT_ID)),

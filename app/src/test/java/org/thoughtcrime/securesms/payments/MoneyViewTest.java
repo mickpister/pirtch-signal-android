@@ -9,7 +9,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
-import org.whispersystems.signalservice.api.payments.Currency;
+import org.whispersystems.pirtchservice.api.payments.Currency;
 
 import static org.junit.Assert.assertEquals;
 

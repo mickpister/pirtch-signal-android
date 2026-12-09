@@ -1,18 +1,18 @@
 package org.thoughtcrime.securesms.jobmanager.migrations
 
 import okio.ByteString.Companion.toByteString
-import org.signal.core.models.ServiceId
-import org.signal.core.util.Base64
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.jobmanager.JobMigration
 import org.thoughtcrime.securesms.jobmanager.JsonJobData
 import org.thoughtcrime.securesms.jobs.FailingJob
 import org.thoughtcrime.securesms.jobs.PushProcessMessageErrorJob
 import org.thoughtcrime.securesms.messages.MessageState
-import org.whispersystems.signalservice.api.crypto.protos.CompleteMessage
-import org.whispersystems.signalservice.api.crypto.protos.EnvelopeMetadata
-import org.whispersystems.signalservice.internal.push.Envelope
-import org.whispersystems.signalservice.internal.serialize.protos.SignalServiceContentProto
+import org.whispersystems.pirtchservice.api.crypto.protos.CompleteMessage
+import org.whispersystems.pirtchservice.api.crypto.protos.EnvelopeMetadata
+import org.whispersystems.pirtchservice.internal.push.Envelope
+import org.whispersystems.pirtchservice.internal.serialize.protos.PirtchServiceContentProto
 
 /**
  * Migrate PushProcessMessageJob V1 to V2 versions.
@@ -60,7 +60,7 @@ class PushProcessMessageJobMigration : JobMigration(10) {
       Log.i(TAG, "Migrating PushProcessJob to V2")
 
       val protoBytes: ByteArray = Base64.decode(inputData.getString("message_content"))
-      val proto = SignalServiceContentProto.ADAPTER.decode(protoBytes)
+      val proto = PirtchServiceContentProto.ADAPTER.decode(protoBytes)
 
       val sourceServiceId = ServiceId.parseOrThrow(proto.metadata!!.address!!.uuid!!)
       val destinationServiceId = ServiceId.parseOrThrow(proto.metadata!!.destinationUuid!!)

@@ -21,10 +21,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.activityViewModels
-import org.signal.core.ui.compose.ComposeFragment
-import org.signal.core.ui.compose.navigationBarsCompat
-import org.signal.mediakeyboard.MediaKeyboardAction
-import org.signal.mediakeyboard.screens.gifsearch.GifSearch
+import org.pirtch.core.ui.compose.ComposeFragment
+import org.pirtch.core.ui.compose.navigationBarsCompat
+import org.pirtch.mediakeyboard.MediaKeyboardAction
+import org.pirtch.mediakeyboard.screens.gifsearch.GifSearch
 import org.thoughtcrime.securesms.R
 
 /**

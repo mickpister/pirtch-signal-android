@@ -21,31 +21,31 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.database.deleteAll
+import org.pirtch.core.util.billing.BillingPurchaseResult
+import org.pirtch.core.util.billing.BillingPurchaseState
+import org.pirtch.core.util.money.FiatMoney
+import org.pirtch.donations.InAppPaymentType
+import org.pirtch.donations.PaymentSourceType
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.database.deleteAll
-import org.signal.core.util.billing.BillingPurchaseResult
-import org.signal.core.util.billing.BillingPurchaseState
-import org.signal.core.util.money.FiatMoney
-import org.signal.donations.InAppPaymentType
-import org.signal.donations.PaymentSourceType
 import org.thoughtcrime.securesms.components.settings.app.subscription.DonationSerializationHelper.toFiatValue
 import org.thoughtcrime.securesms.components.settings.app.subscription.manage.DonationRedemptionJobStatus
 import org.thoughtcrime.securesms.database.DatabaseObserver.InAppPaymentObserver
 import org.thoughtcrime.securesms.database.InAppPaymentSubscriberTable
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.database.model.databaseprotos.BadgeList
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.InAppPaymentAuthCheckJob
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
-import org.thoughtcrime.securesms.testutil.MockSignalStoreRule
-import org.thoughtcrime.securesms.testutil.SignalDatabaseRule
-import org.whispersystems.signalservice.api.storage.IAPSubscriptionId
-import org.whispersystems.signalservice.api.subscriptions.ActiveSubscription
-import org.whispersystems.signalservice.api.subscriptions.SubscriberId
+import org.thoughtcrime.securesms.testutil.MockPirtchStoreRule
+import org.thoughtcrime.securesms.testutil.PirtchDatabaseRule
+import org.whispersystems.pirtchservice.api.storage.IAPSubscriptionId
+import org.whispersystems.pirtchservice.api.subscriptions.ActiveSubscription
+import org.whispersystems.pirtchservice.api.subscriptions.SubscriberId
 import java.math.BigDecimal
 import java.util.Currency
 import kotlin.time.Duration
@@ -64,13 +64,13 @@ class InAppPaymentsRepositoryTest {
   }
 
   @get:Rule
-  val signalStore = MockSignalStoreRule()
+  val pirtchStore = MockPirtchStoreRule()
 
   @get:Rule
   val appDependencies = MockAppDependenciesRule()
 
   @get:Rule
-  val signalDatabaseRule = SignalDatabaseRule()
+  val pirtchDatabaseRule = PirtchDatabaseRule()
 
   private val testAmount = FiatMoney(BigDecimal.valueOf(5), Currency.getInstance("USD")).toFiatValue()
   private val euroAmount = FiatMoney(BigDecimal.valueOf(5), Currency.getInstance("EUR")).toFiatValue()
@@ -78,10 +78,10 @@ class InAppPaymentsRepositoryTest {
 
   @Before
   fun setUp() {
-    SignalDatabase.inAppPayments.writableDatabase.deleteAll(InAppPaymentTable.TABLE_NAME)
-    SignalDatabase.inAppPaymentSubscribers.writableDatabase.deleteAll(InAppPaymentSubscriberTable.TABLE_NAME)
+    PirtchDatabase.inAppPayments.writableDatabase.deleteAll(InAppPaymentTable.TABLE_NAME)
+    PirtchDatabase.inAppPaymentSubscribers.writableDatabase.deleteAll(InAppPaymentSubscriberTable.TABLE_NAME)
 
-    every { signalStore.inAppPayments.getRecurringDonationCurrency() } returns Currency.getInstance("USD")
+    every { pirtchStore.inAppPayments.getRecurringDonationCurrency() } returns Currency.getInstance("USD")
   }
 
   /**
@@ -93,7 +93,7 @@ class InAppPaymentsRepositoryTest {
   @Test
   fun `updateInAppPaymentWithCancelation records cancelation when charge failure has null Stripe outcome fields`() {
     val subscriberId = SubscriberId.generate()
-    SignalDatabase.inAppPaymentSubscribers.insertOrReplace(
+    PirtchDatabase.inAppPaymentSubscribers.insertOrReplace(
       InAppPaymentSubscriberRecord(
         subscriberId = subscriberId,
         currency = Currency.getInstance("USD"),
@@ -104,7 +104,7 @@ class InAppPaymentsRepositoryTest {
       )
     )
 
-    val paymentId = SignalDatabase.inAppPayments.insert(
+    val paymentId = PirtchDatabase.inAppPayments.insert(
       type = InAppPaymentType.RECURRING_DONATION,
       state = InAppPaymentTable.State.END,
       subscriberId = subscriberId,
@@ -118,7 +118,7 @@ class InAppPaymentsRepositoryTest {
 
     InAppPaymentsRepository.updateInAppPaymentWithCancelation(activeSubscription, InAppPaymentSubscriberRecord.Type.DONATION)
 
-    val cancellation = SignalDatabase.inAppPayments.getById(paymentId)!!.data.cancellation
+    val cancellation = PirtchDatabase.inAppPayments.getById(paymentId)!!.data.cancellation
     assertThat(cancellation).isNotNull()
     assertThat(cancellation!!.reason).isEqualTo(InAppPaymentData.Cancellation.Reason.PAST_DUE)
     assertThat(cancellation.chargeFailure).isNotNull()
@@ -159,7 +159,7 @@ class InAppPaymentsRepositoryTest {
   @Test
   fun `isPurchaseValidatedByService is false for an unacknowledged purchase whose token was never redeemed`() {
     val subscriberId = insertBackupSubscriber(IAP_TOKEN)
-    SignalDatabase.inAppPayments.insert(
+    PirtchDatabase.inAppPayments.insert(
       type = InAppPaymentType.RECURRING_BACKUP,
       state = InAppPaymentTable.State.END,
       subscriberId = subscriberId,
@@ -282,7 +282,7 @@ class InAppPaymentsRepositoryTest {
 
   @Test
   fun `observeInAppPaymentRedemption emits PendingReceiptRequest for a pending one-time donation`() {
-    SignalDatabase.inAppPayments.insert(
+    PirtchDatabase.inAppPayments.insert(
       type = InAppPaymentType.ONE_TIME_DONATION,
       state = InAppPaymentTable.State.PENDING,
       subscriberId = null,
@@ -329,14 +329,14 @@ class InAppPaymentsRepositoryTest {
     val registered = mutableListOf<InAppPaymentObserver>()
     verify { AppDependencies.databaseObserver.registerInAppPaymentObserver(capture(registered)) }
 
-    val payment = SignalDatabase.inAppPayments.getById(id)!!
+    val payment = PirtchDatabase.inAppPayments.getById(id)!!
     val updated = payment.copy(
       state = InAppPaymentTable.State.END,
       data = payment.data.copy(
         error = InAppPaymentData.Error(type = InAppPaymentData.Error.Type.PAYMENT_PROCESSING)
       )
     )
-    SignalDatabase.inAppPayments.update(updated)
+    PirtchDatabase.inAppPayments.update(updated)
     registered.last().onInAppPaymentChanged(updated)
 
     testObserver.awaitCount(2)
@@ -351,7 +351,7 @@ class InAppPaymentsRepositoryTest {
 
     InAppPaymentsRepository.recoverAbandonedPayments()
 
-    val payment = SignalDatabase.inAppPayments.getById(id)!!
+    val payment = PirtchDatabase.inAppPayments.getById(id)!!
     assertThat(payment.state).isEqualTo(InAppPaymentTable.State.WAITING_FOR_AUTHORIZATION)
     assertThat(payment.subscriberId).isNull()
     assertThat(payment.data.waitForAuth?.stripeIntentId).isEqualTo(STRIPE_INTENT_ID)
@@ -363,7 +363,7 @@ class InAppPaymentsRepositoryTest {
   @Test
   fun `recoverAbandonedPayments assigns the donation subscriber to a recurring Stripe payment`() {
     val subscriberId = SubscriberId.generate()
-    SignalDatabase.inAppPaymentSubscribers.insertOrReplace(
+    PirtchDatabase.inAppPaymentSubscribers.insertOrReplace(
       InAppPaymentSubscriberRecord(
         subscriberId = subscriberId,
         currency = Currency.getInstance("USD"),
@@ -377,19 +377,19 @@ class InAppPaymentsRepositoryTest {
 
     InAppPaymentsRepository.recoverAbandonedPayments()
 
-    val payment = SignalDatabase.inAppPayments.getById(id)!!
+    val payment = PirtchDatabase.inAppPayments.getById(id)!!
     assertThat(payment.state).isEqualTo(InAppPaymentTable.State.WAITING_FOR_AUTHORIZATION)
     assertThat(payment.subscriberId).isEqualTo(subscriberId)
   }
 
   @Test
   fun `recoverAbandonedPayments cancels a recurring Stripe payment with no subscriber`() {
-    every { signalStore.inAppPayments.getSubscriber(any()) } returns null
+    every { pirtchStore.inAppPayments.getSubscriber(any()) } returns null
     val id = insertRequiresAction(type = InAppPaymentType.RECURRING_DONATION, data = stripeRequiresActionData())
 
     InAppPaymentsRepository.recoverAbandonedPayments()
 
-    val payment = SignalDatabase.inAppPayments.getById(id)!!
+    val payment = PirtchDatabase.inAppPayments.getById(id)!!
     assertThat(payment.state).isEqualTo(InAppPaymentTable.State.END)
     assertThat(payment.data.error?.type).isEqualTo(InAppPaymentData.Error.Type.SETUP_CANCELLED)
     verify(exactly = 0) { AppDependencies.jobManager.add(any()) }
@@ -408,7 +408,7 @@ class InAppPaymentsRepositoryTest {
 
     InAppPaymentsRepository.recoverAbandonedPayments()
 
-    val payment = SignalDatabase.inAppPayments.getById(id)!!
+    val payment = PirtchDatabase.inAppPayments.getById(id)!!
     assertThat(payment.state).isEqualTo(InAppPaymentTable.State.END)
     assertThat(payment.notified).isTrue()
     assertThat(payment.data.error?.type).isEqualTo(InAppPaymentData.Error.Type.SETUP_CANCELLED)
@@ -417,7 +417,7 @@ class InAppPaymentsRepositoryTest {
 
   @Test
   fun `recoverAbandonedPayments leaves payments in other states untouched`() {
-    val id = SignalDatabase.inAppPayments.insert(
+    val id = PirtchDatabase.inAppPayments.insert(
       type = InAppPaymentType.ONE_TIME_DONATION,
       state = InAppPaymentTable.State.PENDING,
       subscriberId = null,
@@ -427,14 +427,14 @@ class InAppPaymentsRepositoryTest {
 
     InAppPaymentsRepository.recoverAbandonedPayments()
 
-    assertThat(SignalDatabase.inAppPayments.getById(id)!!.state).isEqualTo(InAppPaymentTable.State.PENDING)
+    assertThat(PirtchDatabase.inAppPayments.getById(id)!!.state).isEqualTo(InAppPaymentTable.State.PENDING)
     verify(exactly = 0) { AppDependencies.jobManager.add(any()) }
   }
 
   // endregion
 
   private fun insertRequiresAction(type: InAppPaymentType, data: InAppPaymentData): InAppPaymentTable.InAppPaymentId {
-    return SignalDatabase.inAppPayments.insert(
+    return PirtchDatabase.inAppPayments.insert(
       type = type,
       state = InAppPaymentTable.State.REQUIRES_ACTION,
       subscriberId = null,
@@ -475,7 +475,7 @@ class InAppPaymentsRepositoryTest {
     data: InAppPaymentData,
     endOfPeriod: Duration? = 1000.seconds
   ): InAppPaymentTable.InAppPaymentId {
-    return SignalDatabase.inAppPayments.insert(
+    return PirtchDatabase.inAppPayments.insert(
       type = InAppPaymentType.RECURRING_DONATION,
       state = state,
       subscriberId = null,
@@ -505,7 +505,7 @@ class InAppPaymentsRepositoryTest {
   private fun insertBackupSubscriber(token: String): SubscriberId {
     val subscriberId = SubscriberId.generate()
 
-    SignalDatabase.inAppPaymentSubscribers.insertOrReplace(
+    PirtchDatabase.inAppPaymentSubscribers.insertOrReplace(
       InAppPaymentSubscriberRecord(
         subscriberId = subscriberId,
         currency = null,
@@ -520,7 +520,7 @@ class InAppPaymentsRepositoryTest {
   }
 
   private fun insertRedeemedPayment(subscriberId: SubscriberId) {
-    SignalDatabase.inAppPayments.insert(
+    PirtchDatabase.inAppPayments.insert(
       type = InAppPaymentType.RECURRING_BACKUP,
       state = InAppPaymentTable.State.END,
       subscriberId = subscriberId,

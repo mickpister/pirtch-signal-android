@@ -8,7 +8,7 @@ package org.thoughtcrime.securesms.testutil
 import androidx.test.core.app.ApplicationProvider
 import io.mockk.clearMocks
 import org.junit.rules.ExternalResource
-import org.signal.core.util.PartAuthorityUris
+import org.pirtch.core.util.PartAuthorityUris
 import org.thoughtcrime.securesms.BuildConfig
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.dependencies.MockApplicationDependencyProvider
@@ -29,7 +29,7 @@ class MockAppDependenciesRule : ExternalResource() {
     "isInitialized",
     "networkProxyState",
     "okHttpClient",
-    "signalOkHttpClient",
+    "pirtchOkHttpClient",
     "webSocketObserver"
   )
 

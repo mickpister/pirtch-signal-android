@@ -4,15 +4,15 @@ import android.content.Context;
 
 import androidx.annotation.NonNull;
 
-import org.signal.core.util.crypto.AttachmentSecretProvider;
-import org.signal.core.util.eventbus.EventBus;
-import org.signal.core.util.logging.Log;
-import org.signal.devicetransfer.ClientTask;
+import org.pirtch.core.util.crypto.AttachmentSecretProvider;
+import org.pirtch.core.util.eventbus.EventBus;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.devicetransfer.ClientTask;
 import org.thoughtcrime.securesms.backup.BackupEvent;
 import org.thoughtcrime.securesms.backup.FullBackupExporter;
 import org.thoughtcrime.securesms.crypto.AppAttachmentSecretStore;
-import org.thoughtcrime.securesms.database.SignalDatabase;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.net.DeviceTransferBlockingInterceptor;
 
 import java.io.IOException;
@@ -20,7 +20,7 @@ import java.io.OutputStream;
 
 /**
  * Create the backup stream of the old device and sends it over the wire via the output stream.
- * Used in conjunction with {@link org.signal.devicetransfer.DeviceToDeviceTransferService}.
+ * Used in conjunction with {@link org.pirtch.devicetransfer.DeviceToDeviceTransferService}.
  */
 final class OldDeviceClientTask implements ClientTask {
 
@@ -38,11 +38,11 @@ final class OldDeviceClientTask implements ClientTask {
 
     EventBus.Subscription subscription = EventBus.getDefault().subscribe(BackupEvent.class, this::onBackupEvent);
     try {
-      String passphrase = SignalStore.account().getAccountEntropyPool().getValue();
+      String passphrase = PirtchStore.account().getAccountEntropyPool().getValue();
 
       FullBackupExporter.transfer(context,
                                   AttachmentSecretProvider.getInstance(context, AppAttachmentSecretStore.INSTANCE).getOrCreateAttachmentSecret(),
-                                  SignalDatabase.getBackupDatabase(),
+                                  PirtchDatabase.getBackupDatabase(),
                                   outputStream,
                                   passphrase);
     } catch (Exception e) {
@@ -67,7 +67,7 @@ final class OldDeviceClientTask implements ClientTask {
 
   @Override
   public void success() {
-    SignalStore.misc().setOldDeviceTransferLocked(true);
+    PirtchStore.misc().setOldDeviceTransferLocked(true);
     EventBus.getDefault().post(new Status(0, 0, 0,true));
   }
 

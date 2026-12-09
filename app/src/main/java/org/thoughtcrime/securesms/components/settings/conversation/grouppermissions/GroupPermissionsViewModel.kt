@@ -13,11 +13,11 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.signal.chatsettings.screens.grouppermissions.GroupPermissionsEvents
-import org.signal.chatsettings.screens.grouppermissions.GroupPermissionsState
-import org.signal.chatsettings.screens.grouppermissions.GroupPermissionsState.Dialog
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.logging.Log
+import org.pirtch.chatsettings.screens.grouppermissions.GroupPermissionsEvents
+import org.pirtch.chatsettings.screens.grouppermissions.GroupPermissionsState
+import org.pirtch.chatsettings.screens.grouppermissions.GroupPermissionsState.Dialog
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.groups.GroupAccessControl
 import org.thoughtcrime.securesms.groups.GroupId
 import org.thoughtcrime.securesms.groups.ui.GroupChangeResult

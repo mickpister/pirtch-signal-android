@@ -8,9 +8,9 @@ package org.thoughtcrime.securesms.registration.fcm;
 import androidx.annotation.NonNull;
 import androidx.annotation.WorkerThread;
 
-import org.signal.core.util.eventbus.EventBus;
-import org.signal.core.util.logging.Log;
-import org.whispersystems.signalservice.api.SignalServiceAccountManager;
+import org.pirtch.core.util.eventbus.EventBus;
+import org.pirtch.core.util.logging.Log;
+import org.whispersystems.pirtchservice.api.PirtchServiceAccountManager;
 
 import java.io.IOException;
 import java.util.Locale;
@@ -35,7 +35,7 @@ public final class PushChallengeRequest {
    * @return Either returns a challenge, or absent.
    */
   @WorkerThread
-  public static Optional<String> getPushChallengeBlocking(@NonNull SignalServiceAccountManager accountManager,
+  public static Optional<String> getPushChallengeBlocking(@NonNull PirtchServiceAccountManager accountManager,
                                                           @NonNull String sessionId,
                                                           @NonNull Optional<String> fcmToken,
                                                           long timeoutMs)
@@ -69,12 +69,12 @@ public final class PushChallengeRequest {
 
     private final CountDownLatch              latch;
     private final AtomicReference<String>     challenge;
-    private final SignalServiceAccountManager accountManager;
+    private final PirtchServiceAccountManager accountManager;
     private final String                      fcmToken;
     private final String                      sessionId;
     private final long                        timeoutMs;
 
-    private Request(@NonNull SignalServiceAccountManager accountManager,
+    private Request(@NonNull PirtchServiceAccountManager accountManager,
                     @NonNull String fcmToken,
                     @NonNull String sessionId,
                     long timeoutMs)

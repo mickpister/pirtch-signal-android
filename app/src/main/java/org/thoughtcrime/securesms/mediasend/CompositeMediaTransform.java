@@ -4,7 +4,7 @@ import android.content.Context;
 
 import androidx.annotation.NonNull;
 
-import org.signal.core.models.media.Media;
+import org.pirtch.core.models.media.Media;
 
 /**
  * Allow multiple transforms to operate on {@link Media}. Care should

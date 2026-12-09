@@ -9,7 +9,7 @@
 
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/icon"
-        style="@style/Signal.Widget.ImageView.ActionButton"
+        style="@style/Pirtch.Widget.ImageView.ActionButton"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
@@ -17,7 +17,7 @@
 
     <TextView
         android:id="@+id/label"
-        style="@style/Signal.Widget.TextView.ActionButton"
+        style="@style/Pirtch.Widget.TextView.ActionButton"
         app:layout_constraintEnd_toEndOf="@id/icon"
         app:layout_constraintStart_toStartOf="@id/icon"
         app:layout_constraintTop_toBottomOf="@id/icon"

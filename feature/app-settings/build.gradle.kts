@@ -1,12 +1,12 @@
 plugins {
-  id("signal-library")
+  id("pirtch-library")
   id("kotlin-parcelize")
   alias(libs.plugins.compose.compiler)
   alias(libs.plugins.kotlinx.serialization)
 }
 
 android {
-  namespace = "org.signal.appsettings"
+  namespace = "org.pirtch.appsettings"
 
   buildFeatures {
     compose = true
@@ -27,7 +27,7 @@ dependencies {
   api(project(":lib:ui-components"))
   implementation(project(":core:ui"))
   implementation(project(":core:util"))
-  implementation(project(":lib:signal-login"))
+  implementation(project(":lib:pirtch-login"))
   implementation(project(":lib:donations"))
   implementation(project(":lib:emoji"))
 

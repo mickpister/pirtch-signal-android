@@ -25,13 +25,13 @@ import com.google.android.material.imageview.ShapeableImageView;
 import com.google.android.material.shape.CornerFamily;
 import com.google.android.material.shape.ShapeAppearanceModel;
 
-import org.signal.core.ui.fonts.SignalSymbols;
-import org.signal.core.ui.view.Stub;
-import org.signal.core.util.DimensionUnit;
-import org.signal.core.util.Util;
-import org.signal.core.util.logging.Log;
-import org.signal.glide.apng.ApngOptions;
-import org.signal.glide.decryptableuri.DecryptableUri;
+import org.pirtch.core.ui.fonts.PirtchSymbols;
+import org.pirtch.core.ui.view.Stub;
+import org.pirtch.core.util.DimensionUnit;
+import org.pirtch.core.util.Util;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.glide.apng.ApngOptions;
+import org.pirtch.glide.decryptableuri.DecryptableUri;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.attachments.Attachment;
 import org.thoughtcrime.securesms.components.emoji.EmojiImageView;
@@ -371,7 +371,7 @@ public class QuoteView extends ConstraintLayout implements RecipientForeverObser
           bodyView.setText("");
         }
       } else if (quoteType == QuoteModel.Type.POLL) {
-        CharSequence glyph = SignalSymbols.getSpannedString(getContext(), SignalSymbols.Weight.REGULAR, SignalSymbols.Glyph.POLL, -1);
+        CharSequence glyph = PirtchSymbols.getSpannedString(getContext(), PirtchSymbols.Weight.REGULAR, PirtchSymbols.Glyph.POLL, -1);
         // TODO(michelle): Update with RTL poll icon
         SpannableStringBuilder builder = new SpannableStringBuilder()
             .append(glyph)

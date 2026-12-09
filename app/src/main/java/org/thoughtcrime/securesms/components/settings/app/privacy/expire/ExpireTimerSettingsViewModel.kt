@@ -15,18 +15,18 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
-import org.signal.appsettings.expiretimer.ExpireTimerSettingsAction
-import org.signal.appsettings.expiretimer.ExpireTimerSettingsEvent
-import org.signal.appsettings.expiretimer.ExpireTimerSettingsState
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.navigateBack
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.logging.Log
+import org.pirtch.appsettings.expiretimer.ExpireTimerSettingsAction
+import org.pirtch.appsettings.expiretimer.ExpireTimerSettingsEvent
+import org.pirtch.appsettings.expiretimer.ExpireTimerSettingsState
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.logging.Log
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * Drives [org.signal.appsettings.expiretimer.ExpireTimerSettingsScreen].
+ * Drives [org.pirtch.appsettings.expiretimer.ExpireTimerSettingsScreen].
  */
 class ExpireTimerSettingsViewModel(
   private val config: Config,

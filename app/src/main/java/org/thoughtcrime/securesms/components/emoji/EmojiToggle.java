@@ -7,11 +7,11 @@ import android.util.AttributeSet;
 import androidx.annotation.NonNull;
 import androidx.appcompat.widget.AppCompatImageButton;
 
-import org.signal.core.util.ContextUtil;
-import org.signal.mediakeyboard.MediaKeyboardTab;
+import org.pirtch.core.util.ContextUtil;
+import org.pirtch.mediakeyboard.MediaKeyboardTab;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.keyvalue.SettingsValues;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 
 public class EmojiToggle extends AppCompatImageButton implements EmojiKeyboardView.VisibilityListener {
 
@@ -48,7 +48,7 @@ public class EmojiToggle extends AppCompatImageButton implements EmojiKeyboardVi
 
   private void initialize() {
     this.emojiToggle   = ContextUtil.requireDrawable(getContext(), R.drawable.symbol_emoji_24);
-    this.stickerToggle = ContextUtil.requireDrawable(getContext(), org.signal.core.ui.R.drawable.symbol_sticker_24);
+    this.stickerToggle = ContextUtil.requireDrawable(getContext(), org.pirtch.core.ui.R.drawable.symbol_sticker_24);
     this.gifToggle     = ContextUtil.requireDrawable(getContext(), R.drawable.symbol_gif_24);
     this.imeToggle     = ContextUtil.requireDrawable(getContext(), R.drawable.symbol_keyboard_24);
     this.mediaToggle   = emojiToggle;
@@ -94,13 +94,13 @@ public class EmojiToggle extends AppCompatImageButton implements EmojiKeyboardVi
     setStickerMode(tab);
     switch (tab) {
       case EMOJI:
-        SignalStore.settings().setMediaKeyboardMode(SettingsValues.MediaKeyboardMode.EMOJI);
+        PirtchStore.settings().setMediaKeyboardMode(SettingsValues.MediaKeyboardMode.EMOJI);
         break;
       case STICKER:
-        SignalStore.settings().setMediaKeyboardMode(SettingsValues.MediaKeyboardMode.STICKER);
+        PirtchStore.settings().setMediaKeyboardMode(SettingsValues.MediaKeyboardMode.STICKER);
         break;
       case GIF:
-        SignalStore.settings().setMediaKeyboardMode(SettingsValues.MediaKeyboardMode.GIF);
+        PirtchStore.settings().setMediaKeyboardMode(SettingsValues.MediaKeyboardMode.GIF);
         break;
     }
   }

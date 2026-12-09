@@ -15,23 +15,23 @@ import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import org.signal.core.ui.logging.LoggingFragment
-import org.signal.core.util.eventbus.EventBus
-import org.signal.core.util.eventbus.RestartableSubscription
-import org.signal.core.util.eventbus.ThreadMode
-import org.signal.core.util.logging.Log
+import org.pirtch.core.ui.logging.LoggingFragment
+import org.pirtch.core.util.eventbus.EventBus
+import org.pirtch.core.util.eventbus.RestartableSubscription
+import org.pirtch.core.util.eventbus.ThreadMode
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.ViewBinderDelegate
 import org.thoughtcrime.securesms.components.settings.app.changenumber.ChangeNumberUtil.changeNumberSuccess
 import org.thoughtcrime.securesms.components.settings.insetForSafeAreaWithKeyboard
 import org.thoughtcrime.securesms.databinding.FragmentChangeNumberEnterCodeBinding
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.registration.data.RegistrationRepository
 import org.thoughtcrime.securesms.registration.data.network.RegistrationResult
 import org.thoughtcrime.securesms.registration.data.network.VerificationCodeRequestResult
 import org.thoughtcrime.securesms.registration.fragments.ContactSupportBottomSheetFragment
+import org.thoughtcrime.securesms.registration.fragments.PirtchStrengthPhoneStateListener
 import org.thoughtcrime.securesms.registration.fragments.RegistrationViewDelegate
-import org.thoughtcrime.securesms.registration.fragments.SignalStrengthPhoneStateListener
 import org.thoughtcrime.securesms.registration.sms.ReceivedSmsEvent
 import org.thoughtcrime.securesms.util.concurrent.AssertedSuccessListener
 import org.thoughtcrime.securesms.util.navigation.safeNavigate
@@ -51,7 +51,7 @@ class ChangeNumberEnterCodeFragment : LoggingFragment(R.layout.fragment_change_n
 
   private val viewModel by activityViewModels<ChangeNumberViewModel>()
   private val binding: FragmentChangeNumberEnterCodeBinding by ViewBinderDelegate(FragmentChangeNumberEnterCodeBinding::bind)
-  private lateinit var phoneStateListener: SignalStrengthPhoneStateListener
+  private lateinit var phoneStateListener: PirtchStrengthPhoneStateListener
 
   private var autopilotCodeEntryActive = false
 
@@ -85,7 +85,7 @@ class ChangeNumberEnterCodeFragment : LoggingFragment(R.layout.fragment_change_n
     RestartableSubscription { EventBus.default.subscribe<ReceivedSmsEvent>(ThreadMode.MAIN, ::onVerificationCodeReceived) }
       .bindTo(viewLifecycleOwner, Lifecycle.State.CREATED)
 
-    phoneStateListener = SignalStrengthPhoneStateListener(this, PhoneStateCallback())
+    phoneStateListener = PirtchStrengthPhoneStateListener(this, PhoneStateCallback())
 
     binding.codeEntryLayout.wrongNumber.setOnClickListener {
       navigateUp()
@@ -156,7 +156,7 @@ class ChangeNumberEnterCodeFragment : LoggingFragment(R.layout.fragment_change_n
   }
 
   private fun navigateUp() {
-    if (SignalStore.misc.isChangeNumberLocked) {
+    if (PirtchStore.misc.isChangeNumberLocked) {
       Log.d(TAG, "Change number locked, navigateUp")
       startActivity(ChangeNumberLockActivity.createIntent(requireContext()))
     } else {
@@ -305,12 +305,12 @@ class ChangeNumberEnterCodeFragment : LoggingFragment(R.layout.fragment_change_n
     }
   }
 
-  private inner class PhoneStateCallback : SignalStrengthPhoneStateListener.Callback {
-    override fun onNoCellSignalPresent() {
+  private inner class PhoneStateCallback : PirtchStrengthPhoneStateListener.Callback {
+    override fun onNoCellPirtchPresent() {
       bottomSheet.showSafely(childFragmentManager, BOTTOM_SHEET_TAG)
     }
 
-    override fun onCellSignalPresent() {
+    override fun onCellPirtchPresent() {
       if (bottomSheet.isResumed) {
         bottomSheet.dismiss()
       }

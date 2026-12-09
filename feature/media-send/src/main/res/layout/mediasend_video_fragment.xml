@@ -11,13 +11,13 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <org.signal.video.VideoPlayer
+    <org.pirtch.video.VideoPlayer
         android:id="@+id/video_player"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         app:playerLayoutId="@layout/mediasend_video_player" />
 
-    <org.signal.mediasend.screens.edit.video.VideoEditorPlayButtonLayout
+    <org.pirtch.mediasend.screens.edit.video.VideoEditorPlayButtonLayout
         android:id="@+id/video_editor_hud"
         android:layout_width="match_parent"
         android:layout_height="match_parent"

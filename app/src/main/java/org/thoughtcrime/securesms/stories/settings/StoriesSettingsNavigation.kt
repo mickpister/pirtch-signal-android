@@ -9,9 +9,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.core.ui.compose.Fragments
-import org.signal.core.ui.compose.split.detailEntry
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.core.ui.compose.Fragments
+import org.pirtch.core.ui.compose.split.detailEntry
 import org.thoughtcrime.securesms.components.settings.DSLSettingsFragmentEntry
 import org.thoughtcrime.securesms.database.model.DistributionListId
 import org.thoughtcrime.securesms.groups.GroupId

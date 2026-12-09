@@ -1,11 +1,11 @@
 plugins {
-  id("signal-library")
+  id("pirtch-library")
   id("com.google.devtools.ksp")
   alias(libs.plugins.compose.compiler)
 }
 
 android {
-  namespace = "org.signal.glide"
+  namespace = "org.pirtch.glide"
 
   buildFeatures {
     compose = true

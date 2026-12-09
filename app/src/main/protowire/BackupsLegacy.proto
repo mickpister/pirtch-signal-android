@@ -6,7 +6,7 @@
 
 syntax = "proto2";
 
-package signal;
+package pirtch;
 
 option java_package = "org.thoughtcrime.securesms.backup.proto";
 

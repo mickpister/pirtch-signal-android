@@ -8,10 +8,10 @@ import android.net.Uri
 import android.os.Parcel
 import android.os.Parcelable
 import androidx.core.os.ParcelCompat
-import org.signal.blurhash.BlurHash
-import org.signal.core.models.media.TransformProperties
-import org.signal.core.util.ParcelUtil
-import org.signal.core.util.UuidUtil
+import org.pirtch.blurhash.BlurHash
+import org.pirtch.core.models.media.TransformProperties
+import org.pirtch.core.util.ParcelUtil
+import org.pirtch.core.util.UuidUtil
 import org.thoughtcrime.securesms.audio.AudioHash
 import org.thoughtcrime.securesms.database.AttachmentTable
 import org.thoughtcrime.securesms.stickers.StickerLocator

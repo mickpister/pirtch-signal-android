@@ -5,7 +5,7 @@ import android.content.Context;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.signal.libsignal.protocol.InvalidKeyException;
 import org.signal.libsignal.protocol.ecc.ECPublicKey;
 import org.signal.ringrtc.CallManager;
@@ -15,11 +15,11 @@ import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.events.WebRtcViewModel;
 import org.thoughtcrime.securesms.service.webrtc.state.WebRtcServiceState;
 import org.thoughtcrime.securesms.webrtc.audio.AudioManagerCompat;
-import org.thoughtcrime.securesms.webrtc.audio.SignalAudioManager;
+import org.thoughtcrime.securesms.webrtc.audio.PirtchAudioManager;
 import org.thoughtcrime.securesms.webrtc.locks.LockManager;
-import org.whispersystems.signalservice.api.messages.calls.HangupMessage;
-import org.whispersystems.signalservice.api.messages.calls.OfferMessage;
-import org.whispersystems.signalservice.api.messages.calls.OpaqueMessage;
+import org.whispersystems.pirtchservice.api.messages.calls.HangupMessage;
+import org.whispersystems.pirtchservice.api.messages.calls.OfferMessage;
+import org.whispersystems.pirtchservice.api.messages.calls.OpaqueMessage;
 
 /**
  * Calling specific helpers.
@@ -109,11 +109,11 @@ public final class WebRtcUtil {
       return;
     }
 
-    if (currentState.getLocalDeviceState().getActiveDevice() == SignalAudioManager.AudioDevice.EARPIECE ||
-        currentState.getLocalDeviceState().getActiveDevice() == SignalAudioManager.AudioDevice.NONE &&
+    if (currentState.getLocalDeviceState().getActiveDevice() == PirtchAudioManager.AudioDevice.EARPIECE ||
+        currentState.getLocalDeviceState().getActiveDevice() == PirtchAudioManager.AudioDevice.NONE &&
         currentState.getCallInfoState().getActivePeer() != null)
     {
-      webRtcInteractor.setDefaultAudioDevice(currentState.getCallInfoState().requireActivePeer().getId(), SignalAudioManager.AudioDevice.SPEAKER_PHONE, true);
+      webRtcInteractor.setDefaultAudioDevice(currentState.getCallInfoState().requireActivePeer().getId(), PirtchAudioManager.AudioDevice.SPEAKER_PHONE, true);
     }
   }
 

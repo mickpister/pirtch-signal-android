@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.components.settings.app.subscription.manage
 
-import org.signal.core.util.money.FiatMoney
+import org.pirtch.core.util.money.FiatMoney
 
 /**
  * Represents a monthly donation via iDEAL that is still pending user verification in

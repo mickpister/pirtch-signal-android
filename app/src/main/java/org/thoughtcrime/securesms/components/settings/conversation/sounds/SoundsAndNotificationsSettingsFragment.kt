@@ -5,7 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.Navigation
-import org.signal.core.ui.compose.ComposeFragment
+import org.pirtch.core.ui.compose.ComposeFragment
 import org.thoughtcrime.securesms.MuteDialog
 import org.thoughtcrime.securesms.components.settings.conversation.preferences.Utils.formatMutedUntil
 import org.thoughtcrime.securesms.recipients.Recipient

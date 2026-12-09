@@ -1,13 +1,13 @@
 plugins {
-  id("signal-sample-app")
+  id("pirtch-sample-app")
   alias(libs.plugins.compose.compiler)
 }
 
 android {
-  namespace = "org.signal.pagingtest"
+  namespace = "org.pirtch.pagingtest"
 
   defaultConfig {
-    applicationId = "org.signal.pagingtest"
+    applicationId = "org.pirtch.pagingtest"
   }
 }
 

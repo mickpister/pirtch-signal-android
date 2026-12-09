@@ -1,13 +1,13 @@
 plugins {
-  id("signal-sample-app")
+  id("pirtch-sample-app")
   alias(libs.plugins.compose.compiler)
 }
 
 android {
-  namespace = "org.signal.donations.app"
+  namespace = "org.pirtch.donations.app"
 
   defaultConfig {
-    applicationId = "org.signal.donations.app"
+    applicationId = "org.pirtch.donations.app"
   }
 }
 

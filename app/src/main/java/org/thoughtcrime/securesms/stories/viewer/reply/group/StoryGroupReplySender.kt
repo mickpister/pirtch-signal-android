@@ -5,7 +5,7 @@ import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.schedulers.Schedulers
 import org.thoughtcrime.securesms.contacts.paged.ContactSearchKey
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.identity.IdentityRecordList
 import org.thoughtcrime.securesms.database.model.Mention
 import org.thoughtcrime.securesms.database.model.ParentStoryId
@@ -43,8 +43,8 @@ object StoryGroupReplySender {
 
   private fun sendInternal(context: Context, storyId: Long, body: CharSequence, mentions: List<Mention>, bodyRanges: BodyRangeList?, isReaction: Boolean): Completable {
     val messageAndRecipient = Single.fromCallable {
-      val message = SignalDatabase.messages.getMessageRecord(storyId)
-      val recipient = SignalDatabase.threads.getRecipientForThreadId(message.threadId)!!
+      val message = PirtchDatabase.messages.getMessageRecord(storyId)
+      val recipient = PirtchDatabase.threads.getRecipientForThreadId(message.threadId)!!
 
       message to recipient
     }
@@ -66,7 +66,7 @@ object StoryGroupReplySender {
                 bodyRanges = bodyRanges
               ),
               message.threadId,
-              MessageSender.SendType.SIGNAL,
+              MessageSender.SendType.PIRTCH,
               null
             ) {
               it.onComplete()

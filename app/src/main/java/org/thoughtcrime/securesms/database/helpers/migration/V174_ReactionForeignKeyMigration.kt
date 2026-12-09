@@ -8,7 +8,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Also renames mms -> message because I feel like I should have done that before.
  */
 @Suppress("ClassName")
-object V174_ReactionForeignKeyMigration : SignalDatabaseMigration {
+object V174_ReactionForeignKeyMigration : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL(
       """

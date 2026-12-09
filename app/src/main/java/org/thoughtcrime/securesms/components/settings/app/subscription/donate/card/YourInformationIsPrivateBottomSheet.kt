@@ -1,17 +1,17 @@
 package org.thoughtcrime.securesms.components.settings.app.subscription.donate.card
 
-import org.signal.core.util.dp
+import org.pirtch.core.util.dp
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.DSLConfiguration
 import org.thoughtcrime.securesms.components.settings.DSLSettingsAdapter
 import org.thoughtcrime.securesms.components.settings.DSLSettingsBottomSheetFragment
 import org.thoughtcrime.securesms.components.settings.DSLSettingsText
 import org.thoughtcrime.securesms.components.settings.configure
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
- * Displays information about how Signal keeps card details private and how
- * Signal does not link donation information to your Signal account.
+ * Displays information about how Pirtch keeps card details private and how
+ * Pirtch does not link donation information to your Pirtch account.
  */
 class YourInformationIsPrivateBottomSheet : DSLSettingsBottomSheetFragment() {
   override fun bindAdapter(adapter: DSLSettingsAdapter) {
@@ -26,7 +26,7 @@ class YourInformationIsPrivateBottomSheet : DSLSettingsBottomSheetFragment() {
         title = DSLSettingsText.from(
           R.string.YourInformationIsPrivateBottomSheet__your_information_is_private,
           DSLSettingsText.CenterModifier,
-          DSLSettingsText.TextAppearanceModifier(CoreUiR.style.Signal_Text_HeadlineMedium)
+          DSLSettingsText.TextAppearanceModifier(CoreUiR.style.Pirtch_Text_HeadlineMedium)
         )
       )
 
@@ -34,7 +34,7 @@ class YourInformationIsPrivateBottomSheet : DSLSettingsBottomSheetFragment() {
 
       noPadTextPref(
         title = DSLSettingsText.from(
-          R.string.YourInformationIsPrivateBottomSheet__signal_does_not_collect,
+          R.string.YourInformationIsPrivateBottomSheet__pirtch_does_not_collect,
           DSLSettingsText.BodyLargeModifier
         )
       )
@@ -52,7 +52,7 @@ class YourInformationIsPrivateBottomSheet : DSLSettingsBottomSheetFragment() {
 
       noPadTextPref(
         title = DSLSettingsText.from(
-          R.string.YourInformationIsPrivateBottomSheet__signal_does_not_and_cannot,
+          R.string.YourInformationIsPrivateBottomSheet__pirtch_does_not_and_cannot,
           DSLSettingsText.BodyLargeModifier
         )
       )

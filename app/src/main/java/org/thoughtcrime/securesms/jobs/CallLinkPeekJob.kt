@@ -5,9 +5,9 @@
 
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.JsonJobData
@@ -45,13 +45,13 @@ internal class CallLinkPeekJob private constructor(
   )
 
   override fun onRun() {
-    val recipient = SignalDatabase.recipients.getRecord(callLinkRecipientId)
+    val recipient = PirtchDatabase.recipients.getRecord(callLinkRecipientId)
     if (recipient.callLinkRoomId == null) {
       Log.w(TAG, "Recipient was not a call link. Ignoring.")
       return
     }
 
-    AppDependencies.signalCallManager.peekCallLinkCall(callLinkRecipientId)
+    AppDependencies.pirtchCallManager.peekCallLinkCall(callLinkRecipientId)
   }
 
   override fun onShouldRetry(e: Exception): Boolean = false

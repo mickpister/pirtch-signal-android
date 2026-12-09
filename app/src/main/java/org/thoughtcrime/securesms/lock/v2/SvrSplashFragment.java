@@ -19,7 +19,7 @@ import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
 
 import org.thoughtcrime.securesms.R;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.pin.PinOptOutDialog;
 import org.thoughtcrime.securesms.util.CommunicationActions;
 import org.thoughtcrime.securesms.util.SystemWindowInsetsSetter;
@@ -58,7 +58,7 @@ public final class SvrSplashFragment extends Fragment {
     primaryAction.setOnClickListener(v -> onCreatePin());
     secondaryAction.setOnClickListener(v -> onLearnMore());
 
-    if (SignalStore.svr().isRegistrationLockEnabled()) {
+    if (PirtchStore.svr().isRegistrationLockEnabled()) {
       setUpRegLockEnabled();
     } else {
       setUpRegLockDisabled();
@@ -83,7 +83,7 @@ public final class SvrSplashFragment extends Fragment {
 
   @Override
   public void onPrepareOptionsMenu(@NonNull Menu menu) {
-    if (SignalStore.svr().isRegistrationLockEnabled()) {
+    if (PirtchStore.svr().isRegistrationLockEnabled()) {
       menu.clear();
     }
   }
@@ -110,7 +110,7 @@ public final class SvrSplashFragment extends Fragment {
 
   private void setUpRegLockDisabled() {
     title.setText(R.string.KbsSplashFragment__introducing_pins);
-    description.setText(R.string.KbsSplashFragment__pins_keep_information_stored_with_signal_encrypted);
+    description.setText(R.string.KbsSplashFragment__pins_keep_information_stored_with_pirtch_encrypted);
     primaryAction.setText(R.string.KbsSplashFragment__create_your_pin);
     secondaryAction.setText(R.string.KbsSplashFragment__learn_more);
   }
@@ -118,7 +118,7 @@ public final class SvrSplashFragment extends Fragment {
   private void onCreatePin() {
     SvrSplashFragmentDirections.ActionCreateKbsPin action = SvrSplashFragmentDirections.actionCreateKbsPin();
 
-    action.setIsPinChange(SignalStore.svr().hasPin());
+    action.setIsPinChange(PirtchStore.svr().hasPin());
 
     SafeNavigation.safeNavigate(Navigation.findNavController(requireView()), action);
   }

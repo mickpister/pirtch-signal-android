@@ -17,7 +17,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
 
 @RunWith(RobolectricTestRunner::class)
@@ -31,8 +31,8 @@ class RotateProfileKeyJobTest {
 
   @Before
   fun setUp() {
-    every { recipients.signalStore.account.notSyncedRotatedSelfProfileKey } answers { unpublishedRotation }
-    every { recipients.signalStore.account.notSyncedRotatedSelfProfileKey = any() } answers { unpublishedRotation = firstArg() }
+    every { recipients.pirtchStore.account.notSyncedRotatedSelfProfileKey } answers { unpublishedRotation }
+    every { recipients.pirtchStore.account.notSyncedRotatedSelfProfileKey = any() } answers { unpublishedRotation = firstArg() }
   }
 
   @Test
@@ -47,8 +47,8 @@ class RotateProfileKeyJobTest {
 
   @Test
   fun `given I am a linked device, when I run, then I leave my profile key alone`() {
-    every { recipients.signalStore.account.isLinkedDevice } returns true
-    every { recipients.signalStore.account.isPrimaryDevice } returns false
+    every { recipients.pirtchStore.account.isLinkedDevice } returns true
+    every { recipients.pirtchStore.account.isPrimaryDevice } returns false
 
     val before = selfProfileKey()
 
@@ -59,6 +59,6 @@ class RotateProfileKeyJobTest {
   }
 
   private fun selfProfileKey(): ByteArray {
-    return SignalDatabase.recipients.getRecord(recipients.self).profileKey.also { assertNotNull(it) }!!
+    return PirtchDatabase.recipients.getRecord(recipients.self).profileKey.also { assertNotNull(it) }!!
   }
 }

@@ -17,10 +17,10 @@ import org.junit.BeforeClass
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.util.logging.Log
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.util.logging.Log
 import org.thoughtcrime.securesms.attachments.ArchivedAttachment
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.mms.IncomingMessage
@@ -54,7 +54,7 @@ class AttachmentTableTest_localRestoreArchiveState {
   fun givenLocallyImportedMediaThatCarriesAnArchiveCdn_whenInserted_thenIExpectArchiveStateFinished() {
     val attachmentId = insertArchivedAttachment(archiveCdn = 3, localBackupKey = Random.nextBytes(32))
 
-    val attachment = SignalDatabase.attachments.getAttachment(attachmentId)!!
+    val attachment = PirtchDatabase.attachments.getAttachment(attachmentId)!!
     assertThat(attachment.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.FINISHED)
     assertThat(attachment.archiveCdn).isEqualTo(3)
   }
@@ -63,7 +63,7 @@ class AttachmentTableTest_localRestoreArchiveState {
   fun givenLocallyImportedMediaThatCarriesNoArchiveCdn_whenInserted_thenIExpectArchiveStateNone() {
     val attachmentId = insertArchivedAttachment(archiveCdn = null, localBackupKey = Random.nextBytes(32))
 
-    val attachment = SignalDatabase.attachments.getAttachment(attachmentId)!!
+    val attachment = PirtchDatabase.attachments.getAttachment(attachmentId)!!
     assertThat(attachment.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.NONE)
     assertThat(attachment.archiveCdn).isNull()
   }
@@ -72,38 +72,38 @@ class AttachmentTableTest_localRestoreArchiveState {
   fun hasArchiveFinishedLocalBackupMedia_trueForFinishedLocalBackupMedia() {
     insertArchivedAttachment(archiveCdn = 3, localBackupKey = Random.nextBytes(32))
 
-    assertThat(SignalDatabase.attachments.hasArchiveFinishedLocalBackupMedia()).isTrue()
+    assertThat(PirtchDatabase.attachments.hasArchiveFinishedLocalBackupMedia()).isTrue()
   }
 
   @Test
   fun hasArchiveFinishedLocalBackupMedia_falseWhenFinishedButNotFromLocalBackup() {
     insertArchivedAttachment(archiveCdn = 3, localBackupKey = null)
 
-    assertThat(SignalDatabase.attachments.hasArchiveFinishedLocalBackupMedia()).isFalse()
+    assertThat(PirtchDatabase.attachments.hasArchiveFinishedLocalBackupMedia()).isFalse()
   }
 
   @Test
   fun hasArchiveFinishedLocalBackupMedia_falseOnceLocalBackupMediaIsNoLongerFinished() {
     insertArchivedAttachment(archiveCdn = 3, localBackupKey = Random.nextBytes(32))
-    assertThat(SignalDatabase.attachments.hasArchiveFinishedLocalBackupMedia()).isTrue()
+    assertThat(PirtchDatabase.attachments.hasArchiveFinishedLocalBackupMedia()).isTrue()
 
-    SignalDatabase.attachments.resetArchiveTransferStateForLocalBackupMedia()
+    PirtchDatabase.attachments.resetArchiveTransferStateForLocalBackupMedia()
 
-    assertThat(SignalDatabase.attachments.hasArchiveFinishedLocalBackupMedia()).isFalse()
+    assertThat(PirtchDatabase.attachments.hasArchiveFinishedLocalBackupMedia()).isFalse()
   }
 
   @Test
   fun resetArchiveTransferState_skippedWhenThereIsNoLocalDataFileToReUploadFrom() {
     val attachmentId = insertArchivedAttachment(archiveCdn = 3, localBackupKey = Random.nextBytes(32))
-    val attachment = SignalDatabase.attachments.getAttachment(attachmentId)!!
+    val attachment = PirtchDatabase.attachments.getAttachment(attachmentId)!!
 
-    val results = SignalDatabase.attachments.resetArchiveTransferStateByPlaintextHashAndRemoteKeyIfNecessary(
+    val results = PirtchDatabase.attachments.resetArchiveTransferStateByPlaintextHashAndRemoteKeyIfNecessary(
       listOf(AttachmentTable.MediaNameParts(plaintextHash = attachment.dataHash!!, remoteKey = attachment.remoteKey!!))
     )
 
     assertThat(results).containsExactly(AttachmentTable.ArchiveTransferStateResetResult.SKIPPED_NO_LOCAL_DATA)
 
-    val after = SignalDatabase.attachments.getAttachment(attachmentId)!!
+    val after = PirtchDatabase.attachments.getAttachment(attachmentId)!!
     assertThat(after.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.FINISHED)
     assertThat(after.archiveCdn).isEqualTo(3)
   }
@@ -111,9 +111,9 @@ class AttachmentTableTest_localRestoreArchiveState {
   @Test
   fun resetArchiveTransferState_notNeededWhenNotFinished() {
     val attachmentId = insertArchivedAttachment(archiveCdn = null, localBackupKey = Random.nextBytes(32))
-    val attachment = SignalDatabase.attachments.getAttachment(attachmentId)!!
+    val attachment = PirtchDatabase.attachments.getAttachment(attachmentId)!!
 
-    val results = SignalDatabase.attachments.resetArchiveTransferStateByPlaintextHashAndRemoteKeyIfNecessary(
+    val results = PirtchDatabase.attachments.resetArchiveTransferStateByPlaintextHashAndRemoteKeyIfNecessary(
       listOf(AttachmentTable.MediaNameParts(plaintextHash = attachment.dataHash!!, remoteKey = attachment.remoteKey!!))
     )
 
@@ -122,10 +122,10 @@ class AttachmentTableTest_localRestoreArchiveState {
 
   @Test
   fun resetArchiveTransferState_batchedResultsLineUpWithTheirKeys() {
-    val finishedNoLocalData = SignalDatabase.attachments.getAttachment(insertArchivedAttachment(archiveCdn = 3, localBackupKey = Random.nextBytes(32)))!!
-    val notFinished = SignalDatabase.attachments.getAttachment(insertArchivedAttachment(archiveCdn = null, localBackupKey = Random.nextBytes(32)))!!
+    val finishedNoLocalData = PirtchDatabase.attachments.getAttachment(insertArchivedAttachment(archiveCdn = 3, localBackupKey = Random.nextBytes(32)))!!
+    val notFinished = PirtchDatabase.attachments.getAttachment(insertArchivedAttachment(archiveCdn = null, localBackupKey = Random.nextBytes(32)))!!
 
-    val results = SignalDatabase.attachments.resetArchiveTransferStateByPlaintextHashAndRemoteKeyIfNecessary(
+    val results = PirtchDatabase.attachments.resetArchiveTransferStateByPlaintextHashAndRemoteKeyIfNecessary(
       listOf(
         AttachmentTable.MediaNameParts.fromBytes(plaintextHash = Random.nextBytes(8), remoteKey = Random.nextBytes(8)),
         AttachmentTable.MediaNameParts(plaintextHash = finishedNoLocalData.dataHash!!, remoteKey = finishedNoLocalData.remoteKey!!),
@@ -143,18 +143,18 @@ class AttachmentTableTest_localRestoreArchiveState {
   @Test
   fun resetArchiveThumbnailTransferState_marksUnrecoverableWhenThereIsNoLocalDataFileToRebuildFrom() {
     val attachmentId = insertArchivedAttachment(archiveCdn = 3, localBackupKey = Random.nextBytes(32))
-    val attachment = SignalDatabase.attachments.getAttachment(attachmentId)!!
-    SignalDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
+    val attachment = PirtchDatabase.attachments.getAttachment(attachmentId)!!
+    PirtchDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
 
-    val results = SignalDatabase.attachments.resetArchiveThumbnailTransferStateByPlaintextHashAndRemoteKeyIfNecessary(
+    val results = PirtchDatabase.attachments.resetArchiveThumbnailTransferStateByPlaintextHashAndRemoteKeyIfNecessary(
       listOf(AttachmentTable.MediaNameParts(plaintextHash = attachment.dataHash!!, remoteKey = attachment.remoteKey!!))
     )
 
     assertThat(results).containsExactly(AttachmentTable.ArchiveTransferStateResetResult.MARKED_UNRECOVERABLE)
-    assertThat(SignalDatabase.attachments.getArchiveThumbnailTransferState(attachmentId)).isEqualTo(AttachmentTable.ArchiveTransferState.PERMANENT_FAILURE)
+    assertThat(PirtchDatabase.attachments.getArchiveThumbnailTransferState(attachmentId)).isEqualTo(AttachmentTable.ArchiveTransferState.PERMANENT_FAILURE)
 
     // The full-size locator is deliberately left intact, since that media is still on the CDN.
-    val after = SignalDatabase.attachments.getAttachment(attachmentId)!!
+    val after = PirtchDatabase.attachments.getAttachment(attachmentId)!!
     assertThat(after.archiveTransferState).isEqualTo(AttachmentTable.ArchiveTransferState.FINISHED)
     assertThat(after.archiveCdn).isEqualTo(3)
   }
@@ -162,17 +162,17 @@ class AttachmentTableTest_localRestoreArchiveState {
   @Test
   fun resetArchiveThumbnailTransferState_reportsAlreadyRecordedMediaAsUnrecoverableRatherThanNotNeeded() {
     val attachmentId = insertArchivedAttachment(archiveCdn = 3, localBackupKey = Random.nextBytes(32))
-    val attachment = SignalDatabase.attachments.getAttachment(attachmentId)!!
-    SignalDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
+    val attachment = PirtchDatabase.attachments.getAttachment(attachmentId)!!
+    PirtchDatabase.attachments.setArchiveThumbnailTransferState(attachmentId, AttachmentTable.ArchiveTransferState.FINISHED)
 
     val mediaNames = listOf(
       AttachmentTable.MediaNameParts(plaintextHash = attachment.dataHash!!, remoteKey = attachment.remoteKey!!)
     )
 
-    assertThat(SignalDatabase.attachments.resetArchiveThumbnailTransferStateByPlaintextHashAndRemoteKeyIfNecessary(mediaNames))
+    assertThat(PirtchDatabase.attachments.resetArchiveThumbnailTransferStateByPlaintextHashAndRemoteKeyIfNecessary(mediaNames))
       .containsExactly(AttachmentTable.ArchiveTransferStateResetResult.MARKED_UNRECOVERABLE)
 
-    assertThat(SignalDatabase.attachments.resetArchiveThumbnailTransferStateByPlaintextHashAndRemoteKeyIfNecessary(mediaNames))
+    assertThat(PirtchDatabase.attachments.resetArchiveThumbnailTransferStateByPlaintextHashAndRemoteKeyIfNecessary(mediaNames))
       .containsExactly(AttachmentTable.ArchiveTransferStateResetResult.MARKED_UNRECOVERABLE)
   }
 
@@ -182,17 +182,17 @@ class AttachmentTableTest_localRestoreArchiveState {
       AttachmentTable.MediaNameParts.fromBytes(plaintextHash = Random.nextBytes(8), remoteKey = Random.nextBytes(8))
     }
 
-    SignalDatabase.attachments.resetArchiveTransferStateByPlaintextHashAndRemoteKeyIfNecessary(tooMany)
+    PirtchDatabase.attachments.resetArchiveTransferStateByPlaintextHashAndRemoteKeyIfNecessary(tooMany)
   }
 
   @Test
   fun resetArchiveTransferState_noResultsForAnEmptyBatch() {
-    assertThat(SignalDatabase.attachments.resetArchiveThumbnailTransferStateByPlaintextHashAndRemoteKeyIfNecessary(emptyList())).isEmpty()
+    assertThat(PirtchDatabase.attachments.resetArchiveThumbnailTransferStateByPlaintextHashAndRemoteKeyIfNecessary(emptyList())).isEmpty()
   }
 
   private fun insertArchivedAttachment(archiveCdn: Int?, localBackupKey: ByteArray?): AttachmentId {
     val from = recipients.createRecipient("Some Contact")
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(from))
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(from))
 
     val attachment = createArchivedAttachment(archiveCdn = archiveCdn, localBackupKey = localBackupKey)
     val message = IncomingMessage(
@@ -205,8 +205,8 @@ class AttachmentTableTest_localRestoreArchiveState {
       attachments = listOf(attachment)
     )
 
-    val messageId = SignalDatabase.messages.insertMessageInbox(message, threadId).get().messageId
-    return SignalDatabase.attachments.getAttachmentsForMessage(messageId).first().attachmentId
+    val messageId = PirtchDatabase.messages.insertMessageInbox(message, threadId).get().messageId
+    return PirtchDatabase.attachments.getAttachmentsForMessage(messageId).first().attachmentId
   }
 
   private fun createArchivedAttachment(archiveCdn: Int?, localBackupKey: ByteArray?): Attachment {

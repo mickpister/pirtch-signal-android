@@ -1,33 +1,33 @@
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.database.SqlUtil
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
-import org.signal.core.util.logging.logI
-import org.signal.network.NetworkResult
-import org.signal.network.exceptions.PushNetworkException
-import org.signal.network.service.StorageServiceService
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.logging.logI
+import org.pirtch.network.NetworkResult
+import org.pirtch.network.exceptions.PushNetworkException
+import org.pirtch.network.service.StorageServiceService
 import org.thoughtcrime.securesms.components.settings.app.chats.folders.ChatFolderId
 import org.thoughtcrime.securesms.database.ChatFolderTables.ChatFolderTable
 import org.thoughtcrime.securesms.database.NotificationProfileTables
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.RecipientTable
-import org.thoughtcrime.securesms.database.SignalDatabase
 import org.thoughtcrime.securesms.database.model.StickerPackId
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.keyvalue.manifest
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.notifications.profiles.NotificationProfileId
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
 import org.thoughtcrime.securesms.storage.StorageSyncModels
 import org.thoughtcrime.securesms.storage.StorageSyncValidations
 import org.thoughtcrime.securesms.transport.RetryLaterException
-import org.whispersystems.signalservice.api.storage.RecordIkm
-import org.whispersystems.signalservice.api.storage.SignalStorageManifest
-import org.whispersystems.signalservice.api.storage.SignalStorageRecord
-import org.whispersystems.signalservice.api.storage.StorageId
+import org.whispersystems.pirtchservice.api.storage.PirtchStorageManifest
+import org.whispersystems.pirtchservice.api.storage.PirtchStorageRecord
+import org.whispersystems.pirtchservice.api.storage.RecordIkm
+import org.whispersystems.pirtchservice.api.storage.StorageId
 import java.io.IOException
 import java.util.Collections
 import java.util.concurrent.TimeUnit
@@ -57,12 +57,12 @@ class StorageForcePushJob private constructor(parameters: Parameters) : BaseJob(
 
   @Throws(IOException::class, RetryLaterException::class)
   override fun onRun() {
-    if (SignalStore.account.isLinkedDevice) {
+    if (PirtchStore.account.isLinkedDevice) {
       Log.i(TAG, "Only the primary device can force push")
       return
     }
 
-    if (!SignalStore.account.isRegistered || SignalStore.account.aci == null) {
+    if (!PirtchStore.account.isRegistered || PirtchStore.account.aci == null) {
       Log.w(TAG, "User not registered. Skipping.")
       return
     }
@@ -72,8 +72,8 @@ class StorageForcePushJob private constructor(parameters: Parameters) : BaseJob(
       return
     }
 
-    val storageServiceKey = SignalStore.storageService.storageKey
-    val repository = SignalNetwork.storageService
+    val storageServiceKey = PirtchStore.storageService.storageKey
+    val repository = PirtchNetwork.storageService
 
     val currentVersion: Long = when (val result = repository.getManifestVersion()) {
       is NetworkResult.Success -> result.result
@@ -86,12 +86,12 @@ class StorageForcePushJob private constructor(parameters: Parameters) : BaseJob(
         }
       }
     }
-    val oldContactStorageIds: Map<RecipientId, StorageId> = SignalDatabase.recipients.getContactStorageSyncIdsMap()
+    val oldContactStorageIds: Map<RecipientId, StorageId> = PirtchDatabase.recipients.getContactStorageSyncIdsMap()
 
     val newVersion = currentVersion + 1
     val newContactStorageIds = generateContactStorageIds(oldContactStorageIds)
-    val inserts: MutableList<SignalStorageRecord> = oldContactStorageIds.keys
-      .mapNotNull { SignalDatabase.recipients.getRecordForSync(it) }
+    val inserts: MutableList<PirtchStorageRecord> = oldContactStorageIds.keys
+      .mapNotNull { PirtchDatabase.recipients.getRecordForSync(it) }
       .filter { it.recipientType != RecipientTable.RecipientType.INDIVIDUAL || (it.aci != null || it.pni != null || it.e164 != null) }
       .map { record -> StorageSyncModels.localToRemoteRecord(record, newContactStorageIds[record.id]!!.raw) }
       .toMutableList()
@@ -102,52 +102,52 @@ class StorageForcePushJob private constructor(parameters: Parameters) : BaseJob(
     inserts.add(accountRecord)
     allNewStorageIds.add(accountRecord.id)
 
-    val oldChatFolderStorageIds = SignalDatabase.chatFolders.getStorageSyncIdsMap()
+    val oldChatFolderStorageIds = PirtchDatabase.chatFolders.getStorageSyncIdsMap()
     val newChatFolderStorageIds = generateChatFolderStorageIds(oldChatFolderStorageIds)
-    val newChatFolderInserts: List<SignalStorageRecord> = oldChatFolderStorageIds.keys
+    val newChatFolderInserts: List<PirtchStorageRecord> = oldChatFolderStorageIds.keys
       .mapNotNull {
         val query = SqlUtil.buildQuery("${ChatFolderTable.CHAT_FOLDER_ID} = ?", it)
-        SignalDatabase.chatFolders.getChatFolder(query)
+        PirtchDatabase.chatFolders.getChatFolder(query)
       }
       .map { record -> StorageSyncModels.localToRemoteRecord(record, newChatFolderStorageIds[record.chatFolderId]!!.raw) }
 
     inserts.addAll(newChatFolderInserts)
     allNewStorageIds.addAll(newChatFolderStorageIds.values)
 
-    val oldNotificationProfileStorageIds = SignalDatabase.notificationProfiles.getStorageSyncIdsMap()
+    val oldNotificationProfileStorageIds = PirtchDatabase.notificationProfiles.getStorageSyncIdsMap()
     val newNotificationProfileStorageIds = generateNotificationProfileStorageIds(oldNotificationProfileStorageIds)
-    val newNotificationProfileInserts: List<SignalStorageRecord> = oldNotificationProfileStorageIds.keys
+    val newNotificationProfileInserts: List<PirtchStorageRecord> = oldNotificationProfileStorageIds.keys
       .mapNotNull {
         val query = SqlUtil.buildQuery("${NotificationProfileTables.NotificationProfileTable.NOTIFICATION_PROFILE_ID} = ?", it)
-        SignalDatabase.notificationProfiles.getProfile(query)
+        PirtchDatabase.notificationProfiles.getProfile(query)
       }
       .map { record -> StorageSyncModels.localToRemoteRecord(record, newNotificationProfileStorageIds[record.notificationProfileId]!!.raw) }
 
     inserts.addAll(newNotificationProfileInserts)
     allNewStorageIds.addAll(newNotificationProfileStorageIds.values)
 
-    val oldStickerPackStorageIds = SignalDatabase.stickers.getInstalledStorageSyncIdsMap()
+    val oldStickerPackStorageIds = PirtchDatabase.stickers.getInstalledStorageSyncIdsMap()
     val newStickerPackStorageIds = generateStickerPackStorageIds(oldStickerPackStorageIds)
-    val newStickerPackInserts: List<SignalStorageRecord> = oldStickerPackStorageIds.keys
-      .mapNotNull { SignalDatabase.stickers.getInstalledPackForStorageSync(it) }
+    val newStickerPackInserts: List<PirtchStorageRecord> = oldStickerPackStorageIds.keys
+      .mapNotNull { PirtchDatabase.stickers.getInstalledPackForStorageSync(it) }
       .map { record -> StorageSyncModels.localToRemoteRecord(record, newStickerPackStorageIds[record.packId]!!.raw) }
 
     inserts.addAll(newStickerPackInserts)
     allNewStorageIds.addAll(newStickerPackStorageIds.values)
 
-    val oldHiddenStickerPackStorageIds = SignalDatabase.stickers.getHiddenPacksStorageSyncIdsMap()
+    val oldHiddenStickerPackStorageIds = PirtchDatabase.stickers.getHiddenPacksStorageSyncIdsMap()
     val newHiddenStickerPackStorageIds = generateStickerPackStorageIds(oldHiddenStickerPackStorageIds)
-    val newHiddenStickerPackInserts: List<SignalStorageRecord> = oldHiddenStickerPackStorageIds.keys
-      .mapNotNull { SignalDatabase.stickers.getHiddenPackForStorageSync(it) }
+    val newHiddenStickerPackInserts: List<PirtchStorageRecord> = oldHiddenStickerPackStorageIds.keys
+      .mapNotNull { PirtchDatabase.stickers.getHiddenPackForStorageSync(it) }
       .map { record -> StorageSyncModels.localToRemoteRecord(record, newHiddenStickerPackStorageIds[record.packId]!!.raw) }
 
     inserts.addAll(newHiddenStickerPackInserts)
     allNewStorageIds.addAll(newHiddenStickerPackStorageIds.values)
 
-    val oldFavoriteStickerStorageIds = SignalDatabase.stickers.getFavoriteStorageSyncIdsMap()
+    val oldFavoriteStickerStorageIds = PirtchDatabase.stickers.getFavoriteStorageSyncIdsMap()
     val newFavoriteStickerStorageIds = generateFavoriteStickerStorageIds(oldFavoriteStickerStorageIds)
-    val newFavoriteStickerInserts: List<SignalStorageRecord> = oldFavoriteStickerStorageIds.keys
-      .mapNotNull { SignalDatabase.stickers.getFavoriteForStorageSync(it) }
+    val newFavoriteStickerInserts: List<PirtchStorageRecord> = oldFavoriteStickerStorageIds.keys
+      .mapNotNull { PirtchDatabase.stickers.getFavoriteForStorageSync(it) }
       .map { record -> StorageSyncModels.localToRemoteRecord(record, newFavoriteStickerStorageIds[record.rowId]!!.raw) }
 
     inserts.addAll(newFavoriteStickerInserts)
@@ -156,7 +156,7 @@ class StorageForcePushJob private constructor(parameters: Parameters) : BaseJob(
     Log.i(TAG, "Generating and including a new recordIkm.")
     val recordIkm: RecordIkm = RecordIkm.generate()
 
-    val manifest = SignalStorageManifest(newVersion, SignalStore.account.deviceId, recordIkm, allNewStorageIds)
+    val manifest = PirtchStorageManifest(newVersion, PirtchStore.account.deviceId, recordIkm, allNewStorageIds)
     StorageSyncValidations.validateForcePush(manifest, inserts, Recipient.self().fresh())
 
     if (newVersion > 1) {
@@ -184,17 +184,17 @@ class StorageForcePushJob private constructor(parameters: Parameters) : BaseJob(
     }
 
     Log.i(TAG, "Force push succeeded. Updating local manifest version to: $newVersion")
-    SignalStore.storageService.manifest = manifest
-    SignalStore.svr.masterKeyForInitialDataRestore = null
+    PirtchStore.storageService.manifest = manifest
+    PirtchStore.svr.masterKeyForInitialDataRestore = null
     StorageSyncHelper.clearRotatedProfileKeyIfSynced(inserts)
-    SignalDatabase.recipients.applyStorageIdUpdates(newContactStorageIds)
-    SignalDatabase.recipients.applyStorageIdUpdates(Collections.singletonMap(Recipient.self().id, accountRecord.id))
-    SignalDatabase.chatFolders.applyStorageIdUpdates(newChatFolderStorageIds)
-    SignalDatabase.notificationProfiles.applyStorageIdUpdates(newNotificationProfileStorageIds)
-    SignalDatabase.stickers.applyStorageIdUpdates(newStickerPackStorageIds)
-    SignalDatabase.stickers.applyHiddenPackStorageIdUpdates(newHiddenStickerPackStorageIds)
-    SignalDatabase.stickers.applyFavoriteStorageIdUpdates(newFavoriteStickerStorageIds)
-    SignalDatabase.unknownStorageIds.deleteAll()
+    PirtchDatabase.recipients.applyStorageIdUpdates(newContactStorageIds)
+    PirtchDatabase.recipients.applyStorageIdUpdates(Collections.singletonMap(Recipient.self().id, accountRecord.id))
+    PirtchDatabase.chatFolders.applyStorageIdUpdates(newChatFolderStorageIds)
+    PirtchDatabase.notificationProfiles.applyStorageIdUpdates(newNotificationProfileStorageIds)
+    PirtchDatabase.stickers.applyStorageIdUpdates(newStickerPackStorageIds)
+    PirtchDatabase.stickers.applyHiddenPackStorageIdUpdates(newHiddenStickerPackStorageIds)
+    PirtchDatabase.stickers.applyFavoriteStorageIdUpdates(newFavoriteStickerStorageIds)
+    PirtchDatabase.unknownStorageIds.deleteAll()
   }
 
   override fun onShouldRetry(e: Exception): Boolean {

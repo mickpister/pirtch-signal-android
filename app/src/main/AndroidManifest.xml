@@ -81,7 +81,7 @@
     <application
         android:name=".ApplicationContext"
         android:allowBackup="true"
-        android:backupAgent=".absbackup.SignalBackupAgent"
+        android:backupAgent=".absbackup.PirtchBackupAgent"
         android:enableOnBackInvokedCallback="false"
         android:fullBackupOnly="false"
         android:icon="@mipmap/ic_launcher"
@@ -180,7 +180,7 @@
             android:excludeFromRecents="true"
             android:exported="true"
             android:taskAffinity=""
-            android:theme="@style/Theme.Signal.DayNight.NoActionBar"
+            android:theme="@style/Theme.Pirtch.DayNight.NoActionBar"
             android:windowSoftInputMode="stateHidden">
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
@@ -217,7 +217,7 @@
             android:exported="true"
             android:launchMode="singleTask"
             android:noHistory="true"
-            android:theme="@style/Theme.Signal.DayNight.NoActionBar"
+            android:theme="@style/Theme.Pirtch.DayNight.NoActionBar"
             android:windowSoftInputMode="stateHidden">
             <intent-filter>
                 <action
@@ -248,7 +248,7 @@
             android:name=".deeplinks.DeepLinkEntryActivity"
             android:exported="true"
             android:noHistory="true"
-            android:theme="@style/Signal.Transparent">
+            android:theme="@style/Pirtch.Transparent">
 
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -384,7 +384,7 @@
             android:allowEmbedded="true"
             android:exported="false"
             android:resizeableActivity="true"
-            android:theme="@style/Signal.DayNight" />
+            android:theme="@style/Pirtch.DayNight" />
 
         <activity
             android:name=".conversation.ConversationPopupActivity"
@@ -400,13 +400,13 @@
             android:name=".groups.ui.invitesandrequests.ManagePendingAndRequestingMembersActivity"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
             android:exported="false"
-            android:theme="@style/Theme.Signal.DayNight.NoActionBar" />
+            android:theme="@style/Theme.Pirtch.DayNight.NoActionBar" />
 
         <activity
             android:name=".recipients.ui.disappearingmessages.RecipientDisappearingMessagesActivity"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
             android:exported="false"
-            android:theme="@style/Signal.DayNight.NoActionBar"
+            android:theme="@style/Pirtch.DayNight.NoActionBar"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
@@ -414,7 +414,7 @@
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
             android:exported="false"
             android:launchMode="singleTask"
-            android:theme="@style/Theme.Signal.DayNight.NoActionBar" />
+            android:theme="@style/Theme.Pirtch.DayNight.NoActionBar" />
 
         <activity
             android:name=".PassphraseCreateActivity"
@@ -422,7 +422,7 @@
             android:exported="false"
             android:label="@string/AndroidManifest__create_passphrase"
             android:launchMode="singleTask"
-            android:theme="@style/Theme.Signal.DayNight.NoActionBar"
+            android:theme="@style/Theme.Pirtch.DayNight.NoActionBar"
             android:windowSoftInputMode="stateUnchanged" />
 
         <activity
@@ -430,18 +430,18 @@
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
             android:exported="false"
             android:launchMode="singleTask"
-            android:theme="@style/Theme.Signal.DayNight.NoActionBar" />
+            android:theme="@style/Theme.Pirtch.DayNight.NoActionBar" />
 
         <activity
             android:name=".conversation.NewConversationActivity"
             android:exported="false"
-            android:theme="@style/Signal.DayNight.NoActionBar" />
+            android:theme="@style/Pirtch.DayNight.NoActionBar" />
 
         <activity
             android:name=".recipients.ui.findby.FindByActivity"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
             android:exported="false"
-            android:theme="@style/Theme.Signal.DayNight.NoActionBar"
+            android:theme="@style/Theme.Pirtch.DayNight.NoActionBar"
             android:windowSoftInputMode="adjustResize" />
 
 
@@ -449,7 +449,7 @@
         <activity
             android:name=".calls.new.NewCallActivity"
             android:exported="false"
-            android:theme="@style/Signal.DayNight.NoActionBar" />
+            android:theme="@style/Pirtch.DayNight.NoActionBar" />
 
         <activity
             android:name=".PushContactSelectionActivity"
@@ -469,7 +469,7 @@
             android:name=".giph.ui.GiphyActivity"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
             android:exported="false"
-            android:theme="@style/Theme.Signal.DayNight.NoActionBar"
+            android:theme="@style/Theme.Pirtch.DayNight.NoActionBar"
             android:windowSoftInputMode="stateHidden" />
 
         <activity
@@ -479,21 +479,21 @@
             android:exported="false"
             android:launchMode="singleTop"
             android:enableOnBackInvokedCallback="true"
-            android:theme="@style/Theme.Signal.DayNight.NoActionBar"
+            android:theme="@style/Theme.Pirtch.DayNight.NoActionBar"
             android:windowSoftInputMode="stateAlwaysHidden|adjustNothing" />
 
         <activity
             android:name=".conversation.mutiselect.forward.MultiselectForwardActivity"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
             android:exported="false"
-            android:theme="@style/Signal.DayNight.NoActionBar"
+            android:theme="@style/Pirtch.DayNight.NoActionBar"
             android:windowSoftInputMode="stateAlwaysHidden|adjustNothing" />
 
         <activity
             android:name=".mediasend.v2.stories.StoriesMultiselectForwardActivity"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
             android:exported="false"
-            android:theme="@style/Signal.DayNight.NoActionBar"
+            android:theme="@style/Pirtch.DayNight.NoActionBar"
             android:windowSoftInputMode="stateAlwaysHidden|adjustNothing" />
 
         <activity
@@ -506,21 +506,21 @@
             android:name=".verify.VerifyIdentityActivity"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
             android:exported="false"
-            android:theme="@style/Signal.DayNight.NoActionBar" />
+            android:theme="@style/Pirtch.DayNight.NoActionBar" />
 
         <activity
             android:name=".components.settings.app.AppSettingsNavigationActivity"
             android:configChanges="touchscreen|keyboard|keyboardHidden"
             android:enableOnBackInvokedCallback="true"
             android:exported="false"
-            android:theme="@style/Signal.DayNight.NoActionBar"
+            android:theme="@style/Pirtch.DayNight.NoActionBar"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".components.settings.app.AppSettingsActivity"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
             android:exported="true"
-            android:theme="@style/Signal.DayNight.NoActionBar"
+            android:theme="@style/Pirtch.DayNight.NoActionBar"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -532,28 +532,28 @@
             android:name=".preferences.EditProxyActivity"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
             android:exported="false"
-            android:theme="@style/Signal.DayNight.NoActionBar"
+            android:theme="@style/Pirtch.DayNight.NoActionBar"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".stories.my.MyStoriesActivity"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
             android:exported="false"
-            android:theme="@style/Signal.DayNight.NoActionBar"
+            android:theme="@style/Pirtch.DayNight.NoActionBar"
             android:windowSoftInputMode="stateAlwaysHidden" />
 
         <activity
             android:name=".stories.settings.StorySettingsActivity"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
             android:exported="false"
-            android:theme="@style/Signal.DayNight.NoActionBar"
+            android:theme="@style/Pirtch.DayNight.NoActionBar"
             android:windowSoftInputMode="stateAlwaysHidden|adjustResize" />
 
         <activity
             android:name=".stories.archive.StoryArchiveActivity"
             android:exported="false"
             android:parentActivityName=".MainActivity"
-            android:theme="@style/Signal.DayNight.NoActionBar" />
+            android:theme="@style/Pirtch.DayNight.NoActionBar" />
 
         <activity
             android:name=".stories.viewer.StoryViewerActivity"
@@ -574,27 +574,27 @@
             android:name=".components.settings.app.changenumber.ChangeNumberLockActivity"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
             android:exported="false"
-            android:theme="@style/Signal.DayNight.NoActionBar" />
+            android:theme="@style/Pirtch.DayNight.NoActionBar" />
 
         <activity
             android:name=".components.settings.conversation.ConversationSettingsActivity"
             android:configChanges="touchscreen|keyboard|keyboardHidden|screenLayout|screenSize"
             android:exported="false"
-            android:theme="@style/Signal.DayNight.ConversationSettings"
+            android:theme="@style/Pirtch.DayNight.ConversationSettings"
             android:windowSoftInputMode="stateAlwaysHidden" />
 
         <activity
             android:name=".components.settings.conversation.CallInfoActivity"
             android:configChanges="touchscreen|keyboard|keyboardHidden|screenLayout|screenSize"
             android:exported="false"
-            android:theme="@style/Signal.DayNight.NoActionBar"
+            android:theme="@style/Pirtch.DayNight.NoActionBar"
             android:windowSoftInputMode="stateAlwaysHidden" />
 
         <activity
             android:name=".wallpaper.ChatWallpaperActivity"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
             android:exported="false"
-            android:theme="@style/Signal.DayNight.NoActionBar"
+            android:theme="@style/Pirtch.DayNight.NoActionBar"
             android:windowSoftInputMode="stateAlwaysHidden" />
 
         <activity
@@ -621,7 +621,7 @@
             android:name=".registration.olddevice.QuickTransferOldDeviceActivity"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
             android:exported="false"
-            android:theme="@style/Theme.Signal.DayNight.NoActionBar" />
+            android:theme="@style/Theme.Pirtch.DayNight.NoActionBar" />
 
         <activity
             android:name=".revealable.ViewOnceMessageActivity"
@@ -635,7 +635,7 @@
         <activity
             android:name=".stickers.manage.StickerManagementActivity"
             android:exported="false"
-            android:theme="@style/Signal.DayNight.NoActionBar" />
+            android:theme="@style/Pirtch.DayNight.NoActionBar" />
 
         <activity
             android:name=".stickers.search.StickerSearchActivity"
@@ -656,7 +656,7 @@
             android:exported="false"
             android:label="@string/AndroidManifest__media_preview"
             android:launchMode="singleTask"
-            android:theme="@style/Signal.DayNight.NoActionBar.MediaViewer"
+            android:theme="@style/Pirtch.DayNight.NoActionBar.MediaViewer"
             android:windowSoftInputMode="stateHidden" />
 
         <activity
@@ -678,21 +678,21 @@
             android:name=".starred.StarredMessagesActivity"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
             android:exported="false"
-            android:theme="@style/Theme.Signal.DayNight.NoActionBar"
+            android:theme="@style/Theme.Pirtch.DayNight.NoActionBar"
             android:windowSoftInputMode="stateHidden" />
 
         <activity
             android:name=".mediaoverview.MediaOverviewActivity"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
             android:exported="false"
-            android:theme="@style/Theme.Signal.DayNight.NoActionBar"
+            android:theme="@style/Theme.Pirtch.DayNight.NoActionBar"
             android:windowSoftInputMode="stateHidden" />
 
         <activity
             android:name=".mediaoverview.v2.MediaOverviewActivity"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
             android:exported="false"
-            android:theme="@style/Theme.Signal.DayNight.NoActionBar"
+            android:theme="@style/Theme.Pirtch.DayNight.NoActionBar"
             android:windowSoftInputMode="stateHidden" />
 
         <activity
@@ -808,27 +808,27 @@
             android:name=".contactshare.ContactShareActivity"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
             android:exported="false"
-            android:theme="@style/Theme.Signal.DayNight.NoActionBar"
+            android:theme="@style/Theme.Pirtch.DayNight.NoActionBar"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".contactshare.SharedContactDetailsActivityV2"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
             android:exported="false"
-            android:theme="@style/Theme.Signal.DayNight.NoActionBar" />
+            android:theme="@style/Theme.Pirtch.DayNight.NoActionBar" />
 
         <activity
             android:name=".ShortcutLauncherActivity"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
             android:exported="true"
-            android:theme="@style/Theme.Signal.DayNight.NoActionBar" />
+            android:theme="@style/Theme.Pirtch.DayNight.NoActionBar" />
 
         <activity
             android:name=".maps.PlacePickerActivity"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
             android:exported="false"
             android:label="@string/PlacePickerActivity_title"
-            android:theme="@style/Theme.Signal.DayNight.NoActionBar" />
+            android:theme="@style/Theme.Pirtch.DayNight.NoActionBar" />
 
         <activity
             android:name=".MainActivity"
@@ -836,34 +836,34 @@
             android:enableOnBackInvokedCallback="true"
             android:exported="false"
             android:resizeableActivity="true"
-            android:theme="@style/Theme.Signal.DayNight.NoActionBar"
+            android:theme="@style/Theme.Pirtch.DayNight.NoActionBar"
             android:windowSoftInputMode="stateUnchanged" />
 
         <activity
             android:name=".pin.PinRestoreActivity"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
             android:exported="false"
-            android:theme="@style/Theme.Signal.DayNight.NoActionBar" />
+            android:theme="@style/Theme.Pirtch.DayNight.NoActionBar" />
 
         <activity
             android:name=".groups.ui.creategroup.CreateGroupActivity"
             android:exported="false"
-            android:theme="@style/Signal.DayNight.NoActionBar" />
+            android:theme="@style/Pirtch.DayNight.NoActionBar" />
 
         <activity
             android:name=".groups.ui.addtogroup.AddToGroupsActivity"
             android:exported="false"
-            android:theme="@style/Signal.DayNight.NoActionBar" />
+            android:theme="@style/Pirtch.DayNight.NoActionBar" />
 
         <activity
             android:name=".groups.ui.addmembers.AddMembersActivity"
             android:exported="false"
-            android:theme="@style/Signal.DayNight.NoActionBar" />
+            android:theme="@style/Pirtch.DayNight.NoActionBar" />
 
         <activity
             android:name=".groups.ui.creategroup.details.AddGroupDetailsActivity"
             android:exported="false"
-            android:theme="@style/Theme.Signal.DayNight.NoActionBar" />
+            android:theme="@style/Theme.Pirtch.DayNight.NoActionBar" />
 
         <activity
             android:name=".groups.ui.chooseadmin.ChooseNewAdminActivity"
@@ -875,7 +875,7 @@
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
             android:exported="false"
             android:launchMode="singleTask"
-            android:theme="@style/Theme.Signal.DayNight.NoActionBar" />
+            android:theme="@style/Theme.Pirtch.DayNight.NoActionBar" />
 
         <activity
             android:name=".clockskew.ClockSkewActivity"
@@ -883,13 +883,13 @@
             android:excludeFromRecents="true"
             android:exported="false"
             android:launchMode="singleTask"
-            android:theme="@style/Theme.Signal.DayNight.NoActionBar" />
+            android:theme="@style/Theme.Pirtch.DayNight.NoActionBar" />
 
         <activity
             android:name=".ratelimit.RecaptchaProofActivity"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
             android:exported="false"
-            android:theme="@style/Theme.Signal.DayNight.NoActionBar" />
+            android:theme="@style/Theme.Pirtch.DayNight.NoActionBar" />
 
         <activity
             android:name=".wallpaper.crop.WallpaperImageSelectionActivity"
@@ -902,7 +902,7 @@
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
             android:exported="false"
             android:screenOrientation="portrait"
-            android:theme="@style/Theme.Signal.WallpaperCropper" />
+            android:theme="@style/Theme.Pirtch.WallpaperCropper" />
 
         <activity
             android:name=".components.settings.app.usernamelinks.main.QrImageSelectionActivity"
@@ -914,60 +914,60 @@
             android:name=".components.settings.app.usernamelinks.main.UsernameQrScannerActivity"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
             android:exported="false"
-            android:theme="@style/Theme.Signal.DayNight.NoActionBar" />
+            android:theme="@style/Theme.Pirtch.DayNight.NoActionBar" />
 
         <activity
             android:name=".reactions.edit.EditReactionsActivity"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
             android:exported="false"
-            android:theme="@style/Theme.Signal.DayNight.NoActionBar" />
+            android:theme="@style/Theme.Pirtch.DayNight.NoActionBar" />
 
         <activity
             android:name=".components.settings.app.subscription.donate.CheckoutFlowActivity"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
             android:exported="false"
-            android:theme="@style/Theme.Signal.DayNight.NoActionBar"
+            android:theme="@style/Theme.Pirtch.DayNight.NoActionBar"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".backup.v2.ui.subscription.MessageBackupsCheckoutActivity"
             android:configChanges="touchscreen|keyboard|keyboardHidden|orientation|screenLayout|screenSize"
             android:exported="false"
-            android:theme="@style/Theme.Signal.DayNight.NoActionBar"
+            android:theme="@style/Theme.Pirtch.DayNight.NoActionBar"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".backup.v2.ui.verify.VerifyBackupKeyActivity"
             android:exported="false"
-            android:theme="@style/Signal.DayNight.NoActionBar"
+            android:theme="@style/Pirtch.DayNight.NoActionBar"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".components.settings.app.account.twofactor.verify.TwoFactorVerifyActivity"
             android:exported="false"
-            android:theme="@style/Signal.DayNight.NoActionBar"
+            android:theme="@style/Pirtch.DayNight.NoActionBar"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".components.settings.app.account.signallogin.verify.SignalLoginVerifyActivity"
+            android:name=".components.settings.app.account.pirtchlogin.verify.PirtchLoginVerifyActivity"
             android:exported="false"
-            android:theme="@style/Signal.DayNight.NoActionBar"
+            android:theme="@style/Pirtch.DayNight.NoActionBar"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".groups.ui.incommon.GroupsInCommonActivity"
             android:exported="false"
-            android:theme="@style/Signal.DayNight.NoActionBar" />
+            android:theme="@style/Pirtch.DayNight.NoActionBar" />
 
         <activity
             android:name=".contacts.management.delete.DeleteContactActivity"
             android:exported="false"
-            android:theme="@style/Signal.DayNight.NoActionBar" />
+            android:theme="@style/Pirtch.DayNight.NoActionBar" />
 
         <activity
             android:name=".groups.memberlabel.MemberLabelActivity"
             android:exported="false"
-            android:theme="@style/Signal.DayNight.NoActionBar" />
+            android:theme="@style/Pirtch.DayNight.NoActionBar" />
 
         <!-- ======================================= -->
         <!-- Activity Aliases                        -->
@@ -1133,7 +1133,7 @@
             android:name=".RoutingActivityAltColor"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_alt_signal_color"
+            android:icon="@mipmap/ic_launcher_alt_pirtch_color"
             android:targetActivity=".MainActivity">
 
             <intent-filter>
@@ -1145,10 +1145,10 @@
 
             <meta-data
                 android:name="com.sec.minimode.icon.portrait.normal"
-                android:resource="@mipmap/ic_launcher_alt_signal_color" />
+                android:resource="@mipmap/ic_launcher_alt_pirtch_color" />
             <meta-data
                 android:name="com.sec.minimode.icon.landscape.normal"
-                android:resource="@mipmap/ic_launcher_alt_signal_color" />
+                android:resource="@mipmap/ic_launcher_alt_pirtch_color" />
             <meta-data
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
@@ -1159,7 +1159,7 @@
             android:name=".RoutingActivityAltDark"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_alt_signal_dark"
+            android:icon="@mipmap/ic_launcher_alt_pirtch_dark"
             android:targetActivity=".MainActivity">
 
             <intent-filter>
@@ -1171,10 +1171,10 @@
 
             <meta-data
                 android:name="com.sec.minimode.icon.portrait.normal"
-                android:resource="@mipmap/ic_launcher_alt_signal_dark" />
+                android:resource="@mipmap/ic_launcher_alt_pirtch_dark" />
             <meta-data
                 android:name="com.sec.minimode.icon.landscape.normal"
-                android:resource="@mipmap/ic_launcher_alt_signal_dark" />
+                android:resource="@mipmap/ic_launcher_alt_pirtch_dark" />
             <meta-data
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
@@ -1185,7 +1185,7 @@
             android:name=".RoutingActivityAltDarkVariant"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_alt_signal_dark_variant"
+            android:icon="@mipmap/ic_launcher_alt_pirtch_dark_variant"
             android:targetActivity=".MainActivity">
 
             <intent-filter>
@@ -1197,10 +1197,10 @@
 
             <meta-data
                 android:name="com.sec.minimode.icon.portrait.normal"
-                android:resource="@mipmap/ic_launcher_alt_signal_dark_variant" />
+                android:resource="@mipmap/ic_launcher_alt_pirtch_dark_variant" />
             <meta-data
                 android:name="com.sec.minimode.icon.landscape.normal"
-                android:resource="@mipmap/ic_launcher_alt_signal_dark_variant" />
+                android:resource="@mipmap/ic_launcher_alt_pirtch_dark_variant" />
             <meta-data
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
@@ -1211,7 +1211,7 @@
             android:name=".RoutingActivityAltWhite"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher_alt_signal_white"
+            android:icon="@mipmap/ic_launcher_alt_pirtch_white"
             android:targetActivity=".MainActivity">
 
             <intent-filter>
@@ -1223,10 +1223,10 @@
 
             <meta-data
                 android:name="com.sec.minimode.icon.portrait.normal"
-                android:resource="@mipmap/ic_launcher_alt_signal_white" />
+                android:resource="@mipmap/ic_launcher_alt_pirtch_white" />
             <meta-data
                 android:name="com.sec.minimode.icon.landscape.normal"
-                android:resource="@mipmap/ic_launcher_alt_signal_white" />
+                android:resource="@mipmap/ic_launcher_alt_pirtch_white" />
             <meta-data
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
@@ -1480,7 +1480,7 @@
             android:exported="false" />
 
         <receiver
-            android:name="org.signal.core.util.ClearClipboardAlarmReceiver"
+            android:name="org.pirtch.core.util.ClearClipboardAlarmReceiver"
             android:exported="false" />
 
         <receiver
@@ -1558,7 +1558,7 @@
         </receiver>
 
         <receiver
-            android:name="org.signal.core.util.ForegroundServiceUtil$Receiver"
+            android:name="org.pirtch.core.util.ForegroundServiceUtil$Receiver"
             android:exported="false" />
 
         <receiver

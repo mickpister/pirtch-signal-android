@@ -21,7 +21,7 @@
 
         <TextView
             android:id="@+id/safety_number_learn_more_title"
-            style="@style/Signal.Text.Headline"
+            style="@style/Pirtch.Text.Headline"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"
@@ -31,10 +31,10 @@
 
         <TextView
             android:id="@+id/safety_number_learn_more_body"
-            style="@style/Signal.Text.Body"
+            style="@style/Pirtch.Text.Body"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            tools:text="Your Safety Number with Peter Parker changed, likely because they reinstalled Signal or changed devices. Tap Verify to confirm the new safety number. This is optional." />
+            tools:text="Your Safety Number with Peter Parker changed, likely because they reinstalled Pirtch or changed devices. Tap Verify to confirm the new safety number. This is optional." />
 
 
     </LinearLayout>

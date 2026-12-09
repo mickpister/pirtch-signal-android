@@ -7,23 +7,23 @@ package org.thoughtcrime.securesms.groups.v2.processing
 
 import androidx.annotation.VisibleForTesting
 import androidx.annotation.WorkerThread
-import org.signal.core.models.ServiceId
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.UuidUtil
-import org.signal.core.util.groups.GroupNotAMemberException
-import org.signal.core.util.logging.Log
-import org.signal.core.util.orNull
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.UuidUtil
+import org.pirtch.core.util.groups.GroupNotAMemberException
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.orNull
+import org.pirtch.network.NetworkResult
+import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroupChange
 import org.signal.libsignal.zkgroup.InvalidInputException
 import org.signal.libsignal.zkgroup.VerificationFailedException
 import org.signal.libsignal.zkgroup.groups.GroupMasterKey
 import org.signal.libsignal.zkgroup.groups.GroupSecretParams
-import org.signal.network.NetworkResult
-import org.signal.network.exceptions.NonSuccessfulResponseCodeException
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroup
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroupChange
 import org.thoughtcrime.securesms.database.GroupTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.GroupRecord
 import org.thoughtcrime.securesms.database.model.GroupsV2UpdateMessageConverter
 import org.thoughtcrime.securesms.database.model.databaseprotos.DecryptedGroupV2Context
@@ -42,26 +42,26 @@ import org.thoughtcrime.securesms.jobs.DirectoryRefreshJob
 import org.thoughtcrime.securesms.jobs.LeaveGroupV2Job
 import org.thoughtcrime.securesms.jobs.RequestGroupV2InfoJob
 import org.thoughtcrime.securesms.jobs.RetrieveProfileJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.mms.IncomingMessage
 import org.thoughtcrime.securesms.mms.MmsException
 import org.thoughtcrime.securesms.mms.OutgoingMessage
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.recipients.RecipientIds
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
-import org.whispersystems.signalservice.api.groupsv2.DecryptedGroupUtil
-import org.whispersystems.signalservice.api.groupsv2.GroupChangeReconstruct
-import org.whispersystems.signalservice.api.groupsv2.GroupHistoryPage
-import org.whispersystems.signalservice.api.groupsv2.GroupLinkNotActiveException
-import org.whispersystems.signalservice.api.groupsv2.InvalidGroupStateException
-import org.whispersystems.signalservice.api.groupsv2.NotAbleToApplyGroupV2ChangeException
-import org.whispersystems.signalservice.api.groupsv2.ReceivedGroupSendEndorsements
-import org.whispersystems.signalservice.api.groupsv2.getChangedFields
-import org.whispersystems.signalservice.api.groupsv2.isSilent
-import org.whispersystems.signalservice.api.push.ServiceIds
-import org.whispersystems.signalservice.internal.push.exceptions.GroupNotFoundException
-import org.whispersystems.signalservice.internal.push.exceptions.GroupTerminatedException
-import org.whispersystems.signalservice.internal.push.exceptions.NotInGroupException
+import org.whispersystems.pirtchservice.api.groupsv2.DecryptedGroupUtil
+import org.whispersystems.pirtchservice.api.groupsv2.GroupChangeReconstruct
+import org.whispersystems.pirtchservice.api.groupsv2.GroupHistoryPage
+import org.whispersystems.pirtchservice.api.groupsv2.GroupLinkNotActiveException
+import org.whispersystems.pirtchservice.api.groupsv2.InvalidGroupStateException
+import org.whispersystems.pirtchservice.api.groupsv2.NotAbleToApplyGroupV2ChangeException
+import org.whispersystems.pirtchservice.api.groupsv2.ReceivedGroupSendEndorsements
+import org.whispersystems.pirtchservice.api.groupsv2.getChangedFields
+import org.whispersystems.pirtchservice.api.groupsv2.isSilent
+import org.whispersystems.pirtchservice.api.push.ServiceIds
+import org.whispersystems.pirtchservice.internal.push.exceptions.GroupNotFoundException
+import org.whispersystems.pirtchservice.internal.push.exceptions.GroupTerminatedException
+import org.whispersystems.pirtchservice.internal.push.exceptions.NotInGroupException
 import java.io.IOException
 import java.util.Optional
 import kotlin.math.max
@@ -102,7 +102,7 @@ class GroupsV2StateProcessor private constructor(
     }
   }
 
-  private val groupsApi = AppDependencies.signalServiceAccountManager.getGroupsV2Api()
+  private val groupsApi = AppDependencies.pirtchServiceAccountManager.getGroupsV2Api()
   private val groupsV2Authorization = AppDependencies.groupsV2Authorization
   private val groupOperations = AppDependencies.groupsV2Operations.forGroup(groupSecretParams)
   private val groupId = GroupId.v2(groupSecretParams.getPublicParams().getGroupIdentifier())
@@ -117,7 +117,7 @@ class GroupsV2StateProcessor private constructor(
   @WorkerThread
   @Throws(IOException::class, GroupNotAMemberException::class)
   fun forceSanityUpdateFromServer(timestamp: Long): GroupUpdateResult {
-    val groupRecord = SignalDatabase.groups.getGroup(groupId).orNull()
+    val groupRecord = PirtchDatabase.groups.getGroup(groupId).orNull()
     val currentLocalState: DecryptedGroup? = groupRecord?.takeIf { it.hasV2GroupProperties }?.requireV2GroupProperties()?.decryptedGroup?.let { if (it.isEmptyPlaceholder() || it.isDeletedDataTombstone) null else it }
 
     if (currentLocalState == null) {
@@ -162,7 +162,7 @@ class GroupsV2StateProcessor private constructor(
 
     if (receivedGroupSendEndorsements != null) {
       Log.i(TAG, "$logPrefix Updating group send endorsements")
-      SignalDatabase.groups.updateGroupSendEndorsements(groupId, receivedGroupSendEndorsements)
+      PirtchDatabase.groups.updateGroupSendEndorsements(groupId, receivedGroupSendEndorsements)
     } else {
       Log.w(TAG, "$logPrefix No group send endorsements on response")
     }
@@ -180,7 +180,7 @@ class GroupsV2StateProcessor private constructor(
     targetRevision: Int,
     timestamp: Long,
     signedGroupChange: DecryptedGroupChange? = null,
-    groupRecord: Optional<GroupRecord> = SignalDatabase.groups.getGroup(groupId),
+    groupRecord: Optional<GroupRecord> = PirtchDatabase.groups.getGroup(groupId),
     triggeringMessage: TriggeringMessage? = null
   ): GroupUpdateResult {
     if (localIsAtLeast(groupRecord, targetRevision)) {
@@ -258,7 +258,7 @@ class GroupsV2StateProcessor private constructor(
     currentLocalState: DecryptedGroup?,
     groupRecord: Optional<GroupRecord>
   ): Boolean {
-    if (SignalStore.internal.gv2IgnoreP2PChanges) {
+    if (PirtchStore.internal.gv2IgnoreP2PChanges) {
       Log.w(TAG, "$logPrefix Ignoring P2P group change by setting")
       return false
     }
@@ -317,7 +317,7 @@ class GroupsV2StateProcessor private constructor(
 
     if (result is InternalUpdateResult.Updated && GroupChangeDeleteData.shouldDeleteSelfData(peerGroupChange, result.updatedLocalState, serviceIds)) {
       Log.i(TAG, "$logPrefix Peer change requested deleting group data, deleting")
-      SignalDatabase.groups.deleteGroupData(groupId)
+      PirtchDatabase.groups.deleteGroupData(groupId)
     }
 
     return result
@@ -327,7 +327,7 @@ class GroupsV2StateProcessor private constructor(
     targetRevision: Int,
     timestamp: Long,
     triggeringMessage: TriggeringMessage?,
-    groupRecord: Optional<GroupRecord> = SignalDatabase.groups.getGroup(groupId)
+    groupRecord: Optional<GroupRecord> = PirtchDatabase.groups.getGroup(groupId)
   ): InternalUpdateResult {
     val currentLocalState: DecryptedGroup? = groupRecord.filter { it.hasV2GroupProperties }.map { it.requireV2GroupProperties().decryptedGroup }.orNull()?.let { if (it.isEmptyPlaceholder() || it.isDeletedDataTombstone) null else it }
 
@@ -449,7 +449,7 @@ class GroupsV2StateProcessor private constructor(
 
           if (endorsements != null) {
             Log.i(TAG, "$logPrefix Received updated send endorsements, saving")
-            SignalDatabase.groups.updateGroupSendEndorsements(groupId, endorsements)
+            PirtchDatabase.groups.updateGroupSendEndorsements(groupId, endorsements)
           }
         }
 
@@ -535,7 +535,7 @@ class GroupsV2StateProcessor private constructor(
    * @return true iff group exists locally and is at least the specified revision.
    */
   private fun localIsAtLeast(groupRecord: Optional<GroupRecord>, revision: Int): Boolean {
-    if (revision == LATEST || groupRecord.isEmpty || SignalDatabase.groups.isUnknownGroup(groupRecord)) {
+    if (revision == LATEST || groupRecord.isEmpty || PirtchDatabase.groups.isUnknownGroup(groupRecord)) {
       return false
     }
 
@@ -679,7 +679,7 @@ class GroupsV2StateProcessor private constructor(
 
       if (groupSendEndorsements != null) {
         Log.i(TAG, "$logPrefix Saving new send endorsements")
-        SignalDatabase.groups.updateGroupSendEndorsements(groupId, groupSendEndorsements)
+        PirtchDatabase.groups.updateGroupSendEndorsements(groupId, groupSendEndorsements)
       }
 
       return InternalUpdateResult.NoUpdateNeeded
@@ -767,16 +767,16 @@ class GroupsV2StateProcessor private constructor(
 
     val needsAvatarFetch = if (previousGroupState == null) {
       val verifiedNameHash: ByteArray? = if (selfAuthoredTitle) GroupTable.computeVerifiedNameHash(updatedGroupState.title) else null
-      val groupId = SignalDatabase.groups.create(groupMasterKey, updatedGroupState, groupSendEndorsements, verifiedNameHash)
+      val groupId = PirtchDatabase.groups.create(groupMasterKey, updatedGroupState, groupSendEndorsements, verifiedNameHash)
 
       if (groupId == null) {
         Log.w(TAG, "$logPrefix Group create failed, trying to update")
-        SignalDatabase.groups.update(groupMasterKey, updatedGroupState, groupSendEndorsements, terminatorRecipientId, selfAuthoredTitle)
+        PirtchDatabase.groups.update(groupMasterKey, updatedGroupState, groupSendEndorsements, terminatorRecipientId, selfAuthoredTitle)
       }
 
       updatedGroupState.avatar.isNotEmpty()
     } else {
-      SignalDatabase.groups.update(groupMasterKey, updatedGroupState, groupSendEndorsements, terminatorRecipientId, selfAuthoredTitle)
+      PirtchDatabase.groups.update(groupMasterKey, updatedGroupState, groupSendEndorsements, terminatorRecipientId, selfAuthoredTitle)
 
       updatedGroupState.avatar != previousGroupState.avatar
     }
@@ -808,7 +808,7 @@ class GroupsV2StateProcessor private constructor(
         return
       }
 
-      if (SignalDatabase.recipients.isProfileSharing(groupId)) {
+      if (PirtchDatabase.recipients.isProfileSharing(groupId)) {
         Log.i(TAG, "Profile sharing already enabled for $groupId. Leaving as-is.")
         return
       }
@@ -838,7 +838,7 @@ class GroupsV2StateProcessor private constructor(
           } else if (addedBy.isSelf || ((addedBy.isSystemContact || addedBy.isProfileSharing) && !addedBy.isHidden)) {
             Log.i(TAG, "Group 'adder' is trusted. self: " + addedBy.isSelf + ", contact: " + addedBy.isSystemContact + ", profileSharing: " + addedBy.isProfileSharing)
             Log.i(TAG, "Added to a group and auto-enabling profile sharing and redownloading avatar if needed")
-            SignalDatabase.recipients.setProfileSharing(Recipient.externalGroupExact(groupId).id, true)
+            PirtchDatabase.recipients.setProfileSharing(Recipient.externalGroupExact(groupId).id, true)
             if (needsAvatarFetch) {
               AppDependencies.jobManager.add(AvatarGroupsV2DownloadJob(groupId, newLocalState.avatar, true))
             }
@@ -904,15 +904,15 @@ class GroupsV2StateProcessor private constructor(
     }
 
     fun leaveGroupLocally(serviceIds: ServiceIds) {
-      if (!SignalDatabase.groups.isActive(groupId)) {
+      if (!PirtchDatabase.groups.isActive(groupId)) {
         Log.w(TAG, "Group $groupId has already been left.")
 
         val groupRecipient = Recipient.externalGroupExact(groupId)
-        val threadId = SignalDatabase.threads.getThreadIdFor(groupRecipient.id)
+        val threadId = PirtchDatabase.threads.getThreadIdFor(groupRecipient.id)
 
         if (threadId != null) {
-          SignalDatabase.drafts.clearDrafts(threadId)
-          SignalDatabase.threads.update(threadId, unarchive = false, allowDeletion = false)
+          PirtchDatabase.drafts.clearDrafts(threadId)
+          PirtchDatabase.threads.update(threadId, unarchive = false, allowDeletion = false)
         }
 
         return
@@ -920,7 +920,7 @@ class GroupsV2StateProcessor private constructor(
 
       val groupRecipient = Recipient.externalGroupExact(groupId)
 
-      val decryptedGroup = SignalDatabase
+      val decryptedGroup = PirtchDatabase
         .groups
         .requireGroup(groupId)
         .requireV2GroupProperties()
@@ -938,21 +938,21 @@ class GroupsV2StateProcessor private constructor(
       val leaveMessage = OutgoingMessage.groupUpdateMessage(groupRecipient, updateDescription, System.currentTimeMillis(), isSelfGroupAdd = false)
 
       try {
-        val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(groupRecipient)
-        val id = SignalDatabase.messages.insertMessageOutbox(leaveMessage, threadId, false, null).messageId
-        SignalDatabase.messages.markAsSent(id)
-        SignalDatabase.drafts.clearDrafts(threadId)
-        SignalDatabase.threads.update(threadId, unarchive = false, allowDeletion = false)
+        val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(groupRecipient)
+        val id = PirtchDatabase.messages.insertMessageOutbox(leaveMessage, threadId, false, null).messageId
+        PirtchDatabase.messages.markAsSent(id)
+        PirtchDatabase.drafts.clearDrafts(threadId)
+        PirtchDatabase.threads.update(threadId, unarchive = false, allowDeletion = false)
       } catch (e: MmsException) {
         Log.w(TAG, "Failed to insert leave message for $groupId", e)
       }
 
-      SignalDatabase.groups.setMember(groupId, false)
-      SignalDatabase.groups.remove(groupId, Recipient.self().id)
+      PirtchDatabase.groups.setMember(groupId, false)
+      PirtchDatabase.groups.remove(groupId, Recipient.self().id)
     }
 
     fun markTerminatedLocally() {
-      val group = SignalDatabase.groups.getGroup(groupId).orNull()
+      val group = PirtchDatabase.groups.getGroup(groupId).orNull()
 
       if (group == null) {
         Log.w(TAG, "Group not found when inserting terminated message for $groupId")
@@ -979,20 +979,20 @@ class GroupsV2StateProcessor private constructor(
       val terminateMessage = OutgoingMessage.groupUpdateMessage(groupRecipient, updateDescription, System.currentTimeMillis(), isSelfGroupAdd = false)
 
       try {
-        val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(groupRecipient)
-        val id = SignalDatabase.messages.insertMessageOutbox(terminateMessage, threadId, false, null).messageId
-        SignalDatabase.messages.markAsSent(id)
-        SignalDatabase.threads.update(threadId, unarchive = false, allowDeletion = false)
+        val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(groupRecipient)
+        val id = PirtchDatabase.messages.insertMessageOutbox(terminateMessage, threadId, false, null).messageId
+        PirtchDatabase.messages.markAsSent(id)
+        PirtchDatabase.threads.update(threadId, unarchive = false, allowDeletion = false)
       } catch (e: MmsException) {
         Log.w(TAG, "Failed to insert terminated group message for $groupId", e)
       }
 
-      SignalDatabase.groups.update(masterKey, simulatedGroupState, null)
+      PirtchDatabase.groups.update(masterKey, simulatedGroupState, null)
       ConversationShortcutUpdateJob.enqueue()
     }
 
     fun markJoinRequestRejectedLocally() {
-      val group = SignalDatabase.groups.getGroup(groupId).orNull()
+      val group = PirtchDatabase.groups.getGroup(groupId).orNull()
 
       if (group == null) {
         Log.w(TAG, "Group not found when inserting join request rejection message for $groupId")
@@ -1025,20 +1025,20 @@ class GroupsV2StateProcessor private constructor(
       val rejectedMessage = OutgoingMessage.groupUpdateMessage(groupRecipient, updateDescription, System.currentTimeMillis(), isSelfGroupAdd = false)
 
       try {
-        val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(groupRecipient)
-        val id = SignalDatabase.messages.insertMessageOutbox(rejectedMessage, threadId, false, null).messageId
-        SignalDatabase.messages.markAsSent(id)
-        SignalDatabase.threads.update(threadId, unarchive = false, allowDeletion = false)
+        val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(groupRecipient)
+        val id = PirtchDatabase.messages.insertMessageOutbox(rejectedMessage, threadId, false, null).messageId
+        PirtchDatabase.messages.markAsSent(id)
+        PirtchDatabase.threads.update(threadId, unarchive = false, allowDeletion = false)
       } catch (e: MmsException) {
         Log.w(TAG, "Failed to insert rejected join request message for $groupId", e)
       }
 
-      SignalDatabase.groups.update(masterKey, simulatedGroupState, null)
+      PirtchDatabase.groups.update(masterKey, simulatedGroupState, null)
     }
 
     fun stopAllTypingForGroup() {
-      if (SignalStore.settings.isTypingIndicatorsEnabled) {
-        val threadId = SignalDatabase.threads.getThreadIdFor(SignalDatabase.recipients.getOrInsertFromGroupId(groupId))
+      if (PirtchStore.settings.isTypingIndicatorsEnabled) {
+        val threadId = PirtchDatabase.threads.getThreadIdFor(PirtchDatabase.recipients.getOrInsertFromGroupId(groupId))
         if (threadId != null) {
           AppDependencies.typingStatusRepository.stopAllTypingForThread(threadId)
         }
@@ -1061,7 +1061,7 @@ class GroupsV2StateProcessor private constructor(
     }
 
     fun persistLearnedProfileKeys(profileKeys: ProfileKeySet) {
-      val updated = SignalDatabase.recipients.persistProfileKeySet(profileKeys)
+      val updated = PirtchDatabase.recipients.persistProfileKeySet(profileKeys)
 
       if (updated.isNotEmpty()) {
         Log.i(TAG, "Learned ${updated.size} new profile keys, enqueuing profile fetches")
@@ -1073,7 +1073,7 @@ class GroupsV2StateProcessor private constructor(
     fun storeMessage(decryptedGroupV2Context: DecryptedGroupV2Context, timestamp: Long, serverGuid: String?, receivedTime: Long? = null) {
       val editor: Optional<ServiceId> = getEditor(decryptedGroupV2Context)
 
-      val serviceIds = SignalStore.account.getServiceIds()
+      val serviceIds = PirtchStore.account.getServiceIds()
       val outgoing = editor.isEmpty || aci == editor.get()
       val deleteMessages = shouldDeleteMessages(decryptedGroupV2Context, serviceIds)
 
@@ -1091,21 +1091,21 @@ class GroupsV2StateProcessor private constructor(
           .any { serviceIds.matches(it.newMemberAci) }
 
         try {
-          val recipientId = SignalDatabase.recipients.getOrInsertFromGroupId(groupId)
+          val recipientId = PirtchDatabase.recipients.getOrInsertFromGroupId(groupId)
           val recipient = Recipient.resolved(recipientId)
           val outgoingMessage = OutgoingMessage.groupUpdateMessage(recipient, updateDescription, timestamp, isSelfGroupAdd)
-          val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(recipient)
+          val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(recipient)
 
-          SignalDatabase.runInTransaction {
-            val messageId = SignalDatabase.messages.insertMessageOutbox(outgoingMessage, threadId, false, null).messageId
-            SignalDatabase.messages.markAsSent(messageId)
+          PirtchDatabase.runInTransaction {
+            val messageId = PirtchDatabase.messages.insertMessageOutbox(outgoingMessage, threadId, false, null).messageId
+            PirtchDatabase.messages.markAsSent(messageId)
 
             if (deleteMessages) {
               setPendingMessageDelete(threadId, messageId)
             }
           }
 
-          SignalDatabase.threads.update(threadId, unarchive = false, allowDeletion = false)
+          PirtchDatabase.threads.update(threadId, unarchive = false, allowDeletion = false)
 
           if (deleteMessages) {
             DeleteThreadMessagesJob.enqueue(threadId)
@@ -1127,8 +1127,8 @@ class GroupsV2StateProcessor private constructor(
           val isNotifiable = isGroupAdd || isGroupTerminate
 
           val groupMessage = IncomingMessage.groupUpdate(RecipientIds.from(editor.get()), timestamp, groupId, updateDescription, isNotifiable, serverGuid, receivedTime)
-          val insertResult = SignalDatabase.runInTransaction {
-            val result = SignalDatabase.messages.insertMessageInbox(groupMessage)
+          val insertResult = PirtchDatabase.runInTransaction {
+            val result = PirtchDatabase.messages.insertMessageInbox(groupMessage)
 
             if (deleteMessages && result.isPresent) {
               setPendingMessageDelete(result.get().threadId, result.get().messageId)
@@ -1138,7 +1138,7 @@ class GroupsV2StateProcessor private constructor(
           }
 
           if (insertResult.isPresent) {
-            SignalDatabase.threads.update(insertResult.get().threadId, unarchive = false, allowDeletion = false)
+            PirtchDatabase.threads.update(insertResult.get().threadId, unarchive = false, allowDeletion = false)
 
             if (deleteMessages) {
               DeleteThreadMessagesJob.enqueue(insertResult.get().threadId)
@@ -1164,10 +1164,10 @@ class GroupsV2StateProcessor private constructor(
     }
 
     private fun setPendingMessageDelete(threadId: Long, insertedUpdateMessageId: Long) {
-      var dateReceived = SignalDatabase.messages.getMessageRecordOrNull(insertedUpdateMessageId)?.dateReceived
+      var dateReceived = PirtchDatabase.messages.getMessageRecordOrNull(insertedUpdateMessageId)?.dateReceived
       if (dateReceived == null) {
         Log.w(TAG, "Unable to find inserted update message, falling back to the latest message in thread $threadId")
-        dateReceived = SignalDatabase.messages.getLatestDateReceived(threadId)
+        dateReceived = PirtchDatabase.messages.getLatestDateReceived(threadId)
       }
 
       if (dateReceived == null) {
@@ -1176,7 +1176,7 @@ class GroupsV2StateProcessor private constructor(
       }
 
       Log.i(TAG, "Group change requested deleting messages, marking thread $threadId for message delete")
-      SignalDatabase.threads.setPendingMessageDelete(threadId, dateReceived)
+      PirtchDatabase.threads.setPendingMessageDelete(threadId, dateReceived)
     }
 
     private fun getEditor(decryptedGroupV2Context: DecryptedGroupV2Context): Optional<ServiceId> {
@@ -1196,8 +1196,8 @@ class GroupsV2StateProcessor private constructor(
     }
 
     fun scheduleStorageServiceSync() {
-      val groupRecipientId = SignalDatabase.recipients.getOrInsertFromGroupId(groupId)
-      SignalDatabase.recipients.rotateStorageId(groupRecipientId)
+      val groupRecipientId = PirtchDatabase.recipients.getOrInsertFromGroupId(groupId)
+      PirtchDatabase.recipients.rotateStorageId(groupRecipientId)
       Recipient.live(groupRecipientId).refresh()
       StorageSyncHelper.scheduleSyncForDataChange()
     }

@@ -12,9 +12,9 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.models.recipients.RecipientId
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.mms.IncomingMessage
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
@@ -36,8 +36,8 @@ class MessageTableTest_quotedMessagePosition {
   fun setUp() {
     alice = recipients.createRecipient("Alice Android")
     group = recipients.createGroup(alice)
-    aliceThreadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(alice))
-    groupThreadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(group.recipientId))
+    aliceThreadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(alice))
+    groupThreadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(group.recipientId))
   }
 
   @Test
@@ -46,22 +46,22 @@ class MessageTableTest_quotedMessagePosition {
     insertGroupMessage(sentTimeMillis = 2000)
     insertGroupMessage(sentTimeMillis = 3000)
 
-    assertThat(SignalDatabase.messages.getQuotedMessagePosition(groupThreadId, 1000, alice)).isEqualTo(2)
-    assertThat(SignalDatabase.messages.getQuotedMessagePosition(groupThreadId, 3000, alice)).isEqualTo(0)
+    assertThat(PirtchDatabase.messages.getQuotedMessagePosition(groupThreadId, 1000, alice)).isEqualTo(2)
+    assertThat(PirtchDatabase.messages.getQuotedMessagePosition(groupThreadId, 3000, alice)).isEqualTo(0)
   }
 
   @Test
   fun messageInAnotherThreadIsNotFound() {
     insertGroupMessage(sentTimeMillis = 1000)
 
-    assertThat(SignalDatabase.messages.getQuotedMessagePosition(aliceThreadId, 1000, alice)).isEqualTo(-1)
+    assertThat(PirtchDatabase.messages.getQuotedMessagePosition(aliceThreadId, 1000, alice)).isEqualTo(-1)
   }
 
   @Test
   fun unknownMessageIsNotFound() {
     insertGroupMessage(sentTimeMillis = 1000)
 
-    assertThat(SignalDatabase.messages.getQuotedMessagePosition(groupThreadId, 5000, alice)).isEqualTo(-1)
+    assertThat(PirtchDatabase.messages.getQuotedMessagePosition(groupThreadId, 5000, alice)).isEqualTo(-1)
   }
 
   private fun insertGroupMessage(sentTimeMillis: Long) {
@@ -74,6 +74,6 @@ class MessageTableTest_quotedMessagePosition {
       groupId = group.groupId,
       body = "message at $sentTimeMillis"
     )
-    SignalDatabase.messages.insertMessageInbox(message, groupThreadId).get()
+    PirtchDatabase.messages.insertMessageInbox(message, groupThreadId).get()
   }
 }

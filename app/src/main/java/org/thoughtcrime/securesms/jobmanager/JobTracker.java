@@ -5,8 +5,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.LRUCache;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.LRUCache;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -27,7 +27,7 @@ public class JobTracker {
   JobTracker() {
     this.jobInfos         = new LRUCache<>(1000);
     this.jobListeners     = new ArrayList<>();
-    this.listenerExecutor = SignalExecutors.BOUNDED;
+    this.listenerExecutor = PirtchExecutors.BOUNDED;
   }
 
   /**

@@ -16,12 +16,62 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.signal.core.models.AccountEntropyPool
-import org.signal.core.models.MasterKey
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.util.Util
-import org.signal.core.util.eventbus.EventBus
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.AccountEntropyPool
+import org.pirtch.core.models.MasterKey
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.eventbus.EventBus
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.NetworkResult
+import org.pirtch.network.api.ArchiveApiV2
+import org.pirtch.network.api.RegistrationApiV2
+import org.pirtch.network.api.RegistrationApiV2.AccountAttributes
+import org.pirtch.network.api.RegistrationApiV2.CheckSvrCredentialsError
+import org.pirtch.network.api.RegistrationApiV2.CheckSvrCredentialsResponse
+import org.pirtch.network.api.RegistrationApiV2.CreateLoginReceiptCredentialError
+import org.pirtch.network.api.RegistrationApiV2.CreateLoginReceiptCredentialResult
+import org.pirtch.network.api.RegistrationApiV2.CreateSessionError
+import org.pirtch.network.api.RegistrationApiV2.DeviceAttributes
+import org.pirtch.network.api.RegistrationApiV2.GetLoginConfigurationError
+import org.pirtch.network.api.RegistrationApiV2.GetSessionStatusError
+import org.pirtch.network.api.RegistrationApiV2.LinkDeviceResponse
+import org.pirtch.network.api.RegistrationApiV2.LoginConfiguration
+import org.pirtch.network.api.RegistrationApiV2.LoginPurchasePaymentProvider
+import org.pirtch.network.api.RegistrationApiV2.PreKeyCollection
+import org.pirtch.network.api.RegistrationApiV2.RegisterAccountError
+import org.pirtch.network.api.RegistrationApiV2.RegisterAccountResponse
+import org.pirtch.network.api.RegistrationApiV2.RegisterAsLinkedDeviceError
+import org.pirtch.network.api.RegistrationApiV2.RequestVerificationCodeError
+import org.pirtch.network.api.RegistrationApiV2.RestoreMethod
+import org.pirtch.network.api.RegistrationApiV2.SessionMetadata
+import org.pirtch.network.api.RegistrationApiV2.SetRestoreMethodError
+import org.pirtch.network.api.RegistrationApiV2.SubmitVerificationCodeError
+import org.pirtch.network.api.RegistrationApiV2.SvrCredentials
+import org.pirtch.network.api.RegistrationApiV2.UpdateSessionError
+import org.pirtch.network.api.RegistrationApiV2.VerificationCodeTransport
+import org.pirtch.network.service.ArchiveError
+import org.pirtch.network.service.UsernameService.ConfirmUsernameError
+import org.pirtch.network.service.UsernameService.ConfirmedUsername
+import org.pirtch.network.service.UsernameService.ReserveUsernameError
+import org.pirtch.registration.LinkAndSyncWaitResult
+import org.pirtch.registration.NetworkController
+import org.pirtch.registration.NetworkController.BackupMasterKeyError
+import org.pirtch.registration.NetworkController.GetSvrCredentialsError
+import org.pirtch.registration.NetworkController.LinkDeviceProvisioningEvent
+import org.pirtch.registration.NetworkController.LinkDeviceProvisioningMessage
+import org.pirtch.registration.NetworkController.ProvisioningEvent
+import org.pirtch.registration.NetworkController.ProvisioningMessage
+import org.pirtch.registration.NetworkController.ReserveBackupIdError
+import org.pirtch.registration.NetworkController.RestoreAccountRecordError
+import org.pirtch.registration.NetworkController.RestoreMasterKeyError
+import org.pirtch.registration.NetworkController.SetAccountAttributesError
+import org.pirtch.registration.NetworkController.SetProfileError
+import org.pirtch.registration.NetworkController.SetRegistrationLockError
+import org.pirtch.registration.NetworkController.VerifyBackupKeyError
+import org.pirtch.registration.ReceiptCredentialResult
+import org.pirtch.registration.proto.RegistrationProvisionMessage
+import org.pirtch.remoteconfig.RemoteConfig
+import org.pirtch.storage.keyvalue.PhoneNumberPrivacyValues
 import org.signal.libsignal.net.RequestResult
 import org.signal.libsignal.protocol.IdentityKey
 import org.signal.libsignal.protocol.IdentityKeyPair
@@ -34,60 +84,10 @@ import org.signal.libsignal.zkgroup.receipts.ReceiptCredentialRequest
 import org.signal.libsignal.zkgroup.receipts.ReceiptCredentialRequestContext
 import org.signal.libsignal.zkgroup.receipts.ReceiptCredentialResponse
 import org.signal.libsignal.zkgroup.receipts.ReceiptSerial
-import org.signal.network.NetworkResult
-import org.signal.network.api.ArchiveApiV2
-import org.signal.network.api.RegistrationApiV2
-import org.signal.network.api.RegistrationApiV2.AccountAttributes
-import org.signal.network.api.RegistrationApiV2.CheckSvrCredentialsError
-import org.signal.network.api.RegistrationApiV2.CheckSvrCredentialsResponse
-import org.signal.network.api.RegistrationApiV2.CreateLoginReceiptCredentialError
-import org.signal.network.api.RegistrationApiV2.CreateLoginReceiptCredentialResult
-import org.signal.network.api.RegistrationApiV2.CreateSessionError
-import org.signal.network.api.RegistrationApiV2.DeviceAttributes
-import org.signal.network.api.RegistrationApiV2.GetLoginConfigurationError
-import org.signal.network.api.RegistrationApiV2.GetSessionStatusError
-import org.signal.network.api.RegistrationApiV2.LinkDeviceResponse
-import org.signal.network.api.RegistrationApiV2.LoginConfiguration
-import org.signal.network.api.RegistrationApiV2.LoginPurchasePaymentProvider
-import org.signal.network.api.RegistrationApiV2.PreKeyCollection
-import org.signal.network.api.RegistrationApiV2.RegisterAccountError
-import org.signal.network.api.RegistrationApiV2.RegisterAccountResponse
-import org.signal.network.api.RegistrationApiV2.RegisterAsLinkedDeviceError
-import org.signal.network.api.RegistrationApiV2.RequestVerificationCodeError
-import org.signal.network.api.RegistrationApiV2.RestoreMethod
-import org.signal.network.api.RegistrationApiV2.SessionMetadata
-import org.signal.network.api.RegistrationApiV2.SetRestoreMethodError
-import org.signal.network.api.RegistrationApiV2.SubmitVerificationCodeError
-import org.signal.network.api.RegistrationApiV2.SvrCredentials
-import org.signal.network.api.RegistrationApiV2.UpdateSessionError
-import org.signal.network.api.RegistrationApiV2.VerificationCodeTransport
-import org.signal.network.service.ArchiveError
-import org.signal.network.service.UsernameService.ConfirmUsernameError
-import org.signal.network.service.UsernameService.ConfirmedUsername
-import org.signal.network.service.UsernameService.ReserveUsernameError
-import org.signal.registration.LinkAndSyncWaitResult
-import org.signal.registration.NetworkController
-import org.signal.registration.NetworkController.BackupMasterKeyError
-import org.signal.registration.NetworkController.GetSvrCredentialsError
-import org.signal.registration.NetworkController.LinkDeviceProvisioningEvent
-import org.signal.registration.NetworkController.LinkDeviceProvisioningMessage
-import org.signal.registration.NetworkController.ProvisioningEvent
-import org.signal.registration.NetworkController.ProvisioningMessage
-import org.signal.registration.NetworkController.ReserveBackupIdError
-import org.signal.registration.NetworkController.RestoreAccountRecordError
-import org.signal.registration.NetworkController.RestoreMasterKeyError
-import org.signal.registration.NetworkController.SetAccountAttributesError
-import org.signal.registration.NetworkController.SetProfileError
-import org.signal.registration.NetworkController.SetRegistrationLockError
-import org.signal.registration.NetworkController.VerifyBackupKeyError
-import org.signal.registration.ReceiptCredentialResult
-import org.signal.registration.proto.RegistrationProvisionMessage
-import org.signal.remoteconfig.RemoteConfig
-import org.signal.storage.keyvalue.PhoneNumberPrivacyValues
 import org.thoughtcrime.securesms.BuildConfig
 import org.thoughtcrime.securesms.backup.v2.BackupRepository
 import org.thoughtcrime.securesms.backup.v2.RestoreTimestampResult
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.gcm.FcmUtil
 import org.thoughtcrime.securesms.jobs.MultiDeviceProfileContentUpdateJob
@@ -97,8 +97,8 @@ import org.thoughtcrime.securesms.jobs.ProfileUploadJob
 import org.thoughtcrime.securesms.jobs.RefreshAttributesJob
 import org.thoughtcrime.securesms.jobs.ResetSvrGuessCountJob
 import org.thoughtcrime.securesms.jobs.StorageAccountRestoreJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.pin.SvrRepository
 import org.thoughtcrime.securesms.pin.SvrWrongPinException
 import org.thoughtcrime.securesms.profiles.AvatarHelper
@@ -111,14 +111,14 @@ import org.thoughtcrime.securesms.registration.ui.restore.pniIdentityKeyPair
 import org.thoughtcrime.securesms.registration.util.RegistrationUtil
 import org.thoughtcrime.securesms.registration.viewmodel.SvrAuthCredentialSet
 import org.thoughtcrime.securesms.util.Environment
-import org.whispersystems.signalservice.api.SvrNoDataException
-import org.whispersystems.signalservice.api.link.TransferArchiveResponse
-import org.whispersystems.signalservice.api.provisioning.ProvisioningSocket
-import org.whispersystems.signalservice.api.svr.SecureValueRecovery.BackupResponse
-import org.whispersystems.signalservice.internal.crypto.SecondaryProvisioningCipher
-import org.whispersystems.signalservice.internal.push.AuthCredentials
-import org.whispersystems.signalservice.internal.push.ProvisionMessage
-import org.whispersystems.signalservice.internal.push.SyncMessage
+import org.whispersystems.pirtchservice.api.SvrNoDataException
+import org.whispersystems.pirtchservice.api.link.TransferArchiveResponse
+import org.whispersystems.pirtchservice.api.provisioning.ProvisioningSocket
+import org.whispersystems.pirtchservice.api.svr.SecureValueRecovery.BackupResponse
+import org.whispersystems.pirtchservice.internal.crypto.SecondaryProvisioningCipher
+import org.whispersystems.pirtchservice.internal.push.AuthCredentials
+import org.whispersystems.pirtchservice.internal.push.ProvisionMessage
+import org.whispersystems.pirtchservice.internal.push.SyncMessage
 import java.io.Closeable
 import java.io.IOException
 import java.security.SecureRandom
@@ -130,7 +130,7 @@ import kotlin.coroutines.coroutineContext
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
-import org.whispersystems.signalservice.api.account.AccountAttributes as ServiceAccountAttributes
+import org.whispersystems.pirtchservice.api.account.AccountAttributes as ServiceAccountAttributes
 
 /**
  * Implementation of [NetworkController] that bridges to the app's existing network infrastructure.
@@ -290,7 +290,7 @@ class AppRegistrationNetworkController(
   }
 
   override fun getCaptchaUrl(): String {
-    return BuildConfig.SIGNAL_CAPTCHA_URL
+    return BuildConfig.PIRTCH_CAPTCHA_URL
   }
 
   override suspend fun restoreMasterKeyFromSvr(
@@ -319,7 +319,7 @@ class AppRegistrationNetworkController(
     masterKey: MasterKey
   ): RequestResult<SvrCredentials?, BackupMasterKeyError> = withContext(Dispatchers.IO) {
     try {
-      val svr2 = AppDependencies.signalServiceAccountManager.getSecureValueRecoveryV2(BuildConfig.SVR2_MRENCLAVE)
+      val svr2 = AppDependencies.pirtchServiceAccountManager.getSecureValueRecoveryV2(BuildConfig.SVR2_MRENCLAVE)
       val session = svr2.setPin(pin, masterKey)
       when (val response = session.execute()) {
         is BackupResponse.Success -> {
@@ -352,7 +352,7 @@ class AppRegistrationNetworkController(
   }
 
   override suspend fun enqueueSvrGuessResetJobIfPossible(): Boolean {
-    if (SignalStore.svr.pin == null) {
+    if (PirtchStore.svr.pin == null) {
       return false
     }
 
@@ -361,21 +361,21 @@ class AppRegistrationNetworkController(
   }
 
   override suspend fun enableRegistrationLock(): RequestResult<Unit, SetRegistrationLockError> = withContext(Dispatchers.IO) {
-    val masterKey = SignalStore.svr.masterKey
+    val masterKey = PirtchStore.svr.masterKey
     if (masterKey == null) {
       return@withContext RequestResult.NonSuccess(SetRegistrationLockError.NoPinSet)
     }
 
-    SignalNetwork.accountApi.enableRegistrationLock(masterKey)
+    PirtchNetwork.accountApi.enableRegistrationLock(masterKey)
   }
 
   override suspend fun disableRegistrationLock(): RequestResult<Unit, SetRegistrationLockError> = withContext(Dispatchers.IO) {
-    SignalNetwork.accountApi.disableRegistrationLock()
+    PirtchNetwork.accountApi.disableRegistrationLock()
   }
 
   override suspend fun getSvrCredentials(): RequestResult<SvrCredentials, GetSvrCredentialsError> = withContext(Dispatchers.IO) {
     try {
-      val svr2 = AppDependencies.signalServiceAccountManager.getSecureValueRecoveryV2(BuildConfig.SVR2_MRENCLAVE)
+      val svr2 = AppDependencies.pirtchServiceAccountManager.getSecureValueRecoveryV2(BuildConfig.SVR2_MRENCLAVE)
       val auth = svr2.authorization()
       RequestResult.Success(SvrCredentials(auth.username(), auth.password()))
     } catch (e: IOException) {
@@ -395,7 +395,7 @@ class AppRegistrationNetworkController(
   override suspend fun setAccountAttributes(
     attributes: AccountAttributes
   ): RequestResult<Unit, SetAccountAttributesError> = withContext(Dispatchers.IO) {
-    when (val result = SignalNetwork.accountApi.setAccountAttributes(attributes.toServiceAccountAttributes())) {
+    when (val result = PirtchNetwork.accountApi.setAccountAttributes(attributes.toServiceAccountAttributes())) {
       is NetworkResult.Success -> RequestResult.Success(Unit)
       is NetworkResult.StatusCodeError -> {
         when (result.code) {
@@ -410,9 +410,9 @@ class AppRegistrationNetworkController(
   }
 
   override suspend fun getRemoteBackupInfo(aep: AccountEntropyPool): RequestResult<NetworkController.GetBackupInfoResponse, NetworkController.GetBackupInfoError> = withContext(Dispatchers.IO) {
-    val aci = SignalStore.account.aci ?: return@withContext RequestResult.ApplicationError(IllegalStateException("ACI not available"))
+    val aci = PirtchStore.account.aci ?: return@withContext RequestResult.ApplicationError(IllegalStateException("ACI not available"))
 
-    SignalNetwork.archiveService
+    PirtchNetwork.archiveService
       .getMessageBackupInfoForKey(aci, aep.deriveMessageBackupKey())
       .fold(
         ifRight = { info ->
@@ -431,13 +431,13 @@ class AppRegistrationNetworkController(
   }
 
   override suspend fun reserveBackupId(aep: AccountEntropyPool): RequestResult<Unit, ReserveBackupIdError> = withContext(Dispatchers.IO) {
-    val aci = SignalStore.account.aci ?: return@withContext RequestResult.ApplicationError(IllegalStateException("ACI not available"))
+    val aci = PirtchStore.account.aci ?: return@withContext RequestResult.ApplicationError(IllegalStateException("ACI not available"))
 
     // Uses API directly because ArchiveService uses stored key
-    when (val result = SignalNetwork.archiveApiV2.triggerBackupIdReservation(messageBackupKey = aep.deriveMessageBackupKey(), mediaRootBackupKey = null, aci = aci)) {
+    when (val result = PirtchNetwork.archiveApiV2.triggerBackupIdReservation(messageBackupKey = aep.deriveMessageBackupKey(), mediaRootBackupKey = null, aci = aci)) {
       is RequestResult.Success -> {
         // Anything cached was issued against the backup-id we just replaced, so it can never verify.
-        SignalStore.backup.messageCredentials.clearAll()
+        PirtchStore.backup.messageCredentials.clearAll()
         RequestResult.Success(Unit)
       }
       is RequestResult.NonSuccess -> when (val error = result.error) {
@@ -460,13 +460,13 @@ class AppRegistrationNetworkController(
     avatar: ByteArray?,
     discoverableByPhoneNumber: Boolean
   ): RequestResult<Unit, SetProfileError> = withContext(Dispatchers.IO) {
-    if (!SignalStore.account.isRegistered) {
+    if (!PirtchStore.account.isRegistered) {
       Log.w(TAG, "[setProfile] Not registered.")
       return@withContext RequestResult.NonSuccess(SetProfileError.NotRegistered)
     }
 
     val profileName = ProfileName.fromParts(givenName, familyName)
-    SignalDatabase.recipients.setProfileName(Recipient.self().id, profileName)
+    PirtchDatabase.recipients.setProfileName(Recipient.self().id, profileName)
 
     if (avatar != null) {
       try {
@@ -475,10 +475,10 @@ class AppRegistrationNetworkController(
         Log.w(TAG, "[setProfile] Failed to write avatar.", e)
         return@withContext RequestResult.NonSuccess(SetProfileError.IOError(e))
       }
-      SignalStore.misc.hasEverHadAnAvatar = true
+      PirtchStore.misc.hasEverHadAnAvatar = true
     }
 
-    SignalStore.phoneNumberPrivacy.phoneNumberDiscoverabilityMode = if (discoverableByPhoneNumber) {
+    PirtchStore.phoneNumberPrivacy.phoneNumberDiscoverabilityMode = if (discoverableByPhoneNumber) {
       PhoneNumberPrivacyValues.PhoneNumberDiscoverabilityMode.DISCOVERABLE
     } else {
       PhoneNumberPrivacyValues.PhoneNumberDiscoverabilityMode.NOT_DISCOVERABLE
@@ -495,11 +495,11 @@ class AppRegistrationNetworkController(
   }
 
   override suspend fun reserveUsername(nickname: String, discriminator: String?): RequestResult<Username, ReserveUsernameError> {
-    return SignalNetwork.usernameService.reserveUsername(nickname, discriminator)
+    return PirtchNetwork.usernameService.reserveUsername(nickname, discriminator)
   }
 
   override suspend fun confirmUsername(username: Username): RequestResult<ConfirmedUsername, ConfirmUsernameError> {
-    return SignalNetwork.usernameService.confirmUsername(username)
+    return PirtchNetwork.usernameService.confirmUsername(username)
   }
 
   override suspend fun restoreAccountRecord(
@@ -524,15 +524,15 @@ class AppRegistrationNetworkController(
     aep: AccountEntropyPool,
     backupInfo: NetworkController.GetBackupInfoResponse
   ): RequestResult<Long, NetworkController.GetBackupInfoError> = withContext(Dispatchers.IO) {
-    val aci = SignalStore.account.aci ?: return@withContext RequestResult.ApplicationError(IllegalStateException("ACI not available"))
+    val aci = PirtchStore.account.aci ?: return@withContext RequestResult.ApplicationError(IllegalStateException("ACI not available"))
 
-    val location = when (val result = SignalNetwork.archiveService.getMessageBackupFileLocationForKey(aci, aep.deriveMessageBackupKey())) {
+    val location = when (val result = PirtchNetwork.archiveService.getMessageBackupFileLocationForKey(aci, aep.deriveMessageBackupKey())) {
       is Either.Right -> result.value
       is Either.Left -> return@withContext result.value.toGetBackupInfoError()
     }
 
     try {
-      val lastModified = AppDependencies.signalServiceMessageReceiver.getCdnLastModifiedTime(location.cdn, location.cdnCredentials, location.path)
+      val lastModified = AppDependencies.pirtchServiceMessageReceiver.getCdnLastModifiedTime(location.cdn, location.cdnCredentials, location.path)
       RequestResult.Success(lastModified.toInstant().toEpochMilli())
     } catch (e: IOException) {
       RequestResult.RetryableNetworkError(e)
@@ -558,7 +558,7 @@ class AppRegistrationNetworkController(
   }
 
   override suspend fun verifyBackupKeyAssociatedWithAccount(aep: AccountEntropyPool): RequestResult<Unit, VerifyBackupKeyError> = withContext(Dispatchers.IO) {
-    val aci = SignalStore.account.aci ?: return@withContext RequestResult.ApplicationError(IllegalStateException("ACI not available"))
+    val aci = PirtchStore.account.aci ?: return@withContext RequestResult.ApplicationError(IllegalStateException("ACI not available"))
 
     when (val result = BackupRepository.verifyBackupKeyAssociatedWithAccount(aci, aep)) {
       is RestoreTimestampResult.Success -> RequestResult.Success(Unit)
@@ -577,14 +577,14 @@ class AppRegistrationNetworkController(
       context,
       0,
       org.thoughtcrime.securesms.MainActivity.clearTop(context),
-      org.signal.core.util.PendingIntentFlags.mutable()
+      org.pirtch.core.util.PendingIntentFlags.mutable()
     )
-    val notificationData = org.signal.devicetransfer.DeviceToDeviceTransferService.TransferNotificationData(
+    val notificationData = org.pirtch.devicetransfer.DeviceToDeviceTransferService.TransferNotificationData(
       org.thoughtcrime.securesms.notifications.NotificationIds.DEVICE_TRANSFER,
       org.thoughtcrime.securesms.notifications.NotificationChannels.getInstance().BACKUPS,
-      org.signal.core.ui.R.drawable.ic_signal_backup
+      org.pirtch.core.ui.R.drawable.ic_pirtch_backup
     )
-    org.signal.devicetransfer.DeviceToDeviceTransferService.startServer(
+    org.pirtch.devicetransfer.DeviceToDeviceTransferService.startServer(
       context,
       org.thoughtcrime.securesms.devicetransfer.newdevice.NewDeviceServerTask(),
       notificationData,
@@ -594,7 +594,7 @@ class AppRegistrationNetworkController(
 
   override fun startProvisioning(): Flow<ProvisioningEvent> = callbackFlow {
     val socketHandles = mutableListOf<Closeable>()
-    val configuration = AppDependencies.signalServiceNetworkAccess.getConfiguration()
+    val configuration = AppDependencies.pirtchServiceNetworkAccess.getConfiguration()
 
     fun startSocket() {
       val handle = ProvisioningSocket.start<RegistrationProvisionMessage>(
@@ -685,7 +685,7 @@ class AppRegistrationNetworkController(
 
   override fun startLinkDeviceProvisioning(allowLinkAndSync: Boolean): Flow<LinkDeviceProvisioningEvent> = callbackFlow {
     val socketHandles = mutableListOf<Closeable>()
-    val configuration = AppDependencies.signalServiceNetworkAccess.getConfiguration()
+    val configuration = AppDependencies.pirtchServiceNetworkAccess.getConfiguration()
 
     fun startSocket() {
       val handle = ProvisioningSocket.start<ProvisionMessage>(
@@ -796,7 +796,7 @@ class AppRegistrationNetworkController(
   }
 
   override suspend fun restoreLinkedDeviceFromStorageService() = withContext(Dispatchers.IO) {
-    if (SignalStore.account.restoredAccountEntropyPoolFromPrimary) {
+    if (PirtchStore.account.restoredAccountEntropyPoolFromPrimary) {
       Log.i(TAG, "[restoreLinkedDeviceFromStorageService] Restoring account data from storage service.")
       try {
         StorageServiceRestore.restore()
@@ -826,7 +826,7 @@ class AppRegistrationNetworkController(
 
   /**
    * Waits for the primary device to make a link-and-sync transfer archive available, long-polling
-   * [org.signal.network.api.LinkDeviceApi.waitForPrimaryDevice] and retrying transient errors until
+   * [org.pirtch.network.api.LinkDeviceApi.waitForPrimaryDevice] and retrying transient errors until
    * [maxWaitTime] elapses. Returns null if no archive becomes available.
    */
   private suspend fun awaitTransferArchiveFromPrimary(maxWaitTime: Duration = 1.hours): TransferArchiveResponse? {
@@ -836,7 +836,7 @@ class AppRegistrationNetworkController(
     while (timeRemaining > 0 && coroutineContext.isActive) {
       Log.d(TAG, "[awaitTransferArchiveFromPrimary] Willing to wait for $timeRemaining ms...")
 
-      when (val result = SignalNetwork.linkDeviceApi.waitForPrimaryDevice(timeout = 60.seconds)) {
+      when (val result = PirtchNetwork.linkDeviceApi.waitForPrimaryDevice(timeout = 60.seconds)) {
         is NetworkResult.Success -> {
           Log.i(TAG, "[awaitTransferArchiveFromPrimary] Primary responded (hasArchive=${result.result.hasArchive}, error=${result.result.error})")
           return result.result

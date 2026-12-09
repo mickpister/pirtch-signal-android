@@ -6,15 +6,15 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.util.Consumer;
 
-import org.signal.core.models.ServiceId;
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.concurrent.SimpleTask;
-import org.signal.core.util.groups.GroupChangeException;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.ServiceId;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.concurrent.SimpleTask;
+import org.pirtch.core.util.groups.GroupChangeException;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.contacts.sync.ContactDiscovery;
 import org.thoughtcrime.securesms.database.GroupTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.model.GroupRecord;
 import org.thoughtcrime.securesms.database.model.IdentityRecord;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
@@ -55,18 +55,18 @@ final class RecipientDialogRepository {
   }
 
   void getIdentity(@NonNull Consumer<IdentityRecord> callback) {
-    SignalExecutors.BOUNDED.execute(
+    PirtchExecutors.BOUNDED.execute(
       () -> callback.accept(AppDependencies.getProtocolStore().aci().identities().getIdentityRecord(recipientId).orElse(null)));
   }
 
   void getRecipient(@NonNull RecipientCallback recipientCallback) {
-    SimpleTask.run(SignalExecutors.BOUNDED,
+    SimpleTask.run(PirtchExecutors.BOUNDED,
                    () -> Recipient.resolved(recipientId),
                    recipientCallback::onRecipient);
   }
 
   void refreshRecipient() {
-    SignalExecutors.UNBOUNDED.execute(() -> {
+    PirtchExecutors.UNBOUNDED.execute(() -> {
       try {
         ContactDiscovery.refresh(context, Recipient.resolved(recipientId), false);
       } catch (IOException e) {
@@ -76,7 +76,7 @@ final class RecipientDialogRepository {
   }
 
   void removeMember(boolean deleteData, @NonNull Consumer<Boolean> onComplete, @NonNull GroupChangeErrorCallback error) {
-    SimpleTask.run(SignalExecutors.UNBOUNDED,
+    SimpleTask.run(PirtchExecutors.UNBOUNDED,
                    () -> {
                      try {
                        GroupManager.ejectAndBanFromGroup(context, Objects.requireNonNull(groupId).requireV2(), Recipient.resolved(recipientId), deleteData);
@@ -91,7 +91,7 @@ final class RecipientDialogRepository {
   }
 
   void setMemberAdmin(boolean admin, @NonNull Consumer<Boolean> onComplete, @NonNull GroupChangeErrorCallback error) {
-    SimpleTask.run(SignalExecutors.UNBOUNDED,
+    SimpleTask.run(PirtchExecutors.UNBOUNDED,
                    () -> {
                      try {
                        GroupManager.setMemberAdmin(context, Objects.requireNonNull(groupId).requireV2(), recipientId, admin);
@@ -111,7 +111,7 @@ final class RecipientDialogRepository {
         return false;
       }
 
-      GroupRecord   groupRecord = SignalDatabase.groups().getGroup(groupId.requireV2()).orElse(null);
+      GroupRecord   groupRecord = PirtchDatabase.groups().getGroup(groupId.requireV2()).orElse(null);
       ServiceId.ACI aci         = Recipient.resolved(recipientId).getAci().orElse(null);
 
       if (groupRecord != null && groupRecord.getHasV2GroupProperties() && aci != null) {
@@ -120,13 +120,13 @@ final class RecipientDialogRepository {
       return false;
     };
 
-    SimpleTask.run(SignalExecutors.UNBOUNDED, hasLabelToClear, onComplete::accept);
+    SimpleTask.run(PirtchExecutors.UNBOUNDED, hasLabelToClear, onComplete::accept);
   }
 
   void getGroupMembership(@NonNull Consumer<List<RecipientId>> onComplete) {
-    SimpleTask.run(SignalExecutors.UNBOUNDED,
+    SimpleTask.run(PirtchExecutors.UNBOUNDED,
                    () -> {
-                     GroupTable             groupDatabase   = SignalDatabase.groups();
+                     GroupTable             groupDatabase   = PirtchDatabase.groups();
                      List<GroupRecord>      groupRecords    = groupDatabase.getPushGroupsContainingMember(recipientId);
                      ArrayList<RecipientId> groupRecipients = new ArrayList<>(groupRecords.size());
 
@@ -140,7 +140,7 @@ final class RecipientDialogRepository {
   }
 
   public void getActiveGroupCount(@NonNull Consumer<Integer> onComplete) {
-    SignalExecutors.BOUNDED.execute(() -> onComplete.accept(SignalDatabase.groups().getActiveGroupCount()));
+    PirtchExecutors.BOUNDED.execute(() -> onComplete.accept(PirtchDatabase.groups().getActiveGroupCount()));
   }
 
   interface RecipientCallback {

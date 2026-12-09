@@ -6,13 +6,13 @@
 package org.thoughtcrime.securesms.mediakeyboard
 
 import android.content.Context
-import org.signal.imageeditor.core.stickers.AnalogClockStickerDrawable
-import org.signal.imageeditor.core.stickers.DigitalClockStickerDrawable
-import org.signal.imageeditor.core.stickers.FeatureSticker
-import org.signal.mediakeyboard.data.KeyboardSticker
-import org.signal.mediakeyboard.data.KeyboardStickerPack
-import org.signal.mediakeyboard.data.StickerKeyboardRepository
-import org.signal.mediakeyboard.data.ThemedStickerImage
+import org.pirtch.imageeditor.core.stickers.AnalogClockStickerDrawable
+import org.pirtch.imageeditor.core.stickers.DigitalClockStickerDrawable
+import org.pirtch.imageeditor.core.stickers.FeatureSticker
+import org.pirtch.mediakeyboard.data.KeyboardSticker
+import org.pirtch.mediakeyboard.data.KeyboardStickerPack
+import org.pirtch.mediakeyboard.data.StickerKeyboardRepository
+import org.pirtch.mediakeyboard.data.ThemedStickerImage
 import org.thoughtcrime.securesms.R
 
 /**

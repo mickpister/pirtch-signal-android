@@ -28,9 +28,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.NightPreview
-import org.signal.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.NightPreview
+import org.pirtch.core.ui.compose.Previews
 import org.thoughtcrime.securesms.R
 import kotlin.time.Duration.Companion.seconds
 

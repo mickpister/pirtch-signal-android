@@ -6,15 +6,15 @@ import android.text.TextUtils;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.logging.Log;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.logging.Log;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.jobmanager.Job;
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.recipients.Recipient;
-import org.signal.core.models.ServiceId.ACI;
+import org.pirtch.core.models.ServiceId.ACI;
 
 import java.io.IOException;
 import java.util.Objects;
@@ -51,7 +51,7 @@ public class UuidMigrationJob extends MigrationJob {
 
   @Override
   void performMigration() throws Exception {
-    if (!SignalStore.account().isRegistered() || TextUtils.isEmpty(SignalStore.account().getE164())) {
+    if (!PirtchStore.account().isRegistered() || TextUtils.isEmpty(PirtchStore.account().getE164())) {
       Log.w(TAG, "Not registered! Skipping migration, as it wouldn't do anything.");
       return;
     }
@@ -66,19 +66,19 @@ public class UuidMigrationJob extends MigrationJob {
   }
 
   private static void ensureSelfRecipientExists(@NonNull Context context) {
-    SignalDatabase.recipients().getOrInsertFromE164(Objects.requireNonNull(SignalStore.account().getE164()));
+    PirtchDatabase.recipients().getOrInsertFromE164(Objects.requireNonNull(PirtchStore.account().getE164()));
   }
 
   private static void fetchOwnUuid(@NonNull Context context) throws IOException {
     RecipientId self      = Recipient.self().getId();
-    ACI         localUuid = ACI.parseOrNull(AppDependencies.getSignalServiceAccountManager().getWhoAmI().getAci());
+    ACI         localUuid = ACI.parseOrNull(AppDependencies.getPirtchServiceAccountManager().getWhoAmI().getAci());
 
     if (localUuid == null) {
       throw new IOException("Invalid UUID!");
     }
 
-    SignalDatabase.recipients().markRegisteredOrThrow(self, localUuid);
-    SignalStore.account().setAci(localUuid);
+    PirtchDatabase.recipients().markRegisteredOrThrow(self, localUuid);
+    PirtchStore.account().setAci(localUuid);
   }
 
   public static class Factory implements Job.Factory<UuidMigrationJob> {

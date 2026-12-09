@@ -14,9 +14,9 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.models.recipients.RecipientId
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord
 import org.thoughtcrime.securesms.mms.IncomingMessage
 import org.thoughtcrime.securesms.mms.OutgoingMessage
@@ -37,7 +37,7 @@ class MessageTableTest_oldestUnread {
   val recipients = RecipientTestRule()
 
   private val messages: MessageTable
-    get() = SignalDatabase.messages
+    get() = PirtchDatabase.messages
 
   private lateinit var senderId: RecipientId
   private var threadId: Long = 0
@@ -45,7 +45,7 @@ class MessageTableTest_oldestUnread {
   @Before
   fun setUp() {
     senderId = recipients.createRecipient("Sender Name")
-    threadId = SignalDatabase.threads.getOrCreateThreadIdFor(senderId, false, ThreadTable.DistributionTypes.DEFAULT)
+    threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(senderId, false, ThreadTable.DistributionTypes.DEFAULT)
   }
 
   @Test
@@ -179,7 +179,7 @@ class MessageTableTest_oldestUnread {
   }
 
   private fun markRead(messageId: Long) {
-    SignalDatabase.writableDatabase.execSQL(
+    PirtchDatabase.writableDatabase.execSQL(
       "UPDATE ${MessageTable.TABLE_NAME} SET ${MessageTable.READ} = 1 WHERE ${MessageTable.ID} = ?",
       arrayOf(messageId)
     )
@@ -188,7 +188,7 @@ class MessageTableTest_oldestUnread {
   private fun setPinned(messageId: Long) {
     val mask = MessageTypes.SPECIAL_TYPES_MASK
     val pinned = MessageTypes.SPECIAL_TYPE_PINNED_MESSAGE
-    SignalDatabase.writableDatabase.execSQL(
+    PirtchDatabase.writableDatabase.execSQL(
       "UPDATE ${MessageTable.TABLE_NAME} SET ${MessageTable.TYPE} = (${MessageTable.TYPE} & ~$mask) | $pinned WHERE ${MessageTable.ID} = ?",
       arrayOf(messageId)
     )

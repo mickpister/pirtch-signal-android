@@ -13,7 +13,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * store extra data for messages in a more future proof and structured way.
  */
 @Suppress("ClassName")
-object V217_MessageTableExtrasColumn : SignalDatabaseMigration {
+object V217_MessageTableExtrasColumn : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("ALTER TABLE message ADD COLUMN message_extras BLOB DEFAULT NULL")
     db.execSQL("ALTER TABLE thread ADD COLUMN snippet_message_extras BLOB DEFAULT NULL")

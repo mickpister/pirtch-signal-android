@@ -50,21 +50,21 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.signal.appsettings.AppSettingsLazyColumn
-import org.signal.appsettings.appSettingsScreen
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.CircularProgressWrapper
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Rows
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.SignalPreviewWrapper
-import org.signal.core.ui.compose.TextFields
-import org.signal.core.ui.compose.horizontalGutters
-import org.signal.core.ui.compose.requestFocusWhenReady
-import org.signal.emoji.EmojiButton
-import org.signal.emoji.EmojiPickerSheet
-import org.signal.emoji.EmojiText
+import org.pirtch.appsettings.AppSettingsLazyColumn
+import org.pirtch.appsettings.appSettingsScreen
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.CircularProgressWrapper
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.PirtchPreviewWrapper
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.TextFields
+import org.pirtch.core.ui.compose.horizontalGutters
+import org.pirtch.core.ui.compose.requestFocusWhenReady
+import org.pirtch.emoji.EmojiButton
+import org.pirtch.emoji.EmojiPickerSheet
+import org.pirtch.emoji.EmojiText
 import org.thoughtcrime.securesms.R
 
 @VisibleForTesting
@@ -120,7 +120,7 @@ fun EditNotificationProfileScreen(
   Scaffolds.Settings(
     title = title,
     onNavigationClick = { onEvent(EditNotificationProfileEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = PirtchIcons.ArrowStart.imageVector,
     titleContent = { _, toolbarTitle ->
       Text(
         text = toolbarTitle,
@@ -267,7 +267,7 @@ private fun NameTextField(
           onClick = { onEvent(EditNotificationProfileEvent.ClearClicked) },
           modifier = Modifier.testTag(EditNotificationProfileTestTags.BUTTON_CLEAR)
         ) {
-          Icon(imageVector = SignalIcons.X.imageVector, contentDescription = stringResource(R.string.EditNotificationProfileFragment__clear_name_and_emoji))
+          Icon(imageVector = PirtchIcons.X.imageVector, contentDescription = stringResource(R.string.EditNotificationProfileFragment__clear_name_and_emoji))
         }
       }
     } else {
@@ -294,7 +294,7 @@ private fun NameTextField(
   )
 }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @DayNightPreviews
 @Composable
 private fun EditNotificationProfileScreenCreatePreview() {
@@ -304,7 +304,7 @@ private fun EditNotificationProfileScreenCreatePreview() {
   )
 }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @DayNightPreviews
 @Composable
 private fun EditNotificationProfileScreenEditPreview() {

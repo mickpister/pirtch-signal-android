@@ -40,8 +40,8 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.jobmanager.impl.BackoffUtil
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -61,7 +61,7 @@ import kotlin.time.Duration.Companion.minutes
  * tracked networks or the aggregate connectivity state changes, since the proxy we read can lag the broadcast.
  * Those triggers are debounced by [PROXY_SETTLE_TIMEOUT].
  *
- * Both callbacks are invoked on [SignalDispatchers.IO] but may run concurrently.
+ * Both callbacks are invoked on [PirtchDispatchers.IO] but may run concurrently.
  * Callers are responsible for thread safety.
  *
  * The callbacks run inside the monitor's own coroutine job. They must be non-suspending, and must not assume
@@ -99,7 +99,7 @@ class InternetConnectivityMonitor(
     Log.w(TAG, "Unexpected failure in the connectivity monitor.", throwable)
   }
 
-  private val scope = CoroutineScope(SignalDispatchers.IO + exceptionHandler)
+  private val scope = CoroutineScope(PirtchDispatchers.IO + exceptionHandler)
   private var monitorJob: Job? = null
   private val connectivityManager = ContextCompat.getSystemService(context, ConnectivityManager::class.java)!!
 
@@ -381,7 +381,7 @@ class InternetConnectivityMonitor(
 
   private fun connectivityStateFlow(): Flow<ConnectivitySnapshot> = callbackFlow {
     val callbackScope = CoroutineScope(
-      SignalDispatchers.IO.limitedParallelism(1, "InternetConnectivityMonitor") + CoroutineExceptionHandler { _, throwable -> close(throwable) }
+      PirtchDispatchers.IO.limitedParallelism(1, "InternetConnectivityMonitor") + CoroutineExceptionHandler { _, throwable -> close(throwable) }
     )
     val callback = NetworkAggregationCallback(
       scope = callbackScope,

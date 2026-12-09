@@ -5,8 +5,8 @@
 
 package org.thoughtcrime.securesms.registration.util;
 
-import org.signal.core.util.logging.Log;
-import org.signal.remoteconfig.RemoteConfig;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.remoteconfig.RemoteConfig;
 import org.thoughtcrime.securesms.backup.v2.BackupRepository;
 import org.thoughtcrime.securesms.backup.v2.MessageBackupTier;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
@@ -16,9 +16,9 @@ import org.thoughtcrime.securesms.jobs.EmojiSearchIndexDownloadJob;
 import org.thoughtcrime.securesms.jobs.PostRegistrationBackupRedemptionJob;
 import org.thoughtcrime.securesms.jobs.RefreshAttributesJob;
 import org.thoughtcrime.securesms.jobs.StorageSyncJob;
-import org.signal.storage.keyvalue.PhoneNumberPrivacyValues.PhoneNumberDiscoverabilityMode;
-import org.signal.storage.keyvalue.RestoreDecisionStateUtil;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.pirtch.storage.keyvalue.PhoneNumberPrivacyValues.PhoneNumberDiscoverabilityMode;
+import org.pirtch.storage.keyvalue.RestoreDecisionStateUtil;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.recipients.Recipient;
 
 public final class RegistrationUtil {
@@ -33,20 +33,20 @@ public final class RegistrationUtil {
    * requirements are met.
    */
   public static void maybeMarkRegistrationComplete() {
-    if (!SignalStore.registration().isRegistrationComplete() &&
-        SignalStore.account().isRegistered() &&
+    if (!PirtchStore.registration().isRegistrationComplete() &&
+        PirtchStore.account().isRegistered() &&
         !Recipient.self().getProfileName().isEmpty() &&
-        (SignalStore.svr().hasPin() || SignalStore.svr().hasOptedOut() || SignalStore.account().isLinkedDevice() || SignalStore.account().isPhoneNumberless()) &&
-        RestoreDecisionStateUtil.isTerminal(SignalStore.registration().getRestoreDecisionState()))
+        (PirtchStore.svr().hasPin() || PirtchStore.svr().hasOptedOut() || PirtchStore.account().isLinkedDevice() || PirtchStore.account().isPhoneNumberless()) &&
+        RestoreDecisionStateUtil.isTerminal(PirtchStore.registration().getRestoreDecisionState()))
     {
       Log.i(TAG, "Marking registration completed.", new Throwable());
-      SignalStore.registration().markRegistrationComplete();
-      SignalStore.registration().setLocalRegistrationMetadata(null);
-      SignalStore.registration().setRestoreMethodToken(null);
+      PirtchStore.registration().markRegistrationComplete();
+      PirtchStore.registration().setLocalRegistrationMetadata(null);
+      PirtchStore.registration().setRestoreMethodToken(null);
 
-      if (SignalStore.phoneNumberPrivacy().getPhoneNumberDiscoverabilityMode() == PhoneNumberDiscoverabilityMode.UNDECIDED && !SignalStore.account().isPhoneNumberless()) {
+      if (PirtchStore.phoneNumberPrivacy().getPhoneNumberDiscoverabilityMode() == PhoneNumberDiscoverabilityMode.UNDECIDED && !PirtchStore.account().isPhoneNumberless()) {
         Log.w(TAG, "Phone number discoverability mode is still UNDECIDED. Setting to DISCOVERABLE.");
-        SignalStore.phoneNumberPrivacy().setPhoneNumberDiscoverabilityMode(PhoneNumberDiscoverabilityMode.DISCOVERABLE);
+        PirtchStore.phoneNumberPrivacy().setPhoneNumberDiscoverabilityMode(PhoneNumberDiscoverabilityMode.DISCOVERABLE);
       }
 
       AppDependencies.getJobManager().startChain(new RefreshAttributesJob())
@@ -54,7 +54,7 @@ public final class RegistrationUtil {
                      .then(new DirectoryRefreshJob(false))
                      .enqueue();
 
-      SignalStore.emoji().clearSearchIndexMetadata();
+      PirtchStore.emoji().clearSearchIndexMetadata();
       EmojiSearchIndexDownloadJob.scheduleImmediately();
 
 
@@ -62,7 +62,7 @@ public final class RegistrationUtil {
       AppDependencies.getJobManager().add(new ArchiveBackupIdReservationJob());
       AppDependencies.getJobManager().add(new PostRegistrationBackupRedemptionJob());
 
-    } else if (!SignalStore.registration().isRegistrationComplete()) {
+    } else if (!PirtchStore.registration().isRegistrationComplete()) {
       Log.i(TAG, "Registration is not yet complete.", new Throwable());
     }
   }

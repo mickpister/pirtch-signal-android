@@ -5,12 +5,12 @@ import android.content.Context;
 import androidx.annotation.NonNull;
 import androidx.core.util.Consumer;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.groups.GroupChangeBusyException;
-import org.signal.core.util.groups.GroupChangeFailedException;
-import org.signal.core.util.logging.Log;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.groups.GroupChangeBusyException;
+import org.pirtch.core.util.groups.GroupChangeFailedException;
+import org.pirtch.core.util.logging.Log;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.model.RecipientRecord;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.recipients.RecipientUtil;
@@ -30,8 +30,8 @@ class BlockedUsersRepository {
   }
 
   void getBlocked(@NonNull Consumer<List<Recipient>> blockedUsers) {
-    SignalExecutors.BOUNDED.execute(() -> {
-      List<RecipientRecord> records    = SignalDatabase.recipients().getBlocked();
+    PirtchExecutors.BOUNDED.execute(() -> {
+      List<RecipientRecord> records    = PirtchDatabase.recipients().getBlocked();
       List<Recipient>       recipients = records.stream()
                                                 .map((record) -> Recipient.resolved(record.getId()))
                                                 .collect(Collectors.toList());
@@ -40,7 +40,7 @@ class BlockedUsersRepository {
   }
 
   void block(@NonNull RecipientId recipientId, @NonNull Runnable success, @NonNull Runnable failure) {
-    SignalExecutors.BOUNDED.execute(() -> {
+    PirtchExecutors.BOUNDED.execute(() -> {
       try {
         RecipientUtil.block(context, Recipient.resolved(recipientId));
         success.run();
@@ -52,7 +52,7 @@ class BlockedUsersRepository {
   }
 
   void createAndBlock(@NonNull String number, @NonNull Runnable success) {
-    SignalExecutors.BOUNDED.execute(() -> {
+    PirtchExecutors.BOUNDED.execute(() -> {
       Recipient recipient = Recipient.external(number);
       if (recipient != null) {
         RecipientUtil.blockNonGroup(context, recipient);
@@ -64,7 +64,7 @@ class BlockedUsersRepository {
   }
 
   void unblock(@NonNull RecipientId recipientId, @NonNull Runnable success) {
-    SignalExecutors.BOUNDED.execute(() -> {
+    PirtchExecutors.BOUNDED.execute(() -> {
       RecipientUtil.unblock(Recipient.resolved(recipientId));
       success.run();
     });

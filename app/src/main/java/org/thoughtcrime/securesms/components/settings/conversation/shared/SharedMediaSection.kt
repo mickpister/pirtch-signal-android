@@ -7,12 +7,12 @@ package org.thoughtcrime.securesms.components.settings.conversation.shared
 
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.ui.res.stringResource
-import org.signal.core.ui.compose.Dividers
-import org.signal.core.ui.compose.Rows
-import org.signal.core.ui.compose.Texts
-import org.signal.uicomponents.recentmediarail.RecentMediaRail
-import org.signal.uicomponents.recentmediarail.RecentMediaRailEvents
-import org.signal.uicomponents.recentmediarail.RecentMediaRailState
+import org.pirtch.core.ui.compose.Dividers
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.Texts
+import org.pirtch.uicomponents.recentmediarail.RecentMediaRail
+import org.pirtch.uicomponents.recentmediarail.RecentMediaRailEvents
+import org.pirtch.uicomponents.recentmediarail.RecentMediaRailState
 import org.thoughtcrime.securesms.R
 
 /**

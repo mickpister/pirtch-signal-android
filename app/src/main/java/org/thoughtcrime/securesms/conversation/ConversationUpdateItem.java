@@ -31,13 +31,13 @@ import com.bumptech.glide.RequestManager;
 import com.google.android.material.button.MaterialButton;
 import com.google.common.collect.Sets;
 
-import org.signal.core.models.ServiceId;
-import org.signal.core.ui.fonts.SignalSymbols;
-import org.signal.core.util.DimensionUnit;
-import org.signal.core.util.DrawableUtil;
-import org.signal.core.util.Util;
-import org.signal.core.util.concurrent.ListenableFuture;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.ServiceId;
+import org.pirtch.core.ui.fonts.PirtchSymbols;
+import org.pirtch.core.util.DimensionUnit;
+import org.pirtch.core.util.DrawableUtil;
+import org.pirtch.core.util.Util;
+import org.pirtch.core.util.concurrent.ListenableFuture;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.BindableConversationItem;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.conversation.colors.Colorizer;
@@ -54,18 +54,18 @@ import org.thoughtcrime.securesms.database.model.MessageRecord;
 import org.thoughtcrime.securesms.database.model.UpdateDescription;
 import org.thoughtcrime.securesms.database.model.databaseprotos.GroupCallUpdateDetails;
 import org.thoughtcrime.securesms.groups.LiveGroup;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.recipients.LiveRecipient;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.util.CommunicationActions;
 import org.thoughtcrime.securesms.util.DateUtils;
-import org.signal.core.ui.util.ExpirationUtil;
+import org.pirtch.core.ui.util.ExpirationUtil;
 import org.thoughtcrime.securesms.util.IdentityUtil;
 import org.thoughtcrime.securesms.util.MessageRecordUtil;
 import org.thoughtcrime.securesms.util.Projection;
 import org.thoughtcrime.securesms.util.ProjectionList;
-import org.signal.core.ui.util.SpanUtil;
-import org.signal.core.ui.util.ViewUtil;
+import org.pirtch.core.ui.util.SpanUtil;
+import org.pirtch.core.ui.util.ViewUtil;
 import org.thoughtcrime.securesms.util.livedata.LiveDataUtil;
 import org.thoughtcrime.securesms.verify.VerifyIdentityActivity;
 
@@ -222,7 +222,7 @@ public final class ConversationUpdateItem extends FrameLayout
 
     int textColor;
     if (hasWallpaper) {
-      textColor = ContextCompat.getColor(getContext(), org.signal.core.ui.R.color.signal_colorOnSurfaceVariant);
+      textColor = ContextCompat.getColor(getContext(), org.pirtch.core.ui.R.color.pirtch_colorOnSurfaceVariant);
     } else {
       textColor = ContextCompat.getColor(getContext(), R.color.conversation_item_update_text_color);
     }
@@ -492,7 +492,7 @@ public final class ConversationUpdateItem extends FrameLayout
 
     SpannableStringBuilder builder = new SpannableStringBuilder(displayBody);
 
-    int color = tint != 0 ? tint : ContextCompat.getColor(getContext(), R.color.signal_icon_tint_secondary);
+    int color = tint != 0 ? tint : ContextCompat.getColor(getContext(), R.color.pirtch_icon_tint_secondary);
     if (latestFrame != 0) {
       Drawable drawable = DrawableUtil.tint(getContext().getDrawable(latestFrame), color);
       SpanUtil.appendCenteredImageSpan(builder, drawable, 12, 12);
@@ -690,14 +690,14 @@ public final class ConversationUpdateItem extends FrameLayout
       actionButton.setVisibility(View.VISIBLE);
       actionButton.setOnClickListener(v -> {
         if (batchSelected.isEmpty() && eventListener != null) {
-          eventListener.onInviteToSignalClicked();
+          eventListener.onInviteToPirtchClicked();
         } else {
           passthroughClickListener.onClick(v);
         }
       });
 
-      actionButton.setText(R.string.ConversationActivity__invite_to_signal);
-    } else if (conversationMessage.getMessageRecord().isPaymentsRequestToActivate() && !conversationMessage.getMessageRecord().isOutgoing() && !SignalStore.payments().mobileCoinPaymentsEnabled() && SignalStore.account().isPrimaryDevice()) {
+      actionButton.setText(R.string.ConversationActivity__invite_to_pirtch);
+    } else if (conversationMessage.getMessageRecord().isPaymentsRequestToActivate() && !conversationMessage.getMessageRecord().isOutgoing() && !PirtchStore.payments().mobileCoinPaymentsEnabled() && PirtchStore.account().isPrimaryDevice()) {
       actionButton.setText(R.string.ConversationUpdateItem_activate_payments);
       actionButton.setVisibility(VISIBLE);
       actionButton.setOnClickListener(v -> {
@@ -707,7 +707,7 @@ public final class ConversationUpdateItem extends FrameLayout
           passthroughClickListener.onClick(v);
         }
       });
-    } else if (conversationMessage.getMessageRecord().isPaymentsActivated() && !conversationMessage.getMessageRecord().isOutgoing() && SignalStore.account().isPrimaryDevice()) {
+    } else if (conversationMessage.getMessageRecord().isPaymentsActivated() && !conversationMessage.getMessageRecord().isOutgoing() && PirtchStore.account().isPrimaryDevice()) {
       actionButton.setText(R.string.ConversationUpdateItem_send_payment);
       actionButton.setVisibility(VISIBLE);
       actionButton.setOnClickListener(v -> {
@@ -752,7 +752,7 @@ public final class ConversationUpdateItem extends FrameLayout
       actionButton.setVisibility(VISIBLE);
       actionButton.setOnClickListener(v -> {
         if (batchSelected.isEmpty() && eventListener != null) {
-          eventListener.onUpdateSignalClicked();
+          eventListener.onUpdatePirtchClicked();
         } else {
           passthroughClickListener.onClick(v);
         }
@@ -837,7 +837,7 @@ public final class ConversationUpdateItem extends FrameLayout
   private void presentActionButton(boolean hasWallpaper, boolean isBoostRequest) {
     if (isBoostRequest) {
       actionButton.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(getContext(), R.color.release_notes_cta_background)));
-      actionButton.setTextColor(ColorStateList.valueOf(ContextCompat.getColor(getContext(), org.signal.core.ui.R.color.signal_colorOnSurface)));
+      actionButton.setTextColor(ColorStateList.valueOf(ContextCompat.getColor(getContext(), org.pirtch.core.ui.R.color.pirtch_colorOnSurface)));
     } else if (hasWallpaper) {
       actionButton.setBackgroundTintList(AppCompatResources.getColorStateList(getContext(), R.color.conversation_update_item_button_background_wallpaper));
       actionButton.setTextColor(AppCompatResources.getColorStateList(getContext(), R.color.conversation_update_item_button_text_color_wallpaper));
@@ -854,11 +854,11 @@ public final class ConversationUpdateItem extends FrameLayout
       CollapsibleEvents.CollapsibleType collapsibleType = CollapsibleEvents.getCollapsibleType(messageRecord.getType(), messageRecord.getMessageExtras());
       if (collapsibleType != null) {
         SpannableStringBuilder text = new SpannableStringBuilder()
-                                          .append(SignalSymbols.getSpannedString(getContext(), SignalSymbols.Weight.BOLD, getCollapsibleSymbol(collapsibleType), org.signal.core.ui.R.color.signal_colorOnSurfaceVariant))
+                                          .append(PirtchSymbols.getSpannedString(getContext(), PirtchSymbols.Weight.BOLD, getCollapsibleSymbol(collapsibleType), org.pirtch.core.ui.R.color.pirtch_colorOnSurfaceVariant))
                                           .append(" ")
                                           .append(getCollapsibleString(collapsibleType))
                                           .append(" ")
-                                          .append(SignalSymbols.getSpannedString(getContext(), SignalSymbols.Weight.BOLD, collapsedState == CollapsedState.HEAD_EXPANDED ? SignalSymbols.Glyph.CHEVRON_UP : SignalSymbols.Glyph.CHEVRON_DOWN, org.signal.core.ui.R.color.signal_colorOnSurfaceVariant));
+                                          .append(PirtchSymbols.getSpannedString(getContext(), PirtchSymbols.Weight.BOLD, collapsedState == CollapsedState.HEAD_EXPANDED ? PirtchSymbols.Glyph.CHEVRON_UP : PirtchSymbols.Glyph.CHEVRON_DOWN, org.pirtch.core.ui.R.color.pirtch_colorOnSurfaceVariant));
         collapsedButton.setText(text);
         collapsedButton.setOnClickListener(v -> {
           if (eventListener != null) {
@@ -878,7 +878,7 @@ public final class ConversationUpdateItem extends FrameLayout
           collapsedButton.setBackgroundTintList(null);
         } else {
           collapsedButton.setBackgroundResource(R.drawable.rounded_rectangle_38);
-          collapsedButton.setBackgroundTintList(AppCompatResources.getColorStateList(getContext(), org.signal.core.ui.R.color.signal_colorSurface1));
+          collapsedButton.setBackgroundTintList(AppCompatResources.getColorStateList(getContext(), org.pirtch.core.ui.R.color.pirtch_colorSurface1));
         }
 
         collapsedButton.setVisibility(VISIBLE);
@@ -900,11 +900,11 @@ public final class ConversationUpdateItem extends FrameLayout
     };
   }
 
-  private SignalSymbols.Glyph getCollapsibleSymbol(CollapsibleEvents.CollapsibleType type) {
+  private PirtchSymbols.Glyph getCollapsibleSymbol(CollapsibleEvents.CollapsibleType type) {
     return switch (type) {
-      case CALL_EVENT -> SignalSymbols.Glyph.PHONE;
-      case DISAPPEARING_TIMER -> SignalSymbols.Glyph.TIMER;
-      case CHAT_UPDATE -> conversationRecipient.isGroup() ? SignalSymbols.Glyph.GROUP : SignalSymbols.Glyph.THREAD;
+      case CALL_EVENT -> PirtchSymbols.Glyph.PHONE;
+      case DISAPPEARING_TIMER -> PirtchSymbols.Glyph.TIMER;
+      case CHAT_UPDATE -> conversationRecipient.isGroup() ? PirtchSymbols.Glyph.GROUP : PirtchSymbols.Glyph.THREAD;
     };
   }
 

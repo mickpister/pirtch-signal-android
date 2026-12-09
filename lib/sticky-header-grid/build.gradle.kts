@@ -1,5 +1,5 @@
 plugins {
-  id("signal-library")
+  id("pirtch-library")
 }
 
 android {

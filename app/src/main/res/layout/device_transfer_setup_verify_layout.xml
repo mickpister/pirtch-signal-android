@@ -13,7 +13,7 @@
         android:layout_height="wrap_content"
         android:gravity="center"
         android:text="@string/DeviceTransferSetup__verify_code"
-        android:textAppearance="@style/Signal.Text.Headline.Registration" />
+        android:textAppearance="@style/Pirtch.Text.Headline.Registration" />
 
     <TextView
         android:id="@+id/device_transfer_setup_fragment_verify_description"
@@ -22,7 +22,7 @@
         android:layout_marginTop="16dp"
         android:gravity="center"
         android:text="@string/DeviceTransferSetup__verify_that_the_code_below_matches_on_both_of_your_devices"
-        android:textAppearance="@style/TextAppearance.Signal.Body1" />
+        android:textAppearance="@style/TextAppearance.Pirtch.Body1" />
 
     <Space
         android:layout_width="match_parent"
@@ -51,7 +51,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/device_transfer_setup_fragment_sas_verify_yes"
-        style="@style/Signal.Widget.Button.Large.Primary"
+        style="@style/Pirtch.Widget.Button.Large.Primary"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="16dp"
@@ -59,10 +59,10 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/device_transfer_setup_fragment_sas_verify_no"
-        style="@style/Signal.Widget.Button.Medium.Secondary"
+        style="@style/Pirtch.Widget.Button.Medium.Secondary"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/DeviceTransferSetup__the_numbers_do_not_match"
-        android:textColor="@color/signal_alert_primary" />
+        android:textColor="@color/pirtch_alert_primary" />
 
 </LinearLayout>

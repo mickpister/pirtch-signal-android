@@ -9,23 +9,23 @@ import okio.ByteString.Companion.toByteString
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.signal.archive.proto.AccountData
-import org.signal.archive.proto.BackupInfo
-import org.signal.archive.proto.Chat
-import org.signal.archive.proto.ChatItem
-import org.signal.archive.proto.Contact
-import org.signal.archive.proto.Frame
-import org.signal.archive.proto.Recipient
-import org.signal.archive.proto.StandardMessage
-import org.signal.archive.proto.Text
-import org.signal.archive.stream.EncryptedBackupReader
-import org.signal.archive.stream.EncryptedBackupWriter
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.backup.BackupId
-import org.signal.core.models.backup.MessageBackupKey
-import org.signal.core.util.Base64
-import org.signal.core.util.Util
-import org.signal.core.util.writeVarInt32
+import org.pirtch.archive.proto.AccountData
+import org.pirtch.archive.proto.BackupInfo
+import org.pirtch.archive.proto.Chat
+import org.pirtch.archive.proto.ChatItem
+import org.pirtch.archive.proto.Contact
+import org.pirtch.archive.proto.Frame
+import org.pirtch.archive.proto.Recipient
+import org.pirtch.archive.proto.StandardMessage
+import org.pirtch.archive.proto.Text
+import org.pirtch.archive.stream.EncryptedBackupReader
+import org.pirtch.archive.stream.EncryptedBackupWriter
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.backup.BackupId
+import org.pirtch.core.models.backup.MessageBackupKey
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.writeVarInt32
 import org.signal.libsignal.messagebackup.BackupForwardSecrecyToken
 import java.io.ByteArrayOutputStream
 import java.util.Random
@@ -268,7 +268,7 @@ class EncryptedBackupReaderWriterTest {
     val forwardSecrecyToken = BackupForwardSecrecyToken(Util.getSecretBytes(32))
 
     val frameCount = 10_000
-    EncryptedBackupWriter.createForSignalBackup(
+    EncryptedBackupWriter.createForPirtchBackup(
       key = key,
       aci = aci,
       forwardSecrecyToken = forwardSecrecyToken,
@@ -286,7 +286,7 @@ class EncryptedBackupReaderWriterTest {
     val ciphertext: ByteArray = outputStream.toByteArray()
     println(ciphertext.size)
 
-    val frames: List<Frame> = EncryptedBackupReader.createForSignalBackup(key, aci, forwardSecrecyToken, ciphertext.size.toLong()) { ciphertext.inputStream() }.use { reader ->
+    val frames: List<Frame> = EncryptedBackupReader.createForPirtchBackup(key, aci, forwardSecrecyToken, ciphertext.size.toLong()) { ciphertext.inputStream() }.use { reader ->
       assertEquals(reader.backupInfo?.version, 1L)
       assertEquals(reader.backupInfo?.backupTimeMs, 1000L)
       reader.asSequence().toList()
@@ -307,7 +307,7 @@ class EncryptedBackupReaderWriterTest {
 
     val outputStream = ByteArrayOutputStream()
     val frameCount = 10_000
-    EncryptedBackupWriter.createForSignalBackup(
+    EncryptedBackupWriter.createForPirtchBackup(
       key = key,
       backupId = backupId,
       forwardSecrecyToken = forwardSecrecyToken,
@@ -324,7 +324,7 @@ class EncryptedBackupReaderWriterTest {
 
     val ciphertext: ByteArray = outputStream.toByteArray()
 
-    val frames: List<Frame> = EncryptedBackupReader.createForSignalBackup(key, backupId, forwardSecrecyToken, ciphertext.size.toLong()) { ciphertext.inputStream() }.use { reader ->
+    val frames: List<Frame> = EncryptedBackupReader.createForPirtchBackup(key, backupId, forwardSecrecyToken, ciphertext.size.toLong()) { ciphertext.inputStream() }.use { reader ->
       assertEquals(reader.backupInfo?.version, 1L)
       assertEquals(reader.backupInfo?.backupTimeMs, 1000L)
       reader.asSequence().toList()

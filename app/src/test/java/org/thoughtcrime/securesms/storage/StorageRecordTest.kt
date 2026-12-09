@@ -9,18 +9,18 @@ import okio.ByteString
 import okio.ByteString.Companion.toByteString
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import org.signal.core.util.Util
-import org.whispersystems.signalservice.api.storage.SignalAccountRecord
-import org.whispersystems.signalservice.api.storage.SignalContactRecord
-import org.whispersystems.signalservice.api.storage.StorageId
-import org.whispersystems.signalservice.internal.storage.protos.AccountRecord
-import org.whispersystems.signalservice.internal.storage.protos.ContactRecord
+import org.pirtch.core.util.Util
+import org.whispersystems.pirtchservice.api.storage.PirtchAccountRecord
+import org.whispersystems.pirtchservice.api.storage.PirtchContactRecord
+import org.whispersystems.pirtchservice.api.storage.StorageId
+import org.whispersystems.pirtchservice.internal.storage.protos.AccountRecord
+import org.whispersystems.pirtchservice.internal.storage.protos.ContactRecord
 
 class StorageRecordTest {
 
   @Test
   fun `describeDiff - general test`() {
-    val a = SignalAccountRecord(
+    val a = PirtchAccountRecord(
       StorageId.forAccount(Util.getSecretBytes(16)),
       AccountRecord(
         profileKey = ByteString.EMPTY,
@@ -29,7 +29,7 @@ class StorageRecordTest {
       )
     )
 
-    val b = SignalAccountRecord(
+    val b = PirtchAccountRecord(
       StorageId.forAccount(Util.getSecretBytes(16)),
       AccountRecord(
         profileKey = Util.getSecretBytes(16).toByteString(),
@@ -43,12 +43,12 @@ class StorageRecordTest {
 
   @Test
   fun `describeDiff - different class`() {
-    val a = SignalAccountRecord(
+    val a = PirtchAccountRecord(
       StorageId.forAccount(Util.getSecretBytes(16)),
       AccountRecord()
     )
 
-    val b = SignalContactRecord(
+    val b = PirtchContactRecord(
       StorageId.forAccount(Util.getSecretBytes(16)),
       ContactRecord()
     )

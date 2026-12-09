@@ -13,16 +13,16 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.signal.donations.InAppPaymentType
-import org.signal.donations.StripeDeclineCode
-import org.signal.donations.StripeFailureCode
+import org.pirtch.donations.InAppPaymentType
+import org.pirtch.donations.StripeDeclineCode
+import org.pirtch.donations.StripeFailureCode
 import org.thoughtcrime.securesms.badges.Badges
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository.toActiveSubscriptionChargeFailure
 import org.thoughtcrime.securesms.components.settings.app.subscription.errors.mapToErrorStringResource
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.whispersystems.signalservice.api.subscriptions.ActiveSubscription.ChargeFailure
+import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.whispersystems.pirtchservice.api.subscriptions.ActiveSubscription.ChargeFailure
 
 class MonthlyDonationCanceledViewModel(
   inAppPaymentId: InAppPaymentTable.InAppPaymentId?
@@ -34,14 +34,14 @@ class MonthlyDonationCanceledViewModel(
     if (inAppPaymentId != null) {
       initializeFromInAppPaymentId(inAppPaymentId)
     } else {
-      initializeFromSignalStore()
+      initializeFromPirtchStore()
     }
   }
 
   private fun initializeFromInAppPaymentId(inAppPaymentId: InAppPaymentTable.InAppPaymentId) {
     viewModelScope.launch {
       val inAppPayment = withContext(Dispatchers.Default) {
-        SignalDatabase.inAppPayments.getById(inAppPaymentId)
+        PirtchDatabase.inAppPayments.getById(inAppPaymentId)
       }
 
       if (inAppPayment != null) {
@@ -56,11 +56,11 @@ class MonthlyDonationCanceledViewModel(
     }
   }
 
-  private fun initializeFromSignalStore() {
+  private fun initializeFromPirtchStore() {
     internalState.value = MonthlyDonationCanceledState(
       loadState = MonthlyDonationCanceledState.LoadState.READY,
-      badge = SignalStore.inAppPayments.getExpiredBadge(),
-      errorMessage = getErrorMessage(SignalStore.inAppPayments.getUnexpectedSubscriptionCancelationChargeFailure())
+      badge = PirtchStore.inAppPayments.getExpiredBadge(),
+      errorMessage = getErrorMessage(PirtchStore.inAppPayments.getUnexpectedSubscriptionCancelationChargeFailure())
     )
   }
 

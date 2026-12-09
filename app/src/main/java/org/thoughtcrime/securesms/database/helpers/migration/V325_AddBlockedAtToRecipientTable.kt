@@ -8,7 +8,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * 0 means we don't know the time they were blocked (eg could be unblocked, or blocked prior to us storing it)
  */
 @Suppress("ClassName")
-object V325_AddBlockedAtToRecipientTable : SignalDatabaseMigration {
+object V325_AddBlockedAtToRecipientTable : PirtchDatabaseMigration {
 
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("ALTER TABLE recipient ADD COLUMN blocked_at INTEGER DEFAULT 0")

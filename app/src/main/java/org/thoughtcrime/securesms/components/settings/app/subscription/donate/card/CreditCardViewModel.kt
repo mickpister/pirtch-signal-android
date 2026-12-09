@@ -14,9 +14,9 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.signal.donations.StripeApi
+import org.pirtch.donations.StripeApi
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.util.rx.RxStore
 import java.util.Calendar
 
@@ -39,7 +39,7 @@ class CreditCardViewModel(
 
     viewModelScope.launch {
       val inAppPayment = withContext(Dispatchers.Default) {
-        SignalDatabase.inAppPayments.getById(inAppPaymentId)!!
+        PirtchDatabase.inAppPayments.getById(inAppPaymentId)!!
       }
 
       internalInAppPayment.update { inAppPayment }

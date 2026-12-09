@@ -7,11 +7,11 @@ package org.thoughtcrime.securesms.stickers.search
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import org.signal.mediakeyboard.MediaKeyboardAction
-import org.signal.mediakeyboard.data.KeyboardSticker
-import org.signal.mediakeyboard.screens.stickersearch.StickerSearch
+import org.pirtch.mediakeyboard.MediaKeyboardAction
+import org.pirtch.mediakeyboard.data.KeyboardSticker
+import org.pirtch.mediakeyboard.screens.stickersearch.StickerSearch
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.mediakeyboard.SignalStickerKeyboardRepository
+import org.thoughtcrime.securesms.mediakeyboard.PirtchStickerKeyboardRepository
 import org.thoughtcrime.securesms.mediakeyboard.toFeatureSticker
 import org.thoughtcrime.securesms.scribbles.StickerSelectResult
 
@@ -21,7 +21,7 @@ import org.thoughtcrime.securesms.scribbles.StickerSelectResult
  */
 @Composable
 internal fun ImageEditorStickerSearch(onResult: (StickerSelectResult?) -> Unit) {
-  val repository = remember { SignalStickerKeyboardRepository(AppDependencies.application, includeFeaturedStickers = true) }
+  val repository = remember { PirtchStickerKeyboardRepository(AppDependencies.application, includeFeaturedStickers = true) }
 
   StickerSearch(
     repository = repository,
@@ -34,7 +34,7 @@ internal fun ImageEditorStickerSearch(onResult: (StickerSelectResult?) -> Unit) 
   )
 }
 
-private fun KeyboardSticker.toStickerSelectResult(repository: SignalStickerKeyboardRepository): StickerSelectResult? {
+private fun KeyboardSticker.toStickerSelectResult(repository: PirtchStickerKeyboardRepository): StickerSelectResult? {
   toFeatureSticker()?.let { return StickerSelectResult.Feature(it) }
   return repository.getStickerUri(this)?.let { StickerSelectResult.Sticker(it) }
 }

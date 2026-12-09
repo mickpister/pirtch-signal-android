@@ -9,7 +9,7 @@ import android.os.Build;
 
 import androidx.annotation.NonNull;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.R;
 
 import java.io.IOException;

@@ -18,15 +18,15 @@ import org.junit.BeforeClass
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.database.update
+import org.pirtch.core.models.backup.MediaId
+import org.pirtch.core.models.backup.MediaName
+import org.pirtch.core.models.backup.MediaRootBackupKey
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.logging.Log
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.database.update
-import org.signal.core.models.backup.MediaId
-import org.signal.core.models.backup.MediaName
-import org.signal.core.models.backup.MediaRootBackupKey
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.util.Base64
-import org.signal.core.util.logging.Log
 import org.thoughtcrime.securesms.attachments.ArchivedAttachment
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.backup.v2.ArchivedMediaObject
@@ -57,7 +57,7 @@ class AttachmentTableTest_archiveReconciliation {
 
   @Before
   fun setUp() {
-    every { recipients.signalStore.backup.mediaRootBackupKey } returns MEDIA_ROOT_BACKUP_KEY
+    every { recipients.pirtchStore.backup.mediaRootBackupKey } returns MEDIA_ROOT_BACKUP_KEY
   }
 
   @Test
@@ -72,7 +72,7 @@ class AttachmentTableTest_archiveReconciliation {
       missing
     )
 
-    assertThat(SignalDatabase.attachments.getMediaObjectsThatCantBeFound(objects)).containsExactlyInAnyOrder(missing)
+    assertThat(PirtchDatabase.attachments.getMediaObjectsThatCantBeFound(objects)).containsExactlyInAnyOrder(missing)
   }
 
   @Test
@@ -89,7 +89,7 @@ class AttachmentTableTest_archiveReconciliation {
       ArchivedMediaObject(mediaId = recent.thumbnailMediaId(), cdn = 3)
     )
 
-    assertThat(SignalDatabase.attachments.getMediaObjectsThatCantBeFound(objects, messageInclusionCutoffTime = 500)).containsExactlyInAnyOrder(oldObject, oldThumbnailObject)
+    assertThat(PirtchDatabase.attachments.getMediaObjectsThatCantBeFound(objects, messageInclusionCutoffTime = 500)).containsExactlyInAnyOrder(oldObject, oldThumbnailObject)
   }
 
   @Test
@@ -99,7 +99,7 @@ class AttachmentTableTest_archiveReconciliation {
 
     val objects = setOf(ArchivedMediaObject(mediaId = old.mediaId(), cdn = 3))
 
-    assertThat(SignalDatabase.attachments.getMediaObjectsThatCantBeFound(objects, messageInclusionCutoffTime = 500)).isEmpty()
+    assertThat(PirtchDatabase.attachments.getMediaObjectsThatCantBeFound(objects, messageInclusionCutoffTime = 500)).isEmpty()
   }
 
   @Test
@@ -108,7 +108,7 @@ class AttachmentTableTest_archiveReconciliation {
     val thumbnail = insertAttachment()
     insertAttachment()
 
-    val matches = SignalDatabase.attachments.getAttachmentDataForMediaIds(
+    val matches = PirtchDatabase.attachments.getAttachmentDataForMediaIds(
       listOf(MediaId(full.mediaId()), MediaId(thumbnail.thumbnailMediaId()), MediaId(Random.nextBytes(15)))
     )
 
@@ -131,7 +131,7 @@ class AttachmentTableTest_archiveReconciliation {
     val original = insertAttachment()
     insertAttachment(plaintextHash = original.plaintextHash, remoteKey = original.remoteKey)
 
-    val matches = SignalDatabase.attachments.getAttachmentDataForMediaIds(listOf(MediaId(original.mediaId())))
+    val matches = PirtchDatabase.attachments.getAttachmentDataForMediaIds(listOf(MediaId(original.mediaId())))
 
     assertThat(matches.single().attachment.attachmentId).isEqualTo(original.id)
   }
@@ -140,7 +140,7 @@ class AttachmentTableTest_archiveReconciliation {
   fun `unknown media ids produce no matches`() {
     insertAttachment()
 
-    assertThat(SignalDatabase.attachments.getAttachmentDataForMediaIds(listOf(MediaId(Random.nextBytes(15))))).isEmpty()
+    assertThat(PirtchDatabase.attachments.getAttachmentDataForMediaIds(listOf(MediaId(Random.nextBytes(15))))).isEmpty()
   }
 
   @Test
@@ -149,7 +149,7 @@ class AttachmentTableTest_archiveReconciliation {
     val alreadyFinished = insertAttachment(state = ArchiveTransferState.FINISHED)
     val unmatched = insertAttachment(state = ArchiveTransferState.NONE)
 
-    val updated = SignalDatabase.attachments.setArchiveFinishedForMatchingMediaObjects(
+    val updated = PirtchDatabase.attachments.setArchiveFinishedForMatchingMediaObjects(
       setOf(
         ArchivedMediaObject(mediaId = pending.mediaId(), cdn = 5),
         ArchivedMediaObject(mediaId = alreadyFinished.mediaId(), cdn = 6)
@@ -158,12 +158,12 @@ class AttachmentTableTest_archiveReconciliation {
 
     assertThat(updated).isEqualTo(1)
 
-    val pendingResult = SignalDatabase.attachments.getAttachment(pending.id)!!
+    val pendingResult = PirtchDatabase.attachments.getAttachment(pending.id)!!
     assertThat(pendingResult.archiveTransferState).isEqualTo(ArchiveTransferState.FINISHED)
     assertThat(pendingResult.archiveCdn).isEqualTo(5)
 
-    assertThat(SignalDatabase.attachments.getAttachment(unmatched.id)!!.archiveTransferState).isEqualTo(ArchiveTransferState.NONE)
-    assertThat(SignalDatabase.attachments.getAttachment(alreadyFinished.id)!!.archiveCdn).isEqualTo(3)
+    assertThat(PirtchDatabase.attachments.getAttachment(unmatched.id)!!.archiveTransferState).isEqualTo(ArchiveTransferState.NONE)
+    assertThat(PirtchDatabase.attachments.getAttachment(alreadyFinished.id)!!.archiveCdn).isEqualTo(3)
   }
 
   @Test
@@ -171,11 +171,11 @@ class AttachmentTableTest_archiveReconciliation {
     val original = insertAttachment(state = ArchiveTransferState.NONE)
     val duplicate = insertAttachment(state = ArchiveTransferState.TEMPORARY_FAILURE, plaintextHash = original.plaintextHash, remoteKey = original.remoteKey)
 
-    val updated = SignalDatabase.attachments.setArchiveFinishedForMatchingMediaObjects(setOf(ArchivedMediaObject(mediaId = original.mediaId(), cdn = 5)))
+    val updated = PirtchDatabase.attachments.setArchiveFinishedForMatchingMediaObjects(setOf(ArchivedMediaObject(mediaId = original.mediaId(), cdn = 5)))
 
     assertThat(updated).isEqualTo(1)
-    assertThat(SignalDatabase.attachments.getAttachment(original.id)!!.archiveTransferState).isEqualTo(ArchiveTransferState.FINISHED)
-    assertThat(SignalDatabase.attachments.getAttachment(duplicate.id)!!.archiveTransferState).isEqualTo(ArchiveTransferState.FINISHED)
+    assertThat(PirtchDatabase.attachments.getAttachment(original.id)!!.archiveTransferState).isEqualTo(ArchiveTransferState.FINISHED)
+    assertThat(PirtchDatabase.attachments.getAttachment(duplicate.id)!!.archiveTransferState).isEqualTo(ArchiveTransferState.FINISHED)
   }
 
   private fun insertAttachment(
@@ -186,7 +186,7 @@ class AttachmentTableTest_archiveReconciliation {
   ): InsertedAttachment {
     val attachmentId = insertArchivedAttachment(receivedTime)
 
-    SignalDatabase.attachments.writableDatabase
+    PirtchDatabase.attachments.writableDatabase
       .update(AttachmentTable.TABLE_NAME)
       .values(
         AttachmentTable.DATA_HASH_END to plaintextHash,
@@ -201,7 +201,7 @@ class AttachmentTableTest_archiveReconciliation {
 
   private fun insertArchivedAttachment(receivedTime: Long): AttachmentId {
     val from = recipients.createRecipient("Some Contact")
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(from))
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(from))
 
     val message = IncomingMessage(
       type = MessageType.NORMAL,
@@ -213,8 +213,8 @@ class AttachmentTableTest_archiveReconciliation {
       attachments = listOf(createArchivedAttachment())
     )
 
-    val messageId = SignalDatabase.messages.insertMessageInbox(message, threadId).get().messageId
-    return SignalDatabase.attachments.getAttachmentsForMessage(messageId).first().attachmentId
+    val messageId = PirtchDatabase.messages.insertMessageInbox(message, threadId).get().messageId
+    return PirtchDatabase.attachments.getAttachmentsForMessage(messageId).first().attachmentId
   }
 
   private fun createArchivedAttachment(): Attachment {

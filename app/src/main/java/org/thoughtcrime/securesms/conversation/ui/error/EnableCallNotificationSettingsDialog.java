@@ -23,11 +23,11 @@ import androidx.fragment.app.FragmentManager;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.R;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.notifications.NotificationChannels;
-import org.signal.core.util.DeviceProperties;
+import org.pirtch.core.util.DeviceProperties;
 
 /**
  * Provide basic steps to fix potential call notification issues based on what we can detect on the system
@@ -52,7 +52,7 @@ public final class EnableCallNotificationSettingsDialog extends DialogFragment {
 
   public static void fixAutomatically(@NonNull Context context) {
     if (areCallNotificationsDisabled(context)) {
-      SignalStore.settings().setCallNotificationsEnabled(true);
+      PirtchStore.settings().setCallNotificationsEnabled(true);
       Toast.makeText(context, R.string.EnableCallNotificationSettingsDialog__call_notifications_enabled, Toast.LENGTH_SHORT).show();
     }
   }
@@ -68,7 +68,7 @@ public final class EnableCallNotificationSettingsDialog extends DialogFragment {
 
   @Override
   public Dialog onCreateDialog(Bundle savedInstanceState) {
-    MaterialAlertDialogBuilder dialogBuilder = new MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_Signal_MaterialAlertDialog);
+    MaterialAlertDialogBuilder dialogBuilder = new MaterialAlertDialogBuilder(requireContext(), R.style.ThemeOverlay_Pirtch_MaterialAlertDialog);
 
     Runnable action = null;
     switch (getCallNotificationSettingsBitmask(requireContext())) {
@@ -197,7 +197,7 @@ public final class EnableCallNotificationSettingsDialog extends DialogFragment {
   }
 
   private static boolean areCallNotificationsDisabled(Context context) {
-    return !SignalStore.settings().isCallNotificationsEnabled();
+    return !PirtchStore.settings().isCallNotificationsEnabled();
   }
 
   private static boolean isCallChannelInvalid(Context context) {

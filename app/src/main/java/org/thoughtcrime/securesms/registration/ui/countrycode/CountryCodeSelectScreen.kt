@@ -49,15 +49,15 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Dividers
-import org.signal.core.ui.compose.IconButtons.IconButton
-import org.signal.core.ui.compose.LargeFontPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Dividers
+import org.pirtch.core.ui.compose.IconButtons.IconButton
+import org.pirtch.core.ui.compose.LargeFontPreviews
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Scaffolds
 import org.thoughtcrime.securesms.R
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Screen that allows someone to search and select a country code from a supported list of countries.
@@ -79,7 +79,7 @@ fun CountryCodeSelectScreen(
           Text(text = title, style = MaterialTheme.typography.titleLarge)
         },
         onNavigationClick = onDismissed,
-        navigationIcon = SignalIcons.X.imageVector,
+        navigationIcon = PirtchIcons.X.imageVector,
         navigationContentDescription = stringResource(CoreUiR.string.CloseButton__content_description)
       )
     }
@@ -238,7 +238,7 @@ private fun SearchBar(
       if (text.isNotEmpty()) {
         IconButton(onClick = { onSearch("") }) {
           Icon(
-            imageVector = SignalIcons.X.imageVector,
+            imageVector = PirtchIcons.X.imageVector,
             contentDescription = null
           )
         }
@@ -249,7 +249,7 @@ private fun SearchBar(
         }) {
           if (showKeyboard) {
             Icon(
-              imageVector = SignalIcons.Keyboard.imageVector,
+              imageVector = PirtchIcons.Keyboard.imageVector,
               contentDescription = null
             )
           } else {
@@ -278,7 +278,7 @@ private fun SearchBar(
       .focusRequester(focusRequester),
     visualTransformation = VisualTransformation.None,
     colors = TextFieldDefaults.colors(
-      // TODO move to SignalTheme
+      // TODO move to PirtchTheme
       focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
       unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
       disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,

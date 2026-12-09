@@ -1,9 +1,9 @@
 package org.thoughtcrime.securesms.migrations
 
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobs.CheckKeyTransparencyJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 /**
  * Clears all existing key transparency data
@@ -21,9 +21,9 @@ internal class ResetKeyTransparencyMigrationJob private constructor(parameters: 
   override fun getFactoryKey(): String = KEY
 
   override fun performMigration() {
-    SignalStore.account.distinguishedHead = null
-    SignalStore.misc.nextKeyTransparencyTime = 0
-    SignalDatabase.recipients.clearAllKeyTransparencyData()
+    PirtchStore.account.distinguishedHead = null
+    PirtchStore.misc.nextKeyTransparencyTime = 0
+    PirtchDatabase.recipients.clearAllKeyTransparencyData()
     CheckKeyTransparencyJob.enqueueIfNecessary(addDelay = false)
   }
 

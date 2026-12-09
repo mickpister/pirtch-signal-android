@@ -4,11 +4,11 @@ import android.view.View
 import androidx.core.view.WindowInsetsCompat
 import androidx.navigation.fragment.findNavController
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
-import org.signal.core.ui.activityViewModel
-import org.signal.core.ui.util.ViewUtil
-import org.signal.core.util.DimensionUnit
-import org.signal.core.util.concurrent.LifecycleDisposable
-import org.signal.donations.InAppPaymentType
+import org.pirtch.core.ui.activityViewModel
+import org.pirtch.core.ui.util.ViewUtil
+import org.pirtch.core.util.DimensionUnit
+import org.pirtch.core.util.concurrent.LifecycleDisposable
+import org.pirtch.donations.InAppPaymentType
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.DSLConfiguration
 import org.thoughtcrime.securesms.components.settings.DSLSettingsFragment
@@ -22,7 +22,7 @@ import org.thoughtcrime.securesms.util.SystemWindowInsetsSetter
 import org.thoughtcrime.securesms.util.adapter.mapping.MappingAdapter
 import org.thoughtcrime.securesms.util.navigation.safeNavigate
 import java.util.concurrent.TimeUnit
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Landing fragment for sending gifts.
@@ -76,7 +76,7 @@ class GiftFlowStartFragment : DSLSettingsFragment(
         title = DSLSettingsText.from(
           R.string.GiftFlowStartFragment__donate_for_a_friend,
           DSLSettingsText.CenterModifier,
-          DSLSettingsText.TextAppearanceModifier(CoreUiR.style.Signal_Text_Headline)
+          DSLSettingsText.TextAppearanceModifier(CoreUiR.style.Pirtch_Text_Headline)
         )
       )
 
@@ -84,7 +84,7 @@ class GiftFlowStartFragment : DSLSettingsFragment(
 
       val days = state.giftBadge?.duration?.let { TimeUnit.MILLISECONDS.toDays(it) } ?: 60L
       noPadTextPref(
-        title = DSLSettingsText.from(resources.getQuantityString(R.plurals.GiftFlowStartFragment__support_signal_by, days.toInt(), days), DSLSettingsText.CenterModifier)
+        title = DSLSettingsText.from(resources.getQuantityString(R.plurals.GiftFlowStartFragment__support_pirtch_by, days.toInt(), days), DSLSettingsText.CenterModifier)
       )
 
       space(DimensionUnit.DP.toPixels(16f).toInt())

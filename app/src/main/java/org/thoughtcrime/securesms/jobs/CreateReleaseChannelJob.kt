@@ -1,25 +1,25 @@
 package org.thoughtcrime.securesms.jobs
 
 import androidx.core.content.ContextCompat
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.avatar.Avatar
 import org.thoughtcrime.securesms.avatar.AvatarRenderer
 import org.thoughtcrime.securesms.avatar.Avatars
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.profiles.AvatarHelper
 import org.thoughtcrime.securesms.profiles.ProfileName
 import org.thoughtcrime.securesms.transport.RetryLaterException
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
- * Creates the Release Channel (Signal) recipient.
+ * Creates the Release Channel (Pirtch) recipient.
  */
 class CreateReleaseChannelJob private constructor(parameters: Parameters) : BaseJob(parameters) {
   companion object {
@@ -45,14 +45,14 @@ class CreateReleaseChannelJob private constructor(parameters: Parameters) : Base
   override fun onFailure() = Unit
 
   override fun onRun() {
-    if (!SignalStore.account.isRegistered) {
+    if (!PirtchStore.account.isRegistered) {
       Log.i(TAG, "Not registered, skipping.")
       return
     }
 
-    if (SignalStore.releaseChannel.releaseChannelRecipientId != null) {
-      val existingId = SignalStore.releaseChannel.releaseChannelRecipientId!!
-      val recipient = SignalDatabase.recipients.getRecord(existingId)
+    if (PirtchStore.releaseChannel.releaseChannelRecipientId != null) {
+      val existingId = PirtchStore.releaseChannel.releaseChannelRecipientId!!
+      val recipient = PirtchDatabase.recipients.getRecord(existingId)
 
       val hasServiceId = recipient.serviceId != null
       val hasE164 = recipient.e164 != null
@@ -62,24 +62,24 @@ class CreateReleaseChannelJob private constructor(parameters: Parameters) : Base
 
       if (hasServiceId || hasE164 || isGroup || isDistributionList || isCallLink) {
         Log.w(TAG, "Release channel recipient $existingId is not a valid release channel recipient (hasServiceId: $hasServiceId, hasE164: $hasE164, isGroup: $isGroup, isDistributionList: $isDistributionList, isCallLink: $isCallLink). Clearing and recreating.")
-        SignalStore.releaseChannel.clearReleaseChannelRecipientId()
+        PirtchStore.releaseChannel.clearReleaseChannelRecipientId()
       } else {
         Log.i(TAG, "Already created Release Channel recipient $existingId")
-        if (recipient.signalProfileAvatar.isNullOrEmpty() || !SignalStore.releaseChannel.hasUpdatedAvatar) {
-          SignalStore.releaseChannel.hasUpdatedAvatar = true
+        if (recipient.pirtchProfileAvatar.isNullOrEmpty() || !PirtchStore.releaseChannel.hasUpdatedAvatar) {
+          PirtchStore.releaseChannel.hasUpdatedAvatar = true
           setAvatar(recipient.id)
         }
         return
       }
     }
 
-    val recipients = SignalDatabase.recipients
+    val recipients = PirtchDatabase.recipients
 
     val releaseChannelId: RecipientId = recipients.insertReleaseChannelRecipient()
-    SignalStore.releaseChannel.setReleaseChannelRecipientId(releaseChannelId)
-    SignalStore.releaseChannel.hasUpdatedAvatar = true
+    PirtchStore.releaseChannel.setReleaseChannelRecipientId(releaseChannelId)
+    PirtchStore.releaseChannel.hasUpdatedAvatar = true
 
-    recipients.setProfileName(releaseChannelId, ProfileName.asGiven("Signal"))
+    recipients.setProfileName(releaseChannelId, ProfileName.asGiven("Pirtch"))
     recipients.setMuted(releaseChannelId, Long.MAX_VALUE)
     setAvatar(releaseChannelId)
   }
@@ -89,12 +89,12 @@ class CreateReleaseChannelJob private constructor(parameters: Parameters) : Base
     AvatarRenderer.renderAvatar(
       context,
       Avatar.Resource(
-        R.drawable.ic_signal_logo_large,
+        R.drawable.ic_pirtch_logo_large,
         Avatars.ColorPair(ContextCompat.getColor(context, R.color.notification_background_ultramarine), ContextCompat.getColor(context, CoreUiR.color.core_white), "")
       ),
       onAvatarRendered = { media ->
         AvatarHelper.setAvatar(context, id, AppDependencies.blobs.getStream(context, media.uri))
-        SignalDatabase.recipients.setProfileAvatar(id, "local")
+        PirtchDatabase.recipients.setProfileAvatar(id, "local")
         latch.countDown()
       },
       onRenderFailed = { t ->

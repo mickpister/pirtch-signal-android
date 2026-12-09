@@ -27,10 +27,10 @@ import assertk.assertions.isEmpty
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.ui.CoreUiDependenciesRule
+import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.ui.CoreUiDependenciesRule
-import org.signal.core.ui.compose.theme.SignalTheme
 import org.thoughtcrime.securesms.recipients.Recipient
 
 @RunWith(RobolectricTestRunner::class)
@@ -189,7 +189,7 @@ class AddGroupDetailsScreenTest {
     composeTestRule.setContent {
       // AvatarImage observes the live recipient outside of inspection mode, which needs the full app dependency graph.
       CompositionLocalProvider(LocalInspectionMode provides true) {
-        SignalTheme {
+        PirtchTheme {
           AddGroupDetailsScreen(state = state, onEvent = { emitted += it })
         }
       }

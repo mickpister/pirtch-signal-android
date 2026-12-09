@@ -7,9 +7,9 @@ import io.reactivex.rxjava3.core.Maybe
 import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.schedulers.Schedulers
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.contacts.paged.ContactSearchKey
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.DistributionListId
 import org.thoughtcrime.securesms.database.model.DistributionListRecord
 import org.thoughtcrime.securesms.database.model.IdentityRecord
@@ -90,10 +90,10 @@ class SafetyNumberBottomSheetRepository {
     return filterForDistributionLists(destinations).flatMapCompletable { distributionRecipients ->
       Completable.fromAction {
         distributionRecipients
-          .mapNotNull { SignalDatabase.distributionLists.getList(it.requireDistributionListId()) }
+          .mapNotNull { PirtchDatabase.distributionLists.getList(it.requireDistributionListId()) }
           .filter { it.members.contains(recipientId) }
           .forEach {
-            SignalDatabase.distributionLists.excludeFromStory(recipientId, it)
+            PirtchDatabase.distributionLists.excludeFromStory(recipientId, it)
             Stories.onStorySettingsChanged(it.id)
           }
       }
@@ -105,9 +105,9 @@ class SafetyNumberBottomSheetRepository {
    */
   fun removeAllFromStory(recipientIds: List<RecipientId>, distributionList: DistributionListId): Completable {
     return Completable.fromAction {
-      val record = SignalDatabase.distributionLists.getList(distributionList)
+      val record = PirtchDatabase.distributionLists.getList(distributionList)
       if (record != null) {
-        SignalDatabase.distributionLists.excludeAllFromStory(recipientIds, record)
+        PirtchDatabase.distributionLists.excludeAllFromStory(recipientIds, record)
         Stories.onStorySettingsChanged(distributionList)
       }
     }.subscribeOn(Schedulers.io())
@@ -133,7 +133,7 @@ class SafetyNumberBottomSheetRepository {
   }
 
   private fun observeDistributionList(recipient: Recipient): Observable<DistributionListRecord> {
-    return Recipient.observable(recipient.id).map { SignalDatabase.distributionLists.getList(it.requireDistributionListId())!! }
+    return Recipient.observable(recipient.id).map { PirtchDatabase.distributionLists.getList(it.requireDistributionListId())!! }
   }
 
   private fun getDistributionLists(destinations: List<ContactSearchKey.RecipientSearchKey>): Observable<List<DistributionListRecord>> {

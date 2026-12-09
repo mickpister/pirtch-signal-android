@@ -5,8 +5,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import androidx.annotation.WorkerThread
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import java.util.concurrent.TimeUnit
 
@@ -29,7 +29,7 @@ class DeletedCallEventManager(
 
   @WorkerThread
   override fun getNextClosestEvent(): Event? {
-    val oldestTimestamp = SignalDatabase.calls.getOldestDeletionTimestamp()
+    val oldestTimestamp = PirtchDatabase.calls.getOldestDeletionTimestamp()
     if (oldestTimestamp <= 0) return null
 
     val timeSinceSend = System.currentTimeMillis() - oldestTimestamp
@@ -42,7 +42,7 @@ class DeletedCallEventManager(
   @WorkerThread
   override fun executeEvent(event: Event) {
     val threshold = System.currentTimeMillis() - CALL_EVENT_DELETION_LIFESPAN
-    val deletes = SignalDatabase.calls.deleteCallEventsDeletedBefore(threshold)
+    val deletes = PirtchDatabase.calls.deleteCallEventsDeletedBefore(threshold)
     Log.i(TAG, "Deleted $deletes call events before $threshold")
   }
 

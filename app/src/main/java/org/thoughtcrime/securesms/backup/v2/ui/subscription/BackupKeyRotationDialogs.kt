@@ -7,14 +7,14 @@ package org.thoughtcrime.securesms.backup.v2.ui.subscription
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.Previews
 import org.thoughtcrime.securesms.R
 
 /**
  * Dialogs shared by every entry point that can rotate the user's recovery key, namely the backup key display flow and
- * the Signal Login details screen.
+ * the Pirtch Login details screen.
  */
 
 /**

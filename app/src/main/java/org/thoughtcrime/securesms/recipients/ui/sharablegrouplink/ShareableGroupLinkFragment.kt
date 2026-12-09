@@ -3,9 +3,9 @@ package org.thoughtcrime.securesms.recipients.ui.sharablegrouplink
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.signal.chatsettings.screens.sharablegrouplink.ShareableGroupLinkScreen
-import org.signal.core.ui.compose.ComposeFragment
-import org.signal.core.ui.viewModel
+import org.pirtch.chatsettings.screens.sharablegrouplink.ShareableGroupLinkScreen
+import org.pirtch.core.ui.compose.ComposeFragment
+import org.pirtch.core.ui.viewModel
 import org.thoughtcrime.securesms.groups.GroupId
 
 /**

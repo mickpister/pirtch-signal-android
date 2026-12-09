@@ -4,9 +4,9 @@ import com.bumptech.glide.load.EncodeStrategy
 import com.bumptech.glide.load.Options
 import com.bumptech.glide.load.ResourceEncoder
 import com.bumptech.glide.load.engine.Resource
-import org.signal.apng.ApngDecoder
-import org.signal.core.util.logging.Log.tag
-import org.signal.core.util.logging.Log.w
+import org.pirtch.apng.ApngDecoder
+import org.pirtch.core.util.logging.Log.tag
+import org.pirtch.core.util.logging.Log.w
 import java.io.File
 import java.io.IOException
 

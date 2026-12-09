@@ -42,12 +42,12 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Rows
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.Scaffolds
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.database.LogDatabase.IssueTable.IssueRecord
 import org.thoughtcrime.securesms.database.model.IssuePriority
@@ -69,7 +69,7 @@ fun InternalIssuesScreen(
   Scaffolds.Settings(
     title = "App Issues",
     onNavigationClick = onBack,
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = PirtchIcons.ArrowStart.imageVector,
     snackbarHost = {},
     actions = {
       if (state.names.isNotEmpty()) {
@@ -80,7 +80,7 @@ fun InternalIssuesScreen(
           Icon(painter = painterResource(R.drawable.symbol_list_bullet_24), contentDescription = "Sort")
         }
         IconButton(onClick = { showClearDialog = true }) {
-          Icon(painter = SignalIcons.Trash.painter, contentDescription = "Clear")
+          Icon(painter = PirtchIcons.Trash.painter, contentDescription = "Clear")
         }
       }
     }
@@ -221,7 +221,7 @@ private fun SelectionRow(
     )
     if (selected) {
       Icon(
-        painter = SignalIcons.Check.painter,
+        painter = PirtchIcons.Check.painter,
         contentDescription = null,
         tint = MaterialTheme.colorScheme.primary
       )

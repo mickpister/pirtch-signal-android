@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.backup.v2.database
 
-import org.signal.core.models.database.AttachmentId
+import org.pirtch.core.models.database.AttachmentId
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.database.AttachmentTable
 

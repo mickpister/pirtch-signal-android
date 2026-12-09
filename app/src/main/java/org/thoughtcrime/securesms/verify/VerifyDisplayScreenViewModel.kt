@@ -20,20 +20,20 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.rx3.asFlow
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.logging.Log
 import org.signal.libsignal.protocol.IdentityKey
 import org.signal.libsignal.protocol.fingerprint.Fingerprint
 import org.signal.libsignal.protocol.fingerprint.NumericFingerprintGenerator
 import org.thoughtcrime.securesms.crypto.ProfileKeyUtil
 import org.thoughtcrime.securesms.crypto.ReentrantSessionLock
 import org.thoughtcrime.securesms.database.IdentityTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.MultiDeviceVerifiedUpdateJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.LiveRecipient
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
@@ -83,14 +83,14 @@ class VerifyDisplayScreenViewModel(
     if (recipient.get().e164.isEmpty ||
       recipient.get().aci.isEmpty ||
       ProfileKeyUtil.profileKeyOrNull(recipient.get().profileKey) == null ||
-      SignalStore.misc.hasKeyTransparencyFailure
+      PirtchStore.misc.hasKeyTransparencyFailure
     ) {
       internalState.update { it.copy(automaticVerificationStatus = AutomaticVerificationStatus.UNAVAILABLE_PERMANENT) }
     }
   }
 
   fun setSeenEducationSheet() {
-    SignalStore.uiHints.setSeenVerifyAutomaticallySheet()
+    PirtchStore.uiHints.setSeenVerifyAutomaticallySheet()
     internalState.update { it.copy(shouldDisplayVerifyAutomaticallyEducationSheet = false) }
   }
 
@@ -142,7 +142,7 @@ class VerifyDisplayScreenViewModel(
   }
 
   fun verifyAutomatically(canRetry: Boolean = true) {
-    viewModelScope.launch(SignalDispatchers.IO) {
+    viewModelScope.launch(PirtchDispatchers.IO) {
       if (internalState.value.automaticVerificationStatus == AutomaticVerificationStatus.UNAVAILABLE_PERMANENT || !isActive) {
         return@launch
       }
@@ -166,8 +166,8 @@ class VerifyDisplayScreenViewModel(
 
         VerifySafetyNumberRepository.VerifyResult.CorruptedFailure -> {
           Log.w(TAG, "KT store was corrupted. Clearing everything and starting again.")
-          SignalStore.account.distinguishedHead = null
-          SignalDatabase.recipients.setKeyTransparencyData(recipient.get().requireAci(), null)
+          PirtchStore.account.distinguishedHead = null
+          PirtchDatabase.recipients.setKeyTransparencyData(recipient.get().requireAci(), null)
           if (canRetry) {
             verifyAutomatically(canRetry = false)
           } else {
@@ -184,7 +184,7 @@ class VerifyDisplayScreenViewModel(
   }
 
   private fun initializeFingerprints() {
-    SignalExecutors.UNBOUNDED.execute {
+    PirtchExecutors.UNBOUNDED.execute {
       val resolved = recipient.resolve()
 
       val generator = NumericFingerprintGenerator(5200)
@@ -192,7 +192,7 @@ class VerifyDisplayScreenViewModel(
       var aciFingerprint: SafetyNumberFingerprint? = null
 
       if (resolved.aci.isPresent) {
-        val localIdentifier = SignalStore.account.requireAci().toByteArray()
+        val localIdentifier = PirtchStore.account.requireAci().toByteArray()
         val remoteIdentifier = resolved.requireAci().toByteArray()
         val version = 2
         aciFingerprint = SafetyNumberFingerprint(version, localIdentifier, localIdentity, remoteIdentifier, remoteIdentity, generator.createFor(version, localIdentifier, localIdentity, remoteIdentifier, remoteIdentity))
@@ -208,7 +208,7 @@ class VerifyDisplayScreenViewModel(
     val recipientId: RecipientId = recipientId
     val context: Context = AppDependencies.application
 
-    SignalExecutors.BOUNDED.execute {
+    PirtchExecutors.BOUNDED.execute {
       val resolved = recipient.resolve()
       if (resolved.aci.isEmpty) {
         Log.w(TAG, "Cannot update safety number verification -- recipient has no ACI")

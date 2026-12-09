@@ -1,9 +1,9 @@
 package org.thoughtcrime.securesms.util
 
-import org.signal.core.models.ServiceId
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.recipients.Recipient
-import org.whispersystems.signalservice.api.push.SignalServiceAddress
+import org.whispersystems.pirtchservice.api.push.PirtchServiceAddress
 
 /**
  * A list of Recipients, but with some helpful methods for retrieving them by various properties. Uses lazy properties to ensure that it will be as performant
@@ -23,7 +23,7 @@ class RecipientAccessList(private val recipients: List<Recipient>) : List<Recipi
       .associateBy { it.requireE164() }
   }
 
-  fun requireByAddress(address: SignalServiceAddress): Recipient {
+  fun requireByAddress(address: PirtchServiceAddress): Recipient {
     if (byServiceId.containsKey(address.serviceId)) {
       return byServiceId[address.serviceId]!!
     } else if (address.number.isPresent && byE164.containsKey(address.number.get())) {
@@ -33,7 +33,7 @@ class RecipientAccessList(private val recipients: List<Recipient>) : List<Recipi
     }
   }
 
-  fun requireIdByAddress(address: SignalServiceAddress): RecipientId {
+  fun requireIdByAddress(address: PirtchServiceAddress): RecipientId {
     return requireByAddress(address).id
   }
 }

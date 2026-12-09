@@ -47,16 +47,16 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import kotlinx.coroutines.launch
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.ComposeFragment
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Dividers
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.Texts
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.ui.util.SpanUtil
-import org.signal.core.ui.viewModel
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.ComposeFragment
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Dividers
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Texts
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.ui.util.SpanUtil
+import org.pirtch.core.ui.viewModel
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.app.subscription.donate.transfer.DonationTransferTestTags
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
@@ -155,12 +155,12 @@ fun BankTransferScreen(
             Modifier.padding(end = 16.dp)
           ) {
             Icon(
-              painter = SignalIcons.ArrowStart.painter,
+              painter = PirtchIcons.ArrowStart.painter,
               contentDescription = null
             )
           }
         },
-        colors = if (listState.canScrollBackward) TopAppBarDefaults.topAppBarColors(containerColor = SignalTheme.colors.colorSurface2) else TopAppBarDefaults.topAppBarColors()
+        colors = if (listState.canScrollBackward) TopAppBarDefaults.topAppBarColors(containerColor = PirtchTheme.colors.colorSurface2) else TopAppBarDefaults.topAppBarColors()
       )
     }
   ) { paddingValues ->
@@ -186,7 +186,7 @@ fun BankTransferScreen(
             modifier = Modifier
               .size(72.dp)
               .background(
-                SignalTheme.colors.colorSurface2,
+                PirtchTheme.colors.colorSurface2,
                 CircleShape
               )
               .padding(18.dp)

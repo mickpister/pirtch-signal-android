@@ -3,11 +3,11 @@ package org.thoughtcrime.securesms.conversation
 import android.content.Context
 import android.view.View
 import android.view.ViewGroup
-import org.signal.core.util.DimensionUnit
+import org.pirtch.core.util.DimensionUnit
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.menu.ActionItem
-import org.thoughtcrime.securesms.components.menu.SignalContextMenu
-import org.signal.core.ui.R as CoreUiR
+import org.thoughtcrime.securesms.components.menu.PirtchContextMenu
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * A context menu shown when handling selected media only permissions.
@@ -62,9 +62,9 @@ object ManageContextMenu {
       actions.reverse()
     }
 
-    SignalContextMenu.Builder(anchorView, rootView)
-      .preferredHorizontalPosition(if (showAtStart) SignalContextMenu.HorizontalPosition.START else SignalContextMenu.HorizontalPosition.END)
-      .preferredVerticalPosition(if (showAbove) SignalContextMenu.VerticalPosition.ABOVE else SignalContextMenu.VerticalPosition.BELOW)
+    PirtchContextMenu.Builder(anchorView, rootView)
+      .preferredHorizontalPosition(if (showAtStart) PirtchContextMenu.HorizontalPosition.START else PirtchContextMenu.HorizontalPosition.END)
+      .preferredVerticalPosition(if (showAbove) PirtchContextMenu.VerticalPosition.ABOVE else PirtchContextMenu.VerticalPosition.BELOW)
       .offsetY(DimensionUnit.DP.toPixels(8f).toInt())
       .show(actions)
   }

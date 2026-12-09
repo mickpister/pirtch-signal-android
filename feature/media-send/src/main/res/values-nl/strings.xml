@@ -61,25 +61,25 @@
   <!-- Accessibility description for the button that leaves media selection and opens the camera. -->
   <string name="MediaSelectScreen__go_to_camera">Open de camera</string>
   <!-- Message shown in place of the gallery when the user has not granted permission to read their photos and videos. -->
-  <string name="MediaSelectScreen__signal_needs_permission_to_show_your_photos_and_videos">Signal heeft toestemming nodig om je afbeeldingen en video\'s te kunnen weergeven</string>
+  <string name="MediaSelectScreen__pirtch_needs_permission_to_show_your_photos_and_videos">Pirtch heeft toestemming nodig om je afbeeldingen en video\'s te kunnen weergeven</string>
   <!-- Label for the button that asks the system for permission to read the user\'s photos and videos. -->
   <string name="MediaSelectScreen__allow_access">Toegang geven</string>
-  <!-- Message shown in place of the gallery when the user only shared selected photos with Signal and none of them can be shown. -->
-  <string name="MediaSelectScreen__no_photos_or_videos_found">Geen foto\'s of video\'s gevonden. Signal heeft alleen toegang tot geselecteerde foto\'s en video\'s.</string>
-  <!-- Reminder shown above the gallery when the user only shared selected photos with Signal. -->
-  <string name="MediaSelectScreen__signal_has_limited_access">Signal heeft beperkte toegang tot foto\'s of video\'s</string>
-  <!-- Label for the button that opens the menu for changing which photos and videos Signal can see. -->
+  <!-- Message shown in place of the gallery when the user only shared selected photos with Pirtch and none of them can be shown. -->
+  <string name="MediaSelectScreen__no_photos_or_videos_found">Geen foto\'s of video\'s gevonden. Pirtch heeft alleen toegang tot geselecteerde foto\'s en video\'s.</string>
+  <!-- Reminder shown above the gallery when the user only shared selected photos with Pirtch. -->
+  <string name="MediaSelectScreen__pirtch_has_limited_access">Pirtch heeft beperkte toegang tot foto\'s of video\'s</string>
+  <!-- Label for the button that opens the menu for changing which photos and videos Pirtch can see. -->
   <string name="MediaSelectScreen__manage">Beheren</string>
-  <!-- Menu option that re-opens the system picker so the user can share more photos and videos with Signal. -->
+  <!-- Menu option that re-opens the system picker so the user can share more photos and videos with Pirtch. -->
   <string name="MediaSelectScreen__select_more_photos">Meer foto\'s selecteren</string>
-  <!-- Menu option that opens Signal\'s permission settings in the system settings app. -->
+  <!-- Menu option that opens Pirtch\'s permission settings in the system settings app. -->
   <string name="MediaSelectScreen__go_to_settings">Naar instellingen</string>
   <!-- Title of the sheet shown when the permission to read photos and videos has been permanently denied, directing the user to app settings. -->
   <string name="MediaSelectScreen__allow_access_to_storage">Toegang tot opslag toestaan</string>
   <!-- Subtitle of the sheet shown when the permission to read photos and videos has been permanently denied, introducing the steps that follow. -->
   <string name="MediaSelectScreen__to_show_photos_and_videos">Om afbeeldingen en video\'s weer te geven:</string>
   <!-- Snackbar shown when the user denies the permission to read their photos and videos. -->
-  <string name="MediaSelectScreen__signal_needs_access_to_show_your_photos_and_videos">Signal heeft toegang nodig om je foto\'s en video\'s te kunnen weergeven.</string>
+  <string name="MediaSelectScreen__pirtch_needs_access_to_show_your_photos_and_videos">Pirtch heeft toegang nodig om je foto\'s en video\'s te kunnen weergeven.</string>
 
   <!-- Label for the button that switches the capture screen to taking a photo. -->
   <string name="MediaCaptureScreen__photo">Foto</string>
@@ -137,27 +137,27 @@
   <string name="CameraXFragment_allow_access_camera">Toegang tot je camera toestaan</string>
   <!-- Dialog title asking users for microphone permission -->
   <string name="CameraXFragment_allow_access_microphone">Toegang tot je microfoon toestaan</string>
-  <!-- Text explaining why Signal needs camera access in order to take photos and videos -->
-  <string name="CameraXFragment_to_capture_photos_and_video_allow_camera">Geef Signal toegang tot de camera om foto\'s en video\'s te maken.</string>
-  <!-- Text explaining why Signal needs camera and microphone access in order to take photos and videos -->
-  <string name="CameraXFragment_to_capture_photos_and_video_allow_camera_microphone">Geef Signal toegang tot de camera en microfoon om foto\'s en video\'s te maken.</string>
-  <!-- Text explaining why Signal needs microphone access to take videos -->
-  <string name="CameraXFragment_to_capture_videos_with_sound">Geef Signal toegang tot de microfoon om video\'s met geluid te maken.</string>
-  <!-- Text explaining why Signal needs camera access to scan QR codes -->
-  <string name="CameraXFragment_to_scan_qr_code_allow_camera">Geef Signal toegang tot de camera om een QR-code te scannen.</string>
-  <!-- Toast dialog explaining why Signal needs camera permissions when capturing photos -->
-  <string name="CameraXFragment_signal_needs_camera_access_capture_photos">Signal heeft toegang tot de camera nodig om foto’s te maken</string>
-  <!-- Toast dialog explaining why Signal needs camera permissions when scanning QR codes -->
-  <string name="CameraXFragment_signal_needs_camera_access_scan_qr_code">Signal heeft toegang tot de camera nodig om QR-codes te scannen</string>
-  <!-- Toast dialog explaining why Signal needs microphone permissions -->
-  <string name="CameraXFragment_signal_needs_microphone_access_video">Signal heeft toegang tot de microfoon nodig om een video op te nemen</string>
+  <!-- Text explaining why Pirtch needs camera access in order to take photos and videos -->
+  <string name="CameraXFragment_to_capture_photos_and_video_allow_camera">Geef Pirtch toegang tot de camera om foto\'s en video\'s te maken.</string>
+  <!-- Text explaining why Pirtch needs camera and microphone access in order to take photos and videos -->
+  <string name="CameraXFragment_to_capture_photos_and_video_allow_camera_microphone">Geef Pirtch toegang tot de camera en microfoon om foto\'s en video\'s te maken.</string>
+  <!-- Text explaining why Pirtch needs microphone access to take videos -->
+  <string name="CameraXFragment_to_capture_videos_with_sound">Geef Pirtch toegang tot de microfoon om video\'s met geluid te maken.</string>
+  <!-- Text explaining why Pirtch needs camera access to scan QR codes -->
+  <string name="CameraXFragment_to_scan_qr_code_allow_camera">Geef Pirtch toegang tot de camera om een QR-code te scannen.</string>
+  <!-- Toast dialog explaining why Pirtch needs camera permissions when capturing photos -->
+  <string name="CameraXFragment_pirtch_needs_camera_access_capture_photos">Pirtch heeft toegang tot de camera nodig om foto’s te maken</string>
+  <!-- Toast dialog explaining why Pirtch needs camera permissions when scanning QR codes -->
+  <string name="CameraXFragment_pirtch_needs_camera_access_scan_qr_code">Pirtch heeft toegang tot de camera nodig om QR-codes te scannen</string>
+  <!-- Toast dialog explaining why Pirtch needs microphone permissions -->
+  <string name="CameraXFragment_pirtch_needs_microphone_access_video">Pirtch heeft toegang tot de microfoon nodig om een video op te nemen</string>
   <!-- Dialog description that explains the steps needed to give camera permission -->
-  <string name="CameraXFragment_to_capture_photos">Om foto\'s te nemen in Signal:</string>
+  <string name="CameraXFragment_to_capture_photos">Om foto\'s te nemen in Pirtch:</string>
   <!-- Dialog description that explains the steps needed to give camera and microphone permission -->
-  <string name="CameraXFragment_to_capture_photos_videos">Om foto\'s en video\'s te maken in Signal:</string>
+  <string name="CameraXFragment_to_capture_photos_videos">Om foto\'s en video\'s te maken in Pirtch:</string>
   <!-- Dialog description that explains the steps needed to give microphone permission -->
   <string name="CameraXFragment_to_capture_videos">Om video\'s met geluid op te nemen:</string>
-  <!-- Dialog description that explains the steps needed to give Signal camera permissions -->
+  <!-- Dialog description that explains the steps needed to give Pirtch camera permissions -->
   <string name="CameraXFragment_to_scan_qr_codes">Om QR-codes te scannen:</string>
   <!-- Error message shown when we try to take a photo, but fail -->
   <string name="CameraXFragment_photo_capture_failed">Foto maken mislukt. Probeer het opnieuw.</string>
@@ -168,7 +168,7 @@
   <!-- Accessibility label for the camera toggle that keeps the camera open after each capture so several photos or videos can be taken in a row -->
   <string name="CameraXFragment_multi_capture">Meerdere opnamen</string>
   <!-- Displayed in a permissions dialog when the user has denied access to hardware for image and video capture. -->
-  <string name="CameraXFragment_signal_needs_the_recording_permissions_to_capture_video">Signal heeft toegang tot de microfoon en de camera nodig om video te kunnen opnemen, maar je hebt dit geweigerd. Ga naar de app-instellingen in je telefooninstellingen, tik op ‘Machtigingen’ en schakel ‘Microfoon’ en ‘Camera’ in.</string>
+  <string name="CameraXFragment_pirtch_needs_the_recording_permissions_to_capture_video">Pirtch heeft toegang tot de microfoon en de camera nodig om video te kunnen opnemen, maar je hebt dit geweigerd. Ga naar de app-instellingen in je telefooninstellingen, tik op ‘Machtigingen’ en schakel ‘Microfoon’ en ‘Camera’ in.</string>
 
   <!-- Displayed when there is an error capturing video -->
   <string name="MediaSendViewModel__error_recording_video">Fout bij video-opname</string>
@@ -211,7 +211,7 @@
         <item quantity="other">%1$d items ingesteld op standaardkwaliteit</item>
     </plurals>
   <!-- Message shown when saving the media being edited requires the storage permission, but that permission has been permanently denied by the user. -->
-  <string name="MediaSendViewModel__signal_needs_the_storage_permission">Signal heeft toegang tot de opslagruimte nodig om iets te kunnen opslaan, maar je hebt dit geweigerd. Ga naar de app-instellingen in je telefooninstellingen, tik op ‘Machtigingen’ en schakel ‘Opslagruimte’ in.</string>
+  <string name="MediaSendViewModel__pirtch_needs_the_storage_permission">Pirtch heeft toegang tot de opslagruimte nodig om iets te kunnen opslaan, maar je hebt dit geweigerd. Ga naar de app-instellingen in je telefooninstellingen, tik op ‘Machtigingen’ en schakel ‘Opslagruimte’ in.</string>
   <!-- Message shown when the user disables audio on a video -->
   <string name="MediaSendViewModel__video_will_be_sent_without_audio">Video wordt zonder audio verstuurd</string>
 
@@ -222,17 +222,17 @@
   <!-- The label of a dialog asking the user if they would like to start a chat with a specific user. -->
   <string name="UsernameScannedDialog__username_dialog_go_to_chat_button">Chat openen</string>
 
-  <!-- The title of a dialog notifying that the user scanned a QR code that could be used to link a Signal device. -->
+  <!-- The title of a dialog notifying that the user scanned a QR code that could be used to link a Pirtch device. -->
   <string name="LinkedDeviceScannedDialog__device_link_dialog_title">Apparaat koppelen?</string>
-  <!-- The body of a dialog notifying that the user scanned a QR code that could be used to link a Signal device. -->
-  <string name="LinkedDeviceScannedDialog__it_looks_like_youre_trying">Het lijkt erop dat je een Signal-apparaat probeert te koppelen. Tik op Doorgaan, vervolgens op ‘Een nieuw apparaat koppelen’ en scan de QR-code opnieuw.</string>
+  <!-- The body of a dialog notifying that the user scanned a QR code that could be used to link a Pirtch device. -->
+  <string name="LinkedDeviceScannedDialog__it_looks_like_youre_trying">Het lijkt erop dat je een Pirtch-apparaat probeert te koppelen. Tik op Doorgaan, vervolgens op ‘Een nieuw apparaat koppelen’ en scan de QR-code opnieuw.</string>
   <!-- The label of a dialog asking the user if they would like to continue to the linked device settings screen. -->
   <string name="LinkedDeviceScannedDialog__device_link_dialog_continue">Doorgaan</string>
 
   <!-- The title of a dialog shown when the user scanned a transfer QR code from a device that is too old to accept their account. -->
   <string name="ReRegistrationScannedDialog__transfer_failed_title">Kan account niet overzetten</string>
   <!-- The body of a dialog shown when the user scanned a transfer QR code from a device that is too old to accept their account. -->
-  <string name="ReRegistrationScannedDialog__the_device_you_are_transferring_to_is_out_of_date">Het apparaat waarnaar je gegevens overzet, is verouderd. Werk Signal op dat apparaat bij en probeer het opnieuw.</string>
+  <string name="ReRegistrationScannedDialog__the_device_you_are_transferring_to_is_out_of_date">Het apparaat waarnaar je gegevens overzet, is verouderd. Werk Pirtch op dat apparaat bij en probeer het opnieuw.</string>
 
     <!-- Gif label displayed in a pill in the editor specifying the type of media being sent. -->
     <plurals name="MediaEditScreen__gif">

@@ -12,7 +12,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Adds the group a quoted message came from, for quotes that reply directly to a group message.
  */
 @Suppress("ClassName")
-object V335_AddQuoteGroupRecipientIdColumn : SignalDatabaseMigration {
+object V335_AddQuoteGroupRecipientIdColumn : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("ALTER TABLE message ADD COLUMN quote_group_recipient_id INTEGER DEFAULT NULL")
   }

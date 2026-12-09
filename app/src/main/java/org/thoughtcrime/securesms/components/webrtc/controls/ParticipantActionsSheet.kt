@@ -29,18 +29,18 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.toLiveData
 import io.reactivex.rxjava3.core.BackpressureStrategy
 import io.reactivex.rxjava3.core.Observable
-import org.signal.core.ui.compose.AllNightPreviews
-import org.signal.core.ui.compose.Dividers
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Rows
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.horizontalGutters
+import org.pirtch.core.ui.compose.AllNightPreviews
+import org.pirtch.core.ui.compose.Dividers
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.horizontalGutters
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.AvatarImageView
 import org.thoughtcrime.securesms.events.CallParticipant
 import org.thoughtcrime.securesms.recipients.Recipient
-import org.thoughtcrime.securesms.util.SignalE164Util
-import org.signal.core.ui.R as CoreUiR
+import org.thoughtcrime.securesms.util.PirtchE164Util
+import org.pirtch.core.ui.R as CoreUiR
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -121,7 +121,7 @@ private fun ParticipantActionsSheetContent(
 
     Rows.TextRow(
       text = stringResource(id = R.string.CallParticipantSheet__remove_from_call),
-      icon = SignalIcons.MinusCircle.painter,
+      icon = PirtchIcons.MinusCircle.painter,
       onClick = {
         onRemoveFromCall(callParticipant)
         onDismiss()
@@ -192,7 +192,7 @@ private fun ParticipantHeader(recipient: Recipient) {
     if (recipient.shouldShowE164) {
       Spacer(modifier = Modifier.size(2.dp))
       Text(
-        text = SignalE164Util.prettyPrint(recipient.requireE164()),
+        text = PirtchE164Util.prettyPrint(recipient.requireE164()),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant
       )

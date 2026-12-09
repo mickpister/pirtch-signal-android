@@ -27,25 +27,25 @@ import org.junit.BeforeClass
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.models.database.AttachmentId
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.database.AttachmentId
 import org.thoughtcrime.securesms.backup.ArchiveUploadProgress.ArchiveBackupProgressListener
 import org.thoughtcrime.securesms.database.AttachmentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.ArchiveCommitAttachmentDeletesJob
 import org.thoughtcrime.securesms.jobs.ArchiveThumbnailUploadJob
 import org.thoughtcrime.securesms.jobs.BackupMessagesJob
 import org.thoughtcrime.securesms.jobs.UploadAttachmentToArchiveJob
 import org.thoughtcrime.securesms.keyvalue.BackupValues
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.keyvalue.protos.ArchiveUploadProgressState
 import org.thoughtcrime.securesms.keyvalue.protos.ArchiveUploadProgressState.BackupPhase
 import org.thoughtcrime.securesms.keyvalue.protos.ArchiveUploadProgressState.State
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
-import org.thoughtcrime.securesms.util.SignalLocalMetrics
-import org.whispersystems.signalservice.api.messages.AttachmentTransferProgress
+import org.thoughtcrime.securesms.util.PirtchLocalMetrics
+import org.whispersystems.pirtchservice.api.messages.AttachmentTransferProgress
 import java.util.concurrent.atomic.AtomicReference
 
 @RunWith(RobolectricTestRunner::class)
@@ -69,36 +69,36 @@ class ArchiveUploadProgressTest {
     fun setUpClass() {
       backup = mockk(relaxUnitFun = true)
       attachments = mockk(relaxed = true)
-      val signalDatabase = mockk<SignalDatabase>(relaxed = true)
+      val pirtchDatabase = mockk<PirtchDatabase>(relaxed = true)
 
-      mockkObject(SignalStore)
-      every { SignalStore.backup } returns backup
+      mockkObject(PirtchStore)
+      every { PirtchStore.backup } returns backup
       every { backup.archiveUploadState } answers { storedState }
       every { backup.archiveUploadState = any() } answers { storedState = firstArg() }
       every { backup.backsUpMedia } answers { backsUpMedia }
       every { backup.finishedInitialBackup } answers { finishedInitialBackup }
 
-      mockkObject(SignalDatabase)
-      every { SignalDatabase.instance } returns signalDatabase
-      every { signalDatabase.attachmentTable } returns attachments
+      mockkObject(PirtchDatabase)
+      every { PirtchDatabase.instance } returns pirtchDatabase
+      every { pirtchDatabase.attachmentTable } returns attachments
       every { attachments.getPendingArchiveUploadBytes() } answers { pendingArchiveUploadBytes }
 
       mockkObject(BackupMessagesJob.Companion)
       every { BackupMessagesJob.enqueue() } just Runs
       every { BackupMessagesJob.cancel() } just Runs
 
-      mockkStatic(SignalLocalMetrics.ArchiveAttachmentUpload::class)
-      every { SignalLocalMetrics.ArchiveAttachmentUpload.start(any()) } just Runs
-      every { SignalLocalMetrics.ArchiveAttachmentUpload.end(any()) } just Runs
+      mockkStatic(PirtchLocalMetrics.ArchiveAttachmentUpload::class)
+      every { PirtchLocalMetrics.ArchiveAttachmentUpload.start(any()) } just Runs
+      every { PirtchLocalMetrics.ArchiveAttachmentUpload.end(any()) } just Runs
     }
 
     @AfterClass
     @JvmStatic
     fun tearDownClass() {
-      unmockkObject(SignalStore)
-      unmockkObject(SignalDatabase)
+      unmockkObject(PirtchStore)
+      unmockkObject(PirtchDatabase)
       unmockkObject(BackupMessagesJob.Companion)
-      unmockkStatic(SignalLocalMetrics.ArchiveAttachmentUpload::class)
+      unmockkStatic(PirtchLocalMetrics.ArchiveAttachmentUpload::class)
     }
   }
 
@@ -325,7 +325,7 @@ class ArchiveUploadProgressTest {
     val attachmentId = AttachmentId(1)
     ArchiveUploadProgress.onAttachmentStarted(attachmentId, sizeBytes = 500)
 
-    verify { SignalLocalMetrics.ArchiveAttachmentUpload.start(attachmentId) }
+    verify { PirtchLocalMetrics.ArchiveAttachmentUpload.start(attachmentId) }
     assertThat(attachmentProgressMap().containsKey(attachmentId)).isTrue()
   }
 
@@ -351,7 +351,7 @@ class ArchiveUploadProgressTest {
     ArchiveUploadProgress.onAttachmentStarted(attachmentId, sizeBytes = 500)
     ArchiveUploadProgress.onAttachmentFinished(attachmentId)
 
-    verify { SignalLocalMetrics.ArchiveAttachmentUpload.end(attachmentId) }
+    verify { PirtchLocalMetrics.ArchiveAttachmentUpload.end(attachmentId) }
     assertThat(attachmentProgressMap().containsKey(attachmentId)).isFalse()
   }
 

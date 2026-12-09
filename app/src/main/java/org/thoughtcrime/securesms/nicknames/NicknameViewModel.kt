@@ -15,10 +15,10 @@ import io.reactivex.rxjava3.schedulers.Schedulers
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.BreakIteratorCompat
-import org.signal.core.util.isNotNullOrBlank
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.BreakIteratorCompat
+import org.pirtch.core.util.isNotNullOrBlank
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.profiles.ProfileName
 import org.thoughtcrime.securesms.recipients.Recipient
 
@@ -98,7 +98,7 @@ class NicknameViewModel(
       internalState.value = state.value.copy(formState = NicknameState.FormState.SAVING)
 
       withContext(Dispatchers.Default) {
-        SignalDatabase.recipients.setNicknameAndNote(
+        PirtchDatabase.recipients.setNicknameAndNote(
           recipientId,
           ProfileName.EMPTY,
           ""
@@ -116,7 +116,7 @@ class NicknameViewModel(
       internalState.value = stateSnapshot
 
       withContext(Dispatchers.Default) {
-        SignalDatabase.recipients.setNicknameAndNote(
+        PirtchDatabase.recipients.setNicknameAndNote(
           recipientId,
           ProfileName.fromParts(stateSnapshot.firstName, stateSnapshot.lastName),
           stateSnapshot.note

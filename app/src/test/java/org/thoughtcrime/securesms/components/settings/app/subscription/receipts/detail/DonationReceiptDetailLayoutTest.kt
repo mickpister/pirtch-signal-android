@@ -6,13 +6,13 @@
 package org.thoughtcrime.securesms.components.settings.app.subscription.receipts.detail
 
 import org.junit.Test
-import org.signal.core.ui.SignalLayoutStressTest
-import org.signal.core.util.money.FiatMoney
+import org.pirtch.core.ui.PirtchLayoutStressTest
+import org.pirtch.core.util.money.FiatMoney
 import org.thoughtcrime.securesms.database.model.InAppPaymentReceiptRecord
 import java.math.BigDecimal
 import java.util.Currency
 
-class DonationReceiptDetailLayoutTest : SignalLayoutStressTest() {
+class DonationReceiptDetailLayoutTest : PirtchLayoutStressTest() {
 
   private val largeGift = DonationReceiptDetailState(
     inAppPaymentReceiptRecord = InAppPaymentReceiptRecord(

@@ -7,18 +7,18 @@ package org.thoughtcrime.securesms.ratelimit
 
 import android.content.Context
 import androidx.annotation.WorkerThread
-import org.signal.core.util.eventbus.EventBus
-import org.signal.core.util.logging.Log
-import org.signal.network.NetworkResult
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.eventbus.EventBus
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.NetworkResult
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.ParentStoryId
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.SubmitRateLimitPushChallengeJob.SuccessEvent
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.notifications.v2.ConversationId
 import org.thoughtcrime.securesms.recipients.Recipient
-import org.whispersystems.signalservice.api.push.exceptions.ProofRequiredException
+import org.whispersystems.pirtchservice.api.push.exceptions.ProofRequiredException
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
@@ -55,15 +55,15 @@ object ProofRequiredExceptionHandler {
 
     if (messageId > 0) {
       Log.w(TAG, "[Proof Required] Marking message as rate-limited. (id: $messageId, thread: $threadId)")
-      SignalDatabase.messages.markAsRateLimited(messageId)
+      PirtchDatabase.messages.markAsRateLimited(messageId)
     }
 
     if (ProofRequiredException.Option.CAPTCHA in proofRequired.options) {
       Log.i(TAG, "[Proof Required] CAPTCHA required.")
-      SignalStore.rateLimit.markNeedsRecaptcha(proofRequired.token)
+      PirtchStore.rateLimit.markNeedsRecaptcha(proofRequired.token)
 
       if (recipient != null && messageId > -1L) {
-        val groupReply: ParentStoryId.GroupReply? = SignalDatabase.messages.getParentStoryIdForGroupReply(messageId)
+        val groupReply: ParentStoryId.GroupReply? = PirtchDatabase.messages.getParentStoryIdForGroupReply(messageId)
         AppDependencies.messageNotifier.notifyProofRequired(context, recipient, ConversationId.fromThreadAndReply(threadId, groupReply))
       } else {
         Log.w(TAG, "[Proof Required] No recipient! Couldn't notify.")
@@ -78,7 +78,7 @@ object ProofRequiredExceptionHandler {
    */
   @WorkerThread
   fun tryPushChallenge(): PushChallengeResult {
-    return when (val result = SignalNetwork.rateLimitChallengeApi.requestPushChallenge()) {
+    return when (val result = PirtchNetwork.rateLimitChallengeApi.requestPushChallenge()) {
       is NetworkResult.Success -> {
         Log.i(TAG, "[Proof Required] Successfully requested a challenge. Waiting up to $PUSH_CHALLENGE_TIMEOUT ms.")
         if (PushChallengeRequest(PUSH_CHALLENGE_TIMEOUT).blockUntilSuccess()) {

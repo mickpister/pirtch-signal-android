@@ -9,19 +9,19 @@
     android:paddingHorizontal="16dp"
     android:layout_marginVertical="8dp"
     android:layout_marginEnd="16dp"
-    android:backgroundTint="@color/signal_colorSurfaceVariant"
+    android:backgroundTint="@color/pirtch_colorSurfaceVariant"
     android:background="@drawable/rounded_rectangle_surface_variant" >
 
     <org.thoughtcrime.securesms.components.emoji.EmojiTextView
         android:id="@+id/name"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        style="@style/Signal.Text.LabelLarge"
+        style="@style/Pirtch.Text.LabelLarge"
         tools:text="All chats" />
 
     <TextView
         android:id="@+id/unread_count"
-        style="@style/Signal.Text.LabelSmall"
+        style="@style/Pirtch.Text.LabelSmall"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="4dp"
@@ -32,7 +32,7 @@
         android:gravity="center"
         android:paddingHorizontal="4dp"
         android:paddingVertical="2dp"
-        android:textColor="@color/signal_colorBackground"
+        android:textColor="@color/pirtch_colorBackground"
         tools:text="4" />
 
 </LinearLayout>

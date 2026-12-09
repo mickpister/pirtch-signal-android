@@ -3,10 +3,10 @@ package org.thoughtcrime.securesms.jobs;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.logging.Log;
-import org.signal.remoteconfig.RemoteConfig;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.remoteconfig.RemoteConfig;
 import org.thoughtcrime.securesms.database.PaymentTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.jobmanager.JsonJobData;
 import org.thoughtcrime.securesms.jobmanager.Job;
@@ -16,7 +16,7 @@ import org.thoughtcrime.securesms.payments.FailureReason;
 import org.thoughtcrime.securesms.payments.PaymentTransactionId;
 import org.thoughtcrime.securesms.payments.Payments;
 import org.thoughtcrime.securesms.payments.Wallet;
-import org.signal.network.exceptions.NonSuccessfulResponseCodeException;
+import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException;
 
 import java.io.IOException;
 import java.util.Objects;
@@ -53,7 +53,7 @@ public final class PaymentTransactionCheckJob extends BaseJob {
 
   @Override
   protected void onRun() throws Exception {
-    PaymentTable paymentDatabase = SignalDatabase.payments();
+    PaymentTable paymentDatabase = PirtchDatabase.payments();
 
     PaymentTable.PaymentTransaction payment = paymentDatabase.getPayment(uuid);
 

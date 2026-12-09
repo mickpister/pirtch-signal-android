@@ -35,33 +35,33 @@ import androidx.core.os.bundleOf
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.reactivex.rxjava3.kotlin.subscribeBy
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.BottomSheets
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.ComposeBottomSheetDialogFragment
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Dividers
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Rows
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.util.Util
-import org.signal.core.util.concurrent.LifecycleDisposable
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.BottomSheets
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.ComposeBottomSheetDialogFragment
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Dividers
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.concurrent.LifecycleDisposable
+import org.pirtch.core.util.logging.Log
 import org.signal.ringrtc.CallLinkState
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.calls.YouAreAlreadyInACallSnackbar.YouAreAlreadyInACallSnackbar
 import org.thoughtcrime.securesms.calls.links.CallLinks
 import org.thoughtcrime.securesms.calls.links.EditCallLinkNameDialogFragment
-import org.thoughtcrime.securesms.calls.links.SignalCallRow
+import org.thoughtcrime.securesms.calls.links.PirtchCallRow
 import org.thoughtcrime.securesms.database.CallLinkTable
 import org.thoughtcrime.securesms.service.webrtc.links.CallLinkRoomId
 import org.thoughtcrime.securesms.service.webrtc.links.CreateCallLinkResult
-import org.thoughtcrime.securesms.service.webrtc.links.SignalCallLinkState
+import org.thoughtcrime.securesms.service.webrtc.links.PirtchCallLinkState
 import org.thoughtcrime.securesms.service.webrtc.links.UpdateCallLinkResult
 import org.thoughtcrime.securesms.sharing.v2.ShareActivity
 import org.thoughtcrime.securesms.util.CommunicationActions
 import java.time.Instant
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Bottom sheet for creating call links
@@ -97,7 +97,7 @@ class CreateCallLinkBottomSheetDialogFragment : ComposeBottomSheetDialogFragment
       onJoinClicked = this@CreateCallLinkBottomSheetDialogFragment::onJoinClicked,
       onAddACallNameClicked = this@CreateCallLinkBottomSheetDialogFragment::onAddACallNameClicked,
       onApproveAllMembersChanged = this@CreateCallLinkBottomSheetDialogFragment::setApproveAllMembers,
-      onShareViaSignalClicked = this@CreateCallLinkBottomSheetDialogFragment::onShareViaSignalClicked,
+      onShareViaPirtchClicked = this@CreateCallLinkBottomSheetDialogFragment::onShareViaPirtchClicked,
       onCopyLinkClicked = this@CreateCallLinkBottomSheetDialogFragment::onCopyLinkClicked,
       onShareLinkClicked = this@CreateCallLinkBottomSheetDialogFragment::onShareLinkClicked,
       onDoneClicked = this@CreateCallLinkBottomSheetDialogFragment::onDoneClicked,
@@ -155,14 +155,14 @@ class CreateCallLinkBottomSheetDialogFragment : ComposeBottomSheetDialogFragment
     }, onError = this::handleError)
   }
 
-  private fun onShareViaSignalClicked() {
+  private fun onShareViaPirtchClicked() {
     lifecycleDisposable += viewModel.commitCallLink().subscribeBy(onSuccess = {
       when (it) {
         is EnsureCallLinkCreatedResult.Success -> {
           startActivity(
             ShareActivity.sendSimpleText(
               requireContext(),
-              getString(R.string.CreateCallLink__use_this_link_to_join_a_signal_call, CallLinks.url(viewModel.linkKeyBytes))
+              getString(R.string.CreateCallLink__use_this_link_to_join_a_pirtch_call, CallLinks.url(viewModel.linkKeyBytes))
             )
           )
         }
@@ -233,7 +233,7 @@ private fun CreateCallLinkBottomSheetContent(
   onJoinClicked: () -> Unit = {},
   onAddACallNameClicked: () -> Unit = {},
   onApproveAllMembersChanged: (Boolean) -> Unit = {},
-  onShareViaSignalClicked: () -> Unit = {},
+  onShareViaPirtchClicked: () -> Unit = {},
   onCopyLinkClicked: () -> Unit = {},
   onShareLinkClicked: () -> Unit = {},
   onDoneClicked: () -> Unit = {}
@@ -259,7 +259,7 @@ private fun CreateCallLinkBottomSheetContent(
 
       Spacer(modifier = Modifier.height(24.dp))
 
-      SignalCallRow(
+      PirtchCallRow(
         callLink = callLink,
         callLinkPeekInfo = null,
         onJoinClicked = onJoinClicked
@@ -288,20 +288,20 @@ private fun CreateCallLinkBottomSheetContent(
       Dividers.Default()
 
       Rows.TextRow(
-        text = stringResource(id = R.string.CreateCallLinkBottomSheetDialogFragment__share_link_via_signal),
-        icon = SignalIcons.Forward.imageVector,
-        onClick = onShareViaSignalClicked
+        text = stringResource(id = R.string.CreateCallLinkBottomSheetDialogFragment__share_link_via_pirtch),
+        icon = PirtchIcons.Forward.imageVector,
+        onClick = onShareViaPirtchClicked
       )
 
       Rows.TextRow(
         text = stringResource(id = R.string.CreateCallLinkBottomSheetDialogFragment__copy_link),
-        icon = SignalIcons.Copy.imageVector,
+        icon = PirtchIcons.Copy.imageVector,
         onClick = onCopyLinkClicked
       )
 
       Rows.TextRow(
         text = stringResource(id = R.string.CreateCallLinkBottomSheetDialogFragment__share_link),
-        icon = SignalIcons.Share.imageVector,
+        icon = PirtchIcons.Share.imageVector,
         onClick = onShareLinkClicked
       )
 
@@ -333,7 +333,7 @@ private fun CreateCallLinkBottomSheetContentPreview() {
         recipientId = RecipientId.UNKNOWN,
         roomId = CallLinkRoomId.fromBytes(byteArrayOf(1, 2, 3, 4)),
         credentials = null,
-        state = SignalCallLinkState(
+        state = PirtchCallLinkState(
           name = "Test Call",
           restrictions = CallLinkState.Restrictions.ADMIN_APPROVAL,
           revoked = false,

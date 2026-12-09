@@ -5,9 +5,9 @@ import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import org.signal.core.util.concurrent.LifecycleDisposable
-import org.signal.core.util.logging.Log
-import org.signal.video.VideoPlayer.PlayerCallback
+import org.pirtch.core.util.concurrent.LifecycleDisposable
+import org.pirtch.core.util.logging.Log
+import org.pirtch.video.VideoPlayer.PlayerCallback
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.ViewBinderDelegate
 import org.thoughtcrime.securesms.components.voice.VoiceNoteMediaControllerOwner

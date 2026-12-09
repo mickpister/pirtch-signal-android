@@ -2,7 +2,7 @@
 <resources>
   <!--
     Material3 (a Theme.AppCompat descendant) so View-based Material components such as
-    MaterialAlertDialogBuilder work. The Compose UI supplies its own theme via SignalTheme.
+    MaterialAlertDialogBuilder work. The Compose UI supplies its own theme via PirtchTheme.
   -->
   <style name="Theme.RegistrationSample" parent="Theme.Material3.DayNight.NoActionBar" />
 </resources>

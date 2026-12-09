@@ -5,17 +5,17 @@
 
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.models.ServiceId
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.CoroutineJob
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.OutgoingContent
-import org.whispersystems.signalservice.internal.push.SyncMessage
+import org.whispersystems.pirtchservice.internal.push.SyncMessage
 import kotlin.time.Duration.Companion.days
 
 /**
@@ -35,7 +35,7 @@ class MultiDeviceDeleteContactSyncJob private constructor(
     private val TAG = Log.tag(MultiDeviceDeleteContactSyncJob::class)
 
     fun enqueue(serviceId: ServiceId?) {
-      if (!SignalStore.account.isMultiDevice) {
+      if (!PirtchStore.account.isMultiDevice) {
         return
       }
 
@@ -58,13 +58,13 @@ class MultiDeviceDeleteContactSyncJob private constructor(
       return Result.failure()
     }
 
-    if (!SignalStore.account.isMultiDevice) {
+    if (!PirtchStore.account.isMultiDevice) {
       Log.w(TAG, "Not multi-device")
       return Result.failure()
     }
 
     Log.d(TAG, "Sending delete contact sync")
-    val result = SignalNetwork.messageService.sendSyncMessage(
+    val result = PirtchNetwork.messageService.sendSyncMessage(
       timestamp = System.currentTimeMillis(),
       envelopeContent = OutgoingContent.syncDeleteContact(deleteContact),
       urgent = false,

@@ -17,11 +17,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.activityViewModels
-import org.signal.core.ui.compose.BottomSheets
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.ComposeBottomSheetDialogFragment
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.BottomSheets
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.ComposeBottomSheetDialogFragment
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
 import org.thoughtcrime.securesms.R
 
 /**
@@ -67,7 +67,7 @@ fun FinishedSheet(onClick: () -> Unit) {
       modifier = Modifier.padding(vertical = 12.dp, horizontal = 12.dp)
     )
     Text(
-      text = stringResource(R.string.AddLinkDeviceFragment__finish_linking_signal),
+      text = stringResource(R.string.AddLinkDeviceFragment__finish_linking_pirtch),
       textAlign = TextAlign.Center,
       style = MaterialTheme.typography.bodyMedium,
       modifier = Modifier.padding(horizontal = 12.dp)

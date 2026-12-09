@@ -4,31 +4,31 @@ import android.content.Context
 import android.database.Cursor
 import androidx.annotation.Discouraged
 import androidx.core.content.contentValuesOf
-import org.signal.core.database.SqlUtil
-import org.signal.core.database.count
-import org.signal.core.database.delete
-import org.signal.core.database.deleteAll
-import org.signal.core.database.exists
-import org.signal.core.database.insertInto
-import org.signal.core.database.select
-import org.signal.core.database.update
-import org.signal.core.database.withinTransaction
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.IntSerializer
-import org.signal.core.util.Serializer
-import org.signal.core.util.flatten
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToList
-import org.signal.core.util.readToMap
-import org.signal.core.util.readToSingleLong
-import org.signal.core.util.readToSingleObject
-import org.signal.core.util.requireBoolean
-import org.signal.core.util.requireLong
-import org.signal.core.util.requireNonNullString
-import org.signal.core.util.requireObject
-import org.signal.core.util.toInt
-import org.signal.core.util.toSingleLine
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.database.count
+import org.pirtch.core.database.delete
+import org.pirtch.core.database.deleteAll
+import org.pirtch.core.database.exists
+import org.pirtch.core.database.insertInto
+import org.pirtch.core.database.select
+import org.pirtch.core.database.update
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.IntSerializer
+import org.pirtch.core.util.Serializer
+import org.pirtch.core.util.flatten
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.readToMap
+import org.pirtch.core.util.readToSingleLong
+import org.pirtch.core.util.readToSingleObject
+import org.pirtch.core.util.requireBoolean
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.requireNonNullString
+import org.pirtch.core.util.requireObject
+import org.pirtch.core.util.toInt
+import org.pirtch.core.util.toSingleLine
 import org.signal.ringrtc.CallId
 import org.signal.ringrtc.CallManager.RingUpdate
 import org.thoughtcrime.securesms.database.CallTable.Companion.TIMESTAMP
@@ -38,14 +38,14 @@ import org.thoughtcrime.securesms.jobs.CallLinkUpdateSendJob
 import org.thoughtcrime.securesms.jobs.CallSyncEventJob
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.service.webrtc.links.CallLinkRoomId
-import org.whispersystems.signalservice.internal.push.SyncMessage.CallEvent
+import org.whispersystems.pirtchservice.internal.push.SyncMessage.CallEvent
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 
 /**
  * Contains details for each 1:1 call.
  */
-class CallTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTable(context, databaseHelper), RecipientIdDatabaseReference {
+class CallTable(context: Context, databaseHelper: PirtchDatabase) : DatabaseTable(context, databaseHelper), RecipientIdDatabaseReference {
 
   companion object {
     private val TAG = Log.tag(CallTable::class.java)
@@ -125,11 +125,11 @@ class CallTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTabl
       .where("$TIMESTAMP <= ? AND $READ != ?", timestamp, ReadState.serialize(ReadState.READ))
       .run()
 
-    val expiringCalls = SignalDatabase.messages.getUnstartedExpirations(allUnreadMissedCalls)
+    val expiringCalls = PirtchDatabase.messages.getUnstartedExpirations(allUnreadMissedCalls)
 
     if (expiringCalls.isNotEmpty()) {
       Log.i(TAG, "Found ${expiringCalls.size} calls that needs expiring.")
-      SignalDatabase.messages.markExpireStarted(expiringCalls.map { it.key to readAt })
+      PirtchDatabase.messages.markExpireStarted(expiringCalls.map { it.key to readAt })
       for ((messageId, expiresIn) in expiringCalls) {
         AppDependencies.expiringMessageManager.scheduleDeletion(messageId, true, readAt, expiresIn)
       }
@@ -157,11 +157,11 @@ class CallTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTabl
         .where("$PEER = ? AND $TIMESTAMP <= ?", peer.toLong(), timestamp)
         .run()
 
-      val expiring = SignalDatabase.messages.getUnstartedExpirations(unreadMissedCalls)
+      val expiring = PirtchDatabase.messages.getUnstartedExpirations(unreadMissedCalls)
 
       if (expiring.isNotEmpty()) {
         Log.i(TAG, "Found ${expiring.size} calls that needs expiring.")
-        SignalDatabase.messages.markExpireStarted(expiring.map { it.key to readAt })
+        PirtchDatabase.messages.markExpireStarted(expiring.map { it.key to readAt })
         for ((messageId, expiresIn) in expiring) {
           AppDependencies.expiringMessageManager.scheduleDeletion(messageId, true, readAt, expiresIn)
         }
@@ -197,7 +197,7 @@ class CallTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTabl
     val messageType: Long = Call.getMessageType(type, direction, event)
 
     writableDatabase.withinTransaction {
-      val result = SignalDatabase.messages.insertOneToOneCallLog(peer, messageType, timestamp, direction == Direction.OUTGOING, fromSync)
+      val result = PirtchDatabase.messages.insertOneToOneCallLog(peer, messageType, timestamp, direction == Direction.OUTGOING, fromSync)
       val values = contentValuesOf(
         CALL_ID to callId,
         MESSAGE_ID to result.messageId,
@@ -234,7 +234,7 @@ class CallTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTabl
       if (existingCall.event == event) {
         Log.i(TAG, "Call $callId is already $event, leaving event as is")
         if (existingCall.messageId != null) {
-          SignalDatabase.messages.updateOneToOneCallLog(existingCall.messageId, existingCall.messageType)
+          PirtchDatabase.messages.updateOneToOneCallLog(existingCall.messageId, existingCall.messageType)
         }
         return@withinTransaction OneToOneCallUpdate.Success(existingCall)
       }
@@ -259,7 +259,7 @@ class CallTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTabl
       if (call.messageId == null) {
         Log.w(TAG, "Call does not have an associated message id! No message to update.")
       } else {
-        SignalDatabase.messages.updateOneToOneCallLog(call.messageId, call.messageType)
+        PirtchDatabase.messages.updateOneToOneCallLog(call.messageId, call.messageType)
       }
 
       AppDependencies.messageNotifier.updateNotification(context)
@@ -455,7 +455,7 @@ class CallTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTabl
         .run()
 
       if (call.messageId != null) {
-        SignalDatabase.messages.deleteMessage(call.messageId)
+        PirtchDatabase.messages.deleteMessage(call.messageId)
       }
     }
 
@@ -583,7 +583,7 @@ class CallTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTabl
 
     writableDatabase.withinTransaction { db ->
       val messageId: MessageId? = if (type == Type.GROUP_CALL) {
-        SignalDatabase.messages.insertGroupCall(
+        PirtchDatabase.messages.insertGroupCall(
           groupRecipientId = recipientId,
           sender = Recipient.self().id,
           timestamp,
@@ -625,7 +625,7 @@ class CallTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTabl
 
     writableDatabase.withinTransaction { db ->
       val messageId: MessageId? = if (type == Type.GROUP_CALL) {
-        SignalDatabase.messages.insertGroupCall(
+        PirtchDatabase.messages.insertGroupCall(
           groupRecipientId = recipientId,
           sender = Recipient.self().id,
           timestamp,
@@ -722,7 +722,7 @@ class CallTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTabl
           return@withinTransaction
         }
 
-        SignalDatabase.messages.updateGroupCall(
+        PirtchDatabase.messages.updateGroupCall(
           call.messageId,
           peekGroupCallEraId,
           peekJoinedUuids,
@@ -730,7 +730,7 @@ class CallTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTabl
           call.event
         )
       } else {
-        SignalDatabase.messages.insertGroupCall(
+        PirtchDatabase.messages.insertGroupCall(
           groupRecipient.id,
           sender,
           timestamp,
@@ -879,7 +879,7 @@ class CallTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTabl
   ) {
     Log.d(TAG, "Updating group call from peek.")
     val callId = peekGroupCallEraId?.let { CallId.fromEra(it) }
-    val recipientId = SignalDatabase.threads.getRecipientIdForThreadId(threadId)
+    val recipientId = PirtchDatabase.threads.getRecipientIdForThreadId(threadId)
     val call = if (callId != null && recipientId != null) {
       Log.d(TAG, "Found local call event.")
       getCallById(callId.longValue(), recipientId)
@@ -889,7 +889,7 @@ class CallTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTabl
     }
 
     Log.d(TAG, "Updating message database record.")
-    SignalDatabase.messages.updatePreviousGroupCall(
+    PirtchDatabase.messages.updatePreviousGroupCall(
       threadId = threadId,
       peekGroupCallEraId = peekGroupCallEraId,
       peekJoinedUuids = peekJoinedUuids,
@@ -1166,7 +1166,7 @@ class CallTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTabl
     check(recipient.isPushV2Group)
 
     writableDatabase.withinTransaction { db ->
-      val messageId = SignalDatabase.messages.insertGroupCall(
+      val messageId = PirtchDatabase.messages.insertGroupCall(
         groupRecipientId = groupRecipientId,
         sender = ringerRecipient,
         timestamp = timestamp,
@@ -1210,7 +1210,7 @@ class CallTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTabl
         .run()
 
       if (call.messageId != null) {
-        SignalDatabase.messages.updateCallTimestamps(call.messageId, timestamp)
+        PirtchDatabase.messages.updateCallTimestamps(call.messageId, timestamp)
       }
     }
 
@@ -1252,7 +1252,7 @@ class CallTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTabl
 
   fun deleteNonAdHocCallEvents(callRowIds: Set<Long>) {
     val messageIds = getMessageIds(callRowIds)
-    SignalDatabase.messages.deleteCallUpdates(messageIds)
+    PirtchDatabase.messages.deleteCallUpdates(messageIds)
     updateCallEventDeletionTimestamps()
   }
 
@@ -1293,7 +1293,7 @@ class CallTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTabl
       }
 
       threadIds.forEach {
-        SignalDatabase.threads.update(
+        PirtchDatabase.threads.update(
           threadId = it,
           unarchive = false,
           allowDeletion = true
@@ -1317,7 +1317,7 @@ class CallTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTabl
             .run()
             .readToList { it.requireLong(MESSAGE_ID) }
             .toSet()
-          SignalDatabase.messages.deleteCallUpdates(messageIds)
+          PirtchDatabase.messages.deleteCallUpdates(messageIds)
           updateCallEventDeletionTimestamps()
         }
       }
@@ -1379,7 +1379,7 @@ class CallTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTabl
         .where("$EVENT = ?", Event.serialize(Event.RINGING))
         .run()
 
-      SignalDatabase.messages.clearIsRingingOnLocalDeviceFlag(messageIds)
+      PirtchDatabase.messages.clearIsRingingOnLocalDeviceFlag(messageIds)
     }
   }
 

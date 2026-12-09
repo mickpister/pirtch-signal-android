@@ -2,7 +2,7 @@ package org.thoughtcrime.securesms.profiles;
 
 
 import org.thoughtcrime.securesms.jobs.AttachmentUploadJob;
-import org.signal.mediasend.MediaConstraints;
+import org.pirtch.mediasend.MediaConstraints;
 import org.thoughtcrime.securesms.video.TranscodingConfig;
 
 import java.util.Collections;

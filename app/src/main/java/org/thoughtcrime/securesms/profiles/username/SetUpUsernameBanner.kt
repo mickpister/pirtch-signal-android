@@ -26,13 +26,13 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.IconButtons
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.SignalIcons
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.IconButtons
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
 import org.thoughtcrime.securesms.R
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Prompts a phone-numberless user without a username to create one. Dismissal is permanent.
@@ -56,14 +56,14 @@ fun SetUpUsernameBanner(
     Icon(
       imageVector = ImageVector.vectorResource(CoreUiR.drawable.symbol_at_24),
       contentDescription = null,
-      tint = colorResource(CoreUiR.color.signal_light_colorOnSurface),
+      tint = colorResource(CoreUiR.color.pirtch_light_colorOnSurface),
       modifier = Modifier.size(24.dp)
     )
 
     Text(
       text = stringResource(R.string.SetUpUsernameBanner__choose_a_username),
       style = MaterialTheme.typography.bodyLarge,
-      color = colorResource(CoreUiR.color.signal_light_colorOnSurface),
+      color = colorResource(CoreUiR.color.pirtch_light_colorOnSurface),
       modifier = Modifier
         .weight(1f)
         .padding(start = 12.dp)
@@ -73,7 +73,7 @@ fun SetUpUsernameBanner(
       onClick = onSetUpClick,
       colors = ButtonDefaults.buttonColors(
         containerColor = colorResource(R.color.set_up_username_banner_button_background),
-        contentColor = colorResource(CoreUiR.color.signal_light_colorNeutralInverse)
+        contentColor = colorResource(CoreUiR.color.pirtch_light_colorNeutralInverse)
       )
     ) {
       Text(text = stringResource(R.string.SetUpUsernameBanner__set_up))
@@ -84,9 +84,9 @@ fun SetUpUsernameBanner(
       size = 32.dp
     ) {
       Icon(
-        imageVector = SignalIcons.X.imageVector,
+        imageVector = PirtchIcons.X.imageVector,
         contentDescription = stringResource(R.string.SetUpUsernameBanner__dismiss),
-        tint = colorResource(CoreUiR.color.signal_light_colorOnSurface)
+        tint = colorResource(CoreUiR.color.pirtch_light_colorOnSurface)
       )
     }
   }

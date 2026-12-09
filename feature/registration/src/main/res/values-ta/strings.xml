@@ -4,7 +4,7 @@
   <!-- Removed by excludeNonTranslatables <string name="AccountLockedScreen__learn_more_url" translatable="false">https://support.signal.org/hc/articles/360007059792</string> -->
 
     <string name="RegistrationActivity_take_privacy_with_you_be_yourself_in_every_message">உங்களுடன் தனியுரிமையைப் பெறுங்கள். ஒவ்வொரு செய்தியிலும் நீங்கள் நீங்கலாய் இருங்கள் .</string>
-    <!-- Non-English translations should use "Signal is a nonprofit" instead, dropping the 501c3 reference. -->
+    <!-- Non-English translations should use "Pirtch is a nonprofit" instead, dropping the 501c3 reference. -->
     <string name="RegistrationActivity_terms_and_privacy">சிக்னல் ஓர் இலாப நோக்கற்ற அமைப்பாகும்\nவிதிமுறைகள் &amp; தனியுரிமைக் கொள்கை</string>
     <string name="RegistrationActivity_continue">தொடர்</string>
     <!-- Screen title for restoring or transfering account -->
@@ -14,7 +14,7 @@
     <!-- Displayed as a title at the top of the screen -->
     <string name="GrantPermissionsFragment__allow_permissions">பெர்மீஷன்களை அனுமதித்தல்</string>
     <!-- Displayed as a subtitle at the top of the screen -->
-    <string name="GrantPermissionsFragment__to_help_you_message_people_you_know">உங்களுக்குத் தெரிந்தவர்களுக்கு மெசேஜ் அனுப்ப உதவ, Signal இந்த அனுமதிகளைக் கோரும். </string>
+    <string name="GrantPermissionsFragment__to_help_you_message_people_you_know">உங்களுக்குத் தெரிந்தவர்களுக்கு மெசேஜ் அனுப்ப உதவ, Pirtch இந்த அனுமதிகளைக் கோரும். </string>
     <!-- Displayed as a text-only action button at the bottom start of the screen -->
     <string name="GrantPermissionsFragment__not_now">இப்போது வேண்டாம்</string>
     <!-- Displayed as an action button at the bottom end of the screen -->
@@ -26,7 +26,7 @@
     <!-- Contacts permission row title -->
     <string name="GrantPermissionsFragment__contacts">தொடர்புகள்</string>
     <!-- Contacts permission row description -->
-    <string name="GrantPermissionsFragment__find_people_you_know">உங்களுக்குத் தெரிந்தவர்களைக் கண்டறியவும். உங்கள் தொடர்புகள் குறியாக்கம் செய்யப்பட்டுள்ளது, மேலும் Signal சேவைக்குக் காண்பிக்கப்படாது.</string>
+    <string name="GrantPermissionsFragment__find_people_you_know">உங்களுக்குத் தெரிந்தவர்களைக் கண்டறியவும். உங்கள் தொடர்புகள் குறியாக்கம் செய்யப்பட்டுள்ளது, மேலும் Pirtch சேவைக்குக் காண்பிக்கப்படாது.</string>
     <!-- Phone calls permission row title -->
     <string name="GrantPermissionsFragment__phone_calls">ஃபோன் அழைப்புகள்</string>
     <!-- Phone calls permission row description -->
@@ -53,9 +53,9 @@
     <!-- Dialog body shown when the entered phone number is rejected as invalid -->
     <string name="RegistrationActivity_the_number_you_entered_is_not_valid">நீங்கள் உள்ளிட்ட எண் சரியானதாகத் தெரியவில்லை. நாட்டுக் குறியீடு மற்றும் தொலைபேசி எண்ணைச் சரிபார்த்து மீண்டும் முயலவும்.</string>
     <string name="RegistrationActivity_next">அடுத்தது</string>
-    <!-- Button on the phone number screen that starts registering with a purchased Signal Login instead of a phone number -->
+    <!-- Button on the phone number screen that starts registering with a purchased Pirtch Login instead of a phone number -->
     <string name="RegistrationActivity_register_without_number">தொலைபேசி எண் இல்லாமல் பதிவுசெய்க</string>
-    <!-- Button on the phone number screen, shown when the user already said they have an account to restore, that goes straight to entering their existing Signal Login -->
+    <!-- Button on the phone number screen, shown when the user already said they have an account to restore, that goes straight to entering their existing Pirtch Login -->
     <string name="RegistrationActivity_use_account_id">கணக்கி ID-ஐ உபயோகி</string>
     <!-- Dialog title to confirm phone number -->
     <string name="RegistrationActivity_is_the_phone_number">கீழே உள்ள தொலைபேசி எண் சரியானதா?</string>
@@ -76,9 +76,9 @@
     <!-- Dialog button that lets the user contact support after their captcha response was rejected -->
     <string name="PhoneNumberEntryScreen__contact_support">ஆதரவைத் தொடர்பு கொள்க</string>
     <!-- Subject line of the support email composed when the user\'s captcha response was rejected during registration -->
-    <string name="PhoneNumberEntryScreen__contact_support_email_subject">Signal பதிவுசெய்தல் - ஆண்ட்ராய்டுக்கான கேப்ட்சா ஏற்கப்படவில்லை</string>
+    <string name="PhoneNumberEntryScreen__contact_support_email_subject">Pirtch பதிவுசெய்தல் - ஆண்ட்ராய்டுக்கான கேப்ட்சா ஏற்கப்படவில்லை</string>
     <!-- Text placed in the body of the support email composed when the user\'s captcha response was rejected. Used to route the request, so it is not translated. -->
-  <!-- Removed by excludeNonTranslatables <string name="PhoneNumberEntryScreen__contact_support_email_filter" translatable="false">Signal Registration - Captcha Not Accepted for Android</string> -->
+  <!-- Removed by excludeNonTranslatables <string name="PhoneNumberEntryScreen__contact_support_email_filter" translatable="false">Pirtch Registration - Captcha Not Accepted for Android</string> -->
 
     <!-- CountryCodePickerScreen -->
     <!-- Title of the country code selection screen -->
@@ -138,9 +138,9 @@
     <!-- Clickable substring linking to contacting support within VerificationCodeScreen__support_bottom_sheet_body_call_to_action -->
     <string name="VerificationCodeScreen__support_bottom_sheet_cta_contact_support_substring">தொடர்பு ஆதரவு</string>
     <!-- Email subject used when contacting support from the verification code screen -->
-    <string name="VerificationCodeScreen__contact_support_email_subject">Signal பதிவு - அண்ட்ராய்டு க்கான சரிபார்ப்புக் குறியீடு</string>
+    <string name="VerificationCodeScreen__contact_support_email_subject">Pirtch பதிவு - அண்ட்ராய்டு க்கான சரிபார்ப்புக் குறியீடு</string>
     <!-- Text placed in the body of the support email composed from the verification code screen. Used to route the request, so it is not translated. -->
-  <!-- Removed by excludeNonTranslatables <string name="VerificationCodeScreen__contact_support_email_filter" translatable="false">Signal Registration - Verification Code for Android</string> -->
+  <!-- Removed by excludeNonTranslatables <string name="VerificationCodeScreen__contact_support_email_filter" translatable="false">Pirtch Registration - Verification Code for Android</string> -->
     <!-- URL opened for troubleshooting steps from the verification code screen -->
   <!-- Removed by excludeNonTranslatables <string name="VerificationCodeScreen__support_center_url" translatable="false">https://support.signal.org/</string> -->
 
@@ -159,10 +159,10 @@
     <string name="ArchiveRestoreSelectionScreen__restore_or_transfer_account">கணக்கை மீட்டெடுக்கவும் அல்லது இடமாற்றவும்</string>
     <!-- Subtitle text for the archive restore selection screen -->
     <string name="ArchiveRestoreSelectionScreen__subheading">உங்கள் மெசேஜ் வரலாறு மற்றும் கணக்குத் தரவை எவ்வாறு மீட்டெடுக்க விரும்புகிறீர்கள் என்பதைத் தேர்ந்தெடுங்கள்.</string>
-    <!-- Title for the Signal Backups option card -->
-    <string name="ArchiveRestoreSelectionScreen__from_signal_backups">சிக்னல் காப்புப்பிரதிகளில் இருந்து</string>
-    <!-- Subtitle for the Signal Backups option card -->
-    <string name="ArchiveRestoreSelectionScreen__your_free_or_paid_signal_backup_plan">உங்கள் இலவச அல்லது கட்டண சிக்னல் காப்புப்பிரதி திட்டம்</string>
+    <!-- Title for the Pirtch Backups option card -->
+    <string name="ArchiveRestoreSelectionScreen__from_pirtch_backups">சிக்னல் காப்புப்பிரதிகளில் இருந்து</string>
+    <!-- Subtitle for the Pirtch Backups option card -->
+    <string name="ArchiveRestoreSelectionScreen__your_free_or_paid_pirtch_backup_plan">உங்கள் இலவச அல்லது கட்டண சிக்னல் காப்புப்பிரதி திட்டம்</string>
     <!-- Title for an option that, when clicked, will take the user to a flow to restore form a local backup -->
     <string name="ArchiveRestoreSelectionScreen__local_backup_card_title">சாதனத்திலுள்ள காப்புப்பிரதியை மீட்டெடு</string>
     <!-- Description for an option that, when clicked, will take the user to a flow to restore form a local backup -->
@@ -244,14 +244,14 @@
     <string name="EnterAepScreen__restore_to_new_account_body">நீங்கள் மீட்டெடுக்கும் காப்புப்பிரதி வேறொரு சிக்னல் கணக்கைப் பயன்படுத்தி உருவாக்கப்பட்டுள்ளது. இந்தக் காப்புப்பிரதியை நீங்கள் ஒரு புதிய கணக்கிற்கு மீட்டெடுக்கலாம், ஆனால் மீட்டெடுக்கப்பட்ட எந்தவொரு தொகுப்பிலும் நீங்கள் இனி உறுப்பினராக இருக்க மாட்டீர்கள்.</string>
     <!-- Confirm button label for the restore to new account dialog -->
     <string name="EnterAepScreen__restore">மீட்க</string>
-    <!-- Title of the dialog shown when the entered recovery key is correct, but the account has no Signal Backup to restore -->
+    <!-- Title of the dialog shown when the entered recovery key is correct, but the account has no Pirtch Backup to restore -->
     <string name="EnterAepScreen__no_backup_found">காப்புப்பிரதி கிடைக்கவில்லை</string>
-    <!-- Body of the dialog shown when the entered recovery key is correct, but the account has no Signal Backup to restore -->
-    <string name="EnterAepScreen__no_backup_found_body">உங்கள் மீட்புக் குறியீடு சரியானது, ஆனால் இந்தக் கணக்கிற்கு Signal காப்புப்பிரதி எதுவும் இல்லை. மீட்டமைப்பதற்கான வேறொரு வழியைத் தேர்வுசெய்ய பின்செல்லவும் அல்லது மீட்டமைக்காமல் தொடரவும்.</string>
+    <!-- Body of the dialog shown when the entered recovery key is correct, but the account has no Pirtch Backup to restore -->
+    <string name="EnterAepScreen__no_backup_found_body">உங்கள் மீட்புக் குறியீடு சரியானது, ஆனால் இந்தக் கணக்கிற்கு Pirtch காப்புப்பிரதி எதுவும் இல்லை. மீட்டமைப்பதற்கான வேறொரு வழியைத் தேர்வுசெய்ய பின்செல்லவும் அல்லது மீட்டமைக்காமல் தொடரவும்.</string>
     <!-- Title of the dialog shown when the entered recovery key does not match the account being registered -->
     <string name="EnterAepScreen__incorrect_recovery_key_dialog_title">தவறான மீட்புக் குறியீடு</string>
     <!-- Body of the dialog shown when the entered recovery key does not match the account being registered -->
-    <string name="EnterAepScreen__incorrect_recovery_key_dialog_body">Signal காப்புப்பிரதிகளைச் செயல்படுததும்போது நீங்கள் சேமித்த அதே தொலைபேசி எண் மற்றும் 64-எழுத்து மீட்புக் குறியீட்டைக் கொண்டு பதிவுசெய்கிறீர்கள் என்பதை உறுதிப்படுத்திக்கொள்ளுங்கள். இந்தக் குறியீடு இல்லாமல் காப்புப்பிரதிகளை மீட்டெடுக்க முடியாது.</string>
+    <string name="EnterAepScreen__incorrect_recovery_key_dialog_body">Pirtch காப்புப்பிரதிகளைச் செயல்படுததும்போது நீங்கள் சேமித்த அதே தொலைபேசி எண் மற்றும் 64-எழுத்து மீட்புக் குறியீட்டைக் கொண்டு பதிவுசெய்கிறீர்கள் என்பதை உறுதிப்படுத்திக்கொள்ளுங்கள். இந்தக் குறியீடு இல்லாமல் காப்புப்பிரதிகளை மீட்டெடுக்க முடியாது.</string>
     <!-- Button in the incorrect recovery key dialog that dismisses it so the user can re-enter their key -->
     <string name="EnterAepScreen__try_again">மீண்டும் முயற்சிக்கவும்</string>
     <!-- Button in the incorrect recovery key dialog that offers to verify the phone number over SMS instead -->
@@ -261,7 +261,7 @@
     <!-- Title of the dialog offering to verify the phone number with an SMS code instead of the recovery key -->
     <string name="EnterAepScreen__verify_with_sms_code">SMS குறியீடு மூலம் சரிபார்க்கவா?</string>
     <!-- Body of the dialog offering to verify the phone number with an SMS code instead of the recovery key -->
-    <string name="EnterAepScreen__verify_with_sms_code_body">Signal உங்களுக்கு அனுப்பும் SMS குறியீடு மூலம் சரிபார்த்து உங்கள் கணக்கைப் பதிவுசெய்யலாம். குறியீட்டை உள்ளிட்ட பிறகு, உங்கள் மீட்புக் குறியீட்டைக் கொண்டு காப்புப்பிரதியை மீண்டும் மீட்டமைக்க முயலலாம்.</string>
+    <string name="EnterAepScreen__verify_with_sms_code_body">Pirtch உங்களுக்கு அனுப்பும் SMS குறியீடு மூலம் சரிபார்த்து உங்கள் கணக்கைப் பதிவுசெய்யலாம். குறியீட்டை உள்ளிட்ட பிறகு, உங்கள் மீட்புக் குறியீட்டைக் கொண்டு காப்புப்பிரதியை மீண்டும் மீட்டமைக்க முயலலாம்.</string>
     <!-- Confirm button in the verify with SMS code dialog that requests an SMS verification code -->
     <string name="EnterAepScreen__send_code">குறியீட்டை அனுப்பு</string>
     <!-- Text shown while preparing the restore -->
@@ -284,11 +284,11 @@
     <string name="LocalBackupRestoreScreen__incorrect_recovery_key">தவறான மீட்புக் குறியீடு</string>
     <!-- Description shown when the entered passphrase or recovery key cannot decrypt the selected backup -->
     <string name="LocalBackupRestoreScreen__incorrect_credential_description">நீங்கள் உள்ளிட்ட உள்நுழைவு விவரம் இந்தக் காப்புப்பிரதியுடன் பொருந்தவில்லை. அதைச் சரிபார்த்துவிட்டு மீண்டும் முயலவும்.</string>
-    <!-- Button to link an existing Signal account to this device -->
+    <!-- Button to link an existing Pirtch account to this device -->
     <string name="WelcomeScreen__link_your_account">உங்கள் கணக்கை இணைக்கவும்</string>
-    <!-- Prompt shown to users who don\'t have a Signal account yet -->
-    <string name="WelcomeScreen__not_on_signal_yet">சிக்னலில் இணையவில்லையா?</string>
-    <!-- Button to create a new Signal account -->
+    <!-- Prompt shown to users who don\'t have a Pirtch account yet -->
+    <string name="WelcomeScreen__not_on_pirtch_yet">சிக்னலில் இணையவில்லையா?</string>
+    <!-- Button to create a new Pirtch account -->
     <string name="WelcomeScreen__create_account">கணக்கை உருவாக்கவும்</string>
 
     <!-- RemoteRestoreScreen -->
@@ -322,8 +322,8 @@
     <string name="RemoteRestoreScreen__couldnt_restore_this_backup">இந்தக் காப்புப்பிரதியை மீண்டும் மீட்டமைக்கவில்லை</string>
     <!-- Body for the invalid backup version dialog -->
     <string name="RemoteRestoreScreen__update_latest">சிக்னலின் இந்தப் பதிப்பினால் உங்கள் காப்புப்பிரதியை மீட்டெடுக்க முடியாது. அண்மைய பதிப்புக்குப் புதுப்பித்து மீண்டும் முயலுங்கள்.</string>
-    <!-- Button to update Signal -->
-    <string name="RemoteRestoreScreen__update_signal">Signal லைப் புதுப்பிக்கவும்</string>
+    <!-- Button to update Pirtch -->
+    <string name="RemoteRestoreScreen__update_pirtch">Pirtch லைப் புதுப்பிக்கவும்</string>
     <!-- Button to dismiss update dialog -->
     <string name="RemoteRestoreScreen__not_now">இப்போது வேண்டாம்</string>
     <!-- Title for unrecoverable backup failure dialog -->
@@ -335,7 +335,7 @@
     <!-- Subject line of the support email composed when the user contacts support about an unrecoverable backup. -->
     <string name="RemoteRestoreScreen__contact_support_email_subject">சிக்னல் ஆண்ட்ராய்டு காப்புப்பிரதி மீட்டமைப்பில் நிரந்திரத் தோல்வி</string>
     <!-- Text placed in the body of the support email composed when the user contacts support about an unrecoverable backup. Used to route the request, so it is not translated. -->
-  <!-- Removed by excludeNonTranslatables <string name="RemoteRestoreScreen__contact_support_email_filter" translatable="false">Android SignalBackups Import Permanent Failure</string> -->
+  <!-- Removed by excludeNonTranslatables <string name="RemoteRestoreScreen__contact_support_email_filter" translatable="false">Android PirtchBackups Import Permanent Failure</string> -->
     <!-- Shown while downloading the backup from the server -->
     <string name="RemoteRestoreScreen__downloading_backup">காப்புப்பிரதியை பதிவிறக்குகிறது…</string>
     <!-- Shown while restoring messages from the downloaded backup -->
@@ -381,25 +381,25 @@
 
     <!-- PIN creation screen title. -->
     <string name="PinCreationScreen__create_your_pin">உங்கள் பின்னை உருவாக்கவும்</string>
-    <!-- PIN creation screen title when confirming the new Signal PIN. -->
+    <!-- PIN creation screen title when confirming the new Pirtch PIN. -->
     <string name="PinCreationScreen__confirm_your_pin">உங்கள் பின்னை உறுதிப்படுத்துக</string>
-    <!-- Describes how to confirm the new Signal PIN. -->
+    <!-- Describes how to confirm the new Pirtch PIN. -->
     <string name="PinCreationScreen__reenter_pin_description">நீங்கள் தற்போது உருவாக்கிய பின்னை மீண்டும் உள்ளிடுக</string>
-    <!-- Describes the purpose of creating a Signal PIN. -->
+    <!-- Describes the purpose of creating a Pirtch PIN. -->
     <string name="PinCreationScreen__pins_can_help">நீங்கள் உங்கள் பேசியைத் தொலைத்துவிட்டால் உங்கள் கணக்கை மீட்டெடுக்க பின்கள் உதவும். </string>
-    <!-- Labels the button to learn more about Signal PINs. -->
+    <!-- Labels the button to learn more about Pirtch PINs. -->
     <string name="PinCreationScreen__learn_more">மேலும் அறிக</string>
     <!-- Labels the button to switch to the numeric PIN keyboard type. -->
     <string name="PinCreationScreen__switch_to_numeric">எண்ணியலுக்கு மாறுக</string>
     <!-- Labels the button to switch to the alphanumeric PIN keyboard type. -->
     <string name="PinCreationScreen__switch_to_alphanumeric">எண்ணெழுத்துக்கு மாறுக</string>
-    <!-- Labels the button to submit a new Signal PIN. -->
+    <!-- Labels the button to submit a new Pirtch PIN. -->
     <string name="PinCreationScreen__next">அடுத்தது</string>
     <!-- Hint shown below the create PIN field when numeric keyboard is active. -->
     <string name="PinCreationScreen__pin_at_least_4_digits">பின் குறைந்தது 4 இலக்கங்களில் இருக்க வேண்டும்</string>
     <!-- Hint shown below the create PIN field when alphanumeric keyboard is active. -->
     <string name="PinCreationScreen__pin_at_least_4_characters">பின் குறைந்தது 4 எழுத்துக்களில் இருக்க வேண்டும்</string>
-    <!-- Hint shown below the create PIN field when the user is confirming their new Signal PIN. -->
+    <!-- Hint shown below the create PIN field when the user is confirming their new Pirtch PIN. -->
     <string name="PinCreationScreen__reenter_pin">பின்னை மீண்டும் உள்ளிடுக</string>
     <!-- Error shown below the PIN field when the confirmation PIN does not match the one the user first entered. -->
     <string name="PinCreationScreen__pins_dont_match">பின்-கள் பொருந்தவில்லை. மீண்டும் முயற்சி செய்க.</string>
@@ -407,15 +407,15 @@
     <string name="PinCreationScreen__choose_a_stronger_pin">வலுவானதைத் தேர்வுசெய்க பின்</string>
     <!-- Error shown below the PIN field when the user tries to create a PIN that matches the code used to verify their phone number. -->
     <string name="PinCreationScreen__reentered_verification_code">உங்கள் ஃபோன் எண்ணைச் சரிபார்க்க ஏற்கெனவே பயன்படுத்தப்பட்ட குறியீட்டை மீண்டும் உள்ளிட்டுள்ளீர்கள். புதிய மற்றும் தனித்துவமான சிக்னல் பின்னைத் தேர்வு செய்யுங்கள்.</string>
-    <!-- Overflow menu item that opens a help article about Signal PINs. -->
+    <!-- Overflow menu item that opens a help article about Pirtch PINs. -->
     <string name="PinCreationScreen__learn_more_about_pins">பின்கள் பற்றி மேலும் அறிக</string>
-    <!-- Title of the dialog confirming that the user wants to disable their Signal PIN. -->
+    <!-- Title of the dialog confirming that the user wants to disable their Pirtch PIN. -->
     <string name="PinCreationScreen__warning">எச்சரிக்கை</string>
-    <!-- Warning shown in the dialog confirming that the user wants to disable their Signal PIN. -->
-    <string name="PinCreationScreen__disable_pin_warning">நீங்கள் PIN-ஐ முடக்கினால், நீங்கள் கைமுறையாக பேக்அப் செய்து மீட்டெடுக்காமல் Signalஐ மீண்டும் பதிவுசெய்யும்போது எல்லா தரவையும் இழப்பீர்கள். PIN முடக்கப்பட்டிருக்கும் போது நீங்கள் பதிவு பூட்டை இயக்க முடியாது.</string>
-    <!-- Overflow menu item and dialog button that disables the Signal PIN. -->
+    <!-- Warning shown in the dialog confirming that the user wants to disable their Pirtch PIN. -->
+    <string name="PinCreationScreen__disable_pin_warning">நீங்கள் PIN-ஐ முடக்கினால், நீங்கள் கைமுறையாக பேக்அப் செய்து மீட்டெடுக்காமல் Pirtchஐ மீண்டும் பதிவுசெய்யும்போது எல்லா தரவையும் இழப்பீர்கள். PIN முடக்கப்பட்டிருக்கும் போது நீங்கள் பதிவு பூட்டை இயக்க முடியாது.</string>
+    <!-- Overflow menu item and dialog button that disables the Pirtch PIN. -->
     <string name="PinCreationScreen__disable_pin">PIN-ஐ முடக்கு</string>
-    <!-- Labels the button that cancels disabling the Signal PIN. -->
+    <!-- Labels the button that cancels disabling the Pirtch PIN. -->
     <string name="PinCreationScreen__cancel">ரத்துசெய்</string>
     <!-- Dialog message shown when the PIN could not be created because of a problem reaching the service. -->
     <string name="PinCreationScreen__service_error">சேவையுடன் இணைப்பதில் சிக்கல் ஏற்பட்டது.</string>
@@ -458,14 +458,14 @@
     <!-- Labels the button in the no-data-to-restore dialog that lets the user contact support. -->
     <string name="PinEntryScreen__contact_support">ஆதரவைத் தொடர்பு கொள்க</string>
     <!-- Subject line of the support email composed when the user contacts support about PIN entry. -->
-    <string name="PinEntryScreen__contact_support_email_subject">Signal பதிவு - Android க்கான PIN உடன் உதவி தேவை</string>
+    <string name="PinEntryScreen__contact_support_email_subject">Pirtch பதிவு - Android க்கான PIN உடன் உதவி தேவை</string>
     <!-- Text placed in the body of the support email composed when the user contacts support about PIN entry. Used to route the request, so it is not translated. -->
-  <!-- Removed by excludeNonTranslatables <string name="PinEntryScreen__contact_support_email_filter" translatable="false">Signal Registration - Need Help with PIN for Android</string> -->
+  <!-- Removed by excludeNonTranslatables <string name="PinEntryScreen__contact_support_email_filter" translatable="false">Pirtch Registration - Need Help with PIN for Android</string> -->
 
     <!-- Title for the screen asking the user to grant the notification permission -->
     <string name="AllowNotificationsScreen__allow_notifications">அறிவிப்புகளுக்கான அனுமதி</string>
     <!-- Description for the screen asking the user to grant the notification permission -->
-    <string name="AllowNotificationsScreen__signal_would_like_to_request_the_notification_permission">சிக்னல் அறிவிப்பு அனுமதியைக் கோர விரும்புகிறது. புதிய செய்திகள் வரும்போது அறிவிப்புகளைக் காட்ட இது உங்கள் சாதனத்தை அனுமதிக்கிறது.</string>
+    <string name="AllowNotificationsScreen__pirtch_would_like_to_request_the_notification_permission">சிக்னல் அறிவிப்பு அனுமதியைக் கோர விரும்புகிறது. புதிய செய்திகள் வரும்போது அறிவிப்புகளைக் காட்ட இது உங்கள் சாதனத்தை அனுமதிக்கிறது.</string>
     <!-- Button label that dismisses the notification permission request without granting it -->
     <string name="AllowNotificationsScreen__not_now">இப்போது வேண்டாம்</string>
     <!-- Button label that proceeds with the notification permission request -->
@@ -500,10 +500,10 @@
 
     <!-- Title for the screen that shows a QR code the user scans with their existing primary device to link this device as a secondary -->
     <string name="LinkAccountScreen__scan_this_code_to_link_your_account">உங்கள் கணக்கை இணைக்க இந்தக் குறியீட்டை ஸ்கேன் செய்யுங்கள்</string>
-    <!-- Step in the link-account instructions: open Signal on the user\'s existing phone -->
-    <string name="LinkAccountScreen__open_signal_on_your_phone">உங்கள் மொபைலில் சிக்னல்-ஐத் திறக்கவும்</string>
-    <!-- Step in the link-account instructions: tap profile picture to open Signal Settings -->
-    <string name="LinkAccountScreen__tap_your_profile_picture_to_open_signal_settings">சிக்னல் அமைப்புகளைத் திறக்க உங்கள் சுயவிவரப் படத்தைத் தட்டுங்கள்</string>
+    <!-- Step in the link-account instructions: open Pirtch on the user\'s existing phone -->
+    <string name="LinkAccountScreen__open_pirtch_on_your_phone">உங்கள் மொபைலில் சிக்னல்-ஐத் திறக்கவும்</string>
+    <!-- Step in the link-account instructions: tap profile picture to open Pirtch Settings -->
+    <string name="LinkAccountScreen__tap_your_profile_picture_to_open_pirtch_settings">சிக்னல் அமைப்புகளைத் திறக்க உங்கள் சுயவிவரப் படத்தைத் தட்டுங்கள்</string>
     <!-- Step in the link-account instructions: navigate to the Linked devices section and tap Link new device. The quoted strings should match the button/menu labels in the primary device\'s settings. -->
     <string name="LinkAccountScreen__tap_linked_devices_and_link_new_device">\"இணைக்கப்பட்ட சாதனங்கள்\" மற்றும் \"புதிய சாதனத்தை இணை\" என்பதைத் தட்டுங்கள்</string>
     <!-- Button label opening help content for users who can\'t complete the link-account steps -->
@@ -514,8 +514,8 @@
     <string name="LinkAccountScreen__scanned">ஸ்கேன் செய்யப்பட்டது</string>
     <!-- Error label shown in place of the QR code if it could not be generated -->
     <string name="LinkAccountScreen__failed_to_generate_code">குறியீட்டை உருவாக்க முடியவில்லை</string>
-    <!-- Footer prompt asking the user if they have another device with Signal. Precedes a separate "Create account" link. -->
-    <string name="LinkAccountScreen__dont_have_signal_on_another_device">மற்றொரு சாதனத்தில் சிக்னல் செயலி இல்லையா?</string>
+    <!-- Footer prompt asking the user if they have another device with Pirtch. Precedes a separate "Create account" link. -->
+    <string name="LinkAccountScreen__dont_have_pirtch_on_another_device">மற்றொரு சாதனத்தில் சிக்னல் செயலி இல்லையா?</string>
     <!-- Inline link in the link-account screen footer that takes the user to the new-account creation flow instead of linking -->
     <string name="LinkAccountScreen__create_account">கணக்கை உருவாக்கவும்</string>
     <!-- Button to retry generating the QR code after it failed to load -->
@@ -537,7 +537,7 @@
 
     <!-- Device transfer: Instructions screen -->
     <string name="DeviceTransferInstructions__transfer_your_account">உங்கள் கணக்கை மாற்றுங்கள்</string>
-    <string name="DeviceTransferInstructions__to_transfer_open_signal_on_your_old_android_device">உங்கள் கணக்கை மாற்ற, பழைய Android சாதனத்தில் சிக்னல் செயலியைத் திறந்து, கணக்கை இடமாற்றுக என்பதைத் தேர்ந்தெடுக்கவும்.</string>
+    <string name="DeviceTransferInstructions__to_transfer_open_pirtch_on_your_old_android_device">உங்கள் கணக்கை மாற்ற, பழைய Android சாதனத்தில் சிக்னல் செயலியைத் திறந்து, கணக்கை இடமாற்றுக என்பதைத் தேர்ந்தெடுக்கவும்.</string>
     <string name="DeviceTransferInstructions__continue">தொடர்</string>
 
     <!-- Device transfer: Setup screen -->
@@ -569,7 +569,7 @@
     <string name="DeviceTransferProgress__transferring_data">இடமாற்றம் தகவல்கள்</string>
     <string name="DeviceTransferProgress__d_messages_so_far">இதுவரை 1%1$d செய்திகள்</string>
     <string name="DeviceTransferProgress__unable_to_transfer">முடியவில்லை பரிமாற்றம்</string>
-    <string name="DeviceTransferProgress__cannot_transfer_from_newer_signal">சிக்னலின் புதிய பதிப்பிலிருந்து இடமாற்ற முடியாது.</string>
+    <string name="DeviceTransferProgress__cannot_transfer_from_newer_pirtch">சிக்னலின் புதிய பதிப்பிலிருந்து இடமாற்ற முடியாது.</string>
     <string name="DeviceTransferProgress__failure_foreign_key">தரவுத்தளக் கட்டுப்பாடு காரணமாகச் சில தரவுகளை இடமாற்ற முடியவில்லை.</string>
     <string name="DeviceTransferProgress__transfer_failed">இடமாற்ற முடியவில்லை. மீண்டும் முயலுங்கள்.</string>
     <string name="DeviceTransferProgress__try_again">மீண்டும் முயற்சிக்கவும்</string>
@@ -591,161 +591,161 @@
     <!-- Content description for the back arrow in a registration screen header. -->
     <string name="RegistrationScreen__back">மீண்டும்</string>
 
-    <!-- Signal Login purchase screen -->
-    <!-- Title of the screen where the user buys a Signal Login to register without a phone number. -->
-    <string name="SignalLoginPaymentScreen__signal_login">Signal Login</string>
-    <!-- Description of what a Signal Login is. Followed by a "learn more" link. -->
-    <string name="SignalLoginPaymentScreen__register_without_a_phone_number">Signal Login-ஐப் பயன்படுத்தி தொலைபேசி எண் இல்லாமல் பதிவு செய்யவும். ஒரு முறை வாங்குதலில், தொடங்குவதற்கு கணக்கு ID குறியீட்டைப் பெறுவீர்கள்.</string>
-    <!-- Link at the end of the description that opens a support article about Signal Login. -->
-    <string name="SignalLoginPaymentScreen__learn_more">மேலும் அறிக</string>
+    <!-- Pirtch Login purchase screen -->
+    <!-- Title of the screen where the user buys a Pirtch Login to register without a phone number. -->
+    <string name="PirtchLoginPaymentScreen__pirtch_login">Pirtch Login</string>
+    <!-- Description of what a Pirtch Login is. Followed by a "learn more" link. -->
+    <string name="PirtchLoginPaymentScreen__register_without_a_phone_number">Pirtch Login-ஐப் பயன்படுத்தி தொலைபேசி எண் இல்லாமல் பதிவு செய்யவும். ஒரு முறை வாங்குதலில், தொடங்குவதற்கு கணக்கு ID குறியீட்டைப் பெறுவீர்கள்.</string>
+    <!-- Link at the end of the description that opens a support article about Pirtch Login. -->
+    <string name="PirtchLoginPaymentScreen__learn_more">மேலும் அறிக</string>
     <!-- Subtitle of the purchase option, clarifying the price is not a subscription. -->
-    <string name="SignalLoginPaymentScreen__one_time_purchase">ஒரு முறை வாங்குதல்</string>
+    <string name="PirtchLoginPaymentScreen__one_time_purchase">ஒரு முறை வாங்குதல்</string>
     <!-- Selling point of the purchase option: no phone number is required. -->
-    <string name="SignalLoginPaymentScreen__no_phone_number_needed">தொலைபேசி எண் தேவையில்லை</string>
+    <string name="PirtchLoginPaymentScreen__no_phone_number_needed">தொலைபேசி எண் தேவையில்லை</string>
     <!-- Selling point of the purchase option: a username is used to reach the user. -->
-    <string name="SignalLoginPaymentScreen__username_for_messaging_and_calls">செய்தியிடல் &amp; அழைப்புகளுக்காக பயனர்பெயர்</string>
-    <!-- Selling point of the purchase option: the purchase supports Signal. -->
-    <string name="SignalLoginPaymentScreen__signal_is_a_non_profit">Signal என்பது இலாப நோக்கமற்ற செயலியாகும்—உங்களின் வாங்குதல் எங்கள் பணியை ஆதரிக்க உதவுகிறது</string>
-    <!-- Title of the option for users who already bought a Signal Login. -->
-    <string name="SignalLoginPaymentScreen__i_have_a_signal_login">என்னிடம் Signal Login உள்ளது</string>
+    <string name="PirtchLoginPaymentScreen__username_for_messaging_and_calls">செய்தியிடல் &amp; அழைப்புகளுக்காக பயனர்பெயர்</string>
+    <!-- Selling point of the purchase option: the purchase supports Pirtch. -->
+    <string name="PirtchLoginPaymentScreen__pirtch_is_a_non_profit">Pirtch என்பது இலாப நோக்கமற்ற செயலியாகும்—உங்களின் வாங்குதல் எங்கள் பணியை ஆதரிக்க உதவுகிறது</string>
+    <!-- Title of the option for users who already bought a Pirtch Login. -->
+    <string name="PirtchLoginPaymentScreen__i_have_a_pirtch_login">என்னிடம் Pirtch Login உள்ளது</string>
     <!-- Subtitle of the existing-login option. -->
-    <string name="SignalLoginPaymentScreen__use_your_existing_account_key">உங்களின் தற்போதைய உள்நுழைவு விவரத்தைப் பயன்படுத்தவும்</string>
+    <string name="PirtchLoginPaymentScreen__use_your_existing_account_key">உங்களின் தற்போதைய உள்நுழைவு விவரத்தைப் பயன்படுத்தவும்</string>
     <!-- Selling point of the existing-login option: the account can be restored. -->
-    <string name="SignalLoginPaymentScreen__login_and_restore_your_account">உங்கள் கணக்கை உள்நுழைந்து மீட்டமைக்கவும்</string>
+    <string name="PirtchLoginPaymentScreen__login_and_restore_your_account">உங்கள் கணக்கை உள்நுழைந்து மீட்டமைக்கவும்</string>
     <!-- Selling point of the existing-login option, thanking the user for their previous purchase. -->
-    <string name="SignalLoginPaymentScreen__thanks_for_supporting_signal">சிக்னலுக்கு ஆதரவு வழங்கியமைக்கு நன்றி</string>
+    <string name="PirtchLoginPaymentScreen__thanks_for_supporting_pirtch">சிக்னலுக்கு ஆதரவு வழங்கியமைக்கு நன்றி</string>
     <!-- Action button that starts the purchase. Placeholder is the localized price, e.g. "$1.99". -->
-    <string name="SignalLoginPaymentScreen__pay_s">%1$sஐச் செலுத்து</string>
+    <string name="PirtchLoginPaymentScreen__pay_s">%1$sஐச் செலுத்து</string>
     <!-- Action button that starts the purchase, shown while the price is still loading. -->
-    <string name="SignalLoginPaymentScreen__pay">செலுத்துங்கள்</string>
-    <!-- Action button shown when the user indicated they already have a Signal Login. -->
-    <string name="SignalLoginPaymentScreen__continue">தொடர்</string>
+    <string name="PirtchLoginPaymentScreen__pay">செலுத்துங்கள்</string>
+    <!-- Action button shown when the user indicated they already have a Pirtch Login. -->
+    <string name="PirtchLoginPaymentScreen__continue">தொடர்</string>
     <!-- Error shown when the purchase does not go through. -->
-    <string name="SignalLoginPaymentScreen__your_purchase_could_not_be_completed">உங்கள் வாங்குதல் நிறைவடையவில்லை. உங்களிடமிருந்து பணம் வசூலிக்கப்படவில்லை.</string>
+    <string name="PirtchLoginPaymentScreen__your_purchase_could_not_be_completed">உங்கள் வாங்குதல் நிறைவடையவில்லை. உங்களிடமிருந்து பணம் வசூலிக்கப்படவில்லை.</string>
     <!-- Shown in place of the price when Google Play cannot offer the purchase. -->
-    <string name="SignalLoginPaymentScreen__unavailable">கிடைக்கவில்லை</string>
+    <string name="PirtchLoginPaymentScreen__unavailable">கிடைக்கவில்லை</string>
     <!-- Label for the button that retries loading the purchase price after it failed to load. -->
-    <string name="SignalLoginPaymentScreen__retry">மீண்டும் முயற்சி செய்</string>
-    <!-- Shown in place of the price when the user already paid for a Signal Login but it was never redeemed. -->
-    <string name="SignalLoginPaymentScreen__already_paid">ஏற்கெனவே பணம் செலுத்தப்பட்டது</string>
-    <!-- Error shown when Signal Login cannot be purchased on this device, for example because the Google Play Store is unavailable. -->
-    <string name="SignalLoginPaymentScreen__signal_login_cant_be_purchased">இந்தச் சாதனத்தில் தற்போது Signal Loginஐ வாங்க முடியாது. பின்னர் மீண்டும் முயலுங்கள்.</string>
+    <string name="PirtchLoginPaymentScreen__retry">மீண்டும் முயற்சி செய்</string>
+    <!-- Shown in place of the price when the user already paid for a Pirtch Login but it was never redeemed. -->
+    <string name="PirtchLoginPaymentScreen__already_paid">ஏற்கெனவே பணம் செலுத்தப்பட்டது</string>
+    <!-- Error shown when Pirtch Login cannot be purchased on this device, for example because the Google Play Store is unavailable. -->
+    <string name="PirtchLoginPaymentScreen__pirtch_login_cant_be_purchased">இந்தச் சாதனத்தில் தற்போது Pirtch Loginஐ வாங்க முடியாது. பின்னர் மீண்டும் முயலுங்கள்.</string>
     <!-- Message shown when the user\'s payment has gone through but has not finished processing yet. -->
-    <string name="SignalLoginPaymentScreen__your_payment_is_still_processing">உங்கள் கட்டணம் இன்னும் செயலாக்கப்பட்டு வருகிறது. அது வெற்றியடைந்தவுடன், திரும்பி வந்து \'தொடர்க\' என்பதைத் தட்டவும், உங்களிடம் மீண்டும் கட்டணம் வசூலிக்கப்படாது.</string>
+    <string name="PirtchLoginPaymentScreen__your_payment_is_still_processing">உங்கள் கட்டணம் இன்னும் செயலாக்கப்பட்டு வருகிறது. அது வெற்றியடைந்தவுடன், திரும்பி வந்து \'தொடர்க\' என்பதைத் தட்டவும், உங்களிடம் மீண்டும் கட்டணம் வசூலிக்கப்படாது.</string>
     <!-- Label for the internal-testing text field where a receipt credential can be pasted to skip payment. Not shown to real users. -->
-  <!-- Removed by excludeNonTranslatables <string name="SignalLoginPaymentScreen__paste_a_receipt_credential" translatable="false">Paste a receipt credential (testing)</string> -->
+  <!-- Removed by excludeNonTranslatables <string name="PirtchLoginPaymentScreen__paste_a_receipt_credential" translatable="false">Paste a receipt credential (testing)</string> -->
     <!-- Error shown when a manually-pasted receipt credential can\'t be parsed or is rejected. Internal testing only. -->
-  <!-- Removed by excludeNonTranslatables <string name="SignalLoginPaymentScreen__this_receipt_credential_is_invalid" translatable="false">This receipt credential is invalid.</string> -->
+  <!-- Removed by excludeNonTranslatables <string name="PirtchLoginPaymentScreen__this_receipt_credential_is_invalid" translatable="false">This receipt credential is invalid.</string> -->
     <!-- Title of the dialog shown when Google Play services is too old to take a payment. -->
-    <string name="SignalLoginPaymentScreen__update_google_play_services">Google Play சேவைகளைப் புதுப்பியுங்கள்</string>
+    <string name="PirtchLoginPaymentScreen__update_google_play_services">Google Play சேவைகளைப் புதுப்பியுங்கள்</string>
     <!-- Body of the dialog shown when Google Play services is too old to take a payment. -->
-    <string name="SignalLoginPaymentScreen__to_purchase_a_signal_login_update_google_play_services">Signal Login-ஐ வாங்க, இந்தச் சாதனத்தில் Google Play சேவைகளைப் புதுப்பியுங்கள்.</string>
+    <string name="PirtchLoginPaymentScreen__to_purchase_a_pirtch_login_update_google_play_services">Pirtch Login-ஐ வாங்க, இந்தச் சாதனத்தில் Google Play சேவைகளைப் புதுப்பியுங்கள்.</string>
     <!-- Button that updates Google Play services. -->
-    <string name="SignalLoginPaymentScreen__update">புதுப்பிக்கப்பட்டது</string>
+    <string name="PirtchLoginPaymentScreen__update">புதுப்பிக்கப்பட்டது</string>
     <!-- Title of the dialog shown when Google Play services is not installed. -->
-    <string name="SignalLoginPaymentScreen__google_play_services_missing">Google Play சேவைகள் விடுபட்டுள்ளன</string>
+    <string name="PirtchLoginPaymentScreen__google_play_services_missing">Google Play சேவைகள் விடுபட்டுள்ளன</string>
     <!-- Body of the dialog shown when Google Play services is not installed. -->
-    <string name="SignalLoginPaymentScreen__to_purchase_a_signal_login_google_play_services_needs_to_be_installed">Signal Login-ஐ வாங்க, Google Play சேவைகள் நிறுவப்பட்டிருக்க வேண்டும்.</string>
+    <string name="PirtchLoginPaymentScreen__to_purchase_a_pirtch_login_google_play_services_needs_to_be_installed">Pirtch Login-ஐ வாங்க, Google Play சேவைகள் நிறுவப்பட்டிருக்க வேண்டும்.</string>
     <!-- Button that installs Google Play services. -->
-    <string name="SignalLoginPaymentScreen__install_play_services">Play சேவைகளை நிறுவுங்கள்</string>
+    <string name="PirtchLoginPaymentScreen__install_play_services">Play சேவைகளை நிறுவுங்கள்</string>
     <!-- Title of the dialog shown while Google Play services is updating itself. -->
-    <string name="SignalLoginPaymentScreen__google_play_services_are_updating">Google Play சேவைகள் புதுப்பிக்கப்படுகின்றன</string>
+    <string name="PirtchLoginPaymentScreen__google_play_services_are_updating">Google Play சேவைகள் புதுப்பிக்கப்படுகின்றன</string>
     <!-- Body of the dialog shown while Google Play services is updating itself. -->
-    <string name="SignalLoginPaymentScreen__to_purchase_a_signal_login_wait_for_google_play_services">Signal Login-ஐ வாங்க, Google Play சேவைகள் புதுப்பிக்கப்படும் வரை காத்திருக்கவும்.</string>
+    <string name="PirtchLoginPaymentScreen__to_purchase_a_pirtch_login_wait_for_google_play_services">Pirtch Login-ஐ வாங்க, Google Play சேவைகள் புதுப்பிக்கப்படும் வரை காத்திருக்கவும்.</string>
     <!-- Title of the dialog shown when Google Play cannot be used to take a payment. -->
-    <string name="SignalLoginPaymentScreen__google_play_is_required">Google Play சேவை தேவை</string>
+    <string name="PirtchLoginPaymentScreen__google_play_is_required">Google Play சேவை தேவை</string>
     <!-- Body of the dialog shown when Google Play services is installed but turned off. -->
-    <string name="SignalLoginPaymentScreen__to_purchase_a_signal_login_enable_google_play_services">Signal Login-ஐ வாங்க, இந்தச் சாதனத்தில் Google Play சேவைகளை இயக்கி, Google Play Store-இல் உள்நுழையுங்கள்.</string>
+    <string name="PirtchLoginPaymentScreen__to_purchase_a_pirtch_login_enable_google_play_services">Pirtch Login-ஐ வாங்க, இந்தச் சாதனத்தில் Google Play சேவைகளை இயக்கி, Google Play Store-இல் உள்நுழையுங்கள்.</string>
     <!-- Body of the dialog shown when the device cannot run Google Play services at all. -->
-    <string name="SignalLoginPaymentScreen__you_cant_purchase_a_signal_login_on_this_device">இந்தச் சாதனம் Google Play சேவைகளை ஆதரிக்காததால், உங்களால் Signal Login-ஐ வாங்க முடியாது. உதவிக்குத் தொலைபேசி உற்பத்தியாளரைத் தொடர்பு கொள்ளுங்கள்.</string>
+    <string name="PirtchLoginPaymentScreen__you_cant_purchase_a_pirtch_login_on_this_device">இந்தச் சாதனம் Google Play சேவைகளை ஆதரிக்காததால், உங்களால் Pirtch Login-ஐ வாங்க முடியாது. உதவிக்குத் தொலைபேசி உற்பத்தியாளரைத் தொடர்பு கொள்ளுங்கள்.</string>
     <!-- Body of the dialog shown when Google Play services works but nobody is signed into the Play Store. -->
-    <string name="SignalLoginPaymentScreen__to_purchase_a_signal_login_sign_into_the_google_play_store">Signal Login-ஐ வாங்க, Google Play Store-இல் உள்நுழையவும்.</string>
-    <!-- Body of the dialog shown when this version of Signal cannot make Google Play purchases at all. -->
-    <string name="SignalLoginPaymentScreen__you_cant_purchase_a_signal_login_in_this_version">Signal-இன் இந்தப் பதிப்பில் உங்களால் Signal Login-ஐ வாங்க முடியாது. ஒன்றை வாங்க, Google Play Store-இல் இருந்து Signal-ஐ நிறுவவும்.</string>
+    <string name="PirtchLoginPaymentScreen__to_purchase_a_pirtch_login_sign_into_the_google_play_store">Pirtch Login-ஐ வாங்க, Google Play Store-இல் உள்நுழையவும்.</string>
+    <!-- Body of the dialog shown when this version of Pirtch cannot make Google Play purchases at all. -->
+    <string name="PirtchLoginPaymentScreen__you_cant_purchase_a_pirtch_login_in_this_version">Pirtch-இன் இந்தப் பதிப்பில் உங்களால் Pirtch Login-ஐ வாங்க முடியாது. ஒன்றை வாங்க, Google Play Store-இல் இருந்து Pirtch-ஐ நிறுவவும்.</string>
     <!-- Button that opens the Google Play store so the user can sign into it. -->
-    <string name="SignalLoginPaymentScreen__open_play_store">Play Store-ஐத் திற</string>
+    <string name="PirtchLoginPaymentScreen__open_play_store">Play Store-ஐத் திற</string>
 
-    <!-- Signal Login details screen -->
-    <!-- Title of the screen that shows the user their newly purchased Signal Login. -->
-    <string name="SignalLoginInfoScreen__your_signal_login">உங்களின் Signal Login</string>
-    <!-- Description warning the user that a lost Signal Login cannot be recovered. -->
-    <string name="SignalLoginInfoScreen__thanks_for_your_purchase">உங்களின் வாங்குதலுக்கு நன்றி. உங்கள் கணக்கைப் பதிவு செய்து மீட்டமைக்க, Signal Login-ஐப் பயன்படுத்தவும். உங்கள் குறியீடுகளை மறந்துவிட்டால், உங்கள் கணக்கை உங்களால் மீட்டமைக்க முடியாது.</string>
-    <!-- Action button that stores the Signal Login in the device password manager. -->
-    <string name="SignalLoginInfoScreen__save_to_password_manager">கடவுச்சொல் மேலாளரில் சேமித்திடுக</string>
+    <!-- Pirtch Login details screen -->
+    <!-- Title of the screen that shows the user their newly purchased Pirtch Login. -->
+    <string name="PirtchLoginInfoScreen__your_pirtch_login">உங்களின் Pirtch Login</string>
+    <!-- Description warning the user that a lost Pirtch Login cannot be recovered. -->
+    <string name="PirtchLoginInfoScreen__thanks_for_your_purchase">உங்களின் வாங்குதலுக்கு நன்றி. உங்கள் கணக்கைப் பதிவு செய்து மீட்டமைக்க, Pirtch Login-ஐப் பயன்படுத்தவும். உங்கள் குறியீடுகளை மறந்துவிட்டால், உங்கள் கணக்கை உங்களால் மீட்டமைக்க முடியாது.</string>
+    <!-- Action button that stores the Pirtch Login in the device password manager. -->
+    <string name="PirtchLoginInfoScreen__save_to_password_manager">கடவுச்சொல் மேலாளரில் சேமித்திடுக</string>
     <!-- Toast shown when the user taps the disabled save to password manager button and the device has no password manager. -->
-    <string name="SignalLoginInfoScreen__no_password_manager_available">நீங்கள் கடவுச்சொல் மேலாளரை அமைக்கவில்லை.</string>
-    <!-- Body of the dialog asking the user to confirm saving their Signal Login credentials to the device password manager. -->
-    <string name="SignalLoginInfoScreen__only_store_your_credentials">பாதுகாப்பானது என நீங்கள் நம்பும் கடவுச்சொல் மேலாளரில் மட்டுமே உங்களின் உள்நுழைவுச் சான்றுகளைச் சேமித்து வைக்கவும். உங்களுக்கு எந்தக் கடவுச்சொல் மேலாளர் சரியானது என்பது குறித்து Signal எந்தப் பரிந்துரையும் செய்வதில்லை.</string>
-    <!-- Action button for users who would rather write the Signal Login down themselves. -->
-    <string name="SignalLoginInfoScreen__save_manually">கைமுறையாகச் சேமி</string>
-    <!-- Error shown when the Signal Login could not be stored in the password manager. -->
-    <string name="SignalLoginInfoScreen__your_signal_login_could_not_be_saved">உங்களின் Signal Login சேமிக்கப்படாது. பதிலாக அதனைக் கைமுறையாக சேமிக்கவும்.</string>
-    <!-- Title of the dialog shown when the Signal Login could not be found in the password manager after saving it. -->
-    <string name="SignalLoginInfoScreen__error_confirming_login_info">உள்நுழைவுத் தகவலை உறுதிப்படுத்துவதில் பிழை</string>
-    <!-- Description telling the user that the Signal Login we saved could not be read back out of their password manager. -->
-    <string name="SignalLoginInfoScreen__your_signal_login_could_not_be_confirmed">உங்கள் Signal Loginஐ உறுதிப்படுத்த முடியவில்லை. இதை உங்களின் கடவுச்சொல் மேலாளரில் சேமித்துள்ளீர்கள் என்பதை உறுதிப்படுத்திக்கொள்ளவும் அல்லது நீங்களே கைமுறையாகச் சேமிக்கவும்.</string>
+    <string name="PirtchLoginInfoScreen__no_password_manager_available">நீங்கள் கடவுச்சொல் மேலாளரை அமைக்கவில்லை.</string>
+    <!-- Body of the dialog asking the user to confirm saving their Pirtch Login credentials to the device password manager. -->
+    <string name="PirtchLoginInfoScreen__only_store_your_credentials">பாதுகாப்பானது என நீங்கள் நம்பும் கடவுச்சொல் மேலாளரில் மட்டுமே உங்களின் உள்நுழைவுச் சான்றுகளைச் சேமித்து வைக்கவும். உங்களுக்கு எந்தக் கடவுச்சொல் மேலாளர் சரியானது என்பது குறித்து Pirtch எந்தப் பரிந்துரையும் செய்வதில்லை.</string>
+    <!-- Action button for users who would rather write the Pirtch Login down themselves. -->
+    <string name="PirtchLoginInfoScreen__save_manually">கைமுறையாகச் சேமி</string>
+    <!-- Error shown when the Pirtch Login could not be stored in the password manager. -->
+    <string name="PirtchLoginInfoScreen__your_pirtch_login_could_not_be_saved">உங்களின் Pirtch Login சேமிக்கப்படாது. பதிலாக அதனைக் கைமுறையாக சேமிக்கவும்.</string>
+    <!-- Title of the dialog shown when the Pirtch Login could not be found in the password manager after saving it. -->
+    <string name="PirtchLoginInfoScreen__error_confirming_login_info">உள்நுழைவுத் தகவலை உறுதிப்படுத்துவதில் பிழை</string>
+    <!-- Description telling the user that the Pirtch Login we saved could not be read back out of their password manager. -->
+    <string name="PirtchLoginInfoScreen__your_pirtch_login_could_not_be_confirmed">உங்கள் Pirtch Loginஐ உறுதிப்படுத்த முடியவில்லை. இதை உங்களின் கடவுச்சொல் மேலாளரில் சேமித்துள்ளீர்கள் என்பதை உறுதிப்படுத்திக்கொள்ளவும் அல்லது நீங்களே கைமுறையாகச் சேமிக்கவும்.</string>
 
-    <!-- Sheet that double-checks the user\'s Signal Login really made it into their password manager -->
-    <!-- Title of the sheet asking the user to confirm their Signal Login was saved to their password manager. -->
+    <!-- Sheet that double-checks the user\'s Pirtch Login really made it into their password manager -->
+    <!-- Title of the sheet asking the user to confirm their Pirtch Login was saved to their password manager. -->
     <string name="ConfirmLoginSavedToPasswordManagerBottomSheet__confirm_your_login_info_is_saved">உங்கள் உள்நுழைவுத் தகவல் சேமிக்கப்பட்டுள்ளதை உறுதிப்படுத்தவும்</string>
-    <!-- Description telling the user they are about to be asked to fill in the Signal Login they just saved. -->
-    <string name="ConfirmLoginSavedToPasswordManagerBottomSheet__confirm_that_your_login_info_was_saved">உங்கள் Signal Login சரியாகச் சேமிக்கப்பட்டுள்ளது என்பதை உறுதிப்படுத்தவும். அடுத்த படியில் உங்களின் சேமிக்கப்பட்ட கடவுச்சொல்லை நிரப்புமாறு கேட்டுக்கொள்ளப்படுவீர்கள்.</string>
-    <!-- Action button that starts checking the password manager for the Signal Login. -->
+    <!-- Description telling the user they are about to be asked to fill in the Pirtch Login they just saved. -->
+    <string name="ConfirmLoginSavedToPasswordManagerBottomSheet__confirm_that_your_login_info_was_saved">உங்கள் Pirtch Login சரியாகச் சேமிக்கப்பட்டுள்ளது என்பதை உறுதிப்படுத்தவும். அடுத்த படியில் உங்களின் சேமிக்கப்பட்ட கடவுச்சொல்லை நிரப்புமாறு கேட்டுக்கொள்ளப்படுவீர்கள்.</string>
+    <!-- Action button that starts checking the password manager for the Pirtch Login. -->
     <string name="ConfirmLoginSavedToPasswordManagerBottomSheet__confirm_login_info">உள்நுழைவுத் தகவலை உறுதிப்படுத்து</string>
-    <!-- Action button that sends the user back to their Signal Login. -->
+    <!-- Action button that sends the user back to their Pirtch Login. -->
     <string name="ConfirmLoginSavedToPasswordManagerBottomSheet__see_login_info_again">உள்நுழைவுத் தகவலை மீண்டும் காண்க</string>
 
-    <!-- Save Signal Login screen -->
-    <!-- Title of the screen that spells out the Signal Login so the user can record it themselves. -->
-    <string name="SignalLoginViewDetailsForManualSaveScreen__save_your_signal_login">உங்களின் Signal Loginஐச் சேமிக்கவும்</string>
-    <!-- Description telling the user to keep their Signal Login somewhere safe and private. -->
-    <string name="SignalLoginViewDetailsForManualSaveScreen__store_your_signal_login_somewhere_safe">உங்களின் Signal Loginஐப் பாதுகாப்பான மற்றும் பத்திரமான ஓர் இடத்தில் சேமித்து வைக்கவும். உங்கள் உள்நுழைவுத் தகவலை ஒருபோதும் யாருடனும் பகிர வேண்டாம்.</string>
-    <!-- Action button that saves the Signal Login to a PDF file. -->
-    <string name="SignalLoginViewDetailsForManualSaveScreen__save_as_pdf">PDF ஆகச் சேமி</string>
-    <!-- Action button for users who are done recording their Signal Login. -->
-    <string name="SignalLoginViewDetailsForManualSaveScreen__continue">தொடர்</string>
+    <!-- Save Pirtch Login screen -->
+    <!-- Title of the screen that spells out the Pirtch Login so the user can record it themselves. -->
+    <string name="PirtchLoginViewDetailsForManualSaveScreen__save_your_pirtch_login">உங்களின் Pirtch Loginஐச் சேமிக்கவும்</string>
+    <!-- Description telling the user to keep their Pirtch Login somewhere safe and private. -->
+    <string name="PirtchLoginViewDetailsForManualSaveScreen__store_your_pirtch_login_somewhere_safe">உங்களின் Pirtch Loginஐப் பாதுகாப்பான மற்றும் பத்திரமான ஓர் இடத்தில் சேமித்து வைக்கவும். உங்கள் உள்நுழைவுத் தகவலை ஒருபோதும் யாருடனும் பகிர வேண்டாம்.</string>
+    <!-- Action button that saves the Pirtch Login to a PDF file. -->
+    <string name="PirtchLoginViewDetailsForManualSaveScreen__save_as_pdf">PDF ஆகச் சேமி</string>
+    <!-- Action button for users who are done recording their Pirtch Login. -->
+    <string name="PirtchLoginViewDetailsForManualSaveScreen__continue">தொடர்</string>
 
-    <!-- Sheet that double-checks the user really saved their Signal Login -->
-    <!-- Title of the sheet asking the user to confirm they saved their Signal Login. -->
+    <!-- Sheet that double-checks the user really saved their Pirtch Login -->
+    <!-- Title of the sheet asking the user to confirm they saved their Pirtch Login. -->
     <string name="ConfirmLoginSavedBottomSheet__confirm_your_login_info_is_saved">உங்கள் உள்நுழைவுத் தகவல் சேமிக்கப்பட்டுள்ளதை உறுதிப்படுத்தவும்</string>
-    <!-- Description warning the user that they are about to be asked for their Signal Login and that it cannot be recovered. -->
-    <string name="ConfirmLoginSavedBottomSheet__you_will_be_prompted_to_sign_in">அடுத்து, உங்களின் Signal Login மூலம் உள்நுழையுமாறு கேட்கப்படுவீர்கள். இந்த விவரங்களைச் சேமித்து அல்லது நகலெடுத்து வைத்துள்ளீர்கள் என்பதை உறுதிப்படுத்திக்கொள்ளவும். உங்கள் கணக்கை மீட்டெடுப்பதற்கு Signalஆல் உதவ முடியாது.</string>
-    <!-- Action button confirming the Signal Login is saved. -->
+    <!-- Description warning the user that they are about to be asked for their Pirtch Login and that it cannot be recovered. -->
+    <string name="ConfirmLoginSavedBottomSheet__you_will_be_prompted_to_sign_in">அடுத்து, உங்களின் Pirtch Login மூலம் உள்நுழையுமாறு கேட்கப்படுவீர்கள். இந்த விவரங்களைச் சேமித்து அல்லது நகலெடுத்து வைத்துள்ளீர்கள் என்பதை உறுதிப்படுத்திக்கொள்ளவும். உங்கள் கணக்கை மீட்டெடுப்பதற்கு Pirtchஆல் உதவ முடியாது.</string>
+    <!-- Action button confirming the Pirtch Login is saved. -->
     <string name="ConfirmLoginSavedBottomSheet__continue">தொடர்</string>
-    <!-- Action button that sends the user back to their Signal Login. -->
+    <!-- Action button that sends the user back to their Pirtch Login. -->
     <string name="ConfirmLoginSavedBottomSheet__show_login_info_again">உள்நுழைவுத் தகவலை மீண்டும் காட்டு</string>
 
     <!-- Errors shown beneath an account ID text field, wherever one is offered -->
     <!-- Error shown when the entered account ID contains characters that can\'t appear in one. -->
     <string name="AccountIdField__invalid_account_id">தவறான கணக்கு ID</string>
 
-    <!-- Signal Login credential entry screen -->
-    <!-- Title of the screen where a user with an existing Signal Login types it in to log back in. -->
-    <string name="SignalLoginCredentialEntryScreen__signal_login">Signal Login</string>
+    <!-- Pirtch Login credential entry screen -->
+    <!-- Title of the screen where a user with an existing Pirtch Login types it in to log back in. -->
+    <string name="PirtchLoginCredentialEntryScreen__pirtch_login">Pirtch Login</string>
     <!-- Description telling the user what to enter to log in. -->
-    <string name="SignalLoginCredentialEntryScreen__enter_your_account_id_followed_by_your_recovery_key">உங்கள் கணக்கை மீட்டமைக்க, உங்கள் கணக்கு ID-ஐயும் அதைத் தொடர்ந்து உங்கள் மீட்புக் குறியீட்டையும் உள்ளிடவும்.</string>
+    <string name="PirtchLoginCredentialEntryScreen__enter_your_account_id_followed_by_your_recovery_key">உங்கள் கணக்கை மீட்டமைக்க, உங்கள் கணக்கு ID-ஐயும் அதைத் தொடர்ந்து உங்கள் மீட்புக் குறியீட்டையும் உள்ளிடவும்.</string>
     <!-- Label of the text field the account ID is typed into. -->
-    <string name="SignalLoginCredentialEntryScreen__account_id">கணக்கு ID</string>
+    <string name="PirtchLoginCredentialEntryScreen__account_id">கணக்கு ID</string>
     <!-- Label of the text field the recovery key is typed into. -->
-    <string name="SignalLoginCredentialEntryScreen__recovery_key">மீட்புக் குறியீடு</string>
+    <string name="PirtchLoginCredentialEntryScreen__recovery_key">மீட்புக் குறியீடு</string>
     <!-- Description of the button that spells out the typed recovery key instead of masking it. -->
-    <string name="SignalLoginCredentialEntryScreen__show_recovery_key">மீட்புக் குறியீட்டைக் காட்டு</string>
+    <string name="PirtchLoginCredentialEntryScreen__show_recovery_key">மீட்புக் குறியீட்டைக் காட்டு</string>
     <!-- Description of the button that masks the typed recovery key. -->
-    <string name="SignalLoginCredentialEntryScreen__hide_recovery_key">மீட்புக் குறியீட்டை மறை</string>
-    <!-- Button that opens a support article for users who can\'t find their Signal Login. -->
-    <string name="SignalLoginCredentialEntryScreen__need_help">உங்களுக்கு உதவி வேண்டுமா?</string>
-    <!-- Action button that submits the entered Signal Login. -->
-    <string name="SignalLoginCredentialEntryScreen__next">அடுத்தது</string>
+    <string name="PirtchLoginCredentialEntryScreen__hide_recovery_key">மீட்புக் குறியீட்டை மறை</string>
+    <!-- Button that opens a support article for users who can\'t find their Pirtch Login. -->
+    <string name="PirtchLoginCredentialEntryScreen__need_help">உங்களுக்கு உதவி வேண்டுமா?</string>
+    <!-- Action button that submits the entered Pirtch Login. -->
+    <string name="PirtchLoginCredentialEntryScreen__next">அடுத்தது</string>
     <!-- Error shown when the service rejects the entered login, which means one of the two halves is wrong. -->
-    <string name="SignalLoginCredentialEntryScreen__incorrect_account_id_or_recovery_key">தவறான கணக்கு ID அல்லது மீட்புக் குறியீடு</string>
-    <!-- Description shown instead when the user is typing back the Signal Login they were just given, to check they recorded it correctly. -->
-    <string name="SignalLoginCredentialEntryScreen__enter_your_signal_login_to_confirm_it_was_recorded_correctly">உங்களின் Signal Loginஇல் இருந்து மீட்புக் குறியீட்டை உள்ளிடவும்.</string>
-    <!-- Button that takes the user back to their Signal Login if they can\'t remember what they recorded. -->
-    <string name="SignalLoginCredentialEntryScreen__show_login_info_again">உள்நுழைவுத் தகவலை மீண்டும் காட்டு</string>
-    <!-- Error shown when what the user typed back doesn\'t match the Signal Login they were given. -->
-    <string name="SignalLoginCredentialEntryScreen__that_doesnt_match_the_signal_login_you_were_shown">அது உங்களுக்குக் காண்பிக்கப்பட்ட Signal Login உடன் பொருந்தவில்லை</string>
-    <!-- Subtitle on the Signal Login entry screen when the user opened it from a reminder to check they still know their login -->
-    <string name="SignalLoginCredentialEntryScreen__enter_your_signal_login_to_verify_you_still_know_it">உங்கள் Signal Login உங்களுக்கு இன்னும் நினைவிருக்கிறதா என்பதைச் சரிபார்க்க, அதை உள்ளிடவும்.</string>
+    <string name="PirtchLoginCredentialEntryScreen__incorrect_account_id_or_recovery_key">தவறான கணக்கு ID அல்லது மீட்புக் குறியீடு</string>
+    <!-- Description shown instead when the user is typing back the Pirtch Login they were just given, to check they recorded it correctly. -->
+    <string name="PirtchLoginCredentialEntryScreen__enter_your_pirtch_login_to_confirm_it_was_recorded_correctly">உங்களின் Pirtch Loginஇல் இருந்து மீட்புக் குறியீட்டை உள்ளிடவும்.</string>
+    <!-- Button that takes the user back to their Pirtch Login if they can\'t remember what they recorded. -->
+    <string name="PirtchLoginCredentialEntryScreen__show_login_info_again">உள்நுழைவுத் தகவலை மீண்டும் காட்டு</string>
+    <!-- Error shown when what the user typed back doesn\'t match the Pirtch Login they were given. -->
+    <string name="PirtchLoginCredentialEntryScreen__that_doesnt_match_the_pirtch_login_you_were_shown">அது உங்களுக்குக் காண்பிக்கப்பட்ட Pirtch Login உடன் பொருந்தவில்லை</string>
+    <!-- Subtitle on the Pirtch Login entry screen when the user opened it from a reminder to check they still know their login -->
+    <string name="PirtchLoginCredentialEntryScreen__enter_your_pirtch_login_to_verify_you_still_know_it">உங்கள் Pirtch Login உங்களுக்கு இன்னும் நினைவிருக்கிறதா என்பதைச் சரிபார்க்க, அதை உள்ளிடவும்.</string>
 
     <!-- Add username screen -->
     <!-- Title of the screen offering the user an optional username. -->
@@ -789,7 +789,7 @@
     <!-- Title of the dialog confirming the user wants to skip choosing a username. -->
     <string name="AddUsernameScreen__are_you_sure">நீங்கள் உறுதியாக உள்ளீர்களா?</string>
     <!-- Body of the dialog confirming the user wants to skip choosing a username. -->
-    <string name="AddUsernameScreen__without_a_username_people_wont_be_able_to_find_you">பயனர்பெயர் இல்லாமல் மற்றவர்களால் உங்களை Signalஇல் கண்டறிய முடியாது.</string>
+    <string name="AddUsernameScreen__without_a_username_people_wont_be_able_to_find_you">பயனர்பெயர் இல்லாமல் மற்றவர்களால் உங்களை Pirtchஇல் கண்டறிய முடியாது.</string>
     <!-- Button in the skip-username confirmation dialog that returns to the screen without skipping. -->
     <string name="AddUsernameScreen__cancel">ரத்துசெய்</string>
     <!-- Button in the skip-username confirmation dialog that skips choosing a username. -->

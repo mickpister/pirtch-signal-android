@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.keyvalue
 
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.keyvalue.BackupValues.Companion.TAG
 import org.thoughtcrime.securesms.keyvalue.protos.BackupDownloadNotifierState
 import kotlin.math.max
@@ -17,7 +17,7 @@ import kotlin.time.Duration.Companion.seconds
 
 /**
  * Manages setting and snoozing notifiers informing the user to download their backup
- * before it is deleted from the Signal service.
+ * before it is deleted from the Pirtch service.
  *
  * This is only meant to be delegated to from [BackupValues]
  */

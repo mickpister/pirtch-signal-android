@@ -13,9 +13,9 @@ import androidx.annotation.ColorInt
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.constraintlayout.widget.ConstraintSet
 import androidx.core.view.updateLayoutParams
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.util.ViewUtil
-import org.signal.core.util.DimensionUnit
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.util.ViewUtil
+import org.pirtch.core.util.DimensionUnit
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.AlertView
 import org.thoughtcrime.securesms.components.AvatarImageView
@@ -25,7 +25,7 @@ import org.thoughtcrime.securesms.components.emoji.EmojiImageView
 import org.thoughtcrime.securesms.components.emoji.EmojiTextView
 import org.thoughtcrime.securesms.components.mention.MentionAnnotation
 import org.thoughtcrime.securesms.components.menu.ActionItem
-import org.thoughtcrime.securesms.components.menu.SignalContextMenu
+import org.thoughtcrime.securesms.components.menu.PirtchContextMenu
 import org.thoughtcrime.securesms.database.model.MessageRecord
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.AvatarUtil
@@ -39,7 +39,7 @@ import org.thoughtcrime.securesms.util.changeConstraints
 import org.thoughtcrime.securesms.util.padding
 import org.thoughtcrime.securesms.util.visible
 import java.util.Locale
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 typealias OnCopyClick = (CharSequence) -> Unit
 typealias OnDeleteClick = (MessageRecord) -> Unit
@@ -216,8 +216,8 @@ object StoryGroupReplyItem {
       }
       actions += ActionItem(CoreUiR.drawable.symbol_trash_24, context.getString(R.string.StoryGroupReplyItem__delete)) { model.onDeleteClick(model.messageRecord) }
 
-      SignalContextMenu.Builder(itemView, itemView.rootView as ViewGroup)
-        .preferredHorizontalPosition(SignalContextMenu.HorizontalPosition.START)
+      PirtchContextMenu.Builder(itemView, itemView.rootView as ViewGroup)
+        .preferredHorizontalPosition(PirtchContextMenu.HorizontalPosition.START)
         .onDismiss { itemView.isSelected = false }
         .show(actions)
     }

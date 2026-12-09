@@ -9,7 +9,7 @@ import android.content.res.Resources
 import androidx.annotation.VisibleForTesting
 import androidx.core.os.ConfigurationCompat
 import com.google.i18n.phonenumbers.PhoneNumberUtil
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import java.util.Currency
 import java.util.Locale
 

@@ -2,7 +2,7 @@ package org.thoughtcrime.securesms.events
 
 import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.recipients.Recipient
 
 /**

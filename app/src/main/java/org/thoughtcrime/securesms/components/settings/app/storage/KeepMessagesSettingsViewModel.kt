@@ -9,18 +9,18 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import org.signal.appsettings.managestorage.KeepMessagesSettingsEvent
-import org.signal.appsettings.managestorage.KeepMessagesSettingsState
-import org.signal.appsettings.managestorage.KeepMessagesSettingsState.Dialog
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.navigateBack
-import org.signal.core.models.storage.KeepMessagesDuration
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.pirtch.appsettings.managestorage.KeepMessagesSettingsEvent
+import org.pirtch.appsettings.managestorage.KeepMessagesSettingsState
+import org.pirtch.appsettings.managestorage.KeepMessagesSettingsState.Dialog
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.core.models.storage.KeepMessagesDuration
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 /**
- * Drives [org.signal.appsettings.managestorage.KeepMessagesSettingsScreen].
+ * Drives [org.pirtch.appsettings.managestorage.KeepMessagesSettingsScreen].
  */
 class KeepMessagesSettingsViewModel(
   private val parentEventEmitter: (AppSettingsNavigationEvent) -> Unit,
@@ -31,7 +31,7 @@ class KeepMessagesSettingsViewModel(
     private val TAG = Log.tag(KeepMessagesSettingsViewModel::class)
   }
 
-  private val _state = MutableStateFlow(KeepMessagesSettingsState(selection = SignalStore.settings.keepMessagesDuration))
+  private val _state = MutableStateFlow(KeepMessagesSettingsState(selection = PirtchStore.settings.keepMessagesDuration))
 
   val state: StateFlow<KeepMessagesSettingsState> = _state.asStateFlow()
 

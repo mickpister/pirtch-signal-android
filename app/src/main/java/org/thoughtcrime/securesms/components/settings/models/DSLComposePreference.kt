@@ -12,7 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
-import org.signal.core.ui.compose.theme.SignalTheme
+import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.thoughtcrime.securesms.util.adapter.mapping.Factory
 import org.thoughtcrime.securesms.util.adapter.mapping.MappingAdapter
 import org.thoughtcrime.securesms.util.adapter.mapping.MappingModel
@@ -37,7 +37,7 @@ object DSLComposePreference {
       composeView.setContent {
         val model = this.model ?: return@setContent
 
-        SignalTheme {
+        PirtchTheme {
           Content(model)
         }
       }

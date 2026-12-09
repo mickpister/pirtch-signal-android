@@ -22,7 +22,7 @@
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:gravity="center"
-        android:textColor="@color/signal_text_primary"
+        android:textColor="@color/pirtch_text_primary"
         app:autoSizeMaxTextSize="54sp"
         app:autoSizeMinTextSize="14sp"
         app:autoSizeTextType="uniform"
@@ -45,7 +45,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="@id/create_payment_fragment_large_currency_space"
         app:srcCompat="@drawable/ic_toggle_24"
-        app:tint="@color/signal_icon_tint_primary" />
+        app:tint="@color/pirtch_icon_tint_primary" />
 
     <TextView
         android:id="@+id/create_payment_fragment_exchange"
@@ -53,7 +53,7 @@
         android:layout_height="0dp"
         android:layout_marginBottom="16dp"
         android:gravity="center"
-        android:textColor="@color/signal_text_secondary"
+        android:textColor="@color/pirtch_text_secondary"
         app:autoSizeMaxTextSize="54sp"
         app:autoSizeMinTextSize="14sp"
         app:autoSizeTextType="uniform"

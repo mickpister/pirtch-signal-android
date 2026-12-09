@@ -3,15 +3,15 @@ package org.thoughtcrime.securesms.jobs;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.eventbus.EventBus;
+import org.pirtch.core.util.eventbus.EventBus;
 import org.thoughtcrime.securesms.jobmanager.JsonJobData;
 import org.thoughtcrime.securesms.jobmanager.Job;
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
-import org.thoughtcrime.securesms.net.SignalNetwork;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
+import org.thoughtcrime.securesms.net.PirtchNetwork;
 import org.thoughtcrime.securesms.ratelimit.RateLimitUtil;
 import org.thoughtcrime.securesms.util.ExceptionHelper;
-import org.whispersystems.signalservice.api.NetworkResultUtil;
+import org.whispersystems.pirtchservice.api.NetworkResultUtil;
 
 import java.util.concurrent.TimeUnit;
 
@@ -52,8 +52,8 @@ public final class SubmitRateLimitPushChallengeJob extends BaseJob {
 
   @Override
   protected void onRun() throws Exception {
-    NetworkResultUtil.toBasicLegacy(SignalNetwork.rateLimitChallengeApi().submitPushChallenge(challenge));
-    SignalStore.rateLimit().onProofAccepted();
+    NetworkResultUtil.toBasicLegacy(PirtchNetwork.rateLimitChallengeApi().submitPushChallenge(challenge));
+    PirtchStore.rateLimit().onProofAccepted();
     EventBus.getDefault().post(new SuccessEvent());
     RateLimitUtil.retryAllRateLimitedMessages();
   }

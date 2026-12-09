@@ -202,7 +202,7 @@
     <issue
         id="ThreadConstraint"
         message="Call must be from `@WorkerThread`, but context is allowing `@AnyThread`"
-        errorLine1="    if (!SignalStore.account().isRegistered() || SignalStore.account().getAci() == null || !Recipient.self().isRegistered()) {"
+        errorLine1="    if (!PirtchStore.account().isRegistered() || PirtchStore.account().getAci() == null || !Recipient.self().isRegistered()) {"
         errorLine2="                                                                                                      ~~~~~~">
         <location
             file="src/main/java/org/thoughtcrime/securesms/jobs/GroupV2UpdateSelfProfileKeyJob.java"

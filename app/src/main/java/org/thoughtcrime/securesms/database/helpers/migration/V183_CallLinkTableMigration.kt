@@ -7,7 +7,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Adds the CallLinkTable and modifies the CallTable to include an FK into it.
  */
 @Suppress("ClassName")
-object V183_CallLinkTableMigration : SignalDatabaseMigration {
+object V183_CallLinkTableMigration : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("CREATE TABLE call_link (_id INTEGER PRIMARY KEY)")
 

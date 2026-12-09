@@ -49,7 +49,7 @@
         android:longClickable="false"
         android:visibility="gone"
         app:srcCompat="@drawable/ic_error_outline_24"
-        app:tint="@color/signal_colorOnSurface"
+        app:tint="@color/pirtch_colorOnSurface"
         tools:visibility="visible" />
 
     <FrameLayout
@@ -68,7 +68,7 @@
             android:layout_margin="12dp"
             android:contentDescription="@string/ThumbnailView_Play_video_description"
             android:scaleType="fitXY"
-            android:tint="@color/signal_colorOnCustom"
+            android:tint="@color/pirtch_colorOnCustom"
             app:srcCompat="@drawable/triangle_right"
             tools:ignore="RtlHardcoded,RtlSymmetry" />
 

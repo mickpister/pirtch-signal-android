@@ -1,20 +1,20 @@
 package org.thoughtcrime.securesms.messages
 
 import android.annotation.SuppressLint
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Stopwatch
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Stopwatch
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.messages.MessageContentProcessor.Companion.log
 import org.thoughtcrime.securesms.messages.MessageContentProcessor.Companion.warn
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.EarlyMessageCacheEntry
-import org.thoughtcrime.securesms.util.SignalTrace
-import org.whispersystems.signalservice.api.crypto.EnvelopeMetadata
-import org.whispersystems.signalservice.internal.push.Content
-import org.whispersystems.signalservice.internal.push.Envelope
-import org.whispersystems.signalservice.internal.push.ReceiptMessage
+import org.thoughtcrime.securesms.util.PirtchTrace
+import org.whispersystems.pirtchservice.api.crypto.EnvelopeMetadata
+import org.whispersystems.pirtchservice.internal.push.Content
+import org.whispersystems.pirtchservice.internal.push.Envelope
+import org.whispersystems.pirtchservice.internal.push.ReceiptMessage
 
 object ReceiptMessageProcessor {
   private val TAG = MessageContentProcessor.TAG
@@ -43,9 +43,9 @@ object ReceiptMessageProcessor {
     log(envelope.clientTimestamp!!, "Processing delivery receipts. Sender: $senderRecipientId, Device: ${metadata.sourceDeviceId}, Timestamps: ${deliveryReceipt.timestamp.joinToString(", ")}")
     val stopwatch: Stopwatch? = if (VERBOSE) Stopwatch("delivery-receipt", decimalPlaces = 2) else null
 
-    SignalTrace.beginSection("ReceiptMessageProcessor#incrementDeliveryReceiptCounts")
-    val missingTargetTimestamps: Set<Long> = SignalDatabase.messages.incrementDeliveryReceiptCounts(deliveryReceipt.timestamp, senderRecipientId, envelope.clientTimestamp!!, stopwatch, batchCache.deliveryReceiptLookupCache)
-    SignalTrace.endSection()
+    PirtchTrace.beginSection("ReceiptMessageProcessor#incrementDeliveryReceiptCounts")
+    val missingTargetTimestamps: Set<Long> = PirtchDatabase.messages.incrementDeliveryReceiptCounts(deliveryReceipt.timestamp, senderRecipientId, envelope.clientTimestamp!!, stopwatch, batchCache.deliveryReceiptLookupCache)
+    PirtchTrace.endSection()
 
     for (targetTimestamp in missingTargetTimestamps) {
       warn(envelope.clientTimestamp!!, "[handleDeliveryReceipt] Could not find matching message! targetTimestamp: $targetTimestamp, receiptAuthor: $senderRecipientId")
@@ -56,7 +56,7 @@ object ReceiptMessageProcessor {
       batchCache.requiresEarlyMessageProcessing()
     }
 
-    SignalDatabase.pendingPniSignatureMessages.acknowledgeReceipts(senderRecipientId, deliveryReceipt.timestamp, metadata.sourceDeviceId)
+    PirtchDatabase.pendingPniSignatureMessages.acknowledgeReceipts(senderRecipientId, deliveryReceipt.timestamp, metadata.sourceDeviceId)
     stopwatch?.split("pni-signatures")
 
     batchCache.addMslDelete(senderRecipientId, metadata.sourceDeviceId, deliveryReceipt.timestamp)
@@ -74,16 +74,16 @@ object ReceiptMessageProcessor {
     earlyMessageCacheEntry: EarlyMessageCacheEntry?,
     batchCache: BatchCache
   ) {
-    if (!SignalStore.settings.isReadReceiptsEnabled) {
+    if (!PirtchStore.settings.isReadReceiptsEnabled) {
       log(envelope.clientTimestamp!!, "Ignoring read receipts for IDs: " + readReceipt.timestamp.joinToString(", "))
       return
     }
 
     log(envelope.clientTimestamp!!, "Processing read receipts. Sender: $senderRecipientId, Device: ${metadata.sourceDeviceId}, Timestamps: ${readReceipt.timestamp.joinToString(", ")}")
 
-    SignalTrace.beginSection("ReceiptMessageProcessor#incrementReadReceiptCounts")
-    val missingTargetTimestamps: Set<Long> = SignalDatabase.messages.incrementReadReceiptCounts(readReceipt.timestamp, senderRecipientId, envelope.clientTimestamp!!, batchCache.readReceiptLookupCache)
-    SignalTrace.endSection()
+    PirtchTrace.beginSection("ReceiptMessageProcessor#incrementReadReceiptCounts")
+    val missingTargetTimestamps: Set<Long> = PirtchDatabase.messages.incrementReadReceiptCounts(readReceipt.timestamp, senderRecipientId, envelope.clientTimestamp!!, batchCache.readReceiptLookupCache)
+    PirtchTrace.endSection()
 
     if (missingTargetTimestamps.isNotEmpty()) {
       val selfId = Recipient.self().id
@@ -109,8 +109,8 @@ object ReceiptMessageProcessor {
     earlyMessageCacheEntry: EarlyMessageCacheEntry?,
     batchCache: BatchCache
   ) {
-    val readReceipts = SignalStore.settings.isReadReceiptsEnabled
-    val storyViewedReceipts = SignalStore.story.viewedReceiptsEnabled
+    val readReceipts = PirtchStore.settings.isReadReceiptsEnabled
+    val storyViewedReceipts = PirtchStore.story.viewedReceiptsEnabled
 
     if (!readReceipts && !storyViewedReceipts) {
       log(envelope.clientTimestamp!!, "Ignoring viewed receipts for IDs: ${viewedReceipt.timestamp.joinToString(", ")}")
@@ -120,15 +120,15 @@ object ReceiptMessageProcessor {
     log(envelope.clientTimestamp!!, "Processing viewed receipts. Sender: $senderRecipientId, Device: ${metadata.sourceDeviceId}, Only Stories: ${!readReceipts}, Timestamps: ${viewedReceipt.timestamp.joinToString(", ")}")
 
     val missingTargetTimestamps: Set<Long> = if (readReceipts && storyViewedReceipts) {
-      SignalDatabase.messages.incrementViewedReceiptCounts(viewedReceipt.timestamp, senderRecipientId, envelope.clientTimestamp!!)
+      PirtchDatabase.messages.incrementViewedReceiptCounts(viewedReceipt.timestamp, senderRecipientId, envelope.clientTimestamp!!)
     } else if (readReceipts) {
-      SignalDatabase.messages.incrementViewedNonStoryReceiptCounts(viewedReceipt.timestamp, senderRecipientId, envelope.clientTimestamp!!)
+      PirtchDatabase.messages.incrementViewedNonStoryReceiptCounts(viewedReceipt.timestamp, senderRecipientId, envelope.clientTimestamp!!)
     } else {
-      SignalDatabase.messages.incrementViewedStoryReceiptCounts(viewedReceipt.timestamp, senderRecipientId, envelope.clientTimestamp!!)
+      PirtchDatabase.messages.incrementViewedStoryReceiptCounts(viewedReceipt.timestamp, senderRecipientId, envelope.clientTimestamp!!)
     }
 
     val foundTargetTimestamps: Set<Long> = viewedReceipt.timestamp.toSet() - missingTargetTimestamps.toSet()
-    SignalDatabase.messages.updateViewedStories(foundTargetTimestamps)
+    PirtchDatabase.messages.updateViewedStories(foundTargetTimestamps)
 
     if (missingTargetTimestamps.isNotEmpty()) {
       val selfId = Recipient.self().id

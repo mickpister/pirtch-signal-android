@@ -2,12 +2,12 @@ package org.thoughtcrime.securesms.service.webrtc;
 
 import androidx.annotation.NonNull;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.components.webrtc.EglBaseWrapper;
 import org.thoughtcrime.securesms.events.WebRtcViewModel;
 import org.thoughtcrime.securesms.ringrtc.RemotePeer;
 import org.thoughtcrime.securesms.service.webrtc.state.WebRtcServiceState;
-import org.whispersystems.signalservice.api.messages.calls.OfferMessage;
+import org.whispersystems.pirtchservice.api.messages.calls.OfferMessage;
 
 /**
  * Handles pre-join call actions. This serves as a more capable idle state as no

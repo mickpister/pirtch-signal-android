@@ -1,21 +1,21 @@
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.database.select
-import org.signal.core.database.update
-import org.signal.core.util.logging.Log
-import org.signal.core.util.requireBlob
-import org.signal.core.util.requireBoolean
-import org.signal.core.util.requireLong
+import org.pirtch.core.database.select
+import org.pirtch.core.database.update
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.requireBlob
+import org.pirtch.core.util.requireBoolean
+import org.pirtch.core.util.requireLong
 import org.thoughtcrime.securesms.database.CollapsedState
 import org.thoughtcrime.securesms.database.CollapsibleEvents
 import org.thoughtcrime.securesms.database.MessageTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.databaseprotos.MessageExtras
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobs.BackfillCollapsedMessageJob.Companion.BATCH_SIZE
 import org.thoughtcrime.securesms.jobs.protos.BackfillCollapsedMessageJobData
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.util.DateUtils
 
 /**
@@ -51,12 +51,12 @@ class BackfillCollapsedMessageJob private constructor(
   override fun getFactoryKey(): String = KEY
 
   override fun run(): Result {
-    if (SignalStore.misc.completedCollapsedEventsMigration) {
+    if (PirtchStore.misc.completedCollapsedEventsMigration) {
       Log.i(TAG, "Already completed migration")
       return Result.success()
     }
 
-    val db = SignalDatabase.rawDatabase
+    val db = PirtchDatabase.rawDatabase
 
     var messageCount = 0
     var lastProcessedDateReceived = lastDateReceived
@@ -111,7 +111,7 @@ class BackfillCollapsedMessageJob private constructor(
 
     if (messageCount == 0 || messageCount != BATCH_SIZE) {
       Log.i(TAG, "Finished processing all messages, backfill is completed")
-      SignalStore.misc.completedCollapsedEventsMigration = true
+      PirtchStore.misc.completedCollapsedEventsMigration = true
     } else {
       Log.i(TAG, "Processed $messageCount messages, up to time $lastProcessedDateReceived. Re-enqueuing job")
       AppDependencies.jobManager.add(BackfillCollapsedMessageJob(lastDateReceived = lastProcessedDateReceived))

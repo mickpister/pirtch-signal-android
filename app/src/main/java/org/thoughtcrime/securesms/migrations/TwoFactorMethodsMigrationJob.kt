@@ -6,12 +6,12 @@
 package org.thoughtcrime.securesms.migrations
 
 import kotlinx.coroutines.runBlocking
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.signal.libsignal.net.RequestResult
 import org.thoughtcrime.securesms.jobmanager.Job
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.megaphone.TwoFactorReminderSchedule
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import java.io.IOException
 
 /**
@@ -33,17 +33,17 @@ internal class TwoFactorMethodsMigrationJob private constructor(parameters: Para
   override fun getFactoryKey(): String = KEY
 
   override fun performMigration() {
-    if (!SignalStore.account.isRegistered || SignalStore.account.aci == null) {
+    if (!PirtchStore.account.isRegistered || PirtchStore.account.aci == null) {
       Log.i(TAG, "Unregistered, skipping.")
       return
     }
 
-    if (!SignalStore.account.isPhoneNumberless) {
+    if (!PirtchStore.account.isPhoneNumberless) {
       Log.i(TAG, "Not a phone-numberless account, skipping.")
       return
     }
 
-    when (val result = runBlocking { SignalNetwork.accountApiV2.listMfaKeys(SignalStore.svr.masterKey) }) {
+    when (val result = runBlocking { PirtchNetwork.accountApiV2.listMfaKeys(PirtchStore.svr.masterKey) }) {
       is RequestResult.Success -> {
         Log.i(TAG, "Account has ${result.result.size} two-factor method(s).")
         TwoFactorReminderSchedule.onMethodsObserved(result.result.isNotEmpty())

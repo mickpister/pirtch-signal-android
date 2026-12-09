@@ -26,8 +26,8 @@ import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import io.reactivex.rxjava3.schedulers.TestScheduler
 import org.hamcrest.Matchers.allOf
-import org.signal.donations.InAppPaymentType
-import org.signal.donations.StripeIntentAccessor
+import org.pirtch.donations.InAppPaymentType
+import org.pirtch.donations.StripeIntentAccessor
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.app.subscription.donate.gateway.GatewaySelectorTestTags
 import org.thoughtcrime.securesms.components.settings.app.subscription.donate.paypal.PayPalConfirmationDialogFragment
@@ -35,7 +35,7 @@ import org.thoughtcrime.securesms.components.settings.app.subscription.donate.pa
 import org.thoughtcrime.securesms.components.settings.app.subscription.donate.stripe.Stripe3DSDialogFragment
 import org.thoughtcrime.securesms.components.settings.app.subscription.donate.transfer.DonationTransferTestTags
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.testing.actions.scrollToDescendant
 import org.thoughtcrime.securesms.testing.endpoints.StripeResponses
 import org.thoughtcrime.securesms.testing.flushUntil
@@ -91,8 +91,8 @@ class CheckoutFlowDriver(
   }
 
   private fun proceedToGateway() {
-    scrollToDescendant(R.id.recycler, withText(R.string.DonateToSignalFragment__continue), scheduler)
-    onView(withText(R.string.DonateToSignalFragment__continue)).perform(ViewActions.click())
+    scrollToDescendant(R.id.recycler, withText(R.string.DonateToPirtchFragment__continue), scheduler)
+    onView(withText(R.string.DonateToPirtchFragment__continue)).perform(ViewActions.click())
     scheduler.triggerActions()
   }
 
@@ -271,7 +271,7 @@ class CheckoutFlowDriver(
    * spec's own assertion instead of being retried until the timeout hides it.
    */
   private fun paymentLeftCreatedState(type: InAppPaymentType): Boolean {
-    val payment = SignalDatabase.inAppPayments.getLatestInAppPaymentByType(type)
+    val payment = PirtchDatabase.inAppPayments.getLatestInAppPaymentByType(type)
     return payment != null && payment.state != InAppPaymentTable.State.CREATED
   }
 

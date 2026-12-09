@@ -5,15 +5,15 @@ import androidx.core.util.Consumer
 import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.schedulers.Schedulers
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Result
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.groups.GroupChangeBusyException
-import org.signal.core.util.groups.GroupChangeException
-import org.signal.core.util.groups.GroupChangeFailedException
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Result
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.groups.GroupChangeBusyException
+import org.pirtch.core.util.groups.GroupChangeException
+import org.pirtch.core.util.groups.GroupChangeFailedException
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.contacts.sync.ContactDiscovery
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.groups.GroupId
 import org.thoughtcrime.securesms.groups.GroupManager
@@ -37,7 +37,7 @@ class GroupManagementRepository @JvmOverloads constructor(private val context: C
   }
 
   private fun addMembers(potentialGroupId: GroupId?, potentialGroupRecipient: Recipient?, selected: List<RecipientId>, consumer: Consumer<GroupAddMembersResult>) {
-    SignalExecutors.UNBOUNDED.execute {
+    PirtchExecutors.UNBOUNDED.execute {
       val groupId: GroupId.Push = potentialGroupId?.requirePush() ?: potentialGroupRecipient!!.requireGroupId().requirePush()
 
       val recipients = selected.map(Recipient::resolved)
@@ -104,13 +104,13 @@ class GroupManagementRepository @JvmOverloads constructor(private val context: C
 
   fun removeUnmigratedV1Members(groupId: GroupId.V2): Completable {
     return Completable.fromCallable {
-      SignalDatabase.groups.removeUnmigratedV1Members(groupId)
+      PirtchDatabase.groups.removeUnmigratedV1Members(groupId)
     }.subscribeOn(Schedulers.io())
   }
 
   fun isJustSelf(groupId: GroupId): Single<Boolean> {
     return Single.fromCallable {
-      SignalDatabase.groups.requireGroup(groupId).members == listOf(Recipient.self().id)
+      PirtchDatabase.groups.requireGroup(groupId).members == listOf(Recipient.self().id)
     }
   }
 }

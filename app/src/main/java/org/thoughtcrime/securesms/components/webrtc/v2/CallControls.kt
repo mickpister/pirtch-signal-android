@@ -31,19 +31,19 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
-import org.signal.core.ui.compose.NightPreview
-import org.signal.core.ui.compose.SignalPreviewWrapper
-import org.signal.core.ui.compose.Tooltips
-import org.signal.core.ui.compose.TriggerAlignedPopupState.Companion.popupTrigger
-import org.signal.core.ui.compose.TriggerAlignedPopupState.Companion.rememberTriggerAlignedPopupState
-import org.signal.core.ui.compose.spaceBetweenUpTo
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.ui.compose.NightPreview
+import org.pirtch.core.ui.compose.PirtchPreviewWrapper
+import org.pirtch.core.ui.compose.Tooltips
+import org.pirtch.core.ui.compose.TriggerAlignedPopupState.Companion.popupTrigger
+import org.pirtch.core.ui.compose.TriggerAlignedPopupState.Companion.rememberTriggerAlignedPopupState
+import org.pirtch.core.ui.compose.spaceBetweenUpTo
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.webrtc.CallParticipantsState
 import org.thoughtcrime.securesms.components.webrtc.ToggleButtonOutputState
 import org.thoughtcrime.securesms.components.webrtc.WebRtcAudioOutput
 import org.thoughtcrime.securesms.components.webrtc.WebRtcControls
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Renders the button strip / start call button in the call screen
@@ -91,8 +91,8 @@ fun CallControls(
           tooltipContent = { Text(text = stringResource(R.string.WebRtcCallActivity__tap_here_to_turn_on_your_video)) },
           isPersistent = false,
           enableUserInput = true,
-          containerColor = colorResource(CoreUiR.color.signal_light_colorPrimary),
-          contentColor = colorResource(CoreUiR.color.signal_light_colorOnPrimary)
+          containerColor = colorResource(CoreUiR.color.pirtch_light_colorPrimary),
+          contentColor = colorResource(CoreUiR.color.pirtch_light_colorOnPrimary)
         ) {
           ToggleVideoButton(
             isVideoEnabled = callControlsState.isVideoEnabled && hasCameraPermission,
@@ -346,70 +346,70 @@ private fun CallControlsPreview(previewState: CallControlsPreviewState) {
   )
 }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @NightPreview
 @Composable
 private fun OneToOnePreJoinCallControlsPreview() {
   CallControlsPreview(CallControlsPreviewState.ONE_TO_ONE_PRE_JOIN)
 }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @NightPreview
 @Composable
 private fun OneToOnePreJoinVideoCallControlsPreview() {
   CallControlsPreview(CallControlsPreviewState.ONE_TO_ONE_PRE_JOIN_VIDEO)
 }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @NightPreview
 @Composable
 private fun OneToOneOngoingCallControlsPreview() {
   CallControlsPreview(CallControlsPreviewState.ONE_TO_ONE_ONGOING)
 }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @Preview(name = "night mode, 360dp", uiMode = Configuration.UI_MODE_NIGHT_YES, device = "spec:width=360dp,height=780dp,dpi=420")
 @Composable
 private fun OneToOneOngoingNarrowCallControlsPreview() {
   CallControlsPreview(CallControlsPreviewState.ONE_TO_ONE_ONGOING)
 }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @NightPreview
 @Composable
 private fun GroupPreJoinCallControlsPreview() {
   CallControlsPreview(CallControlsPreviewState.GROUP_PRE_JOIN)
 }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @NightPreview
 @Composable
 private fun GroupPreJoinRingDisallowedCallControlsPreview() {
   CallControlsPreview(CallControlsPreviewState.GROUP_PRE_JOIN_RING_DISALLOWED)
 }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @NightPreview
 @Composable
 private fun GroupPreJoinCallInProgressCallControlsPreview() {
   CallControlsPreview(CallControlsPreviewState.GROUP_PRE_JOIN_CALL_IN_PROGRESS)
 }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @NightPreview
 @Composable
 private fun CallLinkPreJoinCallControlsPreview() {
   CallControlsPreview(CallControlsPreviewState.CALL_LINK_PRE_JOIN)
 }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @NightPreview
 @Composable
 private fun GroupOngoingCallControlsPreview() {
   CallControlsPreview(CallControlsPreviewState.GROUP_ONGOING)
 }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @NightPreview
 @Composable
 private fun GroupOngoingScreenSharingCallControlsPreview() {

@@ -3,8 +3,8 @@ package org.thoughtcrime.securesms.components.settings.app.privacy
 import androidx.compose.runtime.Composable
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.core.ui.compose.ComposeFragment
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.core.ui.compose.ComposeFragment
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.app.appSettingsRouter
 import org.thoughtcrime.securesms.util.navigation.safeNavigate

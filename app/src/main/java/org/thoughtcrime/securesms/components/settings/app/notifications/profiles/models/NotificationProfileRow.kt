@@ -29,10 +29,10 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.compose.ui.unit.dp
 import com.google.accompanist.drawablepainter.rememberDrawablePainter
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.SignalPreviewWrapper
-import org.signal.core.ui.compose.horizontalGutters
-import org.signal.emoji.EmojiUtil
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.PirtchPreviewWrapper
+import org.pirtch.core.ui.compose.horizontalGutters
+import org.pirtch.emoji.EmojiUtil
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.notifications.profiles.NotificationProfile
 import org.thoughtcrime.securesms.notifications.profiles.NotificationProfileId
@@ -130,7 +130,7 @@ private fun activeStatusDescription(activeStatus: NotificationProfiles.ActiveSta
   }
 }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @DayNightPreviews
 @Composable
 private fun NotificationProfileRowPreview() {

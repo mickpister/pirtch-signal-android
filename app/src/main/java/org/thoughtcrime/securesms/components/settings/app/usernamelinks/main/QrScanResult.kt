@@ -1,6 +1,6 @@
 package org.thoughtcrime.securesms.components.settings.app.usernamelinks.main
 
-import org.signal.appsettings.usernamelinks.QrScanProblem
+import org.pirtch.appsettings.usernamelinks.QrScanProblem
 import org.thoughtcrime.securesms.recipients.Recipient
 
 /**

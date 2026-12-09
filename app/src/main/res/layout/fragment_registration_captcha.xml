@@ -8,13 +8,13 @@
     android:fillViewport="true">
 
     <androidx.constraintlayout.widget.ConstraintLayout
-        android:background="@color/signal_colorSurface"
+        android:background="@color/pirtch_colorSurface"
         android:layout_width="match_parent"
         android:layout_height="0dp">
 
         <TextView
             android:id="@+id/registration_captcha_title"
-            style="@style/Signal.Text.HeadlineMedium"
+            style="@style/Pirtch.Text.HeadlineMedium"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="24dp"
@@ -22,7 +22,7 @@
             android:layout_marginEnd="24dp"
             android:gravity="center"
             android:text="@string/RegistrationActivity_we_need_to_verify_that_youre_human"
-            android:textColor="@color/signal_colorOnSurface"
+            android:textColor="@color/pirtch_colorOnSurface"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />

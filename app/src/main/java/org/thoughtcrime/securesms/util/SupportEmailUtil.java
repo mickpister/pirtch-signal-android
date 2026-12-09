@@ -7,12 +7,12 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 
-import org.signal.core.util.ResourceUtil;
-import org.signal.core.util.Util;
+import org.pirtch.core.util.ResourceUtil;
+import org.pirtch.core.util.Util;
 import org.thoughtcrime.securesms.BuildConfig;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.backup.v2.MessageBackupTier;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.recipients.Recipient;
 
 import java.util.Locale;
@@ -74,9 +74,9 @@ public final class SupportEmailUtil {
            "\n" +
            context.getString(R.string.SupportEmailUtil_android_version) + " " + getAndroidVersion() +
            "\n" +
-           context.getString(R.string.SupportEmailUtil_signal_version) + " " + getSignalVersion() +
+           context.getString(R.string.SupportEmailUtil_pirtch_version) + " " + getPirtchVersion() +
            "\n" +
-           context.getString(R.string.SupportEmailUtil_signal_package) + " " + getSignalPackage(context) +
+           context.getString(R.string.SupportEmailUtil_pirtch_package) + " " + getPirtchPackage(context) +
            "\n" +
            context.getString(R.string.SupportEmailUtil_registration_lock) + " " + getRegistrationLockEnabled() +
            "\n" +
@@ -97,32 +97,32 @@ public final class SupportEmailUtil {
     return String.format("%s (%s, %s)", Build.VERSION.RELEASE, Build.VERSION.INCREMENTAL, Build.DISPLAY);
   }
 
-  private static CharSequence getSignalVersion() {
+  private static CharSequence getPirtchVersion() {
     return BuildConfig.VERSION_NAME;
   }
 
-  private static CharSequence getSignalPackage(@NonNull Context context) {
+  private static CharSequence getPirtchPackage(@NonNull Context context) {
     return String.format("%s (%s)", BuildConfig.APPLICATION_ID, AppSignatureUtil.getAppSignature(context));
   }
 
   private static CharSequence getRegistrationLockEnabled() {
-    return String.valueOf(SignalStore.svr().isRegistrationLockEnabled());
+    return String.valueOf(PirtchStore.svr().isRegistrationLockEnabled());
   }
 
   private static String getChallengeReceived() {
-    long    captchaLastViewedAt = SignalStore.misc().getCaptchaLastViewedAt();
+    long    captchaLastViewedAt = PirtchStore.misc().getCaptchaLastViewedAt();
     boolean receivedRecently    = captchaLastViewedAt > 0 && (System.currentTimeMillis() - captchaLastViewedAt) <= TimeUnit.DAYS.toMillis(3);
 
     return receivedRecently ? "yes" : "no";
   }
 
   private static String getRegistered() {
-    boolean registered = SignalStore.account().isRegistered() && !SignalStore.account().isUnauthorizedReceived();
+    boolean registered = PirtchStore.account().isRegistered() && !PirtchStore.account().isUnauthorizedReceived();
     return registered ? "yes" : "no";
   }
 
   private static String getBackupTier() {
-    MessageBackupTier tier = SignalStore.backup().getBackupTier();
+    MessageBackupTier tier = PirtchStore.backup().getBackupTier();
 
     if (tier == null) {
       return "D1";

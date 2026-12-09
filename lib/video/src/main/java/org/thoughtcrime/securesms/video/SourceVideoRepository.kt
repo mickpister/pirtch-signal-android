@@ -9,7 +9,7 @@ import android.media.MediaExtractor
 import android.media.MediaFormat
 import androidx.annotation.RequiresApi
 import androidx.annotation.VisibleForTesting
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import java.io.IOException
 
 /**

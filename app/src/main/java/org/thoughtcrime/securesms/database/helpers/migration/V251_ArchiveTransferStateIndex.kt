@@ -14,7 +14,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Important: May be ran twice depending on people's upgrade path during the beta.
  */
 @Suppress("ClassName")
-object V251_ArchiveTransferStateIndex : SignalDatabaseMigration {
+object V251_ArchiveTransferStateIndex : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("CREATE INDEX IF NOT EXISTS attachment_archive_transfer_state ON attachment (archive_transfer_state)")
   }

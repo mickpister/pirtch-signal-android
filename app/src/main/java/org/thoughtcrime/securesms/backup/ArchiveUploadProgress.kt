@@ -19,22 +19,22 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.withContext
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.util.bytes
-import org.signal.core.util.logging.Log
-import org.signal.core.util.throttleLatest
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.util.bytes
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.throttleLatest
 import org.thoughtcrime.securesms.BuildConfig
 import org.thoughtcrime.securesms.backup.v2.BackupRepository
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.ArchiveCommitAttachmentDeletesJob
 import org.thoughtcrime.securesms.jobs.ArchiveThumbnailUploadJob
 import org.thoughtcrime.securesms.jobs.BackupMessagesJob
 import org.thoughtcrime.securesms.jobs.UploadAttachmentToArchiveJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.keyvalue.protos.ArchiveUploadProgressState
-import org.thoughtcrime.securesms.util.SignalLocalMetrics
-import org.whispersystems.signalservice.api.messages.AttachmentTransferProgress
+import org.thoughtcrime.securesms.util.PirtchLocalMetrics
+import org.whispersystems.pirtchservice.api.messages.AttachmentTransferProgress
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
@@ -56,7 +56,7 @@ object ArchiveUploadProgress {
   private val _progress: MutableSharedFlow<Unit> = MutableSharedFlow(replay = 1)
 
   private val uploadProgress: AtomicReference<ArchiveUploadProgressState> = AtomicReference(
-    SignalStore.backup.archiveUploadState ?: ArchiveUploadProgressState(state = ArchiveUploadProgressState.State.None)
+    PirtchStore.backup.archiveUploadState ?: ArchiveUploadProgressState(state = ArchiveUploadProgressState.State.None)
   )
 
   private val attachmentProgress: MutableMap<AttachmentId, AttachmentProgressDetails> = ConcurrentHashMap()
@@ -83,15 +83,15 @@ object ArchiveUploadProgress {
 
       val updated = if (snapshot.state != ArchiveUploadProgressState.State.UploadMedia) {
         snapshot
-      } else if (!SignalStore.backup.backsUpMedia) {
+      } else if (!PirtchStore.backup.backsUpMedia) {
         Log.i(TAG, "Doesn't upload media. Done!")
-        SignalStore.backup.finishedInitialBackup = true
+        PirtchStore.backup.finishedInitialBackup = true
         snapshot.copy(
           state = ArchiveUploadProgressState.State.None,
           backupPhase = ArchiveUploadProgressState.BackupPhase.BackupPhaseNone
         )
       } else {
-        val pendingMediaUploadBytes = SignalDatabase.attachments.getPendingArchiveUploadBytes() - attachmentProgress.values.sumOf { it.bytesUploaded }
+        val pendingMediaUploadBytes = PirtchDatabase.attachments.getPendingArchiveUploadBytes() - attachmentProgress.values.sumOf { it.bytesUploaded }
         if (pendingMediaUploadBytes <= 0) {
           Log.i(TAG, "No more pending bytes. Done!")
           Log.d(TAG, "Upload finished! " + buildDebugStats(debugAttachmentStartTime, debugTotalAttachments.get(), debugTotalBytes.get()))
@@ -101,7 +101,7 @@ object ArchiveUploadProgress {
             mediaUploadStartedByBackup = false
             BackupMessagesJob.enqueue()
           }
-          SignalStore.backup.finishedInitialBackup = true
+          PirtchStore.backup.finishedInitialBackup = true
           snapshot.copy(
             state = ArchiveUploadProgressState.State.None,
             backupPhase = ArchiveUploadProgressState.BackupPhase.BackupPhaseNone,
@@ -127,7 +127,7 @@ object ArchiveUploadProgress {
     .onEach { (snapshot, updated) ->
       // If anything else moved the state while we were computing, this result is stale. Drop it, the next emission recomputes.
       if (updated != snapshot && uploadProgress.compareAndSet(snapshot, updated)) {
-        SignalStore.backup.archiveUploadState = updated
+        PirtchStore.backup.archiveUploadState = updated
       }
     }
     .map { uploadProgress.get() }
@@ -143,8 +143,8 @@ object ArchiveUploadProgress {
     get() = uploadProgress.get().state != ArchiveUploadProgressState.State.None && uploadProgress.get().state != ArchiveUploadProgressState.State.UserCanceled
 
   fun begin() {
-    if (!SignalStore.backup.finishedInitialBackup) {
-      SignalStore.backup.uploadBannerVisible = true
+    if (!PirtchStore.backup.finishedInitialBackup) {
+      PirtchStore.backup.uploadBannerVisible = true
     }
 
     updateState(overrideCancel = true) {
@@ -159,7 +159,7 @@ object ArchiveUploadProgress {
   }
 
   fun cancel() {
-    SignalStore.backup.uploadBannerVisible = false
+    PirtchStore.backup.uploadBannerVisible = false
 
     updateState {
       ArchiveUploadProgressState(
@@ -228,7 +228,7 @@ object ArchiveUploadProgress {
   }
 
   fun onAttachmentStarted(attachmentId: AttachmentId, sizeBytes: Long) {
-    SignalLocalMetrics.ArchiveAttachmentUpload.start(attachmentId)
+    PirtchLocalMetrics.ArchiveAttachmentUpload.start(attachmentId)
     attachmentProgress[attachmentId] = AttachmentProgressDetails(startTimeMs = System.currentTimeMillis(), totalBytes = sizeBytes)
     _progress.tryEmit(Unit)
   }
@@ -239,7 +239,7 @@ object ArchiveUploadProgress {
   }
 
   fun onAttachmentFinished(attachmentId: AttachmentId) {
-    SignalLocalMetrics.ArchiveAttachmentUpload.end(attachmentId)
+    PirtchLocalMetrics.ArchiveAttachmentUpload.end(attachmentId)
     debugTotalAttachments.incrementAndGet()
 
     attachmentProgress[attachmentId]?.let {
@@ -254,7 +254,7 @@ object ArchiveUploadProgress {
 
   fun onMessageBackupFinishedEarly() {
     resetState()
-    SignalStore.backup.finishedInitialBackup = true
+    PirtchStore.backup.finishedInitialBackup = true
   }
 
   fun onMainBackupFileUploadFailure() {
@@ -262,9 +262,9 @@ object ArchiveUploadProgress {
   }
 
   private fun resetState() {
-    val shouldRevertToUploadMedia = SignalStore.backup.backsUpMedia && !AppDependencies.jobManager.areQueuesEmpty(UploadAttachmentToArchiveJob.QUEUES)
+    val shouldRevertToUploadMedia = PirtchStore.backup.backsUpMedia && !AppDependencies.jobManager.areQueuesEmpty(UploadAttachmentToArchiveJob.QUEUES)
     if (shouldRevertToUploadMedia) {
-      onAttachmentSectionStarted(SignalDatabase.attachments.getPendingArchiveUploadBytes())
+      onAttachmentSectionStarted(PirtchDatabase.attachments.getPendingArchiveUploadBytes())
     } else {
       updateState {
         it.copy(
@@ -294,7 +294,7 @@ object ArchiveUploadProgress {
     }
 
     uploadProgress.set(newState)
-    SignalStore.backup.archiveUploadState = newState
+    PirtchStore.backup.archiveUploadState = newState
 
     if (notify) {
       _progress.tryEmit(Unit)

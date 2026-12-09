@@ -1,8 +1,8 @@
 package org.thoughtcrime.securesms.database;
 
 import org.junit.Test;
-import org.signal.core.models.media.TransformProperties;
-import org.signal.core.models.media.SentMediaQuality;
+import org.pirtch.core.models.media.TransformProperties;
+import org.pirtch.core.models.media.SentMediaQuality;
 
 import static org.junit.Assert.assertEquals;
 import static org.thoughtcrime.securesms.database.TransformPropertiesUtilKt.parseTransformProperties;

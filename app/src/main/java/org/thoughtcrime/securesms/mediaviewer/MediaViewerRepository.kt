@@ -17,30 +17,30 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import arrow.core.Either
 import kotlinx.coroutines.withContext
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.models.media.Media
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.PendingIntentFlags
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.logTime
-import org.signal.core.util.logging.Log
-import org.signal.mediaviewer.MediaViewerItem
-import org.signal.remoteconfig.RemoteConfig
-import org.signal.uicomponents.styledtext.StyledString
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.models.media.Media
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.PendingIntentFlags
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.logTime
+import org.pirtch.core.util.logging.Log
+import org.pirtch.mediaviewer.MediaViewerItem
+import org.pirtch.remoteconfig.RemoteConfig
+import org.pirtch.uicomponents.styledtext.StyledString
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment
 import org.thoughtcrime.securesms.conversation.ConversationIntents
 import org.thoughtcrime.securesms.conversation.toStyledString
 import org.thoughtcrime.securesms.database.AttachmentTable
 import org.thoughtcrime.securesms.database.MediaTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.MessageRecord
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord
 import org.thoughtcrime.securesms.database.withAttachments
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.AttachmentDownloadJob
 import org.thoughtcrime.securesms.jobs.MultiDeviceDeleteSyncJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.logsubmit.SubmitDebugLogActivity
 import org.thoughtcrime.securesms.longmessage.resolveBody
 import org.thoughtcrime.securesms.mediapreview.MediaIntentFactory
@@ -65,9 +65,9 @@ object MediaViewerRepository {
    * paged gallery query. Null when the attachment is missing or not displayable.
    */
   suspend fun getInitialItem(context: Context, attachmentId: AttachmentId, args: MediaIntentFactory.MediaPreviewArgs): MediaViewerItem? {
-    return withContext(SignalDispatchers.Default) {
+    return withContext(PirtchDispatchers.Default) {
       val attachment = logTime(TAG, "getInitialItem($attachmentId)", decimalPlaces = 2) {
-        SignalDatabase.attachments.getAttachment(attachmentId)?.takeIf { it.isDisplayable() }
+        PirtchDatabase.attachments.getAttachment(attachmentId)?.takeIf { it.isDisplayable() }
       } ?: return@withContext null
       MediaTable.MediaRecord(
         attachment = attachment,
@@ -82,8 +82,8 @@ object MediaViewerRepository {
   }
 
   suspend fun resolveMessageBodies(context: Context, messageIds: Set<Long>): Map<Long, StyledString> {
-    return withContext(SignalDispatchers.Default) {
-      SignalDatabase.messages.getMessages(messageIds).use { reader ->
+    return withContext(PirtchDispatchers.Default) {
+      PirtchDatabase.messages.getMessages(messageIds).use { reader ->
         reader.toList().withAttachments()
           .filterIsInstance<MmsMessageRecord>()
           .associate { it.id to it.resolveBody(context).getDisplayBody(context).toStyledString() }
@@ -92,9 +92,9 @@ object MediaViewerRepository {
   }
 
   suspend fun localDelete(attachmentId: AttachmentId): Either<Throwable, Unit> {
-    return withContext(SignalDispatchers.Default) {
+    return withContext(PirtchDispatchers.Default) {
       Either.catch {
-        val attachment = SignalDatabase.attachments.getAttachment(attachmentId) ?: return@catch
+        val attachment = PirtchDatabase.attachments.getAttachment(attachmentId) ?: return@catch
         val deletedMessageRecord = AttachmentUtil.deleteAttachment(attachment)
         if (deletedMessageRecord != null) {
           MultiDeviceDeleteSyncJob.enqueueMessageDeletes(setOf(deletedMessageRecord))
@@ -104,9 +104,9 @@ object MediaViewerRepository {
   }
 
   suspend fun remoteDelete(attachmentId: AttachmentId): Either<Throwable, Unit> {
-    return withContext(SignalDispatchers.Default) {
+    return withContext(PirtchDispatchers.Default) {
       Either.catch {
-        val attachment = SignalDatabase.attachments.getAttachment(attachmentId) ?: return@catch
+        val attachment = PirtchDatabase.attachments.getAttachment(attachmentId) ?: return@catch
         MessageSender.sendRemoteDelete(attachment.mmsId)
       }
     }
@@ -114,11 +114,11 @@ object MediaViewerRepository {
 
   /** Whether the delete dialog may offer "Delete for everyone", plus the note-to-self flag for its labels. */
   suspend fun getDeleteValidity(attachmentId: AttachmentId): DeleteValidity {
-    return withContext(SignalDispatchers.Default) {
-      val attachment = SignalDatabase.attachments.getAttachment(attachmentId) ?: return@withContext NOT_DELETABLE
-      val messageRecord: MessageRecord = SignalDatabase.messages.getMessageRecordOrNull(attachment.mmsId) ?: return@withContext NOT_DELETABLE
+    return withContext(PirtchDispatchers.Default) {
+      val attachment = PirtchDatabase.attachments.getAttachment(attachmentId) ?: return@withContext NOT_DELETABLE
+      val messageRecord: MessageRecord = PirtchDatabase.messages.getMessageRecordOrNull(attachment.mmsId) ?: return@withContext NOT_DELETABLE
       val isNoteToSelf = messageRecord.isOutgoing && messageRecord.toRecipient.isSelf
-      val attachmentCount = SignalDatabase.attachments.getAttachmentsForMessage(attachment.mmsId).size
+      val attachmentCount = PirtchDatabase.attachments.getAttachmentsForMessage(attachment.mmsId).size
       val canRemotelyDelete = attachmentCount <= 1 && MessageConstraintsUtil.isValidRemoteDeleteSend(listOf(messageRecord), System.currentTimeMillis())
 
       DeleteValidity(
@@ -130,11 +130,11 @@ object MediaViewerRepository {
 
   /** An intent opening the conversation at the message's position, or null when the message or its thread recipient no longer exists. */
   suspend fun getMessagePositionIntent(context: Context, messageId: Long): Intent? {
-    return withContext(SignalDispatchers.Default) {
-      val messageRecord: MessageRecord = SignalDatabase.messages.getMessageRecordOrNull(messageId) ?: return@withContext null
+    return withContext(PirtchDispatchers.Default) {
+      val messageRecord: MessageRecord = PirtchDatabase.messages.getMessageRecordOrNull(messageId) ?: return@withContext null
       val threadId: Long = messageRecord.threadId
-      val messagePosition: Int = SignalDatabase.messages.getMessagePositionInConversation(threadId, messageRecord.dateReceived)
-      val recipientId: RecipientId = SignalDatabase.threads.getRecipientForThreadId(threadId)?.id ?: return@withContext null
+      val messagePosition: Int = PirtchDatabase.messages.getMessagePositionInConversation(threadId, messageRecord.dateReceived)
+      val recipientId: RecipientId = PirtchDatabase.threads.getRecipientForThreadId(threadId)?.id ?: return@withContext null
 
       ConversationIntents.createBuilderSync(context, recipientId, threadId)
         .withStartingPosition(messagePosition)
@@ -144,8 +144,8 @@ object MediaViewerRepository {
 
   /** Builds the editor payload for the attachment. Null when the attachment has no data to edit. */
   suspend fun getMediaForEdit(attachmentId: AttachmentId, date: Long): Media? {
-    return withContext(SignalDispatchers.Default) {
-      val attachment = SignalDatabase.attachments.getAttachment(attachmentId) ?: return@withContext null
+    return withContext(PirtchDispatchers.Default) {
+      val attachment = PirtchDatabase.attachments.getAttachment(attachmentId) ?: return@withContext null
       val uri = attachment.uri ?: return@withContext null
       Media(
         uri = uri,
@@ -167,24 +167,24 @@ object MediaViewerRepository {
 
   /** Whether backup storage optimization is enabled, which allows media to be offloaded from the device. */
   fun isOptimizedStorageEnabled(): Boolean {
-    return SignalStore.backup.optimizeStorage
+    return PirtchStore.backup.optimizeStorage
   }
 
   suspend fun attachmentExists(attachmentId: AttachmentId): Boolean {
-    return withContext(SignalDispatchers.Default) {
-      SignalDatabase.attachments.getAttachment(attachmentId) != null
+    return withContext(PirtchDispatchers.Default) {
+      PirtchDatabase.attachments.getAttachment(attachmentId) != null
     }
   }
 
   suspend fun downloadAttachmentIfNeeded(attachmentId: AttachmentId) {
-    withContext(SignalDispatchers.Default) {
-      val attachment = SignalDatabase.attachments.getAttachment(attachmentId) ?: return@withContext
+    withContext(PirtchDispatchers.Default) {
+      val attachment = PirtchDatabase.attachments.getAttachment(attachmentId) ?: return@withContext
       AttachmentDownloadJob.downloadAttachmentIfNeeded(attachment)
     }
   }
 
   suspend fun handleIncrementalMacError(uri: Uri) {
-    withContext(SignalDispatchers.Default) {
+    withContext(PirtchDispatchers.Default) {
       maybePostInvalidMacErrorNotification()
 
       val attachmentId = try {
@@ -195,8 +195,8 @@ object MediaViewerRepository {
       }
 
       Log.w(TAG, "Got an incremental mac error for attachment $attachmentId, clearing the incremental mac data.")
-      val attachment = SignalDatabase.attachments.getAttachment(attachmentId) ?: return@withContext
-      SignalDatabase.attachments.clearIncrementalMacsForAttachmentAndAnyDuplicates(attachmentId, attachment.remoteKey, attachment.dataHash)
+      val attachment = PirtchDatabase.attachments.getAttachment(attachmentId) ?: return@withContext
+      PirtchDatabase.attachments.clearIncrementalMacsForAttachmentAndAnyDuplicates(attachmentId, attachment.remoteKey, attachment.dataHash)
     }
   }
 

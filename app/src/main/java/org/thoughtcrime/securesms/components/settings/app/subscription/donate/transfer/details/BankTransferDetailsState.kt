@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.components.settings.app.subscription.donate.transfer.details
 
-import org.signal.donations.StripeApi
+import org.pirtch.donations.StripeApi
 import org.thoughtcrime.securesms.components.settings.app.subscription.donate.transfer.BankDetailsValidator
 
 data class BankTransferDetailsState(

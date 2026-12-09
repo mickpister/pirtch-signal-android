@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.reactive.asFlow
 import kotlinx.coroutines.rx3.await
-import org.signal.core.util.concurrent.SignalDispatchers
+import org.pirtch.core.util.concurrent.PirtchDispatchers
 import org.thoughtcrime.securesms.components.settings.app.notifications.profiles.NotificationProfilesRepository
 import org.thoughtcrime.securesms.notifications.profiles.NotificationProfile
 import org.thoughtcrime.securesms.notifications.profiles.NotificationProfiles
@@ -39,7 +39,7 @@ object NotificationProfileDetailsRepository {
           activeStatus = if (isActive) NotificationProfiles.getActiveStatus(profile) else null
         )
       }
-      .flowOn(SignalDispatchers.Default)
+      .flowOn(PirtchDispatchers.Default)
   }
 
   /**

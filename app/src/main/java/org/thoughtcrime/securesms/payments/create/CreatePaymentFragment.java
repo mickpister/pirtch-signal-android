@@ -21,19 +21,19 @@ import androidx.transition.TransitionManager;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import org.signal.core.ui.logging.LoggingFragment;
+import org.pirtch.core.ui.logging.LoggingFragment;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.components.emoji.EmojiTextView;
 import org.thoughtcrime.securesms.payments.FiatMoneyUtil;
 import org.thoughtcrime.securesms.payments.MoneyView;
 import org.thoughtcrime.securesms.payments.preferences.RecipientHasNotEnabledPaymentsDialog;
 import org.thoughtcrime.securesms.util.CommunicationActions;
-import org.signal.core.ui.util.SpanUtil;
-import org.signal.core.ui.util.ViewUtil;
-import org.signal.core.util.PlayStoreUtil;
+import org.pirtch.core.ui.util.SpanUtil;
+import org.pirtch.core.ui.util.ViewUtil;
+import org.pirtch.core.util.PlayStoreUtil;
 import org.thoughtcrime.securesms.util.navigation.SafeNavigation;
-import org.whispersystems.signalservice.api.payments.FormatterOptions;
-import org.whispersystems.signalservice.api.payments.Money;
+import org.whispersystems.pirtchservice.api.payments.FormatterOptions;
+import org.whispersystems.pirtchservice.api.payments.Money;
 
 import java.text.DecimalFormatSymbols;
 import java.util.Currency;
@@ -107,7 +107,7 @@ public class CreatePaymentFragment extends LoggingFragment {
       new MaterialAlertDialogBuilder(requireContext())
           .setMessage(R.string.CreatePaymentFragment__conversions_are_just_estimates)
           .setPositiveButton(android.R.string.ok, (dialog, which) -> dialog.dismiss())
-          .setNegativeButton(org.signal.core.ui.R.string.LearnMoreTextView_learn_more, (dialog, which) -> {
+          .setNegativeButton(org.pirtch.core.ui.R.string.LearnMoreTextView_learn_more, (dialog, which) -> {
             dialog.dismiss();
             CommunicationActions.openBrowserLink(requireContext(), getString(R.string.CreatePaymentFragment__learn_more__conversions));
           })
@@ -268,13 +268,13 @@ public class CreatePaymentFragment extends LoggingFragment {
     switch (target) {
       case FIAT_MONEY:
         fiatConstraintSet.applyTo(constraintLayout);
-        amount.setTextColor(ContextCompat.getColor(requireContext(), R.color.signal_text_secondary));
-        exchange.setTextColor(ContextCompat.getColor(requireContext(), R.color.signal_text_primary));
+        amount.setTextColor(ContextCompat.getColor(requireContext(), R.color.pirtch_text_secondary));
+        exchange.setTextColor(ContextCompat.getColor(requireContext(), R.color.pirtch_text_primary));
         break;
       case MONEY:
         cryptoConstraintSet.applyTo(constraintLayout);
-        exchange.setTextColor(ContextCompat.getColor(requireContext(), R.color.signal_text_secondary));
-        amount.setTextColor(ContextCompat.getColor(requireContext(), R.color.signal_text_primary));
+        exchange.setTextColor(ContextCompat.getColor(requireContext(), R.color.pirtch_text_secondary));
+        amount.setTextColor(ContextCompat.getColor(requireContext(), R.color.pirtch_text_primary));
         break;
     }
   }

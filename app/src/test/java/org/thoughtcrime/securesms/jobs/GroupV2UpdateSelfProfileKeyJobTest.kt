@@ -20,7 +20,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.groups.GroupId
 import org.thoughtcrime.securesms.groups.GroupManager
 import org.thoughtcrime.securesms.recipients.Recipient
@@ -57,7 +57,7 @@ class GroupV2UpdateSelfProfileKeyJobTest {
   @Test
   fun run_skipsUpdateWhenProfileSharingIsDisabled() {
     val group = recipients.createGroup(recipients.createRecipient("Alice Smith"))
-    SignalDatabase.recipients.setProfileSharing(group.recipientId, false)
+    PirtchDatabase.recipients.setProfileSharing(group.recipientId, false)
     Recipient.live(group.recipientId).refresh()
 
     runJob(group.groupId)
@@ -68,7 +68,7 @@ class GroupV2UpdateSelfProfileKeyJobTest {
   @Test
   fun run_skipsUpdateWhenGroupIsBlocked() {
     val group = recipients.createGroup(recipients.createRecipient("Alice Smith"))
-    SignalDatabase.recipients.setBlocked(group.recipientId, true, 0)
+    PirtchDatabase.recipients.setBlocked(group.recipientId, true, 0)
     Recipient.live(group.recipientId).refresh()
 
     runJob(group.groupId)

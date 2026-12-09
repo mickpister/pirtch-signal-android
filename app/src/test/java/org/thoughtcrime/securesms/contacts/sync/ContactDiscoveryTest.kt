@@ -19,12 +19,12 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.remoteconfig.RemoteConfig
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import org.signal.remoteconfig.RemoteConfig
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.RecipientTable.RegisteredState
-import org.thoughtcrime.securesms.database.SignalDatabase
 import org.thoughtcrime.securesms.profiles.ProfileName
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
@@ -46,7 +46,7 @@ class ContactDiscoveryTest {
   fun setUp() {
     shadowOf(context).grantPermissions(Manifest.permission.READ_CONTACTS, Manifest.permission.WRITE_CONTACTS)
 
-    cdsState = FakeCdsStoreState(recipients.signalStore.misc).also { it.install() }
+    cdsState = FakeCdsStoreState(recipients.pirtchStore.misc).also { it.install() }
     cds.install()
     systemContacts.install()
 
@@ -66,7 +66,7 @@ class ContactDiscoveryTest {
     ContactDiscovery.refreshAll(context, notifyOfNewUsers = false)
 
     assertTrue(ALICE in cds.requests.single().newE164s)
-    assertFalse(SignalDatabase.recipients.getByE164(ALICE).isPresent)
+    assertFalse(PirtchDatabase.recipients.getByE164(ALICE).isPresent)
   }
 
   @Test
@@ -76,7 +76,7 @@ class ContactDiscoveryTest {
 
     ContactDiscovery.refreshAll(context, notifyOfNewUsers = false)
 
-    val record = SignalDatabase.recipients.getRecord(SignalDatabase.recipients.getByE164(BOB).get())
+    val record = PirtchDatabase.recipients.getRecord(PirtchDatabase.recipients.getByE164(BOB).get())
     assertEquals(RegisteredState.REGISTERED, record.registered)
     assertEquals(account.aci, record.aci)
     assertEquals(account.pni, record.pni)
@@ -86,29 +86,29 @@ class ContactDiscoveryTest {
 
   @Test
   fun `refreshAll does not apply system info to a pre-existing recipient that cds does not return`() {
-    val id = SignalDatabase.recipients.getOrInsertFromE164(ALICE)
+    val id = PirtchDatabase.recipients.getOrInsertFromE164(ALICE)
     systemContacts.add(ALICE, "Alice")
 
     ContactDiscovery.refreshAll(context, notifyOfNewUsers = false)
 
-    val record = SignalDatabase.recipients.getRecord(id)
+    val record = PirtchDatabase.recipients.getRecord(id)
     assertEquals(ProfileName.EMPTY, record.systemProfileName)
     assertNull(record.systemContactUri)
   }
 
   @Test
-  fun `refreshAll clears system info for recipients removed from system contacts even when no remaining contacts are on signal`() {
+  fun `refreshAll clears system info for recipients removed from system contacts even when no remaining contacts are on pirtch`() {
     systemContacts.add(ALICE, "Alice")
     cds.register(BOB)
     systemContacts.add(BOB, "Bob")
     ContactDiscovery.refreshAll(context, notifyOfNewUsers = false)
-    val id = SignalDatabase.recipients.getByE164(BOB).get()
-    assertNotNull(SignalDatabase.recipients.getRecord(id).systemContactUri)
+    val id = PirtchDatabase.recipients.getByE164(BOB).get()
+    assertNotNull(PirtchDatabase.recipients.getRecord(id).systemContactUri)
 
     systemContacts.remove(BOB)
     ContactDiscovery.refreshAll(context, notifyOfNewUsers = false)
 
-    val record = SignalDatabase.recipients.getRecord(id)
+    val record = PirtchDatabase.recipients.getRecord(id)
     assertNull(record.systemContactUri)
     assertEquals(ProfileName.EMPTY, record.systemProfileName)
   }
@@ -117,7 +117,7 @@ class ContactDiscoveryTest {
   fun `refreshAll creates a recipient once a previously unregistered system contact registers`() {
     systemContacts.add(ALICE, "Alice")
     ContactDiscovery.refreshAll(context, notifyOfNewUsers = false)
-    assertFalse(SignalDatabase.recipients.getByE164(ALICE).isPresent)
+    assertFalse(PirtchDatabase.recipients.getByE164(ALICE).isPresent)
 
     cds.register(ALICE)
     ContactDiscovery.refreshAll(context, notifyOfNewUsers = false)
@@ -126,36 +126,36 @@ class ContactDiscoveryTest {
     assertTrue(ALICE in secondRequest.previousE164s)
     assertFalse(ALICE in secondRequest.newE164s)
 
-    val record = SignalDatabase.recipients.getRecord(SignalDatabase.recipients.getByE164(ALICE).get())
+    val record = PirtchDatabase.recipients.getRecord(PirtchDatabase.recipients.getByE164(ALICE).get())
     assertEquals(RegisteredState.REGISTERED, record.registered)
     assertEquals(ProfileName.asGiven("Alice"), record.systemProfileName)
   }
 
   @Test
   fun `refreshAll inserts a contact joined message when a system contact newly registers`() {
-    every { recipients.signalStore.settings.isNotifyWhenContactJoinsSignal } returns true
+    every { recipients.pirtchStore.settings.isNotifyWhenContactJoinsPirtch } returns true
     systemContacts.add(ALICE, "Alice")
     ContactDiscovery.refreshAll(context, notifyOfNewUsers = true)
 
     cds.register(ALICE)
     ContactDiscovery.refreshAll(context, notifyOfNewUsers = true)
 
-    val id = SignalDatabase.recipients.getByE164(ALICE).get()
-    val threadId = SignalDatabase.threads.getThreadIdFor(id)
+    val id = PirtchDatabase.recipients.getByE164(ALICE).get()
+    val threadId = PirtchDatabase.threads.getThreadIdFor(id)
     assertNotNull(threadId)
-    assertEquals(1, SignalDatabase.messages.getMessageCountForThread(threadId!!))
+    assertEquals(1, PirtchDatabase.messages.getMessageCountForThread(threadId!!))
   }
 
   @Test
   fun `refreshAll does not insert a contact joined message on the first directory fetch`() {
-    every { recipients.signalStore.settings.isNotifyWhenContactJoinsSignal } returns true
+    every { recipients.pirtchStore.settings.isNotifyWhenContactJoinsPirtch } returns true
     cds.register(ALICE)
     systemContacts.add(ALICE, "Alice")
 
     ContactDiscovery.refreshAll(context, notifyOfNewUsers = true)
 
-    val id = SignalDatabase.recipients.getByE164(ALICE).get()
-    assertNull(SignalDatabase.threads.getThreadIdFor(id))
+    val id = PirtchDatabase.recipients.getByE164(ALICE).get()
+    assertNull(PirtchDatabase.threads.getThreadIdFor(id))
     assertTrue(cdsState.hasSuccessfullyRetrievedDirectory)
   }
 
@@ -165,14 +165,14 @@ class ContactDiscoveryTest {
 
     ContactDiscovery.syncRecipientInfoWithSystemContacts(context)
 
-    assertFalse(SignalDatabase.recipients.getByE164(ALICE).isPresent)
+    assertFalse(PirtchDatabase.recipients.getByE164(ALICE).isPresent)
     assertTrue(cds.requests.isEmpty())
   }
 
   @Test
   fun `refresh for a single unknown recipient reports registration without touching the token`() {
     cds.register(BOB)
-    val bob = SignalDatabase.recipients.getOrInsertFromE164(BOB)
+    val bob = PirtchDatabase.recipients.getOrInsertFromE164(BOB)
     systemContacts.add(BOB, "Bob")
 
     val state = ContactDiscovery.refresh(context, Recipient.resolved(bob), notifyOfNewUsers = false)
@@ -180,8 +180,8 @@ class ContactDiscoveryTest {
     assertEquals(RegisteredState.REGISTERED, state)
     assertNull(cds.requests.single().token)
     assertNull(cdsState.cdsToken)
-    assertTrue(SignalDatabase.cds.getAllE164s().isEmpty())
-    assertEquals(ProfileName.asGiven("Bob"), SignalDatabase.recipients.getRecord(bob).systemProfileName)
+    assertTrue(PirtchDatabase.cds.getAllE164s().isEmpty())
+    assertEquals(ProfileName.asGiven("Bob"), PirtchDatabase.recipients.getRecord(bob).systemProfileName)
   }
 
   companion object {

@@ -24,20 +24,20 @@ import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.android.material.snackbar.Snackbar
-import org.signal.core.ui.BottomSheetUtil
-import org.signal.core.ui.compose.BottomSheets
-import org.signal.core.ui.compose.CollectActions
-import org.signal.core.ui.compose.ComposeBottomSheetDialogFragment
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.Dividers
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Rows
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.viewModel
-import org.signal.core.util.getParcelableCompat
-import org.signal.core.util.orNull
-import org.signal.core.util.toOptional
+import org.pirtch.core.ui.BottomSheetUtil
+import org.pirtch.core.ui.compose.BottomSheets
+import org.pirtch.core.ui.compose.CollectActions
+import org.pirtch.core.ui.compose.ComposeBottomSheetDialogFragment
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.Dividers
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.viewModel
+import org.pirtch.core.util.getParcelableCompat
+import org.pirtch.core.util.orNull
+import org.pirtch.core.util.toOptional
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.conversation.mutiselect.forward.MultiselectForwardFragment
 import org.thoughtcrime.securesms.conversation.mutiselect.forward.MultiselectForwardFragmentArgs
@@ -49,7 +49,7 @@ import org.thoughtcrime.securesms.stickers.StickerLocator
 import org.thoughtcrime.securesms.stickers.StickerManifest
 import org.thoughtcrime.securesms.stickers.StickerPreviewDataFactory
 import org.thoughtcrime.securesms.util.MediaUtil
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Bottom sheet for a single sticker with the option to send and view pack when applicable
@@ -215,7 +215,7 @@ fun StickerPreviewSheetContent(
     if (showForward) {
       Rows.TextRow(
         text = stringResource(R.string.StickerPreviewBottomSheet__send_sticker),
-        icon = SignalIcons.Forward.imageVector,
+        icon = PirtchIcons.Forward.imageVector,
         onClick = onForwardClick
       )
     }
@@ -223,7 +223,7 @@ fun StickerPreviewSheetContent(
     if (isFavorite != null) {
       Rows.TextRow(
         text = stringResource(if (isFavorite) CoreUiR.string.StickerFavorites__remove_from_favorites else CoreUiR.string.StickerFavorites__add_to_favorites),
-        icon = if (isFavorite) SignalIcons.FavoriteOff.imageVector else SignalIcons.Favorite.imageVector,
+        icon = if (isFavorite) PirtchIcons.FavoriteOff.imageVector else PirtchIcons.Favorite.imageVector,
         onClick = onFavoriteClick
       )
     }
@@ -231,7 +231,7 @@ fun StickerPreviewSheetContent(
     if (onViewPackClick != null) {
       Rows.TextRow(
         text = stringResource(R.string.StickerPreviewBottomSheet__view_pack),
-        icon = SignalIcons.StickerPack.imageVector,
+        icon = PirtchIcons.StickerPack.imageVector,
         onClick = onViewPackClick
       )
     }

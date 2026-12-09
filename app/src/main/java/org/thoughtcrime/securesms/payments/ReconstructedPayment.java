@@ -4,8 +4,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import org.thoughtcrime.securesms.payments.proto.PaymentMetaData;
-import org.whispersystems.signalservice.api.payments.Money;
-import org.signal.core.util.UuidUtil;
+import org.whispersystems.pirtchservice.api.payments.Money;
+import org.pirtch.core.util.UuidUtil;
 
 import java.util.UUID;
 

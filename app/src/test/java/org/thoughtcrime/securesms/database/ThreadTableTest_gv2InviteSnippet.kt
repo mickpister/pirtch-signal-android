@@ -14,23 +14,23 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.storageservice.storage.protos.groups.Member
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedMember
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedPendingMember
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedString
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.recipients.RecipientId
 import org.signal.libsignal.zkgroup.groups.GroupMasterKey
-import org.signal.storageservice.storage.protos.groups.Member
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroup
-import org.signal.storageservice.storage.protos.groups.local.DecryptedMember
-import org.signal.storageservice.storage.protos.groups.local.DecryptedPendingMember
-import org.signal.storageservice.storage.protos.groups.local.DecryptedString
 import org.thoughtcrime.securesms.database.model.GroupsV2UpdateMessageConverter
 import org.thoughtcrime.securesms.database.model.databaseprotos.DecryptedGroupV2Context
 import org.thoughtcrime.securesms.database.model.databaseprotos.GV2UpdateDescription
 import org.thoughtcrime.securesms.database.model.databaseprotos.groupChange
 import org.thoughtcrime.securesms.database.model.databaseprotos.groupContext
 import org.thoughtcrime.securesms.groups.GroupId
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.mms.IncomingMessage
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
@@ -66,11 +66,11 @@ class ThreadTableTest_gv2InviteSnippet {
       members = listOf(adminMember(aliceAci), adminMember(bobAci)),
       pendingMembers = listOf(DecryptedPendingMember(serviceIdBytes = recipients.selfAci.toByteString(), addedByAci = aliceAci.toByteString()))
     )
-    groupId = SignalDatabase.groups.create(masterKey, group, null)!!
+    groupId = PirtchDatabase.groups.create(masterKey, group, null)!!
 
-    val groupRecipientId = SignalDatabase.recipients.getOrInsertFromGroupId(groupId)
-    SignalDatabase.recipients.setProfileSharing(groupRecipientId, false)
-    threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(groupRecipientId))
+    val groupRecipientId = PirtchDatabase.recipients.getOrInsertFromGroupId(groupId)
+    PirtchDatabase.recipients.setProfileSharing(groupRecipientId, false)
+    threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(groupRecipientId))
   }
 
   @Test
@@ -78,13 +78,13 @@ class ThreadTableTest_gv2InviteSnippet {
     insertUpdate(
       from = alice,
       context = groupContext(masterKey) {
-        groupState = SignalDatabase.groups.requireGroup(groupId).requireV2GroupProperties().decryptedGroup
+        groupState = PirtchDatabase.groups.requireGroup(groupId).requireV2GroupProperties().decryptedGroup
       }
     )
 
-    SignalDatabase.threads.update(threadId, false)
+    PirtchDatabase.threads.update(threadId, false)
 
-    val extras = SignalDatabase.threads.getThreadRecord(threadId)!!.snippetExtras!!
+    val extras = PirtchDatabase.threads.getThreadRecord(threadId)!!.snippetExtras!!
     assertThat(extras.isGv2Invite).isTrue()
     assertThat(extras.groupAddedBy).isEqualTo(alice.serialize())
   }
@@ -102,16 +102,16 @@ class ThreadTableTest_gv2InviteSnippet {
       }
     )
 
-    SignalDatabase.threads.update(threadId, false)
+    PirtchDatabase.threads.update(threadId, false)
 
-    val extras = SignalDatabase.threads.getThreadRecord(threadId)!!.snippetExtras!!
+    val extras = PirtchDatabase.threads.getThreadRecord(threadId)!!.snippetExtras!!
     assertThat(extras.isGv2Invite).isTrue()
     assertThat(extras.groupAddedBy).isEqualTo(bob.serialize())
   }
 
   @Test
   fun `first update message is a generic message request when self is not pending`() {
-    SignalDatabase.groups.update(masterKey, SignalDatabase.groups.requireGroup(groupId).requireV2GroupProperties().decryptedGroup.copy(pendingMembers = emptyList(), revision = 4), null)
+    PirtchDatabase.groups.update(masterKey, PirtchDatabase.groups.requireGroup(groupId).requireV2GroupProperties().decryptedGroup.copy(pendingMembers = emptyList(), revision = 4), null)
     insertUpdate(
       from = alice,
       context = groupContext(masterKey) {
@@ -119,9 +119,9 @@ class ThreadTableTest_gv2InviteSnippet {
       }
     )
 
-    SignalDatabase.threads.update(threadId, false)
+    PirtchDatabase.threads.update(threadId, false)
 
-    val extras = SignalDatabase.threads.getThreadRecord(threadId)!!.snippetExtras!!
+    val extras = PirtchDatabase.threads.getThreadRecord(threadId)!!.snippetExtras!!
     assertThat(extras.isGv2Invite).isFalse()
     assertThat(extras.isMessageRequestAccepted).isFalse()
   }
@@ -129,10 +129,10 @@ class ThreadTableTest_gv2InviteSnippet {
   private fun insertUpdate(from: RecipientId, context: DecryptedGroupV2Context) {
     val description = GV2UpdateDescription(
       gv2ChangeDescription = context,
-      groupChangeUpdate = GroupsV2UpdateMessageConverter.translateDecryptedChange(SignalStore.account.getServiceIds(), context)
+      groupChangeUpdate = GroupsV2UpdateMessageConverter.translateDecryptedChange(PirtchStore.account.getServiceIds(), context)
     )
 
-    SignalDatabase.messages.insertMessageInbox(IncomingMessage.groupUpdate(from, 1_000L, groupId, description, isNotifiable = false, serverGuid = null))
+    PirtchDatabase.messages.insertMessageInbox(IncomingMessage.groupUpdate(from, 1_000L, groupId, description, isNotifiable = false, serverGuid = null))
   }
 
   private fun adminMember(aci: ACI): DecryptedMember {

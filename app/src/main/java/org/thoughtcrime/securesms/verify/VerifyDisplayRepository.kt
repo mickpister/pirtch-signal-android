@@ -8,7 +8,7 @@ package org.thoughtcrime.securesms.verify
 import android.content.Context
 import android.content.Intent
 import androidx.annotation.UiContext
-import org.signal.core.util.Util
+import org.pirtch.core.util.Util
 import org.signal.libsignal.protocol.fingerprint.Fingerprint
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.verify.SafetyNumberQrView.Companion.getSegments
@@ -26,7 +26,7 @@ object VerifyDisplayRepository {
   @UiContext
   fun createShareIntent(context: Context, fingerprint: Fingerprint): Intent {
     val shareString = """
-        ${context.getString(R.string.VerifyIdentityActivity_our_signal_safety_number)}
+        ${context.getString(R.string.VerifyIdentityActivity_our_pirtch_safety_number)}
         ${getFormattedSafetyNumbers(fingerprint)}
         
     """.trimIndent()

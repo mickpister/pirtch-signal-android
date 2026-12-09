@@ -2,16 +2,16 @@ package org.thoughtcrime.securesms.database.helpers.migration
 
 import android.app.Application
 import androidx.core.content.contentValuesOf
-import org.signal.core.database.SqlUtil
-import org.signal.core.util.readToList
-import org.signal.core.util.requireNonNullString
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.requireNonNullString
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 
 /**
  * Migrates all IDs from the GroupTable into the GroupMembershipTable
  */
 @Suppress("ClassName")
-object V172_GroupMembershipMigration : SignalDatabaseMigration {
+object V172_GroupMembershipMigration : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL(
       """

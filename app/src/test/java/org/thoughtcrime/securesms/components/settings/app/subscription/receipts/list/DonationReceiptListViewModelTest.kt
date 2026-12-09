@@ -30,8 +30,8 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.signal.core.models.badges.Badge
-import org.signal.core.util.money.FiatMoney
+import org.pirtch.core.models.badges.Badge
+import org.pirtch.core.util.money.FiatMoney
 import org.thoughtcrime.securesms.database.model.InAppPaymentReceiptRecord
 import org.thoughtcrime.securesms.testing.CoroutineDispatcherRule
 import java.math.BigDecimal

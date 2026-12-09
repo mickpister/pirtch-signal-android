@@ -7,13 +7,13 @@ import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.disposables.CompositeDisposable
 import io.reactivex.rxjava3.kotlin.plusAssign
 import io.reactivex.rxjava3.schedulers.Schedulers
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.keyvalue.keyboardType
 import org.thoughtcrime.securesms.lock.v2.PinKeyboardType
 import org.thoughtcrime.securesms.lock.v2.SvrConstants
 import org.thoughtcrime.securesms.util.DefaultValueLiveData
 import org.thoughtcrime.securesms.util.SingleLiveEvent
-import org.whispersystems.signalservice.api.svr.SecureValueRecovery
+import org.whispersystems.pirtchservice.api.svr.SecureValueRecovery
 
 class PinRestoreViewModel : ViewModel() {
   private val repo: SvrRepository = SvrRepository
@@ -21,7 +21,7 @@ class PinRestoreViewModel : ViewModel() {
   @JvmField
   val triesRemaining: DefaultValueLiveData<TriesRemaining> = DefaultValueLiveData(TriesRemaining(10, false))
 
-  private val _keyboardType = DefaultValueLiveData(SignalStore.pin.keyboardType)
+  private val _keyboardType = DefaultValueLiveData(PirtchStore.pin.keyboardType)
   val keyboardType: LiveData<PinKeyboardType> = _keyboardType
 
   private val event: SingleLiveEvent<Event> = SingleLiveEvent()

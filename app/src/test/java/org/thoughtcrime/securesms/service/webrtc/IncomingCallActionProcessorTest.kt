@@ -25,14 +25,14 @@ import org.junit.BeforeClass
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
 import org.signal.ringrtc.CallId
 import org.signal.ringrtc.CallManager
 import org.thoughtcrime.securesms.components.webrtc.BroadcastVideoSink
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.events.WebRtcViewModel
 import org.thoughtcrime.securesms.keyvalue.SettingsValues
@@ -42,10 +42,10 @@ import org.thoughtcrime.securesms.ringrtc.CameraState
 import org.thoughtcrime.securesms.ringrtc.OutgoingVideoSourceRouter
 import org.thoughtcrime.securesms.ringrtc.RemotePeer
 import org.thoughtcrime.securesms.service.webrtc.state.WebRtcServiceState
-import org.thoughtcrime.securesms.testutil.MockSignalStoreRule
+import org.thoughtcrime.securesms.testutil.MockPirtchStoreRule
 import org.thoughtcrime.securesms.testutil.SystemOutLogger
 import org.thoughtcrime.securesms.webrtc.CallNotificationBuilder
-import org.thoughtcrime.securesms.webrtc.audio.SignalAudioManager
+import org.thoughtcrime.securesms.webrtc.audio.PirtchAudioManager
 
 /**
  * State transition tests for the incoming 1:1 call processor, focused on the
@@ -68,7 +68,7 @@ class IncomingCallActionProcessorTest {
   }
 
   @get:Rule
-  val signalStore = MockSignalStoreRule(relaxed = setOf(SettingsValues::class))
+  val pirtchStore = MockPirtchStoreRule(relaxed = setOf(SettingsValues::class))
 
   private val callManager: CallManager = mockk(relaxed = true)
   private val webRtcInteractor: WebRtcInteractor = mockk(relaxed = true)
@@ -86,8 +86,8 @@ class IncomingCallActionProcessorTest {
     mockkObject(Recipient.Companion)
     every { Recipient.resolved(any()) } returns mockk(relaxed = true)
 
-    mockkObject(SignalDatabase.Companion)
-    every { SignalDatabase.calls } returns mockk(relaxed = true)
+    mockkObject(PirtchDatabase.Companion)
+    every { PirtchDatabase.calls } returns mockk(relaxed = true)
 
     mockkStatic(DoNotDisturbUtil::class)
     every { DoNotDisturbUtil.shouldDisturbUserWithCall(any(), any()) } returns true
@@ -144,7 +144,7 @@ class IncomingCallActionProcessorTest {
 
   @Test
   fun `Given a ringing telecom call on bluetooth, when I handleAcceptCall, then I expect the accept to wait for bluetooth audio`() {
-    val state = incomingRingingCall(usesTelecom = true, activeDevice = SignalAudioManager.AudioDevice.BLUETOOTH)
+    val state = incomingRingingCall(usesTelecom = true, activeDevice = PirtchAudioManager.AudioDevice.BLUETOOTH)
 
     processor.handleAcceptCall(state, false)
 
@@ -153,7 +153,7 @@ class IncomingCallActionProcessorTest {
 
   @Test
   fun `Given a ringing non-telecom call on bluetooth, when I handleAcceptCall, then I expect the accept not to wait for bluetooth audio`() {
-    val state = incomingRingingCall(usesTelecom = false, activeDevice = SignalAudioManager.AudioDevice.BLUETOOTH)
+    val state = incomingRingingCall(usesTelecom = false, activeDevice = PirtchAudioManager.AudioDevice.BLUETOOTH)
 
     processor.handleAcceptCall(state, false)
 
@@ -491,8 +491,8 @@ class IncomingCallActionProcessorTest {
   @Test
   fun `Given an accepted call still connecting, when I handleLocalHangup, then I expect the call to be hung up without a reject`() {
     mockkObject(AppDependencies)
-    every { AppDependencies.signalServiceAccountManager } returns mockk(relaxed = true)
-    every { AppDependencies.signalServiceMessageSender } returns mockk(relaxed = true)
+    every { AppDependencies.pirtchServiceAccountManager } returns mockk(relaxed = true)
+    every { AppDependencies.pirtchServiceMessageSender } returns mockk(relaxed = true)
     val state = incomingRingingCall(accepted = true)
 
     val result = processor.handleLocalHangup(state)
@@ -507,8 +507,8 @@ class IncomingCallActionProcessorTest {
   @Test
   fun `Given an accepted telecom call, when I handleLocalHangup, then I expect telecom to be told the hangup was local`() {
     mockkObject(AppDependencies)
-    every { AppDependencies.signalServiceAccountManager } returns mockk(relaxed = true)
-    every { AppDependencies.signalServiceMessageSender } returns mockk(relaxed = true)
+    every { AppDependencies.pirtchServiceAccountManager } returns mockk(relaxed = true)
+    every { AppDependencies.pirtchServiceMessageSender } returns mockk(relaxed = true)
     val state = incomingRingingCall(accepted = true, usesTelecom = true)
     val activePeer = state.callInfoState.requireActivePeer()
 
@@ -550,8 +550,8 @@ class IncomingCallActionProcessorTest {
   @Test
   fun `Given a call accepted and hung up before ringing, when it starts ringing, then I expect it to be hung up without a reject`() {
     mockkObject(AppDependencies)
-    every { AppDependencies.signalServiceAccountManager } returns mockk(relaxed = true)
-    every { AppDependencies.signalServiceMessageSender } returns mockk(relaxed = true)
+    every { AppDependencies.pirtchServiceAccountManager } returns mockk(relaxed = true)
+    every { AppDependencies.pirtchServiceMessageSender } returns mockk(relaxed = true)
     val state = incomingRingingCall(accepted = true, usesTelecom = true, localRinging = false, denyPending = true)
     val activePeer = state.callInfoState.requireActivePeer()
 
@@ -595,7 +595,7 @@ class IncomingCallActionProcessorTest {
     waitForAudio: Boolean = false,
     denyPending: Boolean = false,
     telecomApproved: Boolean = usesTelecom && localRinging,
-    activeDevice: SignalAudioManager.AudioDevice = SignalAudioManager.AudioDevice.NONE
+    activeDevice: PirtchAudioManager.AudioDevice = PirtchAudioManager.AudioDevice.NONE
   ): WebRtcServiceState {
     val peer = RemotePeer(RecipientId.from(1L), CALL_ID)
     peer.answering()

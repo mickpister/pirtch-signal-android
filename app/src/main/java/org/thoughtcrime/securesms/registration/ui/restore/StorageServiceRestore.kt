@@ -7,8 +7,8 @@ package org.thoughtcrime.securesms.registration.ui.restore
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.enqueueBlocking
 import org.thoughtcrime.securesms.jobmanager.runJobBlocking
@@ -16,7 +16,7 @@ import org.thoughtcrime.securesms.jobs.ProfileUploadJob
 import org.thoughtcrime.securesms.jobs.ReclaimUsernameAndLinkJob
 import org.thoughtcrime.securesms.jobs.StorageAccountRestoreJob
 import org.thoughtcrime.securesms.jobs.StorageSyncJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.registration.data.RegistrationRepository
 import org.thoughtcrime.securesms.registration.util.RegistrationUtil
 import kotlin.time.Duration.Companion.milliseconds
@@ -34,8 +34,8 @@ object StorageServiceRestore {
     withContext(Dispatchers.IO) {
       val stopwatch = Stopwatch("storage-service-restore")
 
-      SignalStore.storageService.needsAccountRestore = false
-      SignalStore.onboarding.clearAll()
+      PirtchStore.storageService.needsAccountRestore = false
+      PirtchStore.onboarding.clearAll()
 
       AppDependencies.jobManager.runJobBlocking(StorageAccountRestoreJob(), StorageAccountRestoreJob.LIFESPAN.milliseconds)
       stopwatch.split("account-restore")
@@ -52,7 +52,7 @@ object StorageServiceRestore {
       val isMissingProfileData = RegistrationRepository.isMissingProfileData()
 
       RegistrationUtil.maybeMarkRegistrationComplete()
-      if (!isMissingProfileData && SignalStore.account.isPrimaryDevice) {
+      if (!isMissingProfileData && PirtchStore.account.isPrimaryDevice) {
         AppDependencies.jobManager.add(ProfileUploadJob())
       }
     }

@@ -1,8 +1,8 @@
 package org.thoughtcrime.securesms.migrations
 
-import org.thoughtcrime.securesms.database.SignalDatabase.Companion.recipients
+import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.recipients
 import org.thoughtcrime.securesms.jobmanager.Job
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
 
@@ -21,9 +21,9 @@ internal class StoryViewedReceiptsStateMigrationJob(
   override fun isUiBlocking(): Boolean = false
 
   override fun performMigration() {
-    if (!SignalStore.story.isViewedReceiptsStateSet()) {
-      SignalStore.story.viewedReceiptsEnabled = SignalStore.settings.isReadReceiptsEnabled
-      if (SignalStore.account.isRegistered) {
+    if (!PirtchStore.story.isViewedReceiptsStateSet()) {
+      PirtchStore.story.viewedReceiptsEnabled = PirtchStore.settings.isReadReceiptsEnabled
+      if (PirtchStore.account.isRegistered) {
         recipients.markNeedsSync(Recipient.self().id)
         StorageSyncHelper.scheduleSyncForDataChange()
       }

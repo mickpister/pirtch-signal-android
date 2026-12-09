@@ -18,9 +18,9 @@ import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.kotlin.subscribeBy
 import io.reactivex.rxjava3.schedulers.Schedulers
-import org.signal.core.util.concurrent.LifecycleDisposable
-import org.signal.core.util.getParcelableCompat
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.concurrent.LifecycleDisposable
+import org.pirtch.core.util.getParcelableCompat
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.ViewBinderDelegate
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository.toErrorSource
@@ -29,13 +29,13 @@ import org.thoughtcrime.securesms.components.settings.app.subscription.donate.In
 import org.thoughtcrime.securesms.components.settings.app.subscription.donate.InAppPaymentProcessorStage
 import org.thoughtcrime.securesms.components.settings.app.subscription.errors.DonationError
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
 import org.thoughtcrime.securesms.databinding.DonationInProgressFragmentBinding
 import org.thoughtcrime.securesms.util.navigation.safeNavigate
-import org.whispersystems.signalservice.api.subscriptions.PayPalCreatePaymentIntentResponse
-import org.whispersystems.signalservice.api.subscriptions.PayPalCreatePaymentMethodResponse
+import org.whispersystems.pirtchservice.api.subscriptions.PayPalCreatePaymentIntentResponse
+import org.whispersystems.pirtchservice.api.subscriptions.PayPalCreatePaymentMethodResponse
 
 class PayPalPaymentInProgressFragment : DialogFragment(R.layout.donation_in_progress_fragment) {
 
@@ -130,7 +130,7 @@ class PayPalPaymentInProgressFragment : DialogFragment(R.layout.donation_in_prog
 
   private fun oneTimeConfirmationPipeline(inAppPaymentId: InAppPaymentTable.InAppPaymentId): Completable {
     return Single.fromCallable {
-      SignalDatabase.inAppPayments.getById(inAppPaymentId)!!
+      PirtchDatabase.inAppPayments.getById(inAppPaymentId)!!
     }.map { inAppPayment ->
       val requiresAction: InAppPaymentData.PayPalRequiresActionState = inAppPayment.data.payPalRequiresAction ?: error("InAppPayment is missing requiresAction data")
       PayPalCreatePaymentIntentResponse(
@@ -142,9 +142,9 @@ class PayPalPaymentInProgressFragment : DialogFragment(R.layout.donation_in_prog
     }.flatMapCompletable {
       Completable.fromAction {
         Log.d(TAG, "User confirmed action. Updating intent accessors and resubmitting job.")
-        val postNextActionPayment = SignalDatabase.inAppPayments.getById(inAppPaymentId)!!
+        val postNextActionPayment = PirtchDatabase.inAppPayments.getById(inAppPaymentId)!!
 
-        SignalDatabase.inAppPayments.update(
+        PirtchDatabase.inAppPayments.update(
           postNextActionPayment.copy(
             state = InAppPaymentTable.State.REQUIRED_ACTION_COMPLETED,
             data = postNextActionPayment.data.newBuilder().payPalActionComplete(
@@ -162,7 +162,7 @@ class PayPalPaymentInProgressFragment : DialogFragment(R.layout.donation_in_prog
 
   private fun monthlyConfirmationPipeline(inAppPaymentId: InAppPaymentTable.InAppPaymentId): Completable {
     return Single.fromCallable {
-      SignalDatabase.inAppPayments.getById(inAppPaymentId)!!
+      PirtchDatabase.inAppPayments.getById(inAppPaymentId)!!
     }.map { inAppPayment ->
       val requiresAction: InAppPaymentData.PayPalRequiresActionState = inAppPayment.data.payPalRequiresAction ?: error("InAppPayment is missing requiresAction data")
       PayPalCreatePaymentMethodResponse(
@@ -174,9 +174,9 @@ class PayPalPaymentInProgressFragment : DialogFragment(R.layout.donation_in_prog
     }.flatMapCompletable {
       Completable.fromAction {
         Log.d(TAG, "User confirmed action. Updating intent accessors and resubmitting job.")
-        val postNextActionPayment = SignalDatabase.inAppPayments.getById(inAppPaymentId)!!
+        val postNextActionPayment = PirtchDatabase.inAppPayments.getById(inAppPaymentId)!!
 
-        SignalDatabase.inAppPayments.update(
+        PirtchDatabase.inAppPayments.update(
           postNextActionPayment.copy(
             state = InAppPaymentTable.State.REQUIRED_ACTION_COMPLETED,
             data = postNextActionPayment.data.newBuilder().payPalActionComplete(

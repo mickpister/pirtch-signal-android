@@ -9,10 +9,10 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
-import org.signal.core.util.getParcelableExtraCompat
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.getParcelableExtraCompat
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.apkupdate.ApkUpdateNotifications.FailureReason
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 /**
  * This is the receiver that is triggered by the [PackageInstaller] to notify of various events. Package installation is initiated
@@ -23,8 +23,8 @@ class ApkUpdatePackageInstallerReceiver : BroadcastReceiver() {
   companion object {
     private val TAG = Log.tag(ApkUpdatePackageInstallerReceiver::class.java)
 
-    const val EXTRA_USER_INITIATED = "signal.user_initiated"
-    const val EXTRA_DOWNLOAD_ID = "signal.download_id"
+    const val EXTRA_USER_INITIATED = "pirtch.user_initiated"
+    const val EXTRA_DOWNLOAD_ID = "pirtch.download_id"
   }
 
   override fun onReceive(context: Context, intent: Intent?) {
@@ -36,9 +36,9 @@ class ApkUpdatePackageInstallerReceiver : BroadcastReceiver() {
 
     when (statusCode) {
       PackageInstaller.STATUS_SUCCESS -> {
-        if (SignalStore.apkUpdate.lastApkUploadTime != SignalStore.apkUpdate.pendingApkUploadTime) {
-          Log.i(TAG, "Update installed successfully! Updating our lastApkUploadTime to ${SignalStore.apkUpdate.pendingApkUploadTime}")
-          SignalStore.apkUpdate.lastApkUploadTime = SignalStore.apkUpdate.pendingApkUploadTime
+        if (PirtchStore.apkUpdate.lastApkUploadTime != PirtchStore.apkUpdate.pendingApkUploadTime) {
+          Log.i(TAG, "Update installed successfully! Updating our lastApkUploadTime to ${PirtchStore.apkUpdate.pendingApkUploadTime}")
+          PirtchStore.apkUpdate.lastApkUploadTime = PirtchStore.apkUpdate.pendingApkUploadTime
           ApkUpdateNotifications.showUpdateSuccess(context, userInitiated)
         } else {
           Log.i(TAG, "Spurious 'success' notification?")

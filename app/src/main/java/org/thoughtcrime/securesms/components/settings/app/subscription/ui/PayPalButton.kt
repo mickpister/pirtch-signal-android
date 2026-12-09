@@ -15,10 +15,10 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.horizontalGutters
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.horizontalGutters
 import org.thoughtcrime.securesms.R
 
 @Composable
@@ -27,7 +27,7 @@ fun PayPalButton(
   onClick: () -> Unit,
   modifier: Modifier = Modifier
 ) {
-  val overlayColor = colorResource(org.signal.core.ui.R.color.signal_light_colorTransparent3)
+  val overlayColor = colorResource(org.pirtch.core.ui.R.color.pirtch_light_colorTransparent3)
   Buttons.LargeTonal(
     onClick = onClick,
     enabled = enabled,

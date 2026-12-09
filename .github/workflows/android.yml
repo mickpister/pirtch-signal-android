@@ -17,7 +17,7 @@ permissions:
 jobs:
   build:
 
-    runs-on: ubuntu-latest-8-cores
+    runs-on: ${{ github.repository == 'signalapp/Signal-Android' && 'ubuntu-latest-8-cores' || 'ubuntu-latest' }}
 
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -25,6 +25,16 @@ jobs:
       with:
           submodules: true
           lfs: true
+
+    # Forks run on the standard runner, which doesn't have enough free disk for a full build.
+    - name: Free up disk space (forks)
+      if: ${{ github.repository != 'signalapp/Signal-Android' }}
+      run: |
+        sudo rm -rf /usr/share/dotnet /usr/share/swift /usr/local/.ghcup /usr/local/julia* \
+          /usr/local/share/chromium /usr/local/share/powershell /opt/microsoft /opt/google /opt/az \
+          /opt/hostedtoolcache/CodeQL /opt/hostedtoolcache/go /opt/hostedtoolcache/PyPy /opt/hostedtoolcache/Ruby
+        docker system prune -af || true
+        df -h /
 
     - name: set up JDK 21
       uses: actions/setup-java@03ad4de0992f5dab5e18fcb136590ce7c4a0ac95 # v5
@@ -50,12 +60,30 @@ jobs:
     # full Android lint (qaRemote). Both include screenshot validation, which is deliberately kept
     # out of the local qa/ci tasks because screenshot rendering is host-OS dependent.
     - name: Build with Gradle
+      if: ${{ github.repository == 'signalapp/Signal-Android' }}
       env:
-        SIGNAL_BUILD_CACHE_URL: ${{ secrets.SIGNAL_BUILD_CACHE_URL }}
-        SIGNAL_BUILD_CACHE_USER: ${{ secrets.SIGNAL_BUILD_CACHE_USER }}
-        SIGNAL_BUILD_CACHE_PASSWORD: ${{ secrets.SIGNAL_BUILD_CACHE_PASSWORD }}
-        SIGNAL_BUILD_CACHE_PUSH: ${{ startsWith(github.ref, 'refs/heads/8.') }}
+        PIRTCH_BUILD_CACHE_URL: ${{ secrets.PIRTCH_BUILD_CACHE_URL }}
+        PIRTCH_BUILD_CACHE_USER: ${{ secrets.PIRTCH_BUILD_CACHE_USER }}
+        PIRTCH_BUILD_CACHE_PASSWORD: ${{ secrets.PIRTCH_BUILD_CACHE_PASSWORD }}
+        PIRTCH_BUILD_CACHE_PUSH: ${{ startsWith(github.ref, 'refs/heads/8.') }}
       run: ./gradlew ${{ github.event_name == 'pull_request' && 'ciRemote' || 'qaRemote' }}
+
+    # Forks (e.g. Pirtch) have no build-cache secrets and run on the 4-core / 16 GB standard runner.
+    # Run the local `ci` task (ktlint, build-logic QA, stopship check, fast lint, unit tests,
+    # instrumentation-test compile) plus a Play/Prod debug APK. Screenshot validation is skipped
+    # because the reference images still show upstream branding.
+    - name: Tune Gradle memory for the standard runner (forks)
+      if: ${{ github.repository != 'signalapp/Signal-Android' }}
+      run: |
+        mkdir -p ~/.gradle
+        {
+          echo "org.gradle.jvmargs=-Xmx5g -Xms256m -XX:MaxMetaspaceSize=1g -Dcom.android.tools.r8.deterministicdebugging=true -XX:+UnlockExperimentalVMOptions -XX:hashCode=3"
+          echo "kotlin.daemon.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=768m"
+        } >> ~/.gradle/gradle.properties
+
+    - name: Build and test with Gradle (forks)
+      if: ${{ github.repository != 'signalapp/Signal-Android' }}
+      run: ./gradlew ci :Pirtch-Android:assemblePlayProdDebug
 
     - name: Archive reports for failed build
       if: ${{ failure() }}

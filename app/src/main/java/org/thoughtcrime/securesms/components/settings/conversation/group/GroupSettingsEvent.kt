@@ -5,10 +5,10 @@
 
 package org.thoughtcrime.securesms.components.settings.conversation.group
 
-import org.signal.core.models.recipients.RecipientId
-import org.signal.uicomponents.recentmediarail.RecentMediaRailAction
-import org.signal.uicomponents.recentmediarail.RecentMediaRailEvents
-import org.signal.uicomponents.recentmediarail.RecentMediaRailState
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.uicomponents.recentmediarail.RecentMediaRailAction
+import org.pirtch.uicomponents.recentmediarail.RecentMediaRailEvents
+import org.pirtch.uicomponents.recentmediarail.RecentMediaRailState
 import org.thoughtcrime.securesms.components.settings.conversation.ConversationSettingsRepository.GroupDetails
 import org.thoughtcrime.securesms.components.settings.conversation.shared.CallEntry
 import org.thoughtcrime.securesms.database.model.StoryViewState
@@ -34,7 +34,7 @@ sealed interface GroupSettingsEvent {
   /** The user tapped "learn more" on the legacy group notice. */
   data object LegacyGroupLearnMoreClicked : GroupSettingsEvent
 
-  /** The user tapped the MMS group notice, which nudges them to invite the members to Signal. */
+  /** The user tapped the MMS group notice, which nudges them to invite the members to Pirtch. */
   data object LegacyGroupMmsWarningClicked : GroupSettingsEvent
 
   /** The user tapped the internal details button, which only internal users ever see. */

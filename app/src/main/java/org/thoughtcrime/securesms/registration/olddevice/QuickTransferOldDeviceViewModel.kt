@@ -16,13 +16,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.registration.data.QuickRegistrationRepository
 import org.thoughtcrime.securesms.registration.olddevice.QuickTransferOldDeviceState
 import org.thoughtcrime.securesms.registration.olddevice.preparedevice.PrepareDeviceScreenEvents
 import org.thoughtcrime.securesms.registration.olddevice.transferaccount.TransferScreenEvents
-import org.whispersystems.signalservice.api.provisioning.RestoreMethod
+import org.whispersystems.pirtchservice.api.provisioning.RestoreMethod
 import java.util.UUID
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
@@ -36,7 +36,7 @@ class QuickTransferOldDeviceViewModel(reRegisterUri: String) : ViewModel() {
   private val store: MutableStateFlow<QuickTransferOldDeviceState> = MutableStateFlow(
     QuickTransferOldDeviceState(
       reRegisterUri = reRegisterUri,
-      lastBackupTimestamp = SignalStore.backup.lastBackupTime
+      lastBackupTimestamp = PirtchStore.backup.lastBackupTime
     )
   )
 
@@ -122,7 +122,7 @@ class QuickTransferOldDeviceViewModel(reRegisterUri: String) : ViewModel() {
         val restoreMethod = QuickRegistrationRepository.waitForRestoreMethodSelectionOnNewDevice(restoreMethodToken)
 
         if (restoreMethod != RestoreMethod.DECLINE) {
-          SignalStore.Companion.registration.restoringOnNewDevice = true
+          PirtchStore.Companion.registration.restoringOnNewDevice = true
         }
 
         store.update { it.copy(restoreMethodSelected = restoreMethod) }

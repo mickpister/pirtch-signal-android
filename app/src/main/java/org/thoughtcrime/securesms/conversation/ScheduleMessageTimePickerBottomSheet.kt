@@ -12,12 +12,12 @@ import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
-import org.signal.core.ui.BottomSheetUtil
-import org.signal.core.ui.FixedRoundedCornerBottomSheetDialogFragment
-import org.signal.core.util.atMidnight
-import org.signal.core.util.atUTC
-import org.signal.core.util.toLocalDateTime
-import org.signal.core.util.toMillis
+import org.pirtch.core.ui.BottomSheetUtil
+import org.pirtch.core.ui.FixedRoundedCornerBottomSheetDialogFragment
+import org.pirtch.core.util.atMidnight
+import org.pirtch.core.util.atUTC
+import org.pirtch.core.util.toLocalDateTime
+import org.pirtch.core.util.toMillis
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.ViewBinderDelegate
 import org.thoughtcrime.securesms.databinding.ScheduleMessageTimePickerBottomSheetBinding
@@ -41,7 +41,7 @@ import java.util.Locale
  */
 class ScheduleMessageTimePickerBottomSheet : FixedRoundedCornerBottomSheetDialogFragment() {
   override val peekHeightPercentage: Float = 0.66f
-  override val themeResId: Int = R.style.Widget_Signal_FixedRoundedCorners_Messages
+  override val themeResId: Int = R.style.Widget_Pirtch_FixedRoundedCorners_Messages
 
   private var scheduledDate: Long = 0
   private var scheduledHour: Int = 0

@@ -25,15 +25,15 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.remoteconfig.RemoteConfig
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
-import org.signal.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.contactshare.Contact
 import org.thoughtcrime.securesms.contactshare.ContactCardReader
 import org.thoughtcrime.securesms.contactshare.SharedContactSource
 import org.thoughtcrime.securesms.contactshare.screens.editname.ContactNameParts
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.keyvalue.AccountValues
 import org.thoughtcrime.securesms.keyvalue.SettingsValues
@@ -41,8 +41,8 @@ import org.thoughtcrime.securesms.profiles.AvatarHelper
 import org.thoughtcrime.securesms.profiles.ProfileName
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
-import org.thoughtcrime.securesms.testutil.MockSignalStoreRule
-import org.thoughtcrime.securesms.util.SignalE164Util
+import org.thoughtcrime.securesms.testutil.MockPirtchStoreRule
+import org.thoughtcrime.securesms.util.PirtchE164Util
 import java.util.Locale
 import java.util.Optional
 
@@ -54,7 +54,7 @@ import java.util.Optional
 class ShareContactRepositoryTest {
 
   @get:Rule
-  val signalStore = MockSignalStoreRule(relaxed = setOf(AccountValues::class, SettingsValues::class))
+  val pirtchStore = MockPirtchStoreRule(relaxed = setOf(AccountValues::class, SettingsValues::class))
 
   @get:Rule
   val appDependencies = MockAppDependenciesRule()
@@ -63,13 +63,13 @@ class ShareContactRepositoryTest {
 
   @Before
   fun setUp() {
-    every { signalStore.account.e164 } returns "+15105550000"
+    every { pirtchStore.account.e164 } returns "+15105550000"
 
     mockkObject(RemoteConfig)
     every { RemoteConfig.contactSharingV2 } returns true
 
-    mockkObject(SignalDatabase)
-    every { SignalDatabase.recipients } returns mockk {
+    mockkObject(PirtchDatabase)
+    every { PirtchDatabase.recipients } returns mockk {
       every { getByE164(any()) } returns Optional.empty()
     }
   }
@@ -77,7 +77,7 @@ class ShareContactRepositoryTest {
   @After
   fun tearDown() {
     unmockkObject(RemoteConfig)
-    unmockkObject(SignalDatabase)
+    unmockkObject(PirtchDatabase)
   }
 
   @Test
@@ -98,27 +98,27 @@ class ShareContactRepositoryTest {
 
   @Test
   fun `the address book photo is the default when system contact photos are preferred`() = runTest {
-    every { signalStore.settings.isPreferSystemContactPhotos } returns true
+    every { pirtchStore.settings.isPreferSystemContactPhotos } returns true
 
     val loaded = loadWithBothPhotos()
 
-    assertThat(loaded.photoOptions.map { it.id }).containsExactly("address-book", "signal-profile", "none")
+    assertThat(loaded.photoOptions.map { it.id }).containsExactly("address-book", "pirtch-profile", "none")
     assertThat(loaded.state.avatar?.photo?.isProfile).isEqualTo(false)
   }
 
   @Test
   fun `the profile photo is the default when system contact photos are not preferred`() = runTest {
-    every { signalStore.settings.isPreferSystemContactPhotos } returns false
+    every { pirtchStore.settings.isPreferSystemContactPhotos } returns false
 
     val loaded = loadWithBothPhotos()
 
-    assertThat(loaded.photoOptions.map { it.id }).containsExactly("signal-profile", "address-book", "none")
+    assertThat(loaded.photoOptions.map { it.id }).containsExactly("pirtch-profile", "address-book", "none")
     assertThat(loaded.state.avatar?.photo?.isProfile).isEqualTo(true)
   }
 
   @Test
   fun `the address book photo is still offered when the contact has no profile photo`() = runTest {
-    every { signalStore.settings.isPreferSystemContactPhotos } returns false
+    every { pirtchStore.settings.isPreferSystemContactPhotos } returns false
 
     val loaded = load(contact(name = Contact.Name("Paige", "Hall", null, null, null, null), avatar = Contact.Avatar(Uri.parse("content://address-book/1"), false)))
 
@@ -128,7 +128,7 @@ class ShareContactRepositoryTest {
   @Test
   fun `a company only card is marked as an organization`() = runTest {
     assertThat(load(contact(organization = "Pacific Plumbing")).state.name?.isOrgOnly).isEqualTo(true)
-    assertThat(load(contact(name = Contact.Name("Paige", "Hall", null, null, null, null), organization = "Signal Messenger")).state.name?.isOrgOnly).isEqualTo(false)
+    assertThat(load(contact(name = Contact.Name("Paige", "Hall", null, null, null, null), organization = "Pirtch Messenger")).state.name?.isOrgOnly).isEqualTo(false)
   }
 
   @Test
@@ -148,7 +148,7 @@ class ShareContactRepositoryTest {
 
   @Test
   fun `a company alongside a name is dropped when its row is deselected`() {
-    val contact = contact(name = Contact.Name("Paige", "Hall", null, null, null, null), organization = "Signal Messenger")
+    val contact = contact(name = Contact.Name("Paige", "Hall", null, null, null, null), organization = "Pirtch Messenger")
 
     val card = repository.buildCard(contact, selection(detailIds = emptySet()))
 
@@ -157,20 +157,20 @@ class ShareContactRepositoryTest {
 
   @Test
   fun `a company alongside a name is kept when its row is selected`() {
-    val contact = contact(name = Contact.Name("Paige", "Hall", null, null, null, null), organization = "Signal Messenger")
+    val contact = contact(name = Contact.Name("Paige", "Hall", null, null, null, null), organization = "Pirtch Messenger")
 
     val card = repository.buildCard(contact, selection(detailIds = setOf("organization")))
 
-    assertThat(card.organization).isEqualTo("Signal Messenger")
+    assertThat(card.organization).isEqualTo("Pirtch Messenger")
   }
 
   @Test
   fun `a company is kept when the name it was offered alongside has been cleared`() {
-    val contact = contact(name = Contact.Name("Paige", "Hall", null, null, null, null), organization = "Signal Messenger")
+    val contact = contact(name = Contact.Name("Paige", "Hall", null, null, null, null), organization = "Pirtch Messenger")
 
-    val card = repository.buildCard(contact, selection(name = ContactNameParts(organization = "Signal Messenger"), detailIds = emptySet()))
+    val card = repository.buildCard(contact, selection(name = ContactNameParts(organization = "Pirtch Messenger"), detailIds = emptySet()))
 
-    assertThat(card.organization).isEqualTo("Signal Messenger")
+    assertThat(card.organization).isEqualTo("Pirtch Messenger")
   }
 
   @Test
@@ -211,7 +211,7 @@ class ShareContactRepositoryTest {
     val loaded = load(
       contact(
         name = Contact.Name("Paige", "Hall", null, null, null, null),
-        organization = "Signal Messenger",
+        organization = "Pirtch Messenger",
         phones = listOf("+15105550101", "+15105550102"),
         emails = listOf("home@example.com")
       )
@@ -242,7 +242,7 @@ class ShareContactRepositoryTest {
       contact(
         name = Contact.Name("Paige", "Hall", null, null, null, null),
         phones = listOf("+15105550101"),
-        nickname = Contact.SignalNickname("Paige", "H"),
+        nickname = Contact.PirtchNickname("Paige", "H"),
         note = "Met in 2017"
       )
     )
@@ -260,7 +260,7 @@ class ShareContactRepositoryTest {
 
   @Test
   fun `the nickname row shows both parts joined`() = runTest {
-    val loaded = load(contact(nickname = Contact.SignalNickname("Paige", "H"), phones = listOf("+15105550101")))
+    val loaded = load(contact(nickname = Contact.PirtchNickname("Paige", "H"), phones = listOf("+15105550101")))
 
     assertThat(loaded.state.details.first { it.id == "nickname" }.lines).containsExactly("Paige H")
   }
@@ -270,7 +270,7 @@ class ShareContactRepositoryTest {
     val loaded = load(
       contact(
         phones = listOf("+15105550101"),
-        nickname = Contact.SignalNickname(null, null),
+        nickname = Contact.PirtchNickname(null, null),
         note = "   "
       )
     )
@@ -282,7 +282,7 @@ class ShareContactRepositoryTest {
   fun `the nickname and note are dropped from the card when their rows are deselected`() {
     val contact = contact(
       name = Contact.Name("Paige", "Hall", null, null, null, null),
-      nickname = Contact.SignalNickname("Paige", "H"),
+      nickname = Contact.PirtchNickname("Paige", "H"),
       note = "Met in 2017"
     )
 
@@ -296,7 +296,7 @@ class ShareContactRepositoryTest {
   fun `the nickname and note reach the card when their rows are selected`() {
     val contact = contact(
       name = Contact.Name("Paige", "Hall", null, null, null, null),
-      nickname = Contact.SignalNickname("Paige", "H"),
+      nickname = Contact.PirtchNickname("Paige", "H"),
       note = "Met in 2017"
     )
 
@@ -307,8 +307,8 @@ class ShareContactRepositoryTest {
   }
 
   @Test
-  fun `a signal connection is shared under their system contact name first`() = runTest {
-    val contact = loadSignalContact(
+  fun `a pirtch connection is shared under their system contact name first`() = runTest {
+    val contact = loadPirtchContact(
       Recipient(
         id = RecipientId.from(5),
         isResolving = false,
@@ -323,8 +323,8 @@ class ShareContactRepositoryTest {
   }
 
   @Test
-  fun `a signal connection without a system contact name is shared under their profile name`() = runTest {
-    val contact = loadSignalContact(
+  fun `a pirtch connection without a system contact name is shared under their profile name`() = runTest {
+    val contact = loadPirtchContact(
       Recipient(
         id = RecipientId.from(5),
         isResolving = false,
@@ -338,23 +338,23 @@ class ShareContactRepositoryTest {
   }
 
   @Test
-  fun `a signal connection known only by nickname is shared under that nickname`() = runTest {
-    val contact = loadSignalContact(Recipient(id = RecipientId.from(5), isResolving = false, nickname = ProfileName.fromParts("Pidge", null)))
+  fun `a pirtch connection known only by nickname is shared under that nickname`() = runTest {
+    val contact = loadPirtchContact(Recipient(id = RecipientId.from(5), isResolving = false, nickname = ProfileName.fromParts("Pidge", null)))
 
     assertThat(contact?.name?.givenName).isEqualTo("Pidge")
   }
 
   @Test
-  fun `a signal connection known only by username is shared under that username`() = runTest {
-    val contact = loadSignalContact(Recipient(id = RecipientId.from(5), isResolving = false, usernameValue = "paige.01"))
+  fun `a pirtch connection known only by username is shared under that username`() = runTest {
+    val contact = loadPirtchContact(Recipient(id = RecipientId.from(5), isResolving = false, usernameValue = "paige.01"))
 
     assertThat(contact?.name?.givenName).isEqualTo("paige.01")
     assertThat(contact?.name?.familyName).isNull()
   }
 
   @Test
-  fun `a signal connection known only by phone number is shared by name and number without an aci`() = runTest {
-    val contact = loadSignalContact(
+  fun `a pirtch connection known only by phone number is shared by name and number without an aci`() = runTest {
+    val contact = loadPirtchContact(
       Recipient(
         id = RecipientId.from(5),
         isResolving = false,
@@ -369,23 +369,23 @@ class ShareContactRepositoryTest {
   }
 
   @Test
-  fun `a signal connection with no name at all is shared under their formatted number`() = runTest {
-    val contact = loadSignalContact(Recipient(id = RecipientId.from(5), isResolving = false, e164Value = "+15105550001"))
+  fun `a pirtch connection with no name at all is shared under their formatted number`() = runTest {
+    val contact = loadPirtchContact(Recipient(id = RecipientId.from(5), isResolving = false, e164Value = "+15105550001"))
 
-    assertThat(contact?.name?.givenName).isEqualTo(SignalE164Util.prettyPrint("+15105550001"))
+    assertThat(contact?.name?.givenName).isEqualTo(PirtchE164Util.prettyPrint("+15105550001"))
     assertThat(contact?.name?.familyName).isNull()
   }
 
   @Test
-  fun `a signal connection with nothing to call them by cannot be shared`() = runTest {
-    assertThat(loadSignalContact(Recipient(id = RecipientId.from(5), isResolving = false))).isNull()
+  fun `a pirtch connection with nothing to call them by cannot be shared`() = runTest {
+    assertThat(loadPirtchContact(Recipient(id = RecipientId.from(5), isResolving = false))).isNull()
   }
 
-  private suspend fun loadSignalContact(recipient: Recipient): Contact? {
+  private suspend fun loadPirtchContact(recipient: Recipient): Contact? {
     mockkObject(Recipient.Companion)
     try {
       every { Recipient.resolved(recipient.id) } returns recipient
-      return repository.load(source = SharedContactSource.SignalContact(recipient.id), recipientId = null)?.contact
+      return repository.load(source = SharedContactSource.PirtchContact(recipient.id), recipientId = null)?.contact
     } finally {
       unmockkObject(Recipient.Companion)
     }
@@ -433,7 +433,7 @@ class ShareContactRepositoryTest {
     organization: String? = null,
     phones: List<String> = emptyList(),
     emails: List<String> = emptyList(),
-    nickname: Contact.SignalNickname? = null,
+    nickname: Contact.PirtchNickname? = null,
     note: String? = null,
     avatar: Contact.Avatar? = null
   ): Contact {

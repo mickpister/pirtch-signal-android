@@ -18,18 +18,18 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.database.deleteAll
+import org.pirtch.core.util.money.FiatMoney
+import org.pirtch.donations.InAppPaymentType
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.database.deleteAll
-import org.signal.core.util.money.FiatMoney
-import org.signal.donations.InAppPaymentType
 import org.thoughtcrime.securesms.components.settings.app.subscription.DonationSerializationHelper.toFiatValue
 import org.thoughtcrime.securesms.components.settings.app.subscription.isPaymentFailure
 import org.thoughtcrime.securesms.database.model.databaseprotos.BadgeList
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
 import org.thoughtcrime.securesms.jobs.InAppPaymentKeepAliveJob
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
-import org.thoughtcrime.securesms.testutil.SignalDatabaseRule
+import org.thoughtcrime.securesms.testutil.PirtchDatabaseRule
 import java.math.BigDecimal
 import java.util.Currency
 import kotlin.time.Duration.Companion.seconds
@@ -42,19 +42,19 @@ class InAppPaymentTableTest {
   val appDependencies = MockAppDependenciesRule()
 
   @get:Rule
-  val signalDatabaseRule = SignalDatabaseRule()
+  val pirtchDatabaseRule = PirtchDatabaseRule()
 
   private val testAmount = FiatMoney(BigDecimal.valueOf(5), Currency.getInstance("USD")).toFiatValue()
   private val testBadge = BadgeList.Badge(id = "test-badge")
 
   @Before
   fun setUp() {
-    SignalDatabase.inAppPayments.writableDatabase.deleteAll(InAppPaymentTable.TABLE_NAME)
+    PirtchDatabase.inAppPayments.writableDatabase.deleteAll(InAppPaymentTable.TABLE_NAME)
   }
 
   @Test
   fun givenACreatedInAppPayment_whenIUpdateToPending_thenIExpectPendingPayment() {
-    val inAppPaymentId = SignalDatabase.inAppPayments.insert(
+    val inAppPaymentId = PirtchDatabase.inAppPayments.insert(
       type = InAppPaymentType.ONE_TIME_DONATION,
       state = InAppPaymentTable.State.CREATED,
       subscriberId = null,
@@ -62,14 +62,14 @@ class InAppPaymentTableTest {
       inAppPaymentData = InAppPaymentData()
     )
 
-    val paymentBeforeUpdate = SignalDatabase.inAppPayments.getById(inAppPaymentId)
+    val paymentBeforeUpdate = PirtchDatabase.inAppPayments.getById(inAppPaymentId)
     assertThat(paymentBeforeUpdate?.state).isEqualTo(InAppPaymentTable.State.CREATED)
 
-    SignalDatabase.inAppPayments.update(
+    PirtchDatabase.inAppPayments.update(
       inAppPayment = paymentBeforeUpdate!!.copy(state = InAppPaymentTable.State.PENDING)
     )
 
-    val paymentAfterUpdate = SignalDatabase.inAppPayments.getById(inAppPaymentId)
+    val paymentAfterUpdate = PirtchDatabase.inAppPayments.getById(inAppPaymentId)
     assertThat(paymentAfterUpdate?.state).isEqualTo(InAppPaymentTable.State.PENDING)
   }
 
@@ -77,7 +77,7 @@ class InAppPaymentTableTest {
 
   @Test
   fun givenEndRecordWithNoError_whenIQueryLatest_thenIGetActiveSubscription() {
-    SignalDatabase.inAppPayments.insert(
+    PirtchDatabase.inAppPayments.insert(
       type = InAppPaymentType.RECURRING_DONATION,
       state = InAppPaymentTable.State.END,
       subscriberId = null,
@@ -89,7 +89,7 @@ class InAppPaymentTableTest {
       )
     )
 
-    val latest = SignalDatabase.inAppPayments.getLatestInAppPaymentByType(InAppPaymentType.RECURRING_DONATION)
+    val latest = PirtchDatabase.inAppPayments.getLatestInAppPaymentByType(InAppPaymentType.RECURRING_DONATION)
     assertThat(latest).isNotNull()
     assertThat(latest!!.state).isEqualTo(InAppPaymentTable.State.END)
     assertThat(latest.data.cancellation).isNull()
@@ -97,13 +97,13 @@ class InAppPaymentTableTest {
 
   @Test
   fun givenEmptyDatabase_whenIQueryLatest_thenIGetNull() {
-    val latest = SignalDatabase.inAppPayments.getLatestInAppPaymentByType(InAppPaymentType.RECURRING_DONATION)
+    val latest = PirtchDatabase.inAppPayments.getLatestInAppPaymentByType(InAppPaymentType.RECURRING_DONATION)
     assertThat(latest).isNull()
   }
 
   @Test
   fun givenTransactingRecord_whenIQueryLatest_thenItIsReturned() {
-    val id = SignalDatabase.inAppPayments.insert(
+    val id = PirtchDatabase.inAppPayments.insert(
       type = InAppPaymentType.RECURRING_DONATION,
       state = InAppPaymentTable.State.CREATED,
       subscriberId = null,
@@ -114,16 +114,16 @@ class InAppPaymentTableTest {
       )
     )
 
-    SignalDatabase.inAppPayments.moveToTransacting(id)
+    PirtchDatabase.inAppPayments.moveToTransacting(id)
 
-    val latest = SignalDatabase.inAppPayments.getLatestInAppPaymentByType(InAppPaymentType.RECURRING_DONATION)
+    val latest = PirtchDatabase.inAppPayments.getLatestInAppPaymentByType(InAppPaymentType.RECURRING_DONATION)
     assertThat(latest).isNotNull()
     assertThat(latest!!.state).isEqualTo(InAppPaymentTable.State.TRANSACTING)
   }
 
   @Test
   fun givenCreatedRecord_whenIQueryLatest_thenItIsFiltered() {
-    SignalDatabase.inAppPayments.insert(
+    PirtchDatabase.inAppPayments.insert(
       type = InAppPaymentType.RECURRING_DONATION,
       state = InAppPaymentTable.State.CREATED,
       subscriberId = null,
@@ -131,7 +131,7 @@ class InAppPaymentTableTest {
       inAppPaymentData = InAppPaymentData()
     )
 
-    val latest = SignalDatabase.inAppPayments.getLatestInAppPaymentByType(InAppPaymentType.RECURRING_DONATION)
+    val latest = PirtchDatabase.inAppPayments.getLatestInAppPaymentByType(InAppPaymentType.RECURRING_DONATION)
     assertThat(latest).isNull()
   }
 
@@ -139,14 +139,14 @@ class InAppPaymentTableTest {
   fun givenEndRecordWithNonRedemptionError_whenICheckPaymentFailure_thenItIsTrue() {
     val id = insertEndedRecurringDonationWithError(InAppPaymentData.Error(type = InAppPaymentData.Error.Type.PAYMENT_PROCESSING))
 
-    assertThat(SignalDatabase.inAppPayments.getById(id)!!.isPaymentFailure()).isTrue()
+    assertThat(PirtchDatabase.inAppPayments.getById(id)!!.isPaymentFailure()).isTrue()
   }
 
   @Test
   fun givenEndRecordWithRedemptionError_whenICheckPaymentFailure_thenItIsFalse() {
     val id = insertEndedRecurringDonationWithError(InAppPaymentData.Error(type = InAppPaymentData.Error.Type.REDEMPTION))
 
-    assertThat(SignalDatabase.inAppPayments.getById(id)!!.isPaymentFailure()).isFalse()
+    assertThat(PirtchDatabase.inAppPayments.getById(id)!!.isPaymentFailure()).isFalse()
   }
 
   /**
@@ -156,7 +156,7 @@ class InAppPaymentTableTest {
    */
   @Test
   fun givenPendingRecordWithKeepAliveError_whenICheckPaymentFailure_thenItIsFalse() {
-    val id = SignalDatabase.inAppPayments.insert(
+    val id = PirtchDatabase.inAppPayments.insert(
       type = InAppPaymentType.RECURRING_DONATION,
       state = InAppPaymentTable.State.PENDING,
       subscriberId = null,
@@ -164,12 +164,12 @@ class InAppPaymentTableTest {
       inAppPaymentData = keepAliveErrorData()
     )
 
-    assertThat(SignalDatabase.inAppPayments.getById(id)!!.isPaymentFailure()).isFalse()
+    assertThat(PirtchDatabase.inAppPayments.getById(id)!!.isPaymentFailure()).isFalse()
   }
 
   @Test
   fun givenEndRecordWithNoError_whenICheckPaymentFailure_thenItIsFalse() {
-    val id = SignalDatabase.inAppPayments.insert(
+    val id = PirtchDatabase.inAppPayments.insert(
       type = InAppPaymentType.RECURRING_DONATION,
       state = InAppPaymentTable.State.END,
       subscriberId = null,
@@ -177,11 +177,11 @@ class InAppPaymentTableTest {
       inAppPaymentData = InAppPaymentData(level = 500L, amount = testAmount)
     )
 
-    assertThat(SignalDatabase.inAppPayments.getById(id)!!.isPaymentFailure()).isFalse()
+    assertThat(PirtchDatabase.inAppPayments.getById(id)!!.isPaymentFailure()).isFalse()
   }
 
   private fun insertEndedRecurringDonationWithError(error: InAppPaymentData.Error): InAppPaymentTable.InAppPaymentId {
-    return SignalDatabase.inAppPayments.insert(
+    return PirtchDatabase.inAppPayments.insert(
       type = InAppPaymentType.RECURRING_DONATION,
       state = InAppPaymentTable.State.END,
       subscriberId = null,
@@ -200,7 +200,7 @@ class InAppPaymentTableTest {
 
   @Test
   fun `consumeDonationPaymentsToNotifyUser when table is empty, returns empty list`() {
-    val result = SignalDatabase.inAppPayments.consumeDonationPaymentsToNotifyUser()
+    val result = PirtchDatabase.inAppPayments.consumeDonationPaymentsToNotifyUser()
     assertThat(result).isEmpty()
   }
 
@@ -208,7 +208,7 @@ class InAppPaymentTableTest {
   fun `consumeDonationPaymentsToNotifyUser when only already-notified donations exist, returns empty list`() {
     insertDonation(notified = true)
 
-    val result = SignalDatabase.inAppPayments.consumeDonationPaymentsToNotifyUser()
+    val result = PirtchDatabase.inAppPayments.consumeDonationPaymentsToNotifyUser()
     assertThat(result).isEmpty()
   }
 
@@ -216,7 +216,7 @@ class InAppPaymentTableTest {
   fun `consumeDonationPaymentsToNotifyUser when unnotified donation exists, returns it`() {
     val id = insertDonation(notified = false)
 
-    val result = SignalDatabase.inAppPayments.consumeDonationPaymentsToNotifyUser()
+    val result = PirtchDatabase.inAppPayments.consumeDonationPaymentsToNotifyUser()
     assertThat(result).single().transform { it.id }.isEqualTo(id)
   }
 
@@ -224,9 +224,9 @@ class InAppPaymentTableTest {
   fun `consumeDonationPaymentsToNotifyUser marks returned payments as notified`() {
     insertDonation(notified = false)
 
-    SignalDatabase.inAppPayments.consumeDonationPaymentsToNotifyUser()
+    PirtchDatabase.inAppPayments.consumeDonationPaymentsToNotifyUser()
 
-    val secondCall = SignalDatabase.inAppPayments.consumeDonationPaymentsToNotifyUser()
+    val secondCall = PirtchDatabase.inAppPayments.consumeDonationPaymentsToNotifyUser()
     assertThat(secondCall).isEmpty()
   }
 
@@ -234,7 +234,7 @@ class InAppPaymentTableTest {
   fun `consumeDonationPaymentsToNotifyUser does not return backup payments`() {
     insertBackup(notified = false)
 
-    val result = SignalDatabase.inAppPayments.consumeDonationPaymentsToNotifyUser()
+    val result = PirtchDatabase.inAppPayments.consumeDonationPaymentsToNotifyUser()
     assertThat(result).isEmpty()
   }
 
@@ -245,26 +245,26 @@ class InAppPaymentTableTest {
     val waitingId = insertDonation(notified = false, state = InAppPaymentTable.State.WAITING_FOR_AUTHORIZATION)
     val pendingId = insertDonation(notified = false, state = InAppPaymentTable.State.PENDING)
 
-    val result = SignalDatabase.inAppPayments.consumeDonationPaymentsToNotifyUser()
+    val result = PirtchDatabase.inAppPayments.consumeDonationPaymentsToNotifyUser()
 
     assertThat(result).isEmpty()
     // Must remain unnotified so the terminal sheet can still be shown once they reach a notifiable state.
-    assertThat(SignalDatabase.inAppPayments.getById(createdId)!!.notified).isEqualTo(false)
-    assertThat(SignalDatabase.inAppPayments.getById(transactingId)!!.notified).isEqualTo(false)
-    assertThat(SignalDatabase.inAppPayments.getById(waitingId)!!.notified).isEqualTo(false)
-    assertThat(SignalDatabase.inAppPayments.getById(pendingId)!!.notified).isEqualTo(false)
+    assertThat(PirtchDatabase.inAppPayments.getById(createdId)!!.notified).isEqualTo(false)
+    assertThat(PirtchDatabase.inAppPayments.getById(transactingId)!!.notified).isEqualTo(false)
+    assertThat(PirtchDatabase.inAppPayments.getById(waitingId)!!.notified).isEqualTo(false)
+    assertThat(PirtchDatabase.inAppPayments.getById(pendingId)!!.notified).isEqualTo(false)
   }
 
   @Test
   fun `consumeDonationPaymentsToNotifyUser returns an in-flight donation only once it reaches END`() {
     val id = insertDonation(notified = false, state = InAppPaymentTable.State.PENDING)
 
-    assertThat(SignalDatabase.inAppPayments.consumeDonationPaymentsToNotifyUser()).isEmpty()
+    assertThat(PirtchDatabase.inAppPayments.consumeDonationPaymentsToNotifyUser()).isEmpty()
 
-    val pending = SignalDatabase.inAppPayments.getById(id)!!
-    SignalDatabase.inAppPayments.update(pending.copy(state = InAppPaymentTable.State.END))
+    val pending = PirtchDatabase.inAppPayments.getById(id)!!
+    PirtchDatabase.inAppPayments.update(pending.copy(state = InAppPaymentTable.State.END))
 
-    val result = SignalDatabase.inAppPayments.consumeDonationPaymentsToNotifyUser()
+    val result = PirtchDatabase.inAppPayments.consumeDonationPaymentsToNotifyUser()
     assertThat(result).single().transform { it.id }.isEqualTo(id)
   }
 
@@ -272,7 +272,7 @@ class InAppPaymentTableTest {
   fun `consumeDonationPaymentsToNotifyUser returns a pending donation that carries a keep-alive error`() {
     val id = insertDonation(notified = false, state = InAppPaymentTable.State.PENDING, data = keepAliveErrorData())
 
-    val result = SignalDatabase.inAppPayments.consumeDonationPaymentsToNotifyUser()
+    val result = PirtchDatabase.inAppPayments.consumeDonationPaymentsToNotifyUser()
     assertThat(result).single().transform { it.id }.isEqualTo(id)
   }
 
@@ -282,7 +282,7 @@ class InAppPaymentTableTest {
 
   @Test
   fun `consumeBackupPaymentsToNotifyUser when table is empty, returns empty list`() {
-    val result = SignalDatabase.inAppPayments.consumeBackupPaymentsToNotifyUser()
+    val result = PirtchDatabase.inAppPayments.consumeBackupPaymentsToNotifyUser()
     assertThat(result).isEmpty()
   }
 
@@ -290,7 +290,7 @@ class InAppPaymentTableTest {
   fun `consumeBackupPaymentsToNotifyUser when only already-notified backups exist, returns empty list`() {
     insertBackup(notified = true)
 
-    val result = SignalDatabase.inAppPayments.consumeBackupPaymentsToNotifyUser()
+    val result = PirtchDatabase.inAppPayments.consumeBackupPaymentsToNotifyUser()
     assertThat(result).isEmpty()
   }
 
@@ -298,7 +298,7 @@ class InAppPaymentTableTest {
   fun `consumeBackupPaymentsToNotifyUser when unnotified backup exists, returns it`() {
     val id = insertBackup(notified = false)
 
-    val result = SignalDatabase.inAppPayments.consumeBackupPaymentsToNotifyUser()
+    val result = PirtchDatabase.inAppPayments.consumeBackupPaymentsToNotifyUser()
     assertThat(result).single().transform { it.id }.isEqualTo(id)
   }
 
@@ -306,9 +306,9 @@ class InAppPaymentTableTest {
   fun `consumeBackupPaymentsToNotifyUser marks returned payments as notified`() {
     insertBackup(notified = false)
 
-    SignalDatabase.inAppPayments.consumeBackupPaymentsToNotifyUser()
+    PirtchDatabase.inAppPayments.consumeBackupPaymentsToNotifyUser()
 
-    val secondCall = SignalDatabase.inAppPayments.consumeBackupPaymentsToNotifyUser()
+    val secondCall = PirtchDatabase.inAppPayments.consumeBackupPaymentsToNotifyUser()
     assertThat(secondCall).isEmpty()
   }
 
@@ -316,7 +316,7 @@ class InAppPaymentTableTest {
   fun `consumeBackupPaymentsToNotifyUser does not return donation payments`() {
     insertDonation(notified = false)
 
-    val result = SignalDatabase.inAppPayments.consumeBackupPaymentsToNotifyUser()
+    val result = PirtchDatabase.inAppPayments.consumeBackupPaymentsToNotifyUser()
     assertThat(result).isEmpty()
   }
 
@@ -324,8 +324,8 @@ class InAppPaymentTableTest {
   fun `consumeBackupPaymentsToNotifyUser does not return or mark in-flight backups`() {
     val id = insertBackup(notified = false, state = InAppPaymentTable.State.PENDING)
 
-    assertThat(SignalDatabase.inAppPayments.consumeBackupPaymentsToNotifyUser()).isEmpty()
-    assertThat(SignalDatabase.inAppPayments.getById(id)!!.notified).isEqualTo(false)
+    assertThat(PirtchDatabase.inAppPayments.consumeBackupPaymentsToNotifyUser()).isEmpty()
+    assertThat(PirtchDatabase.inAppPayments.getById(id)!!.notified).isEqualTo(false)
   }
 
   // endregion
@@ -350,7 +350,7 @@ class InAppPaymentTableTest {
     state: InAppPaymentTable.State,
     data: InAppPaymentData
   ): InAppPaymentTable.InAppPaymentId {
-    val id = SignalDatabase.inAppPayments.insert(
+    val id = PirtchDatabase.inAppPayments.insert(
       type = type,
       state = state,
       subscriberId = null,
@@ -358,8 +358,8 @@ class InAppPaymentTableTest {
       inAppPaymentData = data
     )
     if (!notified) {
-      val payment = SignalDatabase.inAppPayments.getById(id)!!
-      SignalDatabase.inAppPayments.update(payment.copy(notified = false))
+      val payment = PirtchDatabase.inAppPayments.getById(id)!!
+      PirtchDatabase.inAppPayments.update(payment.copy(notified = false))
     }
     return id
   }

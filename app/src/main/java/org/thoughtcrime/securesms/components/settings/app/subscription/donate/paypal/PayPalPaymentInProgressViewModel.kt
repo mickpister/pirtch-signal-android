@@ -9,12 +9,12 @@ import io.reactivex.rxjava3.disposables.CompositeDisposable
 import io.reactivex.rxjava3.kotlin.plusAssign
 import io.reactivex.rxjava3.kotlin.subscribeBy
 import io.reactivex.rxjava3.schedulers.Schedulers
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.logging.Log
-import org.signal.donations.InAppPaymentType
-import org.signal.donations.PayPalPaymentSource
-import org.signal.donations.PaymentSourceType
-import org.signal.network.util.Preconditions
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.logging.Log
+import org.pirtch.donations.InAppPaymentType
+import org.pirtch.donations.PayPalPaymentSource
+import org.pirtch.donations.PaymentSourceType
+import org.pirtch.network.util.Preconditions
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository.requireSubscriberType
 import org.thoughtcrime.securesms.components.settings.app.subscription.RecurringInAppPaymentRepository
@@ -22,10 +22,10 @@ import org.thoughtcrime.securesms.components.settings.app.subscription.donate.In
 import org.thoughtcrime.securesms.components.settings.app.subscription.donate.RequiredActionHandler
 import org.thoughtcrime.securesms.components.settings.app.subscription.donate.SharedInAppPaymentPipeline
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.jobs.MultiDeviceSubscriptionSyncRequestJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.util.rx.RxStore
 
 class PayPalPaymentInProgressViewModel : ViewModel() {
@@ -71,7 +71,7 @@ class PayPalPaymentInProgressViewModel : ViewModel() {
     disposables += iap.flatMap { inAppPayment ->
       RecurringInAppPaymentRepository.cancelActiveSubscriptionIfNecessary(inAppPayment.type.requireSubscriberType()).andThen(
         SingleSource<InAppPaymentTable.InAppPayment> {
-          val freshPayment = SignalDatabase.inAppPayments.moveToTransacting(inAppPayment.id)!!
+          val freshPayment = PirtchDatabase.inAppPayments.moveToTransacting(inAppPayment.id)!!
           RecurringInAppPaymentRepository.setSubscriptionLevelSync(freshPayment)
         }
       ).flatMap {
@@ -85,7 +85,7 @@ class PayPalPaymentInProgressViewModel : ViewModel() {
       onError = { throwable ->
         Log.w(TAG, "Failed to update subscription", throwable, true)
         store.update { InAppPaymentProcessorStage.FAILED }
-        SignalExecutors.BOUNDED_IO.execute {
+        PirtchExecutors.BOUNDED_IO.execute {
           InAppPaymentsRepository.handlePipelineError(inAppPaymentId, throwable)
         }
       }
@@ -99,7 +99,7 @@ class PayPalPaymentInProgressViewModel : ViewModel() {
     disposables += RecurringInAppPaymentRepository.cancelActiveSubscription(subscriberType).subscribeBy(
       onComplete = {
         Log.d(TAG, "Cancellation succeeded", true)
-        SignalStore.inAppPayments.updateLocalStateForManualCancellation(subscriberType)
+        PirtchStore.inAppPayments.updateLocalStateForManualCancellation(subscriberType)
         MultiDeviceSubscriptionSyncRequestJob.enqueue()
         RecurringInAppPaymentRepository.syncAccountRecord().subscribe()
         store.update { InAppPaymentProcessorStage.COMPLETE }
@@ -130,7 +130,7 @@ class PayPalPaymentInProgressViewModel : ViewModel() {
       },
       onError = {
         store.update { InAppPaymentProcessorStage.FAILED }
-        SignalExecutors.BOUNDED_IO.execute {
+        PirtchExecutors.BOUNDED_IO.execute {
           InAppPaymentsRepository.handlePipelineError(inAppPaymentId, it)
         }
       }

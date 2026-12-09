@@ -10,15 +10,15 @@ import androidx.annotation.MainThread;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.models.media.Media;
-import org.signal.core.models.recipients.RecipientId;
+import org.pirtch.core.models.media.Media;
+import org.pirtch.core.models.recipients.RecipientId;
 import org.thoughtcrime.securesms.MainActivity;
-import org.signal.core.models.badges.Badge;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.pirtch.core.models.badges.Badge;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.ThreadTable;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.stickers.StickerLocator;
-import org.signal.network.util.Preconditions;
+import org.pirtch.network.util.Preconditions;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -71,7 +71,7 @@ public class ConversationIntents {
     } else {
       return Single.fromCallable(() -> {
         Recipient recipient   = Recipient.resolved(recipientId);
-        long      newThreadId = SignalDatabase.threads().getOrCreateThreadIdFor(recipient);
+        long      newThreadId = PirtchDatabase.threads().getOrCreateThreadIdFor(recipient);
         return createBuilderSync(context, recipient.getId(), newThreadId);
       }).subscribeOn(Schedulers.io()).observeOn(AndroidSchedulers.mainThread());
     }

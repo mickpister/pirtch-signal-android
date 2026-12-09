@@ -7,16 +7,16 @@ import io.reactivex.rxjava3.core.BackpressureStrategy
 import io.reactivex.rxjava3.core.Flowable
 import io.reactivex.rxjava3.disposables.CompositeDisposable
 import io.reactivex.rxjava3.kotlin.plusAssign
-import org.signal.core.models.recipients.RecipientId
-import org.signal.paging.PagedData
-import org.signal.paging.PagingConfig
-import org.signal.paging.ProxyPagingController
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.paging.PagedData
+import org.pirtch.paging.PagingConfig
+import org.pirtch.paging.ProxyPagingController
 import org.thoughtcrime.securesms.contacts.paged.ContactSearchConfiguration
 import org.thoughtcrime.securesms.contacts.paged.ContactSearchKey
 import org.thoughtcrime.securesms.contacts.paged.ContactSearchPagedDataSource
 import org.thoughtcrime.securesms.contacts.paged.ContactSearchPagedDataSourceRepository
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.stories.Stories
 import org.thoughtcrime.securesms.stories.archive.StoryArchiveDuration
 import org.thoughtcrime.securesms.util.rx.RxStore
@@ -30,9 +30,9 @@ class StoriesPrivacySettingsViewModel(
   private val store = RxStore(
     StoriesPrivacySettingsState(
       areStoriesEnabled = Stories.isFeatureEnabled(),
-      areViewReceiptsEnabled = SignalStore.story.viewedReceiptsEnabled,
-      isArchiveEnabled = SignalStore.story.isArchiveEnabled,
-      archiveDuration = SignalStore.story.archiveDuration
+      areViewReceiptsEnabled = PirtchStore.story.viewedReceiptsEnabled,
+      isArchiveEnabled = PirtchStore.story.isArchiveEnabled,
+      archiveDuration = PirtchStore.story.archiveDuration
     )
   )
 
@@ -88,23 +88,23 @@ class StoriesPrivacySettingsViewModel(
   }
 
   fun toggleViewReceipts() {
-    SignalStore.story.viewedReceiptsEnabled = !SignalStore.story.viewedReceiptsEnabled
-    store.update { it.copy(areViewReceiptsEnabled = SignalStore.story.viewedReceiptsEnabled) }
+    PirtchStore.story.viewedReceiptsEnabled = !PirtchStore.story.viewedReceiptsEnabled
+    store.update { it.copy(areViewReceiptsEnabled = PirtchStore.story.viewedReceiptsEnabled) }
     repository.onSettingsChanged()
   }
 
   fun toggleArchiveEnabled() {
-    SignalStore.story.isArchiveEnabled = !SignalStore.story.isArchiveEnabled
+    PirtchStore.story.isArchiveEnabled = !PirtchStore.story.isArchiveEnabled
     store.update {
-      it.copy(isArchiveEnabled = SignalStore.story.isArchiveEnabled)
+      it.copy(isArchiveEnabled = PirtchStore.story.isArchiveEnabled)
     }
-    if (SignalStore.story.isArchiveEnabled) {
+    if (PirtchStore.story.isArchiveEnabled) {
       AppDependencies.expireArchivedStoriesManager.scheduleIfNecessary()
     }
   }
 
   fun setArchiveDuration(duration: StoryArchiveDuration) {
-    SignalStore.story.archiveDuration = duration
+    PirtchStore.story.archiveDuration = duration
     store.update {
       it.copy(archiveDuration = duration)
     }

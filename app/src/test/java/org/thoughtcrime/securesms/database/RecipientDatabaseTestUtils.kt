@@ -1,10 +1,10 @@
 package org.thoughtcrime.securesms.database
 
 import android.net.Uri
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.badges.Badge
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.toOptional
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.badges.Badge
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.toOptional
 import org.signal.libsignal.zkgroup.profiles.ExpiringProfileKeyCredential
 import org.thoughtcrime.securesms.conversation.colors.AvatarColor
 import org.thoughtcrime.securesms.conversation.colors.ChatColors
@@ -53,8 +53,8 @@ object RecipientDatabaseTestUtils {
     systemContactPhoto: String? = null,
     systemPhoneLabel: String? = null,
     systemContactUri: String? = null,
-    signalProfileName: ProfileName = ProfileName.EMPTY,
-    signalProfileAvatar: String? = null,
+    pirtchProfileName: ProfileName = ProfileName.EMPTY,
+    pirtchProfileAvatar: String? = null,
     profileAvatarFileDetails: ProfileAvatarFileDetails = ProfileAvatarFileDetails.NO_DETAILS,
     profileSharing: Boolean = false,
     notificationChannel: String? = null,
@@ -117,8 +117,8 @@ object RecipientDatabaseTestUtils {
       systemContactPhotoUri = systemContactPhoto,
       systemPhoneLabel = systemPhoneLabel,
       systemContactUri = systemContactUri,
-      signalProfileName = signalProfileName,
-      signalProfileAvatar = signalProfileAvatar,
+      pirtchProfileName = pirtchProfileName,
+      pirtchProfileAvatar = pirtchProfileAvatar,
       profileAvatarFileDetails = profileAvatarFileDetails,
       profileSharing = profileSharing,
       notificationChannel = notificationChannel,

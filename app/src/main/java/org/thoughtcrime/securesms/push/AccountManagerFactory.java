@@ -7,12 +7,12 @@ import androidx.annotation.VisibleForTesting;
 
 import com.google.android.gms.security.ProviderInstaller;
 
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.logging.Log;
-import org.signal.remoteconfig.RemoteConfig;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.remoteconfig.RemoteConfig;
 import org.thoughtcrime.securesms.BuildConfig;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
-import org.whispersystems.signalservice.api.SignalServiceAccountManager;
+import org.whispersystems.pirtchservice.api.PirtchServiceAccountManager;
 
 public class AccountManagerFactory {
 
@@ -39,13 +39,13 @@ public class AccountManagerFactory {
   /**
    * Should only be used during registration when you haven't yet been assigned an ACI.
    */
-  public @NonNull SignalServiceAccountManager createUnauthenticated(@NonNull Context context,
+  public @NonNull PirtchServiceAccountManager createUnauthenticated(@NonNull Context context,
                                                                     @NonNull String e164,
                                                                     int deviceId,
                                                                     @NonNull String password)
   {
-    if (new SignalServiceNetworkAccess(context).isCensored(e164)) {
-      SignalExecutors.BOUNDED.execute(() -> {
+    if (new PirtchServiceNetworkAccess(context).isCensored(e164)) {
+      PirtchExecutors.BOUNDED.execute(() -> {
         try {
           ProviderInstaller.installIfNeeded(context);
         } catch (Throwable t) {
@@ -54,14 +54,14 @@ public class AccountManagerFactory {
       });
     }
 
-    return SignalServiceAccountManager.createWithStaticCredentials(
-        AppDependencies.getSignalServiceNetworkAccess().getConfiguration(e164),
+    return PirtchServiceAccountManager.createWithStaticCredentials(
+        AppDependencies.getPirtchServiceNetworkAccess().getConfiguration(e164),
         null,
         null,
         e164,
         deviceId,
         password,
-        BuildConfig.SIGNAL_AGENT,
+        BuildConfig.PIRTCH_AGENT,
         RemoteConfig.okHttpAutomaticRetry(),
         RemoteConfig.groupLimits().getHardLimit()
     );

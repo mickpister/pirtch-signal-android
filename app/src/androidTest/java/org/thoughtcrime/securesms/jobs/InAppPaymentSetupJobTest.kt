@@ -6,16 +6,16 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
 import org.junit.Rule
 import org.junit.Test
-import org.signal.donations.InAppPaymentType
-import org.signal.donations.StripeApi
-import org.signal.donations.StripeIntentAccessor
+import org.pirtch.donations.InAppPaymentType
+import org.pirtch.donations.StripeApi
+import org.pirtch.donations.StripeIntentAccessor
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobs.protos.InAppPaymentSetupJobData
 import org.thoughtcrime.securesms.jobs.protos.InAppPaymentSourceData
-import org.thoughtcrime.securesms.testing.SignalDatabaseRule
+import org.thoughtcrime.securesms.testing.PirtchDatabaseRule
 
 /**
  * Core test logic for [InAppPaymentSetupJob]
@@ -23,7 +23,7 @@ import org.thoughtcrime.securesms.testing.SignalDatabaseRule
 class InAppPaymentSetupJobTest {
 
   @get:Rule
-  val signalDatabaseRule = SignalDatabaseRule()
+  val pirtchDatabaseRule = PirtchDatabaseRule()
 
   @Test
   fun givenAnInAppPaymentThatDoesntExist_whenIRun_thenIExpectFailure() {
@@ -79,7 +79,7 @@ class InAppPaymentSetupJobTest {
     val result = testJob.run()
 
     assertThat(result.isFailure).isEqualTo(true)
-    assertThat(SignalDatabase.inAppPayments.getById(id)?.state).isEqualTo(InAppPaymentTable.State.END)
+    assertThat(PirtchDatabase.inAppPayments.getById(id)?.state).isEqualTo(InAppPaymentTable.State.END)
   }
 
   @Test
@@ -151,7 +151,7 @@ class InAppPaymentSetupJobTest {
       data = testData,
       requiredUserAction = { error("Unexpected call to requiredUserAction") },
       postUserActionResult = {
-        assertThat(SignalDatabase.inAppPayments.getById(id)?.state).isEqualTo(InAppPaymentTable.State.TRANSACTING)
+        assertThat(PirtchDatabase.inAppPayments.getById(id)?.state).isEqualTo(InAppPaymentTable.State.TRANSACTING)
         Job.Result.success()
       }
     )
@@ -191,7 +191,7 @@ class InAppPaymentSetupJobTest {
 
     assertThat(result.isFailure).isEqualTo(true)
 
-    val fresh = SignalDatabase.inAppPayments.getById(id)!!
+    val fresh = PirtchDatabase.inAppPayments.getById(id)!!
     assertThat(fresh.state).isEqualTo(InAppPaymentTable.State.REQUIRES_ACTION)
     assertThat(fresh.data.payPalRequiresAction).isNotNull()
   }
@@ -237,7 +237,7 @@ class InAppPaymentSetupJobTest {
 
     assertThat(result.isFailure).isEqualTo(true)
 
-    val fresh = SignalDatabase.inAppPayments.getById(id)!!
+    val fresh = PirtchDatabase.inAppPayments.getById(id)!!
     assertThat(fresh.state).isEqualTo(InAppPaymentTable.State.REQUIRES_ACTION)
     assertThat(fresh.data.stripeRequiresAction).isNotNull()
   }
@@ -246,7 +246,7 @@ class InAppPaymentSetupJobTest {
     state: InAppPaymentTable.State = InAppPaymentTable.State.CREATED,
     data: InAppPaymentData = InAppPaymentData()
   ): InAppPaymentTable.InAppPaymentId {
-    return SignalDatabase.inAppPayments.insert(
+    return PirtchDatabase.inAppPayments.insert(
       type = InAppPaymentType.ONE_TIME_DONATION,
       state = state,
       subscriberId = null,

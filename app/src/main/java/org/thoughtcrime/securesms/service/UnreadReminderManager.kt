@@ -5,9 +5,9 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import androidx.annotation.WorkerThread
-import org.signal.core.util.logging.Log
-import org.signal.remoteconfig.RemoteConfig
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.logging.Log
+import org.pirtch.remoteconfig.RemoteConfig
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.UnreadReminderJob
 import kotlin.time.Duration.Companion.days
@@ -34,8 +34,8 @@ class UnreadReminderManager(
 
   @WorkerThread
   override fun getNextClosestEvent(): Event? {
-    val messageThreadIds = SignalDatabase.threads.getMutedThreadIds(reminderThreshold)
-    val (messageThreadId, messageTimestamp) = SignalDatabase.messages.getOldestUnreadMessage(messageThreadIds)
+    val messageThreadIds = PirtchDatabase.threads.getMutedThreadIds(reminderThreshold)
+    val (messageThreadId, messageTimestamp) = PirtchDatabase.messages.getOldestUnreadMessage(messageThreadIds)
 
     return if (messageThreadId == -1L) {
       Log.i(TAG, "No existing unread message or calls from a qualifying thread.")
@@ -51,8 +51,8 @@ class UnreadReminderManager(
   @WorkerThread
   override fun executeEvent(event: Event) {
     Log.i(TAG, "Executing event $event")
-    val lastReminderTime = SignalDatabase.threads.getUnreadReminderTime(event.threadId)
-    SignalDatabase.threads.setUnreadReminderTime(event.threadId, System.currentTimeMillis())
+    val lastReminderTime = PirtchDatabase.threads.getUnreadReminderTime(event.threadId)
+    PirtchDatabase.threads.setUnreadReminderTime(event.threadId, System.currentTimeMillis())
     UnreadReminderJob.enqueue(event.threadId, lastReminderTime)
   }
 

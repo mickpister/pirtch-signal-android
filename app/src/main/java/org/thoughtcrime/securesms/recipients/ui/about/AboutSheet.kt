@@ -43,16 +43,16 @@ import androidx.core.os.bundleOf
 import androidx.core.widget.TextViewCompat
 import androidx.fragment.app.setFragmentResult
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.BottomSheets
-import org.signal.core.ui.compose.ComposeBottomSheetDialogFragment
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.viewModel
-import org.signal.core.util.getParcelableCompat
-import org.signal.core.util.isNotNullOrBlank
-import org.signal.emoji.Emojifier
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.BottomSheets
+import org.pirtch.core.ui.compose.ComposeBottomSheetDialogFragment
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.viewModel
+import org.pirtch.core.util.getParcelableCompat
+import org.pirtch.core.util.isNotNullOrBlank
+import org.pirtch.emoji.Emojifier
 import org.thoughtcrime.securesms.AvatarPreviewActivity
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.avatar.AvatarImage
@@ -63,9 +63,9 @@ import org.thoughtcrime.securesms.groups.memberlabel.MemberLabel
 import org.thoughtcrime.securesms.groups.ui.incommon.GroupsInCommonActivity
 import org.thoughtcrime.securesms.nicknames.ViewNoteSheet
 import org.thoughtcrime.securesms.recipients.Recipient
-import org.thoughtcrime.securesms.stories.settings.my.SignalConnectionsBottomSheetDialogFragment
-import org.thoughtcrime.securesms.util.SignalE164Util
-import org.signal.core.ui.R as CoreUiR
+import org.thoughtcrime.securesms.stories.settings.my.PirtchConnectionsBottomSheetDialogFragment
+import org.thoughtcrime.securesms.util.PirtchE164Util
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Displays all relevant context you know for a given user on the sheet.
@@ -115,7 +115,7 @@ class AboutSheet : ComposeBottomSheetDialogFragment() {
         hasAvatar = recipient.profileAvatarFileDetails.hasFile(),
         recipientForAvatar = recipient,
         formattedE164 = if (recipient.hasE164 && recipient.shouldShowE164) {
-          SignalE164Util.prettyPrint(recipient.requireE164())
+          PirtchE164Util.prettyPrint(recipient.requireE164())
         } else {
           null
         },
@@ -127,7 +127,7 @@ class AboutSheet : ComposeBottomSheetDialogFragment() {
         memberLabel = state.memberLabel,
         canEditMemberLabel = state.canEditMemberLabel
       ),
-      onClickSignalConnections = this::openSignalConnectionsSheet,
+      onClickPirtchConnections = this::openPirtchConnectionsSheet,
       onAvatarClicked = this::openProfilePhotoViewer,
       onNoteClicked = this::openNoteSheet,
       onUnverifiedProfileClicked = this::openUnverifiedProfileSheet,
@@ -136,9 +136,9 @@ class AboutSheet : ComposeBottomSheetDialogFragment() {
     )
   }
 
-  private fun openSignalConnectionsSheet() {
+  private fun openPirtchConnectionsSheet() {
     dismiss()
-    SignalConnectionsBottomSheetDialogFragment().show(parentFragmentManager, null)
+    PirtchConnectionsBottomSheetDialogFragment().show(parentFragmentManager, null)
   }
 
   private fun openProfilePhotoViewer() {
@@ -199,7 +199,7 @@ private data class AboutModel(
 @Composable
 private fun Content(
   model: AboutModel,
-  onClickSignalConnections: () -> Unit,
+  onClickPirtchConnections: () -> Unit,
   onAvatarClicked: () -> Unit,
   onNoteClicked: () -> Unit,
   onUnverifiedProfileClicked: () -> Unit = {},
@@ -273,13 +273,13 @@ private fun Content(
       val textColor = LocalContentColor.current
 
       AboutRow(
-        startIcon = SignalIcons.Edit.imageVector,
+        startIcon = PirtchIcons.Edit.imageVector,
         text = {
           Row {
             AndroidView(factory = ::EmojiTextView) {
               it.text = model.about
 
-              TextViewCompat.setTextAppearance(it, CoreUiR.style.Signal_Text_BodyLarge)
+              TextViewCompat.setTextAppearance(it, CoreUiR.style.Pirtch_Text_BodyLarge)
 
               it.setTextColor(textColor.toArgb())
             }
@@ -294,7 +294,7 @@ private fun Content(
         startIcon = ImageVector.vectorResource(id = R.drawable.symbol_safety_number_24),
         text = stringResource(id = R.string.AboutSheet__verified),
         modifier = Modifier.align(alignment = Alignment.Start),
-        onClick = onClickSignalConnections
+        onClick = onClickPirtchConnections
       )
     }
 
@@ -302,10 +302,10 @@ private fun Content(
       if (model.profileSharing || model.systemContact) {
         AboutRow(
           startIcon = ImageVector.vectorResource(id = R.drawable.symbol_connections_24),
-          text = stringResource(id = R.string.AboutSheet__signal_connection),
+          text = stringResource(id = R.string.AboutSheet__pirtch_connection),
           endIcon = ImageVector.vectorResource(id = R.drawable.symbol_chevron_right_compact_bold_16),
           modifier = Modifier.align(alignment = Alignment.Start),
-          onClick = onClickSignalConnections
+          onClick = onClickPirtchConnections
         )
       } else if (model.groupsInCommon == 0 && !model.hasUsernameOrSharedName) {
         AboutRow(
@@ -332,7 +332,7 @@ private fun Content(
 
     if (model.formattedE164.isNotNullOrBlank()) {
       AboutRow(
-        startIcon = SignalIcons.Phone.imageVector,
+        startIcon = PirtchIcons.Phone.imageVector,
         text = model.formattedE164,
         modifier = Modifier.fillMaxWidth()
       )
@@ -516,7 +516,7 @@ private fun ContentPreviewDefault() {
           groupsInCommon = 0,
           note = "GET ME SPIDERMAN BEFORE I BLOW A DANG GASKET"
         ),
-        onClickSignalConnections = {},
+        onClickPirtchConnections = {},
         onAvatarClicked = {},
         onNoteClicked = {}
       )
@@ -547,7 +547,7 @@ private fun ContentPreviewUsernameOrSharedName() {
           groupsInCommon = 0,
           note = ""
         ),
-        onClickSignalConnections = {},
+        onClickPirtchConnections = {},
         onAvatarClicked = {},
         onNoteClicked = {}
       )
@@ -577,7 +577,7 @@ private fun ContentPreviewWithUserSetDisplayName() {
           groupsInCommon = 0,
           note = "Weird Things Happen To Me All The Time."
         ),
-        onClickSignalConnections = {},
+        onClickPirtchConnections = {},
         onAvatarClicked = {},
         onNoteClicked = {}
       )
@@ -609,7 +609,7 @@ private fun ContentPreviewForSelf() {
           canEditMemberLabel = true,
           note = "Weird Things Happen To Me All The Time."
         ),
-        onClickSignalConnections = {},
+        onClickPirtchConnections = {},
         onAvatarClicked = {},
         onNoteClicked = {}
       )
@@ -639,7 +639,7 @@ private fun ContentPreviewInContactsNotProfileSharing() {
           groupsInCommon = 3,
           note = "GET ME SPIDER MAN"
         ),
-        onClickSignalConnections = {},
+        onClickPirtchConnections = {},
         onAvatarClicked = {},
         onNoteClicked = {}
       )
@@ -669,7 +669,7 @@ private fun ContentPreviewGroupsInCommonNoE164() {
           groupsInCommon = 3,
           note = "GET ME SPIDERMAN"
         ),
-        onClickSignalConnections = {},
+        onClickPirtchConnections = {},
         onAvatarClicked = {},
         onNoteClicked = {}
       )
@@ -699,7 +699,7 @@ private fun ContentPreviewNotAConnection() {
           groupsInCommon = 3,
           note = "GET ME SPIDERMAN"
         ),
-        onClickSignalConnections = {},
+        onClickPirtchConnections = {},
         onAvatarClicked = {},
         onNoteClicked = {}
       )
@@ -728,7 +728,7 @@ private fun ContentPreviewNotAConnectionNoGroups() {
           groupsInCommon = 0,
           note = ""
         ),
-        onClickSignalConnections = {},
+        onClickPirtchConnections = {},
         onAvatarClicked = {},
         onNoteClicked = {}
       )

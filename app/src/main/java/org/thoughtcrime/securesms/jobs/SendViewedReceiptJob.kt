@@ -1,13 +1,13 @@
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
-import org.signal.network.service.MessageService
-import org.signal.network.service.SendRequest
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.service.MessageService
+import org.pirtch.network.service.SendRequest
 import org.thoughtcrime.securesms.crypto.SealedSenderAccessUtil
 import org.thoughtcrime.securesms.database.MessageTable.MarkedMessageInfo
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.RecipientTable.RegisteredState
-import org.thoughtcrime.securesms.database.SignalDatabase
 import org.thoughtcrime.securesms.database.model.MessageId
 import org.thoughtcrime.securesms.database.model.StoryType
 import org.thoughtcrime.securesms.dependencies.AppDependencies
@@ -16,14 +16,14 @@ import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.JsonJobData
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.jobmanager.impl.SealedSenderConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.recipients.RecipientUtil
 import org.thoughtcrime.securesms.util.OutgoingContent
 import org.thoughtcrime.securesms.util.toSendMessageResult
-import org.whispersystems.signalservice.api.crypto.ContentHint
-import org.whispersystems.signalservice.internal.push.ReceiptMessage
+import org.whispersystems.pirtchservice.api.crypto.ContentHint
+import org.whispersystems.pirtchservice.internal.push.ReceiptMessage
 import java.util.concurrent.TimeUnit
 
 class SendViewedReceiptJob private constructor(
@@ -98,12 +98,12 @@ class SendViewedReceiptJob private constructor(
   override fun getFactoryKey(): String = KEY
 
   override suspend fun doRun(): Result {
-    val canSendNonStoryReceipts = SignalStore.settings.isReadReceiptsEnabled
-    val canSendStoryReceipts = SignalStore.story.viewedReceiptsEnabled
+    val canSendNonStoryReceipts = PirtchStore.settings.isReadReceiptsEnabled
+    val canSendStoryReceipts = PirtchStore.story.viewedReceiptsEnabled
 
     val foundMessageIds = mutableListOf<MessageId>()
     val messageSentTimestamps = mutableListOf<Long>()
-    val storyTypes = SignalDatabase.messages.getStoryTypes(this.messageIds)
+    val storyTypes = PirtchDatabase.messages.getStoryTypes(this.messageIds)
 
     for (i in storyTypes.indices) {
       val storyType = storyTypes[i]
@@ -117,7 +117,7 @@ class SendViewedReceiptJob private constructor(
       return Result.failure()
     }
 
-    if (storyTypes.isEmpty() && !SignalStore.settings.isReadReceiptsEnabled) {
+    if (storyTypes.isEmpty() && !PirtchStore.settings.isReadReceiptsEnabled) {
       Log.w(TAG, "Read receipts not enabled!")
       return Result.success()
     }
@@ -137,7 +137,7 @@ class SendViewedReceiptJob private constructor(
       return Result.success()
     }
 
-    val recipient = SignalDatabase.recipients.getRecord(recipientId)
+    val recipient = PirtchDatabase.recipients.getRecord(recipientId)
 
     if (recipient.id == Recipient.self().id) {
       Log.i(TAG, "Not sending view receipt to self.")
@@ -159,7 +159,7 @@ class SendViewedReceiptJob private constructor(
       return Result.success()
     }
 
-    if (recipient.id == SignalStore.releaseChannel.releaseChannelRecipientId) {
+    if (recipient.id == PirtchStore.releaseChannel.releaseChannelRecipientId) {
       Log.w(TAG, "Refusing to send receipts to release channel")
       return Result.success()
     }
@@ -170,9 +170,9 @@ class SendViewedReceiptJob private constructor(
       return Result.failure()
     }
 
-    val result = SignalNetwork.messageService.sendMessage(
+    val result = PirtchNetwork.messageService.sendMessage(
       serviceId = serviceId,
-      sealedSenderAccess = SealedSenderAccessUtil.getSealedSenderAccessFor(recipient) { SignalDatabase.groups.getGroupSendFullToken(threadId, recipientId) },
+      sealedSenderAccess = SealedSenderAccessUtil.getSealedSenderAccessFor(recipient) { PirtchDatabase.groups.getGroupSendFullToken(threadId, recipientId) },
       request = SendRequest(
         content = OutgoingContent.receipt(ReceiptMessage.Type.VIEWED, messageSentTimestamps, recipient.needsPniSignature),
         timestamp = timestamp,
@@ -183,7 +183,7 @@ class SendViewedReceiptJob private constructor(
     return result.fold(
       ifRight = { success ->
         if (foundMessageIds.isNotEmpty()) {
-          SignalDatabase.messageLog.insertIfPossible(recipientId, timestamp, success.toSendMessageResult(serviceId), ContentHint.IMPLICIT, foundMessageIds, false)
+          PirtchDatabase.messageLog.insertIfPossible(recipientId, timestamp, success.toSendMessageResult(serviceId), ContentHint.IMPLICIT, foundMessageIds, false)
         }
         Result.success()
       },

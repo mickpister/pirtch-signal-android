@@ -51,26 +51,26 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.BottomSheets
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.LocalChatColorProvider
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.glide.compose.GlideImage
-import org.signal.glide.decryptableuri.DecryptableUri
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.BottomSheets
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.LocalChatColorProvider
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.glide.compose.GlideImage
+import org.pirtch.glide.decryptableuri.DecryptableUri
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.avatar.fallback.FallbackAvatar
 import org.thoughtcrime.securesms.avatar.fallback.FallbackAvatarImage
 import org.thoughtcrime.securesms.contactshare.PHOTO_ID_ADDRESS_BOOK
 import org.thoughtcrime.securesms.contactshare.PHOTO_ID_NONE
-import org.thoughtcrime.securesms.contactshare.PHOTO_ID_SIGNAL_PROFILE
+import org.thoughtcrime.securesms.contactshare.PHOTO_ID_PIRTCH_PROFILE
 import org.thoughtcrime.securesms.contactshare.screens.share.ShareContactState.ContactPhoto
 import org.thoughtcrime.securesms.contactshare.screens.share.ShareContactState.DetailLabel
 import org.thoughtcrime.securesms.contactshare.screens.share.ShareContactState.DetailSelection
 import org.thoughtcrime.securesms.conversation.colors.AvatarColor
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /** Width of the leading selection column, so every row's content shares one text margin. */
 private val SELECTION_COLUMN_WIDTH = 72.dp
@@ -345,7 +345,7 @@ private fun Footer(
 ) {
   val chatColor: Color? = recipientId?.let { LocalChatColorProvider.current(it.toLong()).value }
 
-  val sendBackground = chatColor ?: colorResource(CoreUiR.color.signal_light_colorPrimary)
+  val sendBackground = chatColor ?: colorResource(CoreUiR.color.pirtch_light_colorPrimary)
   val sendForeground = colorResource(R.color.conversation_send_button_tint)
 
   Row(
@@ -601,7 +601,7 @@ private fun previewPicker(selectedId: String = PHOTO_ID_ADDRESS_BOOK): ShareCont
   return ShareContactState.PhotoPicker(
     options = listOf(
       ShareContactState.PhotoOption(PHOTO_ID_ADDRESS_BOOK, ContactPhoto(uri = "", isProfile = false)),
-      ShareContactState.PhotoOption(PHOTO_ID_SIGNAL_PROFILE, ContactPhoto(uri = "", isProfile = true)),
+      ShareContactState.PhotoOption(PHOTO_ID_PIRTCH_PROFILE, ContactPhoto(uri = "", isProfile = true)),
       ShareContactState.PhotoOption(PHOTO_ID_NONE, null)
     ),
     selectedId = selectedId

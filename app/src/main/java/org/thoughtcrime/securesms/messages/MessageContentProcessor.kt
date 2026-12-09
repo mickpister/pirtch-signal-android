@@ -1,21 +1,21 @@
 package org.thoughtcrime.securesms.messages
 
 import android.content.Context
-import org.signal.core.models.ServiceId
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Util
-import org.signal.core.util.groups.GroupChangeBusyException
-import org.signal.core.util.groups.GroupNotAMemberException
-import org.signal.core.util.logging.Log
-import org.signal.core.util.orNull
-import org.signal.core.util.toOptional
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.groups.GroupChangeBusyException
+import org.pirtch.core.util.groups.GroupNotAMemberException
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.orNull
+import org.pirtch.core.util.toOptional
+import org.pirtch.remoteconfig.RemoteConfig
 import org.signal.libsignal.protocol.SignalProtocolAddress
 import org.signal.libsignal.protocol.ecc.ECPublicKey
 import org.signal.libsignal.protocol.message.DecryptionErrorMessage
 import org.signal.libsignal.zkgroup.groups.GroupSecretParams
-import org.signal.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.database.MessageType
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.GroupRecord
 import org.thoughtcrime.securesms.database.model.MessageLogEntry
 import org.thoughtcrime.securesms.database.model.MessageRecord
@@ -31,33 +31,33 @@ import org.thoughtcrime.securesms.jobs.AutomaticSessionResetJob
 import org.thoughtcrime.securesms.jobs.NullMessageSendJob
 import org.thoughtcrime.securesms.jobs.ResendMessageJob
 import org.thoughtcrime.securesms.jobs.SenderKeyDistributionSendJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.groupMasterKey
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.hasDisallowedAnnouncementOnlyContent
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.hasGroupContext
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.hasSignedGroupChange
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.hasStarted
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.isExpirationUpdate
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.isGroupV2Update
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.isMediaMessage
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.isValid
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.signedGroupChange
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.toDecryptionErrorMessage
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.groupMasterKey
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.hasDisallowedAnnouncementOnlyContent
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.hasGroupContext
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.hasSignedGroupChange
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.hasStarted
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.isExpirationUpdate
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.isGroupV2Update
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.isMediaMessage
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.isValid
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.signedGroupChange
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.toDecryptionErrorMessage
 import org.thoughtcrime.securesms.mms.IncomingMessage
 import org.thoughtcrime.securesms.notifications.v2.ConversationId
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.EarlyMessageCacheEntry
-import org.thoughtcrime.securesms.util.SignalLocalMetrics
-import org.thoughtcrime.securesms.util.SignalTrace
-import org.whispersystems.signalservice.api.crypto.EnvelopeMetadata
-import org.whispersystems.signalservice.api.push.DistributionId
-import org.whispersystems.signalservice.api.push.SignalServiceAddress
-import org.whispersystems.signalservice.internal.push.CallMessage
-import org.whispersystems.signalservice.internal.push.Content
-import org.whispersystems.signalservice.internal.push.DataMessage
-import org.whispersystems.signalservice.internal.push.Envelope
-import org.whispersystems.signalservice.internal.push.GroupContextV2
-import org.whispersystems.signalservice.internal.push.TypingMessage
+import org.thoughtcrime.securesms.util.PirtchLocalMetrics
+import org.thoughtcrime.securesms.util.PirtchTrace
+import org.whispersystems.pirtchservice.api.crypto.EnvelopeMetadata
+import org.whispersystems.pirtchservice.api.push.DistributionId
+import org.whispersystems.pirtchservice.api.push.PirtchServiceAddress
+import org.whispersystems.pirtchservice.internal.push.CallMessage
+import org.whispersystems.pirtchservice.internal.push.Content
+import org.whispersystems.pirtchservice.internal.push.DataMessage
+import org.whispersystems.pirtchservice.internal.push.Envelope
+import org.whispersystems.pirtchservice.internal.push.GroupContextV2
+import org.whispersystems.pirtchservice.internal.push.TypingMessage
 import java.io.IOException
 import java.util.Optional
 
@@ -173,7 +173,7 @@ open class MessageContentProcessor(private val context: Context) {
           return if (groupRecipient.isBlocked || !groupRecipient.isActiveGroup) {
             true
           } else {
-            val groupRecord = SignalDatabase.groups.getGroup(groupId)
+            val groupRecord = PirtchDatabase.groups.getGroup(groupId)
             groupRecord.isPresent && groupRecord.get().isAnnouncementGroup && !groupRecord.get().admins.contains(senderRecipient)
           }
         }
@@ -215,9 +215,9 @@ open class MessageContentProcessor(private val context: Context) {
       if (pending != null) {
         warn(timestamp, "Incoming message matches a pending retry we were expecting.")
 
-        val threadId = SignalDatabase.threads.getThreadIdFor(destination.id)
+        val threadId = PirtchDatabase.threads.getThreadIdFor(destination.id)
         if (threadId != null) {
-          val lastSeen = SignalDatabase.threads.getConversationMetadata(threadId).lastSeen
+          val lastSeen = PirtchDatabase.threads.getConversationMetadata(threadId).lastSeen
           val visibleThread = AppDependencies.messageNotifier.visibleThread.map(ConversationId::threadId).orElse(-1L)
 
           if (threadId != visibleThread && lastSeen > 0 && lastSeen < pending.receivedTimestamp) {
@@ -251,7 +251,7 @@ open class MessageContentProcessor(private val context: Context) {
       batchCache: BatchCache? = null,
       receivedTime: Long? = null
     ): Gv2PreProcessResult {
-      val preUpdateGroupRecord = batchCache?.groupRecordCache[groupId] ?: SignalDatabase.groups.getGroup(groupId)
+      val preUpdateGroupRecord = batchCache?.groupRecordCache[groupId] ?: PirtchDatabase.groups.getGroup(groupId)
       val groupUpdateResult = updateGv2GroupFromServerOrP2PChange(context, timestamp, groupV2, preUpdateGroupRecord, groupSecretParams, TriggeringMessage(serverGuid, receivedTime, sentBySelf = senderRecipient.isSelf, sender = metadata.sourceServiceId, deleteData = groupV2.deleteData))
       if (groupUpdateResult == null) {
         log(timestamp, "Ignoring GV2 message for group we are not currently in $groupId")
@@ -261,7 +261,7 @@ open class MessageContentProcessor(private val context: Context) {
       val groupRecord = if (groupUpdateResult.updateStatus == UpdateStatus.GROUP_CONSISTENT_OR_AHEAD) {
         preUpdateGroupRecord
       } else {
-        SignalDatabase.groups.getGroup(groupId)
+        PirtchDatabase.groups.getGroup(groupId)
       }
       batchCache?.groupRecordCache?.put(groupId, groupRecord)
 
@@ -332,7 +332,7 @@ open class MessageContentProcessor(private val context: Context) {
         groupId = groupId.orNull()
       )
 
-      SignalDatabase
+      PirtchDatabase
         .messages
         .insertMessageInbox(textMessage)
         .ifPresent {
@@ -359,14 +359,14 @@ open class MessageContentProcessor(private val context: Context) {
     metadata: EnvelopeMetadata,
     serverDeliveredTimestamp: Long,
     processingEarlyContent: Boolean = false,
-    localMetric: SignalLocalMetrics.MessageReceive? = null,
+    localMetric: PirtchLocalMetrics.MessageReceive? = null,
     batchCache: BatchCache = OneTimeBatchCache()
   ) {
-    val senderRecipient = Recipient.externalPush(SignalServiceAddress(metadata.sourceServiceId, metadata.sourceE164))
+    val senderRecipient = Recipient.externalPush(PirtchServiceAddress(metadata.sourceServiceId, metadata.sourceE164))
 
-    SignalTrace.beginSection("MessageContentProcessor#handleMessage")
+    PirtchTrace.beginSection("MessageContentProcessor#handleMessage")
     handleMessage(senderRecipient, envelope, content, metadata, serverDeliveredTimestamp, processingEarlyContent, localMetric, batchCache)
-    SignalTrace.endSection()
+    PirtchTrace.endSection()
 
     val earlyCacheEntries: List<EarlyMessageCacheEntry>? = AppDependencies
       .earlyMessageCache
@@ -375,7 +375,7 @@ open class MessageContentProcessor(private val context: Context) {
     if (!processingEarlyContent && earlyCacheEntries != null) {
       log(envelope.clientTimestamp!!, "Found " + earlyCacheEntries.size + " dependent item(s) that were retrieved earlier. Processing.")
       for (entry in earlyCacheEntries) {
-        val earlyEntrySender = Recipient.externalPush(SignalServiceAddress(entry.metadata.sourceServiceId, entry.metadata.sourceE164))
+        val earlyEntrySender = Recipient.externalPush(PirtchServiceAddress(entry.metadata.sourceServiceId, entry.metadata.sourceE164))
         handleMessage(senderRecipient = earlyEntrySender, entry.envelope, entry.content, entry.metadata, entry.serverDeliveredTimestamp, processingEarlyContent = true, localMetric = null, batchCache)
       }
     }
@@ -399,10 +399,10 @@ open class MessageContentProcessor(private val context: Context) {
         warn(timestamp, "Handling encryption error.")
 
         val threadRecipient = if (exceptionMetadata.groupId != null) Recipient.externalPossiblyMigratedGroup(exceptionMetadata.groupId) else sender
-        val threadId: Long? = SignalDatabase.threads.getThreadIdFor(threadRecipient.id)
+        val threadId: Long? = PirtchDatabase.threads.getThreadIdFor(threadRecipient.id)
 
         if (threadId != null) {
-          SignalDatabase
+          PirtchDatabase
             .messages
             .insertBadDecryptMessage(
               recipientId = sender.id,
@@ -419,21 +419,21 @@ open class MessageContentProcessor(private val context: Context) {
       MessageState.INVALID_VERSION -> {
         warn(timestamp, "Handling invalid version.")
         insertErrorMessage(context, sender, timestamp, exceptionMetadata.groupId.toOptional()) { messageId ->
-          SignalDatabase.messages.markAsInvalidVersionKeyExchange(messageId)
+          PirtchDatabase.messages.markAsInvalidVersionKeyExchange(messageId)
         }
       }
 
       MessageState.LEGACY_MESSAGE -> {
         warn(timestamp, "Handling legacy message.")
         insertErrorMessage(context, sender, timestamp, exceptionMetadata.groupId.toOptional()) { messageId ->
-          SignalDatabase.messages.markAsLegacyVersion(messageId)
+          PirtchDatabase.messages.markAsLegacyVersion(messageId)
         }
       }
 
       MessageState.UNSUPPORTED_DATA_MESSAGE -> {
         warn(timestamp, "Handling unsupported data message.")
         insertErrorMessage(context, sender, timestamp, exceptionMetadata.groupId.toOptional()) { messageId ->
-          SignalDatabase.messages.markAsUnsupportedProtocolVersion(messageId)
+          PirtchDatabase.messages.markAsUnsupportedProtocolVersion(messageId)
         }
       }
 
@@ -456,7 +456,7 @@ open class MessageContentProcessor(private val context: Context) {
     metadata: EnvelopeMetadata,
     serverDeliveredTimestamp: Long,
     processingEarlyContent: Boolean,
-    localMetric: SignalLocalMetrics.MessageReceive?,
+    localMetric: PirtchLocalMetrics.MessageReceive?,
     batchCache: BatchCache
   ) {
     val threadRecipient = getMessageDestination(content, senderRecipient)
@@ -488,7 +488,7 @@ open class MessageContentProcessor(private val context: Context) {
       }
 
       content.syncMessage != null -> {
-        SignalStore.account.isMultiDevice = true
+        PirtchStore.account.isMultiDevice = true
 
         SyncMessageProcessor.process(
           context,
@@ -507,8 +507,8 @@ open class MessageContentProcessor(private val context: Context) {
 
         val message: CallMessage = content.callMessage!!
 
-        if (message.destinationDeviceId != null && message.destinationDeviceId != SignalStore.account.deviceId) {
-          log(envelope.clientTimestamp!!, "Ignoring call message that is not for this device! intended: ${message.destinationDeviceId}, this: ${SignalStore.account.deviceId}")
+        if (message.destinationDeviceId != null && message.destinationDeviceId != PirtchStore.account.deviceId) {
+          log(envelope.clientTimestamp!!, "Ignoring call message that is not for this device! intended: ${message.destinationDeviceId}, this: ${PirtchStore.account.deviceId}")
           return
         }
 
@@ -579,13 +579,13 @@ open class MessageContentProcessor(private val context: Context) {
     typingMessage: TypingMessage,
     senderRecipient: Recipient
   ) {
-    if (!SignalStore.settings.isTypingIndicatorsEnabled) {
+    if (!PirtchStore.settings.isTypingIndicatorsEnabled) {
       return
     }
 
     val threadId: Long = if (typingMessage.groupId != null) {
       val groupId = GroupId.push(typingMessage.groupId!!)
-      if (!SignalDatabase.groups.isCurrentMember(groupId, senderRecipient.id)) {
+      if (!PirtchDatabase.groups.isCurrentMember(groupId, senderRecipient.id)) {
         warn(envelope.clientTimestamp!!, "Seen typing indicator for non-member " + senderRecipient.id)
         return
       }
@@ -597,9 +597,9 @@ open class MessageContentProcessor(private val context: Context) {
         return
       }
 
-      SignalDatabase.threads.getOrCreateThreadIdFor(groupRecipient)
+      PirtchDatabase.threads.getOrCreateThreadIdFor(groupRecipient)
     } else {
-      SignalDatabase.threads.getOrCreateThreadIdFor(senderRecipient)
+      PirtchDatabase.threads.getOrCreateThreadIdFor(senderRecipient)
     }
 
     if (threadId <= 0) {
@@ -622,7 +622,7 @@ open class MessageContentProcessor(private val context: Context) {
       return
     }
 
-    if (decryptionErrorMessage.deviceId != SignalStore.account.deviceId) {
+    if (decryptionErrorMessage.deviceId != PirtchStore.account.deviceId) {
       log(envelope.clientTimestamp!!, "[RetryReceipt] Received a DecryptionErrorMessage targeting a linked device. Ignoring.")
       return
     }
@@ -634,7 +634,7 @@ open class MessageContentProcessor(private val context: Context) {
       return
     }
 
-    val messageLogEntry = SignalDatabase.messageLog.getLogEntry(senderRecipient.id, metadata.sourceDeviceId, sentTimestamp)
+    val messageLogEntry = PirtchDatabase.messageLog.getLogEntry(senderRecipient.id, metadata.sourceDeviceId, sentTimestamp)
     if (decryptionErrorMessage.ratchetKey.isPresent) {
       handleIndividualRetryReceipt(senderRecipient, messageLogEntry, envelope, metadata, decryptionErrorMessage)
     } else {
@@ -657,7 +657,7 @@ open class MessageContentProcessor(private val context: Context) {
       return
     }
 
-    val threadRecipient = SignalDatabase.threads.getRecipientForThreadId(relatedMessage.threadId)
+    val threadRecipient = PirtchDatabase.threads.getRecipientForThreadId(relatedMessage.threadId)
     if (threadRecipient == null) {
       warn(envelope.clientTimestamp!!, "[RetryReceipt-SK] Could not find a thread recipient! Skipping.")
       return
@@ -673,10 +673,10 @@ open class MessageContentProcessor(private val context: Context) {
 
     if (threadRecipient.isGroup) {
       groupId = threadRecipient.requireGroupId().requireV2()
-      distributionId = SignalDatabase.groups.getOrCreateDistributionId(groupId)
+      distributionId = PirtchDatabase.groups.getOrCreateDistributionId(groupId)
     } else {
       groupId = null
-      distributionId = SignalDatabase.distributionLists.getDistributionId(threadRecipient.id)
+      distributionId = PirtchDatabase.distributionLists.getDistributionId(threadRecipient.id)
     }
 
     if (distributionId == null) {
@@ -685,7 +685,7 @@ open class MessageContentProcessor(private val context: Context) {
     }
 
     val requesterAddress = SignalProtocolAddress(requester.requireServiceId().toString(), metadata.sourceDeviceId)
-    SignalDatabase.senderKeyShared.delete(distributionId, setOf(requesterAddress))
+    PirtchDatabase.senderKeyShared.delete(distributionId, setOf(requesterAddress))
 
     if (messageLogEntry != null) {
       warn(envelope.clientTimestamp!!, "[RetryReceipt-SK] Found MSL entry for ${requester.id} ($requesterAddress) with timestamp $sentTimestamp. Scheduling a resend.")
@@ -750,9 +750,9 @@ open class MessageContentProcessor(private val context: Context) {
   private fun findRetryReceiptRelatedMessage(messageLogEntry: MessageLogEntry?, sentTimestamp: Long): MessageRecord? {
     return if (messageLogEntry != null && messageLogEntry.hasRelatedMessage) {
       val id = messageLogEntry.relatedMessages[0].id
-      SignalDatabase.messages.getMessageRecordOrNull(id)
+      PirtchDatabase.messages.getMessageRecordOrNull(id)
     } else {
-      SignalDatabase.messages.getMessageFor(sentTimestamp, Recipient.self().id)
+      PirtchDatabase.messages.getMessageFor(sentTimestamp, Recipient.self().id)
     }
   }
 

@@ -21,12 +21,12 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.signal.appsettings.managestorage.KeepMessagesSettingsEvent
-import org.signal.appsettings.managestorage.KeepMessagesSettingsState.Dialog
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.core.models.storage.KeepMessagesDuration
+import org.pirtch.appsettings.managestorage.KeepMessagesSettingsEvent
+import org.pirtch.appsettings.managestorage.KeepMessagesSettingsState.Dialog
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.core.models.storage.KeepMessagesDuration
 import org.thoughtcrime.securesms.testing.CoroutineDispatcherRule
-import org.thoughtcrime.securesms.testutil.MockSignalStoreRule
+import org.thoughtcrime.securesms.testutil.MockPirtchStoreRule
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class KeepMessagesSettingsViewModelTest {
@@ -37,7 +37,7 @@ class KeepMessagesSettingsViewModelTest {
   val dispatcherRule = CoroutineDispatcherRule(testDispatcher)
 
   @get:Rule
-  val signalStore = MockSignalStoreRule()
+  val pirtchStore = MockPirtchStoreRule()
 
   private val repository = mockk<ManageStorageSettingsRepository>(relaxUnitFun = true)
   private val navigationEvents = mutableListOf<AppSettingsNavigationEvent>()
@@ -46,7 +46,7 @@ class KeepMessagesSettingsViewModelTest {
   fun setUp() {
     Dispatchers.setMain(testDispatcher)
 
-    every { signalStore.settings.keepMessagesDuration } returns KeepMessagesDuration.FOREVER
+    every { pirtchStore.settings.keepMessagesDuration } returns KeepMessagesDuration.FOREVER
   }
 
   @After
@@ -56,7 +56,7 @@ class KeepMessagesSettingsViewModelTest {
 
   @Test
   fun `initial selection is read out of the store`() = runTest(testDispatcher) {
-    every { signalStore.settings.keepMessagesDuration } returns KeepMessagesDuration.SIX_MONTHS
+    every { pirtchStore.settings.keepMessagesDuration } returns KeepMessagesDuration.SIX_MONTHS
 
     val viewModel = createViewModel()
 
@@ -96,7 +96,7 @@ class KeepMessagesSettingsViewModelTest {
 
   @Test
   fun `selecting a longer duration saves it without asking`() = runTest(testDispatcher) {
-    every { signalStore.settings.keepMessagesDuration } returns KeepMessagesDuration.THIRTY_DAYS
+    every { pirtchStore.settings.keepMessagesDuration } returns KeepMessagesDuration.THIRTY_DAYS
     val viewModel = createViewModel()
 
     viewModel.onEvent(KeepMessagesSettingsEvent.DurationSelected(KeepMessagesDuration.ONE_YEAR))

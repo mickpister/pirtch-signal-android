@@ -28,10 +28,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.remoteconfig.SelectionLimits
+import org.pirtch.uicomponents.recentmediarail.RecentMediaRailEvents
 import org.signal.libsignal.zkgroup.groups.GroupMasterKey
-import org.signal.remoteconfig.SelectionLimits
-import org.signal.uicomponents.recentmediarail.RecentMediaRailEvents
 import org.thoughtcrime.securesms.components.settings.conversation.ConversationSettingsAction
 import org.thoughtcrime.securesms.components.settings.conversation.ConversationSettingsRepository
 import org.thoughtcrime.securesms.components.settings.conversation.ConversationSettingsRepository.GroupDetails

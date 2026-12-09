@@ -5,16 +5,16 @@
 
 package org.thoughtcrime.securesms.dependencies
 
-import org.signal.core.util.logging.Log
-import org.signal.network.api.RemoteConfigApi
-import org.signal.remoteconfig.RemoteConfig
-import org.signal.remoteconfig.RemoteConfigDependencies
-import org.signal.storage.keyvalue.RemoteConfigValues
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.api.RemoteConfigApi
+import org.pirtch.remoteconfig.RemoteConfig
+import org.pirtch.remoteconfig.RemoteConfigDependencies
+import org.pirtch.storage.keyvalue.RemoteConfigValues
 import org.thoughtcrime.securesms.jobs.RemoteConfigRefreshJob
 import org.thoughtcrime.securesms.jobs.Svr3MirrorJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.messageprocessingalarm.RoutineMessageFetchReceiver
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.util.Environment
 
 /**
@@ -30,10 +30,10 @@ object AppRemoteConfigDependencies : RemoteConfigDependencies {
     get() = Environment.isInternal()
 
   override val remoteConfigValues: RemoteConfigValues
-    get() = SignalStore.remoteConfig
+    get() = PirtchStore.remoteConfig
 
   override val remoteConfigApi: RemoteConfigApi
-    get() = SignalNetwork.remoteConfigApi
+    get() = PirtchNetwork.remoteConfigApi
 
   override fun enqueueRefresh() {
     AppDependencies.jobManager.add(RemoteConfigRefreshJob())

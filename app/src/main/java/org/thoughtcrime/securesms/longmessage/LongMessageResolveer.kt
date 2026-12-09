@@ -2,10 +2,10 @@ package org.thoughtcrime.securesms.longmessage
 
 import android.content.Context
 import android.net.Uri
-import org.signal.core.util.StreamUtil
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.StreamUtil
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.conversation.ConversationMessage
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord
 import org.thoughtcrime.securesms.mms.PartAuthority
 import org.thoughtcrime.securesms.recipients.Recipient
@@ -23,7 +23,7 @@ fun readFullBody(context: Context, uri: Uri): String {
 }
 
 fun MmsMessageRecord.resolveBody(context: Context): ConversationMessage {
-  val threadRecipient: Recipient = requireNotNull(SignalDatabase.threads.getRecipientForThreadId(threadId))
+  val threadRecipient: Recipient = requireNotNull(PirtchDatabase.threads.getRecipientForThreadId(threadId))
   val textSlide = slideDeck.textSlide
   val textSlideUri = textSlide?.uri
   return if (textSlide != null && textSlideUri != null) {

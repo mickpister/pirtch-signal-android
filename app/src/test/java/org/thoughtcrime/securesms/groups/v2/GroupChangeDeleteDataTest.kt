@@ -7,13 +7,13 @@ import assertk.assertions.isFalse
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import org.junit.Test
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.ServiceId.PNI
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroup
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroupChange
-import org.signal.storageservice.storage.protos.groups.local.DecryptedMember
-import org.whispersystems.signalservice.api.push.ServiceIds
-import org.whispersystems.signalservice.internal.push.GroupContextV2
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.ServiceId.PNI
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroupChange
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedMember
+import org.whispersystems.pirtchservice.api.push.ServiceIds
+import org.whispersystems.pirtchservice.internal.push.GroupContextV2
 import java.util.UUID
 
 class GroupChangeDeleteDataTest {

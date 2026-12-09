@@ -6,18 +6,18 @@ import androidx.annotation.NonNull;
 
 import net.zetetic.database.sqlcipher.SQLiteDatabase;
 
-import org.signal.core.util.crypto.AttachmentSecretProvider;
-import org.signal.core.util.eventbus.EventBus;
-import org.signal.core.util.logging.Log;
-import org.signal.devicetransfer.NewDeviceRestoreStatus;
-import org.signal.devicetransfer.ServerTask;
+import org.pirtch.core.util.crypto.AttachmentSecretProvider;
+import org.pirtch.core.util.eventbus.EventBus;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.devicetransfer.NewDeviceRestoreStatus;
+import org.pirtch.devicetransfer.ServerTask;
 import org.thoughtcrime.securesms.AppInitialization;
 import org.thoughtcrime.securesms.backup.BackupEvent;
 import org.thoughtcrime.securesms.backup.FullBackupImporter;
 import org.thoughtcrime.securesms.crypto.AppAttachmentSecretStore;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.jobmanager.impl.DataRestoreConstraint;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.notifications.NotificationChannels;
 
 import java.io.IOException;
@@ -25,7 +25,7 @@ import java.io.InputStream;
 
 /**
  * Performs the restore with the backup data coming in over the input stream. Used in
- * conjunction with {@link org.signal.devicetransfer.DeviceToDeviceTransferService}.
+ * conjunction with {@link org.pirtch.devicetransfer.DeviceToDeviceTransferService}.
  */
 public final class NewDeviceServerTask implements ServerTask {
 
@@ -43,11 +43,11 @@ public final class NewDeviceServerTask implements ServerTask {
     EventBus.Subscription subscription = EventBus.getDefault().subscribe(BackupEvent.class, this::onBackupEvent);
     try {
       DataRestoreConstraint.setRestoringData(true);
-      SQLiteDatabase database = SignalDatabase.getBackupDatabase();
+      SQLiteDatabase database = PirtchDatabase.getBackupDatabase();
 
-      String passphrase = SignalStore.account().getAccountEntropyPool().getValue();
+      String passphrase = PirtchStore.account().getAccountEntropyPool().getValue();
 
-      SignalStore.backup().setV1BackupPassphrase(passphrase);
+      PirtchStore.backup().setV1BackupPassphrase(passphrase);
       FullBackupImporter.importFile(context,
                                     AttachmentSecretProvider.getInstance(context, AppAttachmentSecretStore.INSTANCE).getOrCreateAttachmentSecret(),
                                     database,
@@ -55,14 +55,14 @@ public final class NewDeviceServerTask implements ServerTask {
                                     passphrase,
                                     true);
 
-      SignalDatabase.runPostBackupRestoreTasks(database);
+      PirtchDatabase.runPostBackupRestoreTasks(database);
       NotificationChannels.getInstance().restoreContactNotificationChannels();
 
       AppInitialization.onPostBackupRestore(context);
 
       Log.i(TAG, "Backup restore complete.");
     } catch (FullBackupImporter.DatabaseDowngradeException e) {
-      Log.w(TAG, "Failed due to the backup being from a newer version of Signal.", e);
+      Log.w(TAG, "Failed due to the backup being from a newer version of Pirtch.", e);
       EventBus.getDefault().post(new NewDeviceRestoreStatus(0, NewDeviceRestoreStatus.State.FAILURE_VERSION_DOWNGRADE));
     } catch (FullBackupImporter.ForeignKeyViolationException e) {
       Log.w(TAG, "Failed due to foreign key constraint violations.", e);

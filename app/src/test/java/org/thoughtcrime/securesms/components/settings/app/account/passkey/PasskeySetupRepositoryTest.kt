@@ -14,13 +14,13 @@ import io.mockk.slot
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
-import org.signal.core.models.MasterKey
+import org.pirtch.core.models.MasterKey
+import org.pirtch.network.api.AccountApiV2
 import org.signal.libsignal.net.MfaMetadata
 import org.signal.libsignal.net.RequestResult
 import org.signal.libsignal.net.TooManyMfaKeysException
 import org.signal.libsignal.net.WebAuthnCreateParameters
 import org.signal.libsignal.net.WebAuthnRegistrationUnsuccessfulException
-import org.signal.network.api.AccountApiV2
 import org.thoughtcrime.securesms.components.settings.app.account.passkey.PasskeySetupRepository.FinishPasskeyRegistrationResult
 import org.thoughtcrime.securesms.components.settings.app.account.passkey.PasskeySetupRepository.StartPasskeyRegistrationResult
 import java.io.IOException
@@ -70,7 +70,7 @@ class PasskeySetupRepositoryTest {
     val parameters = (result as StartPasskeyRegistrationResult.Success).parameters
 
     assertThat(parameters.relyingPartyId).isEqualTo(RELYING_PARTY_ID)
-    assertThat(parameters.relyingPartyName).isEqualTo("Signal")
+    assertThat(parameters.relyingPartyName).isEqualTo("Pirtch")
     assertThat(parameters.userHandle).isEqualTo(USER_HANDLE)
     assertThat(parameters.allowedAlgorithms).isEqualTo(listOf(-7, -257))
     assertThat(parameters.excludeCredentialIds).isEqualTo(listOf(EXCLUDE_CREDENTIAL_ID))

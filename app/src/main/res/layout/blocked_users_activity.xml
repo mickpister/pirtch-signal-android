@@ -13,7 +13,7 @@
         android:layout_height="56dp"
         android:theme="?attr/settingsToolbarStyle"
         app:navigationIcon="@drawable/symbol_arrow_start_24"
-        app:titleTextAppearance="@style/Signal.Text.Title"
+        app:titleTextAppearance="@style/Pirtch.Text.Title"
         app:title="@string/BlockedUsersActivity__blocked_users" />
 
     <org.thoughtcrime.securesms.components.ContactFilterView

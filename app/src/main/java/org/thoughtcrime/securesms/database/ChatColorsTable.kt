@@ -3,14 +3,14 @@ package org.thoughtcrime.securesms.database
 import android.content.ContentValues
 import android.content.Context
 import android.database.Cursor
-import org.signal.core.database.SqlUtil
-import org.signal.core.util.CursorUtil
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.util.CursorUtil
 import org.thoughtcrime.securesms.conversation.colors.ChatColors
 import org.thoughtcrime.securesms.database.model.databaseprotos.ChatColor
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
-class ChatColorsTable(context: Context, databaseHelper: SignalDatabase) : DatabaseTable(context, databaseHelper) {
+class ChatColorsTable(context: Context, databaseHelper: PirtchDatabase) : DatabaseTable(context, databaseHelper) {
 
   companion object {
     const val TABLE_NAME = "chat_colors"
@@ -27,7 +27,7 @@ class ChatColorsTable(context: Context, databaseHelper: SignalDatabase) : Databa
   }
 
   fun getById(chatColorsId: ChatColors.Id): ChatColors {
-    val db = databaseHelper.signalReadableDatabase
+    val db = databaseHelper.pirtchReadableDatabase
     val projection = arrayOf(ID, CHAT_COLORS)
     val args = SqlUtil.buildArgs(chatColorsId.longValue)
 
@@ -50,7 +50,7 @@ class ChatColorsTable(context: Context, databaseHelper: SignalDatabase) : Databa
   }
 
   fun getSavedChatColors(): List<ChatColors> {
-    val db = databaseHelper.signalReadableDatabase
+    val db = databaseHelper.pirtchReadableDatabase
     val projection = arrayOf(ID, CHAT_COLORS)
     val result = mutableListOf<ChatColors>()
 
@@ -68,7 +68,7 @@ class ChatColorsTable(context: Context, databaseHelper: SignalDatabase) : Databa
       throw IllegalArgumentException("Bad chat colors to insert.")
     }
 
-    val db: SQLiteDatabase = databaseHelper.signalWritableDatabase
+    val db: SQLiteDatabase = databaseHelper.pirtchWritableDatabase
     val values = ContentValues(1).apply {
       put(CHAT_COLORS, chatColors.serialize().encode())
     }
@@ -88,7 +88,7 @@ class ChatColorsTable(context: Context, databaseHelper: SignalDatabase) : Databa
       throw IllegalArgumentException("Bad chat colors to update.")
     }
 
-    val db: SQLiteDatabase = databaseHelper.signalWritableDatabase
+    val db: SQLiteDatabase = databaseHelper.pirtchWritableDatabase
     val values = ContentValues(1).apply {
       put(CHAT_COLORS, chatColors.serialize().encode())
     }
@@ -98,11 +98,11 @@ class ChatColorsTable(context: Context, databaseHelper: SignalDatabase) : Databa
       throw IllegalStateException("Failed to update ChatColor in database")
     }
 
-    if (SignalStore.chatColors.chatColors?.id == chatColors.id) {
-      SignalStore.chatColors.chatColors = chatColors
+    if (PirtchStore.chatColors.chatColors?.id == chatColors.id) {
+      PirtchStore.chatColors.chatColors = chatColors
     }
 
-    SignalDatabase.recipients.onUpdatedChatColors(chatColors)
+    PirtchDatabase.recipients.onUpdatedChatColors(chatColors)
     notifyListeners()
 
     return chatColors
@@ -113,14 +113,14 @@ class ChatColorsTable(context: Context, databaseHelper: SignalDatabase) : Databa
       throw IllegalArgumentException("Cannot delete this chat color")
     }
 
-    val db: SQLiteDatabase = databaseHelper.signalWritableDatabase
+    val db: SQLiteDatabase = databaseHelper.pirtchWritableDatabase
     db.delete(TABLE_NAME, ID_WHERE, SqlUtil.buildArgs(chatColors.id.longValue))
 
-    if (SignalStore.chatColors.chatColors?.id == chatColors.id) {
-      SignalStore.chatColors.chatColors = null
+    if (PirtchStore.chatColors.chatColors?.id == chatColors.id) {
+      PirtchStore.chatColors.chatColors = null
     }
 
-    SignalDatabase.recipients.onDeletedChatColors(chatColors)
+    PirtchDatabase.recipients.onDeletedChatColors(chatColors)
     notifyListeners()
   }
 

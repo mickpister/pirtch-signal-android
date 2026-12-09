@@ -5,8 +5,8 @@
 
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.MessageId
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobs.protos.SecondRoundFixupSendJobData
@@ -42,7 +42,7 @@ class RetryPendingSendSecondCheckJob private constructor(parameters: Parameters,
   override fun getFactoryKey(): String = KEY
 
   override fun run(): Result {
-    val messageRecord = SignalDatabase.messages.getMessageRecord(messageId.id)
+    val messageRecord = PirtchDatabase.messages.getMessageRecord(messageId.id)
 
     if (!messageRecord.isPending) {
       return Result.success()

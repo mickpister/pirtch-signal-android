@@ -13,18 +13,18 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.signal.archive.proto.Frame
-import org.signal.archive.stream.PlainTextBackupReader
-import org.signal.core.models.ServiceId
-import org.signal.core.util.Base64
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readFully
+import org.pirtch.archive.proto.Frame
+import org.pirtch.archive.stream.PlainTextBackupReader
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readFully
+import org.pirtch.storage.keyvalue.KeyValueDatabase
 import org.signal.libsignal.messagebackup.ComparableBackup
 import org.signal.libsignal.messagebackup.MessageBackup
 import org.signal.libsignal.zkgroup.profiles.ProfileKey
-import org.signal.storage.keyvalue.KeyValueDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import java.io.ByteArrayInputStream
 import java.util.UUID
 
@@ -335,15 +335,15 @@ class ArchiveImportExportTests {
     // All the main database stuff is reset as a normal part of importing
 
     KeyValueDatabase.getInstance(AppDependencies.application).clear()
-    SignalStore.resetCache()
+    PirtchStore.resetCache()
 
-    SignalStore.account.resetAccountEntropyPool()
-    SignalStore.account.setE164(SELF_E164)
-    SignalStore.account.setAci(SELF_ACI)
-    SignalStore.account.setPni(SELF_PNI)
-    SignalStore.account.generateAciIdentityKeyIfNecessary()
-    SignalStore.account.generatePniIdentityKeyIfNecessary()
-    SignalStore.backup.backupTier = MessageBackupTier.PAID
+    PirtchStore.account.resetAccountEntropyPool()
+    PirtchStore.account.setE164(SELF_E164)
+    PirtchStore.account.setAci(SELF_ACI)
+    PirtchStore.account.setPni(SELF_PNI)
+    PirtchStore.account.generateAciIdentityKeyIfNecessary()
+    PirtchStore.account.generatePniIdentityKeyIfNecessary()
+    PirtchStore.backup.backupTier = MessageBackupTier.PAID
   }
 
   private fun import(importData: ByteArray): ImportResult {

@@ -7,7 +7,7 @@ package org.thoughtcrime.securesms.gcm
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 
 @Serializable
 data class VerificationCodeRequestedPush(val timestamp: Long?) {

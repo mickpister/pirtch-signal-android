@@ -1,9 +1,9 @@
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.database.GroupTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.MessageId
 import org.thoughtcrime.securesms.database.model.RecipientRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
@@ -11,15 +11,15 @@ import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.jobmanager.impl.SealedSenderConstraint
 import org.thoughtcrime.securesms.jobs.protos.PollVoteJobData
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.messages.GroupSendUtil
 import org.thoughtcrime.securesms.polls.PollRecord
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.recipients.RecipientUtil
 import org.thoughtcrime.securesms.util.GroupUtil
-import org.whispersystems.signalservice.api.crypto.ContentHint
-import org.whispersystems.signalservice.api.messages.SignalServiceDataMessage
-import org.whispersystems.signalservice.api.messages.SignalServiceDataMessage.Companion.newBuilder
+import org.whispersystems.pirtchservice.api.crypto.ContentHint
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceDataMessage
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceDataMessage.Companion.newBuilder
 import kotlin.time.Duration.Companion.days
 
 /**
@@ -40,23 +40,23 @@ class PollVoteJob(
     private val TAG = Log.tag(PollVoteJob::class.java)
 
     fun create(messageId: Long, voteCount: Int, isRemoval: Boolean, optionId: Long): PollVoteJob? {
-      val message = SignalDatabase.messages.getMessageRecordOrNull(messageId)
+      val message = PirtchDatabase.messages.getMessageRecordOrNull(messageId)
       if (message == null) {
         Log.w(TAG, "Unable to find corresponding message")
         return null
       }
 
-      val conversationRecipientId = SignalDatabase.threads.getRecipientIdForThreadId(message.threadId)
+      val conversationRecipientId = PirtchDatabase.threads.getRecipientIdForThreadId(message.threadId)
       if (conversationRecipientId == null) {
         Log.w(TAG, "We have a message, but couldn't find the thread!")
         return null
       }
 
-      val conversationRecipient = SignalDatabase.recipients.getRecord(conversationRecipientId)
+      val conversationRecipient = PirtchDatabase.recipients.getRecord(conversationRecipientId)
       val groupId = conversationRecipient.groupId
 
       val recipients = if (groupId != null) {
-        SignalDatabase.groups.getGroupMemberIds(groupId, GroupTable.MemberSet.FULL_MEMBERS_EXCLUDING_SELF).map { it.toLong() }
+        PirtchDatabase.groups.getGroupMemberIds(groupId, GroupTable.MemberSet.FULL_MEMBERS_EXCLUDING_SELF).map { it.toLong() }
       } else {
         listOf(conversationRecipient.id.toLong())
       }
@@ -88,32 +88,32 @@ class PollVoteJob(
   }
 
   override fun run(): Result {
-    if (!SignalStore.account.isRegistered) {
+    if (!PirtchStore.account.isRegistered) {
       Log.w(TAG, "Not registered. Skipping.")
       return Result.failure()
     }
 
-    val message = SignalDatabase.messages.getMessageRecordOrNull(messageId)
+    val message = PirtchDatabase.messages.getMessageRecordOrNull(messageId)
     if (message == null) {
       Log.w(TAG, "Unable to find corresponding message")
       return Result.failure()
     }
 
-    val conversationRecipientId = SignalDatabase.threads.getRecipientIdForThreadId(message.threadId)
+    val conversationRecipientId = PirtchDatabase.threads.getRecipientIdForThreadId(message.threadId)
     if (conversationRecipientId == null) {
       Log.w(TAG, "We have a message, but couldn't find the thread!")
       return Result.failure()
     }
 
-    val conversationRecipient = SignalDatabase.recipients.getRecord(conversationRecipientId)
+    val conversationRecipient = PirtchDatabase.recipients.getRecord(conversationRecipientId)
     val groupId = conversationRecipient.groupId
 
-    if (groupId != null && groupId.isV2 && !SignalDatabase.groups.isActive(groupId)) {
+    if (groupId != null && groupId.isV2 && !PirtchDatabase.groups.isActive(groupId)) {
       Log.w(TAG, "Cannot send poll vote to terminated or inactive group.")
       return Result.failure()
     }
 
-    val poll = SignalDatabase.polls.getPoll(messageId)
+    val poll = PirtchDatabase.polls.getPoll(messageId)
     if (poll == null) {
       Log.w(TAG, "Unable to find corresponding poll")
       return Result.failure()
@@ -146,7 +146,7 @@ class PollVoteJob(
   }
 
   private fun deliver(conversationRecipient: RecipientRecord, destinations: List<Recipient>, targetAuthor: Recipient, targetSentTimestamp: Long, poll: PollRecord): List<Recipient> {
-    val votes = SignalDatabase.polls.getVotes(poll.id, poll.allowMultipleVotes, voteCount)
+    val votes = PirtchDatabase.polls.getVotes(poll.id, poll.allowMultipleVotes, voteCount)
 
     val dataMessageBuilder = newBuilder()
       .withTimestamp(System.currentTimeMillis())
@@ -183,18 +183,18 @@ class PollVoteJob(
     )
 
     if (conversationRecipient.id == Recipient.self().id) {
-      results.add(AppDependencies.signalServiceMessageSender.sendSyncMessage(dataMessage))
+      results.add(AppDependencies.pirtchServiceMessageSender.sendSyncMessage(dataMessage))
     }
 
     val groupResult = GroupSendJobHelper.getCompletedSends(destinations, results)
 
     for (unregistered in groupResult.unregistered) {
-      SignalDatabase.recipients.markUnregistered(unregistered)
+      PirtchDatabase.recipients.markUnregistered(unregistered)
     }
 
     if (groupResult.completed.isNotEmpty() || destinations.isEmpty()) {
       if (isRemoval) {
-        SignalDatabase.polls.markPendingAsRemoved(
+        PirtchDatabase.polls.markPendingAsRemoved(
           pollId = poll.id,
           voterId = Recipient.self().id.toLong(),
           voteCount = voteCount,
@@ -202,7 +202,7 @@ class PollVoteJob(
           optionId = optionId
         )
       } else {
-        SignalDatabase.polls.markPendingAsAdded(
+        PirtchDatabase.polls.markPendingAsAdded(
           pollId = poll.id,
           voterId = Recipient.self().id.toLong(),
           voteCount = voteCount,
@@ -223,13 +223,13 @@ class PollVoteJob(
 
     Log.w(TAG, "Failed to send to all recipients!")
 
-    val pollId = SignalDatabase.polls.getPollId(messageId)
+    val pollId = PirtchDatabase.polls.getPollId(messageId)
     if (pollId == null) {
       Log.w(TAG, "Poll no longer exists")
       return
     }
 
-    SignalDatabase.polls.removePendingVote(pollId, optionId, voteCount, messageId)
+    PirtchDatabase.polls.removePendingVote(pollId, optionId, voteCount, messageId)
   }
 
   private fun buildPollVote(
@@ -237,8 +237,8 @@ class PollVoteJob(
     targetSentTimestamp: Long,
     optionIndexes: List<Int>,
     voteCount: Int
-  ): SignalServiceDataMessage.PollVote {
-    return SignalServiceDataMessage.PollVote(
+  ): PirtchServiceDataMessage.PollVote {
+    return PirtchServiceDataMessage.PollVote(
       targetAuthor = targetAuthor.requireServiceId(),
       targetSentTimestamp = targetSentTimestamp,
       optionIndexes = optionIndexes,

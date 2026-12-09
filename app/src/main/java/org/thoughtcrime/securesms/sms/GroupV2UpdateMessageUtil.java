@@ -2,12 +2,12 @@ package org.thoughtcrime.securesms.sms;
 
 import androidx.annotation.NonNull;
 
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroupChange;
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroupChange;
 import org.thoughtcrime.securesms.mms.MessageGroupContext;
-import org.signal.core.models.ServiceId;
-import org.signal.core.models.ServiceId.ACI;
-import org.whispersystems.signalservice.api.groupsv2.DecryptedGroupExtensions;
-import org.whispersystems.signalservice.api.groupsv2.GroupChangeField;
+import org.pirtch.core.models.ServiceId;
+import org.pirtch.core.models.ServiceId.ACI;
+import org.whispersystems.pirtchservice.api.groupsv2.DecryptedGroupExtensions;
+import org.whispersystems.pirtchservice.api.groupsv2.GroupChangeField;
 
 import java.util.Collections;
 import java.util.Optional;

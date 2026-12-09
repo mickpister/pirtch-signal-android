@@ -15,15 +15,15 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.signal.core.ui.util.StorageUtil
-import org.signal.core.util.logging.Log
+import org.pirtch.core.ui.util.StorageUtil
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.backup.LocalExportProgress
 import org.thoughtcrime.securesms.components.settings.app.backups.remote.BackupKeyCredentialManagerHandler
 import org.thoughtcrime.securesms.components.settings.app.backups.remote.BackupKeySaveState
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.LocalBackupJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.keyvalue.protos.LocalBackupCreationProgress
 import org.thoughtcrime.securesms.util.BackupUtil
 import org.thoughtcrime.securesms.util.DateUtils
@@ -42,8 +42,8 @@ class LocalBackupsViewModel : ViewModel(), BackupKeyCredentialManagerHandler {
 
   private val internalSettingsState = MutableStateFlow(
     LocalBackupsSettingsState(
-      backupsEnabled = SignalStore.backup.newLocalBackupsEnabled,
-      folderDisplayName = getDisplayName(AppDependencies.application, SignalStore.backup.newLocalBackupsDirectory)
+      backupsEnabled = PirtchStore.backup.newLocalBackupsEnabled,
+      folderDisplayName = getDisplayName(AppDependencies.application, PirtchStore.backup.newLocalBackupsDirectory)
     )
   )
 
@@ -56,19 +56,19 @@ class LocalBackupsViewModel : ViewModel(), BackupKeyCredentialManagerHandler {
     val applicationContext = AppDependencies.application
 
     viewModelScope.launch {
-      SignalStore.backup.newLocalBackupsEnabledFlow.collect { enabled ->
+      PirtchStore.backup.newLocalBackupsEnabledFlow.collect { enabled ->
         internalSettingsState.update { it.copy(backupsEnabled = enabled) }
       }
     }
 
     viewModelScope.launch {
-      SignalStore.backup.newLocalBackupsDirectoryFlow.collect { directory ->
+      PirtchStore.backup.newLocalBackupsDirectoryFlow.collect { directory ->
         internalSettingsState.update { it.copy(folderDisplayName = getDisplayName(applicationContext, directory)) }
       }
     }
 
     viewModelScope.launch {
-      SignalStore.backup.newLocalBackupsLastBackupTimeFlow.collect { lastBackupTime ->
+      PirtchStore.backup.newLocalBackupsLastBackupTimeFlow.collect { lastBackupTime ->
         internalSettingsState.update { it.copy(lastBackupLabel = calculateLastBackupTimeString(applicationContext, lastBackupTime)) }
       }
     }
@@ -93,22 +93,22 @@ class LocalBackupsViewModel : ViewModel(), BackupKeyCredentialManagerHandler {
     Log.i(TAG, "Backup location selected: $uri")
     val takeFlags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
     context.contentResolver.takePersistableUriPermission(uri, takeFlags)
-    SignalStore.backup.newLocalBackupsDirectory = uri.toString()
+    PirtchStore.backup.newLocalBackupsDirectory = uri.toString()
   }
 
   fun refreshSettingsState() {
     val context = AppDependencies.application
-    val backupTime = LocalTime.of(SignalStore.settings.backupHour, SignalStore.settings.backupMinute).formatHours(context)
+    val backupTime = LocalTime.of(PirtchStore.settings.backupHour, PirtchStore.settings.backupMinute).formatHours(context)
 
-    val userUnregistered = SignalStore.account.isUnauthorizedReceived || !SignalStore.account.isRegistered
-    val clientDeprecated = SignalStore.misc.isClientDeprecated
-    val legacyLocalBackupsEnabled = SignalStore.settings.isBackupEnabled && BackupUtil.canUserAccessBackupDirectory(context)
+    val userUnregistered = PirtchStore.account.isUnauthorizedReceived || !PirtchStore.account.isRegistered
+    val clientDeprecated = PirtchStore.misc.isClientDeprecated
+    val legacyLocalBackupsEnabled = PirtchStore.settings.isBackupEnabled && BackupUtil.canUserAccessBackupDirectory(context)
     val canTurnOn = !userUnregistered && (legacyLocalBackupsEnabled || !clientDeprecated)
 
-    if (SignalStore.backup.newLocalBackupsEnabled) {
+    if (PirtchStore.backup.newLocalBackupsEnabled) {
       if (!BackupUtil.canUserAccessUnifiedBackupDirectory(context)) {
         Log.w(TAG, "Lost access to backup directory, disabling backups")
-        SignalStore.backup.newLocalBackupsEnabled = false
+        PirtchStore.backup.newLocalBackupsEnabled = false
         AppDependencies.jobManager.cancelAllInQueue(LocalBackupJob.QUEUE)
       }
     } else {
@@ -120,7 +120,7 @@ class LocalBackupsViewModel : ViewModel(), BackupKeyCredentialManagerHandler {
         canTurnOn = canTurnOn,
         canViewKey = !userUnregistered,
         scheduleTimeLabel = backupTime,
-        optimizeStorageEnabled = SignalStore.backup.optimizeStorage
+        optimizeStorageEnabled = PirtchStore.backup.optimizeStorage
       )
     }
   }
@@ -134,9 +134,9 @@ class LocalBackupsViewModel : ViewModel(), BackupKeyCredentialManagerHandler {
 
     viewModelScope.launch {
       withContext(Dispatchers.IO) {
-        SignalStore.backup.newLocalBackupsEnabled = false
-        val path = SignalStore.backup.newLocalBackupsDirectory
-        SignalStore.backup.newLocalBackupsDirectory = null
+        PirtchStore.backup.newLocalBackupsEnabled = false
+        val path = PirtchStore.backup.newLocalBackupsDirectory
+        PirtchStore.backup.newLocalBackupsDirectory = null
         AppDependencies.jobManager.cancelAllInQueue(LocalBackupJob.QUEUE)
         BackupUtil.deleteUnifiedBackups(context, path) { completed, total ->
           internalSettingsState.update { it.copy(deleteCompleted = completed, deleteTotal = total) }
@@ -152,20 +152,20 @@ class LocalBackupsViewModel : ViewModel(), BackupKeyCredentialManagerHandler {
   }
 
   suspend fun handleUpgrade(context: Context) {
-    if (SignalStore.settings.isBackupEnabled) {
+    if (PirtchStore.settings.isBackupEnabled) {
       withContext(Dispatchers.IO) {
         AppDependencies.jobManager.cancelAllInQueue(LocalBackupJob.QUEUE)
         AppDependencies.jobManager.flush()
 
-        SignalStore.backup.newLocalBackupsDirectory = SignalStore.settings.signalBackupDirectory?.toString()
+        PirtchStore.backup.newLocalBackupsDirectory = PirtchStore.settings.pirtchBackupDirectory?.toString()
 
-        SignalStore.backup.v1BackupPassphrase = null
-        SignalStore.settings.isBackupEnabled = false
+        PirtchStore.backup.v1BackupPassphrase = null
+        PirtchStore.settings.isBackupEnabled = false
         BackupUtil.deleteAllBackups()
       }
     }
 
-    SignalStore.backup.newLocalBackupsEnabled = true
+    PirtchStore.backup.newLocalBackupsEnabled = true
     LocalBackupJob.enqueueArchive(false)
   }
 }

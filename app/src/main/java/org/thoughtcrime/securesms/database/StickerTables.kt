@@ -3,40 +3,40 @@ package org.thoughtcrime.securesms.database
 import android.content.Context
 import android.database.Cursor
 import androidx.core.content.contentValuesOf
-import org.signal.core.database.SqlUtil
-import org.signal.core.database.delete
-import org.signal.core.database.exists
-import org.signal.core.database.insertInto
-import org.signal.core.database.select
-import org.signal.core.database.update
-import org.signal.core.database.withinTransaction
-import org.signal.core.models.database.FavoriteStickerSyncRecord
-import org.signal.core.models.database.StickerRecord
-import org.signal.core.util.Base64
-import org.signal.core.util.Hex
-import org.signal.core.util.StreamUtil
-import org.signal.core.util.crypto.AttachmentSecret
-import org.signal.core.util.crypto.ModernDecryptingPartInputStream
-import org.signal.core.util.crypto.ModernEncryptingPartOutputStream
-import org.signal.core.util.eventbus.EventBus
-import org.signal.core.util.forEach
-import org.signal.core.util.hasUnknownFields
-import org.signal.core.util.isNotNullOrBlank
-import org.signal.core.util.logging.Log
-import org.signal.core.util.logging.Log.tag
-import org.signal.core.util.readToList
-import org.signal.core.util.readToMap
-import org.signal.core.util.readToSet
-import org.signal.core.util.readToSingleInt
-import org.signal.core.util.readToSingleObject
-import org.signal.core.util.requireBlob
-import org.signal.core.util.requireBoolean
-import org.signal.core.util.requireInt
-import org.signal.core.util.requireLong
-import org.signal.core.util.requireNonNullString
-import org.signal.core.util.requireString
-import org.signal.core.util.toInt
-import org.signal.glide.decryptableuri.DecryptableUri
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.database.delete
+import org.pirtch.core.database.exists
+import org.pirtch.core.database.insertInto
+import org.pirtch.core.database.select
+import org.pirtch.core.database.update
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.models.database.FavoriteStickerSyncRecord
+import org.pirtch.core.models.database.StickerRecord
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.Hex
+import org.pirtch.core.util.StreamUtil
+import org.pirtch.core.util.crypto.AttachmentSecret
+import org.pirtch.core.util.crypto.ModernDecryptingPartInputStream
+import org.pirtch.core.util.crypto.ModernEncryptingPartOutputStream
+import org.pirtch.core.util.eventbus.EventBus
+import org.pirtch.core.util.forEach
+import org.pirtch.core.util.hasUnknownFields
+import org.pirtch.core.util.isNotNullOrBlank
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.logging.Log.tag
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.readToMap
+import org.pirtch.core.util.readToSet
+import org.pirtch.core.util.readToSingleInt
+import org.pirtch.core.util.readToSingleObject
+import org.pirtch.core.util.requireBlob
+import org.pirtch.core.util.requireBoolean
+import org.pirtch.core.util.requireInt
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.requireNonNullString
+import org.pirtch.core.util.requireString
+import org.pirtch.core.util.toInt
+import org.pirtch.glide.decryptableuri.DecryptableUri
 import org.thoughtcrime.securesms.database.StickerTables.Pack.PACK_ID
 import org.thoughtcrime.securesms.database.model.HiddenStickerPackSyncRecord
 import org.thoughtcrime.securesms.database.model.IncomingSticker
@@ -51,10 +51,10 @@ import org.thoughtcrime.securesms.stickers.BlessedPacks
 import org.thoughtcrime.securesms.stickers.StickerPackInstallEvent
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
 import org.thoughtcrime.securesms.util.MediaUtil
-import org.whispersystems.signalservice.api.storage.SignalFavoriteStickerRecord
-import org.whispersystems.signalservice.api.storage.SignalHiddenStickerPackRecord
-import org.whispersystems.signalservice.api.storage.SignalInstalledStickerPackRecord
-import org.whispersystems.signalservice.api.storage.StorageId
+import org.whispersystems.pirtchservice.api.storage.PirtchFavoriteStickerRecord
+import org.whispersystems.pirtchservice.api.storage.PirtchHiddenStickerPackRecord
+import org.whispersystems.pirtchservice.api.storage.PirtchInstalledStickerPackRecord
+import org.whispersystems.pirtchservice.api.storage.StorageId
 import java.io.Closeable
 import java.io.File
 import java.io.IOException
@@ -66,7 +66,7 @@ import java.io.InputStream
  */
 class StickerTables(
   context: Context?,
-  databaseHelper: SignalDatabase?,
+  databaseHelper: PirtchDatabase?,
   private val attachmentSecret: AttachmentSecret
 ) : DatabaseTable(context, databaseHelper) {
 
@@ -776,7 +776,7 @@ class StickerTables(
 
   fun markPackAsInstalled(packId: String, notify: Boolean) {
     val transitioned = updatePackInstalled(
-      db = databaseHelper.signalWritableDatabase,
+      db = databaseHelper.pirtchWritableDatabase,
       packId = packId,
       installed = true,
       notify = notify
@@ -1013,14 +1013,14 @@ class StickerTables(
    * Applies a remote sticker pack record to the local store, inserting a row if one doesn't exist yet.
    * Installs the pack's stickers if the remote record is not deleted.
    */
-  fun insertInstalledStickerPackFromStorageSync(record: SignalInstalledStickerPackRecord) {
+  fun insertInstalledStickerPackFromStorageSync(record: PirtchInstalledStickerPackRecord) {
     applyInstalledStickerPackFromStorageSync(record)
   }
 
   /**
    * Updates an existing local pack with the details of the remote sticker pack record.
    */
-  fun updateInstalledStickerPackFromStorageSync(record: SignalInstalledStickerPackRecord) {
+  fun updateInstalledStickerPackFromStorageSync(record: PirtchInstalledStickerPackRecord) {
     applyInstalledStickerPackFromStorageSync(record)
   }
 
@@ -1121,14 +1121,14 @@ class StickerTables(
   /**
    * Adds a remote hidden pack into the stickers table. Will uninstall if currently installed.
    */
-  fun insertHiddenPackFromStorageSync(record: SignalHiddenStickerPackRecord) {
+  fun insertHiddenPackFromStorageSync(record: PirtchHiddenStickerPackRecord) {
     applyHiddenPackFromStorageSync(record)
   }
 
   /**
    * Updates an existing hidden pack. Will uninstall if currently installed.
    */
-  fun updateHiddenPackFromStorageSync(record: SignalHiddenStickerPackRecord) {
+  fun updateHiddenPackFromStorageSync(record: PirtchHiddenStickerPackRecord) {
     applyHiddenPackFromStorageSync(record)
   }
 
@@ -1155,7 +1155,7 @@ class StickerTables(
     return updated
   }
 
-  private fun applyHiddenPackFromStorageSync(record: SignalHiddenStickerPackRecord) {
+  private fun applyHiddenPackFromStorageSync(record: PirtchHiddenStickerPackRecord) {
     val packId = Hex.toStringCondensed(record.proto.packId.toByteArray())
     val packKey = Hex.toStringCondensed(record.proto.packKey.toByteArray())
     val hidden = record.proto.unhiddenAtTimestamp == 0L
@@ -1307,18 +1307,18 @@ class StickerTables(
   /**
    * Adds a new favorited sticker from storage service, will download if necessary
    */
-  fun insertFavoriteFromStorageSync(record: SignalFavoriteStickerRecord) {
+  fun insertFavoriteFromStorageSync(record: PirtchFavoriteStickerRecord) {
     applyFavoriteFromStorageSync(record)
   }
 
   /**
    * Updates an existing favorited sticker from storage service
    */
-  fun updateFavoriteFromStorageSync(record: SignalFavoriteStickerRecord) {
+  fun updateFavoriteFromStorageSync(record: PirtchFavoriteStickerRecord) {
     applyFavoriteFromStorageSync(record)
   }
 
-  private fun applyFavoriteFromStorageSync(record: SignalFavoriteStickerRecord) {
+  private fun applyFavoriteFromStorageSync(record: PirtchFavoriteStickerRecord) {
     val packId = Hex.toStringCondensed(record.proto.packId.toByteArray())
     val packKey = Hex.toStringCondensed(record.proto.packKey.toByteArray())
     val stickerId = record.proto.stickerId
@@ -1441,7 +1441,7 @@ class StickerTables(
     return updated
   }
 
-  private fun applyInstalledStickerPackFromStorageSync(record: SignalInstalledStickerPackRecord) {
+  private fun applyInstalledStickerPackFromStorageSync(record: PirtchInstalledStickerPackRecord) {
     val packId = Hex.toStringCondensed(record.proto.packId.toByteArray())
     val packKey = Hex.toStringCondensed(record.proto.packKey.toByteArray())
     val deleted = record.proto.deletedAtTimestamp > 0

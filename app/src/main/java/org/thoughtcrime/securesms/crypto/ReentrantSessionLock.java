@@ -1,13 +1,13 @@
 package org.thoughtcrime.securesms.crypto;
 
-import org.whispersystems.signalservice.api.SignalSessionLock;
+import org.whispersystems.pirtchservice.api.PirtchSessionLock;
 
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
- * An implementation of {@link SignalSessionLock} that is backed by a {@link ReentrantLock}.
+ * An implementation of {@link PirtchSessionLock} that is backed by a {@link ReentrantLock}.
  */
-public enum ReentrantSessionLock implements SignalSessionLock {
+public enum ReentrantSessionLock implements PirtchSessionLock {
 
   INSTANCE;
 

@@ -56,10 +56,10 @@ body:
     validations:
       required: false
   - type: input
-    id: signal-version
+    id: pirtch-version
     attributes:
-      label: Signal version
-      description: You can see Signal's version number at Settings -> Help
+      label: Pirtch version
+      description: You can see Pirtch's version number at Settings -> Help
       placeholder: App version, e.g. 7.17.6
     validations:
       required: false

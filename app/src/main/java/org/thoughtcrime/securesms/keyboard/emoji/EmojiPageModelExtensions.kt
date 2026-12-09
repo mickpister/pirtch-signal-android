@@ -1,7 +1,7 @@
 package org.thoughtcrime.securesms.keyboard.emoji
 
-import org.signal.emoji.EmojiCategory
-import org.signal.emoji.EmojiPageModel
+import org.pirtch.emoji.EmojiCategory
+import org.pirtch.emoji.EmojiPageModel
 import org.thoughtcrime.securesms.components.emoji.EmojiPageViewGridAdapter
 import org.thoughtcrime.securesms.util.adapter.mapping.MappingModel
 

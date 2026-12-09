@@ -5,9 +5,9 @@ import androidx.annotation.Nullable;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import org.signal.core.util.logging.Log;
-import org.signal.core.util.Base64;
-import org.signal.core.util.JsonUtils;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.core.util.Base64;
+import org.pirtch.core.util.JsonUtils;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;

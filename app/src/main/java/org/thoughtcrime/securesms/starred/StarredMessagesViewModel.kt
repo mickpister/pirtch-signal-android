@@ -10,8 +10,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.rx3.asFlow
 import kotlinx.coroutines.withContext
 import org.thoughtcrime.securesms.conversation.ConversationMessage
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.RxDatabaseObserver
-import org.thoughtcrime.securesms.database.SignalDatabase
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.recipients.Recipient
@@ -29,14 +29,14 @@ class StarredMessagesViewModel(
 
     return trigger.toObservable().asFlow()
       .map {
-        val messages = SignalDatabase.messages.getStarredMessages(threadId)
+        val messages = PirtchDatabase.messages.getStarredMessages(threadId)
         messages.map { record ->
           val incomingRecord = if (record is MmsMessageRecord && record.isOutgoing) {
             record.withIncomingType()
           } else {
             record
           }
-          val threadRecipient = SignalDatabase.threads.getRecipientForThreadId(record.threadId) ?: Recipient.UNKNOWN
+          val threadRecipient = PirtchDatabase.threads.getRecipientForThreadId(record.threadId) ?: Recipient.UNKNOWN
           ConversationMessage.ConversationMessageFactory.createWithUnresolvedData(
             AppDependencies.application,
             incomingRecord,
@@ -50,7 +50,7 @@ class StarredMessagesViewModel(
 
   suspend fun unstarMessage(messageId: Long) {
     withContext(Dispatchers.Default) {
-      SignalDatabase.messages.setStarred(messageId, false)
+      PirtchDatabase.messages.setStarred(messageId, false)
     }
   }
 

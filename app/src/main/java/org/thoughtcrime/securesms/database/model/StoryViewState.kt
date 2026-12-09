@@ -2,9 +2,9 @@ package org.thoughtcrime.securesms.database.model
 
 import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.schedulers.Schedulers
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.database.DatabaseObserver
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.recipients.Recipient
 
@@ -21,7 +21,7 @@ enum class StoryViewState {
     fun getForRecipientId(recipientId: RecipientId): Observable<StoryViewState> {
       if (recipientId == Recipient.self().id) {
         return Observable.fromCallable {
-          SignalDatabase.recipients.getDistributionListRecipientIds()
+          PirtchDatabase.recipients.getDistributionListRecipientIds()
         }.flatMap { ids ->
           Observable.combineLatest(ids.map { getState(it) }) { combined ->
             if (combined.isEmpty()) {
@@ -45,7 +45,7 @@ enum class StoryViewState {
     private fun getState(recipientId: RecipientId): Observable<StoryViewState> {
       return Observable.create<StoryViewState> { emitter ->
         fun refresh() {
-          emitter.onNext(SignalDatabase.messages.getStoryViewState(recipientId))
+          emitter.onNext(PirtchDatabase.messages.getStoryViewState(recipientId))
         }
 
         val storyObserver = DatabaseObserver.Observer {

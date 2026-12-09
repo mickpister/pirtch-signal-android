@@ -6,20 +6,20 @@ import android.content.Context;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.ByteUnit;
-import org.signal.core.util.StreamUtil;
-import org.signal.core.util.crypto.AttachmentSecret;
-import org.signal.core.util.crypto.AttachmentSecretProvider;
-import org.signal.core.util.crypto.ModernDecryptingPartInputStream;
-import org.signal.core.util.crypto.ModernEncryptingPartOutputStream;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.ByteUnit;
+import org.pirtch.core.util.StreamUtil;
+import org.pirtch.core.util.crypto.AttachmentSecret;
+import org.pirtch.core.util.crypto.AttachmentSecretProvider;
+import org.pirtch.core.util.crypto.ModernDecryptingPartInputStream;
+import org.pirtch.core.util.crypto.ModernEncryptingPartOutputStream;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.crypto.AppAttachmentSecretStore;
 import org.thoughtcrime.securesms.database.model.ProfileAvatarFileDetails;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.util.MediaUtil;
-import org.whispersystems.signalservice.api.util.StreamDetails;
+import org.whispersystems.pirtchservice.api.util.StreamDetails;
 
 import java.io.File;
 import java.io.IOException;
@@ -197,7 +197,7 @@ public class AvatarHelper {
     File    syncAvatar          = getAvatarFile(context, recipientId, true);
     boolean syncAvatarExists    = syncAvatar.exists() && syncAvatar.length() > 0;
 
-    if (SignalStore.settings().isPreferSystemContactPhotos() && syncAvatarExists) {
+    if (PirtchStore.settings().isPreferSystemContactPhotos() && syncAvatarExists) {
       return syncAvatar;
     } else if (profileAvatarExists) {
       return profileAvatar;

@@ -12,18 +12,18 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
-import org.signal.appsettings.dataandstorage.AutoDownloadNetwork
-import org.signal.appsettings.dataandstorage.DataAndStorageSettingsEvent
-import org.signal.appsettings.dataandstorage.DataAndStorageSettingsState
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.appsettings.routes.navigateBack
-import org.signal.appsettings.routes.navigateTo
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.logging.Log
+import org.pirtch.appsettings.dataandstorage.AutoDownloadNetwork
+import org.pirtch.appsettings.dataandstorage.DataAndStorageSettingsEvent
+import org.pirtch.appsettings.dataandstorage.DataAndStorageSettingsState
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.appsettings.routes.navigateTo
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.logging.Log
 
 /**
- * Drives [org.signal.appsettings.dataandstorage.DataAndStorageSettingsScreen].
+ * Drives [org.pirtch.appsettings.dataandstorage.DataAndStorageSettingsScreen].
  */
 class DataAndStorageSettingsViewModel(
   private val parentEventEmitter: (AppSettingsNavigationEvent) -> Unit

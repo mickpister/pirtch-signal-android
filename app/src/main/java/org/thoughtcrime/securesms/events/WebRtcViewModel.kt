@@ -1,6 +1,6 @@
 package org.thoughtcrime.securesms.events
 
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.signal.ringrtc.CallManager.CallEndReason
 import org.thoughtcrime.securesms.components.webrtc.BroadcastVideoSink
 import org.thoughtcrime.securesms.events.CallParticipant.Companion.createLocal
@@ -8,7 +8,7 @@ import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.service.webrtc.CallLinkDisconnectReason
 import org.thoughtcrime.securesms.service.webrtc.PendingParticipantCollection
 import org.thoughtcrime.securesms.service.webrtc.state.WebRtcServiceState
-import org.thoughtcrime.securesms.webrtc.audio.SignalAudioManager
+import org.thoughtcrime.securesms.webrtc.audio.PirtchAudioManager
 import org.webrtc.PeerConnection
 import java.util.Optional
 
@@ -119,8 +119,8 @@ class WebRtcViewModel(state: WebRtcServiceState) {
   val ringGroup: Boolean = state.getCallSetupState(state.callInfoState.activePeer?.callId).ringGroup
   val ringerRecipient: Recipient = state.getCallSetupState(state.callInfoState.activePeer?.callId).ringerRecipient
   val usesTelecom: Boolean = state.getCallSetupState(state.callInfoState.activePeer?.callId).usesTelecom
-  val activeDevice: SignalAudioManager.AudioDevice = state.localDeviceState.activeDevice
-  val availableDevices: Set<SignalAudioManager.AudioDevice> = state.localDeviceState.availableDevices
+  val activeDevice: PirtchAudioManager.AudioDevice = state.localDeviceState.activeDevice
+  val availableDevices: Set<PirtchAudioManager.AudioDevice> = state.localDeviceState.availableDevices
   val bluetoothPermissionDenied: Boolean = state.localDeviceState.bluetoothPermissionDenied
   val microphoneSilencedTimestamp: Long = state.localDeviceState.microphoneSilencedTimestamp
   val isAudioDeviceChangePending: Boolean = state.localDeviceState.isAudioDeviceChangePending

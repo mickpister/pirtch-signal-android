@@ -15,9 +15,9 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.models.recipients.RecipientId
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.mms.OutgoingMessage
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
@@ -40,11 +40,11 @@ class CollapsingMessagesTests {
 
   @Before
   fun setUp() {
-    message = SignalDatabase.messages
-    thread = SignalDatabase.threads
+    message = PirtchDatabase.messages
+    thread = PirtchDatabase.threads
 
     alice = recipients.createRecipient("Alice Android")
-    aliceThread = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(alice))
+    aliceThread = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(alice))
     bob = recipients.createRecipient("Bob Android")
   }
 

@@ -31,9 +31,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
-import org.signal.core.ui.compose.AllNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.theme.SignalTheme
+import org.pirtch.core.ui.compose.AllNightPreviews
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.events.CallParticipant
 import org.thoughtcrime.securesms.recipients.Recipient
@@ -142,7 +142,7 @@ private fun WaitingToBeLetInBar(
       .widthIn(max = CallScreenMetrics.SheetMaxWidth)
       .fillMaxWidth()
       .background(
-        color = SignalTheme.colors.colorSurface1,
+        color = PirtchTheme.colors.colorSurface1,
         shape = MaterialTheme.shapes.medium
       )
       .padding(horizontal = 16.dp, vertical = 13.dp)

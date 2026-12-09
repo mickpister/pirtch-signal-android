@@ -6,11 +6,11 @@
 package org.thoughtcrime.securesms.avatar.text
 
 import org.junit.Test
-import org.signal.core.ui.SignalLayoutStressTest
+import org.pirtch.core.ui.PirtchLayoutStressTest
 import org.thoughtcrime.securesms.avatar.Avatar
 import org.thoughtcrime.securesms.avatar.Avatars
 
-class TextAvatarCreationLayoutTest : SignalLayoutStressTest() {
+class TextAvatarCreationLayoutTest : PirtchLayoutStressTest() {
 
   private val avatar = Avatar.Text("WWW", Avatars.colors[2], Avatar.DatabaseId.NotSet)
 

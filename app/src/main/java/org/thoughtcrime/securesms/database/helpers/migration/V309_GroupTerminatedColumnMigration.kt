@@ -8,7 +8,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * admin who terminated the group, -1 if unknown, 0 if not terminated.
  */
 @Suppress("ClassName")
-object V309_GroupTerminatedColumnMigration : SignalDatabaseMigration {
+object V309_GroupTerminatedColumnMigration : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("ALTER TABLE groups ADD COLUMN terminated_by INTEGER DEFAULT 0")
   }

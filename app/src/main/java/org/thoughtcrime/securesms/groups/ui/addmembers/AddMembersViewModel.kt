@@ -14,10 +14,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.signal.core.models.recipients.RecipientId
-import org.signal.remoteconfig.SelectionLimits
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.remoteconfig.SelectionLimits
 import org.thoughtcrime.securesms.contacts.SelectedContact
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.GroupRecord
 import org.thoughtcrime.securesms.groups.GroupId
 import org.thoughtcrime.securesms.groups.ui.addmembers.AddMembersUiState.UserMessage
@@ -33,7 +33,7 @@ class AddMembersViewModel(
   selectionLimits: SelectionLimits
 ) : ViewModel() {
 
-  private val group: GroupRecord = SignalDatabase.groups.requireGroup(groupId)
+  private val group: GroupRecord = PirtchDatabase.groups.requireGroup(groupId)
 
   private val internalUiState = MutableStateFlow(
     AddMembersUiState(

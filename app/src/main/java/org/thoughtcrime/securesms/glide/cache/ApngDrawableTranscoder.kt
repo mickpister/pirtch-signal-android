@@ -5,8 +5,8 @@ import com.bumptech.glide.load.Options
 import com.bumptech.glide.load.engine.Resource
 import com.bumptech.glide.load.resource.drawable.DrawableResource
 import com.bumptech.glide.load.resource.transcode.ResourceTranscoder
-import org.signal.apng.ApngDecoder
-import org.signal.apng.ApngDrawable
+import org.pirtch.apng.ApngDecoder
+import org.pirtch.apng.ApngDrawable
 
 class ApngDrawableTranscoder : ResourceTranscoder<ApngDecoder, Drawable> {
   override fun transcode(toTranscode: Resource<ApngDecoder>, options: Options): Resource<Drawable> {

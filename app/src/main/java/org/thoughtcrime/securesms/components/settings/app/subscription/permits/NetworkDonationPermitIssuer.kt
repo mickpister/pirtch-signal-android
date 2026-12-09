@@ -8,13 +8,13 @@ package org.thoughtcrime.securesms.components.settings.app.subscription.permits
 import arrow.core.Either
 import arrow.core.left
 import arrow.core.right
-import org.signal.donations.permits.DonationPermitError
-import org.signal.donations.permits.DonationPermitIssuer
+import org.pirtch.donations.permits.DonationPermitError
+import org.pirtch.donations.permits.DonationPermitIssuer
 import org.signal.libsignal.net.RequestResult
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 
 /**
- * [DonationPermitIssuer] backed by [org.whispersystems.signalservice.api.donations.DonationsApi], translating a
+ * [DonationPermitIssuer] backed by [org.whispersystems.pirtchservice.api.donations.DonationsApi], translating a
  * non-success [RequestResult] into a [DonationPermitError].
  */
 object NetworkDonationPermitIssuer : DonationPermitIssuer {

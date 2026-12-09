@@ -8,21 +8,21 @@ import android.util.DisplayMetrics
 import androidx.core.app.NotificationManagerCompat
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
-import org.signal.core.ui.getWindowSizeClass
-import org.signal.core.util.BidiUtil
-import org.signal.core.util.DeviceProperties
-import org.signal.core.util.DiskUtil
-import org.signal.core.util.FontUtil.canRenderEmojiAtFontSize
-import org.signal.core.util.ScreenDensity
-import org.signal.core.util.ServiceUtil
-import org.signal.core.util.Util
-import org.signal.core.util.bytes
-import org.signal.core.util.getAnimationScale
-import org.signal.core.util.roundedString
-import org.signal.emoji.EmojiFiles.Version.Companion.readVersion
+import org.pirtch.core.ui.getWindowSizeClass
+import org.pirtch.core.util.BidiUtil
+import org.pirtch.core.util.DeviceProperties
+import org.pirtch.core.util.DiskUtil
+import org.pirtch.core.util.FontUtil.canRenderEmojiAtFontSize
+import org.pirtch.core.util.ScreenDensity
+import org.pirtch.core.util.ServiceUtil
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.bytes
+import org.pirtch.core.util.getAnimationScale
+import org.pirtch.core.util.roundedString
+import org.pirtch.emoji.EmojiFiles.Version.Companion.readVersion
 import org.thoughtcrime.securesms.BuildConfig
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.net.StandardUserAgentInterceptor
 import org.thoughtcrime.securesms.notifications.SlowNotificationHeuristics.isHavingDelayedNotifications
 import org.thoughtcrime.securesms.recipients.Recipient.Companion.self
@@ -61,23 +61,23 @@ class LogSectionSystemInfo : LogSection {
       MemInfo           : ${getMemoryInfo(context)}
       Disk Space        : ${getDiskSpaceInfo(context)}
       OS Host           : ${Build.HOST}
-      RecipientId       : ${if (SignalStore.registration.isRegistrationComplete) self().id else "N/A"}
+      RecipientId       : ${if (PirtchStore.registration.isRegistrationComplete) self().id else "N/A"}
       ACI               : ${getCensoredAci()}
-      Device ID         : ${SignalStore.account.deviceId}
-      Censored          : ${AppDependencies.signalServiceNetworkAccess.isCensored()}
+      Device ID         : ${PirtchStore.account.deviceId}
+      Censored          : ${AppDependencies.pirtchServiceNetworkAccess.isCensored()}
       Network Status    : ${NetworkUtil.getNetworkStatus(context)}
       Play Services     : ${getPlayServicesString(context)}
-      FCM               : ${SignalStore.account.fcmEnabled}
+      FCM               : ${PirtchStore.account.fcmEnabled}
       Locale            : ${Locale.getDefault()}
-      Linked Devices    : ${SignalStore.account.isMultiDevice}
-      First Version     : ${SignalStore.misc.firstInstallVersion}
+      Linked Devices    : ${PirtchStore.account.isMultiDevice}
+      First Version     : ${PirtchStore.misc.firstInstallVersion}
       Days Installed    : ${getDaysSinceFirstInstalled(context)}
       Last Registration : ${getTimeRegistered()}
       Build Variant     : ${BuildConfig.BUILD_DISTRIBUTION_TYPE}${BuildConfig.BUILD_ENVIRONMENT_TYPE}${BuildConfig.BUILD_VARIANT_TYPE}
       Emoji Version     : ${getEmojiVersionString(context)}
       RenderBigEmoji    : ${canRenderEmojiAtFontSize(1024f)}
       DontKeepActivities: ${getDontKeepActivities(context)}
-      Server Time Offset: ${SignalStore.misc.lastKnownServerTimeOffset} ms (last updated: ${SignalStore.misc.lastKnownServerTimeOffsetUpdateTime})
+      Server Time Offset: ${PirtchStore.misc.lastKnownServerTimeOffset} ms (last updated: ${PirtchStore.misc.lastKnownServerTimeOffsetUpdateTime})
       Telecom           : $telecomSupported
       User-Agent        : ${StandardUserAgentInterceptor.USER_AGENT}
       SlowNotifications : ${isHavingDelayedNotifications()}
@@ -178,7 +178,7 @@ class LogSectionSystemInfo : LogSection {
   }
 
   private fun getCensoredAci(): String {
-    val aci = SignalStore.account.aci
+    val aci = PirtchStore.account.aci
 
     if (aci != null) {
       val aciString = aci.toString()
@@ -200,11 +200,11 @@ class LogSectionSystemInfo : LogSection {
   }
 
   private fun getTimeRegistered(): String {
-    if (SignalStore.account.registeredAtTimestamp <= 0) {
+    if (PirtchStore.account.registeredAtTimestamp <= 0) {
       return "Unknown"
     }
 
-    val timeSince = (System.currentTimeMillis() - SignalStore.account.registeredAtTimestamp).milliseconds
+    val timeSince = (System.currentTimeMillis() - PirtchStore.account.registeredAtTimestamp).milliseconds
 
     return if (timeSince < 1.hours) {
       "< 1 hour ago"

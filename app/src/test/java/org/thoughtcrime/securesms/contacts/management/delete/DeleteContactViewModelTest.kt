@@ -29,11 +29,11 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.signal.contactmanagement.delete.DeleteContactAction
-import org.signal.contactmanagement.delete.DeleteContactEvent
-import org.signal.contactmanagement.delete.DeleteContactState.Dialog
-import org.signal.contactmanagement.delete.DeleteContactState.Stage
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.contactmanagement.delete.DeleteContactAction
+import org.pirtch.contactmanagement.delete.DeleteContactEvent
+import org.pirtch.contactmanagement.delete.DeleteContactState.Dialog
+import org.pirtch.contactmanagement.delete.DeleteContactState.Stage
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.contacts.management.ContactsManagementRepository
 import org.thoughtcrime.securesms.contacts.management.ContactsManagementRepository.DeleteEligibility
 import org.thoughtcrime.securesms.contacts.management.ContactsManagementRepository.DeleteResult

@@ -8,7 +8,7 @@ import android.view.ViewGroup
 import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
-import org.signal.core.ui.FixedRoundedCornerBottomSheetDialogFragment
+import org.pirtch.core.ui.FixedRoundedCornerBottomSheetDialogFragment
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.stories.viewer.page.StoryViewerPageViewModel
 import kotlin.math.roundToInt
@@ -19,7 +19,7 @@ import kotlin.math.roundToInt
 class StoryViewsBottomSheetDialogFragment : FixedRoundedCornerBottomSheetDialogFragment() {
 
   override val themeResId: Int
-    get() = R.style.Widget_Signal_FixedRoundedCorners_Stories
+    get() = R.style.Widget_Pirtch_FixedRoundedCorners_Stories
 
   override val peekHeightPercentage: Float = 1f
 

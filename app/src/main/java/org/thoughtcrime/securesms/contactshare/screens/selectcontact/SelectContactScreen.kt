@@ -74,15 +74,15 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import kotlinx.coroutines.flow.flowOf
-import org.signal.contacts.SystemContactsRepository
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.fonts.SignalSymbols
-import org.signal.core.ui.permissions.PermissionDeniedSheet
-import org.signal.glide.compose.GlideImage
+import org.pirtch.contacts.SystemContactsRepository
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.fonts.PirtchSymbols
+import org.pirtch.core.ui.permissions.PermissionDeniedSheet
+import org.pirtch.glide.compose.GlideImage
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.avatar.AvatarImage
 import org.thoughtcrime.securesms.avatar.fallback.FallbackAvatar
@@ -91,14 +91,14 @@ import org.thoughtcrime.securesms.contacts.index.ContactDisplayName
 import org.thoughtcrime.securesms.contacts.index.ContactIndexRecord
 import org.thoughtcrime.securesms.contacts.index.ContactIndexType
 import org.thoughtcrime.securesms.conversation.colors.AvatarColor
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 private val ROW_HEIGHT = 64.dp
 private val SECTION_HEADER_HEIGHT = 52.dp
 private val AVATAR_SIZE = 40.dp
 private val ROW_START_PADDING = 24.dp
 private val AVATAR_TO_NAME_GAP = 16.dp
-private val SIGNAL_BADGE_SIZE = 16.dp
+private val PIRTCH_BADGE_SIZE = 16.dp
 private val SEARCH_CORNER_RADIUS = 32.dp
 private val FULL_SCREEN_PROMPT_ICON_SIZE = 72.dp
 private val CARD_PROMPT_ICON_SIZE = 64.dp
@@ -166,7 +166,7 @@ fun SelectContactScreen(
   if (state.showPermissionDeniedSheet) {
     PermissionDeniedSheet(
       titleRes = R.string.SelectContactScreen__allow_access_to_contacts,
-      subtitleRes = R.string.SelectContactScreen__to_find_people_you_know_on_signal,
+      subtitleRes = R.string.SelectContactScreen__to_find_people_you_know_on_pirtch,
       onDismiss = { onEvent(SelectContactEvent.PermissionDeniedSheetDismissed) }
     )
   }
@@ -348,7 +348,7 @@ private fun ContactRow(
         painter = painterResource(R.drawable.symbol_person_circle_compat_16),
         contentDescription = stringResource(R.string.SelectContactScreen__in_your_contacts),
         tint = MaterialTheme.colorScheme.onSurface,
-        modifier = Modifier.size(SIGNAL_BADGE_SIZE)
+        modifier = Modifier.size(PIRTCH_BADGE_SIZE)
       )
     }
   }
@@ -464,7 +464,7 @@ private fun ContactsAccessPromptContent(
   Spacer(modifier = Modifier.height(iconToTitleGap))
 
   Text(
-    text = stringResource(R.string.SelectContactScreen__find_people_you_know_on_signal),
+    text = stringResource(R.string.SelectContactScreen__find_people_you_know_on_pirtch),
     style = MaterialTheme.typography.bodyLarge,
     color = MaterialTheme.colorScheme.onSurface,
     textAlign = TextAlign.Center
@@ -510,10 +510,10 @@ private fun OpenSystemContactPickerButton(onClick: () -> Unit) {
       .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 12.dp)
   ) {
     Text(
-      text = SignalSymbols.signalSymbolText(
+      text = PirtchSymbols.pirtchSymbolText(
         text = stringResource(R.string.SelectContactScreen__open_phone_contacts),
-        glyphStart = SignalSymbols.Glyph.PERSON,
-        glyphStartWeight = SignalSymbols.Weight.BOLD
+        glyphStart = PirtchSymbols.Glyph.PERSON,
+        glyphStartWeight = PirtchSymbols.Weight.BOLD
       )
     )
   }
@@ -643,7 +643,7 @@ private fun previewContact(
     section = name.take(1),
     displayName = name,
     recipientId = if (type != ContactIndexType.SYSTEM_ONLY) RecipientId.from(position) else null,
-    lookupKey = if (type != ContactIndexType.SIGNAL_ONLY) "lookup-$position" else null,
+    lookupKey = if (type != ContactIndexType.PIRTCH_ONLY) "lookup-$position" else null,
     contactId = null,
     hasPersonalName = hasPersonalName,
     isOrgOnly = isOrgOnly,
@@ -655,7 +655,7 @@ private val PREVIEW_ROWS = listOf(
   SelectContactRow.Header("A", position = 1),
   SelectContactRow.Contact(previewContact(1, "Andrew Bell")),
   SelectContactRow.Contact(previewContact(2, "Abby Franklin", ContactIndexType.BOTH)),
-  SelectContactRow.Contact(previewContact(3, "Anna Morris", ContactIndexType.SIGNAL_ONLY)),
+  SelectContactRow.Contact(previewContact(3, "Anna Morris", ContactIndexType.PIRTCH_ONLY)),
   SelectContactRow.Header("C", position = 4),
   SelectContactRow.Contact(previewContact(4, "Casey Fields", ContactIndexType.BOTH)),
   SelectContactRow.Header("#", position = 5),

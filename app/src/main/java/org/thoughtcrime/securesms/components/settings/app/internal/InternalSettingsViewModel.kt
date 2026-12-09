@@ -5,7 +5,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import io.reactivex.rxjava3.core.Observable
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.remoteconfig.RemoteConfig
 import org.signal.ringrtc.CallManager
 import org.thoughtcrime.securesms.components.settings.DividerPreference
 import org.thoughtcrime.securesms.components.settings.PreferenceModel
@@ -13,7 +13,7 @@ import org.thoughtcrime.securesms.components.settings.SectionHeaderPreference
 import org.thoughtcrime.securesms.database.model.RemoteMegaphoneRecord
 import org.thoughtcrime.securesms.jobs.StoryOnboardingDownloadJob
 import org.thoughtcrime.securesms.keyvalue.InternalValues
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.stories.Stories
 import org.thoughtcrime.securesms.util.adapter.mapping.MappingModel
@@ -22,7 +22,7 @@ import org.thoughtcrime.securesms.util.livedata.Store
 import java.util.Locale
 
 class InternalSettingsViewModel(private val repository: InternalSettingsRepository) : ViewModel() {
-  private val preferenceDataStore = SignalStore.getPreferenceDataStore()
+  private val preferenceDataStore = PirtchStore.getPreferenceDataStore()
 
   private val store = Store(getState())
 
@@ -31,7 +31,7 @@ class InternalSettingsViewModel(private val repository: InternalSettingsReposito
       store.update { it.copy(emojiVersion = version) }
     }
 
-    val pendingOneTimeDonation: Observable<Boolean> = SignalStore.inAppPayments.observablePendingOneTimeDonation
+    val pendingOneTimeDonation: Observable<Boolean> = PirtchStore.inAppPayments.observablePendingOneTimeDonation
       .distinctUntilChanged()
       .map { it.isPresent }
 
@@ -78,7 +78,7 @@ class InternalSettingsViewModel(private val repository: InternalSettingsReposito
   }
 
   fun resetPnpInitializedState() {
-    SignalStore.misc.hasPniInitializedDevices = false
+    PirtchStore.misc.hasPniInitializedDevices = false
     refresh()
   }
 
@@ -193,7 +193,7 @@ class InternalSettingsViewModel(private val repository: InternalSettingsReposito
   }
 
   fun setUseConversationItemV2Media(enabled: Boolean) {
-    SignalStore.internal.useConversationItemV2Media = enabled
+    PirtchStore.internal.useConversationItemV2Media = enabled
     refresh()
   }
 
@@ -258,46 +258,46 @@ class InternalSettingsViewModel(private val repository: InternalSettingsReposito
   }
 
   private fun getState() = InternalSettingsState(
-    seeMoreUserDetails = SignalStore.internal.recipientDetails,
-    shakeToReport = SignalStore.internal.shakeToReport,
-    showArchiveStateHint = SignalStore.internal.showArchiveStateHint,
-    gv2forceInvites = SignalStore.internal.gv2ForceInvites,
-    gv2ignoreP2PChanges = SignalStore.internal.gv2IgnoreP2PChanges,
-    allowCensorshipSetting = SignalStore.internal.allowChangingCensorshipSetting,
-    callingServer = SignalStore.internal.groupCallingServer,
-    callingDataMode = SignalStore.internal.callingDataMode,
-    callingUseTelecom = SignalStore.internal.callingUseTelecom,
-    callingSetAudioConfig = SignalStore.internal.callingSetAudioConfig,
-    callingUseOboeAdm = SignalStore.internal.callingUseOboeAdm,
-    callingUseSoftwareAec = SignalStore.internal.callingUseSoftwareAec,
-    callingUseSoftwareNs = SignalStore.internal.callingUseSoftwareNs,
-    callingUseInputLowLatency = SignalStore.internal.callingUseInputLowLatency,
-    callingUseInputVoiceComm = SignalStore.internal.callingUseInputVoiceComm,
-    callingSetVideoConfig = SignalStore.internal.callingSetVideoConfig,
-    callingUseHardwareVp9Encode = SignalStore.internal.callingUseHardwareVp9Encode,
-    callingUseHardwareVp9Decode = SignalStore.internal.callingUseHardwareVp9Decode,
-    callingUseSoftwareVp9Encode = SignalStore.internal.callingUseSoftwareVp9Encode,
-    callingUseSoftwareVp9Decode = SignalStore.internal.callingUseSoftwareVp9Decode,
-    callingUseHardwareH265Encode = SignalStore.internal.callingUseHardwareH265Encode,
-    callingUseHardwareH265Decode = SignalStore.internal.callingUseHardwareH265Decode,
-    callingEnableSvc = SignalStore.internal.callingEnableSvc,
-    callingStatsIntervalSecs = SignalStore.internal.callingStatsIntervalSecs,
-    callingMinimumCaptureFps = SignalStore.internal.callingMinimumCaptureFps,
-    useBuiltInEmojiSet = SignalStore.internal.forceBuiltInEmoji,
+    seeMoreUserDetails = PirtchStore.internal.recipientDetails,
+    shakeToReport = PirtchStore.internal.shakeToReport,
+    showArchiveStateHint = PirtchStore.internal.showArchiveStateHint,
+    gv2forceInvites = PirtchStore.internal.gv2ForceInvites,
+    gv2ignoreP2PChanges = PirtchStore.internal.gv2IgnoreP2PChanges,
+    allowCensorshipSetting = PirtchStore.internal.allowChangingCensorshipSetting,
+    callingServer = PirtchStore.internal.groupCallingServer,
+    callingDataMode = PirtchStore.internal.callingDataMode,
+    callingUseTelecom = PirtchStore.internal.callingUseTelecom,
+    callingSetAudioConfig = PirtchStore.internal.callingSetAudioConfig,
+    callingUseOboeAdm = PirtchStore.internal.callingUseOboeAdm,
+    callingUseSoftwareAec = PirtchStore.internal.callingUseSoftwareAec,
+    callingUseSoftwareNs = PirtchStore.internal.callingUseSoftwareNs,
+    callingUseInputLowLatency = PirtchStore.internal.callingUseInputLowLatency,
+    callingUseInputVoiceComm = PirtchStore.internal.callingUseInputVoiceComm,
+    callingSetVideoConfig = PirtchStore.internal.callingSetVideoConfig,
+    callingUseHardwareVp9Encode = PirtchStore.internal.callingUseHardwareVp9Encode,
+    callingUseHardwareVp9Decode = PirtchStore.internal.callingUseHardwareVp9Decode,
+    callingUseSoftwareVp9Encode = PirtchStore.internal.callingUseSoftwareVp9Encode,
+    callingUseSoftwareVp9Decode = PirtchStore.internal.callingUseSoftwareVp9Decode,
+    callingUseHardwareH265Encode = PirtchStore.internal.callingUseHardwareH265Encode,
+    callingUseHardwareH265Decode = PirtchStore.internal.callingUseHardwareH265Decode,
+    callingEnableSvc = PirtchStore.internal.callingEnableSvc,
+    callingStatsIntervalSecs = PirtchStore.internal.callingStatsIntervalSecs,
+    callingMinimumCaptureFps = PirtchStore.internal.callingMinimumCaptureFps,
+    useBuiltInEmojiSet = PirtchStore.internal.forceBuiltInEmoji,
     emojiVersion = null,
-    removeSenderKeyMinimium = SignalStore.internal.removeSenderKeyMinimum,
-    delayResends = SignalStore.internal.delayResends,
-    disableStorageService = SignalStore.internal.storageServiceDisabled,
-    canClearOnboardingState = SignalStore.story.hasDownloadedOnboardingStory && Stories.isFeatureEnabled(),
-    pnpInitialized = SignalStore.misc.hasPniInitializedDevices,
-    useConversationItemV2ForMedia = SignalStore.internal.useConversationItemV2Media,
-    hasPendingOneTimeDonation = SignalStore.inAppPayments.getPendingOneTimeDonation() != null,
+    removeSenderKeyMinimium = PirtchStore.internal.removeSenderKeyMinimum,
+    delayResends = PirtchStore.internal.delayResends,
+    disableStorageService = PirtchStore.internal.storageServiceDisabled,
+    canClearOnboardingState = PirtchStore.story.hasDownloadedOnboardingStory && Stories.isFeatureEnabled(),
+    pnpInitialized = PirtchStore.misc.hasPniInitializedDevices,
+    useConversationItemV2ForMedia = PirtchStore.internal.useConversationItemV2Media,
+    hasPendingOneTimeDonation = PirtchStore.inAppPayments.getPendingOneTimeDonation() != null,
     disableInternalUser = RemoteConfig.internalUserDisabled
   )
 
   fun onClearOnboardingState() {
-    SignalStore.story.hasDownloadedOnboardingStory = false
-    SignalStore.story.userHasViewedOnboardingStory = false
+    PirtchStore.story.hasDownloadedOnboardingStory = false
+    PirtchStore.story.userHasViewedOnboardingStory = false
     Stories.onStorySettingsChanged(Recipient.self().id)
     refresh()
     StoryOnboardingDownloadJob.enqueueIfNeeded()

@@ -12,7 +12,7 @@
         android:layout_height="2dp"
         android:layout_gravity="center_horizontal"
         android:layout_marginTop="16dp"
-        android:background="@color/signal_icon_tint_tab_unselected" />
+        android:background="@color/pirtch_icon_tint_tab_unselected" />
 
     <TextView
         android:id="@+id/title"
@@ -21,7 +21,7 @@
         android:layout_marginTop="13dp"
         android:gravity="center"
         android:text="@string/MultiselectForwardFragment__forward_to"
-        android:textAppearance="@style/TextAppearance.Signal.Body1.Bold" />
+        android:textAppearance="@style/TextAppearance.Pirtch.Body1.Bold" />
 
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/multiselect_container"

@@ -6,15 +6,15 @@
 package org.thoughtcrime.securesms.mediaviewer
 
 import android.content.Context
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.logTime
-import org.signal.core.util.logging.Log
-import org.signal.mediaviewer.MediaViewerItem
-import org.signal.paging.PagedDataSource
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.logTime
+import org.pirtch.core.util.logging.Log
+import org.pirtch.mediaviewer.MediaViewerItem
+import org.pirtch.paging.PagedDataSource
 import org.thoughtcrime.securesms.database.AttachmentTable
 import org.thoughtcrime.securesms.database.MediaTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.mms.PartAuthority
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.DateUtils
@@ -40,7 +40,7 @@ class MediaViewerPagedDataSource(
       return primed
     }
     return logTime(TAG, "size(), thread $threadId", decimalPlaces = 2) {
-      SignalDatabase.media.getViewableGalleryMediaCountForThread(threadId)
+      PirtchDatabase.media.getViewableGalleryMediaCountForThread(threadId)
     }
   }
 
@@ -50,7 +50,7 @@ class MediaViewerPagedDataSource(
     val end = start + length
     val offset = if (leftIsRecent) start else totalSize - end
 
-    val records = SignalDatabase.media.getViewableGalleryMediaForThread(threadId, sorting, limit = end - start, offset = offset)
+    val records = PirtchDatabase.media.getViewableGalleryMediaForThread(threadId, sorting, limit = end - start, offset = offset)
     stopwatch.split("query")
 
     val items = records.mapNotNull { it.toMediaViewerItem(context) }
@@ -67,7 +67,7 @@ class MediaViewerPagedDataSource(
 
   override fun load(key: AttachmentId): MediaViewerItem? {
     return logTime(TAG, "load($key), thread $threadId", decimalPlaces = 2) {
-      SignalDatabase.media.getViewableGalleryMediaForAttachment(threadId, key.id)?.toMediaViewerItem(context)
+      PirtchDatabase.media.getViewableGalleryMediaForAttachment(threadId, key.id)?.toMediaViewerItem(context)
     }
   }
 
@@ -79,7 +79,7 @@ class MediaViewerPagedDataSource(
    */
   fun findDisplayIndex(attachmentId: AttachmentId): Int {
     val positionAndCount = logTime(TAG, "findDisplayIndex($attachmentId), thread $threadId", decimalPlaces = 2) {
-      SignalDatabase.media.getViewableGalleryMediaPositionAndCount(threadId, sorting, attachmentId.id)
+      PirtchDatabase.media.getViewableGalleryMediaPositionAndCount(threadId, sorting, attachmentId.id)
     } ?: return -1
 
     primedCount.set(positionAndCount.count)
@@ -94,7 +94,7 @@ class MediaViewerPagedDataSource(
   /** Whether the attachment is still part of the viewable gallery. */
   fun isStillViewable(attachmentId: AttachmentId): Boolean {
     return logTime(TAG, "isStillViewable($attachmentId), thread $threadId", decimalPlaces = 2) {
-      SignalDatabase.media.getViewableGalleryMediaForAttachment(threadId, attachmentId.id) != null
+      PirtchDatabase.media.getViewableGalleryMediaForAttachment(threadId, attachmentId.id) != null
     }
   }
 

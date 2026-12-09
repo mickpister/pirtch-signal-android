@@ -7,19 +7,19 @@ import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 import androidx.annotation.WorkerThread;
 
-import org.signal.core.models.ServiceId;
-import org.signal.core.models.ServiceId.ACI;
-import org.signal.core.models.ServiceId.PNI;
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.StreamUtil;
-import org.signal.core.util.groups.GroupAlreadyExistsException;
-import org.signal.core.util.groups.GroupChangeBusyException;
-import org.signal.core.util.groups.GroupChangeFailedException;
-import org.signal.core.util.groups.GroupInsufficientRightsException;
-import org.signal.core.util.groups.GroupJoinAlreadyAMemberException;
-import org.signal.core.util.groups.GroupNotAMemberException;
-import org.signal.core.util.groups.MembershipNotSuitableForV2Exception;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.ServiceId;
+import org.pirtch.core.models.ServiceId.ACI;
+import org.pirtch.core.models.ServiceId.PNI;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.StreamUtil;
+import org.pirtch.core.util.groups.GroupAlreadyExistsException;
+import org.pirtch.core.util.groups.GroupChangeBusyException;
+import org.pirtch.core.util.groups.GroupChangeFailedException;
+import org.pirtch.core.util.groups.GroupInsufficientRightsException;
+import org.pirtch.core.util.groups.GroupJoinAlreadyAMemberException;
+import org.pirtch.core.util.groups.GroupNotAMemberException;
+import org.pirtch.core.util.groups.MembershipNotSuitableForV2Exception;
+import org.pirtch.core.util.logging.Log;
 import org.signal.libsignal.zkgroup.InvalidInputException;
 import org.signal.libsignal.zkgroup.VerificationFailedException;
 import org.signal.libsignal.zkgroup.groups.ClientZkGroupCipher;
@@ -28,21 +28,21 @@ import org.signal.libsignal.zkgroup.groups.GroupSecretParams;
 import org.signal.libsignal.zkgroup.groups.UuidCiphertext;
 import org.signal.libsignal.zkgroup.profiles.ExpiringProfileKeyCredential;
 import org.signal.libsignal.zkgroup.profiles.ProfileKey;
-import org.signal.network.exceptions.NonSuccessfulResponseCodeException;
-import org.signal.storageservice.storage.protos.groups.AccessControl;
-import org.signal.storageservice.storage.protos.groups.ExternalGroupCredential;
-import org.signal.storageservice.storage.protos.groups.GroupChange;
-import org.signal.storageservice.storage.protos.groups.GroupChangeResponse;
-import org.signal.storageservice.storage.protos.groups.Member;
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroup;
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroupChange;
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroupJoinInfo;
-import org.signal.storageservice.storage.protos.groups.local.DecryptedMember;
-import org.signal.storageservice.storage.protos.groups.local.DecryptedPendingMember;
-import org.signal.storageservice.storage.protos.groups.local.DecryptedRequestingMember;
+import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException;
+import org.pirtch.storageservice.storage.protos.groups.AccessControl;
+import org.pirtch.storageservice.storage.protos.groups.ExternalGroupCredential;
+import org.pirtch.storageservice.storage.protos.groups.GroupChange;
+import org.pirtch.storageservice.storage.protos.groups.GroupChangeResponse;
+import org.pirtch.storageservice.storage.protos.groups.Member;
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup;
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroupChange;
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroupJoinInfo;
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedMember;
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedPendingMember;
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedRequestingMember;
 import org.thoughtcrime.securesms.crypto.ProfileKeyUtil;
 import org.thoughtcrime.securesms.database.GroupTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.ThreadTable;
 import org.thoughtcrime.securesms.database.model.GroupRecord;
 import org.thoughtcrime.securesms.database.model.databaseprotos.GV2UpdateDescription;
@@ -59,7 +59,7 @@ import org.thoughtcrime.securesms.jobs.DeleteThreadMessagesJob;
 import org.thoughtcrime.securesms.jobs.ProfileUploadJob;
 import org.thoughtcrime.securesms.jobs.PushGroupSilentUpdateSendJob;
 import org.thoughtcrime.securesms.jobs.RequestGroupV2InfoJob;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.mms.MmsException;
 import org.thoughtcrime.securesms.mms.OutgoingMessage;
 import org.thoughtcrime.securesms.profiles.AvatarHelper;
@@ -68,26 +68,26 @@ import org.thoughtcrime.securesms.recipients.RecipientIds;
 import org.thoughtcrime.securesms.sms.MessageSender;
 import org.thoughtcrime.securesms.storage.StorageSyncHelper;
 import org.thoughtcrime.securesms.util.ProfileUtil;
-import org.whispersystems.signalservice.api.groupsv2.DecryptChangeVerificationMode;
-import org.whispersystems.signalservice.api.groupsv2.DecryptedGroupExtensions;
-import org.whispersystems.signalservice.api.groupsv2.DecryptedGroupResponse;
-import org.whispersystems.signalservice.api.groupsv2.DecryptedGroupUtil;
-import org.whispersystems.signalservice.api.groupsv2.GroupCandidate;
-import org.whispersystems.signalservice.api.groupsv2.GroupChangeReconstruct;
-import org.whispersystems.signalservice.api.groupsv2.GroupChangeUtil;
-import org.whispersystems.signalservice.api.groupsv2.GroupLinkNotActiveException;
-import org.whispersystems.signalservice.api.groupsv2.GroupsV2Api;
-import org.whispersystems.signalservice.api.groupsv2.GroupsV2Operations;
-import org.whispersystems.signalservice.api.groupsv2.InvalidGroupStateException;
-import org.whispersystems.signalservice.api.groupsv2.NotAbleToApplyGroupV2ChangeException;
-import org.whispersystems.signalservice.api.groupsv2.ReceivedGroupSendEndorsements;
-import org.whispersystems.signalservice.api.push.ServiceIds;
-import org.whispersystems.signalservice.api.push.exceptions.AuthorizationFailedException;
-import org.whispersystems.signalservice.api.push.exceptions.ConflictException;
-import org.whispersystems.signalservice.internal.push.GroupContextV2;
-import org.whispersystems.signalservice.internal.push.exceptions.GroupExistsException;
-import org.whispersystems.signalservice.internal.push.exceptions.GroupPatchNotAcceptedException;
-import org.whispersystems.signalservice.internal.push.exceptions.NotInGroupException;
+import org.whispersystems.pirtchservice.api.groupsv2.DecryptChangeVerificationMode;
+import org.whispersystems.pirtchservice.api.groupsv2.DecryptedGroupExtensions;
+import org.whispersystems.pirtchservice.api.groupsv2.DecryptedGroupResponse;
+import org.whispersystems.pirtchservice.api.groupsv2.DecryptedGroupUtil;
+import org.whispersystems.pirtchservice.api.groupsv2.GroupCandidate;
+import org.whispersystems.pirtchservice.api.groupsv2.GroupChangeReconstruct;
+import org.whispersystems.pirtchservice.api.groupsv2.GroupChangeUtil;
+import org.whispersystems.pirtchservice.api.groupsv2.GroupLinkNotActiveException;
+import org.whispersystems.pirtchservice.api.groupsv2.GroupsV2Api;
+import org.whispersystems.pirtchservice.api.groupsv2.GroupsV2Operations;
+import org.whispersystems.pirtchservice.api.groupsv2.InvalidGroupStateException;
+import org.whispersystems.pirtchservice.api.groupsv2.NotAbleToApplyGroupV2ChangeException;
+import org.whispersystems.pirtchservice.api.groupsv2.ReceivedGroupSendEndorsements;
+import org.whispersystems.pirtchservice.api.push.ServiceIds;
+import org.whispersystems.pirtchservice.api.push.exceptions.AuthorizationFailedException;
+import org.whispersystems.pirtchservice.api.push.exceptions.ConflictException;
+import org.whispersystems.pirtchservice.internal.push.GroupContextV2;
+import org.whispersystems.pirtchservice.internal.push.exceptions.GroupExistsException;
+import org.whispersystems.pirtchservice.internal.push.exceptions.GroupPatchNotAcceptedException;
+import org.whispersystems.pirtchservice.internal.push.exceptions.NotInGroupException;
 
 import java.io.ByteArrayInputStream;
 import java.io.Closeable;
@@ -126,11 +126,11 @@ final class GroupManagerV2 {
 
   GroupManagerV2(@NonNull Context context) {
     this(context,
-         SignalDatabase.groups(),
-         AppDependencies.getSignalServiceAccountManager().getGroupsV2Api(),
+         PirtchDatabase.groups(),
+         AppDependencies.getPirtchServiceAccountManager().getGroupsV2Api(),
          AppDependencies.getGroupsV2Operations(),
          AppDependencies.getGroupsV2Authorization(),
-         SignalStore.account().getServiceIds(),
+         PirtchStore.account().getServiceIds(),
          new GroupCandidateHelper(),
          new SendGroupUpdateHelper(context));
   }
@@ -284,12 +284,12 @@ final class GroupManagerV2 {
         throw new GroupChangeFailedException("Unable to create group, group already exists");
       }
 
-      RecipientId              groupRecipientId = SignalDatabase.recipients().getOrInsertFromGroupId(groupId);
+      RecipientId              groupRecipientId = PirtchDatabase.recipients().getOrInsertFromGroupId(groupId);
       Recipient                groupRecipient   = Recipient.resolved(groupRecipientId);
 
       AvatarHelper.setAvatar(context, groupRecipientId, avatar != null ? new ByteArrayInputStream(avatar) : null);
       groupDatabase.onAvatarUpdated(groupId, avatar != null);
-      SignalDatabase.recipients().setProfileSharing(groupRecipient.getId(), true);
+      PirtchDatabase.recipients().setProfileSharing(groupRecipient.getId(), true);
 
       DecryptedGroupChange groupChange = GroupChangeReconstruct.reconstructGroupChange(new DecryptedGroup(), decryptedGroup)
                                                                .newBuilder()
@@ -334,7 +334,7 @@ final class GroupManagerV2 {
 
       Set<GroupCandidate> groupCandidates = groupCandidateHelper.recipientIdsToCandidates(new HashSet<>(newMembers));
 
-      if (SignalStore.internal().getGv2ForceInvites()) {
+      if (PirtchStore.internal().getGv2ForceInvites()) {
         groupCandidates = GroupCandidate.withoutExpiringProfileKeyCredentials(groupCandidates);
       }
 
@@ -622,7 +622,7 @@ final class GroupManagerV2 {
         Log.i(TAG, "Attempt to ban already banned recipient");
 
         Recipient groupRecipient = Recipient.externalGroupExact(groupId);
-        long      threadId       = SignalDatabase.threads().getOrCreateThreadIdFor(groupRecipient);
+        long      threadId       = PirtchDatabase.threads().getOrCreateThreadIdFor(groupRecipient);
         return new GroupManager.GroupActionResult(groupRecipient, threadId, 0, Collections.emptyList());
       }
 
@@ -715,7 +715,7 @@ final class GroupManagerV2 {
           if (GroupChangeUtil.changeIsEmpty(change.build())) {
             Log.i(TAG, "Change is empty after conflict resolution");
             Recipient groupRecipient = Recipient.externalGroupExact(groupId);
-            long      threadId       = SignalDatabase.threads().getOrCreateThreadIdFor(groupRecipient);
+            long      threadId       = PirtchDatabase.threads().getOrCreateThreadIdFor(groupRecipient);
 
             return new GroupManager.GroupActionResult(groupRecipient, threadId, 0, Collections.emptyList());
           }
@@ -822,8 +822,8 @@ final class GroupManagerV2 {
       groupDatabase.update(groupId, decryptedGroupState, groupsV2Operations.forGroup(groupSecretParams).receiveGroupSendEndorsements(selfAci, decryptedGroupState, changeResponse.group_send_endorsements_response), terminatorRecipientId, selfAuthoredTitle);
 
       if (selfAuthoredTitle) {
-        RecipientId groupRecipientId = SignalDatabase.recipients().getOrInsertFromGroupId(groupId);
-        SignalDatabase.recipients().rotateStorageId(groupRecipientId, false);
+        RecipientId groupRecipientId = PirtchDatabase.recipients().getOrInsertFromGroupId(groupId);
+        PirtchDatabase.recipients().rotateStorageId(groupRecipientId, false);
         StorageSyncHelper.scheduleSyncForDataChange();
       }
 
@@ -961,18 +961,18 @@ final class GroupManagerV2 {
       throw new MembershipNotSuitableForV2Exception("At least one potential new member does not support GV2 capability or we don't have their UUID");
     }
 
-    SignalDatabase.recipients().clearProfileKeyCredential(Recipient.self().getId());
+    PirtchDatabase.recipients().clearProfileKeyCredential(Recipient.self().getId());
 
     if (forceRefreshProfileKeyCredentials) {
       for (RecipientId member : members) {
-        SignalDatabase.recipients().clearProfileKeyCredential(member);
+        PirtchDatabase.recipients().clearProfileKeyCredential(member);
       }
     }
 
     GroupCandidate      self       = groupCandidateHelper.recipientIdToCandidate(Recipient.self().getId());
     Set<GroupCandidate> candidates = new HashSet<>(groupCandidateHelper.recipientIdsToCandidates(members));
 
-    if (SignalStore.internal().getGv2ForceInvites()) {
+    if (PirtchStore.internal().getGv2ForceInvites()) {
       Log.w(TAG, "Forcing GV2 invites due to internal setting");
       candidates = GroupCandidate.withoutExpiringProfileKeyCredentials(candidates);
     }
@@ -1087,7 +1087,7 @@ final class GroupManagerV2 {
       if (groupAlreadyExists && alreadyAFullMember) {
         Log.i(TAG, "Attempting to update local group with change/server");
         try {
-          GroupsV2StateProcessor.forGroup(SignalStore.account().getServiceIds(), groupMasterKey)
+          GroupsV2StateProcessor.forGroup(PirtchStore.account().getServiceIds(), groupMasterKey)
                                 .updateLocalGroupToRevision(GroupsV2StateProcessor.LATEST, System.currentTimeMillis(), null);
         } catch (GroupNotAMemberException e) {
           Log.w(TAG, "Despite adding self to group, change/server says we are not a member, scheduling refresh of group info " + groupId, e);
@@ -1109,12 +1109,12 @@ final class GroupManagerV2 {
         groupDatabase.update(groupMasterKey, decryptedGroup, null, null);
       }
 
-      RecipientId groupRecipientId = SignalDatabase.recipients().getOrInsertFromGroupId(groupId);
+      RecipientId groupRecipientId = PirtchDatabase.recipients().getOrInsertFromGroupId(groupId);
       Recipient   groupRecipient   = Recipient.resolved(groupRecipientId);
 
       AvatarHelper.setAvatar(context, groupRecipientId, avatar != null ? new ByteArrayInputStream(avatar) : null);
       groupDatabase.onAvatarUpdated(groupId, avatar != null);
-      SignalDatabase.recipients().setProfileSharing(groupRecipientId, true);
+      PirtchDatabase.recipients().setProfileSharing(groupRecipientId, true);
 
       if (requestToJoin || isAlreadyPendingApproval) {
         Log.i(TAG, "Requested to join, cannot send update");
@@ -1128,7 +1128,7 @@ final class GroupManagerV2 {
       } else if (alreadyAFullMember) {
         Log.i(TAG, "Already a member of the group");
 
-        ThreadTable threadTable = SignalDatabase.threads();
+        ThreadTable threadTable = PirtchDatabase.threads();
         long        threadId    = threadTable.getOrCreateValidThreadId(groupRecipient, -1);
 
         return new GroupManager.GroupActionResult(groupRecipient,
@@ -1464,14 +1464,14 @@ final class GroupManagerV2 {
       } else {
         //noinspection IfStatementWithIdenticalBranches
         if (sendToMembers) {
-          long threadId = MessageSender.send(context, outgoingMessage, -1, MessageSender.SendType.SIGNAL, null, null);
+          long threadId = MessageSender.send(context, outgoingMessage, -1, MessageSender.SendType.PIRTCH, null, null);
           return new RecipientAndThread(groupRecipient, threadId);
         } else {
-          long threadId = SignalDatabase.threads().getOrCreateValidThreadId(outgoingMessage.getThreadRecipient(), -1, outgoingMessage.getDistributionType());
+          long threadId = PirtchDatabase.threads().getOrCreateValidThreadId(outgoingMessage.getThreadRecipient(), -1, outgoingMessage.getDistributionType());
           try {
-            long messageId = SignalDatabase.messages().insertMessageOutbox(outgoingMessage, threadId, false, null).getMessageId();
-            SignalDatabase.messages().markAsSent(messageId);
-            SignalDatabase.threads().update(threadId, true, true);
+            long messageId = PirtchDatabase.messages().insertMessageOutbox(outgoingMessage, threadId, false, null).getMessageId();
+            PirtchDatabase.messages().markAsSent(messageId);
+            PirtchDatabase.threads().update(threadId, true, true);
           } catch (MmsException e) {
             throw new AssertionError(e);
           }

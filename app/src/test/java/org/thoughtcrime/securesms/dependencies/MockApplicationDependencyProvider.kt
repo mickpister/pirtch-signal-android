@@ -4,52 +4,52 @@ import androidx.media3.exoplayer.ExoPlayer
 import io.mockk.every
 import io.mockk.mockk
 import okhttp3.OkHttpClient
-import org.signal.core.util.billing.BillingApi
-import org.signal.core.util.concurrent.DeadlockDetector
-import org.signal.core.util.contentproviders.BlobProvider
-import org.signal.donations.permits.DonationPermitsRepository
+import org.pirtch.core.util.billing.BillingApi
+import org.pirtch.core.util.concurrent.DeadlockDetector
+import org.pirtch.core.util.contentproviders.BlobProvider
+import org.pirtch.donations.permits.DonationPermitsRepository
+import org.pirtch.locale.LanguageSplitRepository
+import org.pirtch.network.api.AccountApiV2
+import org.pirtch.network.api.AttachmentApi
+import org.pirtch.network.api.CallingApi
+import org.pirtch.network.api.CdnApi
+import org.pirtch.network.api.CdsApi
+import org.pirtch.network.api.CertificateApi
+import org.pirtch.network.api.KeysApiV2
+import org.pirtch.network.api.LinkDeviceApi
+import org.pirtch.network.api.MessageApiV2
+import org.pirtch.network.api.PaymentsApi
+import org.pirtch.network.api.ProfileApi
+import org.pirtch.network.api.ProvisioningApi
+import org.pirtch.network.api.RateLimitChallengeApi
+import org.pirtch.network.api.RegistrationApiV2
+import org.pirtch.network.api.RemoteConfigApi
+import org.pirtch.network.api.SvrBApi
+import org.pirtch.network.api.UsernameApi
+import org.pirtch.network.config.NetworkProxyState
+import org.pirtch.network.config.PirtchServiceConfiguration
+import org.pirtch.network.rest.PirtchRestClient
+import org.pirtch.network.service.CdnService
+import org.pirtch.network.service.MessageService
+import org.pirtch.network.service.StorageServiceService
+import org.pirtch.network.service.TwoFactorMethodService
+import org.pirtch.network.service.UsernameService
+import org.pirtch.video.exo.ExoPlayerPool
 import org.signal.libsignal.net.Network
 import org.signal.libsignal.zkgroup.profiles.ClientZkProfileOperations
 import org.signal.libsignal.zkgroup.receipts.ClientZkReceiptOperations
-import org.signal.locale.LanguageSplitRepository
-import org.signal.network.api.AccountApiV2
-import org.signal.network.api.AttachmentApi
-import org.signal.network.api.CallingApi
-import org.signal.network.api.CdnApi
-import org.signal.network.api.CdsApi
-import org.signal.network.api.CertificateApi
-import org.signal.network.api.KeysApiV2
-import org.signal.network.api.LinkDeviceApi
-import org.signal.network.api.MessageApiV2
-import org.signal.network.api.PaymentsApi
-import org.signal.network.api.ProfileApi
-import org.signal.network.api.ProvisioningApi
-import org.signal.network.api.RateLimitChallengeApi
-import org.signal.network.api.RegistrationApiV2
-import org.signal.network.api.RemoteConfigApi
-import org.signal.network.api.SvrBApi
-import org.signal.network.api.UsernameApi
-import org.signal.network.config.NetworkProxyState
-import org.signal.network.config.SignalServiceConfiguration
-import org.signal.network.rest.SignalRestClient
-import org.signal.network.service.CdnService
-import org.signal.network.service.MessageService
-import org.signal.network.service.StorageServiceService
-import org.signal.network.service.TwoFactorMethodService
-import org.signal.network.service.UsernameService
-import org.signal.video.exo.ExoPlayerPool
 import org.thoughtcrime.securesms.components.TypingStatusRepository
 import org.thoughtcrime.securesms.components.TypingStatusSender
-import org.thoughtcrime.securesms.crypto.storage.SignalServiceDataStoreImpl
+import org.thoughtcrime.securesms.crypto.storage.PirtchServiceDataStoreImpl
 import org.thoughtcrime.securesms.database.DatabaseObserver
 import org.thoughtcrime.securesms.database.PendingRetryReceiptCache
 import org.thoughtcrime.securesms.jobmanager.JobManager
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.megaphone.MegaphoneRepository
 import org.thoughtcrime.securesms.messages.IncomingMessageObserver
 import org.thoughtcrime.securesms.notifications.MessageNotifier
 import org.thoughtcrime.securesms.payments.Payments
-import org.thoughtcrime.securesms.push.SignalServiceNetworkAccess
+import org.thoughtcrime.securesms.push.PirtchServiceNetworkAccess
 import org.thoughtcrime.securesms.recipients.LiveRecipientCache
 import org.thoughtcrime.securesms.revealable.ViewOnceMessageManager
 import org.thoughtcrime.securesms.service.DeletedCallEventManager
@@ -61,38 +61,38 @@ import org.thoughtcrime.securesms.service.PinnedMessageManager
 import org.thoughtcrime.securesms.service.ScheduledMessageManager
 import org.thoughtcrime.securesms.service.TrimThreadsByDateManager
 import org.thoughtcrime.securesms.service.UnreadReminderManager
-import org.thoughtcrime.securesms.service.webrtc.SignalCallManager
+import org.thoughtcrime.securesms.service.webrtc.PirtchCallManager
 import org.thoughtcrime.securesms.shakereport.ShakeToReport
 import org.thoughtcrime.securesms.util.EarlyMessageCache
 import org.thoughtcrime.securesms.util.FrameRateTracker
 import org.thoughtcrime.securesms.video.exo.GiphyMp4Cache
 import org.thoughtcrime.securesms.webrtc.audio.AudioManagerCompat
-import org.whispersystems.signalservice.api.SignalServiceAccountManager
-import org.whispersystems.signalservice.api.SignalServiceDataStore
-import org.whispersystems.signalservice.api.SignalServiceMessageReceiver
-import org.whispersystems.signalservice.api.SignalServiceMessageSender
-import org.whispersystems.signalservice.api.account.AccountApi
-import org.whispersystems.signalservice.api.donations.DonationsApi
-import org.whispersystems.signalservice.api.groupsv2.GroupAvatarUploader
-import org.whispersystems.signalservice.api.groupsv2.GroupsV2Operations
-import org.whispersystems.signalservice.api.keys.KeysApi
-import org.whispersystems.signalservice.api.message.MessageApi
-import org.whispersystems.signalservice.api.messages.AttachmentUploader
-import org.whispersystems.signalservice.api.registration.RegistrationApi
-import org.whispersystems.signalservice.api.services.DonationsService
-import org.whispersystems.signalservice.api.services.ProfileService
-import org.whispersystems.signalservice.api.storage.StorageServiceApi
-import org.whispersystems.signalservice.api.websocket.SignalWebSocket
-import org.whispersystems.signalservice.internal.push.PushServiceSocket
+import org.whispersystems.pirtchservice.api.PirtchServiceAccountManager
+import org.whispersystems.pirtchservice.api.PirtchServiceDataStore
+import org.whispersystems.pirtchservice.api.PirtchServiceMessageReceiver
+import org.whispersystems.pirtchservice.api.PirtchServiceMessageSender
+import org.whispersystems.pirtchservice.api.account.AccountApi
+import org.whispersystems.pirtchservice.api.donations.DonationsApi
+import org.whispersystems.pirtchservice.api.groupsv2.GroupAvatarUploader
+import org.whispersystems.pirtchservice.api.groupsv2.GroupsV2Operations
+import org.whispersystems.pirtchservice.api.keys.KeysApi
+import org.whispersystems.pirtchservice.api.message.MessageApi
+import org.whispersystems.pirtchservice.api.messages.AttachmentUploader
+import org.whispersystems.pirtchservice.api.registration.RegistrationApi
+import org.whispersystems.pirtchservice.api.services.DonationsService
+import org.whispersystems.pirtchservice.api.services.ProfileService
+import org.whispersystems.pirtchservice.api.storage.StorageServiceApi
+import org.whispersystems.pirtchservice.api.websocket.PirtchWebSocket
+import org.whispersystems.pirtchservice.internal.push.PushServiceSocket
 import java.util.function.BooleanSupplier
 import java.util.function.Supplier
 
 class MockApplicationDependencyProvider : AppDependencies.Provider {
-  override fun providePushServiceSocket(signalServiceConfiguration: SignalServiceConfiguration, uncensoredConfiguration: SignalServiceConfiguration, preferDirectRoute: BooleanSupplier, groupsV2Operations: GroupsV2Operations): PushServiceSocket {
+  override fun providePushServiceSocket(pirtchServiceConfiguration: PirtchServiceConfiguration, uncensoredConfiguration: PirtchServiceConfiguration, preferDirectRoute: BooleanSupplier, groupsV2Operations: GroupsV2Operations): PushServiceSocket {
     return mockk(relaxed = true)
   }
 
-  override fun provideSignalRestClient(signalServiceConfiguration: SignalServiceConfiguration, uncensoredConfiguration: SignalServiceConfiguration, preferDirectRoute: BooleanSupplier): SignalRestClient {
+  override fun providePirtchRestClient(pirtchServiceConfiguration: PirtchServiceConfiguration, uncensoredConfiguration: PirtchServiceConfiguration, preferDirectRoute: BooleanSupplier): PirtchRestClient {
     return mockk(relaxed = true)
   }
 
@@ -100,33 +100,33 @@ class MockApplicationDependencyProvider : AppDependencies.Provider {
     return mockk(relaxed = true)
   }
 
-  override fun provideGroupsV2Operations(signalServiceConfiguration: SignalServiceConfiguration): GroupsV2Operations {
+  override fun provideGroupsV2Operations(pirtchServiceConfiguration: PirtchServiceConfiguration): GroupsV2Operations {
     return mockk(relaxed = true)
   }
 
-  override fun provideSignalServiceAccountManager(authWebSocket: SignalWebSocket.AuthenticatedWebSocket, accountApi: AccountApi, pushServiceSocket: PushServiceSocket, groupAvatarUploader: GroupAvatarUploader, groupsV2Operations: GroupsV2Operations): SignalServiceAccountManager {
+  override fun providePirtchServiceAccountManager(authWebSocket: PirtchWebSocket.AuthenticatedWebSocket, accountApi: AccountApi, pushServiceSocket: PushServiceSocket, groupAvatarUploader: GroupAvatarUploader, groupsV2Operations: GroupsV2Operations): PirtchServiceAccountManager {
     return mockk(relaxed = true)
   }
 
-  override fun provideSignalServiceMessageSender(
-    protocolStore: SignalServiceDataStore,
+  override fun providePirtchServiceMessageSender(
+    protocolStore: PirtchServiceDataStore,
     pushServiceSocket: PushServiceSocket,
     messageApi: MessageApi,
     keysApi: KeysApi,
     attachmentUploader: AttachmentUploader
-  ): SignalServiceMessageSender {
+  ): PirtchServiceMessageSender {
     return mockk(relaxed = true)
   }
 
   override fun provideArchiveApiV2(
-    authWebSocket: SignalWebSocket.AuthenticatedWebSocket,
-    unauthWebSocket: SignalWebSocket.UnauthenticatedWebSocket,
-    signalServiceConfiguration: SignalServiceConfiguration
-  ): org.signal.network.api.ArchiveApiV2 {
+    authWebSocket: PirtchWebSocket.AuthenticatedWebSocket,
+    unauthWebSocket: PirtchWebSocket.UnauthenticatedWebSocket,
+    pirtchServiceConfiguration: PirtchServiceConfiguration
+  ): org.pirtch.network.api.ArchiveApiV2 {
     return mockk(relaxed = true)
   }
 
-  override fun provideArchiveService(archiveApi: org.signal.network.api.ArchiveApiV2): org.signal.network.service.ArchiveService {
+  override fun provideArchiveService(archiveApi: org.pirtch.network.api.ArchiveApiV2): org.pirtch.network.service.ArchiveService {
     return mockk(relaxed = true)
   }
 
@@ -135,18 +135,18 @@ class MockApplicationDependencyProvider : AppDependencies.Provider {
   }
 
   override fun provideMessageService(
-    protocolStore: SignalServiceDataStore,
+    protocolStore: PirtchServiceDataStore,
     messageApiV2: MessageApiV2,
     keysApiV2: KeysApiV2
   ): MessageService {
     return mockk(relaxed = true)
   }
 
-  override fun provideSignalServiceMessageReceiver(pushServiceSocket: PushServiceSocket): SignalServiceMessageReceiver {
+  override fun providePirtchServiceMessageReceiver(pushServiceSocket: PushServiceSocket): PirtchServiceMessageReceiver {
     return mockk(relaxed = true)
   }
 
-  override fun provideSignalServiceNetworkAccess(): SignalServiceNetworkAccess {
+  override fun providePirtchServiceNetworkAccess(): PirtchServiceNetworkAccess {
     return mockk(relaxed = true)
   }
 
@@ -178,7 +178,7 @@ class MockApplicationDependencyProvider : AppDependencies.Provider {
     return mockk(relaxed = true)
   }
 
-  override fun provideIncomingMessageObserver(webSocket: SignalWebSocket.AuthenticatedWebSocket, unauthWebSocket: SignalWebSocket.UnauthenticatedWebSocket): IncomingMessageObserver {
+  override fun provideIncomingMessageObserver(webSocket: PirtchWebSocket.AuthenticatedWebSocket, unauthWebSocket: PirtchWebSocket.UnauthenticatedWebSocket): IncomingMessageObserver {
     return mockk(relaxed = true)
   }
 
@@ -226,7 +226,7 @@ class MockApplicationDependencyProvider : AppDependencies.Provider {
     return mockk(relaxed = true)
   }
 
-  override fun provideSignalCallManager(): SignalCallManager {
+  override fun providePirtchCallManager(): PirtchCallManager {
     return mockk(relaxed = true)
   }
 
@@ -238,9 +238,9 @@ class MockApplicationDependencyProvider : AppDependencies.Provider {
     return mockk(relaxed = true)
   }
 
-  override fun provideProtocolStore(): SignalServiceDataStoreImpl {
+  override fun provideProtocolStore(): PirtchServiceDataStoreImpl {
     return mockk(relaxed = true) {
-      every { pniOrNull() } answers { if (SignalStore.account.pni != null) pni() else null }
+      every { pniOrNull() } answers { if (PirtchStore.account.pni != null) pni() else null }
     }
   }
 
@@ -266,8 +266,8 @@ class MockApplicationDependencyProvider : AppDependencies.Provider {
 
   override fun provideProfileService(
     profileOperations: ClientZkProfileOperations,
-    authWebSocket: SignalWebSocket.AuthenticatedWebSocket,
-    unauthWebSocket: SignalWebSocket.UnauthenticatedWebSocket
+    authWebSocket: PirtchWebSocket.AuthenticatedWebSocket,
+    unauthWebSocket: PirtchWebSocket.UnauthenticatedWebSocket
   ): ProfileService {
     return mockk(relaxed = true)
   }
@@ -276,7 +276,7 @@ class MockApplicationDependencyProvider : AppDependencies.Provider {
     return mockk(relaxed = true)
   }
 
-  override fun provideClientZkReceiptOperations(signalServiceConfiguration: SignalServiceConfiguration): ClientZkReceiptOperations {
+  override fun provideClientZkReceiptOperations(pirtchServiceConfiguration: PirtchServiceConfiguration): ClientZkReceiptOperations {
     return mockk(relaxed = true)
   }
 
@@ -296,7 +296,7 @@ class MockApplicationDependencyProvider : AppDependencies.Provider {
     return mockk(relaxed = true)
   }
 
-  override fun provideLibsignalNetwork(config: SignalServiceConfiguration, proxyState: NetworkProxyState): Network {
+  override fun provideLibsignalNetwork(config: PirtchServiceConfiguration, proxyState: NetworkProxyState): Network {
     return mockk(relaxed = true)
   }
 
@@ -308,27 +308,27 @@ class MockApplicationDependencyProvider : AppDependencies.Provider {
     return mockk(relaxed = true)
   }
 
-  override fun provideKeysApi(authWebSocket: SignalWebSocket.AuthenticatedWebSocket, unauthWebSocket: SignalWebSocket.UnauthenticatedWebSocket): KeysApi {
+  override fun provideKeysApi(authWebSocket: PirtchWebSocket.AuthenticatedWebSocket, unauthWebSocket: PirtchWebSocket.UnauthenticatedWebSocket): KeysApi {
     return mockk(relaxed = true)
   }
 
-  override fun provideKeysApiV2(authWebSocket: SignalWebSocket.AuthenticatedWebSocket, unauthWebSocket: SignalWebSocket.UnauthenticatedWebSocket): KeysApiV2 {
+  override fun provideKeysApiV2(authWebSocket: PirtchWebSocket.AuthenticatedWebSocket, unauthWebSocket: PirtchWebSocket.UnauthenticatedWebSocket): KeysApiV2 {
     return mockk(relaxed = true)
   }
 
-  override fun provideMessageApiV2(authWebSocket: SignalWebSocket.AuthenticatedWebSocket, unauthWebSocket: SignalWebSocket.UnauthenticatedWebSocket): MessageApiV2 {
+  override fun provideMessageApiV2(authWebSocket: PirtchWebSocket.AuthenticatedWebSocket, unauthWebSocket: PirtchWebSocket.UnauthenticatedWebSocket): MessageApiV2 {
     return mockk(relaxed = true)
   }
 
-  override fun provideAttachmentApi(authWebSocket: SignalWebSocket.AuthenticatedWebSocket): AttachmentApi {
+  override fun provideAttachmentApi(authWebSocket: PirtchWebSocket.AuthenticatedWebSocket): AttachmentApi {
     return mockk(relaxed = true)
   }
 
-  override fun provideCdnApi(signalRestClient: SignalRestClient): CdnApi {
+  override fun provideCdnApi(pirtchRestClient: PirtchRestClient): CdnApi {
     return mockk(relaxed = true)
   }
 
-  override fun provideLinkDeviceApi(authWebSocket: SignalWebSocket.AuthenticatedWebSocket): LinkDeviceApi {
+  override fun provideLinkDeviceApi(authWebSocket: PirtchWebSocket.AuthenticatedWebSocket): LinkDeviceApi {
     return mockk(relaxed = true)
   }
 
@@ -336,27 +336,27 @@ class MockApplicationDependencyProvider : AppDependencies.Provider {
     return mockk(relaxed = true)
   }
 
-  override fun provideRegistrationApiV2(signalRestClient: SignalRestClient): RegistrationApiV2 {
+  override fun provideRegistrationApiV2(pirtchRestClient: PirtchRestClient): RegistrationApiV2 {
     return mockk(relaxed = true)
   }
 
-  override fun provideStorageServiceApi(authWebSocket: SignalWebSocket.AuthenticatedWebSocket, pushServiceSocket: PushServiceSocket): StorageServiceApi {
+  override fun provideStorageServiceApi(authWebSocket: PirtchWebSocket.AuthenticatedWebSocket, pushServiceSocket: PushServiceSocket): StorageServiceApi {
     return mockk(relaxed = true)
   }
 
-  override fun provideAuthWebSocket(signalServiceConfigurationSupplier: Supplier<SignalServiceConfiguration>, libSignalNetworkSupplier: Supplier<Network>): SignalWebSocket.AuthenticatedWebSocket {
+  override fun provideAuthWebSocket(pirtchServiceConfigurationSupplier: Supplier<PirtchServiceConfiguration>, libSignalNetworkSupplier: Supplier<Network>): PirtchWebSocket.AuthenticatedWebSocket {
     return mockk(relaxed = true)
   }
 
-  override fun provideUnauthWebSocket(signalServiceConfigurationSupplier: Supplier<SignalServiceConfiguration>, libSignalNetworkSupplier: Supplier<Network>): SignalWebSocket.UnauthenticatedWebSocket {
+  override fun provideUnauthWebSocket(pirtchServiceConfigurationSupplier: Supplier<PirtchServiceConfiguration>, libSignalNetworkSupplier: Supplier<Network>): PirtchWebSocket.UnauthenticatedWebSocket {
     return mockk(relaxed = true)
   }
 
-  override fun provideAccountApi(authWebSocket: SignalWebSocket.AuthenticatedWebSocket): AccountApi {
+  override fun provideAccountApi(authWebSocket: PirtchWebSocket.AuthenticatedWebSocket): AccountApi {
     return mockk(relaxed = true)
   }
 
-  override fun provideAccountApiV2(authWebSocket: SignalWebSocket.AuthenticatedWebSocket): AccountApiV2 {
+  override fun provideAccountApiV2(authWebSocket: PirtchWebSocket.AuthenticatedWebSocket): AccountApiV2 {
     return mockk(relaxed = true)
   }
 
@@ -368,47 +368,47 @@ class MockApplicationDependencyProvider : AppDependencies.Provider {
     return mockk(relaxed = true)
   }
 
-  override fun provideUsernameApi(unauthWebSocket: SignalWebSocket.UnauthenticatedWebSocket): UsernameApi {
+  override fun provideUsernameApi(unauthWebSocket: PirtchWebSocket.UnauthenticatedWebSocket): UsernameApi {
     return mockk(relaxed = true)
   }
 
-  override fun provideCallingApi(authWebSocket: SignalWebSocket.AuthenticatedWebSocket, unauthWebSocket: SignalWebSocket.UnauthenticatedWebSocket, pushServiceSocket: PushServiceSocket): CallingApi {
+  override fun provideCallingApi(authWebSocket: PirtchWebSocket.AuthenticatedWebSocket, unauthWebSocket: PirtchWebSocket.UnauthenticatedWebSocket, pushServiceSocket: PushServiceSocket): CallingApi {
     return mockk(relaxed = true)
   }
 
-  override fun providePaymentsApi(authWebSocket: SignalWebSocket.AuthenticatedWebSocket): PaymentsApi {
+  override fun providePaymentsApi(authWebSocket: PirtchWebSocket.AuthenticatedWebSocket): PaymentsApi {
     return mockk(relaxed = true)
   }
 
-  override fun provideCdsApi(authWebSocket: SignalWebSocket.AuthenticatedWebSocket): CdsApi {
+  override fun provideCdsApi(authWebSocket: PirtchWebSocket.AuthenticatedWebSocket): CdsApi {
     return mockk(relaxed = true)
   }
 
-  override fun provideRateLimitChallengeApi(authWebSocket: SignalWebSocket.AuthenticatedWebSocket): RateLimitChallengeApi {
+  override fun provideRateLimitChallengeApi(authWebSocket: PirtchWebSocket.AuthenticatedWebSocket): RateLimitChallengeApi {
     return mockk(relaxed = true)
   }
 
-  override fun provideMessageApi(authWebSocket: SignalWebSocket.AuthenticatedWebSocket, unauthWebSocket: SignalWebSocket.UnauthenticatedWebSocket): MessageApi {
+  override fun provideMessageApi(authWebSocket: PirtchWebSocket.AuthenticatedWebSocket, unauthWebSocket: PirtchWebSocket.UnauthenticatedWebSocket): MessageApi {
     return mockk(relaxed = true)
   }
 
-  override fun provideProvisioningApi(authWebSocket: SignalWebSocket.AuthenticatedWebSocket, unauthWebSocket: SignalWebSocket.UnauthenticatedWebSocket): ProvisioningApi {
+  override fun provideProvisioningApi(authWebSocket: PirtchWebSocket.AuthenticatedWebSocket, unauthWebSocket: PirtchWebSocket.UnauthenticatedWebSocket): ProvisioningApi {
     return mockk(relaxed = true)
   }
 
-  override fun provideCertificateApi(authWebSocket: SignalWebSocket.AuthenticatedWebSocket): CertificateApi {
+  override fun provideCertificateApi(authWebSocket: PirtchWebSocket.AuthenticatedWebSocket): CertificateApi {
     return mockk(relaxed = true)
   }
 
-  override fun provideProfileApi(authWebSocket: SignalWebSocket.AuthenticatedWebSocket, unauthWebSocket: SignalWebSocket.UnauthenticatedWebSocket, cdnApi: CdnApi, clientZkProfileOperations: ClientZkProfileOperations): ProfileApi {
+  override fun provideProfileApi(authWebSocket: PirtchWebSocket.AuthenticatedWebSocket, unauthWebSocket: PirtchWebSocket.UnauthenticatedWebSocket, cdnApi: CdnApi, clientZkProfileOperations: ClientZkProfileOperations): ProfileApi {
     return mockk(relaxed = true)
   }
 
-  override fun provideRemoteConfigApi(authWebSocket: SignalWebSocket.AuthenticatedWebSocket): RemoteConfigApi {
+  override fun provideRemoteConfigApi(authWebSocket: PirtchWebSocket.AuthenticatedWebSocket): RemoteConfigApi {
     return mockk(relaxed = true)
   }
 
-  override fun provideDonationsApi(authWebSocket: SignalWebSocket.AuthenticatedWebSocket, unauthWebSocket: SignalWebSocket.UnauthenticatedWebSocket): DonationsApi {
+  override fun provideDonationsApi(authWebSocket: PirtchWebSocket.AuthenticatedWebSocket, unauthWebSocket: PirtchWebSocket.UnauthenticatedWebSocket): DonationsApi {
     return mockk(relaxed = true)
   }
 
@@ -416,7 +416,7 @@ class MockApplicationDependencyProvider : AppDependencies.Provider {
     return mockk(relaxed = true)
   }
 
-  override fun provideKeyTransparencyApi(unauthWebSocket: SignalWebSocket.UnauthenticatedWebSocket): KeyTransparencyApi {
+  override fun provideKeyTransparencyApi(unauthWebSocket: PirtchWebSocket.UnauthenticatedWebSocket): KeyTransparencyApi {
     return mockk(relaxed = true)
   }
 

@@ -6,20 +6,20 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
 
-import org.signal.core.models.ServiceId;
-import org.signal.core.models.ServiceId.ACI;
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.Base64;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.ServiceId;
+import org.pirtch.core.models.ServiceId.ACI;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.Base64;
+import org.pirtch.core.util.logging.Log;
 import org.signal.libsignal.protocol.NoSessionException;
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroup;
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup;
 import org.thoughtcrime.securesms.database.RecipientTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.groups.GroupId;
 import org.thoughtcrime.securesms.jobmanager.Job;
 import org.thoughtcrime.securesms.jobmanager.JsonJobData;
 import org.thoughtcrime.securesms.jobmanager.impl.SealedSenderConstraint;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.messages.GroupSendUtil;
 import org.thoughtcrime.securesms.mms.MessageGroupContext;
 import org.thoughtcrime.securesms.mms.OutgoingMessage;
@@ -27,14 +27,14 @@ import org.thoughtcrime.securesms.net.NotPushRegisteredException;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.transport.RetryLaterException;
 import org.thoughtcrime.securesms.util.GroupUtil;
-import org.whispersystems.signalservice.api.crypto.ContentHint;
-import org.whispersystems.signalservice.api.crypto.UntrustedIdentityException;
-import org.whispersystems.signalservice.api.groupsv2.DecryptedGroupUtil;
-import org.whispersystems.signalservice.api.messages.SendMessageResult;
-import org.whispersystems.signalservice.api.messages.SignalServiceDataMessage;
-import org.whispersystems.signalservice.api.messages.SignalServiceGroupV2;
-import org.whispersystems.signalservice.api.push.exceptions.ServerRejectedException;
-import org.whispersystems.signalservice.internal.push.GroupContextV2;
+import org.whispersystems.pirtchservice.api.crypto.ContentHint;
+import org.whispersystems.pirtchservice.api.crypto.UntrustedIdentityException;
+import org.whispersystems.pirtchservice.api.groupsv2.DecryptedGroupUtil;
+import org.whispersystems.pirtchservice.api.messages.SendMessageResult;
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceDataMessage;
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceGroupV2;
+import org.whispersystems.pirtchservice.api.push.exceptions.ServerRejectedException;
+import org.whispersystems.pirtchservice.internal.push.GroupContextV2;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -76,7 +76,7 @@ public final class PushGroupSilentUpdateSendJob extends BaseJob {
 
     Stream<ACI> memberServiceIds          = memberAcis.stream()
                                                       .filter(ACI::isValid)
-                                                      .filter(aci -> !SignalStore.account().requireAci().equals(aci));
+                                                      .filter(aci -> !PirtchStore.account().requireAci().equals(aci));
     Stream<ServiceId> filteredPendingServiceIds = pendingServiceIds.stream()
                                                         .filter(serviceId1 -> !serviceId1.isUnknown());
 
@@ -181,8 +181,8 @@ public final class PushGroupSilentUpdateSendJob extends BaseJob {
   private @NonNull List<Recipient> deliver(@NonNull List<Recipient> destinations, @NonNull GroupId.V2 groupId)
       throws IOException, UntrustedIdentityException, NoSessionException
   {
-    SignalServiceGroupV2     group            = SignalServiceGroupV2.fromProtobuf(groupContextV2);
-    SignalServiceDataMessage groupDataMessage = SignalServiceDataMessage.newBuilder()
+    PirtchServiceGroupV2     group            = PirtchServiceGroupV2.fromProtobuf(groupContextV2);
+    PirtchServiceDataMessage groupDataMessage = PirtchServiceDataMessage.newBuilder()
                                                                         .withTimestamp(timestamp)
                                                                         .asGroupMessage(group)
                                                                         .build();
@@ -192,7 +192,7 @@ public final class PushGroupSilentUpdateSendJob extends BaseJob {
     GroupSendJobHelper.SendResult groupResult = GroupSendJobHelper.getCompletedSends(destinations, results);
 
     for (RecipientId unregistered : groupResult.unregistered) {
-      SignalDatabase.recipients().markUnregistered(unregistered);
+      PirtchDatabase.recipients().markUnregistered(unregistered);
     }
 
     return groupResult.completed;

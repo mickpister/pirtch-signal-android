@@ -6,10 +6,10 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
-import org.signal.core.util.ThreadUtil;
+import org.pirtch.core.util.ThreadUtil;
 import org.thoughtcrime.securesms.search.MessageResult;
 import org.thoughtcrime.securesms.search.SearchRepository;
-import org.signal.core.util.Debouncer;
+import org.pirtch.core.util.Debouncer;
 
 import java.util.Collections;
 import java.util.List;

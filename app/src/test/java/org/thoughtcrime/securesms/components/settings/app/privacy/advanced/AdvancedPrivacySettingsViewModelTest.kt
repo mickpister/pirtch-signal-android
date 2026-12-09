@@ -32,11 +32,11 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.signal.appsettings.advancedprivacy.AdvancedPrivacySettingsAction
-import org.signal.appsettings.advancedprivacy.AdvancedPrivacySettingsEvent
-import org.signal.appsettings.advancedprivacy.AdvancedPrivacySettingsState
-import org.signal.appsettings.advancedprivacy.CensorshipCircumventionState
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.advancedprivacy.AdvancedPrivacySettingsAction
+import org.pirtch.appsettings.advancedprivacy.AdvancedPrivacySettingsEvent
+import org.pirtch.appsettings.advancedprivacy.AdvancedPrivacySettingsState
+import org.pirtch.appsettings.advancedprivacy.CensorshipCircumventionState
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
 import org.thoughtcrime.securesms.testing.CoroutineDispatcherRule
 
 @OptIn(ExperimentalCoroutinesApi::class)

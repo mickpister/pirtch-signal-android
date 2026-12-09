@@ -5,7 +5,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
 
 /** Adds columns to support favorite stickers and syncing to storage service */
 @Suppress("ClassName")
-object V329_AddStickerFavoriteColumns : SignalDatabaseMigration {
+object V329_AddStickerFavoriteColumns : PirtchDatabaseMigration {
 
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("ALTER TABLE sticker ADD COLUMN favorited_at INTEGER DEFAULT 0")

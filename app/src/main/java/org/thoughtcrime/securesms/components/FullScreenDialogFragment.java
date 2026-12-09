@@ -13,7 +13,7 @@ import androidx.annotation.StringRes;
 import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.DialogFragment;
 
-import org.signal.core.ui.WindowExtensionsKt;
+import org.pirtch.core.ui.WindowExtensionsKt;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.util.SystemWindowInsetsSetter;
 import org.thoughtcrime.securesms.util.WindowUtil;
@@ -30,7 +30,7 @@ public abstract class FullScreenDialogFragment extends DialogFragment {
   public void onCreate(@Nullable Bundle savedInstanceState) {
     super.onCreate(savedInstanceState);
     
-    setStyle(STYLE_NO_FRAME, R.style.Signal_DayNight_Dialog_FullScreen);
+    setStyle(STYLE_NO_FRAME, R.style.Pirtch_DayNight_Dialog_FullScreen);
   }
 
   @Override

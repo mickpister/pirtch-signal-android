@@ -6,7 +6,7 @@
 package org.thoughtcrime.securesms.database.helpers.migration
 
 import android.app.Application
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 
 /**
@@ -14,7 +14,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * This is paired with an ApplicationMigration to rebuild the message index in the background.
  */
 @Suppress("ClassName")
-object V239_MessageFullTextSearchEmojiSupport : SignalDatabaseMigration {
+object V239_MessageFullTextSearchEmojiSupport : PirtchDatabaseMigration {
 
   private val TAG = Log.tag(V239_MessageFullTextSearchEmojiSupport::class.java)
 

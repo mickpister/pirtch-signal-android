@@ -31,30 +31,30 @@ import com.google.android.gms.common.GoogleApiAvailability
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.rx3.asFlowable
-import org.signal.core.ui.biometrics.rememberBiometricsAuthentication
-import org.signal.core.ui.compose.CollectActions
-import org.signal.core.ui.compose.ComposeFragment
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.viewModel
-import org.signal.core.util.PlayStoreUtil
-import org.signal.core.util.Result
-import org.signal.core.util.Util
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.getSerializableCompat
-import org.signal.passwordmanager.SignalCredentialManager
-import org.signal.signallogin.pdf.SignalLoginPdfRenderer
-import org.signal.signallogin.viewdetails.SignalLoginViewDetailsScreen
+import org.pirtch.core.ui.biometrics.rememberBiometricsAuthentication
+import org.pirtch.core.ui.compose.CollectActions
+import org.pirtch.core.ui.compose.ComposeFragment
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.viewModel
+import org.pirtch.core.util.PlayStoreUtil
+import org.pirtch.core.util.Result
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.getSerializableCompat
+import org.pirtch.passwordmanager.PirtchCredentialManager
+import org.pirtch.pirtchlogin.pdf.PirtchLoginPdfRenderer
+import org.pirtch.pirtchlogin.viewdetails.PirtchLoginViewDetailsScreen
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.backup.DeletionState
 import org.thoughtcrime.securesms.backup.v2.MessageBackupTier
-import org.thoughtcrime.securesms.components.settings.app.account.signallogin.SignalLoginViewDetailsAction
+import org.thoughtcrime.securesms.components.settings.app.account.pirtchlogin.PirtchLoginViewDetailsAction
 import org.thoughtcrime.securesms.components.settings.app.subscription.donate.InAppPaymentCheckoutDelegate
 import org.thoughtcrime.securesms.compose.Nav
 import org.thoughtcrime.securesms.database.InAppPaymentTable
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.util.CommunicationActions
-import org.signal.signallogin.R as SignalLoginR
+import org.pirtch.pirtchlogin.R as PirtchLoginR
 
 /**
  * Handles the selection, payment, and changing of a user's backup tier.
@@ -79,15 +79,15 @@ class MessageBackupsFlowFragment : ComposeFragment(), InAppPaymentCheckoutDelega
     MessageBackupsFlowViewModel(
       initialTierSelection = requireArguments().getSerializableCompat(TIER, MessageBackupTier::class.java),
       googlePlayApiAvailability = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(requireContext()),
-      isCredentialManagerSupported = SignalCredentialManager.isSupported(requireContext()),
-      isPhoneNumberless = SignalStore.account.isPhoneNumberless
+      isCredentialManagerSupported = PirtchCredentialManager.isSupported(requireContext()),
+      isPhoneNumberless = PirtchStore.account.isPhoneNumberless
     )
   }
 
-  private val signalLoginDetailsViewModel: MessageBackupsSignalLoginDetailsViewModel by viewModel {
-    MessageBackupsSignalLoginDetailsViewModel(
-      isPasswordManagerAvailable = SignalCredentialManager.isSupported(requireContext()),
-      isGooglePasswordManagerDefault = SignalCredentialManager.isGooglePasswordManagerDefault(requireContext())
+  private val pirtchLoginDetailsViewModel: MessageBackupsPirtchLoginDetailsViewModel by viewModel {
+    MessageBackupsPirtchLoginDetailsViewModel(
+      isPasswordManagerAvailable = PirtchCredentialManager.isSupported(requireContext()),
+      isGooglePasswordManagerDefault = PirtchCredentialManager.isGooglePasswordManagerDefault(requireContext())
     )
   }
 
@@ -95,7 +95,7 @@ class MessageBackupsFlowFragment : ComposeFragment(), InAppPaymentCheckoutDelega
     if (uri != null) {
       val context = requireContext().applicationContext
       lifecycleScope.launch {
-        val result = SignalLoginPdfRenderer.renderTo(context, uri, signalLoginDetailsViewModel.state.value.accountKey, signalLoginDetailsViewModel.state.value.recoveryKeyGroups)
+        val result = PirtchLoginPdfRenderer.renderTo(context, uri, pirtchLoginDetailsViewModel.state.value.accountKey, pirtchLoginDetailsViewModel.state.value.recoveryKeyGroups)
         if (result is Result.Failure) {
           Toast.makeText(context, result.failure.userMessageRes, Toast.LENGTH_LONG).show()
         }
@@ -114,7 +114,7 @@ class MessageBackupsFlowFragment : ComposeFragment(), InAppPaymentCheckoutDelega
         .map { it.inAppPayment!!.id }
     )
 
-    viewLifecycleOwner.lifecycleScope.launch(SignalDispatchers.Main) {
+    viewLifecycleOwner.lifecycleScope.launch(PirtchDispatchers.Main) {
       repeatOnLifecycle(Lifecycle.State.RESUMED) {
         viewModel.deletionState.collectLatest {
           if (it == DeletionState.DELETE_BACKUPS) {
@@ -187,7 +187,7 @@ class MessageBackupsFlowFragment : ComposeFragment(), InAppPaymentCheckoutDelega
         MessageBackupsKeyEducationScreen(
           onNavigationClick = viewModel::goToPreviousStage,
           onNextClick = viewModel::goToNextStage,
-          mode = if (SignalStore.backup.newLocalBackupsEnabled) {
+          mode = if (PirtchStore.backup.newLocalBackupsEnabled) {
             MessageBackupsKeyEducationScreenMode.REMOTE_WITH_LOCAL_ENABLED
           } else {
             MessageBackupsKeyEducationScreenMode.DEFAULT
@@ -197,8 +197,8 @@ class MessageBackupsFlowFragment : ComposeFragment(), InAppPaymentCheckoutDelega
 
       composable(route = MessageBackupsStage.Route.BACKUP_KEY_RECORD.name) {
         val context = LocalContext.current
-        val passwordManagerSettingsIntent = SignalCredentialManager.getSettingsIntent(requireContext())
-        val isGooglePasswordManagerDefault = remember { SignalCredentialManager.isGooglePasswordManagerDefault(requireContext()) }
+        val passwordManagerSettingsIntent = PirtchCredentialManager.getSettingsIntent(requireContext())
+        val isGooglePasswordManagerDefault = remember { PirtchCredentialManager.isGooglePasswordManagerDefault(requireContext()) }
 
         MessageBackupsKeyRecordScreen(
           backupKey = state.accountEntropyPool.displayValue,
@@ -219,14 +219,14 @@ class MessageBackupsFlowFragment : ComposeFragment(), InAppPaymentCheckoutDelega
           onSaveStateCleared = viewModel::onBackupKeySaveStateCleared,
           onSaveToPasswordManagerComplete = viewModel::onBackupKeySaveCompleted,
           onGoToPasswordManagerSettingsClick = { requireContext().startActivity(passwordManagerSettingsIntent) },
-          notifyKeyIsSameAsOnDeviceBackupKey = SignalStore.backup.newLocalBackupsEnabled
+          notifyKeyIsSameAsOnDeviceBackupKey = PirtchStore.backup.newLocalBackupsEnabled
         )
       }
 
       composable(route = MessageBackupsStage.Route.BACKUP_KEY_RECORD_MANUALLY.name) {
         val context = LocalContext.current
-        val passwordManagerSettingsIntent = SignalCredentialManager.getSettingsIntent(requireContext())
-        val isGooglePasswordManagerDefault = remember { SignalCredentialManager.isGooglePasswordManagerDefault(requireContext()) }
+        val passwordManagerSettingsIntent = PirtchCredentialManager.getSettingsIntent(requireContext())
+        val isGooglePasswordManagerDefault = remember { PirtchCredentialManager.isGooglePasswordManagerDefault(requireContext()) }
 
         MessageBackupsKeyRecordScreen(
           backupKey = state.accountEntropyPool.displayValue,
@@ -240,7 +240,7 @@ class MessageBackupsFlowFragment : ComposeFragment(), InAppPaymentCheckoutDelega
           onConfirmSaveToPasswordManager = viewModel::onBackupKeySaveConfirmed,
           onSaveToPasswordManagerComplete = viewModel::onBackupKeySaveCompleted,
           onGoToPasswordManagerSettingsClick = { requireContext().startActivity(passwordManagerSettingsIntent) },
-          notifyKeyIsSameAsOnDeviceBackupKey = SignalStore.backup.newLocalBackupsEnabled
+          notifyKeyIsSameAsOnDeviceBackupKey = PirtchStore.backup.newLocalBackupsEnabled
         )
       }
 
@@ -250,7 +250,7 @@ class MessageBackupsFlowFragment : ComposeFragment(), InAppPaymentCheckoutDelega
           onNavigationClick = viewModel::goToPreviousStage,
           onNextClick = viewModel::goToNextStage,
           mode = if (state.isPhoneNumberless) {
-            MessageBackupsKeyVerifyScreenMode.SIGNAL_LOGIN
+            MessageBackupsKeyVerifyScreenMode.PIRTCH_LOGIN
           } else {
             MessageBackupsKeyVerifyScreenMode.DEFAULT
           }
@@ -262,20 +262,20 @@ class MessageBackupsFlowFragment : ComposeFragment(), InAppPaymentCheckoutDelega
           aci = state.aci,
           aep = state.accountEntropyPool,
           onNavigationClick = viewModel::goToPreviousStage,
-          onViewDetailsClick = viewModel::goToSignalLoginViewDetails,
+          onViewDetailsClick = viewModel::goToPirtchLoginViewDetails,
           onConfirmed = viewModel::onRecoveryKeyConfirmed,
           onEnterManuallyClick = viewModel::goToEnterRecoveryKeyManually
         )
       }
 
-      composable(route = MessageBackupsStage.Route.SIGNAL_LOGIN_VIEW_DETAILS.name) {
-        val signalLoginState by signalLoginDetailsViewModel.state.collectAsStateWithLifecycle()
+      composable(route = MessageBackupsStage.Route.PIRTCH_LOGIN_VIEW_DETAILS.name) {
+        val pirtchLoginState by pirtchLoginDetailsViewModel.state.collectAsStateWithLifecycle()
 
-        CollectActions(signalLoginDetailsViewModel.actions) { action -> handleSignalLoginViewDetailsAction(action) }
+        CollectActions(pirtchLoginDetailsViewModel.actions) { action -> handlePirtchLoginViewDetailsAction(action) }
 
-        SignalLoginViewDetailsScreen(
-          state = signalLoginState,
-          onEvent = signalLoginDetailsViewModel::onEvent
+        PirtchLoginViewDetailsScreen(
+          state = pirtchLoginState,
+          onEvent = pirtchLoginDetailsViewModel::onEvent
         )
       }
 
@@ -347,26 +347,26 @@ class MessageBackupsFlowFragment : ComposeFragment(), InAppPaymentCheckoutDelega
     }
   }
 
-  private fun handleSignalLoginViewDetailsAction(action: SignalLoginViewDetailsAction) {
+  private fun handlePirtchLoginViewDetailsAction(action: PirtchLoginViewDetailsAction) {
     when (action) {
-      SignalLoginViewDetailsAction.NavigateBack -> viewModel.goToPreviousStage()
-      SignalLoginViewDetailsAction.LaunchSaveToPasswordManager -> {
+      PirtchLoginViewDetailsAction.NavigateBack -> viewModel.goToPreviousStage()
+      PirtchLoginViewDetailsAction.LaunchSaveToPasswordManager -> {
         lifecycleScope.launch {
-          SignalCredentialManager.saveCredential(
+          PirtchCredentialManager.saveCredential(
             activityContext = requireActivity(),
-            username = signalLoginDetailsViewModel.state.value.accountKey,
-            password = signalLoginDetailsViewModel.state.value.recoveryKey
+            username = pirtchLoginDetailsViewModel.state.value.accountKey,
+            password = pirtchLoginDetailsViewModel.state.value.recoveryKey
           )
         }
       }
 
-      SignalLoginViewDetailsAction.ShowNoPasswordManagerAvailable -> {
-        Toast.makeText(requireContext(), SignalLoginR.string.SignalLoginViewDetailsScreen__no_password_manager_available, Toast.LENGTH_LONG).show()
+      PirtchLoginViewDetailsAction.ShowNoPasswordManagerAvailable -> {
+        Toast.makeText(requireContext(), PirtchLoginR.string.PirtchLoginViewDetailsScreen__no_password_manager_available, Toast.LENGTH_LONG).show()
       }
 
-      SignalLoginViewDetailsAction.LaunchSaveAsPdf -> savePdfLauncher.launch(SignalLoginPdfRenderer.suggestedFileName(requireContext()))
-      SignalLoginViewDetailsAction.OpenDoNotShareLearnMoreArticle -> CommunicationActions.openBrowserLink(requireContext(), getString(R.string.recovery_key_phishing_support_url))
-      is SignalLoginViewDetailsAction.CopyTextToClipboard -> Util.copyToClipboardSensitive(requireContext(), action.text)
+      PirtchLoginViewDetailsAction.LaunchSaveAsPdf -> savePdfLauncher.launch(PirtchLoginPdfRenderer.suggestedFileName(requireContext()))
+      PirtchLoginViewDetailsAction.OpenDoNotShareLearnMoreArticle -> CommunicationActions.openBrowserLink(requireContext(), getString(R.string.recovery_key_phishing_support_url))
+      is PirtchLoginViewDetailsAction.CopyTextToClipboard -> Util.copyToClipboardSensitive(requireContext(), action.text)
     }
   }
 

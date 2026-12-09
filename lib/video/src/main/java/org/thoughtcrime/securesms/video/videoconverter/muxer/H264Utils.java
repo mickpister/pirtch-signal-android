@@ -23,7 +23,7 @@
  *
  * https://github.com/jcodec/jcodec/blob/master/src/main/java/org/jcodec/codecs/h264/H264Utils.java
  *
- * This file has been modified by Signal.
+ * This file has been modified by Pirtch.
  */
 package org.thoughtcrime.securesms.video.videoconverter.muxer;
 

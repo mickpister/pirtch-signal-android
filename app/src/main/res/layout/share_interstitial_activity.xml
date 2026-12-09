@@ -37,7 +37,7 @@
         android:paddingEnd="16dp"
         android:layout_marginTop="8dp"
         android:inputType="textMultiLine"
-        android:textAppearance="@style/Signal.Text.Body"
+        android:textAppearance="@style/Pirtch.Text.Body"
         app:layout_constraintBottom_toTopOf="@id/selected_list"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

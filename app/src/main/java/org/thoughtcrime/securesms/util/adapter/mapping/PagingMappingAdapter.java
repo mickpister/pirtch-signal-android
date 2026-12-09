@@ -6,8 +6,8 @@ import android.widget.FrameLayout;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.paging.PagingController;
-import org.signal.core.ui.util.ViewUtil;
+import org.pirtch.paging.PagingController;
+import org.pirtch.core.ui.util.ViewUtil;
 
 /**
  * A specialized {@link MappingAdapter} backed by a {@link PagingController}.

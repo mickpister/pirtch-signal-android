@@ -10,9 +10,9 @@ import android.media.MediaRecorder;
 import android.os.ParcelFileDescriptor;
 import android.os.Process;
 
-import org.signal.core.util.StreamUtil;
-import org.signal.core.util.logging.Log;
-import org.signal.core.util.Util;
+import org.pirtch.core.util.StreamUtil;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.core.util.Util;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -110,7 +110,7 @@ public class AudioCodec implements Recorder {
           setFinished();
         }
       }
-    }, "signal-AudioCodec").start();
+    }, "pirtch-AudioCodec").start();
   }
 
   private synchronized boolean isRunning() {

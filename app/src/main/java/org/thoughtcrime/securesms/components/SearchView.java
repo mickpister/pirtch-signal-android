@@ -10,8 +10,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import org.thoughtcrime.securesms.R;
-import org.signal.emoji.EmojiFilter;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.pirtch.emoji.EmojiFilter;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 
 /**
  * Custom styled search view that we can insert into ActionBar menus
@@ -31,7 +31,7 @@ public class SearchView extends androidx.appcompat.widget.SearchView {
   }
 
   private void initEmojiFilter() {
-    if (!isInEditMode() && !SignalStore.settings().isPreferSystemEmoji()) {
+    if (!isInEditMode() && !PirtchStore.settings().isPreferSystemEmoji()) {
       TextView searchText = findViewById(androidx.appcompat.R.id.search_src_text);
       if (searchText != null) {
         searchText.setFilters(appendEmojiFilter(searchText));

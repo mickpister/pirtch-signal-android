@@ -2,10 +2,10 @@ package org.thoughtcrime.securesms.database;
 
 import androidx.annotation.NonNull;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.logging.Log;
-import org.signal.network.util.Preconditions;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.network.util.Preconditions;
 
 import java.util.Collection;
 import java.util.LinkedHashSet;
@@ -57,7 +57,7 @@ class RemappedRecords {
     ensureInTransaction();
     ensureThreadMapIsPopulated();
     threadMap.remove(oldId);
-    SignalDatabase.remappedRecords().deleteThreadMapping(oldId);
+    PirtchDatabase.remappedRecords().deleteThreadMapping(oldId);
   }
 
   boolean areAnyRemapped(@NonNull Collection<RecipientId> recipientIds) {
@@ -86,7 +86,7 @@ class RemappedRecords {
     ensureInTransaction();
     ensureRecipientMapIsPopulated();
     recipientMap.put(oldId, newId);
-    SignalDatabase.remappedRecords().addRecipientMapping(oldId, newId);
+    PirtchDatabase.remappedRecords().addRecipientMapping(oldId, newId);
   }
 
   /**
@@ -98,7 +98,7 @@ class RemappedRecords {
     ensureInTransaction();
     ensureThreadMapIsPopulated();
     threadMap.put(oldId, newId);
-    SignalDatabase.remappedRecords().addThreadMapping(oldId, newId);
+    PirtchDatabase.remappedRecords().addThreadMapping(oldId, newId);
   }
 
   /**
@@ -110,7 +110,7 @@ class RemappedRecords {
 
   private void ensureRecipientMapIsPopulated() {
     if (recipientMap == null) {
-      Map<RecipientId, RecipientId> loaded = SignalDatabase.remappedRecords().getAllRecipientMappings();
+      Map<RecipientId, RecipientId> loaded = PirtchDatabase.remappedRecords().getAllRecipientMappings();
       synchronized (this) {
         if (recipientMap == null) {
           recipientMap = loaded;
@@ -122,7 +122,7 @@ class RemappedRecords {
 
   private void ensureThreadMapIsPopulated() {
     if (threadMap == null) {
-      Map<Long, Long> loaded = SignalDatabase.remappedRecords().getAllThreadMappings();
+      Map<Long, Long> loaded = PirtchDatabase.remappedRecords().getAllThreadMappings();
       synchronized (this) {
         if (threadMap == null) {
           threadMap = loaded;
@@ -134,12 +134,12 @@ class RemappedRecords {
 
   private void scheduleStaleTrimIfNeeded(boolean loadedMapWasEmpty) {
     if (!loadedMapWasEmpty && staleTrimScheduled.compareAndSet(false, true)) {
-      SignalExecutors.BOUNDED.execute(() -> SignalDatabase.remappedRecords().trimStaleMappings());
+      PirtchExecutors.BOUNDED.execute(() -> PirtchDatabase.remappedRecords().trimStaleMappings());
     }
   }
 
   private void ensureInTransaction() {
-    if (!SignalDatabase.inTransaction()) {
+    if (!PirtchDatabase.inTransaction()) {
       throw new IllegalStateException("Must be in a transaction!");
     }
   }

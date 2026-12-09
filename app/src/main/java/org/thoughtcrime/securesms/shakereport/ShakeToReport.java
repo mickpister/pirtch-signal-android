@@ -6,11 +6,11 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.Lifecycle;
 
-import org.signal.core.util.ShakeDetector;
-import org.signal.core.util.logging.Log;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
-import org.signal.core.util.AppForegroundObserver;
-import org.signal.core.util.ServiceUtil;
+import org.pirtch.core.util.ShakeDetector;
+import org.pirtch.core.util.logging.Log;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
+import org.pirtch.core.util.AppForegroundObserver;
+import org.pirtch.core.util.ServiceUtil;
 
 import java.lang.ref.WeakReference;
 
@@ -34,26 +34,26 @@ public final class ShakeToReport implements ShakeDetector.Listener {
   }
 
   public void enable() {
-    if (!SignalStore.internal().getShakeToReport()) return;
+    if (!PirtchStore.internal().getShakeToReport()) return;
 
     detector.start(ServiceUtil.getSensorManager(application));
   }
 
   public void disable() {
-    if (!SignalStore.internal().getShakeToReport()) return;
+    if (!PirtchStore.internal().getShakeToReport()) return;
 
     detector.stop();
   }
 
   public void registerActivity(@NonNull AppCompatActivity activity) {
-    if (!SignalStore.internal().getShakeToReport()) return;
+    if (!PirtchStore.internal().getShakeToReport()) return;
 
     this.weakActivity = new WeakReference<>(activity);
   }
 
   @Override
   public void onShakeDetected() {
-    if (!SignalStore.internal().getShakeToReport()) return;
+    if (!PirtchStore.internal().getShakeToReport()) return;
 
     AppCompatActivity activity = weakActivity.get();
     if (activity == null) {

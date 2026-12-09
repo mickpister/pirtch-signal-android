@@ -1,9 +1,9 @@
 syntax = "proto3";
 
 option java_multiple_files = true;
-option java_package = "org.signal.cdsi.proto";
+option java_package = "org.pirtch.cdsi.proto";
 
-package org.signal.cdsi;
+package org.pirtch.cdsi;
 
 message ClientRequest {
   // Each ACI/UAK pair is a 32-byte buffer, containing the 16-byte ACI followed

@@ -9,7 +9,7 @@ import com.bumptech.glide.load.Options
 import com.bumptech.glide.load.ResourceDecoder
 import com.bumptech.glide.load.engine.GlideException
 import com.bumptech.glide.load.engine.Resource
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 
 /**
  * Base class for webp sanitization. It's a funny decoder with an inverted contract:

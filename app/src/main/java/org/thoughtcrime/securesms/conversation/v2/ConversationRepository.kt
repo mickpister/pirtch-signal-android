@@ -25,27 +25,27 @@ import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.core.SingleEmitter
 import io.reactivex.rxjava3.schedulers.Schedulers
 import kotlinx.coroutines.withContext
-import org.signal.core.models.database.StickerRecord
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.DrawableUtil
-import org.signal.core.util.StreamUtil
-import org.signal.core.util.Util
-import org.signal.core.util.concurrent.MaybeCompat
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.dp
-import org.signal.core.util.groups.GroupNotAMemberException
-import org.signal.core.util.logTime
-import org.signal.core.util.logging.Log
-import org.signal.paging.PagedData
-import org.signal.paging.PagingConfig
+import org.pirtch.core.models.database.StickerRecord
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.DrawableUtil
+import org.pirtch.core.util.StreamUtil
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.concurrent.MaybeCompat
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.dp
+import org.pirtch.core.util.groups.GroupNotAMemberException
+import org.pirtch.core.util.logTime
+import org.pirtch.core.util.logging.Log
+import org.pirtch.paging.PagedData
+import org.pirtch.paging.PagingConfig
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.ShortcutLauncherActivity
 import org.thoughtcrime.securesms.attachments.TombstoneAttachment
 import org.thoughtcrime.securesms.avatar.fallback.FallbackAvatarDrawable
 import org.thoughtcrime.securesms.contactshare.Contact
 import org.thoughtcrime.securesms.contactshare.quoteText
-import org.thoughtcrime.securesms.contactshare.resolveOrCreateSignalRecipient
+import org.thoughtcrime.securesms.contactshare.resolveOrCreatePirtchRecipient
 import org.thoughtcrime.securesms.conversation.ConversationMessage
 import org.thoughtcrime.securesms.conversation.mutiselect.MultiselectPart
 import org.thoughtcrime.securesms.conversation.v2.RequestReviewState.GroupReviewState
@@ -56,11 +56,11 @@ import org.thoughtcrime.securesms.crypto.ReentrantSessionLock
 import org.thoughtcrime.securesms.database.GroupTable
 import org.thoughtcrime.securesms.database.IdentityTable.VerifiedStatus
 import org.thoughtcrime.securesms.database.MessageTable
+import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.attachments
+import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.recipients
 import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.database.RxDatabaseObserver
-import org.thoughtcrime.securesms.database.SignalDatabase
-import org.thoughtcrime.securesms.database.SignalDatabase.Companion.attachments
-import org.thoughtcrime.securesms.database.SignalDatabase.Companion.recipients
 import org.thoughtcrime.securesms.database.model.GroupRecord
 import org.thoughtcrime.securesms.database.model.IdentityRecord
 import org.thoughtcrime.securesms.database.model.Mention
@@ -82,7 +82,7 @@ import org.thoughtcrime.securesms.jobs.GroupSendJobHelper
 import org.thoughtcrime.securesms.jobs.MultiDeviceViewOnceOpenJob
 import org.thoughtcrime.securesms.jobs.UnpinMessageJob
 import org.thoughtcrime.securesms.keyboard.KeyboardUtil
-import org.thoughtcrime.securesms.keyvalue.SignalStore.Companion.settings
+import org.thoughtcrime.securesms.keyvalue.PirtchStore.Companion.settings
 import org.thoughtcrime.securesms.linkpreview.LinkPreview
 import org.thoughtcrime.securesms.messagerequests.MessageRequestState
 import org.thoughtcrime.securesms.messages.GroupSendUtil
@@ -103,16 +103,16 @@ import org.thoughtcrime.securesms.util.GroupUtil
 import org.thoughtcrime.securesms.util.MediaUtil
 import org.thoughtcrime.securesms.util.MessageConstraintsUtil
 import org.thoughtcrime.securesms.util.MessageUtil
-import org.thoughtcrime.securesms.util.SignalLocalMetrics
+import org.thoughtcrime.securesms.util.PirtchLocalMetrics
 import org.thoughtcrime.securesms.util.hasSharedContact
 import org.thoughtcrime.securesms.util.hasTextSlide
 import org.thoughtcrime.securesms.util.isViewOnceMessage
 import org.thoughtcrime.securesms.util.requireTextSlide
 import org.thoughtcrime.securesms.util.shouldDisplayLinkPreview
-import org.whispersystems.signalservice.api.crypto.ContentHint
-import org.whispersystems.signalservice.api.messages.SendMessageResult
-import org.whispersystems.signalservice.api.messages.SignalServiceDataMessage
-import org.whispersystems.signalservice.api.messages.SignalServiceDataMessage.Companion.newBuilder
+import org.whispersystems.pirtchservice.api.crypto.ContentHint
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceDataMessage
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceDataMessage.Companion.newBuilder
+import org.whispersystems.pirtchservice.api.messages.SendMessageResult
 import java.io.IOException
 import java.time.ZoneId
 import kotlin.jvm.optionals.getOrNull
@@ -148,11 +148,11 @@ class ConversationRepository(
    */
   fun getConversationThreadState(threadId: Long, requestedStartPosition: Int): Single<ConversationThreadState> {
     return Single.fromCallable {
-      val recipient = SignalDatabase.threads.getRecipientForThreadId(threadId)!!
+      val recipient = PirtchDatabase.threads.getRecipientForThreadId(threadId)!!
 
-      SignalLocalMetrics.ConversationOpen.onMetadataLoadStarted()
+      PirtchLocalMetrics.ConversationOpen.onMetadataLoadStarted()
       val metadata = oldConversationRepository.getConversationData(threadId, recipient, requestedStartPosition)
-      SignalLocalMetrics.ConversationOpen.onMetadataLoaded()
+      PirtchLocalMetrics.ConversationOpen.onMetadataLoaded()
 
       val messageRequestData = metadata.messageRequestData
       val dataSource = ConversationDataSource(
@@ -198,7 +198,7 @@ class ConversationRepository(
   fun sendPoll(threadRecipient: Recipient, poll: Poll): Completable {
     return Completable.create { emitter ->
 
-      val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(threadRecipient)
+      val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(threadRecipient)
       val message = OutgoingMessage.pollMessage(
         threadRecipient = threadRecipient,
         sentTimeMillis = System.currentTimeMillis(),
@@ -213,7 +213,7 @@ class ConversationRepository(
         AppDependencies.application,
         message,
         threadId,
-        MessageSender.SendType.SIGNAL,
+        MessageSender.SendType.PIRTCH,
         null,
         { emitter.onComplete() }
       )
@@ -222,9 +222,9 @@ class ConversationRepository(
 
   fun endPoll(pollId: Long): Completable {
     return Completable.create { emitter ->
-      val poll = SignalDatabase.polls.getPollFromId(pollId)
-      val messageRecord = SignalDatabase.messages.getMessageRecord(poll!!.messageId)
-      val threadRecipient = SignalDatabase.threads.getRecipientForThreadId(messageRecord.threadId)!!
+      val poll = PirtchDatabase.polls.getPollFromId(pollId)
+      val messageRecord = PirtchDatabase.messages.getMessageRecord(poll!!.messageId)
+      val threadRecipient = PirtchDatabase.threads.getRecipientForThreadId(messageRecord.threadId)!!
       val pollSentTimestamp = messageRecord.dateSent
 
       if (threadRecipient.isPushV2Group && threadRecipient.groupId.getOrNull()?.isV2 != true) {
@@ -233,7 +233,7 @@ class ConversationRepository(
         return@create
       }
 
-      if (threadRecipient.isPushV2Group && !SignalDatabase.groups.isActive(threadRecipient.requireGroupId())) {
+      if (threadRecipient.isPushV2Group && !PirtchDatabase.groups.isActive(threadRecipient.requireGroupId())) {
         Log.w(TAG, "Cannot end poll in terminated or inactive group")
         emitter.tryOnError(Exception("Poll terminate failed"))
         return@create
@@ -249,7 +249,7 @@ class ConversationRepository(
       Log.i(TAG, "Sending poll terminate to " + message.threadRecipient.id + ", thread: " + messageRecord.threadId)
 
       val possibleTargets: List<Recipient> = if (threadRecipient.isPushV2Group) {
-        SignalDatabase.groups.getGroupMembers(threadRecipient.requireGroupId().requireV2(), GroupTable.MemberSet.FULL_MEMBERS_EXCLUDING_SELF)
+        PirtchDatabase.groups.getGroupMembers(threadRecipient.requireGroupId().requireV2(), GroupTable.MemberSet.FULL_MEMBERS_EXCLUDING_SELF)
           .map { it.resolve() }
           .distinctBy { it.id }
       } else {
@@ -262,26 +262,26 @@ class ConversationRepository(
       val sendResults = GroupSendJobHelper.getCompletedSends(eligibleTargets, results)
 
       if (sendResults.completed.isNotEmpty() || possibleTargets.isEmpty()) {
-        val allocatedThreadId = SignalDatabase.threads.getOrCreateValidThreadId(threadRecipient, messageRecord.threadId, message.distributionType)
+        val allocatedThreadId = PirtchDatabase.threads.getOrCreateValidThreadId(threadRecipient, messageRecord.threadId, message.distributionType)
         val outgoingMessage = applyUniversalExpireTimerIfNecessary(applicationContext, threadRecipient, message, allocatedThreadId)
-        val insertResult = SignalDatabase.messages.insertMessageOutbox(outgoingMessage, allocatedThreadId, false, null)
+        val insertResult = PirtchDatabase.messages.insertMessageOutbox(outgoingMessage, allocatedThreadId, false, null)
         val messageId = insertResult.messageId
 
-        SignalDatabase.threads.update(threadId = allocatedThreadId, unarchive = true, syncThreadDelete = true)
+        PirtchDatabase.threads.update(threadId = allocatedThreadId, unarchive = true, syncThreadDelete = true)
         databaseObserver.notifyMessageUpdateObservers(MessageId(poll.messageId))
         databaseObserver.notifyMessageInsertObservers(messageRecord.threadId, MessageId(messageId))
         if (outgoingMessage.expiresIn > 0) {
-          SignalDatabase.messages.markExpireStarted(messageId)
+          PirtchDatabase.messages.markExpireStarted(messageId)
           expiringMessageManager.scheduleDeletion(messageId, true, message.expiresIn)
         }
 
         if (sendResults.skipped.isNotEmpty()) {
-          val messageRecord = SignalDatabase.messages.getMessageRecord(messageId)
+          val messageRecord = PirtchDatabase.messages.getMessageRecord(messageId)
           val filterRecipientIds = (sendResults.skipped - sendResults.completed.map { it.id }).toSet()
           Log.i(TAG, "Some recipients skipped when sending end poll. Resending to $filterRecipientIds")
           MessageSender.resendGroupMessage(applicationContext, messageRecord, filterRecipientIds)
         } else {
-          SignalDatabase.messages.markAsSent(messageId)
+          PirtchDatabase.messages.markAsSent(messageId)
         }
         emitter.onComplete()
       } else {
@@ -293,7 +293,7 @@ class ConversationRepository(
   @Throws(IOException::class, GroupNotAMemberException::class, UndeliverableMessageException::class)
   fun sendEndPoll(threadRecipient: Recipient, message: OutgoingMessage, destinations: List<Recipient>, isSelf: Boolean, messageId: Long): List<SendMessageResult?> {
     val groupId = if (threadRecipient.isPushV2Group) threadRecipient.requireGroupId().requireV2() else null
-    val groupRecord: GroupRecord? = if (threadRecipient.isPushV2Group) SignalDatabase.groups.getGroup(threadRecipient.requireGroupId()).getOrNull() else null
+    val groupRecord: GroupRecord? = if (threadRecipient.isPushV2Group) PirtchDatabase.groups.getGroup(threadRecipient.requireGroupId()).getOrNull() else null
 
     if (groupRecord != null && groupRecord.isAnnouncementGroup && !groupRecord.isAdmin(Recipient.self())) {
       throw UndeliverableMessageException("Non-admins cannot send messages in announcement groups!")
@@ -310,11 +310,11 @@ class ConversationRepository(
       .withTimestamp(sentTime)
       .withExpiration((message.expiresIn / 1000).toInt())
       .withProfileKey(ProfileKeyUtil.getSelfProfileKey().serialize())
-      .withPollTerminate(SignalServiceDataMessage.PollTerminate(message.messageExtras!!.pollTerminate!!.targetTimestamp))
+      .withPollTerminate(PirtchServiceDataMessage.PollTerminate(message.messageExtras!!.pollTerminate!!.targetTimestamp))
       .build()
 
     return if (isSelf) {
-      listOf(AppDependencies.signalServiceMessageSender.sendSyncMessage(message))
+      listOf(AppDependencies.pirtchServiceMessageSender.sendSyncMessage(message))
     } else {
       GroupSendUtil.sendResendableDataMessage(
         applicationContext,
@@ -333,7 +333,7 @@ class ConversationRepository(
   }
 
   fun getPinnedMessages(threadId: Long): List<MmsMessageRecord> {
-    return SignalDatabase.messages.getPinnedMessages(threadId = threadId, orderByPinned = true)
+    return PirtchDatabase.messages.getPinnedMessages(threadId = threadId, orderByPinned = true)
   }
 
   fun pinMessage(messageRecord: MessageRecord, duration: Duration, threadRecipient: Recipient): Completable {
@@ -360,7 +360,7 @@ class ConversationRepository(
       Log.i(TAG, "Sending pin create to ${message.threadRecipient.id}, thread: ${messageRecord.threadId}")
 
       val possibleTargets: List<Recipient> = if (isGroup) {
-        SignalDatabase.groups.getGroupMembers(threadRecipient.requireGroupId().requireV2(), GroupTable.MemberSet.FULL_MEMBERS_EXCLUDING_SELF).map { it.resolve() }.distinctBy { it.id }
+        PirtchDatabase.groups.getGroupMembers(threadRecipient.requireGroupId().requireV2(), GroupTable.MemberSet.FULL_MEMBERS_EXCLUDING_SELF).map { it.resolve() }.distinctBy { it.id }
       } else {
         listOf(threadRecipient)
       }
@@ -372,24 +372,24 @@ class ConversationRepository(
       val sendResults = GroupSendJobHelper.getCompletedSends(eligibleTargets, results)
 
       if (sendResults.completed.isNotEmpty() || possibleTargets.isEmpty()) {
-        val allocatedThreadId = SignalDatabase.threads.getOrCreateValidThreadId(threadRecipient, messageRecord.threadId, message.distributionType)
+        val allocatedThreadId = PirtchDatabase.threads.getOrCreateValidThreadId(threadRecipient, messageRecord.threadId, message.distributionType)
         val outgoingMessage = applyUniversalExpireTimerIfNecessary(applicationContext, threadRecipient, message, allocatedThreadId)
-        val insertResult = SignalDatabase.messages.insertMessageOutbox(outgoingMessage, allocatedThreadId, false, null)
+        val insertResult = PirtchDatabase.messages.insertMessageOutbox(outgoingMessage, allocatedThreadId, false, null)
 
-        SignalDatabase.threads.update(threadId = allocatedThreadId, unarchive = true, syncThreadDelete = true)
+        PirtchDatabase.threads.update(threadId = allocatedThreadId, unarchive = true, syncThreadDelete = true)
         databaseObserver.notifyConversationListeners(messageRecord.threadId)
         if (outgoingMessage.expiresIn > 0) {
-          SignalDatabase.messages.markExpireStarted(insertResult.messageId)
+          PirtchDatabase.messages.markExpireStarted(insertResult.messageId)
           expiringMessageManager.scheduleDeletion(insertResult.messageId, true, message.expiresIn)
         }
 
         if (sendResults.skipped.isNotEmpty()) {
-          val messageRecord = SignalDatabase.messages.getMessageRecord(insertResult.messageId)
+          val messageRecord = PirtchDatabase.messages.getMessageRecord(insertResult.messageId)
           val filterRecipientIds = (sendResults.skipped - sendResults.completed.map { it.id }).toSet()
           Log.i(TAG, "Some recipients skipped when sending pin message. Resending to $filterRecipientIds")
           MessageSender.resendGroupMessage(applicationContext, messageRecord, filterRecipientIds)
         } else {
-          SignalDatabase.messages.markAsSent(insertResult.messageId)
+          PirtchDatabase.messages.markAsSent(insertResult.messageId)
         }
         emitter.onComplete()
       } else {
@@ -400,12 +400,12 @@ class ConversationRepository(
 
   fun unpinMessage(messageId: Long): Completable {
     return Completable.create { emitter ->
-      val message = SignalDatabase.messages.getMessageRecordOrNull(messageId)
+      val message = PirtchDatabase.messages.getMessageRecordOrNull(messageId)
       if (message == null) {
         emitter.tryOnError(Exception("Unpin message failed - missing message"))
       }
 
-      val threadRecipient = SignalDatabase.threads.getRecipientForThreadId(message!!.threadId)
+      val threadRecipient = PirtchDatabase.threads.getRecipientForThreadId(message!!.threadId)
       if (threadRecipient == null) {
         emitter.tryOnError(Exception("Unpin message failed - missing thread recipient"))
       }
@@ -418,7 +418,7 @@ class ConversationRepository(
       Log.i(TAG, "Sending unpin message to ${threadRecipient.id}")
 
       val possibleTargets: List<Recipient> = if (isGroup) {
-        SignalDatabase.groups.getGroupMembers(threadRecipient.requireGroupId().requireV2(), GroupTable.MemberSet.FULL_MEMBERS_EXCLUDING_SELF).map { it.resolve() }.distinctBy { it.id }
+        PirtchDatabase.groups.getGroupMembers(threadRecipient.requireGroupId().requireV2(), GroupTable.MemberSet.FULL_MEMBERS_EXCLUDING_SELF).map { it.resolve() }.distinctBy { it.id }
       } else {
         listOf(threadRecipient)
       }
@@ -429,7 +429,7 @@ class ConversationRepository(
       val sendResults = GroupSendJobHelper.getCompletedSends(eligibleTargets, results)
 
       if (sendResults.completed.isNotEmpty() || possibleTargets.isEmpty()) {
-        SignalDatabase.messages.unpinMessage(messageId = messageId, threadId = message.threadId)
+        PirtchDatabase.messages.unpinMessage(messageId = messageId, threadId = message.threadId)
         databaseObserver.notifyConversationListeners(message.threadId)
 
         if (sendResults.skipped.isNotEmpty()) {
@@ -453,7 +453,7 @@ class ConversationRepository(
 
   fun setMessagesStarred(messageIds: Set<Long>, starred: Boolean): Completable {
     return Completable.fromAction {
-      SignalDatabase.messages.setStarred(messageIds, starred)
+      PirtchDatabase.messages.setStarred(messageIds, starred)
     }.subscribeOn(Schedulers.io())
   }
 
@@ -461,7 +461,7 @@ class ConversationRepository(
    * Restores a minimal placeholder for each already-deleted outgoing message and sends a remote delete for it.
    */
   suspend fun deleteLocallyDeletedMessagesForEveryone(messages: List<LocallyDeletedMessage>) {
-    withContext(SignalDispatchers.Default) {
+    withContext(PirtchDispatchers.Default) {
       val currentTime = System.currentTimeMillis()
 
       for (message in messages) {
@@ -470,9 +470,9 @@ class ConversationRepository(
           continue
         }
 
-        val restored = SignalDatabase.messages.restoreDeletedOutgoingMessage(
+        val restored = PirtchDatabase.messages.restoreDeletedOutgoingMessage(
           messageId = message.messageId,
-          threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(message.threadRecipientId)),
+          threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(message.threadRecipientId)),
           toRecipientId = message.threadRecipientId,
           dateSent = message.dateSent,
           dateReceived = message.dateReceived,
@@ -554,7 +554,7 @@ class ConversationRepository(
           AppDependencies.application,
           message,
           threadId,
-          MessageSender.SendType.SIGNAL,
+          MessageSender.SendType.PIRTCH,
           metricId
         ) {
           emitter.onComplete()
@@ -580,7 +580,7 @@ class ConversationRepository(
   }
 
   fun setLastVisibleMessageTimestamp(threadId: Long, lastVisibleMessageTimestamp: Long) {
-    SignalExecutors.BOUNDED_IO.execute { SignalDatabase.threads.setLastScrolled(threadId, lastVisibleMessageTimestamp) }
+    PirtchExecutors.BOUNDED_IO.execute { PirtchDatabase.threads.setLastScrolled(threadId, lastVisibleMessageTimestamp) }
   }
 
   fun markGiftBadgeRevealed(messageId: Long) {
@@ -590,10 +590,10 @@ class ConversationRepository(
   /** Without a profile key for the subject this invites rather than adds, see [GroupAddMembersResult.Success.newMembersInvited]. */
   fun addSharedContactToGroup(contact: Contact, groupRecipient: Recipient): Single<GroupAddMembersResult> {
     return Single.create { emitter ->
-      val recipientId = contact.resolveOrCreateSignalRecipient()
+      val recipientId = contact.resolveOrCreatePirtchRecipient()
 
       if (recipientId == null) {
-        Log.w(TAG, "Shared contact does not resolve to a Signal account.")
+        Log.w(TAG, "Shared contact does not resolve to a Pirtch account.")
         emitter.onSuccess(GroupAddMembersResult.Failure(GroupChangeFailureReason.OTHER))
       } else {
         GroupManagementRepository().addMembers(groupRecipient, listOf(recipientId)) { emitter.onSuccess(it) }
@@ -603,7 +603,7 @@ class ConversationRepository(
 
   fun getQuotedMessagePosition(threadId: Long, quoteId: Long, authorId: RecipientId): Single<Int> {
     return Single.fromCallable {
-      SignalDatabase.messages.getQuotedMessagePosition(threadId, quoteId, authorId)
+      PirtchDatabase.messages.getQuotedMessagePosition(threadId, quoteId, authorId)
     }.subscribeOn(Schedulers.io())
   }
 
@@ -611,9 +611,9 @@ class ConversationRepository(
    * Where a quoted message sits in the chat with [groupRecipientId], or null if that chat or message no longer exists.
    */
   suspend fun getQuotedMessageLocationInGroup(groupRecipientId: RecipientId, quoteId: Long, authorId: RecipientId): QuotedMessageLocation? {
-    return withContext(SignalDispatchers.IO) {
-      val threadId = SignalDatabase.threads.getThreadIdFor(groupRecipientId) ?: return@withContext null
-      val position = SignalDatabase.messages.getQuotedMessagePosition(threadId, quoteId, authorId)
+    return withContext(PirtchDispatchers.IO) {
+      val threadId = PirtchDatabase.threads.getThreadIdFor(groupRecipientId) ?: return@withContext null
+      val position = PirtchDatabase.messages.getQuotedMessagePosition(threadId, quoteId, authorId)
 
       if (position >= 0) {
         QuotedMessageLocation(threadId, position)
@@ -627,9 +627,9 @@ class ConversationRepository(
    * Where [messageRecord] sits in its own chat, or null if that chat or message no longer exists.
    */
   suspend fun getMessageLocation(messageRecord: MessageRecord): MessageLocation? {
-    return withContext(SignalDispatchers.IO) {
-      val recipientId = SignalDatabase.threads.getRecipientIdForThreadId(messageRecord.threadId) ?: return@withContext null
-      val position = SignalDatabase.messages.getMessagePositionInConversation(messageRecord.threadId, messageRecord.dateReceived, messageRecord.fromRecipient.id)
+    return withContext(PirtchDispatchers.IO) {
+      val recipientId = PirtchDatabase.threads.getRecipientIdForThreadId(messageRecord.threadId) ?: return@withContext null
+      val position = PirtchDatabase.messages.getMessagePositionInConversation(messageRecord.threadId, messageRecord.dateReceived, messageRecord.fromRecipient.id)
 
       if (position >= 0) {
         MessageLocation(recipientId, messageRecord.threadId, position)
@@ -641,31 +641,31 @@ class ConversationRepository(
 
   fun getMessageResultPosition(threadId: Long, receivedTimestamp: Long): Single<Int> {
     return Single.fromCallable {
-      SignalDatabase.messages.getMessagePositionInConversation(threadId, receivedTimestamp)
+      PirtchDatabase.messages.getMessagePositionInConversation(threadId, receivedTimestamp)
     }.subscribeOn(Schedulers.io())
   }
 
   fun getNextMentionPosition(threadId: Long): Single<Int> {
     return Single.fromCallable {
-      val details = SignalDatabase.messages.getOldestUnreadMentionDetails(threadId)
+      val details = PirtchDatabase.messages.getOldestUnreadMentionDetails(threadId)
       if (details == null) {
         -1
       } else {
-        SignalDatabase.messages.getMessagePositionInConversation(threadId, details.second, details.first)
+        PirtchDatabase.messages.getMessagePositionInConversation(threadId, details.second, details.first)
       }
     }.subscribeOn(Schedulers.io())
   }
 
   fun getMessagePosition(threadId: Long, messageId: Long): Single<Int> {
     return Single.fromCallable {
-      val message = SignalDatabase.messages.getMessageRecord(messageId)
-      SignalDatabase.messages.getMessagePositionInConversation(threadId, message.dateReceived, message.fromRecipient.id)
+      val message = PirtchDatabase.messages.getMessageRecord(messageId)
+      PirtchDatabase.messages.getMessagePositionInConversation(threadId, message.dateReceived, message.fromRecipient.id)
     }.subscribeOn(Schedulers.io())
   }
 
   fun getMessagePosition(threadId: Long, dateReceived: Long, authorId: RecipientId): Single<Int> {
     return Single.fromCallable {
-      SignalDatabase.messages.getMessagePositionInConversation(threadId, dateReceived, authorId)
+      PirtchDatabase.messages.getMessagePositionInConversation(threadId, dateReceived, authorId)
     }.subscribeOn(Schedulers.io())
   }
 
@@ -677,11 +677,11 @@ class ConversationRepository(
   }
 
   private fun getUnreadCount(threadId: Long): Int {
-    return SignalDatabase.messages.getUnreadCount(threadId)
+    return PirtchDatabase.messages.getUnreadCount(threadId)
   }
 
   private fun getUnreadMentionsCount(threadId: Long): Int {
-    return SignalDatabase.messages.getUnreadMentionCount(threadId)
+    return PirtchDatabase.messages.getUnreadMentionCount(threadId)
   }
 
   @Suppress("IfThenToElvis")
@@ -717,8 +717,8 @@ class ConversationRepository(
   }
 
   fun dismissRequestReviewState(threadRecipientId: RecipientId) {
-    SignalExecutors.BOUNDED_IO.execute {
-      SignalDatabase.nameCollisions.markCollisionsForThreadRecipientDismissed(threadRecipientId)
+    PirtchExecutors.BOUNDED_IO.execute {
+      PirtchDatabase.nameCollisions.markCollisionsForThreadRecipientDismissed(threadRecipientId)
     }
   }
 
@@ -729,7 +729,7 @@ class ConversationRepository(
       }
 
       if (group == null) {
-        val recipientsToReview = SignalDatabase.nameCollisions.getCollisionsForThreadRecipientId(recipient.id)
+        val recipientsToReview = PirtchDatabase.nameCollisions.getCollisionsForThreadRecipientId(recipient.id)
         if (recipientsToReview.isNotEmpty()) {
           return@fromCallable RequestReviewState(
             individualReviewState = IndividualReviewState(
@@ -742,7 +742,7 @@ class ConversationRepository(
 
       if (group != null && group.hasV2GroupProperties) {
         val groupId = group.id.requireV2()
-        val duplicateRecipients: List<ReviewRecipient> = SignalDatabase.nameCollisions.getCollisionsForThreadRecipientId(group.recipientId)
+        val duplicateRecipients: List<ReviewRecipient> = PirtchDatabase.nameCollisions.getCollisionsForThreadRecipientId(group.recipientId)
 
         if (duplicateRecipients.isNotEmpty()) {
           return@fromCallable RequestReviewState(
@@ -788,7 +788,7 @@ class ConversationRepository(
   }
 
   fun setConversationMuted(recipientId: RecipientId, until: Long) {
-    SignalExecutors.BOUNDED_IO.execute { recipients.setMuted(recipientId, until) }
+    PirtchExecutors.BOUNDED_IO.execute { recipients.setMuted(recipientId, until) }
   }
 
   /**
@@ -904,7 +904,7 @@ class ConversationRepository(
   }
 
   fun deleteSlideData(slides: List<Slide>) {
-    SignalExecutors.BOUNDED_IO.execute {
+    PirtchExecutors.BOUNDED_IO.execute {
       slides
         .mapNotNull(Slide::getUri)
         .filter { AppDependencies.blobs.isAuthority(it) }
@@ -915,13 +915,13 @@ class ConversationRepository(
   }
 
   fun updateStickerLastUsedTime(stickerRecord: StickerRecord, timestamp: Duration) {
-    SignalExecutors.BOUNDED_IO.execute {
-      SignalDatabase.stickers.updateStickerLastUsedTime(stickerRecord.rowId, timestamp.inWholeMilliseconds)
+    PirtchExecutors.BOUNDED_IO.execute {
+      PirtchDatabase.stickers.updateStickerLastUsedTime(stickerRecord.rowId, timestamp.inWholeMilliseconds)
     }
   }
 
   fun startExpirationTimeout(expirationInfos: List<MessageTable.ExpirationInfo>) {
-    SignalDatabase.messages.markExpireStarted(expirationInfos.map { it.id to it.expireStarted })
+    PirtchDatabase.messages.markExpireStarted(expirationInfos.map { it.id to it.expireStarted })
     AppDependencies.expiringMessageManager.scheduleDeletion(expirationInfos)
   }
 
@@ -929,22 +929,22 @@ class ConversationRepository(
     return Single
       .fromCallable {
         logTime(TAG, "days-with-messages", decimalPlaces = 1) {
-          SignalDatabase.messages.getDaysWithMessages(threadId, ZoneId.systemDefault())
+          PirtchDatabase.messages.getDaysWithMessages(threadId, ZoneId.systemDefault())
         }
       }
       .subscribeOn(Schedulers.io())
   }
 
   fun collapseEvents(messageId: Long) {
-    SignalDatabase.messages.collapseEvents(messageId)
+    PirtchDatabase.messages.collapseEvents(messageId)
   }
 
   fun collapseAllEvents() {
-    SignalDatabase.messages.collapseAllEvents()
+    PirtchDatabase.messages.collapseAllEvents()
   }
 
   fun expandEvents(messageId: Long) {
-    SignalDatabase.messages.expandEvents(messageId)
+    PirtchDatabase.messages.expandEvents(messageId)
   }
 
   /**

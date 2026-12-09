@@ -20,9 +20,9 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.components.TemporaryScreenshotSecurity;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.payments.Mnemonic;
-import org.signal.core.util.Util;
+import org.pirtch.core.util.Util;
 import org.thoughtcrime.securesms.util.SystemWindowInsetsSetter;
 import org.thoughtcrime.securesms.util.navigation.SafeNavigation;
 
@@ -65,7 +65,7 @@ public class PaymentsRecoveryPhraseFragment extends Fragment {
 
       setUpForConfirmation(message, next, edit, copy, words);
     } else {
-      Mnemonic mnemonic = SignalStore.payments().getPaymentsMnemonic();
+      Mnemonic mnemonic = PirtchStore.payments().getPaymentsMnemonic();
 
       words = mnemonic.getWords();
 

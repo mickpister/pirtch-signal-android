@@ -10,13 +10,13 @@ import io.reactivex.rxjava3.disposables.Disposable
 import io.reactivex.rxjava3.kotlin.plusAssign
 import io.reactivex.rxjava3.kotlin.subscribeBy
 import io.reactivex.rxjava3.subjects.PublishSubject
-import org.signal.core.models.badges.Badge
-import org.signal.core.util.logging.Log
-import org.signal.core.util.money.FiatMoney
+import org.pirtch.core.models.badges.Badge
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.money.FiatMoney
 import org.thoughtcrime.securesms.components.settings.app.subscription.DonationEvent
 import org.thoughtcrime.securesms.contacts.paged.ContactSearchKey
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.InternetConnectionObserver
 import org.thoughtcrime.securesms.util.rx.RxStore
@@ -31,7 +31,7 @@ class GiftFlowViewModel(
 
   private val store = RxStore(
     GiftFlowState(
-      currency = SignalStore.inAppPayments.getOneTimeCurrency()
+      currency = PirtchStore.inAppPayments.getOneTimeCurrency()
     )
   )
   private val disposables = CompositeDisposable()
@@ -64,7 +64,7 @@ class GiftFlowViewModel(
 
   fun refresh() {
     disposables.clear()
-    disposables += SignalStore.inAppPayments.observableOneTimeCurrency.subscribe { currency ->
+    disposables += PirtchStore.inAppPayments.observableOneTimeCurrency.subscribe { currency ->
       store.update {
         it.copy(
           currency = currency

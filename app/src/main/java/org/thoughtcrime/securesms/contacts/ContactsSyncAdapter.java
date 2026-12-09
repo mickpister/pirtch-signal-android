@@ -8,15 +8,15 @@ import android.content.SyncResult;
 import android.os.Bundle;
 
 
-import org.signal.contacts.SystemContactsRepository;
-import org.signal.core.util.logging.Log;
+import org.pirtch.contacts.SystemContactsRepository;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.contacts.sync.ContactDiscovery;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.jobs.DirectoryRefreshJob;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
-import org.signal.core.util.SetUtil;
-import org.thoughtcrime.securesms.util.SignalE164Util;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
+import org.pirtch.core.util.SetUtil;
+import org.thoughtcrime.securesms.util.PirtchE164Util;
 
 import java.io.IOException;
 import java.util.Set;
@@ -38,12 +38,12 @@ public class ContactsSyncAdapter extends AbstractThreadedSyncAdapter {
 
     Context context = getContext();
 
-    if (SignalStore.account().getAci() == null && SignalStore.account().getE164() == null) {
+    if (PirtchStore.account().getAci() == null && PirtchStore.account().getE164() == null) {
       Log.i(TAG, "No local account data set, skipping all sync operations.");
       return;
     }
 
-    if (!SignalStore.account().isRegistered() || SignalStore.account().getAci() == null) {
+    if (!PirtchStore.account().isRegistered() || PirtchStore.account().getAci() == null) {
       Log.i(TAG, "Not push registered. Just syncing contact info.");
       ContactDiscovery.syncRecipientInfoWithSystemContacts(context);
       return;
@@ -51,10 +51,10 @@ public class ContactsSyncAdapter extends AbstractThreadedSyncAdapter {
 
     Set<String> allSystemE164s     = SystemContactsRepository.getAllDisplayNumbers(context)
                                                              .stream()
-                                                             .map(number -> SignalE164Util.formatAsE164(number))
+                                                             .map(number -> PirtchE164Util.formatAsE164(number))
                                                              .filter(it -> it != null && it.startsWith("+"))
                                                              .collect(Collectors.toSet());
-    Set<String> knownSystemE164s   = SetUtil.union(SignalDatabase.recipients().getAllE164s(), SignalDatabase.cds().getAllE164s());
+    Set<String> knownSystemE164s   = SetUtil.union(PirtchDatabase.recipients().getAllE164s(), PirtchDatabase.cds().getAllE164s());
     Set<String> unknownSystemE164s = SetUtil.difference(allSystemE164s, knownSystemE164s);
 
     if (!unknownSystemE164s.isEmpty()) {

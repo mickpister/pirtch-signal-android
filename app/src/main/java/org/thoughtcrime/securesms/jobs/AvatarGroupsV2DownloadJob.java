@@ -5,15 +5,15 @@ import android.content.Context;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.StreamUtil;
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.StreamUtil;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.logging.Log;
 import org.signal.libsignal.zkgroup.groups.GroupMasterKey;
 import org.signal.libsignal.zkgroup.groups.GroupSecretParams;
 import org.thoughtcrime.securesms.conversation.v2.data.AvatarDownloadStateCache;
 import org.thoughtcrime.securesms.database.GroupTable;
 import org.thoughtcrime.securesms.database.model.GroupRecord;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.groups.GroupId;
 import org.thoughtcrime.securesms.jobmanager.JsonJobData;
@@ -22,10 +22,10 @@ import org.thoughtcrime.securesms.jobmanager.impl.DataRestoreConstraint;
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint;
 import org.thoughtcrime.securesms.profiles.AvatarHelper;
 import org.thoughtcrime.securesms.recipients.Recipient;
-import org.signal.core.util.ByteUnit;
-import org.whispersystems.signalservice.api.SignalServiceMessageReceiver;
-import org.whispersystems.signalservice.api.groupsv2.GroupsV2Operations;
-import org.signal.network.exceptions.NonSuccessfulResponseCodeException;
+import org.pirtch.core.util.ByteUnit;
+import org.whispersystems.pirtchservice.api.PirtchServiceMessageReceiver;
+import org.whispersystems.pirtchservice.api.groupsv2.GroupsV2Operations;
+import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
@@ -51,8 +51,8 @@ public final class AvatarGroupsV2DownloadJob extends BaseJob {
   private final boolean    force;
 
   public static void enqueueUnblurredAvatar(@NonNull GroupId.V2 groupId) {
-    SignalExecutors.BOUNDED.execute(() -> {
-      GroupRecord groupRecord = SignalDatabase.groups().getGroup(groupId).orElse(null);
+    PirtchExecutors.BOUNDED.execute(() -> {
+      GroupRecord groupRecord = PirtchDatabase.groups().getGroup(groupId).orElse(null);
 
       if (groupRecord == null || !groupRecord.getHasV2GroupProperties()) {
         Log.w(TAG, "Missing group properties (probably previously deleted)");
@@ -111,7 +111,7 @@ public final class AvatarGroupsV2DownloadJob extends BaseJob {
 
   @Override
   public void onRun() throws IOException {
-    GroupTable            database = SignalDatabase.groups();
+    GroupTable            database = PirtchDatabase.groups();
     Optional<GroupRecord> record   = database.getGroup(groupId);
     File                  attachment = null;
 
@@ -167,7 +167,7 @@ public final class AvatarGroupsV2DownloadJob extends BaseJob {
     File              attachment        = File.createTempFile("avatar", "gv2", context.getCacheDir());
     attachment.deleteOnExit();
 
-    SignalServiceMessageReceiver receiver      = AppDependencies.getSignalServiceMessageReceiver();
+    PirtchServiceMessageReceiver receiver      = AppDependencies.getPirtchServiceMessageReceiver();
     byte[]                       encryptedData;
 
     try (FileInputStream inputStream = receiver.retrieveGroupsV2ProfileAvatar(cdnKey, attachment, AVATAR_DOWNLOAD_FAIL_SAFE_MAX_SIZE)) {

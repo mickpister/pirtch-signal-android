@@ -26,15 +26,15 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.compose.ui.unit.dp
-import org.signal.appsettings.appSettingsScreen
-import org.signal.core.ui.compose.AllDevicePreviews
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.Dividers
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.SignalPreviewWrapper
-import org.signal.core.ui.compose.Texts
-import org.signal.core.ui.compose.horizontalGutters
+import org.pirtch.appsettings.appSettingsScreen
+import org.pirtch.core.ui.compose.AllDevicePreviews
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.Dividers
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.PirtchPreviewWrapper
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.Texts
+import org.pirtch.core.ui.compose.horizontalGutters
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.avatar.Avatar
 import org.thoughtcrime.securesms.avatar.Avatars
@@ -60,7 +60,7 @@ fun VectorAvatarCreationScreen(
   Scaffolds.Settings(
     title = stringResource(R.string.TextAvatarCreationFragment__preview),
     onNavigationClick = { onEvent(VectorAvatarCreationEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = PirtchIcons.ArrowStart.imageVector,
     bottomBar = {
       Box(
         contentAlignment = Alignment.CenterEnd,
@@ -119,7 +119,7 @@ fun VectorAvatarCreationScreen(
   }
 }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @AllDevicePreviews
 @Composable
 private fun VectorAvatarCreationScreenPreview() {

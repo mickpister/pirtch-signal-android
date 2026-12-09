@@ -29,12 +29,12 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.signal.appsettings.deleteaccount.DeleteAccountAction
-import org.signal.appsettings.deleteaccount.DeleteAccountEvent
-import org.signal.appsettings.deleteaccount.DeleteAccountState
-import org.signal.appsettings.deleteaccount.DeleteAccountState.Dialog
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
+import org.pirtch.appsettings.deleteaccount.DeleteAccountAction
+import org.pirtch.appsettings.deleteaccount.DeleteAccountEvent
+import org.pirtch.appsettings.deleteaccount.DeleteAccountState
+import org.pirtch.appsettings.deleteaccount.DeleteAccountState.Dialog
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
 import org.thoughtcrime.securesms.testing.CoroutineDispatcherRule
 
 @OptIn(ExperimentalCoroutinesApi::class)

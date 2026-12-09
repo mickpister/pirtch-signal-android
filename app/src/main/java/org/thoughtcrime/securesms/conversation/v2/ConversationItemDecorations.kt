@@ -13,8 +13,8 @@ import android.widget.TextView
 import androidx.annotation.VisibleForTesting
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.toLocalDate
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.toLocalDate
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.conversation.v2.data.ConversationMessageElement
 import org.thoughtcrime.securesms.database.MessageTypes
@@ -25,7 +25,7 @@ import org.thoughtcrime.securesms.util.drawAsTopItemDecoration
 import org.thoughtcrime.securesms.util.layoutIn
 import java.util.Locale
 import kotlin.math.max
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 private typealias ConversationElement = MappingModel<*>
 
@@ -292,13 +292,13 @@ class ConversationItemDecorations(hasWallpaper: Boolean = false, private val sch
     fun updateForWallpaper() {
       if (isReleaseNotes) {
         date.setBackgroundResource(R.drawable.release_notes_date_header_background)
-        date.setTextColor(ContextCompat.getColor(itemView.context, CoreUiR.color.signal_colorOnSurfaceVariant))
+        date.setTextColor(ContextCompat.getColor(itemView.context, CoreUiR.color.pirtch_colorOnSurfaceVariant))
       } else if (hasWallpaper) {
         date.setBackgroundResource(R.drawable.wallpaper_bubble_background_18)
-        date.setTextColor(ContextCompat.getColor(itemView.context, CoreUiR.color.signal_colorNeutralInverse))
+        date.setTextColor(ContextCompat.getColor(itemView.context, CoreUiR.color.pirtch_colorNeutralInverse))
       } else {
         date.background = null
-        date.setTextColor(ContextCompat.getColor(itemView.context, CoreUiR.color.signal_colorOnSurfaceVariant))
+        date.setTextColor(ContextCompat.getColor(itemView.context, CoreUiR.color.pirtch_colorOnSurfaceVariant))
       }
     }
   }

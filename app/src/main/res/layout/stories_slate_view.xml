@@ -21,7 +21,7 @@
         android:layout_width="56dp"
         android:layout_height="56dp"
         android:layout_gravity="center"
-        app:shapeAppearance="@style/ShapeAppearanceOverlay.Signal.Circle"
+        app:shapeAppearance="@style/ShapeAppearanceOverlay.Pirtch.Circle"
         app:srcCompat="@color/transparent_black_50" />
 
     <com.google.android.material.progressindicator.CircularProgressIndicator
@@ -58,7 +58,7 @@
         android:gravity="center_horizontal"
         android:paddingHorizontal="46dp"
         android:text="@string/StorySlateView__this_story_is_no_longer_available"
-        android:textAppearance="@style/TextAppearance.Signal.Body2"
+        android:textAppearance="@style/TextAppearance.Pirtch.Body2"
         android:textColor="@color/core_grey_05"
         android:visibility="gone"
         tools:visibility="visible" />
@@ -74,7 +74,7 @@
         android:paddingHorizontal="13dp"
         android:paddingTop="13dp"
         android:paddingBottom="13dp"
-        android:textAppearance="@style/Signal.Text.Body"
+        android:textAppearance="@style/Pirtch.Text.Body"
         android:textColor="@color/white"
         android:visibility="gone"
         app:drawableStartCompat="@drawable/ic_error_outline_24"

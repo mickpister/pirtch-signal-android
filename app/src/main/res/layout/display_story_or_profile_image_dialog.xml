@@ -16,7 +16,7 @@
         android:gravity="center_vertical"
         android:paddingHorizontal="@dimen/dsl_settings_gutter"
         android:text="@string/StoryDialogs__view_story"
-        android:textAppearance="@style/Signal.Text.Body" />
+        android:textAppearance="@style/Pirtch.Text.Body" />
 
     <TextView
         android:id="@+id/view_profile_photo"
@@ -26,6 +26,6 @@
         android:gravity="center_vertical"
         android:paddingHorizontal="@dimen/dsl_settings_gutter"
         android:text="@string/StoryDialogs__view_profile_photo"
-        android:textAppearance="@style/Signal.Text.Body" />
+        android:textAppearance="@style/Pirtch.Text.Body" />
 
 </LinearLayout>

@@ -1,11 +1,11 @@
 package org.thoughtcrime.securesms.migrations
 
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.database.IdentityTable
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobs.AccountConsistencyWorkerJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 
 /**
@@ -26,25 +26,25 @@ internal class IdentityTableCleanupMigrationJob(
   override fun isUiBlocking(): Boolean = false
 
   override fun performMigration() {
-    if (SignalStore.account.aci == null || SignalStore.account.pni == null) {
+    if (PirtchStore.account.aci == null || PirtchStore.account.pni == null) {
       Log.i(TAG, "ACI/PNI are unset, skipping.")
       return
     }
 
-    if (!SignalStore.account.hasAciIdentityKey()) {
+    if (!PirtchStore.account.hasAciIdentityKey()) {
       Log.i(TAG, "No ACI identity set yet, skipping.")
       return
     }
 
-    if (!SignalStore.account.hasPniIdentityKey()) {
+    if (!PirtchStore.account.hasPniIdentityKey()) {
       Log.i(TAG, "No PNI identity set yet, skipping.")
       return
     }
 
     AppDependencies.protocolStore.aci().identities().saveIdentityWithoutSideEffects(
       Recipient.self().id,
-      SignalStore.account.aci!!,
-      SignalStore.account.aciIdentityKey.publicKey,
+      PirtchStore.account.aci!!,
+      PirtchStore.account.aciIdentityKey.publicKey,
       IdentityTable.VerifiedStatus.VERIFIED,
       true,
       System.currentTimeMillis(),
@@ -53,8 +53,8 @@ internal class IdentityTableCleanupMigrationJob(
 
     AppDependencies.protocolStore.pni().identities().saveIdentityWithoutSideEffects(
       Recipient.self().id,
-      SignalStore.account.pni!!,
-      SignalStore.account.pniIdentityKey.publicKey,
+      PirtchStore.account.pni!!,
+      PirtchStore.account.pniIdentityKey.publicKey,
       IdentityTable.VerifiedStatus.VERIFIED,
       true,
       System.currentTimeMillis(),

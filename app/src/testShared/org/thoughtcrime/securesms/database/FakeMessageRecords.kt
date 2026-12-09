@@ -1,9 +1,9 @@
 package org.thoughtcrime.securesms.database
 
-import org.signal.blurhash.BlurHash
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.models.media.TransformProperties
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.blurhash.BlurHash
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.models.media.TransformProperties
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.attachments.Cdn
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment
 import org.thoughtcrime.securesms.audio.AudioHash

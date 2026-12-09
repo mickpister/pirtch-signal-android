@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.stickers
 
-import org.signal.core.models.database.StickerRecord
+import org.pirtch.core.models.database.StickerRecord
 import org.thoughtcrime.securesms.database.model.StickerPackRecord
 import org.thoughtcrime.securesms.stickers.manage.StickerPack
 import java.util.UUID

@@ -12,7 +12,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Updates read status for unread original messages to work with new unread count scheme.
  */
 @Suppress("ClassName")
-object V273_FixUnreadOriginalMessages : SignalDatabaseMigration {
+object V273_FixUnreadOriginalMessages : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL(
       """

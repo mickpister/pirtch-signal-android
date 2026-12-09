@@ -3,8 +3,8 @@ package org.thoughtcrime.securesms.jobs;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.ThreadUtil;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.pirtch.core.util.ThreadUtil;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.jobmanager.Job;
 import org.thoughtcrime.securesms.jobmanager.JsonJobData;
@@ -41,7 +41,7 @@ public final class ThreadUpdateJob extends BaseJob {
   }
 
   public static void enqueue(long threadId, boolean unarchive) {
-    SignalDatabase.runPostSuccessfulTransaction(KEY + threadId, () -> {
+    PirtchDatabase.runPostSuccessfulTransaction(KEY + threadId, () -> {
       AppDependencies.getJobManager().add(new ThreadUpdateJob(threadId, unarchive));
     });
   }
@@ -60,7 +60,7 @@ public final class ThreadUpdateJob extends BaseJob {
 
   @Override
   protected void onRun() throws Exception {
-    SignalDatabase.threads().update(threadId, unarchive, true);
+    PirtchDatabase.threads().update(threadId, unarchive, true);
     if (!AppDependencies.getIncomingMessageObserver().getDecryptionDrained()) {
       ThreadUtil.sleep(DEBOUNCE_INTERVAL_WITH_BACKLOG);
     }

@@ -9,7 +9,7 @@ import android.app.Application
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 
 @Suppress("ClassName")
-object V257_CreateBackupMediaSyncTable : SignalDatabaseMigration {
+object V257_CreateBackupMediaSyncTable : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL(
       """

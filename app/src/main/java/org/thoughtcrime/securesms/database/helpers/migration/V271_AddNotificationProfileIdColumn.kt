@@ -6,8 +6,8 @@
 package org.thoughtcrime.securesms.database.helpers.migration
 
 import android.app.Application
-import org.signal.core.util.readToList
-import org.signal.core.util.requireLong
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.requireLong
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 import java.util.UUID
 
@@ -15,7 +15,7 @@ import java.util.UUID
  * Add notification_profile_id column to Notification Profiles to support backups.
  */
 @Suppress("ClassName")
-object V271_AddNotificationProfileIdColumn : SignalDatabaseMigration {
+object V271_AddNotificationProfileIdColumn : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("ALTER TABLE notification_profile ADD COLUMN notification_profile_id TEXT DEFAULT NULL")
 

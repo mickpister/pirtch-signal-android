@@ -5,12 +5,12 @@ import android.net.Uri;
 import androidx.annotation.NonNull;
 import androidx.annotation.WorkerThread;
 
-import org.signal.core.util.logging.Log;
-import org.signal.core.models.database.AttachmentId;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.core.models.database.AttachmentId;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.jobs.UploadAttachmentToArchiveJob;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.mms.PartAuthority;
 import org.thoughtcrime.securesms.mms.PartUriParser;
 
@@ -32,9 +32,9 @@ public final class WallpaperStorage {
    */
   @WorkerThread
   public static @NonNull ChatWallpaper save(@NonNull InputStream wallpaperStream) throws IOException {
-    AttachmentId attachmentId = SignalDatabase.attachments().insertWallpaper(wallpaperStream);
+    AttachmentId attachmentId = PirtchDatabase.attachments().insertWallpaper(wallpaperStream);
 
-    if (SignalStore.backup().backsUpMedia()) {
+    if (PirtchStore.backup().backsUpMedia()) {
       AppDependencies.getJobManager().add(new UploadAttachmentToArchiveJob(attachmentId, true));
     }
 
@@ -43,7 +43,7 @@ public final class WallpaperStorage {
 
   @WorkerThread
   public static @NonNull List<ChatWallpaper> getAll() {
-    return SignalDatabase.attachments()
+    return PirtchDatabase.attachments()
                          .getAllWallpapers()
                          .stream()
                          .map(PartAuthority::getAttachmentDataUri)
@@ -59,17 +59,17 @@ public final class WallpaperStorage {
   public static void onWallpaperDeselected(@NonNull Uri uri) {
     if (!isWallpaperUriUsed(uri)) {
       AttachmentId attachmentId = new PartUriParser(uri).getPartId();
-      SignalDatabase.attachments().deleteAttachment(attachmentId);
+      PirtchDatabase.attachments().deleteAttachment(attachmentId);
     }
   }
 
   public static boolean isWallpaperUriUsed(@NonNull Uri uri) {
-    Uri globalUri = SignalStore.wallpaper().getWallpaperUri();
+    Uri globalUri = PirtchStore.wallpaper().getWallpaperUri();
     if (Objects.equals(uri, globalUri)) {
       return true;
     }
 
-    int recipientCount = SignalDatabase.recipients().getWallpaperUriUsageCount(uri);
+    int recipientCount = PirtchDatabase.recipients().getWallpaperUriUsageCount(uri);
     if (recipientCount > 0) {
       return true;
     }

@@ -1,16 +1,16 @@
 package org.thoughtcrime.securesms.testing
 
 import okio.ByteString.Companion.toByteString
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.storageservice.storage.protos.groups.Member
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedMember
 import org.signal.libsignal.zkgroup.groups.GroupMasterKey
-import org.signal.storageservice.storage.protos.groups.Member
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroup
-import org.signal.storageservice.storage.protos.groups.local.DecryptedMember
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.groups.GroupId
 import org.thoughtcrime.securesms.recipients.Recipient
-import org.whispersystems.signalservice.internal.push.GroupContextV2
+import org.whispersystems.pirtchservice.internal.push.GroupContextV2
 import kotlin.random.Random
 
 /**
@@ -35,9 +35,9 @@ object GroupTestingUtils {
       .title(MessageContentFuzzer.string())
       .build()
 
-    val groupId = SignalDatabase.groups.create(groupMasterKey, decryptedGroupState, null)!!
-    val groupRecipientId = SignalDatabase.recipients.getOrInsertFromGroupId(groupId)
-    SignalDatabase.recipients.setProfileSharing(groupRecipientId, true)
+    val groupId = PirtchDatabase.groups.create(groupMasterKey, decryptedGroupState, null)!!
+    val groupRecipientId = PirtchDatabase.recipients.getOrInsertFromGroupId(groupId)
+    PirtchDatabase.recipients.setProfileSharing(groupRecipientId, true)
 
     return TestGroupInfo(groupId, groupMasterKey, groupRecipientId)
   }

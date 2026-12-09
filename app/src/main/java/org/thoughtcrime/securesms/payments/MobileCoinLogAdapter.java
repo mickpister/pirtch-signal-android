@@ -6,7 +6,7 @@ import androidx.annotation.Nullable;
 import com.mobilecoin.lib.log.LogAdapter;
 import com.mobilecoin.lib.log.Logger;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 
 final class MobileCoinLogAdapter implements LogAdapter {
 

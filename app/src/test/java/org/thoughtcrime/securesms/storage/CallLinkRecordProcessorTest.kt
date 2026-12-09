@@ -10,12 +10,12 @@ import okio.ByteString.Companion.toByteString
 import org.junit.Assert.assertFalse
 import org.junit.BeforeClass
 import org.junit.Test
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.service.webrtc.links.CallLinkCredentials
 import org.thoughtcrime.securesms.testutil.EmptyLogger
-import org.whispersystems.signalservice.api.storage.SignalCallLinkRecord
-import org.whispersystems.signalservice.api.storage.StorageId
-import org.whispersystems.signalservice.internal.storage.protos.CallLinkRecord
+import org.whispersystems.pirtchservice.api.storage.PirtchCallLinkRecord
+import org.whispersystems.pirtchservice.api.storage.StorageId
+import org.whispersystems.pirtchservice.internal.storage.protos.CallLinkRecord
 
 /**
  * See [CallLinkRecordProcessor]
@@ -46,7 +46,7 @@ class CallLinkRecordProcessorTest {
       deletedAtTimestampMs = 0L
     }.build()
 
-    val record = SignalCallLinkRecord(STORAGE_ID, proto)
+    val record = PirtchCallLinkRecord(STORAGE_ID, proto)
 
     // WHEN
     val result = testSubject.isInvalid(record)
@@ -64,7 +64,7 @@ class CallLinkRecordProcessorTest {
       deletedAtTimestampMs = System.currentTimeMillis()
     }.build()
 
-    val record = SignalCallLinkRecord(STORAGE_ID, proto)
+    val record = PirtchCallLinkRecord(STORAGE_ID, proto)
 
     // WHEN
     val result = testSubject.isInvalid(record)
@@ -82,7 +82,7 @@ class CallLinkRecordProcessorTest {
       deletedAtTimestampMs = 0L
     }.build()
 
-    val record = SignalCallLinkRecord(STORAGE_ID, proto)
+    val record = PirtchCallLinkRecord(STORAGE_ID, proto)
 
     // WHEN
     val result = testSubject.isInvalid(record)

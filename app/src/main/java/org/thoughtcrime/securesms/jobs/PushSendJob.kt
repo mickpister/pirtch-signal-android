@@ -7,14 +7,14 @@ package org.thoughtcrime.securesms.jobs
 import android.content.Context
 import android.text.TextUtils
 import okio.ByteString.Companion.toByteString
-import org.signal.blurhash.BlurHash
-import org.signal.core.models.ServiceId
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.util.Base64
-import org.signal.core.util.Hex
-import org.signal.core.util.Util
-import org.signal.core.util.eventbus.EventBus
-import org.signal.core.util.logging.Log
+import org.pirtch.blurhash.BlurHash
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.Hex
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.eventbus.EventBus
+import org.pirtch.core.util.logging.Log
 import org.signal.libsignal.zkgroup.InvalidInputException
 import org.signal.libsignal.zkgroup.receipts.ReceiptCredentialPresentation
 import org.thoughtcrime.securesms.BuildConfig
@@ -26,11 +26,11 @@ import org.thoughtcrime.securesms.contactshare.ContactModelMapper
 import org.thoughtcrime.securesms.crypto.ProfileKeyUtil
 import org.thoughtcrime.securesms.database.MessageTable
 import org.thoughtcrime.securesms.database.NoSuchMessageException
+import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.messages
+import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.stickers
+import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.threads
 import org.thoughtcrime.securesms.database.RecipientTable.RegisteredState
-import org.thoughtcrime.securesms.database.SignalDatabase
-import org.thoughtcrime.securesms.database.SignalDatabase.Companion.messages
-import org.thoughtcrime.securesms.database.SignalDatabase.Companion.stickers
-import org.thoughtcrime.securesms.database.SignalDatabase.Companion.threads
 import org.thoughtcrime.securesms.database.model.Mention
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord
 import org.thoughtcrime.securesms.database.model.databaseprotos.BodyRangeList
@@ -38,11 +38,11 @@ import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.events.PartProgressEvent
 import org.thoughtcrime.securesms.jobmanager.JobManager
 import org.thoughtcrime.securesms.jobmanager.JobTracker
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.mms.OutgoingMessage
 import org.thoughtcrime.securesms.mms.PartAuthority
 import org.thoughtcrime.securesms.net.NotPushRegisteredException
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.notifications.v2.ConversationId.Companion.forConversation
 import org.thoughtcrime.securesms.notifications.v2.ConversationId.Companion.fromThreadAndReply
 import org.thoughtcrime.securesms.recipients.Recipient
@@ -50,19 +50,19 @@ import org.thoughtcrime.securesms.recipients.Recipient.Companion.self
 import org.thoughtcrime.securesms.transport.RetryLaterException
 import org.thoughtcrime.securesms.transport.UndeliverableMessageException
 import org.thoughtcrime.securesms.util.MediaUtil
-import org.whispersystems.signalservice.api.InvalidPreKeyException
-import org.whispersystems.signalservice.api.crypto.AttachmentCipherStreamUtil.getCiphertextLength
-import org.whispersystems.signalservice.api.messages.AttachmentTransferProgress
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachment
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachmentPointer
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachmentRemoteId
-import org.whispersystems.signalservice.api.messages.SignalServiceDataMessage
-import org.whispersystems.signalservice.api.messages.SignalServicePreview
-import org.whispersystems.signalservice.api.messages.shared.SharedContact
-import org.whispersystems.signalservice.api.push.exceptions.ProofRequiredException
-import org.whispersystems.signalservice.api.push.exceptions.ServerRejectedException
-import org.whispersystems.signalservice.internal.crypto.PaddingInputStream
-import org.whispersystems.signalservice.internal.push.BodyRange
+import org.whispersystems.pirtchservice.api.InvalidPreKeyException
+import org.whispersystems.pirtchservice.api.crypto.AttachmentCipherStreamUtil.getCiphertextLength
+import org.whispersystems.pirtchservice.api.messages.AttachmentTransferProgress
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachment
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachmentPointer
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachmentRemoteId
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceDataMessage
+import org.whispersystems.pirtchservice.api.messages.PirtchServicePreview
+import org.whispersystems.pirtchservice.api.messages.shared.SharedContact
+import org.whispersystems.pirtchservice.api.push.exceptions.ProofRequiredException
+import org.whispersystems.pirtchservice.api.push.exceptions.ServerRejectedException
+import org.whispersystems.pirtchservice.internal.crypto.PaddingInputStream
+import org.whispersystems.pirtchservice.internal.push.BodyRange
 import java.io.IOException
 import java.util.Optional
 import java.util.concurrent.TimeUnit
@@ -104,7 +104,7 @@ abstract class PushSendJob protected constructor(parameters: Parameters) : BaseJ
       if (message.outgoingQuote?.attachment != null) {
         val attachmentId = (message.outgoingQuote.attachment as DatabaseAttachment).attachmentId
 
-        if (SignalDatabase.attachments.hasData(attachmentId)) {
+        if (PirtchDatabase.attachments.hasData(attachmentId)) {
           val quoteUploadJob = AttachmentUploadJob(attachmentId)
           jobManager.add(quoteUploadJob)
           jobs.add(quoteUploadJob.id)
@@ -151,21 +151,21 @@ abstract class PushSendJob protected constructor(parameters: Parameters) : BaseJ
       message.outgoingQuote?.attachment?.let { attachments.add(it) }
 
       for (attachment in attachments) {
-        SignalDatabase.attachments.markAttachmentUploaded(messageId, attachment)
+        PirtchDatabase.attachments.markAttachmentUploaded(messageId, attachment)
       }
     }
   }
 
   @Throws(Exception::class)
   public override fun onRun() {
-    if (SignalStore.misc.isClientDeprecated) {
+    if (PirtchStore.misc.isClientDeprecated) {
       throw TextSecureExpiredException("TextSecure expired (build ${BuildConfig.BUILD_TIMESTAMP}, now ${System.currentTimeMillis()})")
     }
 
     Log.i(TAG, "Starting message send attempt")
 
-    val timeSinceAciSignedPreKeyRotation = System.currentTimeMillis() - SignalStore.account.aciPreKeys.lastSignedPreKeyRotationTime
-    val timeSincePniSignedPreKeyRotation = System.currentTimeMillis() - SignalStore.account.pniPreKeys.lastSignedPreKeyRotationTime
+    val timeSinceAciSignedPreKeyRotation = System.currentTimeMillis() - PirtchStore.account.aciPreKeys.lastSignedPreKeyRotationTime
+    val timeSincePniSignedPreKeyRotation = System.currentTimeMillis() - PirtchStore.account.pniPreKeys.lastSignedPreKeyRotationTime
 
     if (timeSinceAciSignedPreKeyRotation > PreKeysSyncJob.MAXIMUM_ALLOWED_SIGNED_PREKEY_AGE || timeSinceAciSignedPreKeyRotation < 0 || timeSincePniSignedPreKeyRotation > PreKeysSyncJob.MAXIMUM_ALLOWED_SIGNED_PREKEY_AGE || timeSincePniSignedPreKeyRotation < 0) {
       warn(TAG, "It's been too long since rotating our signed prekeys (ACI: $timeSinceAciSignedPreKeyRotation ms, PNI: $timeSincePniSignedPreKeyRotation ms)! Attempting to rotate now.")
@@ -185,9 +185,9 @@ abstract class PushSendJob protected constructor(parameters: Parameters) : BaseJ
 
     onPushSend()
 
-    if (SignalStore.rateLimit.needsRecaptcha()) {
+    if (PirtchStore.rateLimit.needsRecaptcha()) {
       Log.i(TAG, "Successfully sent message. Assuming reCAPTCHA no longer needed.")
-      SignalStore.rateLimit.onProofAccepted()
+      PirtchStore.rateLimit.onProofAccepted()
     }
 
     Log.i(TAG, "Message send completed")
@@ -230,7 +230,7 @@ abstract class PushSendJob protected constructor(parameters: Parameters) : BaseJ
     return Optional.of(ProfileKeyUtil.getSelfProfileKey().serialize())
   }
 
-  protected fun getAttachmentFor(avatar: Contact.Avatar): SignalServiceAttachment? {
+  protected fun getAttachmentFor(avatar: Contact.Avatar): PirtchServiceAttachment? {
     val attachment = avatar.attachment ?: return null
 
     try {
@@ -240,9 +240,9 @@ abstract class PushSendJob protected constructor(parameters: Parameters) : BaseJ
 
       val inputStream = PartAuthority.getAttachmentStream(context, attachment.uri!!)
       val ciphertextLength = getCiphertextLength(PaddingInputStream.getPaddedSize(attachment.size))
-      val uploadSpec = SignalNetwork.cdnService.getResumableUploadSpecBlocking(ciphertextLength)
+      val uploadSpec = PirtchNetwork.cdnService.getResumableUploadSpecBlocking(ciphertextLength)
 
-      return SignalServiceAttachment.newStreamBuilder()
+      return PirtchServiceAttachment.newStreamBuilder()
         .withStream(inputStream)
         .withContentType(attachment.contentType)
         .withLength(attachment.size)
@@ -256,7 +256,7 @@ abstract class PushSendJob protected constructor(parameters: Parameters) : BaseJ
         .withCaption(attachment.caption)
         .withUuid(attachment.uuid)
         .withResumableUploadSpec(uploadSpec)
-        .withListener(object : SignalServiceAttachment.ProgressListener {
+        .withListener(object : PirtchServiceAttachment.ProgressListener {
           override fun onAttachmentProgress(progress: AttachmentTransferProgress) {
             EventBus.default.postSticky(PartProgressEvent(attachment, PartProgressEvent.Type.NETWORK, progress))
           }
@@ -272,11 +272,11 @@ abstract class PushSendJob protected constructor(parameters: Parameters) : BaseJ
     return null
   }
 
-  protected fun getAttachmentPointersFor(attachments: List<Attachment>): List<SignalServiceAttachment> {
+  protected fun getAttachmentPointersFor(attachments: List<Attachment>): List<PirtchServiceAttachment> {
     return attachments.mapNotNull { getAttachmentPointerFor(it) }
   }
 
-  protected fun getAttachmentPointerFor(attachment: Attachment): SignalServiceAttachment? {
+  protected fun getAttachmentPointerFor(attachment: Attachment): PirtchServiceAttachment? {
     if (TextUtils.isEmpty(attachment.remoteLocation)) {
       Log.w(TAG, "empty content id")
       return null
@@ -288,7 +288,7 @@ abstract class PushSendJob protected constructor(parameters: Parameters) : BaseJ
     }
 
     try {
-      val remoteId = SignalServiceAttachmentRemoteId.from(attachment.remoteLocation!!, attachment.cdn.cdnNumber)
+      val remoteId = PirtchServiceAttachmentRemoteId.from(attachment.remoteLocation!!, attachment.cdn.cdnNumber)
       val key = Base64.decode(attachment.remoteKey!!)
 
       var width = attachment.width
@@ -303,7 +303,7 @@ abstract class PushSendJob protected constructor(parameters: Parameters) : BaseJ
         }
       }
 
-      return SignalServiceAttachmentPointer(
+      return PirtchServiceAttachmentPointer(
         cdnNumber = attachment.cdn.cdnNumber,
         remoteId = remoteId,
         contentType = attachment.contentType,
@@ -336,13 +336,13 @@ abstract class PushSendJob protected constructor(parameters: Parameters) : BaseJ
   }
 
   @Throws(IOException::class)
-  protected fun getQuoteFor(message: OutgoingMessage): Optional<SignalServiceDataMessage.Quote> {
+  protected fun getQuoteFor(message: OutgoingMessage): Optional<PirtchServiceDataMessage.Quote> {
     if (message.outgoingQuote == null) {
       return Optional.empty()
     }
 
     if (message.isMessageEdit) {
-      return Optional.of(SignalServiceDataMessage.Quote(0, ACI.UNKNOWN, "", null, null, SignalServiceDataMessage.Quote.Type.NORMAL, null))
+      return Optional.of(PirtchServiceDataMessage.Quote(0, ACI.UNKNOWN, "", null, null, PirtchServiceDataMessage.Quote.Type.NORMAL, null))
     }
 
     val quoteId = message.outgoingQuote.id
@@ -351,7 +351,7 @@ abstract class PushSendJob protected constructor(parameters: Parameters) : BaseJ
     val quoteMentions = getMentionsFor(message.outgoingQuote.mentions)
     val bodyRanges = getBodyRanges(message.outgoingQuote.bodyRanges)
     val quoteType = message.outgoingQuote.type
-    val quoteAttachments = mutableListOf<SignalServiceDataMessage.Quote.QuotedAttachment>()
+    val quoteAttachments = mutableListOf<PirtchServiceDataMessage.Quote.QuotedAttachment>()
     var localQuoteAttachment: Attachment? = message.outgoingQuote.attachment
 
     if (localQuoteAttachment != null && MediaUtil.isViewOnceType(localQuoteAttachment.contentType)) {
@@ -362,7 +362,7 @@ abstract class PushSendJob protected constructor(parameters: Parameters) : BaseJ
       val quoteAttachmentPointer = getAttachmentPointerFor(localQuoteAttachment)
 
       quoteAttachments.add(
-        SignalServiceDataMessage.Quote.QuotedAttachment(
+        PirtchServiceDataMessage.Quote.QuotedAttachment(
           contentType = localQuoteAttachment.quoteTargetContentType ?: MediaUtil.IMAGE_JPEG,
           fileName = localQuoteAttachment.fileName,
           thumbnail = quoteAttachmentPointer
@@ -370,7 +370,7 @@ abstract class PushSendJob protected constructor(parameters: Parameters) : BaseJ
       )
     }
 
-    val quoteAuthorRecord = SignalDatabase.recipients.getRecord(quoteAuthor)
+    val quoteAuthorRecord = PirtchDatabase.recipients.getRecord(quoteAuthor)
     val author: ServiceId? = if (quoteAuthorRecord.registered != RegisteredState.NOT_REGISTERED) {
       quoteAuthorRecord.serviceId
     } else {
@@ -379,7 +379,7 @@ abstract class PushSendJob protected constructor(parameters: Parameters) : BaseJ
 
     return if (author != null) {
       Optional.of(
-        SignalServiceDataMessage.Quote(
+        PirtchServiceDataMessage.Quote(
           id = quoteId,
           author = author,
           text = quoteBody,
@@ -395,7 +395,7 @@ abstract class PushSendJob protected constructor(parameters: Parameters) : BaseJ
     }
   }
 
-  protected fun getStickerFor(message: OutgoingMessage): Optional<SignalServiceDataMessage.Sticker> {
+  protected fun getStickerFor(message: OutgoingMessage): Optional<PirtchServiceDataMessage.Sticker> {
     val stickerAttachment = message.attachments.firstOrNull { it.isSticker } ?: return Optional.empty()
 
     if (stickerAttachment.stickerLocator == null) {
@@ -411,7 +411,7 @@ abstract class PushSendJob protected constructor(parameters: Parameters) : BaseJ
       val attachment = getAttachmentPointerFor(stickerAttachment)
 
       return Optional.of(
-        SignalServiceDataMessage.Sticker(
+        PirtchServiceDataMessage.Sticker(
           packId = packId,
           packKey = packKey,
           stickerId = stickerId,
@@ -425,13 +425,13 @@ abstract class PushSendJob protected constructor(parameters: Parameters) : BaseJ
     }
   }
 
-  protected fun getStoryReactionFor(message: OutgoingMessage, storyContext: SignalServiceDataMessage.StoryContext): Optional<SignalServiceDataMessage.Reaction> {
+  protected fun getStoryReactionFor(message: OutgoingMessage, storyContext: PirtchServiceDataMessage.StoryContext): Optional<PirtchServiceDataMessage.Reaction> {
     if (!message.isStoryReaction) {
       return Optional.empty()
     }
 
     return Optional.of(
-      SignalServiceDataMessage.Reaction(
+      PirtchServiceDataMessage.Reaction(
         emoji = message.body,
         isRemove = false,
         targetAuthor = storyContext.authorServiceId,
@@ -462,24 +462,24 @@ abstract class PushSendJob protected constructor(parameters: Parameters) : BaseJ
     }
   }
 
-  fun getPreviewsFor(mediaMessage: OutgoingMessage): List<SignalServicePreview> {
+  fun getPreviewsFor(mediaMessage: OutgoingMessage): List<PirtchServicePreview> {
     return mediaMessage.linkPreviews.map { lp ->
       val attachment = if (lp.thumbnail.isPresent) getAttachmentPointerFor(lp.thumbnail.get()) else null
-      SignalServicePreview(lp.url, lp.title, lp.description, lp.date, Optional.ofNullable(attachment))
+      PirtchServicePreview(lp.url, lp.title, lp.description, lp.date, Optional.ofNullable(attachment))
     }
   }
 
-  fun getMentionsFor(mentions: List<Mention>): List<SignalServiceDataMessage.Mention> {
-    return mentions.map { m -> SignalServiceDataMessage.Mention(Recipient.resolved(m.recipientId).requireAci(), m.start, m.length) }
+  fun getMentionsFor(mentions: List<Mention>): List<PirtchServiceDataMessage.Mention> {
+    return mentions.map { m -> PirtchServiceDataMessage.Mention(Recipient.resolved(m.recipientId).requireAci(), m.start, m.length) }
   }
 
   @Throws(UndeliverableMessageException::class)
-  fun getGiftBadgeFor(message: OutgoingMessage): SignalServiceDataMessage.GiftBadge? {
+  fun getGiftBadgeFor(message: OutgoingMessage): PirtchServiceDataMessage.GiftBadge? {
     val giftBadge = message.giftBadge ?: return null
 
     try {
       val presentation = ReceiptCredentialPresentation(giftBadge.redemptionToken.toByteArray())
-      return SignalServiceDataMessage.GiftBadge(presentation)
+      return PirtchServiceDataMessage.GiftBadge(presentation)
     } catch (invalidInputException: InvalidInputException) {
       throw UndeliverableMessageException(invalidInputException)
     }
@@ -489,14 +489,14 @@ abstract class PushSendJob protected constructor(parameters: Parameters) : BaseJ
     return getBodyRanges(message.bodyRanges)
   }
 
-  protected fun getPollCreate(message: OutgoingMessage): SignalServiceDataMessage.PollCreate? {
+  protected fun getPollCreate(message: OutgoingMessage): PirtchServiceDataMessage.PollCreate? {
     val poll = message.poll ?: return null
-    return SignalServiceDataMessage.PollCreate(poll.question, poll.allowMultipleVotes, poll.pollOptions)
+    return PirtchServiceDataMessage.PollCreate(poll.question, poll.allowMultipleVotes, poll.pollOptions)
   }
 
-  protected fun getPollTerminate(message: OutgoingMessage): SignalServiceDataMessage.PollTerminate? {
+  protected fun getPollTerminate(message: OutgoingMessage): PirtchServiceDataMessage.PollTerminate? {
     val pollTerminate = message.messageExtras?.pollTerminate ?: return null
-    return SignalServiceDataMessage.PollTerminate(pollTerminate.targetTimestamp)
+    return PirtchServiceDataMessage.PollTerminate(pollTerminate.targetTimestamp)
   }
 
   protected fun getBodyRanges(bodyRanges: BodyRangeList?): List<BodyRange>? {
@@ -519,19 +519,19 @@ abstract class PushSendJob protected constructor(parameters: Parameters) : BaseJ
     }
   }
 
-  protected fun getPinnedMessage(message: OutgoingMessage): SignalServiceDataMessage.PinnedMessage? {
+  protected fun getPinnedMessage(message: OutgoingMessage): PirtchServiceDataMessage.PinnedMessage? {
     val pinnedMessage = message.messageExtras?.pinnedMessage ?: return null
     val targetAuthor = ServiceId.parseOrNull(pinnedMessage.targetAuthorAci) ?: return null
 
     return if (pinnedMessage.pinDurationInSeconds == MessageTable.PIN_FOREVER) {
-      SignalServiceDataMessage.PinnedMessage(
+      PirtchServiceDataMessage.PinnedMessage(
         targetAuthor = targetAuthor,
         targetSentTimestamp = pinnedMessage.targetTimestamp,
         pinDurationInSeconds = null,
         forever = true
       )
     } else {
-      SignalServiceDataMessage.PinnedMessage(
+      PirtchServiceDataMessage.PinnedMessage(
         targetAuthor = targetAuthor,
         targetSentTimestamp = pinnedMessage.targetTimestamp,
         pinDurationInSeconds = pinnedMessage.pinDurationInSeconds.toInt(),

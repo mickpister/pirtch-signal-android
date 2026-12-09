@@ -39,7 +39,7 @@ object ContactDisplayName {
   /**
    * A name for a recipient that has no address book entry.
    */
-  fun forSignalContact(
+  fun forPirtchContact(
     nickname: String?,
     systemName: String?,
     profileName: String?,
@@ -51,7 +51,7 @@ object ContactDisplayName {
   }
 
   /**
-   * A name for an address book entry, which may or may not also be a Signal contact.
+   * A name for an address book entry, which may or may not also be a Pirtch contact.
    *
    * The provider's own display name wins over the recipient table's cached copy of it. It is
    * fresher, and it already falls back to the company name for business entries.
@@ -110,7 +110,7 @@ object ContactDisplayName {
    * pattern matches the start of any word including the first, without needing a token table.
    *
    * Numbers match anywhere, because nobody types a phone number starting from its country code. That
-   * only finds Signal contacts, whose E164 is in the index. Address book numbers are not indexed,
+   * only finds Pirtch contacts, whose E164 is in the index. Address book numbers are not indexed,
    * since indexing them would mean reading the Data table.
    */
   fun searchPatternFor(query: String): String {

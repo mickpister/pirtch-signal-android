@@ -1,14 +1,14 @@
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.crypto.UnidentifiedAccess
+import org.pirtch.remoteconfig.RemoteConfig
+import org.pirtch.storage.keyvalue.PhoneNumberPrivacyValues.PhoneNumberDiscoverabilityMode
 import org.signal.libsignal.net.KeyTransparency.CheckMode
 import org.signal.libsignal.net.RequestResult
 import org.signal.libsignal.usernames.Username
-import org.signal.network.crypto.UnidentifiedAccess
-import org.signal.remoteconfig.RemoteConfig
-import org.signal.storage.keyvalue.PhoneNumberPrivacyValues.PhoneNumberDiscoverabilityMode
 import org.thoughtcrime.securesms.crypto.ProfileKeyUtil
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.KeyTransparencyStore
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.CoroutineJob
@@ -16,8 +16,8 @@ import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.jobs.protos.CheckKeyTransparencyJobData
 import org.thoughtcrime.securesms.keyvalue.AccountValues
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.recipients.Recipient
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.days
@@ -44,13 +44,13 @@ class CheckKeyTransparencyJob private constructor(
         return
       }
 
-      if (SignalStore.misc.nextKeyTransparencyTime == 0L) {
+      if (PirtchStore.misc.nextKeyTransparencyTime == 0L) {
         val nextTime = System.currentTimeMillis() + getRandomDelay(maxHours = 168)
         Log.i(TAG, "Initializing next key transparency time to $nextTime")
-        SignalStore.misc.nextKeyTransparencyTime = nextTime
+        PirtchStore.misc.nextKeyTransparencyTime = nextTime
       }
 
-      if (force || System.currentTimeMillis() > SignalStore.misc.nextKeyTransparencyTime) {
+      if (force || System.currentTimeMillis() > PirtchStore.misc.nextKeyTransparencyTime) {
         AppDependencies.jobManager.add(
           CheckKeyTransparencyJob(
             showFailure = false,
@@ -86,25 +86,25 @@ class CheckKeyTransparencyJob private constructor(
     }
 
     private fun canRunJob(): Boolean {
-      return if (!SignalStore.account.isRegistered) {
+      return if (!PirtchStore.account.isRegistered) {
         Log.i(TAG, "Account not registered. Exiting.")
         false
-      } else if (!SignalStore.registration.isRegistrationComplete) {
+      } else if (!PirtchStore.registration.isRegistrationComplete) {
         Log.i(TAG, "Registration is not complete. Exiting.")
         false
-      } else if (SignalStore.account.isUnauthorizedReceived) {
+      } else if (PirtchStore.account.isUnauthorizedReceived) {
         Log.i(TAG, "Account is unauthorized. Exiting.")
         false
-      } else if (!SignalStore.settings.automaticVerificationEnabled) {
+      } else if (!PirtchStore.settings.automaticVerificationEnabled) {
         Log.i(TAG, "Automatic verification disabled. Exiting.")
         false
-      } else if (SignalStore.account.usernameSyncState != AccountValues.UsernameSyncState.IN_SYNC || SignalStore.account.usernameSyncErrorCount > 0) {
+      } else if (PirtchStore.account.usernameSyncState != AccountValues.UsernameSyncState.IN_SYNC || PirtchStore.account.usernameSyncErrorCount > 0) {
         Log.i(TAG, "Username is in a bad state. Exiting.")
         false
       } else if (!Recipient.self().hasAci) {
         Log.i(TAG, "Missing an ACI. Exiting.")
         false
-      } else if (!Recipient.self().hasE164 && SignalStore.account.pni != null) {
+      } else if (!Recipient.self().hasE164 && PirtchStore.account.pni != null) {
         Log.i(TAG, "Missing an E164 for an account that should have one. Exiting.")
         false
       } else {
@@ -126,32 +126,32 @@ class CheckKeyTransparencyJob private constructor(
       return Result.failure()
     }
 
-    SignalStore.misc.nextKeyTransparencyTime = System.currentTimeMillis() + TIME_BETWEEN_CHECK.inWholeMilliseconds + getRandomDelay(maxHours = 8)
+    PirtchStore.misc.nextKeyTransparencyTime = System.currentTimeMillis() + TIME_BETWEEN_CHECK.inWholeMilliseconds + getRandomDelay(maxHours = 8)
 
-    val recipient = SignalDatabase.recipients.getRecord(Recipient.self().id)
+    val recipient = PirtchDatabase.recipients.getRecord(Recipient.self().id)
     val e164 = recipient.e164
-    val usernameHash = SignalStore.account.username?.let { Username(it).hash }.takeIf { Recipient.self().usernameSyncMessagesCapability.isSupported }
+    val usernameHash = PirtchStore.account.username?.let { Username(it).hash }.takeIf { Recipient.self().usernameSyncMessagesCapability.isSupported }
 
-    val result = SignalNetwork.keyTransparencyApi.check(
-      checkMode = CheckMode.Self(isE164Discoverable = e164 != null && SignalStore.phoneNumberPrivacy.phoneNumberDiscoverabilityMode == PhoneNumberDiscoverabilityMode.DISCOVERABLE),
+    val result = PirtchNetwork.keyTransparencyApi.check(
+      checkMode = CheckMode.Self(isE164Discoverable = e164 != null && PirtchStore.phoneNumberPrivacy.phoneNumberDiscoverabilityMode == PhoneNumberDiscoverabilityMode.DISCOVERABLE),
       aci = recipient.aci!!.libSignalAci,
-      aciIdentityKey = SignalStore.account.aciIdentityKey.publicKey,
+      aciIdentityKey = PirtchStore.account.aciIdentityKey.publicKey,
       e164 = e164,
       unidentifiedAccessKey = e164?.let { ProfileKeyUtil.profileKeyOrNull(recipient.profileKey).let { profileKey -> UnidentifiedAccess.deriveAccessKeyFrom(profileKey) } },
       usernameHash = usernameHash,
       keyTransparencyStore = KeyTransparencyStore
     )
 
-    Log.i(TAG, "Key transparency complete, result: $result. Included E164 in check: ${e164 != null}, included username in check: ${usernameHash != null}, discoverability: ${SignalStore.phoneNumberPrivacy.phoneNumberDiscoverabilityMode}, next check time: ${SignalStore.misc.nextKeyTransparencyTime}")
+    Log.i(TAG, "Key transparency complete, result: $result. Included E164 in check: ${e164 != null}, included username in check: ${usernameHash != null}, discoverability: ${PirtchStore.phoneNumberPrivacy.phoneNumberDiscoverabilityMode}, next check time: ${PirtchStore.misc.nextKeyTransparencyTime}")
     return when (result) {
       is RequestResult.Success -> {
-        SignalStore.misc.hasKeyTransparencyFailure = false
-        SignalStore.misc.hasSeenKeyTransparencyFailure = false
+        PirtchStore.misc.hasKeyTransparencyFailure = false
+        PirtchStore.misc.hasSeenKeyTransparencyFailure = false
         Result.success()
       }
 
       is RequestResult.NonSuccess -> {
-        if (!showFailure && !SignalStore.misc.hasKeyTransparencyFailure) {
+        if (!showFailure && !PirtchStore.misc.hasKeyTransparencyFailure) {
           Log.w(TAG, "Verification failure. Enqueuing this job again to run again a day.")
           AppDependencies.jobManager.add(StorageSyncJob.forRemoteChange())
           AppDependencies.jobManager.add(RefreshAttributesJob())
@@ -172,8 +172,8 @@ class CheckKeyTransparencyJob private constructor(
       is RequestResult.ApplicationError -> {
         if (result.cause is IllegalArgumentException) {
           Log.w(TAG, "KT store was corrupted. Restarting and then retrying.")
-          SignalStore.account.distinguishedHead = null
-          SignalDatabase.recipients.clearSelfKeyTransparencyData()
+          PirtchStore.account.distinguishedHead = null
+          PirtchDatabase.recipients.clearSelfKeyTransparencyData()
           Result.retry(defaultBackoff())
         } else {
           Log.w(TAG, "Unknown application failure. Showing failure sheet.")
@@ -189,10 +189,10 @@ class CheckKeyTransparencyJob private constructor(
    * For others, it will only show once and only be cleared on the next successful verification.
    */
   private fun markFailure() {
-    if (SignalStore.account.isRegistered && !SignalStore.account.isUnauthorizedReceived) {
-      SignalStore.misc.hasKeyTransparencyFailure = true
+    if (PirtchStore.account.isRegistered && !PirtchStore.account.isUnauthorizedReceived) {
+      PirtchStore.misc.hasKeyTransparencyFailure = true
       if (RemoteConfig.internalUser) {
-        SignalStore.misc.hasSeenKeyTransparencyFailure = false
+        PirtchStore.misc.hasSeenKeyTransparencyFailure = false
       }
     }
   }

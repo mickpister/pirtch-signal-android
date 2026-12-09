@@ -6,7 +6,7 @@
 package org.thoughtcrime.securesms.components.settings.app.notifications.profiles.list
 
 import org.junit.Test
-import org.signal.core.ui.SignalLayoutStressTest
+import org.pirtch.core.ui.PirtchLayoutStressTest
 import org.thoughtcrime.securesms.notifications.profiles.NotificationProfile
 import org.thoughtcrime.securesms.notifications.profiles.NotificationProfileId
 import org.thoughtcrime.securesms.notifications.profiles.NotificationProfileSchedule
@@ -14,7 +14,7 @@ import org.thoughtcrime.securesms.notifications.profiles.NotificationProfiles
 import java.time.LocalTime
 import java.util.UUID
 
-class NotificationProfilesLayoutTest : SignalLayoutStressTest() {
+class NotificationProfilesLayoutTest : PirtchLayoutStressTest() {
 
   @Test
   fun `empty`() = assertPassesLayoutChecks {

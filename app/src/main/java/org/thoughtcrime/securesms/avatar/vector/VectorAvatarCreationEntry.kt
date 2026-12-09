@@ -9,9 +9,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.core.ui.compose.CollectActions
-import org.signal.core.ui.navigation.LocalResultEventBus
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.core.ui.compose.CollectActions
+import org.pirtch.core.ui.navigation.LocalResultEventBus
 import org.thoughtcrime.securesms.avatar.Avatar
 import org.thoughtcrime.securesms.avatar.picker.AvatarEditorResult
 

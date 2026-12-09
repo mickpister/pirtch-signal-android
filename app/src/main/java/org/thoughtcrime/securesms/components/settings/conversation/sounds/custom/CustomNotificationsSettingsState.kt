@@ -1,7 +1,7 @@
 package org.thoughtcrime.securesms.components.settings.conversation.sounds.custom
 
 import android.net.Uri
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.database.RecipientTable.VibrateState
 import org.thoughtcrime.securesms.recipients.Recipient
 

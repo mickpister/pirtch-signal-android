@@ -12,7 +12,7 @@ import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
-import org.signal.buildtools.PseudoLanguage
+import org.pirtch.buildtools.PseudoLanguage
 
 /**
  * Writes every [PseudoLanguage] translation of a module's English strings as a resource directory of its own.

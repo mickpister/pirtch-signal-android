@@ -34,9 +34,9 @@ import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
 import androidx.core.content.ContextCompat;
 
-import org.signal.core.ui.compose.SignalIcons;
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.ui.compose.PirtchIcons;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.BuildConfig;
 import org.thoughtcrime.securesms.DummyActivity;
 import org.thoughtcrime.securesms.MainActivity;
@@ -45,12 +45,12 @@ import org.thoughtcrime.securesms.crypto.InvalidPassphraseException;
 import org.thoughtcrime.securesms.crypto.MasterSecret;
 import org.thoughtcrime.securesms.crypto.MasterSecretUtil;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.migrations.ApplicationMigrations;
 import org.thoughtcrime.securesms.notifications.NotificationChannels;
 import org.thoughtcrime.securesms.notifications.NotificationIds;
-import org.signal.core.util.AppForegroundObserver;
-import org.signal.core.util.ServiceUtil;
+import org.pirtch.core.util.AppForegroundObserver;
+import org.pirtch.core.util.ServiceUtil;
 
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
@@ -80,17 +80,17 @@ public class KeyCachingService extends Service {
   public KeyCachingService() {}
 
   public static synchronized boolean isLocked(Context context) {
-    boolean locked = masterSecret == null && (!SignalStore.settings().getPassphraseDisabled() || SignalStore.settings().getScreenLockEnabled());
+    boolean locked = masterSecret == null && (!PirtchStore.settings().getPassphraseDisabled() || PirtchStore.settings().getScreenLockEnabled());
 
     if (locked) {
-      Log.d(TAG, "Locked! PasswordDisabled: " + SignalStore.settings().getPassphraseDisabled() + ", ScreenLock: " + SignalStore.settings().getScreenLockEnabled());
+      Log.d(TAG, "Locked! PasswordDisabled: " + PirtchStore.settings().getPassphraseDisabled() + ", ScreenLock: " + PirtchStore.settings().getScreenLockEnabled());
     }
 
     return locked;
   }
 
   public static synchronized @Nullable MasterSecret getMasterSecret(Context context) {
-    if (masterSecret == null && (SignalStore.settings().getPassphraseDisabled() && !SignalStore.settings().getScreenLockEnabled())) {
+    if (masterSecret == null && (PirtchStore.settings().getPassphraseDisabled() && !PirtchStore.settings().getScreenLockEnabled())) {
       try {
         return MasterSecretUtil.getMasterSecret(context, MasterSecretUtil.UNENCRYPTED_PASSPHRASE);
       } catch (InvalidPassphraseException e) {
@@ -102,7 +102,7 @@ public class KeyCachingService extends Service {
   }
 
   public static void onAppForegrounded(@NonNull Context context) {
-    if (SignalStore.settings().getScreenLockEnabled() || !SignalStore.settings().getPassphraseDisabled()) {
+    if (PirtchStore.settings().getScreenLockEnabled() || !PirtchStore.settings().getPassphraseDisabled()) {
       ServiceUtil.getAlarmManager(context).cancel(buildExpirationPendingIntent(context));
     }
   }
@@ -120,7 +120,7 @@ public class KeyCachingService extends Service {
       broadcastNewSecret();
       startTimeoutIfAppropriate(this);
 
-      SignalExecutors.BOUNDED.execute(() -> {
+      PirtchExecutors.BOUNDED.execute(() -> {
         if (!ApplicationMigrations.isUpdate(KeyCachingService.this)) {
           AppDependencies.getMessageNotifier().updateNotification(KeyCachingService.this);
         }
@@ -150,7 +150,7 @@ public class KeyCachingService extends Service {
     Log.i(TAG, "onCreate()");
     super.onCreate();
 
-    if (SignalStore.settings().getPassphraseDisabled() && !SignalStore.settings().getScreenLockEnabled()) {
+    if (PirtchStore.settings().getPassphraseDisabled() && !PirtchStore.settings().getScreenLockEnabled()) {
       try {
         MasterSecret masterSecret = MasterSecretUtil.getMasterSecret(this, MasterSecretUtil.UNENCRYPTED_PASSPHRASE);
         setMasterSecret(masterSecret);
@@ -189,7 +189,7 @@ public class KeyCachingService extends Service {
 
     sendBroadcast(intent, KEY_PERMISSION);
 
-    SignalExecutors.BOUNDED.execute(() -> {
+    PirtchExecutors.BOUNDED.execute(() -> {
       AppDependencies.getMessageNotifier().updateNotification(KeyCachingService.this);
     });
   }
@@ -206,8 +206,8 @@ public class KeyCachingService extends Service {
   }
 
   private void handleDisableService() {
-    if (SignalStore.settings().getPassphraseDisabled() &&
-        !SignalStore.settings().getScreenLockEnabled())
+    if (PirtchStore.settings().getPassphraseDisabled() &&
+        !PirtchStore.settings().getScreenLockEnabled())
     {
       stopForeground(true);
     }
@@ -217,16 +217,16 @@ public class KeyCachingService extends Service {
     boolean appVisible       = AppForegroundObserver.isForegrounded();
     boolean secretSet        = KeyCachingService.masterSecret != null;
 
-    boolean timeoutEnabled   = SignalStore.settings().getPassphraseTimeoutEnabled();
-    boolean passLockActive   = timeoutEnabled && !SignalStore.settings().getPassphraseDisabled();
+    boolean timeoutEnabled   = PirtchStore.settings().getPassphraseTimeoutEnabled();
+    boolean passLockActive   = timeoutEnabled && !PirtchStore.settings().getPassphraseDisabled();
 
-    long    screenTimeout       = SignalStore.settings().getScreenLockTimeout();
-    boolean screenLockActive    = SignalStore.settings().getScreenLockEnabled();
+    long    screenTimeout       = PirtchStore.settings().getScreenLockTimeout();
+    boolean screenLockActive    = PirtchStore.settings().getScreenLockEnabled();
     boolean immediateScreenLock = screenTimeout == 0 && screenLockActive;
 
     if (immediateScreenLock) {
       Log.i(TAG, "Default immediate screen lock to one minute");
-      SignalStore.settings().setScreenLockTimeout(60);
+      PirtchStore.settings().setScreenLockTimeout(60);
       immediateScreenLock = false;
     }
 
@@ -236,12 +236,12 @@ public class KeyCachingService extends Service {
         Intent intent = new Intent(PASSPHRASE_EXPIRED_EVENT, null, context, KeyCachingService.class);
         context.startService(intent);
       } else {
-        long passphraseTimeoutMinutes = SignalStore.settings().getPassphraseTimeout();
-        long screenLockTimeoutSeconds = SignalStore.settings().getScreenLockTimeout();
+        long passphraseTimeoutMinutes = PirtchStore.settings().getPassphraseTimeout();
+        long screenLockTimeoutSeconds = PirtchStore.settings().getScreenLockTimeout();
 
         long timeoutMillis;
 
-        if (!SignalStore.settings().getPassphraseDisabled()) timeoutMillis = TimeUnit.MINUTES.toMillis(passphraseTimeoutMinutes);
+        if (!PirtchStore.settings().getPassphraseDisabled()) timeoutMillis = TimeUnit.MINUTES.toMillis(passphraseTimeoutMinutes);
         else                                                    timeoutMillis = TimeUnit.SECONDS.toMillis(screenLockTimeoutSeconds);
 
         Log.i(TAG, "Starting timeout: " + timeoutMillis);
@@ -256,7 +256,7 @@ public class KeyCachingService extends Service {
   }
 
   private void foregroundService() {
-    if (SignalStore.settings().getPassphraseDisabled() && !SignalStore.settings().getScreenLockEnabled()) {
+    if (PirtchStore.settings().getPassphraseDisabled() && !PirtchStore.settings().getScreenLockEnabled()) {
       stopForeground(true);
       return;
     }
@@ -265,14 +265,14 @@ public class KeyCachingService extends Service {
     NotificationCompat.Builder builder = new NotificationCompat.Builder(this, NotificationChannels.getInstance().LOCKED_STATUS);
 
     builder.setContentTitle(getString(R.string.KeyCachingService_passphrase_cached));
-    builder.setContentText(getString(R.string.KeyCachingService_signal_passphrase_cached));
+    builder.setContentText(getString(R.string.KeyCachingService_pirtch_passphrase_cached));
     builder.setSmallIcon(R.drawable.ic_notification_unlocked);
-    builder.setColor(ContextCompat.getColor(this, org.signal.core.ui.R.color.signal_light_colorSecondary));
+    builder.setColor(ContextCompat.getColor(this, org.pirtch.core.ui.R.color.pirtch_light_colorSecondary));
     builder.setWhen(0);
     builder.setPriority(Notification.PRIORITY_MIN);
     builder.setOngoing(true);
 
-    builder.addAction(org.signal.core.ui.R.drawable.symbol_lock_24, getString(R.string.KeyCachingService_lock), buildLockIntent());
+    builder.addAction(org.pirtch.core.ui.R.drawable.symbol_lock_24, getString(R.string.KeyCachingService_lock), buildLockIntent());
     builder.setContentIntent(buildLaunchIntent());
 
     stopForeground(true);

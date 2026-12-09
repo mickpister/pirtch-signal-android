@@ -9,14 +9,14 @@ import androidx.lifecycle.ViewModelProvider;
 
 import java.util.stream.Collectors;
 
-import org.signal.core.util.logging.Log;
-import org.signal.core.util.money.FiatMoney;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.core.util.money.FiatMoney;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.components.settings.SettingHeader;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.keyvalue.PaymentsAvailability;
 import org.thoughtcrime.securesms.keyvalue.PaymentsValues;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.payments.Balance;
 import org.thoughtcrime.securesms.payments.Payment;
 import org.thoughtcrime.securesms.payments.UnreadPaymentsRepository;
@@ -33,7 +33,7 @@ import org.thoughtcrime.securesms.util.SingleLiveEvent;
 import org.thoughtcrime.securesms.util.adapter.mapping.MappingModelList;
 import org.thoughtcrime.securesms.util.livedata.LiveDataUtil;
 import org.thoughtcrime.securesms.util.livedata.Store;
-import org.whispersystems.signalservice.api.payments.Money;
+import org.whispersystems.pirtchservice.api.payments.Money;
 
 import java.util.List;
 import java.util.Optional;
@@ -66,17 +66,17 @@ public class PaymentsHomeViewModel extends ViewModel {
     this.currencyExchangeRepository = currencyExchangeRepository;
     this.unreadPaymentsRepository   = new UnreadPaymentsRepository();
     this.store                      = new Store<>(new PaymentsHomeState(getPaymentsState()));
-    this.balance                    = LiveDataUtil.mapDistinct(SignalStore.payments().liveMobileCoinBalance(), Balance::getFullAmount);
+    this.balance                    = LiveDataUtil.mapDistinct(PirtchStore.payments().liveMobileCoinBalance(), Balance::getFullAmount);
     this.list                       = Transformations.map(store.getStateLiveData(), this::createList);
     this.paymentsEnabled            = LiveDataUtil.mapDistinct(store.getStateLiveData(), state -> state.getPaymentsState() == PaymentsHomeState.PaymentsState.ACTIVATED);
     this.exchange                   = LiveDataUtil.mapDistinct(store.getStateLiveData(), PaymentsHomeState::getExchangeAmount);
     this.exchangeLoadState          = LiveDataUtil.mapDistinct(store.getStateLiveData(), PaymentsHomeState::getExchangeRateLoadState);
     this.paymentStateEvents         = new SingleLiveEvent<>();
     this.errorEnablingPayments      = new SingleLiveEvent<>();
-    this.enclaveFailure             = LiveDataUtil.mapDistinct(SignalStore.payments().enclaveFailure(), isFailure -> isFailure);
+    this.enclaveFailure             = LiveDataUtil.mapDistinct(PirtchStore.payments().enclaveFailure(), isFailure -> isFailure);
     this.store.update(paymentsRepository.getRecentPayments(), this::updateRecentPayments);
 
-    LiveData<CurrencyExchange.ExchangeRate> liveExchangeRate = LiveDataUtil.combineLatest(SignalStore.payments().liveCurrentCurrency(),
+    LiveData<CurrencyExchange.ExchangeRate> liveExchangeRate = LiveDataUtil.combineLatest(PirtchStore.payments().liveCurrentCurrency(),
                                                                                           LiveDataUtil.mapDistinct(store.getStateLiveData(), PaymentsHomeState::getCurrencyExchange),
                                                                                           (currency, exchange) -> exchange.getExchangeRate(currency));
 
@@ -95,7 +95,7 @@ public class PaymentsHomeViewModel extends ViewModel {
   }
 
   private static PaymentsHomeState.PaymentsState getPaymentsState() {
-    PaymentsValues paymentsValues = SignalStore.payments();
+    PaymentsValues paymentsValues = PirtchStore.payments();
 
     PaymentsAvailability paymentsAvailability = paymentsValues.getPaymentsAvailability();
 
@@ -150,7 +150,7 @@ public class PaymentsHomeViewModel extends ViewModel {
 
   void checkPaymentActivationState() {
     PaymentsHomeState.PaymentsState storedState     = store.getState().getPaymentsState();
-    boolean                         paymentsEnabled = SignalStore.payments().mobileCoinPaymentsEnabled();
+    boolean                         paymentsEnabled = PirtchStore.payments().mobileCoinPaymentsEnabled();
 
     if (storedState.equals(PaymentsHomeState.PaymentsState.ACTIVATED) && !paymentsEnabled) {
       store.update(s -> s.updatePaymentsEnabled(PaymentsHomeState.PaymentsState.NOT_ACTIVATED));

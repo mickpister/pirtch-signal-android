@@ -8,23 +8,23 @@ import android.text.SpannableStringBuilder
 import android.text.TextUtils
 import androidx.annotation.StringRes
 import androidx.core.graphics.drawable.IconCompat
-import org.signal.core.ui.permissions.Permissions
-import org.signal.core.ui.util.SpanUtil
-import org.signal.core.util.Util
-import org.signal.core.util.logging.Log
-import org.signal.emoji.EmojiStrings
+import org.pirtch.core.ui.permissions.Permissions
+import org.pirtch.core.ui.util.SpanUtil
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.logging.Log
+import org.pirtch.emoji.EmojiStrings
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.contactshare.Contact
 import org.thoughtcrime.securesms.contactshare.ContactUtil
 import org.thoughtcrime.securesms.database.MentionUtil
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.ThreadBodyUtil
 import org.thoughtcrime.securesms.database.adjustBodyRanges
 import org.thoughtcrime.securesms.database.model.MessageRecord
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord
 import org.thoughtcrime.securesms.database.model.ReactionRecord
 import org.thoughtcrime.securesms.database.model.databaseprotos.BodyRangeList
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.mms.Slide
 import org.thoughtcrime.securesms.mms.SlideDeck
 import org.thoughtcrime.securesms.polls.PollVote
@@ -98,7 +98,7 @@ sealed class NotificationItem(val threadRecipient: Recipient, protected val reco
   }
 
   fun getStyledPrimaryText(context: Context, trimmed: Boolean = false): CharSequence {
-    return if (SignalStore.settings.messageNotificationsPrivacy.isDisplayNothing) {
+    return if (PirtchStore.settings.messageNotificationsPrivacy.isDisplayNothing) {
       context.getString(R.string.SingleRecipientNotificationBuilder_new_message)
     } else {
       SpannableStringBuilder().apply {
@@ -113,14 +113,14 @@ sealed class NotificationItem(val threadRecipient: Recipient, protected val reco
   }
 
   fun getPersonName(context: Context): CharSequence {
-    return if (SignalStore.settings.messageNotificationsPrivacy.isDisplayContact) {
+    return if (PirtchStore.settings.messageNotificationsPrivacy.isDisplayContact) {
       if (isNoteToSelf) {
         context.getString(R.string.note_to_self)
       } else {
         authorRecipient.getDisplayName(context)
       }
     } else {
-      context.getString(R.string.SingleRecipientNotificationBuilder_signal)
+      context.getString(R.string.SingleRecipientNotificationBuilder_pirtch)
     }
   }
 
@@ -129,7 +129,7 @@ sealed class NotificationItem(val threadRecipient: Recipient, protected val reco
   }
 
   fun getPersonUri(context: Context): String? {
-    return if (SignalStore.settings.messageNotificationsPrivacy.isDisplayContact && authorRecipient.isSystemContact && Permissions.hasAny(context, Manifest.permission.READ_CONTACTS, Manifest.permission.WRITE_CONTACTS)) {
+    return if (PirtchStore.settings.messageNotificationsPrivacy.isDisplayContact && authorRecipient.isSystemContact && Permissions.hasAny(context, Manifest.permission.READ_CONTACTS, Manifest.permission.WRITE_CONTACTS)) {
       authorRecipient.contactUri.toString()
     } else {
       null
@@ -137,7 +137,7 @@ sealed class NotificationItem(val threadRecipient: Recipient, protected val reco
   }
 
   fun getPersonIcon(context: Context): IconCompat? {
-    return if (SignalStore.settings.messageNotificationsPrivacy.isDisplayContact) {
+    return if (PirtchStore.settings.messageNotificationsPrivacy.isDisplayContact) {
       if (isNoteToSelf) {
         AvatarUtil.getIconCompatForNoteToSelf(context, authorRecipient)
       } else {
@@ -149,7 +149,7 @@ sealed class NotificationItem(val threadRecipient: Recipient, protected val reco
   }
 
   fun getPrimaryText(context: Context): CharSequence {
-    return if (SignalStore.settings.messageNotificationsPrivacy.isDisplayMessage) {
+    return if (PirtchStore.settings.messageNotificationsPrivacy.isDisplayMessage) {
       if (RecipientUtil.isMessageRequestAccepted(thread.threadId)) {
         getPrimaryTextActual(context)
       } else {
@@ -162,7 +162,7 @@ sealed class NotificationItem(val threadRecipient: Recipient, protected val reco
 
   fun getInboxLine(context: Context): CharSequence? {
     return when {
-      SignalStore.settings.messageNotificationsPrivacy.isDisplayNothing -> null
+      PirtchStore.settings.messageNotificationsPrivacy.isDisplayNothing -> null
       else -> getStyledPrimaryText(context, true)
     }
   }
@@ -280,7 +280,7 @@ class MessageNotification(threadRecipient: Recipient, record: MessageRecord, val
 
   override fun getStartingPosition(context: Context): Int {
     return if (thread.groupStoryId != null) {
-      SignalDatabase.messages.getMessagePositionInConversation(thread.threadId, thread.groupStoryId, record.dateReceived)
+      PirtchDatabase.messages.getMessagePositionInConversation(thread.threadId, thread.groupStoryId, record.dateReceived)
     } else {
       -1
     }
@@ -299,7 +299,7 @@ class MessageNotification(threadRecipient: Recipient, record: MessageRecord, val
   }
 
   override fun getThumbnailInfo(context: Context): ThumbnailInfo {
-    return if (SignalStore.settings.messageNotificationsPrivacy.isDisplayMessage && !KeyCachingService.isLocked(context)) {
+    return if (PirtchStore.settings.messageNotificationsPrivacy.isDisplayMessage && !KeyCachingService.isLocked(context)) {
       if (thumbnailInfo.needsShrinking) {
         thumbnailInfo = NotificationThumbnails.get(context, this)
       }
@@ -395,7 +395,7 @@ class ReactionNotification(threadRecipient: Recipient, record: MessageRecord, va
   }
 
   override fun getStartingPosition(context: Context): Int {
-    return SignalDatabase.messages.getMessagePositionInConversation(thread.threadId, thread.groupStoryId ?: 0L, record.dateReceived)
+    return PirtchDatabase.messages.getMessagePositionInConversation(thread.threadId, thread.groupStoryId ?: 0L, record.dateReceived)
   }
 
   override fun getLargeIconUri(): Uri? = null
@@ -425,7 +425,7 @@ class VoteNotification(threadRecipient: Recipient, record: MessageRecord, val vo
   }
 
   override fun getStartingPosition(context: Context): Int {
-    return SignalDatabase.messages.getMessagePositionInConversation(threadId = thread.threadId, groupStoryId = 0L, receivedTimestamp = record.dateReceived)
+    return PirtchDatabase.messages.getMessagePositionInConversation(threadId = thread.threadId, groupStoryId = 0L, receivedTimestamp = record.dateReceived)
   }
 
   override fun getLargeIconUri(): Uri? = null

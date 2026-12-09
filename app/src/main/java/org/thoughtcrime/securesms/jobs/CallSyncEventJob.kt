@@ -1,11 +1,11 @@
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
-import org.signal.network.service.MessageService
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.service.MessageService
 import org.signal.ringrtc.CallId
 import org.thoughtcrime.securesms.database.CallTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.CoroutineJob
 import org.thoughtcrime.securesms.jobmanager.Job
@@ -14,11 +14,11 @@ import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.jobmanager.impl.SealedSenderConstraint
 import org.thoughtcrime.securesms.jobs.protos.CallSyncEventJobData
 import org.thoughtcrime.securesms.jobs.protos.CallSyncEventJobRecord
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.ringrtc.RemotePeer
 import org.thoughtcrime.securesms.service.webrtc.CallEventSyncMessageUtil
 import org.thoughtcrime.securesms.util.OutgoingContent
-import org.whispersystems.signalservice.internal.push.SyncMessage
+import org.whispersystems.pirtchservice.internal.push.SyncMessage
 import java.util.concurrent.TimeUnit
 
 /**
@@ -146,7 +146,7 @@ class CallSyncEventJob private constructor(
   }
 
   private suspend fun processEvent(callSyncEvent: CallSyncEventJobRecord): EventResult {
-    val call = SignalDatabase.calls.getCallById(callSyncEvent.callId, callSyncEvent.deserializeRecipientId())
+    val call = PirtchDatabase.calls.getCallById(callSyncEvent.callId, callSyncEvent.deserializeRecipientId())
     if (call == null) {
       Log.w(TAG, "Cannot process event for call that does not exist. Dropping.")
       return EventResult.Done
@@ -156,7 +156,7 @@ class CallSyncEventJob private constructor(
     val syncTimestamp = if (inputTimestamp == 0L) System.currentTimeMillis() else inputTimestamp
     val syncMessage = createSyncMessage(syncTimestamp, callSyncEvent, call.type)
 
-    val result = SignalNetwork.messageService.sendSyncMessage(
+    val result = PirtchNetwork.messageService.sendSyncMessage(
       timestamp = System.currentTimeMillis(),
       envelopeContent = OutgoingContent.syncCallEvent(syncMessage),
       urgent = false,

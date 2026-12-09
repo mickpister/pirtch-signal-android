@@ -13,7 +13,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * https://www.sqlite.org/fts5.html#the_secure_delete_configuration_option
  */
 @Suppress("ClassName")
-object V240_MessageFullTextSearchSecureDelete : SignalDatabaseMigration {
+object V240_MessageFullTextSearchSecureDelete : PirtchDatabaseMigration {
 
   const val FTS_TABLE_NAME = "message_fts"
 

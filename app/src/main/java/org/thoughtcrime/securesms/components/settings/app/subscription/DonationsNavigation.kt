@@ -7,9 +7,9 @@ package org.thoughtcrime.securesms.components.settings.app.subscription
 
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.core.ui.compose.split.detailEntry
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.core.ui.compose.split.detailEntry
 import org.thoughtcrime.securesms.components.settings.DSLSettingsFragmentEntry
 import org.thoughtcrime.securesms.components.settings.app.subscription.manage.ManageDonationsFragment
 import org.thoughtcrime.securesms.components.settings.app.subscription.manage.ManageDonationsFragmentArgs

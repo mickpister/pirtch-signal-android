@@ -14,20 +14,20 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.models.recipients.RecipientId
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
 import org.thoughtcrime.securesms.testutil.RxPluginsRule
-import org.whispersystems.signalservice.api.subscriptions.SubscriberId
-import org.whispersystems.signalservice.internal.EmptyResponse
-import org.whispersystems.signalservice.internal.ServiceResponse
+import org.whispersystems.pirtchservice.api.subscriptions.SubscriberId
+import org.whispersystems.pirtchservice.internal.EmptyResponse
+import org.whispersystems.pirtchservice.internal.ServiceResponse
 import java.util.Currency
 
 @RunWith(RobolectricTestRunner::class)
@@ -47,15 +47,15 @@ class RecurringInAppPaymentRepositoryTest {
   fun setUp() {
     InAppPaymentsTestRule.mockLocalSubscriberAccess()
 
-    mockkObject(SignalStore.Companion)
-    every { SignalStore.Companion.inAppPayments } returns mockk {
-      every { SignalStore.Companion.inAppPayments.getRecurringDonationCurrency() } returns Currency.getInstance("USD")
-      every { SignalStore.Companion.inAppPayments.updateLocalStateForManualCancellation(any()) } returns Unit
-      every { SignalStore.Companion.inAppPayments.updateLocalStateForLocalSubscribe(any()) } returns Unit
+    mockkObject(PirtchStore.Companion)
+    every { PirtchStore.Companion.inAppPayments } returns mockk {
+      every { PirtchStore.Companion.inAppPayments.getRecurringDonationCurrency() } returns Currency.getInstance("USD")
+      every { PirtchStore.Companion.inAppPayments.updateLocalStateForManualCancellation(any()) } returns Unit
+      every { PirtchStore.Companion.inAppPayments.updateLocalStateForLocalSubscribe(any()) } returns Unit
     }
 
-    every { SignalDatabase.Companion.recipients } returns mockk {
-      every { SignalDatabase.Companion.recipients.markNeedsSync(any<RecipientId>()) } returns Unit
+    every { PirtchDatabase.Companion.recipients } returns mockk {
+      every { PirtchDatabase.Companion.recipients.markNeedsSync(any<RecipientId>()) } returns Unit
     }
 
     mockkStatic(StorageSyncHelper::class)

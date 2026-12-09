@@ -8,7 +8,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Add columns needed to track remote megaphone specific snooze rates.
  */
 @Suppress("ClassName")
-object V163_RemoteMegaphoneSnoozeSupportMigration : SignalDatabaseMigration {
+object V163_RemoteMegaphoneSnoozeSupportMigration : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     if (columnMissing(db, "primary_action_data")) {
       db.execSQL("ALTER TABLE remote_megaphone ADD COLUMN primary_action_data TEXT DEFAULT NULL")

@@ -23,9 +23,9 @@ import org.thoughtcrime.securesms.groups.GroupId;
 import org.thoughtcrime.securesms.groups.LiveGroup;
 import org.thoughtcrime.securesms.recipients.ui.sharablegrouplink.qr.GroupLinkShareQrDialogFragment;
 import org.thoughtcrime.securesms.sharing.MultiShareArgs;
-import org.signal.core.ui.BottomSheetUtil;
-import org.signal.core.ui.util.ThemeUtil;
-import org.signal.core.util.Util;
+import org.pirtch.core.ui.BottomSheetUtil;
+import org.pirtch.core.ui.util.ThemeUtil;
+import org.pirtch.core.util.Util;
 import org.thoughtcrime.securesms.util.WindowUtil;
 
 import java.util.Collections;
@@ -48,8 +48,8 @@ public final class GroupLinkBottomSheetDialogFragment extends BottomSheetDialogF
   @Override
   public void onCreate(@Nullable Bundle savedInstanceState) {
     setStyle(DialogFragment.STYLE_NORMAL,
-             ThemeUtil.isDarkTheme(requireContext()) ? R.style.Theme_Signal_RoundedBottomSheet
-                                                     : R.style.Theme_Signal_RoundedBottomSheet_Light);
+             ThemeUtil.isDarkTheme(requireContext()) ? R.style.Theme_Pirtch_RoundedBottomSheet
+                                                     : R.style.Theme_Pirtch_RoundedBottomSheet_Light);
 
     super.onCreate(savedInstanceState);
   }
@@ -58,7 +58,7 @@ public final class GroupLinkBottomSheetDialogFragment extends BottomSheetDialogF
   public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
     View view = inflater.inflate(R.layout.group_link_share_bottom_sheet, container, false);
 
-    View     shareViaSignalButton = view.findViewById(R.id.group_link_bottom_sheet_share_via_signal_button);
+    View     shareViaPirtchButton = view.findViewById(R.id.group_link_bottom_sheet_share_via_pirtch_button);
     View     copyButton           = view.findViewById(R.id.group_link_bottom_sheet_copy_button);
     View     viewQrButton         = view.findViewById(R.id.group_link_bottom_sheet_qr_code_button);
     View     shareBySystemButton  = view.findViewById(R.id.group_link_bottom_sheet_share_via_system_button);
@@ -79,7 +79,7 @@ public final class GroupLinkBottomSheetDialogFragment extends BottomSheetDialogF
                                                   : R.string.GroupLinkBottomSheet_share_hint_not_requiring_approval);
       hint.setVisibility(View.VISIBLE);
 
-      shareViaSignalButton.setOnClickListener(v -> {
+      shareViaPirtchButton.setOnClickListener(v -> {
         MultiselectForwardFragment.showBottomSheet(
             getParentFragmentManager(),
             new MultiselectForwardFragmentArgs(

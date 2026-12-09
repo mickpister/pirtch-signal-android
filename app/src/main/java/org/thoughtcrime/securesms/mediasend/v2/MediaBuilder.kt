@@ -1,9 +1,9 @@
 package org.thoughtcrime.securesms.mediasend.v2
 
 import android.net.Uri
-import org.signal.core.models.media.Media
-import org.signal.core.models.media.TransformProperties
-import org.signal.core.util.orNull
+import org.pirtch.core.models.media.Media
+import org.pirtch.core.models.media.TransformProperties
+import org.pirtch.core.util.orNull
 import java.util.Optional
 
 object MediaBuilder {

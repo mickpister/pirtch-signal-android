@@ -21,9 +21,9 @@ import androidx.core.os.bundleOf
 import androidx.fragment.compose.rememberFragmentState
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
-import org.signal.core.ui.compose.Fragments
-import org.signal.core.ui.compose.split.detailEntry
-import org.signal.core.ui.navigation.TransitionSpecs
+import org.pirtch.core.ui.compose.Fragments
+import org.pirtch.core.ui.compose.split.detailEntry
+import org.pirtch.core.ui.navigation.TransitionSpecs
 import org.thoughtcrime.securesms.MainNavigator
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.compose.FragmentBackHandler

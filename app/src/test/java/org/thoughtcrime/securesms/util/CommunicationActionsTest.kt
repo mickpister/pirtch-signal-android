@@ -37,10 +37,10 @@ class CommunicationActionsTest {
 
   @Test
   fun givenAddressWithPlus_whenBuilt_thenPlusIsNotEscaped() {
-    val intent = CommunicationActions.buildEmailIntent("john+signal@example.com", null, null)
+    val intent = CommunicationActions.buildEmailIntent("john+pirtch@example.com", null, null)
 
-    assertEquals("mailto:john+signal@example.com", intent.data.toString())
-    assertEquals("john+signal@example.com", MailTo.parse(intent.data!!).to)
+    assertEquals("mailto:john+pirtch@example.com", intent.data.toString())
+    assertEquals("john+pirtch@example.com", MailTo.parse(intent.data!!).to)
   }
 
   @Test

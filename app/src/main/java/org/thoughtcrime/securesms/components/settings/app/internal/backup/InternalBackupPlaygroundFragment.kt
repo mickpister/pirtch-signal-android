@@ -58,20 +58,20 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.signal.appsettings.backups.BackupCreationProgressRow
-import org.signal.appsettings.routes.navigateBack
-import org.signal.core.ui.compose.ComposeFragment
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Dividers
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Rows
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.Snackbars
-import org.signal.core.ui.compose.TextFields.TextField
-import org.signal.core.util.Base64
-import org.signal.core.util.Hex
-import org.signal.core.util.Util
-import org.signal.core.util.getLength
+import org.pirtch.appsettings.backups.BackupCreationProgressRow
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.core.ui.compose.ComposeFragment
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Dividers
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.Snackbars
+import org.pirtch.core.ui.compose.TextFields.TextField
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.Hex
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.getLength
 import org.thoughtcrime.securesms.MainActivity
 import org.thoughtcrime.securesms.backup.isIdle
 import org.thoughtcrime.securesms.backup.toBackupCreationProgress
@@ -91,7 +91,7 @@ import org.thoughtcrime.securesms.jobs.BackupRestoreMediaJob
 import org.thoughtcrime.securesms.jobs.LocalBackupJob
 import org.thoughtcrime.securesms.jobs.OptimizeMediaJob
 import org.thoughtcrime.securesms.keyvalue.BackupValues
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 class InternalBackupPlaygroundFragment : ComposeFragment() {
 
@@ -298,7 +298,7 @@ class InternalBackupPlaygroundFragment : ComposeFragment() {
               .show()
           },
           onTriggerLocalRestoreDirectoryError = {
-            SignalStore.backup.localRestoreDirectoryError = true
+            PirtchStore.backup.localRestoreDirectoryError = true
             ArchiveRestoreProgress.forceUpdate()
           },
           onDisplayInitialBackupFailureSheet = {
@@ -344,7 +344,7 @@ fun Tabs(
           navigationIcon = {
             IconButton(onClick = onBack) {
               Icon(
-                painter = SignalIcons.ArrowStart.painter,
+                painter = PirtchIcons.ArrowStart.painter,
                 tint = MaterialTheme.colorScheme.onSurface,
                 contentDescription = null
               )
@@ -543,7 +543,7 @@ fun Screen(
         text = "Copy Account Entropy Pool (AEP)",
         label = "Copies the Account Entropy Pool (AEP) to the clipboard, which is labeled as the \"Backup Key\" in the designs.",
         onClick = {
-          Util.copyToClipboard(context, SignalStore.account.accountEntropyPool.displayValue)
+          Util.copyToClipboard(context, PirtchStore.account.accountEntropyPool.displayValue)
           Toast.makeText(context, "Copied!", Toast.LENGTH_SHORT).show()
         }
       )
@@ -552,7 +552,7 @@ fun Screen(
         text = "Copy Cryptographic BackupKey",
         label = "Copies the cryptographic BackupKey to the clipboard as a hex string. Important: this is the key that is derived from the AEP, and therefore *not* the same as the key labeled \"Backup Key\" in the designs. That's actually the AEP, listed above.",
         onClick = {
-          Util.copyToClipboard(context, Hex.toStringCondensed(SignalStore.account.accountEntropyPool.deriveMessageBackupKey().value))
+          Util.copyToClipboard(context, Hex.toStringCondensed(PirtchStore.account.accountEntropyPool.deriveMessageBackupKey().value))
           Toast.makeText(context, "Copied!", Toast.LENGTH_SHORT).show()
         }
       )
@@ -561,7 +561,7 @@ fun Screen(
         text = "Copy Media Backup ID",
         label = "Copies the Media Backup ID, Base64 encoded; it can be used to identify your media backup on the server.",
         onClick = {
-          Util.copyToClipboard(context, Base64.encodeWithoutPadding(SignalStore.backup.mediaRootBackupKey.deriveBackupId(SignalStore.account.requireAci()).value))
+          Util.copyToClipboard(context, Base64.encodeWithoutPadding(PirtchStore.backup.mediaRootBackupKey.deriveBackupId(PirtchStore.account.requireAci()).value))
           Toast.makeText(context, "Copied!", Toast.LENGTH_SHORT).show()
         }
       )
@@ -593,8 +593,8 @@ fun Screen(
         text = "Clear backup init flag",
         label = "Clears our local state around whether backups have been initialized or not. Will force us to make request to claim backupId and set public keys.",
         onClick = {
-          SignalStore.backup.messageBackupInitialized = false
-          SignalStore.backup.mediaBackupInitialized = false
+          PirtchStore.backup.messageBackupInitialized = false
+          PirtchStore.backup.mediaBackupInitialized = false
         }
       )
 
@@ -602,8 +602,8 @@ fun Screen(
         text = "Clear backup credentials",
         label = "Clears any cached backup credentials, for both our message and media backups.",
         onClick = {
-          SignalStore.backup.messageCredentials.clearAll()
-          SignalStore.backup.mediaCredentials.clearAll()
+          PirtchStore.backup.messageCredentials.clearAll()
+          PirtchStore.backup.mediaCredentials.clearAll()
         }
       )
 
@@ -657,7 +657,7 @@ fun Screen(
         text = "Mark backup expired and downgraded",
         label = "This will not actually downgrade the user.",
         onClick = {
-          SignalStore.backup.backupExpiredAndDowngraded = true
+          PirtchStore.backup.backupExpiredAndDowngraded = true
         }
       )
 

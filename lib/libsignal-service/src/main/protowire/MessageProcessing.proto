@@ -6,9 +6,9 @@
 
 syntax = "proto2";
 
-package signalservice;
+package pirtchservice;
 
-option java_package = "org.whispersystems.signalservice.api.crypto.protos";
+option java_package = "org.whispersystems.pirtchservice.api.crypto.protos";
 
 message EnvelopeMetadata {
   required bytes  sourceServiceId       = 1;

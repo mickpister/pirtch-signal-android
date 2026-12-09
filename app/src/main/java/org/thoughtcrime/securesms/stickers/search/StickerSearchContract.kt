@@ -9,8 +9,8 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import androidx.activity.result.contract.ActivityResultContract
-import org.signal.core.util.logging.Log
-import org.signal.imageeditor.core.stickers.FeatureSticker
+import org.pirtch.core.util.logging.Log
+import org.pirtch.imageeditor.core.stickers.FeatureSticker
 import org.thoughtcrime.securesms.scribbles.StickerSelectResult
 
 /**

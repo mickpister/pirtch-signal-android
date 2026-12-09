@@ -18,14 +18,14 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.usernamelinks.UsernameLinkSettingsAction
-import org.signal.appsettings.usernamelinks.UsernameLinkSettingsEvent
-import org.signal.appsettings.usernamelinks.UsernameLinkSettingsScreen
-import org.signal.appsettings.usernamelinks.UsernameLinkSettingsState
-import org.signal.camera.CameraScreenViewModel
-import org.signal.core.ui.compose.CollectActions
-import org.signal.core.util.Util
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.usernamelinks.UsernameLinkSettingsAction
+import org.pirtch.appsettings.usernamelinks.UsernameLinkSettingsEvent
+import org.pirtch.appsettings.usernamelinks.UsernameLinkSettingsScreen
+import org.pirtch.appsettings.usernamelinks.UsernameLinkSettingsState
+import org.pirtch.camera.CameraScreenViewModel
+import org.pirtch.core.ui.compose.CollectActions
+import org.pirtch.core.util.Util
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.CommunicationActions
 

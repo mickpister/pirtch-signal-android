@@ -1,8 +1,8 @@
 package org.thoughtcrime.securesms.jobs
 
 import okhttp3.ResponseBody
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.JsonJobData
@@ -48,7 +48,7 @@ class FetchRemoteMegaphoneImageJob(parameters: Parameters, private val uuid: Str
             .forData(body.byteStream(), body.contentLength())
             .createForMultipleSessionsOnDisk(context)
 
-          SignalDatabase.remoteMegaphones.setImageUri(uuid, uri)
+          PirtchDatabase.remoteMegaphones.setImageUri(uuid, uri)
         }
       }
     } catch (e: IOException) {
@@ -61,7 +61,7 @@ class FetchRemoteMegaphoneImageJob(parameters: Parameters, private val uuid: Str
 
   override fun onFailure() {
     Log.i(TAG, "Failed to fetch image for $uuid, clearing to present without one")
-    SignalDatabase.remoteMegaphones.clearImageUrl(uuid)
+    PirtchDatabase.remoteMegaphones.clearImageUrl(uuid)
   }
 
   class Factory : Job.Factory<FetchRemoteMegaphoneImageJob> {

@@ -11,12 +11,12 @@ import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
 import org.junit.Test
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.contactshare.screens.editname.ContactNameParts
 
 class ContactShareBackStackTest {
 
-  private val share = ContactShareRoute.Share(SharedContactSource.SignalContact(RecipientId.from(1)))
+  private val share = ContactShareRoute.Share(SharedContactSource.PirtchContact(RecipientId.from(1)))
   private val editName = ContactShareRoute.EditName(ContactNameParts(givenName = "Paige"))
 
   @Test

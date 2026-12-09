@@ -11,7 +11,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import org.signal.core.util.bytes
+import org.pirtch.core.util.bytes
 import org.thoughtcrime.securesms.backup.ArchiveUploadProgress
 import org.thoughtcrime.securesms.backup.v2.ui.status.ArchiveUploadStatusBannerView
 import org.thoughtcrime.securesms.backup.v2.ui.status.ArchiveUploadStatusBannerViewEvents
@@ -19,7 +19,7 @@ import org.thoughtcrime.securesms.backup.v2.ui.status.ArchiveUploadStatusBannerV
 import org.thoughtcrime.securesms.banner.Banner
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.keyvalue.protos.ArchiveUploadProgressState
 import org.thoughtcrime.securesms.util.NetworkUtil
 
@@ -27,7 +27,7 @@ import org.thoughtcrime.securesms.util.NetworkUtil
 class ArchiveUploadStatusBanner(private val listener: UploadProgressBannerListener) : Banner<ArchiveUploadStatusBannerViewState>() {
 
   override val enabled: Boolean
-    get() = SignalStore.backup.uploadBannerVisible
+    get() = PirtchStore.backup.uploadBannerVisible
 
   override val dataFlow: Flow<ArchiveUploadStatusBannerViewState> by lazy {
     ArchiveUploadProgress
@@ -35,7 +35,7 @@ class ArchiveUploadStatusBanner(private val listener: UploadProgressBannerListen
       .map {
         val hasMobileData = NetworkUtil.isConnectedMobile(AppDependencies.application)
         val hasWifi = NetworkUtil.isConnectedWifi(AppDependencies.application)
-        val canUploadOnCellular = SignalStore.backup.backupWithCellular
+        val canUploadOnCellular = PirtchStore.backup.backupWithCellular
 
         if (hasWifi || (hasMobileData && canUploadOnCellular)) {
           when (it.state) {
@@ -98,7 +98,7 @@ class ArchiveUploadStatusBanner(private val listener: UploadProgressBannerListen
             listener.onCancelClicked()
           }
           ArchiveUploadStatusBannerViewEvents.HideClicked -> {
-            SignalStore.backup.uploadBannerVisible = false
+            PirtchStore.backup.uploadBannerVisible = false
             ArchiveUploadProgress.triggerUpdate()
           }
         }

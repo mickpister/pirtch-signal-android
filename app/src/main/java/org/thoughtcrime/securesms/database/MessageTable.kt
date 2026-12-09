@@ -28,51 +28,51 @@ import okio.ByteString.Companion.toByteString
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
-import org.signal.core.database.SqlUtil
-import org.signal.core.database.SqlUtil.buildArgs
-import org.signal.core.database.SqlUtil.buildSingleCollectionQuery
-import org.signal.core.database.SqlUtil.buildTrueUpdateQuery
-import org.signal.core.database.SqlUtil.getNextAutoIncrementId
-import org.signal.core.database.count
-import org.signal.core.database.delete
-import org.signal.core.database.deleteAll
-import org.signal.core.database.exists
-import org.signal.core.database.insertInto
-import org.signal.core.database.select
-import org.signal.core.database.update
-import org.signal.core.database.withFtsSecureDelete
-import org.signal.core.database.withinTransaction
-import org.signal.core.models.ServiceId
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Base64
-import org.signal.core.util.CursorUtil
-import org.signal.core.util.JsonUtils
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.Util
-import org.signal.core.util.forEach
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToList
-import org.signal.core.util.readToSet
-import org.signal.core.util.readToSingleBoolean
-import org.signal.core.util.readToSingleInt
-import org.signal.core.util.readToSingleLong
-import org.signal.core.util.readToSingleLongOrNull
-import org.signal.core.util.readToSingleObject
-import org.signal.core.util.requireBlob
-import org.signal.core.util.requireBoolean
-import org.signal.core.util.requireInt
-import org.signal.core.util.requireLong
-import org.signal.core.util.requireLongOrNull
-import org.signal.core.util.requireNonNullBlob
-import org.signal.core.util.requireNonNullString
-import org.signal.core.util.requireString
-import org.signal.core.util.toInt
-import org.signal.core.util.toOptional
-import org.signal.core.util.toSingleLine
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.database.SqlUtil.buildArgs
+import org.pirtch.core.database.SqlUtil.buildSingleCollectionQuery
+import org.pirtch.core.database.SqlUtil.buildTrueUpdateQuery
+import org.pirtch.core.database.SqlUtil.getNextAutoIncrementId
+import org.pirtch.core.database.count
+import org.pirtch.core.database.delete
+import org.pirtch.core.database.deleteAll
+import org.pirtch.core.database.exists
+import org.pirtch.core.database.insertInto
+import org.pirtch.core.database.select
+import org.pirtch.core.database.update
+import org.pirtch.core.database.withFtsSecureDelete
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.CursorUtil
+import org.pirtch.core.util.JsonUtils
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.forEach
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.readToSet
+import org.pirtch.core.util.readToSingleBoolean
+import org.pirtch.core.util.readToSingleInt
+import org.pirtch.core.util.readToSingleLong
+import org.pirtch.core.util.readToSingleLongOrNull
+import org.pirtch.core.util.readToSingleObject
+import org.pirtch.core.util.requireBlob
+import org.pirtch.core.util.requireBoolean
+import org.pirtch.core.util.requireInt
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.requireLongOrNull
+import org.pirtch.core.util.requireNonNullBlob
+import org.pirtch.core.util.requireNonNullString
+import org.pirtch.core.util.requireString
+import org.pirtch.core.util.toInt
+import org.pirtch.core.util.toOptional
+import org.pirtch.core.util.toSingleLine
+import org.pirtch.remoteconfig.RemoteConfig
 import org.signal.libsignal.protocol.IdentityKey
-import org.signal.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment.DisplayOrderComparator
@@ -83,18 +83,18 @@ import org.thoughtcrime.securesms.conversation.MessageStyler
 import org.thoughtcrime.securesms.database.CallTable.Event
 import org.thoughtcrime.securesms.database.EarlyDeliveryReceiptCache.Receipt
 import org.thoughtcrime.securesms.database.MentionUtil.UpdatedBodyAndMentions
-import org.thoughtcrime.securesms.database.SignalDatabase.Companion.attachments
-import org.thoughtcrime.securesms.database.SignalDatabase.Companion.calls
-import org.thoughtcrime.securesms.database.SignalDatabase.Companion.distributionLists
-import org.thoughtcrime.securesms.database.SignalDatabase.Companion.groupReceipts
-import org.thoughtcrime.securesms.database.SignalDatabase.Companion.groups
-import org.thoughtcrime.securesms.database.SignalDatabase.Companion.mentions
-import org.thoughtcrime.securesms.database.SignalDatabase.Companion.messages
-import org.thoughtcrime.securesms.database.SignalDatabase.Companion.polls
-import org.thoughtcrime.securesms.database.SignalDatabase.Companion.reactions
-import org.thoughtcrime.securesms.database.SignalDatabase.Companion.recipients
-import org.thoughtcrime.securesms.database.SignalDatabase.Companion.storySends
-import org.thoughtcrime.securesms.database.SignalDatabase.Companion.threads
+import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.attachments
+import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.calls
+import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.distributionLists
+import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.groupReceipts
+import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.groups
+import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.mentions
+import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.messages
+import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.polls
+import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.reactions
+import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.recipients
+import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.storySends
+import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.threads
 import org.thoughtcrime.securesms.database.documents.Document
 import org.thoughtcrime.securesms.database.documents.IdentityKeyMismatch
 import org.thoughtcrime.securesms.database.documents.IdentityKeyMismatchSet
@@ -134,7 +134,7 @@ import org.thoughtcrime.securesms.groups.stripGroupStateForStorage
 import org.thoughtcrime.securesms.jobs.OptimizeMessageSearchIndexJob
 import org.thoughtcrime.securesms.jobs.ThreadUpdateJob
 import org.thoughtcrime.securesms.jobs.TrimThreadJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.linkpreview.LinkPreview
 import org.thoughtcrime.securesms.mms.IncomingMessage
 import org.thoughtcrime.securesms.mms.MessageGroupContext
@@ -156,9 +156,9 @@ import org.thoughtcrime.securesms.stories.Stories.isFeatureEnabled
 import org.thoughtcrime.securesms.util.DateUtils
 import org.thoughtcrime.securesms.util.MediaUtil
 import org.thoughtcrime.securesms.util.MessageConstraintsUtil
-import org.thoughtcrime.securesms.util.SignalTrace
+import org.thoughtcrime.securesms.util.PirtchTrace
 import org.thoughtcrime.securesms.util.isStory
-import org.whispersystems.signalservice.internal.push.SyncMessage
+import org.whispersystems.pirtchservice.internal.push.SyncMessage
 import java.io.Closeable
 import java.io.IOException
 import java.time.Instant
@@ -173,7 +173,7 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
-open class MessageTable(context: Context?, databaseHelper: SignalDatabase) : DatabaseTable(context, databaseHelper), MessageTypes, RecipientIdDatabaseReference, ThreadIdDatabaseReference {
+open class MessageTable(context: Context?, databaseHelper: PirtchDatabase) : DatabaseTable(context, databaseHelper), MessageTypes, RecipientIdDatabaseReference, ThreadIdDatabaseReference {
 
   companion object {
     private val TAG = Log.tag(MessageTable::class.java)
@@ -1145,8 +1145,8 @@ open class MessageTable(context: Context?, databaseHelper: SignalDatabase) : Dat
       }
 
       val updateDetail = GroupCallUpdateDetailsUtil.parse(message.body)
-      val containsSelf = joinedUuids.contains(SignalStore.account.requireAci().rawUuid)
-      val selfCreated = updateDetail.startedCallUuid == SignalStore.account.requireAci().rawUuid.toString()
+      val containsSelf = joinedUuids.contains(PirtchStore.account.requireAci().rawUuid)
+      val selfCreated = updateDetail.startedCallUuid == PirtchStore.account.requireAci().rawUuid.toString()
       // Treat empty eraId from ring requests as matching for updating
       val sameEraId = (updateDetail.eraId == eraId || updateDetail.eraId.isEmpty()) && !Util.isEmpty(eraId)
       val inCallUuids = if (sameEraId) joinedUuids.map { it.toString() } else emptyList()
@@ -1196,7 +1196,7 @@ open class MessageTable(context: Context?, databaseHelper: SignalDatabase) : Dat
       MmsReader(cursor).use { reader ->
         val record = reader.getNext() ?: return@withinTransaction false
         val groupCallUpdateDetails = GroupCallUpdateDetailsUtil.parse(record.body)
-        val containsSelf = peekJoinedUuids.contains(SignalStore.account.requireAci().rawUuid)
+        val containsSelf = peekJoinedUuids.contains(PirtchStore.account.requireAci().rawUuid)
         // Treat empty eraId from ring requests as matching for updating
         val sameEraId = (groupCallUpdateDetails.eraId == peekGroupCallEraId || groupCallUpdateDetails.eraId.isEmpty()) && !Util.isEmpty(peekGroupCallEraId)
 
@@ -1320,7 +1320,7 @@ open class MessageTable(context: Context?, databaseHelper: SignalDatabase) : Dat
     }
 
     groupRecords.filter { it.hasV2GroupProperties }.forEach {
-      SignalDatabase.nameCollisions.handleGroupNameCollisions(it.id.requireV2(), setOf(recipient.id))
+      PirtchDatabase.nameCollisions.handleGroupNameCollisions(it.id.requireV2(), setOf(recipient.id))
     }
   }
 
@@ -1330,7 +1330,7 @@ open class MessageTable(context: Context?, databaseHelper: SignalDatabase) : Dat
       return
     }
 
-    val threadId: Long? = SignalDatabase.threads.getThreadIdFor(recipient.id)
+    val threadId: Long? = PirtchDatabase.threads.getThreadIdFor(recipient.id)
 
     if (threadId != null) {
       val now = System.currentTimeMillis()
@@ -1390,7 +1390,7 @@ open class MessageTable(context: Context?, databaseHelper: SignalDatabase) : Dat
       values.put(BODY, membershipChange.serialize())
     }
 
-    databaseHelper.signalWritableDatabase.insert(TABLE_NAME, null, values)
+    databaseHelper.pirtchWritableDatabase.insert(TABLE_NAME, null, values)
   }
 
   fun insertNumberChangeMessages(recipientId: RecipientId) {
@@ -2133,7 +2133,7 @@ open class MessageTable(context: Context?, databaseHelper: SignalDatabase) : Dat
 
   fun setNetworkFailures(messageId: Long, failures: Set<NetworkFailure?>?) {
     try {
-      setDocument(databaseHelper.signalWritableDatabase, messageId, NETWORK_FAILURES, NetworkFailureSet(failures))
+      setDocument(databaseHelper.pirtchWritableDatabase, messageId, NETWORK_FAILURES, NetworkFailureSet(failures))
     } catch (e: IOException) {
       Log.w(TAG, e)
     }
@@ -2163,7 +2163,7 @@ open class MessageTable(context: Context?, databaseHelper: SignalDatabase) : Dat
    * Note: [reverse] and [orderBy] are mutually exclusive. If you want the order to be reversed, explicitly use 'ASC' or 'DESC'
    */
   private fun queryMessages(where: String, arguments: Array<String>?, reverse: Boolean = false, limit: Long = 0, offset: Long = 0, orderBy: String = "", index: String? = null): Cursor {
-    val database = databaseHelper.signalReadableDatabase
+    val database = databaseHelper.pirtchReadableDatabase
     val indexString = if (index != null) {
       " INDEXED BY $index"
     } else {
@@ -2235,7 +2235,7 @@ open class MessageTable(context: Context?, databaseHelper: SignalDatabase) : Dat
         if (!it.isMms) {
           null
         } else if (it.isPaymentNotification) {
-          SignalDatabase.payments.updateMessageWithPayment(it) as MmsMessageRecord
+          PirtchDatabase.payments.updateMessageWithPayment(it) as MmsMessageRecord
         } else {
           it.withAttachments() as MmsMessageRecord
         }
@@ -2526,7 +2526,7 @@ open class MessageTable(context: Context?, databaseHelper: SignalDatabase) : Dat
 
         deletedAttachments = attachments.deleteAttachmentsForMessage(messageId)
         mentions.deleteMentionsForMessage(messageId)
-        SignalDatabase.messageLog.deleteAllRelatedToMessage(messageId)
+        PirtchDatabase.messageLog.deleteAllRelatedToMessage(messageId)
         reactions.deleteReactions(MessageId(messageId))
         deleteGroupStoryReplies(messageId)
         disassociateStoryQuotes(messageId)
@@ -2826,7 +2826,7 @@ open class MessageTable(context: Context?, databaseHelper: SignalDatabase) : Dat
   }
 
   private fun setMessagesRead(where: String, arguments: Array<String>?, index: String = INDEX_THREAD_STORY_SCHEDULED_DATE_LATEST_REVISION_ID): List<MarkedMessageInfo> {
-    val releaseChannelId = SignalStore.releaseChannel.releaseChannelRecipientId
+    val releaseChannelId = PirtchStore.releaseChannel.releaseChannelRecipientId
     val startTime = System.currentTimeMillis()
     val results = writableDatabase.rawQuery(
       """
@@ -3671,7 +3671,7 @@ open class MessageTable(context: Context?, databaseHelper: SignalDatabase) : Dat
     contentValues.put(EXPIRE_TIMER_VERSION, editedMessage?.expireTimerVersion ?: message.expireTimerVersion)
     contentValues.put(VIEW_ONCE, message.isViewOnce)
     contentValues.put(FROM_RECIPIENT_ID, Recipient.self().id.serialize())
-    contentValues.put(FROM_DEVICE_ID, SignalStore.account.deviceId)
+    contentValues.put(FROM_DEVICE_ID, PirtchStore.account.deviceId)
     contentValues.put(TO_RECIPIENT_ID, message.threadRecipient.id.serialize())
     contentValues.put(HAS_DELIVERY_RECEIPT, earlyDeliveryReceipts.values.sumOf { it.count })
     contentValues.put(RECEIPT_TIMESTAMP, earlyDeliveryReceipts.values.map { it.timestamp }.maxOrNull() ?: -1L)
@@ -3955,9 +3955,9 @@ open class MessageTable(context: Context?, databaseHelper: SignalDatabase) : Dat
       }
 
       threads.markAsActiveEarly(threadId)
-      SignalDatabase.mentions.insert(threadId, messageId, mentions)
+      PirtchDatabase.mentions.insert(threadId, messageId, mentions)
 
-      val insertedAttachments = SignalDatabase.attachments.insertAttachmentsForMessage(messageId, allAttachments, quoteAttachments)
+      val insertedAttachments = PirtchDatabase.attachments.insertAttachmentsForMessage(messageId, allAttachments, quoteAttachments)
       val serializedContacts = getSerializedSharedContacts(insertedAttachments, sharedContacts)
       val serializedPreviews = getSerializedLinkPreviews(insertedAttachments, linkPreviews)
 
@@ -4513,7 +4513,7 @@ open class MessageTable(context: Context?, databaseHelper: SignalDatabase) : Dat
       return 0
     }
 
-    SignalTrace.beginSection("MessageTable#deleteMessagesInThread")
+    PirtchTrace.beginSection("MessageTable#deleteMessagesInThread")
     for (threadId in threadsWithPossibleDeletes) {
       val batchTable = "tmp_delete_batch"
       val batchSelect = "SELECT $ID FROM $batchTable"
@@ -4557,11 +4557,11 @@ open class MessageTable(context: Context?, databaseHelper: SignalDatabase) : Dat
             .where("$LATEST_REVISION_ID IN ($batchSelect) OR $ORIGINAL_MESSAGE_ID IN ($batchSelect)")
             .run()
 
-          SignalTrace.beginSection("deleteMessages")
+          PirtchTrace.beginSection("deleteMessages")
           val count = db.delete(TABLE_NAME)
             .where("$ID IN ($batchSelect)")
             .run()
-          SignalTrace.endSection()
+          PirtchTrace.endSection()
 
           count
         }
@@ -4569,7 +4569,7 @@ open class MessageTable(context: Context?, databaseHelper: SignalDatabase) : Dat
         totalDeletedCount += deletedCount
       } while (deletedCount > 0)
     }
-    SignalTrace.endSection()
+    PirtchTrace.endSection()
 
     return totalDeletedCount
   }
@@ -4834,7 +4834,7 @@ open class MessageTable(context: Context?, databaseHelper: SignalDatabase) : Dat
    */
   fun flushBulkDeleteNotifications(touchedThreadIds: Set<Long>) {
     touchedThreadIds.forEach { threadId ->
-      SignalDatabase.threads.update(threadId, unarchive = false)
+      PirtchDatabase.threads.update(threadId, unarchive = false)
       notifyConversationListeners(threadId)
     }
 
@@ -4947,7 +4947,7 @@ open class MessageTable(context: Context?, databaseHelper: SignalDatabase) : Dat
 
             val updatedDescription = GV2UpdateDescription(
               gv2ChangeDescription = updatedContext.stripGroupStateForStorage(),
-              groupChangeUpdate = GroupsV2UpdateMessageConverter.translateDecryptedChange(SignalStore.account.getServiceIds(), updatedContext)
+              groupChangeUpdate = GroupsV2UpdateMessageConverter.translateDecryptedChange(PirtchStore.account.getServiceIds(), updatedContext)
             )
             val updatedMessageExtras = (messageExtras?.newBuilder() ?: MessageExtras.Builder()).gv2UpdateDescription(updatedDescription).build()
 
@@ -5281,7 +5281,7 @@ open class MessageTable(context: Context?, databaseHelper: SignalDatabase) : Dat
   fun setMismatchedIdentities(messageId: Long, mismatches: Set<IdentityKeyMismatch?>) {
     try {
       setDocument(
-        database = databaseHelper.signalWritableDatabase,
+        database = databaseHelper.pirtchWritableDatabase,
         messageId = messageId,
         column = MISMATCHED_IDENTITIES,
         document = IdentityKeyMismatchSet(mismatches)
@@ -5653,7 +5653,7 @@ open class MessageTable(context: Context?, databaseHelper: SignalDatabase) : Dat
 
   @VisibleForTesting
   fun getConversationSnippetCursor(threadId: Long): Cursor {
-    val db = databaseHelper.signalReadableDatabase
+    val db = databaseHelper.pirtchReadableDatabase
     return db.rawQuery(SNIPPET_QUERY, buildArgs(threadId))
   }
 
@@ -6746,7 +6746,7 @@ open class MessageTable(context: Context?, databaseHelper: SignalDatabase) : Dat
       return -1L
     }
 
-    val releaseChannelRecipientId = SignalStore.releaseChannel.releaseChannelRecipientId ?: return -1L
+    val releaseChannelRecipientId = PirtchStore.releaseChannel.releaseChannelRecipientId ?: return -1L
     return threads.getThreadIdFor(releaseChannelRecipientId) ?: return -1L
   }
 
@@ -7425,7 +7425,7 @@ open class MessageTable(context: Context?, databaseHelper: SignalDatabase) : Dat
       val messageExtraBytes = cursor.requireBlob(MESSAGE_EXTRAS)
       val messageExtras = messageExtraBytes?.let { MessageExtras.ADAPTER.decode(it) }
 
-      if (!SignalStore.settings.isReadReceiptsEnabled) {
+      if (!PirtchStore.settings.isReadReceiptsEnabled) {
         hasReadReceipt = false
         if (MessageTypes.isOutgoingMessageType(box) && !storyType.isStory) {
           isViewed = false
@@ -7621,13 +7621,13 @@ open class MessageTable(context: Context?, databaseHelper: SignalDatabase) : Dat
 
 fun MessageRecord.withAttachments(): MessageRecord {
   if (this !is MmsMessageRecord) return this
-  val fetchedAttachments = SignalDatabase.attachments.getAttachmentsForMessage(id)
+  val fetchedAttachments = PirtchDatabase.attachments.getAttachmentsForMessage(id)
   return if (fetchedAttachments.isNotEmpty()) withAttachments(fetchedAttachments) else this
 }
 
 fun List<MessageRecord>.withAttachments(): List<MessageRecord> {
   if (isEmpty()) return this
-  val allAttachments = SignalDatabase.attachments.getAttachmentsForMessages(map { it.id })
+  val allAttachments = PirtchDatabase.attachments.getAttachmentsForMessages(map { it.id })
   return map { record ->
     if (record is MmsMessageRecord) {
       allAttachments[record.id]?.let { record.withAttachments(it) } ?: record

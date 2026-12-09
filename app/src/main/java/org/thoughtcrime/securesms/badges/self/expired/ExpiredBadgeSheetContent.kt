@@ -31,12 +31,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.compose.ui.unit.dp
-import org.signal.core.models.badges.Badge
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.SignalPreviewWrapper
-import org.signal.core.ui.compose.horizontalGutters
-import org.signal.core.ui.compose.theme.SignalTheme
+import org.pirtch.core.models.badges.Badge
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.PirtchPreviewWrapper
+import org.pirtch.core.ui.compose.horizontalGutters
+import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.app.subscription.BadgeImage112
 
@@ -152,7 +152,7 @@ private fun FadingBadge(badge: Badge, modifier: Modifier = Modifier) {
       modifier = Modifier
         .offset(x = 6.dp)
         .size(110.dp)
-        .background(Brush.horizontalGradient(listOf(Color.Transparent, SignalTheme.colors.colorSurface1)))
+        .background(Brush.horizontalGradient(listOf(Color.Transparent, PirtchTheme.colors.colorSurface1)))
     )
   }
 }
@@ -161,7 +161,7 @@ private fun previewBadge(id: String): Badge {
   return Badge(
     id = id,
     category = Badge.Category.Donor,
-    name = "Signal Boost",
+    name = "Pirtch Boost",
     description = "",
     imageUrl = Uri.EMPTY,
     imageDensity = "xxxhdpi",
@@ -172,21 +172,21 @@ private fun previewBadge(id: String): Badge {
 }
 
 @DayNightPreviews
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @Composable
 private fun ExpiredBadgeSheetContentBoostPreview() {
   ExpiredBadgeSheetContent(state = ExpiredBadgeSheetState(badge = previewBadge(Badge.BOOST_BADGE_ID)), onEvent = {})
 }
 
 @DayNightPreviews
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @Composable
 private fun ExpiredBadgeSheetContentSustainerPreview() {
   ExpiredBadgeSheetContent(state = ExpiredBadgeSheetState(badge = previewBadge(Badge.BOOST_BADGE_ID), isLikelyASustainer = true), onEvent = {})
 }
 
 @DayNightPreviews
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @Composable
 private fun ExpiredBadgeSheetContentMonthlyPreview() {
   ExpiredBadgeSheetContent(state = ExpiredBadgeSheetState(badge = previewBadge("star")), onEvent = {})

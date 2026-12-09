@@ -11,10 +11,10 @@ import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsAnimationCompat
 import androidx.core.view.WindowInsetsCompat
-import org.signal.core.ui.util.ViewUtil
-import org.signal.core.util.logging.Log
+import org.pirtch.core.ui.util.ViewUtil
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.R
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 /**
  * A specialized [ConstraintLayout] that sets guidelines based on the window insets provided
@@ -236,9 +236,9 @@ open class InsetAwareConstraintLayout @JvmOverloads constructor(
 
   private fun getKeyboardHeight(): Int {
     val height = if (isLandscape()) {
-      SignalStore.misc.keyboardLandscapeHeight
+      PirtchStore.misc.keyboardLandscapeHeight
     } else {
-      SignalStore.misc.keyboardPortraitHeight
+      PirtchStore.misc.keyboardPortraitHeight
     }
 
     val minHeight = resources.getDimensionPixelSize(R.dimen.default_custom_keyboard_size)
@@ -252,9 +252,9 @@ open class InsetAwareConstraintLayout @JvmOverloads constructor(
 
   private fun setKeyboardHeight(height: Int) {
     if (isLandscape()) {
-      SignalStore.misc.keyboardLandscapeHeight = height
+      PirtchStore.misc.keyboardLandscapeHeight = height
     } else {
-      SignalStore.misc.keyboardPortraitHeight = height
+      PirtchStore.misc.keyboardPortraitHeight = height
     }
   }
 

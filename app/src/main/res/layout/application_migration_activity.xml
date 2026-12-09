@@ -14,11 +14,11 @@
         android:id="@+id/app_migration_text"
         android:layout_height="wrap_content"
         android:layout_width="match_parent"
-        style="@style/Signal.Text.Headline"
-        android:text="@string/ApplicationMigrationActivity__signal_is_updating"
+        style="@style/Pirtch.Text.Headline"
+        android:text="@string/ApplicationMigrationActivity__pirtch_is_updating"
         android:gravity="center"
         android:textSize="22sp"
-        android:textColor="@color/signal_colorOnBackground"
+        android:textColor="@color/pirtch_colorOnBackground"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent" />
 

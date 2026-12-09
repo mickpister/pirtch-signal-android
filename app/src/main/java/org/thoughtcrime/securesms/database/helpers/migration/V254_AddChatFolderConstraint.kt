@@ -7,7 +7,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Adds a unique constraint to chat folder membership
  */
 @Suppress("ClassName")
-object V254_AddChatFolderConstraint : SignalDatabaseMigration {
+object V254_AddChatFolderConstraint : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("DROP INDEX IF EXISTS chat_folder_membership_chat_folder_id_index")
     db.execSQL("DROP INDEX IF EXISTS chat_folder_membership_thread_id_index")

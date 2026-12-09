@@ -66,16 +66,16 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.AllNightPreviews
-import org.signal.core.ui.compose.BottomSheets
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.TriggerAlignedPopupState
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.util.DimensionUnit
-import org.signal.emoji.EmojiStrings
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.AllNightPreviews
+import org.pirtch.core.ui.compose.BottomSheets
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.TriggerAlignedPopupState
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.util.DimensionUnit
+import org.pirtch.emoji.EmojiStrings
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.webrtc.WebRtcLocalRenderState
 import org.thoughtcrime.securesms.components.webrtc.controls.RaiseHandSnackbar
@@ -92,7 +92,7 @@ import kotlin.math.max
 import kotlin.math.round
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 private const val DRAG_HANDLE_HEIGHT = 22
 private const val SHEET_TOP_PADDING = 9
@@ -220,7 +220,7 @@ fun CallScreen(
       scaffoldState = callScreenController.scaffoldState,
       sheetDragHandle = null,
       sheetPeekHeight = effectivePeekHeight.dp,
-      sheetContainerColor = SignalTheme.colors.colorSurface1,
+      sheetContainerColor = PirtchTheme.colors.colorSurface1,
       containerColor = Color.Black,
       sheetMaxWidth = CallScreenMetrics.SheetMaxWidth,
       sheetContent = {
@@ -663,7 +663,7 @@ private fun ParticipantContextMenu(
     if (isSelfAdmin && isCallLink) {
       DropdownMenuItem(
         text = { Text(stringResource(R.string.CallParticipantSheet__remove_from_call)) },
-        leadingIcon = { Icon(painter = SignalIcons.MinusCircle.painter, contentDescription = null) },
+        leadingIcon = { Icon(painter = PirtchIcons.MinusCircle.painter, contentDescription = null) },
         onClick = {
           onRemoveFromCall(resolved)
           onDismiss()

@@ -6,8 +6,8 @@
 package org.thoughtcrime.securesms.stickers.preview
 
 import androidx.annotation.WorkerThread
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.StickerTables
 import java.io.IOException
 
@@ -23,7 +23,7 @@ object StickerFavoriteRepository {
    */
   @WorkerThread
   fun isFavorite(packId: String, stickerId: Int): Boolean {
-    return SignalDatabase.stickers.isFavorite(packId, stickerId) ?: false
+    return PirtchDatabase.stickers.isFavorite(packId, stickerId) ?: false
   }
 
   /**
@@ -31,28 +31,28 @@ object StickerFavoriteRepository {
    */
   @WorkerThread
   fun setFavorite(packId: String, packKey: String, stickerId: Int, favorited: Boolean): SetFavoriteResult {
-    val isFavorite = SignalDatabase.stickers.isFavorite(packId, stickerId)
-    val isMissingStickerFile = !SignalDatabase.stickers.hasStickerFile(packId, stickerId)
+    val isFavorite = PirtchDatabase.stickers.isFavorite(packId, stickerId)
+    val isMissingStickerFile = !PirtchDatabase.stickers.hasStickerFile(packId, stickerId)
 
-    if (favorited && isFavorite != true && SignalDatabase.stickers.getFavoriteCount() >= StickerTables.MAX_FAVORITES) {
+    if (favorited && isFavorite != true && PirtchDatabase.stickers.getFavoriteCount() >= StickerTables.MAX_FAVORITES) {
       Log.w(TAG, "Maximum sticker limit reached.")
       return SetFavoriteResult.LIMIT_REACHED
     }
 
     if (isFavorite != null && (!favorited || !isMissingStickerFile)) {
-      SignalDatabase.stickers.setFavorite(packId, stickerId, favorited)
+      PirtchDatabase.stickers.setFavorite(packId, stickerId, favorited)
       return SetFavoriteResult.SUCCESS
     } else {
       Log.i(TAG, "Missing sticker from sticker table, copying from attachments")
-      val attachment = SignalDatabase.attachments.getDownloadedStickerAttachment(packId, stickerId)
+      val attachment = PirtchDatabase.attachments.getDownloadedStickerAttachment(packId, stickerId)
       if (attachment == null) {
         Log.w(TAG, "No local copy of sticker to favorite.")
         return SetFavoriteResult.FAILURE
       }
 
       return try {
-        SignalDatabase.attachments.getAttachmentStream(attachment.attachmentId, 0).use { stream ->
-          SignalDatabase.stickers.insertFavorite(
+        PirtchDatabase.attachments.getAttachmentStream(attachment.attachmentId, 0).use { stream ->
+          PirtchDatabase.stickers.insertFavorite(
             packId = packId,
             packKey = packKey,
             stickerId = stickerId,

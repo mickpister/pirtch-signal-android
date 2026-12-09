@@ -20,13 +20,13 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.emoji.EmojiSource
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.emoji.EmojiSource
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
-import org.whispersystems.signalservice.internal.push.AttachmentPointer
-import org.whispersystems.signalservice.internal.push.DataMessage
+import org.whispersystems.pirtchservice.internal.push.AttachmentPointer
+import org.whispersystems.pirtchservice.internal.push.DataMessage
 
 @Suppress("ClassName")
 @RunWith(RobolectricTestRunner::class)
@@ -42,15 +42,15 @@ class DataMessageProcessorTest_stickers {
     mockkObject(EmojiSource)
     every { EmojiSource.latest } returns emojiSource
 
-    mockkObject(SignalDatabase.Companion)
-    every { SignalDatabase.stickers } returns mockk {
+    mockkObject(PirtchDatabase.Companion)
+    every { PirtchDatabase.stickers } returns mockk {
       every { getSticker(any(), any(), any()) } returns null
     }
   }
 
   @After
   fun tearDown() {
-    unmockkObject(SignalDatabase.Companion)
+    unmockkObject(PirtchDatabase.Companion)
     unmockkObject(EmojiSource)
   }
 

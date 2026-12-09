@@ -17,13 +17,13 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.util.logging.Log
+import org.pirtch.remoteconfig.RemoteConfig
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.util.logging.Log
-import org.signal.remoteconfig.RemoteConfig
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.testutil.LogRecorder
-import org.thoughtcrime.securesms.testutil.SignalStoreRule
+import org.thoughtcrime.securesms.testutil.PirtchStoreRule
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, manifest = Config.NONE)
@@ -36,7 +36,7 @@ class RemoteConfigOverrideTest {
   }
 
   @get:Rule
-  val signalStore = SignalStoreRule()
+  val pirtchStore = PirtchStoreRule()
 
   @Before
   fun setup() {
@@ -54,7 +54,7 @@ class RemoteConfigOverrideTest {
   @Test
   fun `override wins over the value from the service`() {
     setServiceValues(INTERNAL_USER to true, BOOLEAN_FLAG to false)
-    SignalStore.remoteConfig.overrides = mapOf(BOOLEAN_FLAG to "true")
+    PirtchStore.remoteConfig.overrides = mapOf(BOOLEAN_FLAG to "true")
 
     RemoteConfig.init()
 
@@ -64,7 +64,7 @@ class RemoteConfigOverrideTest {
   @Test
   fun `override string is coerced by the config transformer`() {
     setServiceValues(INTERNAL_USER to true, INT_FLAG to 4)
-    SignalStore.remoteConfig.overrides = mapOf(INT_FLAG to "9")
+    PirtchStore.remoteConfig.overrides = mapOf(INT_FLAG to "9")
 
     RemoteConfig.init()
 
@@ -74,7 +74,7 @@ class RemoteConfigOverrideTest {
   @Test
   fun `overrides are ignored for non-internal users`() {
     setServiceValues(INTERNAL_USER to false, BOOLEAN_FLAG to false)
-    SignalStore.remoteConfig.overrides = mapOf(BOOLEAN_FLAG to "true")
+    PirtchStore.remoteConfig.overrides = mapOf(BOOLEAN_FLAG to "true")
 
     RemoteConfig.init()
 
@@ -85,7 +85,7 @@ class RemoteConfigOverrideTest {
   @Test
   fun `internalUser cannot be overridden`() {
     setServiceValues(INTERNAL_USER to true)
-    SignalStore.remoteConfig.overrides = mapOf(INTERNAL_USER to "false")
+    PirtchStore.remoteConfig.overrides = mapOf(INTERNAL_USER to "false")
 
     RemoteConfig.init()
 
@@ -96,7 +96,7 @@ class RemoteConfigOverrideTest {
   @Test
   fun `overrides for unknown keys are dropped`() {
     setServiceValues(INTERNAL_USER to true)
-    SignalStore.remoteConfig.overrides = mapOf("android.notARealFlag" to "true")
+    PirtchStore.remoteConfig.overrides = mapOf("android.notARealFlag" to "true")
 
     RemoteConfig.init()
 
@@ -125,15 +125,15 @@ class RemoteConfigOverrideTest {
   fun `persisted overrides round-trip through the store`() {
     val overrides = mapOf(BOOLEAN_FLAG to "true", INT_FLAG to "9")
 
-    SignalStore.remoteConfig.overrides = overrides
+    PirtchStore.remoteConfig.overrides = overrides
 
-    assertThat(SignalStore.remoteConfig.overrides).isEqualTo(overrides)
+    assertThat(PirtchStore.remoteConfig.overrides).isEqualTo(overrides)
   }
 
   private fun setServiceValues(vararg values: Pair<String, Any>) {
     val json = JSONObject()
     values.forEach { (key, value) -> json.put(key, value) }
-    SignalStore.remoteConfig.currentConfig = json.toString()
+    PirtchStore.remoteConfig.currentConfig = json.toString()
   }
 
   private fun reset() {

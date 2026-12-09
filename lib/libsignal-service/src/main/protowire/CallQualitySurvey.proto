@@ -5,7 +5,7 @@ syntax = "proto3";
 
 option java_multiple_files = true;
 
-package org.signal.storageservice.protos.calls.quality;
+package org.pirtch.storageservice.protos.calls.quality;
 
 message SubmitCallQualitySurveyRequest {
   // Indicates whether the caller was generally satisfied with the quality of

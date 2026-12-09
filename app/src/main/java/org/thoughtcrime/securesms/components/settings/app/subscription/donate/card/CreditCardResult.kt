@@ -2,7 +2,7 @@ package org.thoughtcrime.securesms.components.settings.app.subscription.donate.c
 
 import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
-import org.signal.donations.StripeApi
+import org.pirtch.donations.StripeApi
 import org.thoughtcrime.securesms.database.InAppPaymentTable
 
 /**

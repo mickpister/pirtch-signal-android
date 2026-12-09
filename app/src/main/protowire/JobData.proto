@@ -1,6 +1,6 @@
 syntax = "proto3";
 
-package signal;
+package pirtch;
 
 import "ResumableUploads.proto";
 import "CallQualitySurvey.proto";
@@ -8,7 +8,7 @@ import "CallQualitySurvey.proto";
 option java_package        = "org.thoughtcrime.securesms.jobs.protos";
 option java_multiple_files = true;
 
-import "SignalService.proto";
+import "PirtchService.proto";
 
 message CallSyncEventJobRecord {
 
@@ -175,13 +175,13 @@ message NewLinkedDeviceNotificationJobData {
 }
 
 message MultiDeviceAttachmentBackfillMissingJobData {
-  signalservice.AddressableMessage targetMessage = 1;
-  signalservice.ConversationIdentifier targetConversation = 2;
+  pirtchservice.AddressableMessage targetMessage = 1;
+  pirtchservice.ConversationIdentifier targetConversation = 2;
 }
 
 message MultiDeviceAttachmentBackfillUpdateJobData {
-  signalservice.AddressableMessage targetMessage = 1;
-  signalservice.ConversationIdentifier targetConversation = 2;
+  pirtchservice.AddressableMessage targetMessage = 1;
+  pirtchservice.ConversationIdentifier targetConversation = 2;
   uint64 messageId = 3;
 }
 
@@ -271,7 +271,7 @@ message UnpinJobData {
 }
 
 message CallQualitySurveySubmissionJobData {
-  org.signal.storageservice.protos.calls.quality.SubmitCallQualitySurveyRequest request = 1;
+  org.pirtch.storageservice.protos.calls.quality.SubmitCallQualitySurveyRequest request = 1;
   bool includeDebugLogs = 2;
 }
 

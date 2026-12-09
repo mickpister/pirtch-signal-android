@@ -16,11 +16,11 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.Util
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.logging.Log
-import org.signal.core.util.orNull
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.orNull
 import org.thoughtcrime.securesms.database.model.StickerPackParams
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.stickers.BlessedPacks
@@ -103,7 +103,7 @@ class StickerPackPreviewViewModelV2(
       }
 
       is StickerPackPreviewEvent.StickerClicked -> {
-        val isFavorite = withContext(SignalDispatchers.IO) {
+        val isFavorite = withContext(PirtchDispatchers.IO) {
           StickerFavoriteRepository.isFavorite(event.sticker.packId, event.sticker.id)
         }
         showPrompt(UserPrompt.PreviewSticker(event.sticker, isFavorite))
@@ -133,7 +133,7 @@ class StickerPackPreviewViewModelV2(
   }
 
   private suspend fun setFavorite(sticker: StickerManifest.Sticker, isFavorite: Boolean) {
-    val result = withContext(SignalDispatchers.IO) {
+    val result = withContext(PirtchDispatchers.IO) {
       StickerFavoriteRepository.setFavorite(sticker.packId, sticker.packKey, sticker.id, isFavorite)
     }
 

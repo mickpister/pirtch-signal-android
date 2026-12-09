@@ -17,8 +17,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.concurrent.SimpleTask;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.concurrent.SimpleTask;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.components.FullScreenDialogFragment;
 import org.thoughtcrime.securesms.contacts.SystemContactUris;
@@ -26,8 +26,8 @@ import org.thoughtcrime.securesms.groups.BadGroupIdException;
 import org.thoughtcrime.securesms.groups.GroupId;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.recipients.ui.bottomsheet.RecipientBottomSheetDialogFragment;
-import org.thoughtcrime.securesms.stories.settings.my.SignalConnectionsBottomSheetDialogFragment;
-import org.signal.core.ui.BottomSheetUtil;
+import org.thoughtcrime.securesms.stories.settings.my.PirtchConnectionsBottomSheetDialogFragment;
+import org.pirtch.core.ui.BottomSheetUtil;
 
 public class ReviewCardDialogFragment extends FullScreenDialogFragment {
 
@@ -215,8 +215,8 @@ public class ReviewCardDialogFragment extends FullScreenDialogFragment {
     }
 
     @Override
-    public void onSignalConnectionClicked() {
-      new SignalConnectionsBottomSheetDialogFragment().show(getParentFragmentManager(), BottomSheetUtil.STANDARD_BOTTOM_SHEET_FRAGMENT_TAG);
+    public void onPirtchConnectionClicked() {
+      new PirtchConnectionsBottomSheetDialogFragment().show(getParentFragmentManager(), BottomSheetUtil.STANDARD_BOTTOM_SHEET_FRAGMENT_TAG);
     }
   }
 }

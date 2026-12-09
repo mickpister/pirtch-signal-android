@@ -1,9 +1,9 @@
 plugins {
-    id 'signal-library'
+    id 'pirtch-library'
 }
 
 android {
-    namespace 'org.signal.contacts'
+    namespace 'org.pirtch.contacts'
 }
 
 dependencies {

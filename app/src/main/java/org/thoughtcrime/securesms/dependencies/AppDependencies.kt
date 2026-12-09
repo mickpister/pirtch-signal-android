@@ -5,56 +5,56 @@ import android.app.Application
 import androidx.media3.exoplayer.ExoPlayer
 import io.reactivex.rxjava3.subjects.BehaviorSubject
 import okhttp3.OkHttpClient
-import org.signal.camera.CameraDependencies
-import org.signal.core.ui.CoreUiDependencies
-import org.signal.core.util.CoreUtilDependencies
-import org.signal.core.util.billing.BillingApi
-import org.signal.core.util.concurrent.DeadlockDetector
-import org.signal.core.util.concurrent.LatestValueObservable
-import org.signal.core.util.contentproviders.BlobProvider
-import org.signal.core.util.resettableLazy
-import org.signal.donations.permits.DonationPermitsRepository
-import org.signal.emoji.EmojiDependencies
-import org.signal.glide.SignalGlideDependencies
+import org.pirtch.camera.CameraDependencies
+import org.pirtch.core.ui.CoreUiDependencies
+import org.pirtch.core.util.CoreUtilDependencies
+import org.pirtch.core.util.billing.BillingApi
+import org.pirtch.core.util.concurrent.DeadlockDetector
+import org.pirtch.core.util.concurrent.LatestValueObservable
+import org.pirtch.core.util.contentproviders.BlobProvider
+import org.pirtch.core.util.resettableLazy
+import org.pirtch.donations.permits.DonationPermitsRepository
+import org.pirtch.emoji.EmojiDependencies
+import org.pirtch.glide.PirtchGlideDependencies
+import org.pirtch.locale.LanguageSplitRepository
+import org.pirtch.mediakeyboard.MediaKeyboardDependencies
+import org.pirtch.mediasend.MediaSendDependencies
+import org.pirtch.mediaviewer.MediaViewerDependencies
+import org.pirtch.network.api.AccountApiV2
+import org.pirtch.network.api.ArchiveApiV2
+import org.pirtch.network.api.AttachmentApi
+import org.pirtch.network.api.CallingApi
+import org.pirtch.network.api.CdnApi
+import org.pirtch.network.api.CdsApi
+import org.pirtch.network.api.CertificateApi
+import org.pirtch.network.api.KeysApiV2
+import org.pirtch.network.api.LinkDeviceApi
+import org.pirtch.network.api.MessageApiV2
+import org.pirtch.network.api.PaymentsApi
+import org.pirtch.network.api.ProfileApi
+import org.pirtch.network.api.ProvisioningApi
+import org.pirtch.network.api.RateLimitChallengeApi
+import org.pirtch.network.api.RegistrationApiV2
+import org.pirtch.network.api.RemoteConfigApi
+import org.pirtch.network.api.SvrBApi
+import org.pirtch.network.api.UsernameApi
+import org.pirtch.network.config.NetworkProxyState
+import org.pirtch.network.config.PirtchServiceConfiguration
+import org.pirtch.network.rest.PirtchRestClient
+import org.pirtch.network.service.ArchiveService
+import org.pirtch.network.service.CdnService
+import org.pirtch.network.service.MessageService
+import org.pirtch.network.service.StorageServiceService
+import org.pirtch.network.service.TwoFactorMethodService
+import org.pirtch.network.service.UsernameService
+import org.pirtch.video.exo.ExoPlayerPool
 import org.signal.libsignal.net.Network
 import org.signal.libsignal.zkgroup.profiles.ClientZkProfileOperations
 import org.signal.libsignal.zkgroup.receipts.ClientZkReceiptOperations
-import org.signal.locale.LanguageSplitRepository
-import org.signal.mediakeyboard.MediaKeyboardDependencies
-import org.signal.mediasend.MediaSendDependencies
-import org.signal.mediaviewer.MediaViewerDependencies
-import org.signal.network.api.AccountApiV2
-import org.signal.network.api.ArchiveApiV2
-import org.signal.network.api.AttachmentApi
-import org.signal.network.api.CallingApi
-import org.signal.network.api.CdnApi
-import org.signal.network.api.CdsApi
-import org.signal.network.api.CertificateApi
-import org.signal.network.api.KeysApiV2
-import org.signal.network.api.LinkDeviceApi
-import org.signal.network.api.MessageApiV2
-import org.signal.network.api.PaymentsApi
-import org.signal.network.api.ProfileApi
-import org.signal.network.api.ProvisioningApi
-import org.signal.network.api.RateLimitChallengeApi
-import org.signal.network.api.RegistrationApiV2
-import org.signal.network.api.RemoteConfigApi
-import org.signal.network.api.SvrBApi
-import org.signal.network.api.UsernameApi
-import org.signal.network.config.NetworkProxyState
-import org.signal.network.config.SignalServiceConfiguration
-import org.signal.network.rest.SignalRestClient
-import org.signal.network.service.ArchiveService
-import org.signal.network.service.CdnService
-import org.signal.network.service.MessageService
-import org.signal.network.service.StorageServiceService
-import org.signal.network.service.TwoFactorMethodService
-import org.signal.network.service.UsernameService
-import org.signal.video.exo.ExoPlayerPool
 import org.thoughtcrime.securesms.BuildConfig
 import org.thoughtcrime.securesms.components.TypingStatusRepository
 import org.thoughtcrime.securesms.components.TypingStatusSender
-import org.thoughtcrime.securesms.crypto.storage.SignalServiceDataStoreImpl
+import org.thoughtcrime.securesms.crypto.storage.PirtchServiceDataStoreImpl
 import org.thoughtcrime.securesms.database.DatabaseObserver
 import org.thoughtcrime.securesms.database.PendingRetryReceiptCache
 import org.thoughtcrime.securesms.dependencies.AppDependencies.authWebSocket
@@ -64,7 +64,7 @@ import org.thoughtcrime.securesms.megaphone.MegaphoneRepository
 import org.thoughtcrime.securesms.messages.IncomingMessageObserver
 import org.thoughtcrime.securesms.notifications.MessageNotifier
 import org.thoughtcrime.securesms.payments.Payments
-import org.thoughtcrime.securesms.push.SignalServiceNetworkAccess
+import org.thoughtcrime.securesms.push.PirtchServiceNetworkAccess
 import org.thoughtcrime.securesms.recipients.LiveRecipientCache
 import org.thoughtcrime.securesms.revealable.ViewOnceMessageManager
 import org.thoughtcrime.securesms.service.DeletedCallEventManager
@@ -76,30 +76,30 @@ import org.thoughtcrime.securesms.service.PinnedMessageManager
 import org.thoughtcrime.securesms.service.ScheduledMessageManager
 import org.thoughtcrime.securesms.service.TrimThreadsByDateManager
 import org.thoughtcrime.securesms.service.UnreadReminderManager
-import org.thoughtcrime.securesms.service.webrtc.SignalCallManager
+import org.thoughtcrime.securesms.service.webrtc.PirtchCallManager
 import org.thoughtcrime.securesms.shakereport.ShakeToReport
 import org.thoughtcrime.securesms.util.EarlyMessageCache
 import org.thoughtcrime.securesms.util.FrameRateTracker
 import org.thoughtcrime.securesms.video.exo.GiphyMp4Cache
 import org.thoughtcrime.securesms.webrtc.audio.AudioManagerCompat
-import org.whispersystems.signalservice.api.SignalServiceAccountManager
-import org.whispersystems.signalservice.api.SignalServiceDataStore
-import org.whispersystems.signalservice.api.SignalServiceMessageReceiver
-import org.whispersystems.signalservice.api.SignalServiceMessageSender
-import org.whispersystems.signalservice.api.account.AccountApi
-import org.whispersystems.signalservice.api.donations.DonationsApi
-import org.whispersystems.signalservice.api.groupsv2.GroupAvatarUploader
-import org.whispersystems.signalservice.api.groupsv2.GroupsV2Operations
-import org.whispersystems.signalservice.api.keys.KeysApi
-import org.whispersystems.signalservice.api.message.MessageApi
-import org.whispersystems.signalservice.api.messages.AttachmentUploader
-import org.whispersystems.signalservice.api.registration.RegistrationApi
-import org.whispersystems.signalservice.api.services.DonationsService
-import org.whispersystems.signalservice.api.services.ProfileService
-import org.whispersystems.signalservice.api.storage.StorageServiceApi
-import org.whispersystems.signalservice.api.websocket.SignalWebSocket
-import org.whispersystems.signalservice.api.websocket.WebSocketConnectionState
-import org.whispersystems.signalservice.internal.push.PushServiceSocket
+import org.whispersystems.pirtchservice.api.PirtchServiceAccountManager
+import org.whispersystems.pirtchservice.api.PirtchServiceDataStore
+import org.whispersystems.pirtchservice.api.PirtchServiceMessageReceiver
+import org.whispersystems.pirtchservice.api.PirtchServiceMessageSender
+import org.whispersystems.pirtchservice.api.account.AccountApi
+import org.whispersystems.pirtchservice.api.donations.DonationsApi
+import org.whispersystems.pirtchservice.api.groupsv2.GroupAvatarUploader
+import org.whispersystems.pirtchservice.api.groupsv2.GroupsV2Operations
+import org.whispersystems.pirtchservice.api.keys.KeysApi
+import org.whispersystems.pirtchservice.api.message.MessageApi
+import org.whispersystems.pirtchservice.api.messages.AttachmentUploader
+import org.whispersystems.pirtchservice.api.registration.RegistrationApi
+import org.whispersystems.pirtchservice.api.services.DonationsService
+import org.whispersystems.pirtchservice.api.services.ProfileService
+import org.whispersystems.pirtchservice.api.storage.StorageServiceApi
+import org.whispersystems.pirtchservice.api.websocket.PirtchWebSocket
+import org.whispersystems.pirtchservice.api.websocket.WebSocketConnectionState
+import org.whispersystems.pirtchservice.internal.push.PushServiceSocket
 import java.util.function.BooleanSupplier
 import java.util.function.Supplier
 
@@ -136,7 +136,7 @@ object AppDependencies {
       )
     )
     CoreUiDependencies.init(application, CoreUiDependenciesProvider)
-    SignalGlideDependencies.init(application, SignalGlideDependenciesProvider)
+    PirtchGlideDependencies.init(application, PirtchGlideDependenciesProvider)
     CameraDependencies.init(application, CameraDependenciesProvider)
     MediaSendDependencies.init(application, MediaSendDependenciesProvider)
     MediaKeyboardDependencies.init(application, MediaKeyboardDependenciesProvider)
@@ -213,8 +213,8 @@ object AppDependencies {
   }
 
   @JvmStatic
-  val signalCallManager: SignalCallManager by lazy {
-    provider.provideSignalCallManager()
+  val pirtchCallManager: PirtchCallManager by lazy {
+    provider.providePirtchCallManager()
   }
 
   @JvmStatic
@@ -307,22 +307,22 @@ object AppDependencies {
   val webSocketObserver: LatestValueObservable<WebSocketConnectionState> = LatestValueObservable(_webSocketObserver)
 
   private val _libsignalNetwork = resettableLazy {
-    provider.provideLibsignalNetwork(signalServiceNetworkAccess.getConfiguration(), networkModule.networkProxyState)
+    provider.provideLibsignalNetwork(pirtchServiceNetworkAccess.getConfiguration(), networkModule.networkProxyState)
   }
 
   @JvmStatic
   val libsignalNetwork: Network by _libsignalNetwork
 
   @JvmStatic
-  val authWebSocket: SignalWebSocket.AuthenticatedWebSocket by lazy {
-    provider.provideAuthWebSocket({ signalServiceNetworkAccess.getConfiguration() }, { libsignalNetwork }).also {
+  val authWebSocket: PirtchWebSocket.AuthenticatedWebSocket by lazy {
+    provider.provideAuthWebSocket({ pirtchServiceNetworkAccess.getConfiguration() }, { libsignalNetwork }).also {
       it.state.subscribe { state -> _webSocketObserver.onNext(state) }
     }
   }
 
   @JvmStatic
-  val unauthWebSocket: SignalWebSocket.UnauthenticatedWebSocket by lazy {
-    provider.provideUnauthWebSocket({ signalServiceNetworkAccess.getConfiguration() }, { libsignalNetwork })
+  val unauthWebSocket: PirtchWebSocket.UnauthenticatedWebSocket by lazy {
+    provider.provideUnauthWebSocket({ pirtchServiceNetworkAccess.getConfiguration() }, { libsignalNetwork })
   }
 
   private val _networkModule = resettableLazy {
@@ -331,28 +331,28 @@ object AppDependencies {
   private val networkModule by _networkModule
 
   @JvmStatic
-  val signalServiceNetworkAccess: SignalServiceNetworkAccess
-    get() = networkModule.signalServiceNetworkAccess
+  val pirtchServiceNetworkAccess: PirtchServiceNetworkAccess
+    get() = networkModule.pirtchServiceNetworkAccess
 
   @JvmStatic
-  val protocolStore: SignalServiceDataStoreImpl
+  val protocolStore: PirtchServiceDataStoreImpl
     get() = networkModule.protocolStore
 
   @JvmStatic
-  val signalServiceMessageSender: SignalServiceMessageSender
-    get() = networkModule.signalServiceMessageSender
+  val pirtchServiceMessageSender: PirtchServiceMessageSender
+    get() = networkModule.pirtchServiceMessageSender
 
   @JvmStatic
   val messageService: MessageService
     get() = networkModule.messageService
 
   @JvmStatic
-  val signalServiceAccountManager: SignalServiceAccountManager
-    get() = networkModule.signalServiceAccountManager
+  val pirtchServiceAccountManager: PirtchServiceAccountManager
+    get() = networkModule.pirtchServiceAccountManager
 
   @JvmStatic
-  val signalServiceMessageReceiver: SignalServiceMessageReceiver
-    get() = networkModule.signalServiceMessageReceiver
+  val pirtchServiceMessageReceiver: PirtchServiceMessageReceiver
+    get() = networkModule.pirtchServiceMessageReceiver
 
   @JvmStatic
   val incomingMessageObserver: IncomingMessageObserver
@@ -419,8 +419,8 @@ object AppDependencies {
     get() = networkModule.pushServiceSocket
 
   @JvmStatic
-  val signalRestClient: SignalRestClient
-    get() = networkModule.signalRestClient
+  val pirtchRestClient: PirtchRestClient
+    get() = networkModule.pirtchRestClient
 
   @JvmStatic
   val registrationApi: RegistrationApi
@@ -486,7 +486,7 @@ object AppDependencies {
 
   @JvmStatic
   val donationPermitsRepository: DonationPermitsRepository by lazy {
-    provider.provideDonationPermitsRepository(signalServiceNetworkAccess.getConfiguration().zkGroupServerPublicParams)
+    provider.provideDonationPermitsRepository(pirtchServiceNetworkAccess.getConfiguration().zkGroupServerPublicParams)
   }
 
   val keyTransparencyApi: KeyTransparencyApi
@@ -497,8 +497,8 @@ object AppDependencies {
     get() = networkModule.okHttpClient
 
   @JvmStatic
-  val signalOkHttpClient: OkHttpClient
-    get() = networkModule.signalOkHttpClient
+  val pirtchOkHttpClient: OkHttpClient
+    get() = networkModule.pirtchOkHttpClient
 
   @JvmStatic
   fun resetProtocolStores() {
@@ -522,17 +522,17 @@ object AppDependencies {
   }
 
   interface Provider {
-    fun providePushServiceSocket(signalServiceConfiguration: SignalServiceConfiguration, uncensoredConfiguration: SignalServiceConfiguration, preferDirectRoute: BooleanSupplier, groupsV2Operations: GroupsV2Operations): PushServiceSocket
-    fun provideSignalRestClient(signalServiceConfiguration: SignalServiceConfiguration, uncensoredConfiguration: SignalServiceConfiguration, preferDirectRoute: BooleanSupplier): SignalRestClient
-    fun provideGroupsV2Operations(signalServiceConfiguration: SignalServiceConfiguration): GroupsV2Operations
-    fun provideSignalServiceAccountManager(authWebSocket: SignalWebSocket.AuthenticatedWebSocket, accountApi: AccountApi, pushServiceSocket: PushServiceSocket, groupAvatarUploader: GroupAvatarUploader, groupsV2Operations: GroupsV2Operations): SignalServiceAccountManager
-    fun provideSignalServiceMessageSender(protocolStore: SignalServiceDataStore, pushServiceSocket: PushServiceSocket, messageApi: MessageApi, keysApi: KeysApi, attachmentUploader: AttachmentUploader): SignalServiceMessageSender
-    fun provideMessageService(protocolStore: SignalServiceDataStore, messageApiV2: MessageApiV2, keysApiV2: KeysApiV2): MessageService
-    fun provideArchiveApiV2(authWebSocket: SignalWebSocket.AuthenticatedWebSocket, unauthWebSocket: SignalWebSocket.UnauthenticatedWebSocket, signalServiceConfiguration: SignalServiceConfiguration): ArchiveApiV2
+    fun providePushServiceSocket(pirtchServiceConfiguration: PirtchServiceConfiguration, uncensoredConfiguration: PirtchServiceConfiguration, preferDirectRoute: BooleanSupplier, groupsV2Operations: GroupsV2Operations): PushServiceSocket
+    fun providePirtchRestClient(pirtchServiceConfiguration: PirtchServiceConfiguration, uncensoredConfiguration: PirtchServiceConfiguration, preferDirectRoute: BooleanSupplier): PirtchRestClient
+    fun provideGroupsV2Operations(pirtchServiceConfiguration: PirtchServiceConfiguration): GroupsV2Operations
+    fun providePirtchServiceAccountManager(authWebSocket: PirtchWebSocket.AuthenticatedWebSocket, accountApi: AccountApi, pushServiceSocket: PushServiceSocket, groupAvatarUploader: GroupAvatarUploader, groupsV2Operations: GroupsV2Operations): PirtchServiceAccountManager
+    fun providePirtchServiceMessageSender(protocolStore: PirtchServiceDataStore, pushServiceSocket: PushServiceSocket, messageApi: MessageApi, keysApi: KeysApi, attachmentUploader: AttachmentUploader): PirtchServiceMessageSender
+    fun provideMessageService(protocolStore: PirtchServiceDataStore, messageApiV2: MessageApiV2, keysApiV2: KeysApiV2): MessageService
+    fun provideArchiveApiV2(authWebSocket: PirtchWebSocket.AuthenticatedWebSocket, unauthWebSocket: PirtchWebSocket.UnauthenticatedWebSocket, pirtchServiceConfiguration: PirtchServiceConfiguration): ArchiveApiV2
     fun provideArchiveService(archiveApi: ArchiveApiV2): ArchiveService
     fun provideCdnService(cdnApi: CdnApi, attachmentApi: AttachmentApi): CdnService
-    fun provideSignalServiceMessageReceiver(pushServiceSocket: PushServiceSocket): SignalServiceMessageReceiver
-    fun provideSignalServiceNetworkAccess(): SignalServiceNetworkAccess
+    fun providePirtchServiceMessageReceiver(pushServiceSocket: PushServiceSocket): PirtchServiceMessageReceiver
+    fun providePirtchServiceNetworkAccess(): PirtchServiceNetworkAccess
     fun provideRecipientCache(): LiveRecipientCache
     fun provideJobManager(configurationBuilder: JobManager.Configuration.Builder): JobManager
     fun provideJobManagerConfigurationBuilder(): JobManager.Configuration.Builder
@@ -540,7 +540,7 @@ object AppDependencies {
     fun provideMegaphoneRepository(): MegaphoneRepository
     fun provideEarlyMessageCache(): EarlyMessageCache
     fun provideMessageNotifier(): MessageNotifier
-    fun provideIncomingMessageObserver(webSocket: SignalWebSocket.AuthenticatedWebSocket, unauthWebSocket: SignalWebSocket.UnauthenticatedWebSocket): IncomingMessageObserver
+    fun provideIncomingMessageObserver(webSocket: PirtchWebSocket.AuthenticatedWebSocket, unauthWebSocket: PirtchWebSocket.UnauthenticatedWebSocket): IncomingMessageObserver
     fun provideTrimThreadsByDateManager(): TrimThreadsByDateManager
     fun provideViewOnceMessageManager(): ViewOnceMessageManager
     fun provideExpiringStoriesManager(): ExpiringStoriesManager
@@ -552,56 +552,56 @@ object AppDependencies {
     fun provideDatabaseObserver(): DatabaseObserver
     fun providePayments(paymentsApi: PaymentsApi): Payments
     fun provideShakeToReport(): ShakeToReport
-    fun provideSignalCallManager(): SignalCallManager
+    fun providePirtchCallManager(): PirtchCallManager
     fun providePendingRetryReceiptManager(): PendingRetryReceiptManager
     fun providePendingRetryReceiptCache(): PendingRetryReceiptCache
-    fun provideProtocolStore(): SignalServiceDataStoreImpl
+    fun provideProtocolStore(): PirtchServiceDataStoreImpl
     fun provideGiphyMp4Cache(): GiphyMp4Cache
     fun provideExoPlayerPool(): ExoPlayerPool<ExoPlayer>
     fun provideAndroidCallAudioManager(): AudioManagerCompat
     fun provideDonationsService(donationsApi: DonationsApi): DonationsService
     fun provideDonationPermitsRepository(zkGroupServerPublicParams: ByteArray): DonationPermitsRepository
-    fun provideProfileService(profileOperations: ClientZkProfileOperations, authWebSocket: SignalWebSocket.AuthenticatedWebSocket, unauthWebSocket: SignalWebSocket.UnauthenticatedWebSocket): ProfileService
+    fun provideProfileService(profileOperations: ClientZkProfileOperations, authWebSocket: PirtchWebSocket.AuthenticatedWebSocket, unauthWebSocket: PirtchWebSocket.UnauthenticatedWebSocket): ProfileService
     fun provideDeadlockDetector(): DeadlockDetector
-    fun provideClientZkReceiptOperations(signalServiceConfiguration: SignalServiceConfiguration): ClientZkReceiptOperations
+    fun provideClientZkReceiptOperations(pirtchServiceConfiguration: PirtchServiceConfiguration): ClientZkReceiptOperations
     fun provideOkHttpClient(): OkHttpClient
     fun provideScheduledMessageManager(): ScheduledMessageManager
     fun providePinnedMessageManager(): PinnedMessageManager
     fun provideLanguageSplitRepository(): LanguageSplitRepository
     fun provideUnreadReminderManager(): UnreadReminderManager
-    fun provideLibsignalNetwork(config: SignalServiceConfiguration, proxyState: NetworkProxyState): Network
+    fun provideLibsignalNetwork(config: PirtchServiceConfiguration, proxyState: NetworkProxyState): Network
     fun provideBillingApi(): BillingApi
-    fun provideKeysApi(authWebSocket: SignalWebSocket.AuthenticatedWebSocket, unauthWebSocket: SignalWebSocket.UnauthenticatedWebSocket): KeysApi
-    fun provideKeysApiV2(authWebSocket: SignalWebSocket.AuthenticatedWebSocket, unauthWebSocket: SignalWebSocket.UnauthenticatedWebSocket): KeysApiV2
-    fun provideMessageApiV2(authWebSocket: SignalWebSocket.AuthenticatedWebSocket, unauthWebSocket: SignalWebSocket.UnauthenticatedWebSocket): MessageApiV2
-    fun provideAttachmentApi(authWebSocket: SignalWebSocket.AuthenticatedWebSocket): AttachmentApi
-    fun provideCdnApi(signalRestClient: SignalRestClient): CdnApi
-    fun provideLinkDeviceApi(authWebSocket: SignalWebSocket.AuthenticatedWebSocket): LinkDeviceApi
+    fun provideKeysApi(authWebSocket: PirtchWebSocket.AuthenticatedWebSocket, unauthWebSocket: PirtchWebSocket.UnauthenticatedWebSocket): KeysApi
+    fun provideKeysApiV2(authWebSocket: PirtchWebSocket.AuthenticatedWebSocket, unauthWebSocket: PirtchWebSocket.UnauthenticatedWebSocket): KeysApiV2
+    fun provideMessageApiV2(authWebSocket: PirtchWebSocket.AuthenticatedWebSocket, unauthWebSocket: PirtchWebSocket.UnauthenticatedWebSocket): MessageApiV2
+    fun provideAttachmentApi(authWebSocket: PirtchWebSocket.AuthenticatedWebSocket): AttachmentApi
+    fun provideCdnApi(pirtchRestClient: PirtchRestClient): CdnApi
+    fun provideLinkDeviceApi(authWebSocket: PirtchWebSocket.AuthenticatedWebSocket): LinkDeviceApi
     fun provideRegistrationApi(pushServiceSocket: PushServiceSocket): RegistrationApi
-    fun provideRegistrationApiV2(signalRestClient: SignalRestClient): RegistrationApiV2
-    fun provideStorageServiceApi(authWebSocket: SignalWebSocket.AuthenticatedWebSocket, pushServiceSocket: PushServiceSocket): StorageServiceApi
+    fun provideRegistrationApiV2(pirtchRestClient: PirtchRestClient): RegistrationApiV2
+    fun provideStorageServiceApi(authWebSocket: PirtchWebSocket.AuthenticatedWebSocket, pushServiceSocket: PushServiceSocket): StorageServiceApi
     fun provideStorageService(storageServiceApi: StorageServiceApi): StorageServiceService
-    fun provideAuthWebSocket(signalServiceConfigurationSupplier: Supplier<SignalServiceConfiguration>, libSignalNetworkSupplier: Supplier<Network>): SignalWebSocket.AuthenticatedWebSocket
-    fun provideUnauthWebSocket(signalServiceConfigurationSupplier: Supplier<SignalServiceConfiguration>, libSignalNetworkSupplier: Supplier<Network>): SignalWebSocket.UnauthenticatedWebSocket
-    fun provideAccountApi(authWebSocket: SignalWebSocket.AuthenticatedWebSocket): AccountApi
-    fun provideAccountApiV2(authWebSocket: SignalWebSocket.AuthenticatedWebSocket): AccountApiV2
+    fun provideAuthWebSocket(pirtchServiceConfigurationSupplier: Supplier<PirtchServiceConfiguration>, libSignalNetworkSupplier: Supplier<Network>): PirtchWebSocket.AuthenticatedWebSocket
+    fun provideUnauthWebSocket(pirtchServiceConfigurationSupplier: Supplier<PirtchServiceConfiguration>, libSignalNetworkSupplier: Supplier<Network>): PirtchWebSocket.UnauthenticatedWebSocket
+    fun provideAccountApi(authWebSocket: PirtchWebSocket.AuthenticatedWebSocket): AccountApi
+    fun provideAccountApiV2(authWebSocket: PirtchWebSocket.AuthenticatedWebSocket): AccountApiV2
     fun provideUsernameService(accountApi: AccountApiV2): UsernameService
 
     fun provideTwoFactorMethodService(accountApi: AccountApiV2): TwoFactorMethodService
-    fun provideUsernameApi(unauthWebSocket: SignalWebSocket.UnauthenticatedWebSocket): UsernameApi
-    fun provideCallingApi(authWebSocket: SignalWebSocket.AuthenticatedWebSocket, unauthWebSocket: SignalWebSocket.UnauthenticatedWebSocket, pushServiceSocket: PushServiceSocket): CallingApi
-    fun providePaymentsApi(authWebSocket: SignalWebSocket.AuthenticatedWebSocket): PaymentsApi
+    fun provideUsernameApi(unauthWebSocket: PirtchWebSocket.UnauthenticatedWebSocket): UsernameApi
+    fun provideCallingApi(authWebSocket: PirtchWebSocket.AuthenticatedWebSocket, unauthWebSocket: PirtchWebSocket.UnauthenticatedWebSocket, pushServiceSocket: PushServiceSocket): CallingApi
+    fun providePaymentsApi(authWebSocket: PirtchWebSocket.AuthenticatedWebSocket): PaymentsApi
 
-    fun provideCdsApi(authWebSocket: SignalWebSocket.AuthenticatedWebSocket): CdsApi
-    fun provideRateLimitChallengeApi(authWebSocket: SignalWebSocket.AuthenticatedWebSocket): RateLimitChallengeApi
-    fun provideMessageApi(authWebSocket: SignalWebSocket.AuthenticatedWebSocket, unauthWebSocket: SignalWebSocket.UnauthenticatedWebSocket): MessageApi
-    fun provideProvisioningApi(authWebSocket: SignalWebSocket.AuthenticatedWebSocket, unauthWebSocket: SignalWebSocket.UnauthenticatedWebSocket): ProvisioningApi
-    fun provideCertificateApi(authWebSocket: SignalWebSocket.AuthenticatedWebSocket): CertificateApi
-    fun provideProfileApi(authWebSocket: SignalWebSocket.AuthenticatedWebSocket, unauthWebSocket: SignalWebSocket.UnauthenticatedWebSocket, cdnApi: CdnApi, clientZkProfileOperations: ClientZkProfileOperations): ProfileApi
-    fun provideRemoteConfigApi(authWebSocket: SignalWebSocket.AuthenticatedWebSocket): RemoteConfigApi
-    fun provideDonationsApi(authWebSocket: SignalWebSocket.AuthenticatedWebSocket, unauthWebSocket: SignalWebSocket.UnauthenticatedWebSocket): DonationsApi
+    fun provideCdsApi(authWebSocket: PirtchWebSocket.AuthenticatedWebSocket): CdsApi
+    fun provideRateLimitChallengeApi(authWebSocket: PirtchWebSocket.AuthenticatedWebSocket): RateLimitChallengeApi
+    fun provideMessageApi(authWebSocket: PirtchWebSocket.AuthenticatedWebSocket, unauthWebSocket: PirtchWebSocket.UnauthenticatedWebSocket): MessageApi
+    fun provideProvisioningApi(authWebSocket: PirtchWebSocket.AuthenticatedWebSocket, unauthWebSocket: PirtchWebSocket.UnauthenticatedWebSocket): ProvisioningApi
+    fun provideCertificateApi(authWebSocket: PirtchWebSocket.AuthenticatedWebSocket): CertificateApi
+    fun provideProfileApi(authWebSocket: PirtchWebSocket.AuthenticatedWebSocket, unauthWebSocket: PirtchWebSocket.UnauthenticatedWebSocket, cdnApi: CdnApi, clientZkProfileOperations: ClientZkProfileOperations): ProfileApi
+    fun provideRemoteConfigApi(authWebSocket: PirtchWebSocket.AuthenticatedWebSocket): RemoteConfigApi
+    fun provideDonationsApi(authWebSocket: PirtchWebSocket.AuthenticatedWebSocket, unauthWebSocket: PirtchWebSocket.UnauthenticatedWebSocket): DonationsApi
     fun provideSvrBApi(libSignalNetwork: Network): SvrBApi
-    fun provideKeyTransparencyApi(unauthWebSocket: SignalWebSocket.UnauthenticatedWebSocket): KeyTransparencyApi
+    fun provideKeyTransparencyApi(unauthWebSocket: PirtchWebSocket.UnauthenticatedWebSocket): KeyTransparencyApi
     fun provideBlobs(): BlobProvider
   }
 }

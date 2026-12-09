@@ -36,14 +36,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.NavigationType
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.theme.SignalTheme
+import org.pirtch.core.ui.NavigationType
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.thoughtcrime.securesms.R
 import kotlin.math.roundToInt
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 private val ACTION_BUTTON_SIZE = 56.dp
 private val ACTION_BUTTON_SPACING = 16.dp
@@ -150,7 +150,7 @@ private fun BoxScope.SecondaryActionButton(
       colors = IconButtonDefaults.filledTonalIconButtonColors().copy(
         containerColor = when (navigationType) {
           NavigationType.RAIL -> MaterialTheme.colorScheme.surface
-          NavigationType.BAR -> SignalTheme.colors.colorSurface2
+          NavigationType.BAR -> PirtchTheme.colors.colorSurface2
         },
         contentColor = MaterialTheme.colorScheme.onSurface
       ),
@@ -213,7 +213,7 @@ private fun CameraButton(
     onClick = onClick,
     icon = {
       Icon(
-        imageVector = SignalIcons.Camera.imageVector,
+        imageVector = PirtchIcons.Camera.imageVector,
         contentDescription = stringResource(R.string.conversation_list_fragment__open_camera_description)
       )
     },

@@ -11,7 +11,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
 /**
  * Adds a new column to track the status of transferring attachments to the archive service.
  */
-object V227_AddAttachmentArchiveTransferState : SignalDatabaseMigration {
+object V227_AddAttachmentArchiveTransferState : PirtchDatabaseMigration {
 
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("ALTER TABLE attachment ADD COLUMN archive_transfer_state INTEGER DEFAULT 0")

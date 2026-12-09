@@ -8,8 +8,8 @@ package org.thoughtcrime.securesms.components.settings.app.subscription.donate
 import android.os.Bundle
 import androidx.core.os.bundleOf
 import androidx.navigation.fragment.NavHostFragment
-import org.signal.core.util.getSerializableCompat
-import org.signal.donations.InAppPaymentType
+import org.pirtch.core.util.getSerializableCompat
+import org.pirtch.donations.InAppPaymentType
 import org.thoughtcrime.securesms.R
 
 class CheckoutNavHostFragment : NavHostFragment() {
@@ -35,7 +35,7 @@ class CheckoutNavHostFragment : NavHostFragment() {
       when (inAppPaymentType) {
         InAppPaymentType.UNKNOWN -> error("Unsupported start destination")
         InAppPaymentType.ONE_TIME_GIFT -> R.id.giftFlowStartFragment
-        InAppPaymentType.ONE_TIME_DONATION, InAppPaymentType.RECURRING_DONATION -> R.id.donateToSignalFragment
+        InAppPaymentType.ONE_TIME_DONATION, InAppPaymentType.RECURRING_DONATION -> R.id.donateToPirtchFragment
         InAppPaymentType.RECURRING_BACKUP -> error("Unsupported start destination")
       }
     )
@@ -44,7 +44,7 @@ class CheckoutNavHostFragment : NavHostFragment() {
       when (inAppPaymentType) {
         InAppPaymentType.UNKNOWN -> error("Unknown payment type")
         InAppPaymentType.ONE_TIME_GIFT, InAppPaymentType.RECURRING_BACKUP -> null
-        InAppPaymentType.ONE_TIME_DONATION, InAppPaymentType.RECURRING_DONATION -> DonateToSignalFragmentArgs.Builder(inAppPaymentType).build().toBundle()
+        InAppPaymentType.ONE_TIME_DONATION, InAppPaymentType.RECURRING_DONATION -> DonateToPirtchFragmentArgs.Builder(inAppPaymentType).build().toBundle()
       }
     } else {
       null

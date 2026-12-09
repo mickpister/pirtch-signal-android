@@ -29,21 +29,21 @@ import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.signal.core.util.billing.BillingProduct
-import org.signal.core.util.billing.BillingPurchaseResult
-import org.signal.core.util.billing.BillingPurchaseState
-import org.signal.core.util.billing.BillingResponseCode
-import org.signal.core.util.money.FiatMoney
-import org.signal.donations.InAppPaymentType
+import org.pirtch.core.util.billing.BillingProduct
+import org.pirtch.core.util.billing.BillingPurchaseResult
+import org.pirtch.core.util.billing.BillingPurchaseState
+import org.pirtch.core.util.billing.BillingResponseCode
+import org.pirtch.core.util.money.FiatMoney
+import org.pirtch.donations.InAppPaymentType
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.backup.v2.MessageBackupTier
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.testing.CoroutineDispatcherRule
 import org.thoughtcrime.securesms.testing.InAppPaymentsRule
-import org.thoughtcrime.securesms.testing.SignalActivityRule
+import org.thoughtcrime.securesms.testing.PirtchActivityRule
 import java.math.BigDecimal
 import java.util.Currency
 
@@ -51,7 +51,7 @@ import java.util.Currency
 @RunWith(AndroidJUnit4::class)
 class MessageBackupsCheckoutActivityTest {
 
-  @get:Rule val activityRule = SignalActivityRule()
+  @get:Rule val activityRule = PirtchActivityRule()
 
   @get:Rule val iapRule = InAppPaymentsRule()
 
@@ -104,10 +104,10 @@ class MessageBackupsCheckoutActivityTest {
 
     testDispatcher.scheduler.advanceUntilIdle()
 
-    val iap = SignalDatabase.inAppPayments.getLatestInAppPaymentByType(InAppPaymentType.RECURRING_BACKUP)
+    val iap = PirtchDatabase.inAppPayments.getLatestInAppPaymentByType(InAppPaymentType.RECURRING_BACKUP)
     assertThat(iap?.state).isEqualTo(InAppPaymentTable.State.PENDING)
 
-    SignalDatabase.inAppPayments.update(
+    PirtchDatabase.inAppPayments.update(
       inAppPayment = iap!!.copy(
         state = InAppPaymentTable.State.END
       )
@@ -128,14 +128,14 @@ class MessageBackupsCheckoutActivityTest {
     composeTestRule.onNodeWithTag("subscribe-button").performClick()
     composeTestRule.waitForIdle()
 
-    assertThat(SignalStore.backup.backupTier).isEqualTo(MessageBackupTier.FREE)
+    assertThat(PirtchStore.backup.backupTier).isEqualTo(MessageBackupTier.FREE)
   }
 
   private fun e2e_shared_happy_path(context: Context, scenario: ActivityScenario<MessageBackupsCheckoutActivity>) {
-    assertThat(SignalStore.backup.backupTier).isNull()
+    assertThat(PirtchStore.backup.backupTier).isNull()
 
     // Backup education screen
-    composeTestRule.onNodeWithText(context.getString(R.string.RemoteBackupsSettingsFragment__signal_backups)).assertIsDisplayed()
+    composeTestRule.onNodeWithText(context.getString(R.string.RemoteBackupsSettingsFragment__pirtch_backups)).assertIsDisplayed()
     composeTestRule.onNodeWithText(context.getString(R.string.MessageBackupsEducationScreen__continue)).performClick()
 
     // Key education screen
@@ -149,7 +149,7 @@ class MessageBackupsCheckoutActivityTest {
     composeTestRule.onNodeWithText(context.getString(R.string.MessageBackupsKeyRecordScreen__copy_to_clipboard)).performClick()
 
     scenario.onActivity {
-      val backupKeyString = SignalStore.account.accountEntropyPool.displayValue.chunked(4).joinToString("  ")
+      val backupKeyString = PirtchStore.account.accountEntropyPool.displayValue.chunked(4).joinToString("  ")
       val clipboardManager = ContextCompat.getSystemService(context, ClipboardManager::class.java)
       assertThat(clipboardManager?.primaryClip?.getItemAt(0)?.coerceToText(context)).isEqualTo(backupKeyString)
     }
@@ -160,7 +160,7 @@ class MessageBackupsCheckoutActivityTest {
     // Key verification page
     composeTestRule.onNodeWithText(context.getString(R.string.MessageBackupsKeyVerifyScreen__enter_the_backup_key_that_you_just_recorded)).assertIsDisplayed()
     composeTestRule.onNodeWithTag("message-backups-key-verify-screen-backup-key-input-field").performTextInput(
-      SignalStore.account.accountEntropyPool.displayValue
+      PirtchStore.account.accountEntropyPool.displayValue
     )
     composeTestRule.onNodeWithText(context.getString(R.string.MessageBackupsKeyRecordScreen__next)).assertIsEnabled()
     composeTestRule.onNodeWithText(context.getString(R.string.MessageBackupsKeyRecordScreen__next)).performClick()

@@ -6,7 +6,7 @@ import android.os.Build;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.jobmanager.Job;
@@ -14,9 +14,9 @@ import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint;
 import org.thoughtcrime.securesms.messages.WebSocketDrainer;
 import org.thoughtcrime.securesms.notifications.NotificationChannels;
 import org.thoughtcrime.securesms.service.GenericForegroundService;
-import org.signal.core.util.AppForegroundObserver;
-import org.signal.core.util.UnableToStartException;
-import org.signal.network.exceptions.PushNetworkException;
+import org.pirtch.core.util.AppForegroundObserver;
+import org.pirtch.core.util.UnableToStartException;
+import org.pirtch.network.exceptions.PushNetworkException;
 
 import java.io.IOException;
 import java.util.concurrent.atomic.AtomicReference;
@@ -114,10 +114,10 @@ public final class MessageFetchJob extends BaseJob {
       }
 
       if (Build.VERSION.SDK_INT < 31) {
-        notificationController.set(GenericForegroundService.startForegroundTaskDelayed(context, context.getString(R.string.BackgroundMessageRetriever_checking_for_messages), 300, R.drawable.ic_signal_refresh));
+        notificationController.set(GenericForegroundService.startForegroundTaskDelayed(context, context.getString(R.string.BackgroundMessageRetriever_checking_for_messages), 300, R.drawable.ic_pirtch_refresh));
       } else {
         try {
-          notificationController.set(GenericForegroundService.startForegroundTask(context, context.getString(R.string.BackgroundMessageRetriever_checking_for_messages), NotificationChannels.getInstance().OTHER, R.drawable.ic_signal_refresh));
+          notificationController.set(GenericForegroundService.startForegroundTask(context, context.getString(R.string.BackgroundMessageRetriever_checking_for_messages), NotificationChannels.getInstance().OTHER, R.drawable.ic_pirtch_refresh));
         } catch (UnableToStartException e) {
           Log.w(TAG, "Failed to start foreground service. Running without a foreground service.");
         }

@@ -5,8 +5,8 @@
 
 package org.thoughtcrime.securesms.mms
 
-import org.signal.core.util.limit
-import org.signal.core.util.readAtMostNBytes
+import org.pirtch.core.util.limit
+import org.pirtch.core.util.readAtMostNBytes
 import org.thoughtcrime.securesms.glide.cache.WebpSanitizerCheck
 import java.io.ByteArrayInputStream
 import java.io.InputStream

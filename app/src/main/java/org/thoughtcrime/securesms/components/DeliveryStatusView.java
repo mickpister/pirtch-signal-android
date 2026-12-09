@@ -25,9 +25,9 @@ import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.appcompat.widget.AppCompatImageView;
 
-import org.signal.core.util.DimensionUnit;
+import org.pirtch.core.util.DimensionUnit;
 import org.thoughtcrime.securesms.R;
-import org.signal.core.ui.util.ViewUtil;
+import org.pirtch.core.ui.util.ViewUtil;
 
 /**
  * View responsible for displaying the delivery status (NONE, PENDING, SENT, DELIVERED, READ) of a given outgoing message.
@@ -71,7 +71,7 @@ public class DeliveryStatusView extends AppCompatImageView {
 
     if (attrs != null) {
       TypedArray typedArray = context.getTheme().obtainStyledAttributes(attrs, R.styleable.DeliveryStatusView, 0, 0);
-      setTint(typedArray.getColor(R.styleable.DeliveryStatusView_iconColor, getResources().getColor(org.signal.core.ui.R.color.core_white)));
+      setTint(typedArray.getColor(R.styleable.DeliveryStatusView_iconColor, getResources().getColor(org.pirtch.core.ui.R.color.core_white)));
       typedArray.recycle();
     }
 

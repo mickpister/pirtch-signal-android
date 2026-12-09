@@ -5,13 +5,13 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.BeforeClass
 import org.junit.Test
-import org.signal.core.util.UuidUtil
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.UuidUtil
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.testutil.EmptyLogger
-import org.whispersystems.signalservice.api.storage.SignalNotificationProfileRecord
-import org.whispersystems.signalservice.api.storage.StorageId
-import org.whispersystems.signalservice.internal.storage.protos.NotificationProfile
-import org.whispersystems.signalservice.internal.storage.protos.Recipient
+import org.whispersystems.pirtchservice.api.storage.PirtchNotificationProfileRecord
+import org.whispersystems.pirtchservice.api.storage.StorageId
+import org.whispersystems.pirtchservice.internal.storage.protos.NotificationProfile
+import org.whispersystems.pirtchservice.internal.storage.protos.Recipient
 import java.util.UUID
 
 /**
@@ -37,7 +37,7 @@ class NotificationProfileRecordProcessorTest {
       id = UuidUtil.toByteArray(UUID.randomUUID()).toByteString()
       name = "name"
     }.build()
-    val record = SignalNotificationProfileRecord(STORAGE_ID, proto)
+    val record = PirtchNotificationProfileRecord(STORAGE_ID, proto)
 
     // WHEN
     val result = testSubject.isInvalid(record)
@@ -54,7 +54,7 @@ class NotificationProfileRecordProcessorTest {
       name = "name"
       deletedAtTimestampMs = 1000L
     }.build()
-    val record = SignalNotificationProfileRecord(STORAGE_ID, proto)
+    val record = PirtchNotificationProfileRecord(STORAGE_ID, proto)
 
     // WHEN
     val result = testSubject.isInvalid(record)
@@ -71,7 +71,7 @@ class NotificationProfileRecordProcessorTest {
       name = "Profile"
       deletedAtTimestampMs = 0L
     }.build()
-    val record = SignalNotificationProfileRecord(STORAGE_ID, proto)
+    val record = PirtchNotificationProfileRecord(STORAGE_ID, proto)
 
     // WHEN
     val result = testSubject.isInvalid(record)
@@ -88,7 +88,7 @@ class NotificationProfileRecordProcessorTest {
       name = ""
       deletedAtTimestampMs = 0L
     }.build()
-    val record = SignalNotificationProfileRecord(STORAGE_ID, proto)
+    val record = PirtchNotificationProfileRecord(STORAGE_ID, proto)
 
     // WHEN
     val result = testSubject.isInvalid(record)
@@ -105,7 +105,7 @@ class NotificationProfileRecordProcessorTest {
       name = "Profile"
       allowedMembers = listOf(Recipient(contact = Recipient.Contact(serviceIdBinary = "bad".toByteArray().toByteString())))
     }.build()
-    val record = SignalNotificationProfileRecord(STORAGE_ID, proto)
+    val record = PirtchNotificationProfileRecord(STORAGE_ID, proto)
 
     // WHEN
     val result = testSubject.isInvalid(record)

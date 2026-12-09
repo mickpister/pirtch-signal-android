@@ -6,19 +6,19 @@ import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.signal.core.util.ThreadUtil
+import org.pirtch.core.util.ThreadUtil
 import org.thoughtcrime.securesms.attachments.Cdn
 import org.thoughtcrime.securesms.attachments.PointerAttachment
 import org.thoughtcrime.securesms.conversation.v2.ConversationActivity
 import org.thoughtcrime.securesms.database.MessageType
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.mms.IncomingMessage
 import org.thoughtcrime.securesms.mms.OutgoingMessage
 import org.thoughtcrime.securesms.profiles.ProfileName
 import org.thoughtcrime.securesms.recipients.Recipient
-import org.thoughtcrime.securesms.testing.SignalActivityRule
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachmentPointer
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachmentRemoteId
+import org.thoughtcrime.securesms.testing.PirtchActivityRule
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachmentPointer
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachmentRemoteId
 import java.util.Optional
 
 /**
@@ -29,13 +29,13 @@ import java.util.Optional
 class ConversationItemPreviewer {
 
   @get:Rule
-  val harness = SignalActivityRule(othersCount = 10)
+  val harness = PirtchActivityRule(othersCount = 10)
 
   @Test
   fun testShowLongName() {
     val other: Recipient = Recipient.resolved(harness.others.first())
 
-    SignalDatabase.recipients.setProfileName(other.id, ProfileName.fromParts("Seef", "$$$"))
+    PirtchDatabase.recipients.setProfileName(other.id, ProfileName.fromParts("Seef", "$$$"))
 
     insertFailedMediaMessage(other = other, attachmentCount = 1)
     insertFailedMediaMessage(other = other, attachmentCount = 2)
@@ -61,7 +61,7 @@ class ConversationItemPreviewer {
   }
 
   private fun insertMediaMessage(other: Recipient, body: String? = null, attachmentCount: Int = 1) {
-    val attachments: List<SignalServiceAttachmentPointer> = (0 until attachmentCount).map {
+    val attachments: List<PirtchServiceAttachmentPointer> = (0 until attachmentCount).map {
       attachment()
     }
 
@@ -75,13 +75,13 @@ class ConversationItemPreviewer {
       attachments = PointerAttachment.forPointers(Optional.of(attachments))
     )
 
-    SignalDatabase.messages.insertMessageInbox(message, SignalDatabase.threads.getOrCreateThreadIdFor(other)).get()
+    PirtchDatabase.messages.insertMessageInbox(message, PirtchDatabase.threads.getOrCreateThreadIdFor(other)).get()
 
     ThreadUtil.sleep(1)
   }
 
   private fun insertFailedMediaMessage(other: Recipient, body: String? = null, attachmentCount: Int = 1) {
-    val attachments: List<SignalServiceAttachmentPointer> = (0 until attachmentCount).map {
+    val attachments: List<PirtchServiceAttachmentPointer> = (0 until attachmentCount).map {
       attachment()
     }
 
@@ -95,13 +95,13 @@ class ConversationItemPreviewer {
       attachments = PointerAttachment.forPointers(Optional.of(attachments))
     )
 
-    val insert = SignalDatabase.messages.insertMessageInbox(message, SignalDatabase.threads.getOrCreateThreadIdFor(other)).get()
+    val insert = PirtchDatabase.messages.insertMessageInbox(message, PirtchDatabase.threads.getOrCreateThreadIdFor(other)).get()
 
-    SignalDatabase.attachments.getAttachmentsForMessage(insert.messageId).forEachIndexed { index, attachment ->
+    PirtchDatabase.attachments.getAttachmentsForMessage(insert.messageId).forEachIndexed { index, attachment ->
 //      if (index != 1) {
-      SignalDatabase.attachments.setTransferProgressPermanentFailure(attachment.attachmentId, insert.messageId)
+      PirtchDatabase.attachments.setTransferProgressPermanentFailure(attachment.attachmentId, insert.messageId)
 //      } else {
-//        SignalDatabase.attachments.setTransferState(insert.messageId, attachment, TRANSFER_PROGRESS_STARTED)
+//        PirtchDatabase.attachments.setTransferState(insert.messageId, attachment, TRANSFER_PROGRESS_STARTED)
 //      }
     }
 
@@ -109,7 +109,7 @@ class ConversationItemPreviewer {
   }
 
   private fun insertFailedOutgoingMediaMessage(other: Recipient, body: String? = null, attachmentCount: Int = 1) {
-    val attachments: List<SignalServiceAttachmentPointer> = (0 until attachmentCount).map {
+    val attachments: List<PirtchServiceAttachmentPointer> = (0 until attachmentCount).map {
       attachment()
     }
 
@@ -121,24 +121,24 @@ class ConversationItemPreviewer {
       isSecure = true
     )
 
-    val insert = SignalDatabase.messages.insertMessageOutbox(
+    val insert = PirtchDatabase.messages.insertMessageOutbox(
       message,
-      SignalDatabase.threads.getOrCreateThreadIdFor(other),
+      PirtchDatabase.threads.getOrCreateThreadIdFor(other),
       false,
       null
     ).messageId
 
-    SignalDatabase.attachments.getAttachmentsForMessage(insert).forEachIndexed { index, attachment ->
-      SignalDatabase.attachments.setTransferProgressPermanentFailure(attachment.attachmentId, insert)
+    PirtchDatabase.attachments.getAttachmentsForMessage(insert).forEachIndexed { index, attachment ->
+      PirtchDatabase.attachments.setTransferProgressPermanentFailure(attachment.attachmentId, insert)
     }
 
     ThreadUtil.sleep(1)
   }
 
-  private fun attachment(): SignalServiceAttachmentPointer {
-    return SignalServiceAttachmentPointer(
+  private fun attachment(): PirtchServiceAttachmentPointer {
+    return PirtchServiceAttachmentPointer(
       Cdn.CDN_3.cdnNumber,
-      SignalServiceAttachmentRemoteId.from("", Cdn.CDN_3.cdnNumber),
+      PirtchServiceAttachmentRemoteId.from("", Cdn.CDN_3.cdnNumber),
       "image/webp",
       null,
       Optional.empty(),

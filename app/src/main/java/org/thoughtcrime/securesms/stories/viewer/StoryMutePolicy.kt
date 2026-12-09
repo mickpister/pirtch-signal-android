@@ -1,6 +1,6 @@
 package org.thoughtcrime.securesms.stories.viewer
 
-import org.signal.core.util.AppForegroundObserver
+import org.pirtch.core.util.AppForegroundObserver
 
 /**
  * Stories are to start muted, and once unmuted, remain as such until the

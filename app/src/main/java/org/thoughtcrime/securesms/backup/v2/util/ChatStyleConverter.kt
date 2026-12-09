@@ -5,15 +5,15 @@
 
 package org.thoughtcrime.securesms.backup.v2.util
 
-import org.signal.archive.proto.ChatStyle
-import org.signal.archive.proto.FilePointer
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.util.logging.Log
+import org.pirtch.archive.proto.ChatStyle
+import org.pirtch.archive.proto.FilePointer
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.backup.v2.BackupMode
 import org.thoughtcrime.securesms.backup.v2.ImportState
 import org.thoughtcrime.securesms.conversation.colors.ChatColors
 import org.thoughtcrime.securesms.conversation.colors.ChatColorsPalette
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.databaseprotos.Wallpaper
 import org.thoughtcrime.securesms.mms.PartAuthority
 import org.thoughtcrime.securesms.mms.PartUriParser
@@ -32,7 +32,7 @@ private val TAG = Log.tag(ChatStyleConverter::class)
  */
 object ChatStyleConverter {
   fun constructRemoteChatStyle(
-    db: SignalDatabase,
+    db: PirtchDatabase,
     chatColors: ChatColors?,
     chatColorId: ChatColors.Id,
     chatWallpaper: Wallpaper?,
@@ -133,7 +133,7 @@ fun ChatStyle.toLocal(importState: ImportState): ChatColors? {
   if (this.customColorId != null) {
     return importState.remoteToLocalColorId[this.customColorId]?.let { localId ->
       val colorId = ChatColors.Id.forLongValue(localId)
-      return SignalDatabase.chatColors.getById(colorId)
+      return PirtchDatabase.chatColors.getById(colorId)
     }
   }
 
@@ -255,7 +255,7 @@ private fun Wallpaper.LinearGradient.toRemoteWallpaperPreset(): ChatStyle.Wallpa
   }
 }
 
-private fun Wallpaper.File.toFilePointer(db: SignalDatabase, backupMode: BackupMode): FilePointer? {
+private fun Wallpaper.File.toFilePointer(db: PirtchDatabase, backupMode: BackupMode): FilePointer? {
   val attachmentId: AttachmentId = UriUtil.parseOrNull(this.uri)?.let { PartUriParser(it).partId } ?: return null
   val attachment = db.attachmentTable.getAttachmentWithMetadata(attachmentId)
   return attachment?.toRemoteFilePointer(backupMode = backupMode)

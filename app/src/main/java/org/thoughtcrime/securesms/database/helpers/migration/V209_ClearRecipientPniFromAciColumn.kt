@@ -12,7 +12,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * PNIs were incorrectly being set to ACI column, clear them if present.
  */
 @Suppress("ClassName")
-object V209_ClearRecipientPniFromAciColumn : SignalDatabaseMigration {
+object V209_ClearRecipientPniFromAciColumn : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("UPDATE recipient SET aci = NULL WHERE aci LIKE 'PNI:%'")
   }

@@ -16,9 +16,9 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.mediacodec.MediaCodecUtil
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.MediaSource
-import org.signal.core.util.AppForegroundObserver
-import org.signal.core.util.DeviceProperties
-import org.signal.video.exo.ExoPlayerPool
+import org.pirtch.core.util.AppForegroundObserver
+import org.pirtch.core.util.DeviceProperties
+import org.pirtch.video.exo.ExoPlayerPool
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.net.ContentProxySelector
 import kotlin.time.Duration.Companion.seconds
@@ -30,7 +30,7 @@ import kotlin.time.Duration.Companion.seconds
 class SimpleExoPlayerPool(context: Context) : ExoPlayerPool<ExoPlayer>(MAXIMUM_RESERVED_PLAYERS) {
   private val context: Context = context.applicationContext
   private val okHttpClient = AppDependencies.okHttpClient.newBuilder().proxySelector(ContentProxySelector()).build()
-  private val dataSourceFactory: DataSource.Factory = SignalDataSource.Factory(AppDependencies.application, okHttpClient, DataSourceTransferListener)
+  private val dataSourceFactory: DataSource.Factory = PirtchDataSource.Factory(AppDependencies.application, okHttpClient, DataSourceTransferListener)
   private val mediaSourceFactory: MediaSource.Factory = DefaultMediaSourceFactory(dataSourceFactory)
   private val renderersFactory = DefaultRenderersFactory(this.context).setEnableDecoderFallback(true)
 

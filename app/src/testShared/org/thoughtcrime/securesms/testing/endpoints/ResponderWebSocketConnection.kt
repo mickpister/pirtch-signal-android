@@ -8,12 +8,12 @@ package org.thoughtcrime.securesms.testing.endpoints
 import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.subjects.BehaviorSubject
+import org.pirtch.network.websocket.WebSocketRequestMessage
+import org.pirtch.network.websocket.WebSocketResponseMessage
+import org.pirtch.network.websocket.WebsocketResponse
 import org.signal.libsignal.net.ChatConnection
-import org.signal.network.websocket.WebSocketRequestMessage
-import org.signal.network.websocket.WebSocketResponseMessage
-import org.signal.network.websocket.WebsocketResponse
-import org.whispersystems.signalservice.api.websocket.WebSocketConnectionState
-import org.whispersystems.signalservice.internal.websocket.WebSocketConnection
+import org.whispersystems.pirtchservice.api.websocket.WebSocketConnectionState
+import org.whispersystems.pirtchservice.internal.websocket.WebSocketConnection
 import java.io.IOException
 import java.util.Optional
 import java.util.concurrent.TimeoutException
@@ -21,7 +21,7 @@ import kotlin.time.Duration
 
 /**
  * A [WebSocketConnection] that answers outbound requests from the shared [EndpointResponder] instead
- * of a real socket, so the production [org.whispersystems.signalservice.api.donations.DonationsApi]
+ * of a real socket, so the production [org.whispersystems.pirtchservice.api.donations.DonationsApi]
  * (and any other websocket-backed API) runs for real against canned responses — real request
  * building and JSON parsing included.
  *
@@ -29,7 +29,7 @@ import kotlin.time.Duration
  * [MAX_READ_BLOCK_MS] so the read thread stays responsive to disconnect during a test rather than
  * parking for the caller's full keep-alive timeout) and then reports a timeout (the normal "no
  * incoming messages" path), and [readRequestIfAvailable] returns empty. Model of the send side
- * mirrors [org.whispersystems.signalservice.internal.websocket.BenchmarkWebSocketConnection].
+ * mirrors [org.whispersystems.pirtchservice.internal.websocket.BenchmarkWebSocketConnection].
  */
 class ResponderWebSocketConnection(
   private val responder: EndpointResponder
@@ -61,7 +61,7 @@ class ResponderWebSocketConnection(
 
   /**
    * The coroutine counterpart to [sendRequest]. The suspend API backs, among others,
-   * [org.signal.network.api.ProfileApi]; background profile fetches use it, so
+   * [org.pirtch.network.api.ProfileApi]; background profile fetches use it, so
    * without this override the interface default throws and takes the whole app process down — invisible
    * on a warm device whose profile cache is populated, but fatal on a clean Firebase device where the
    * orchestrator wipes app data before every test.

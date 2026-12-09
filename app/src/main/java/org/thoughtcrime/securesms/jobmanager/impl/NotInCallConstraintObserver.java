@@ -2,9 +2,9 @@ package org.thoughtcrime.securesms.jobmanager.impl;
 
 import androidx.annotation.NonNull;
 
-import org.signal.core.util.eventbus.EventBus;
-import org.signal.core.util.eventbus.ThreadMode;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.eventbus.EventBus;
+import org.pirtch.core.util.eventbus.ThreadMode;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.events.WebRtcViewModel;
 import org.thoughtcrime.securesms.jobmanager.ConstraintObserver;
 

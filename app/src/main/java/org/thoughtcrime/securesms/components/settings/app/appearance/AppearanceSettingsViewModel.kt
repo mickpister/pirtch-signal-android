@@ -15,20 +15,20 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.signal.appsettings.appearance.AppearanceSettingsAction
-import org.signal.appsettings.appearance.AppearanceSettingsEvent
-import org.signal.appsettings.appearance.AppearanceSettingsState
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.appsettings.routes.navigateBack
-import org.signal.appsettings.routes.navigateTo
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.logging.Log
-import org.signal.locale.LanguageAvailability
-import org.signal.locale.LanguageInstallStatus
+import org.pirtch.appsettings.appearance.AppearanceSettingsAction
+import org.pirtch.appsettings.appearance.AppearanceSettingsEvent
+import org.pirtch.appsettings.appearance.AppearanceSettingsState
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.appsettings.routes.navigateTo
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.logging.Log
+import org.pirtch.locale.LanguageAvailability
+import org.pirtch.locale.LanguageInstallStatus
 
 /**
- * Drives [org.signal.appsettings.appearance.AppearanceSettingsScreen]. Navigation goes straight to [parentEventEmitter].
+ * Drives [org.pirtch.appsettings.appearance.AppearanceSettingsScreen]. Navigation goes straight to [parentEventEmitter].
  */
 class AppearanceSettingsViewModel(
   private val parentEventEmitter: (AppSettingsNavigationEvent) -> Unit

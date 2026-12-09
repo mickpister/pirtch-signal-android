@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  *
- * This file has been modified by Signal.
+ * This file has been modified by Pirtch.
  */
 
 package org.thoughtcrime.securesms.video.videoconverter;
@@ -29,11 +29,11 @@ import androidx.annotation.RequiresApi;
 import androidx.annotation.StringDef;
 import androidx.annotation.WorkerThread;
 
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.video.interfaces.MediaInput;
 import org.thoughtcrime.securesms.video.interfaces.Muxer;
-import org.thoughtcrime.securesms.video.interfaces.TranscoderCancelationSignal;
+import org.thoughtcrime.securesms.video.interfaces.TranscoderCancelationPirtch;
 import org.thoughtcrime.securesms.video.videoconverter.exceptions.EncodingException;
 import org.thoughtcrime.securesms.video.videoconverter.exceptions.TranscodeAbortedException;
 import org.thoughtcrime.securesms.video.videoconverter.muxer.StreamingMuxer;
@@ -85,7 +85,7 @@ public final class MediaConverter {
     private boolean mSkipAudio = false;
 
     private Listener mListener;
-    private TranscoderCancelationSignal mCancelationSignal;
+    private TranscoderCancelationPirtch mCancelationPirtch;
 
     private volatile boolean             mCancelled;
     private volatile long                mLastProgressTime;
@@ -163,8 +163,8 @@ public final class MediaConverter {
      * Polled by the watchdog so that a cancellation can abort a conversion whose worker thread is
      * blocked and therefore never reaches {@link Listener#onProgress(int)}.
      */
-    public void setCancelationSignal(final @Nullable TranscoderCancelationSignal cancelationSignal) {
-        mCancelationSignal = cancelationSignal;
+    public void setCancelationPirtch(final @Nullable TranscoderCancelationPirtch cancelationPirtch) {
+        mCancelationPirtch = cancelationPirtch;
     }
 
     /**
@@ -326,7 +326,7 @@ public final class MediaConverter {
 
                 final long stallDuration = now - mLastProgressTime;
 
-                if (mCancelationSignal != null && mCancelationSignal.isCanceled()) {
+                if (mCancelationPirtch != null && mCancelationPirtch.isCanceled()) {
                     Log.w(TAG, "Transcode cancelled, waiting for worker to exit.");
                     abortReason = "cancelled";
                     cancelTime  = now;
@@ -356,7 +356,7 @@ public final class MediaConverter {
         }
 
         // Releasing a wedged codec can itself block, so keep that off the calling thread too.
-        SignalExecutors.UNBOUNDED.execute(videoTrackConverter::forceRelease);
+        PirtchExecutors.UNBOUNDED.execute(videoTrackConverter::forceRelease);
     }
 
     private static @NonNull TranscodeAbortedException abortedException(final @NonNull String reason, final @Nullable Throwable cause) {

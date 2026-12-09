@@ -11,7 +11,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
 /**
  * Adds the remoteIv column to attachments.
  */
-object V244_AttachmentRemoteIv : SignalDatabaseMigration {
+object V244_AttachmentRemoteIv : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("ALTER TABLE attachment ADD COLUMN remote_iv BLOB DEFAULT NULL;")
   }

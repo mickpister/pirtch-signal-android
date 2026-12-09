@@ -8,11 +8,11 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.signal.libsignal.protocol.message.CiphertextMessage
 import org.thoughtcrime.securesms.database.MessageTable
 import org.thoughtcrime.securesms.database.MessageType
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.MessageId
 import org.thoughtcrime.securesms.groups.GroupId
 import org.thoughtcrime.securesms.mms.IncomingMessage
@@ -21,16 +21,16 @@ import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.testing.GroupTestingUtils
 import org.thoughtcrime.securesms.testing.GroupTestingUtils.asMember
 import org.thoughtcrime.securesms.testing.MessageContentFuzzer
-import org.thoughtcrime.securesms.testing.SignalActivityRule
-import org.whispersystems.signalservice.api.crypto.EnvelopeMetadata
-import org.whispersystems.signalservice.internal.push.DataMessage
+import org.thoughtcrime.securesms.testing.PirtchActivityRule
+import org.whispersystems.pirtchservice.api.crypto.EnvelopeMetadata
+import org.whispersystems.pirtchservice.internal.push.DataMessage
 
 @Suppress("ClassName")
 @RunWith(AndroidJUnit4::class)
 class DataMessageProcessorTest_polls {
 
   @get:Rule
-  val harness = SignalActivityRule(createGroup = true)
+  val harness = PirtchActivityRule(createGroup = true)
 
   private lateinit var alice: Recipient
   private lateinit var bob: Recipient
@@ -59,7 +59,7 @@ class DataMessageProcessorTest_polls {
     )
 
     assert(insertResult != null)
-    val poll = SignalDatabase.polls.getPoll(insertResult!!.messageId)
+    val poll = PirtchDatabase.polls.getPoll(insertResult!!.messageId)
     assert(poll != null)
     assertThat(poll!!.question).isEqualTo("question?")
     assertThat(poll.pollOptions.size).isEqualTo(3)
@@ -108,7 +108,7 @@ class DataMessageProcessorTest_polls {
     )
 
     assert(insertResult?.messageId != null)
-    val poll = SignalDatabase.polls.getPoll(pollMessageId)
+    val poll = PirtchDatabase.polls.getPoll(pollMessageId)
     assert(poll != null)
     assert(poll!!.hasEnded)
   }
@@ -184,7 +184,7 @@ class DataMessageProcessorTest_polls {
 
     assert(messageId != null)
     assertThat(messageId!!.id).isEqualTo(1)
-    val poll = SignalDatabase.polls.getPoll(messageId.id)
+    val poll = PirtchDatabase.polls.getPoll(messageId.id)
     assert(poll != null)
     assertThat(poll!!.pollOptions[0].voters).isEqualTo(listOf(Voter(bob.id.toLong(), 1)))
   }
@@ -204,7 +204,7 @@ class DataMessageProcessorTest_polls {
     )
 
     assert(messageId != null)
-    val poll = SignalDatabase.polls.getPoll(messageId!!.id)
+    val poll = PirtchDatabase.polls.getPoll(messageId!!.id)
     assert(poll != null)
     assertThat(poll!!.pollOptions[0].voters).isEqualTo(listOf(Voter(bob.id.toLong(), 1)))
     assertThat(poll.pollOptions[1].voters).isEqualTo(listOf(Voter(bob.id.toLong(), 1)))
@@ -323,8 +323,8 @@ class DataMessageProcessorTest_polls {
   private fun insertPoll(allowMultiple: Boolean = true): Long {
     val envelope = MessageContentFuzzer.envelope(100)
     val pollMessage = IncomingMessage(type = MessageType.NORMAL, from = alice.id, sentTimeMillis = envelope.clientTimestamp!!, serverTimeMillis = envelope.serverTimestamp!!, receivedTimeMillis = 0, groupId = groupId)
-    val messageId = SignalDatabase.messages.insertMessageInbox(pollMessage).get()
-    SignalDatabase.polls.insertPoll("question?", allowMultiple, listOf("a", "b", "c"), alice.id.toLong(), messageId.messageId)
+    val messageId = PirtchDatabase.messages.insertMessageInbox(pollMessage).get()
+    PirtchDatabase.polls.insertPoll("question?", allowMultiple, listOf("a", "b", "c"), alice.id.toLong(), messageId.messageId)
     return messageId.messageId
   }
 }

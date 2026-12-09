@@ -7,12 +7,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.models.media.SentMediaQuality
+import org.pirtch.core.models.media.TransformProperties
+import org.pirtch.core.util.JsonUtils
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.models.media.SentMediaQuality
-import org.signal.core.models.media.TransformProperties
-import org.signal.core.util.JsonUtils
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment
 import org.thoughtcrime.securesms.database.AttachmentTable

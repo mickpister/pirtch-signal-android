@@ -24,24 +24,24 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.database.deleteAll
+import org.pirtch.core.database.update
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.requireLong
+import org.pirtch.storageservice.storage.protos.groups.Member
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedMember
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.database.SqlUtil
-import org.signal.core.database.deleteAll
-import org.signal.core.database.update
-import org.signal.core.database.withinTransaction
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.readToList
-import org.signal.core.util.requireLong
 import org.signal.libsignal.zkgroup.groups.GroupMasterKey
-import org.signal.storageservice.storage.protos.groups.Member
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroup
-import org.signal.storageservice.storage.protos.groups.local.DecryptedMember
 import org.thoughtcrime.securesms.groups.GroupId
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.testing.CoroutineDispatcherRule
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
-import org.whispersystems.signalservice.api.profiles.SignalServiceProfile
+import org.whispersystems.pirtchservice.api.profiles.PirtchServiceProfile
 import java.security.SecureRandom
 import kotlin.random.Random
 
@@ -62,8 +62,8 @@ class GroupTableTest {
 
   @Before
   fun setUp() {
-    groupTable = SignalDatabase.groups
-    threadTable = SignalDatabase.threads
+    groupTable = PirtchDatabase.groups
+    threadTable = PirtchDatabase.threads
 
     groupTable.writableDatabase.deleteAll(GroupTable.TABLE_NAME)
     groupTable.writableDatabase.deleteAll(GroupTable.MembershipTable.TABLE_NAME)
@@ -149,7 +149,7 @@ class GroupTableTest {
   fun givenAGroup_whenILeave_thenIExpectGroupRetained() {
     val groupId = insertPushGroup()
     val threadId = insertThread(groupId)
-    SignalDatabase.threads.markAsActiveEarly(threadId)
+    PirtchDatabase.threads.markAsActiveEarly(threadId)
     groupTable.setMember(groupId, false)
 
     groupTable.clearGroupIfLeftAndDeleted(groupId)
@@ -161,11 +161,11 @@ class GroupTableTest {
   fun givenALeftGroup_whenIBlockAndDelete_thenIExpectGroupIdRetained() {
     val groupId = insertPushGroup()
     val threadId = insertThread(groupId)
-    val recipientId = SignalDatabase.recipients.getByGroupId(groupId).get()
+    val recipientId = PirtchDatabase.recipients.getByGroupId(groupId).get()
 
     groupTable.setMember(groupId, false)
-    SignalDatabase.recipients.setBlocked(recipientId, true, 0)
-    SignalDatabase.threads.deleteConversation(threadId)
+    PirtchDatabase.recipients.setBlocked(recipientId, true, 0)
+    PirtchDatabase.threads.deleteConversation(threadId)
 
     groupTable.clearGroupIfLeftAndDeleted(groupId)
 
@@ -178,7 +178,7 @@ class GroupTableTest {
     val groupId = insertPushGroup()
     val threadId = insertThread(groupId)
 
-    every { recipients.signalStore.account.isMultiDevice } returns true
+    every { recipients.pirtchStore.account.isMultiDevice } returns true
     groupTable.setMember(groupId, false)
     threadTable.deleteConversation(threadId)
 
@@ -187,7 +187,7 @@ class GroupTableTest {
     val record = groupTable.getGroup(groupId)
     assertTrue(record.isPresent)
     assertFalse(record.get().hasV2GroupProperties)
-    assertTrue(SignalDatabase.recipients.getByGroupId(groupId).isPresent)
+    assertTrue(PirtchDatabase.recipients.getByGroupId(groupId).isPresent)
   }
 
   @Test
@@ -201,7 +201,7 @@ class GroupTableTest {
     groupTable.clearGroupIfLeftAndDeleted(groupId)
 
     assertFalse(groupTable.getGroup(groupId).isPresent)
-    assertFalse(SignalDatabase.recipients.getByGroupId(groupId).isPresent)
+    assertFalse(PirtchDatabase.recipients.getByGroupId(groupId).isPresent)
   }
 
   @Test
@@ -222,7 +222,7 @@ class GroupTableTest {
   fun givenALeftGroup_whenIClearByRecipientId_thenIExpectGroupDeleted() {
     val groupId = insertPushGroup()
     val threadId = insertThread(groupId)
-    val recipientId = SignalDatabase.recipients.getByGroupId(groupId).get()
+    val recipientId = PirtchDatabase.recipients.getByGroupId(groupId).get()
 
     groupTable.setMember(groupId, false)
     threadTable.deleteConversation(threadId)
@@ -354,9 +354,9 @@ class GroupTableTest {
     val groupInCommon = insertPushGroup()
     val expected = Recipient.resolved(alice)
 
-    SignalDatabase.recipients.setProfileSharing(expected.id, false)
+    PirtchDatabase.recipients.setProfileSharing(expected.id, false)
 
-    SignalDatabase.recipients.queryGroupMemberContacts("Buddy")!!.use {
+    PirtchDatabase.recipients.queryGroupMemberContacts("Buddy")!!.use {
       assertTrue(it.moveToFirst())
       assertEquals(1, it.count)
       assertEquals(expected.id.toLong(), it.requireLong(RecipientTable.ID))
@@ -372,7 +372,7 @@ class GroupTableTest {
     insertPushGroup("Group Alice")
     insertPushGroup("Group Bob")
 
-    SignalDatabase.groups.queryGroupsByTitle(
+    PirtchDatabase.groups.queryGroupsByTitle(
       inputQuery = "Group",
       includeInactive = false,
       excludeV1 = false,
@@ -393,7 +393,7 @@ class GroupTableTest {
     insertPushGroup("Group Alice")
     insertPushGroup("Group Bob")
 
-    SignalDatabase.groups.queryGroupsByTitle(
+    PirtchDatabase.groups.queryGroupsByTitle(
       inputQuery = "Alice",
       includeInactive = false,
       excludeV1 = false,
@@ -411,7 +411,7 @@ class GroupTableTest {
   fun givenAGroupWithThreeTokens_whenISearchForTheFirstAndLastToken_thenIExpectThatGroup() {
     insertPushGroup("Group & Alice")
 
-    SignalDatabase.groups.queryGroupsByTitle(
+    PirtchDatabase.groups.queryGroupsByTitle(
       inputQuery = "Group Alice",
       includeInactive = false,
       excludeV1 = false,
@@ -430,7 +430,7 @@ class GroupTableTest {
     insertPushGroup("Group Alice Bob")
     insertPushGroup("Group Bob")
 
-    SignalDatabase.groups.queryGroupsByTitle(
+    PirtchDatabase.groups.queryGroupsByTitle(
       inputQuery = "Group Bob",
       includeInactive = false,
       excludeV1 = false,
@@ -524,7 +524,7 @@ class GroupTableTest {
       .terminated(true)
       .build()
     groupTable.update(groupId, terminatedState, null, alice)
-    SignalDatabase.drafts.replaceDrafts(threadId, listOf(DraftTable.Draft(DraftTable.Draft.TEXT, "draft")))
+    PirtchDatabase.drafts.replaceDrafts(threadId, listOf(DraftTable.Draft(DraftTable.Draft.TEXT, "draft")))
 
     val glide = mockk<Glide>(relaxed = true)
     mockkStatic(Glide::class)
@@ -543,7 +543,7 @@ class GroupTableTest {
     assertFalse(record.isActive)
     assertThat(groupTable.getGroupMembers(groupId, GroupTable.MemberSet.FULL_MEMBERS_INCLUDING_SELF)).isEmpty()
     assertEquals(threadId, threadTable.getThreadIdFor(record.recipientId))
-    assertThat(SignalDatabase.drafts.getDrafts(threadId)).isEmpty()
+    assertThat(PirtchDatabase.drafts.getDrafts(threadId)).isEmpty()
   }
 
   @Test
@@ -552,7 +552,7 @@ class GroupTableTest {
     val threadId = insertThread(groupId)
     val distributionId = groupTable.getOrCreateDistributionId(groupId)
     val membersBefore = groupTable.requireGroup(groupId).members
-    SignalDatabase.drafts.replaceDrafts(threadId, listOf(DraftTable.Draft(DraftTable.Draft.TEXT, "draft")))
+    PirtchDatabase.drafts.replaceDrafts(threadId, listOf(DraftTable.Draft(DraftTable.Draft.TEXT, "draft")))
 
     mockkStatic(Glide::class)
     every { Glide.get(any()) } returns mockk(relaxed = true)
@@ -566,7 +566,7 @@ class GroupTableTest {
     assertTrue(record.isActive)
     assertThat(membersBefore).isNotEmpty()
     assertEquals(membersBefore, record.members)
-    assertThat(SignalDatabase.drafts.getDrafts(threadId)).isEmpty()
+    assertThat(PirtchDatabase.drafts.getDrafts(threadId)).isEmpty()
   }
 
   @Test
@@ -615,11 +615,11 @@ class GroupTableTest {
     val supported = recipients.createRecipient("Alice")
     val notSupported = recipients.createRecipient("Bob")
     val unknown = recipients.createRecipient("Carol")
-    SignalDatabase.recipients.setCapabilities(
+    PirtchDatabase.recipients.setCapabilities(
       notSupported,
-      SignalServiceProfile.Capabilities(storage = true, storageServiceEncryptionV2 = true, usernameSyncMessages = true, optionalPhoneNumber = false, adminRemoveAndDelete = false)
+      PirtchServiceProfile.Capabilities(storage = true, storageServiceEncryptionV2 = true, usernameSyncMessages = true, optionalPhoneNumber = false, adminRemoveAndDelete = false)
     )
-    SignalDatabase.recipients.writableDatabase
+    PirtchDatabase.recipients.writableDatabase
       .update(RecipientTable.TABLE_NAME)
       .values(RecipientTable.CAPABILITIES to 0)
       .where("${RecipientTable.ID} = ?", unknown)
@@ -664,8 +664,8 @@ class GroupTableTest {
   }
 
   private fun insertThread(groupId: GroupId): Long {
-    val groupRecipient = SignalDatabase.recipients.getByGroupId(groupId).get()
-    return SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(groupRecipient))
+    val groupRecipient = PirtchDatabase.recipients.getByGroupId(groupId).get()
+    return PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(groupRecipient))
   }
 
   private fun insertMmsGroup(members: List<RecipientId> = listOf(recipients.self, alice)): GroupId {

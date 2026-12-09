@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.conversation.v2
 
-import org.signal.core.ui.compose.keyboard.KeyboardSheetKey
+import org.pirtch.core.ui.compose.keyboard.KeyboardSheetKey
 
 /** The keyboards the conversation offers in place of the system keyboard. */
 object ChatKeyboards {

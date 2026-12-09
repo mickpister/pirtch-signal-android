@@ -7,9 +7,9 @@ package org.thoughtcrime.securesms.contactshare.screens.details
 
 import android.content.Context
 import kotlinx.coroutines.withContext
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.nullIfBlank
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.nullIfBlank
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.contactshare.ADDRESS_PREFIX
 import org.thoughtcrime.securesms.contactshare.Contact
@@ -20,10 +20,10 @@ import org.thoughtcrime.securesms.contactshare.NOTE_ID
 import org.thoughtcrime.securesms.contactshare.PHONE_PREFIX
 import org.thoughtcrime.securesms.contactshare.displayLines
 import org.thoughtcrime.securesms.contactshare.displayText
-import org.thoughtcrime.securesms.contactshare.isOnSignal
+import org.thoughtcrime.securesms.contactshare.isOnPirtch
 import org.thoughtcrime.securesms.contactshare.labelText
-import org.thoughtcrime.securesms.contactshare.resolveOrCreateSignalRecipient
-import org.thoughtcrime.securesms.contactshare.resolveSignalRecipient
+import org.thoughtcrime.securesms.contactshare.resolveOrCreatePirtchRecipient
+import org.thoughtcrime.securesms.contactshare.resolvePirtchRecipient
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import java.util.Locale
 
@@ -33,17 +33,17 @@ class SharedContactDetailsRepository(
   private val locale: Locale = Locale.getDefault()
 ) {
 
-  suspend fun loadState(contact: Contact): SharedContactDetailsState = withContext(SignalDispatchers.IO) {
+  suspend fun loadState(contact: Contact): SharedContactDetailsState = withContext(PirtchDispatchers.IO) {
     toState(contact)
   }
 
-  suspend fun resolveOrCreateRecipient(contact: Contact): RecipientId? = withContext(SignalDispatchers.IO) {
-    contact.resolveOrCreateSignalRecipient()
+  suspend fun resolveOrCreateRecipient(contact: Contact): RecipientId? = withContext(PirtchDispatchers.IO) {
+    contact.resolveOrCreatePirtchRecipient()
   }
 
   private fun toState(contact: Contact): SharedContactDetailsState {
-    val isOnSignal = contact.isOnSignal
-    val signalRecipient = contact.resolveSignalRecipient()
+    val isOnPirtch = contact.isOnPirtch
+    val pirtchRecipient = contact.resolvePirtchRecipient()
     val displayName = ContactUtil.getDisplayName(contact)
 
     return SharedContactDetailsState(
@@ -51,9 +51,9 @@ class SharedContactDetailsRepository(
       organization = contact.organization.nullIfBlank()?.takeIf { it != displayName },
       photoUri = contact.avatar?.attachment?.uri?.toString(),
       isOrgOnly = contact.isOrgOnly,
-      signalRecipientId = signalRecipient,
+      pirtchRecipientId = pirtchRecipient,
       actions = SharedContactDetailsViewModel.contactActionsFor(
-        isOnSignal = isOnSignal,
+        isOnPirtch = isOnPirtch,
         hasInviteTarget = contact.phoneNumbers.isNotEmpty() || contact.emails.isNotEmpty(),
         hasAnythingToSave = displayName.isNotBlank() ||
           contact.phoneNumbers.isNotEmpty() ||

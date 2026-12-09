@@ -4,22 +4,22 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.Cursor
 import androidx.core.content.contentValuesOf
-import org.signal.core.database.SqlUtil
-import org.signal.core.database.SqlUtil.buildArgs
-import org.signal.core.database.delete
-import org.signal.core.database.select
-import org.signal.core.database.update
-import org.signal.core.database.withinTransaction
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Base64
-import org.signal.core.util.CursorUtil
-import org.signal.core.util.UuidUtil
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToList
-import org.signal.core.util.requireLong
-import org.signal.core.util.requireNonNullString
-import org.signal.core.util.requireObject
-import org.signal.core.util.requireString
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.database.SqlUtil.buildArgs
+import org.pirtch.core.database.delete
+import org.pirtch.core.database.select
+import org.pirtch.core.database.update
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.CursorUtil
+import org.pirtch.core.util.UuidUtil
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.requireNonNullString
+import org.pirtch.core.util.requireObject
+import org.pirtch.core.util.requireString
 import org.thoughtcrime.securesms.database.model.DistributionListId
 import org.thoughtcrime.securesms.database.model.DistributionListPrivacyData
 import org.thoughtcrime.securesms.database.model.DistributionListPrivacyMode
@@ -28,16 +28,16 @@ import org.thoughtcrime.securesms.database.model.StoryType
 import org.thoughtcrime.securesms.recipients.RecipientIds
 import org.thoughtcrime.securesms.storage.StorageRecordUpdate
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
-import org.whispersystems.signalservice.api.push.DistributionId
-import org.whispersystems.signalservice.api.storage.SignalStoryDistributionListRecord
-import org.whispersystems.signalservice.api.storage.StorageId
-import org.whispersystems.signalservice.api.storage.recipientServiceAddresses
+import org.whispersystems.pirtchservice.api.push.DistributionId
+import org.whispersystems.pirtchservice.api.storage.PirtchStoryDistributionListRecord
+import org.whispersystems.pirtchservice.api.storage.StorageId
+import org.whispersystems.pirtchservice.api.storage.recipientServiceAddresses
 import java.util.UUID
 
 /**
  * Stores distribution lists, which represent different sets of people you may want to share a story with.
  */
-class DistributionListTables constructor(context: Context?, databaseHelper: SignalDatabase?) : DatabaseTable(context, databaseHelper), RecipientIdDatabaseReference {
+class DistributionListTables constructor(context: Context?, databaseHelper: PirtchDatabase?) : DatabaseTable(context, databaseHelper), RecipientIdDatabaseReference {
 
   companion object {
     private val TAG = Log.tag(DistributionListTables::class.java)
@@ -258,7 +258,7 @@ class DistributionListTables constructor(context: Context?, databaseHelper: Sign
         return null
       }
 
-      val recipientId = SignalDatabase.recipients.getOrInsertFromDistributionListId(DistributionListId.from(id), storageId)
+      val recipientId = PirtchDatabase.recipients.getOrInsertFromDistributionListId(DistributionListId.from(id), storageId)
       writableDatabase.update(
         ListTable.TABLE_NAME,
         ContentValues().apply { put(ListTable.RECIPIENT_ID, recipientId.serialize()) },
@@ -416,14 +416,14 @@ class DistributionListTables constructor(context: Context?, databaseHelper: Sign
 
     return when (privacyMode) {
       DistributionListPrivacyMode.ALL -> {
-        SignalDatabase.recipients
-          .getSignalContacts(RecipientTable.IncludeSelfMode.Exclude)
+        PirtchDatabase.recipients
+          .getPirtchContacts(RecipientTable.IncludeSelfMode.Exclude)
           .readToList { it.requireObject(RecipientTable.ID, RecipientId.SERIALIZER) }
       }
       DistributionListPrivacyMode.ONLY_WITH -> rawMembers
       DistributionListPrivacyMode.ALL_EXCEPT -> {
-        SignalDatabase.recipients
-          .getSignalContacts(RecipientTable.IncludeSelfMode.Exclude)
+        PirtchDatabase.recipients
+          .getPirtchContacts(RecipientTable.IncludeSelfMode.Exclude)
           .readToList(
             predicate = { !rawMembers.contains(it) },
             mapper = { it.requireObject(RecipientTable.ID, RecipientId.SERIALIZER) }
@@ -456,7 +456,7 @@ class DistributionListTables constructor(context: Context?, databaseHelper: Sign
     readableDatabase.withinTransaction {
       privacyMode = getPrivacyMode(listId)
       rawMemberCount = getRawMemberCount(listId, privacyMode)
-      totalContactCount = SignalDatabase.recipients.getSignalContactsCount(RecipientTable.IncludeSelfMode.Exclude)
+      totalContactCount = PirtchDatabase.recipients.getPirtchContactsCount(RecipientTable.IncludeSelfMode.Exclude)
     }
 
     val memberCount = when (privacyMode) {
@@ -645,7 +645,7 @@ class DistributionListTables constructor(context: Context?, databaseHelper: Sign
     return updated
   }
 
-  fun getRecipientIdForSyncRecord(record: SignalStoryDistributionListRecord): RecipientId? {
+  fun getRecipientIdForSyncRecord(record: PirtchStoryDistributionListRecord): RecipientId? {
     val uuid: UUID = requireNotNull(UuidUtil.parseOrNull(record.proto.identifier)) { "Incoming record did not have a valid identifier." }
     val distributionId = DistributionId.from(uuid)
 
@@ -684,7 +684,7 @@ class DistributionListTables constructor(context: Context?, databaseHelper: Sign
     }
   }
 
-  fun applyStorageSyncStoryDistributionListInsert(insert: SignalStoryDistributionListRecord) {
+  fun applyStorageSyncStoryDistributionListInsert(insert: PirtchStoryDistributionListRecord) {
     val distributionId = DistributionId.from(UuidUtil.parseOrThrow(insert.proto.identifier))
     if (distributionId == DistributionId.MY_STORY) {
       throw AssertionError("Should never try to insert My Story")
@@ -707,7 +707,7 @@ class DistributionListTables constructor(context: Context?, databaseHelper: Sign
     )
   }
 
-  fun applyStorageSyncStoryDistributionListUpdate(update: StorageRecordUpdate<SignalStoryDistributionListRecord>) {
+  fun applyStorageSyncStoryDistributionListUpdate(update: StorageRecordUpdate<PirtchStoryDistributionListRecord>) {
     val distributionId = DistributionId.from(UuidUtil.parseOrThrow(update.new.proto.identifier))
 
     val distributionListId: DistributionListId? = readableDatabase.query(ListTable.TABLE_NAME, arrayOf(ListTable.ID), "${ListTable.DISTRIBUTION_ID} = ?", SqlUtil.buildArgs(distributionId.toString()), null, null, null).use { cursor ->
@@ -724,7 +724,7 @@ class DistributionListTables constructor(context: Context?, databaseHelper: Sign
     }
 
     val recipientId = getRecipientId(distributionListId)!!
-    SignalDatabase.recipients.updateStorageId(recipientId, update.new.id.raw)
+    PirtchDatabase.recipients.updateStorageId(recipientId, update.new.id.raw)
 
     if (update.new.proto.deletedAtTimestamp > 0L) {
       if (distributionId == DistributionId.MY_STORY) {

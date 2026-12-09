@@ -14,7 +14,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * [V311_AddAttachmentMediaOverviewSizeIndex], which left out offloaded media.
  */
 @Suppress("ClassName")
-object V333_AddMediaOverviewIndexes : SignalDatabaseMigration {
+object V333_AddMediaOverviewIndexes : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("CREATE INDEX IF NOT EXISTS message_link_preview_date_index ON message (date_received, thread_id, from_recipient_id) WHERE link_previews IS NOT NULL AND story_type = 0 AND scheduled_date < 0 AND latest_revision_id IS NULL AND view_once = 0")
     db.execSQL("DROP INDEX IF EXISTS attachment_media_overview_size")

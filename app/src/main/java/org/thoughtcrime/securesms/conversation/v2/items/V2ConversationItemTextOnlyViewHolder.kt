@@ -26,11 +26,11 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.RecyclerView
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.util.ThemeUtil
-import org.signal.core.ui.util.ViewUtil
-import org.signal.core.util.StringUtil
-import org.signal.core.util.dp
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.util.ThemeUtil
+import org.pirtch.core.ui.util.ViewUtil
+import org.pirtch.core.util.StringUtil
+import org.pirtch.core.util.dp
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.mention.MentionAnnotation
 import org.thoughtcrime.securesms.conversation.BodyBubbleLayoutTransition
@@ -46,16 +46,16 @@ import org.thoughtcrime.securesms.conversation.v2.data.ConversationMessageElemen
 import org.thoughtcrime.securesms.database.model.MessageRecord
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.InterceptableLongClickCopyLinkSpan
 import org.thoughtcrime.securesms.util.LongClickMovementMethod
 import org.thoughtcrime.securesms.util.MAX_BODY_DISPLAY_LENGTH
+import org.thoughtcrime.securesms.util.PirtchLocalMetrics
 import org.thoughtcrime.securesms.util.PlaceholderURLSpan
 import org.thoughtcrime.securesms.util.Projection
 import org.thoughtcrime.securesms.util.ProjectionList
 import org.thoughtcrime.securesms.util.SearchUtil
-import org.thoughtcrime.securesms.util.SignalLocalMetrics
 import org.thoughtcrime.securesms.util.VibrateUtil
 import org.thoughtcrime.securesms.util.adapter.mapping.MappingModel
 import org.thoughtcrime.securesms.util.hasExtraText
@@ -64,7 +64,7 @@ import org.thoughtcrime.securesms.util.isBodyTruncated
 import org.thoughtcrime.securesms.util.isScheduled
 import org.thoughtcrime.securesms.util.visible
 import java.util.Locale
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Represents a text-only conversation item.
@@ -177,7 +177,7 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
     }
 
     binding.body.isFocusable = false
-    binding.body.setTextSize(TypedValue.COMPLEX_UNIT_SP, SignalStore.settings.messageFontSize.toFloat())
+    binding.body.setTextSize(TypedValue.COMPLEX_UNIT_SP, PirtchStore.settings.messageFontSize.toFloat())
     binding.body.movementMethod = LongClickMovementMethod.getInstance(context)
 
     if (binding.isIncoming) {
@@ -454,7 +454,7 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
       val linkColor = if (isReleaseNotes) {
         themeDelegate.getBodyTextColor(conversationMessage)
       } else {
-        ContextCompat.getColor(getContext(), CoreUiR.color.signal_accent_primary)
+        ContextCompat.getColor(getContext(), CoreUiR.color.pirtch_accent_primary)
       }
       val underline = isReleaseNotes
       messageBody.getSpans(0, messageBody.length, PlaceholderURLSpan::class.java).forEach { placeholder ->
@@ -810,9 +810,9 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
 
     if (messageId == newMessageId && deliveryStatus.isPending && !record.isPending) {
       if (record.toRecipient.isGroup) {
-        SignalLocalMetrics.GroupMessageSend.onUiUpdated(record.id)
+        PirtchLocalMetrics.GroupMessageSend.onUiUpdated(record.id)
       } else {
-        SignalLocalMetrics.IndividualMessageSend.onUiUpdated(record.id)
+        PirtchLocalMetrics.IndividualMessageSend.onUiUpdated(record.id)
       }
     }
 
@@ -859,7 +859,7 @@ open class V2ConversationItemTextOnlyViewHolder<Model : MappingModel<Model>>(
         conversationContext.clickListener.onMessageWithErrorClicked(messageRecord)
       }
 
-      messageRecord.isRateLimited && SignalStore.rateLimit.needsRecaptcha() -> {
+      messageRecord.isRateLimited && PirtchStore.rateLimit.needsRecaptcha() -> {
         conversationContext.clickListener.onMessageWithRecaptchaNeededClicked(messageRecord)
       }
 

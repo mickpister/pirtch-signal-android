@@ -36,13 +36,13 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.signal.core.models.database.AttachmentId
-import org.signal.mediaoverview.MediaOverviewAction
-import org.signal.mediaoverview.MediaOverviewEvent
-import org.signal.mediaoverview.MediaOverviewItem
-import org.signal.mediaoverview.MediaOverviewState.Dialog
-import org.signal.mediaoverview.MediaOverviewState.Sorting
-import org.signal.mediaoverview.MediaOverviewState.Tab
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.mediaoverview.MediaOverviewAction
+import org.pirtch.mediaoverview.MediaOverviewEvent
+import org.pirtch.mediaoverview.MediaOverviewItem
+import org.pirtch.mediaoverview.MediaOverviewState.Dialog
+import org.pirtch.mediaoverview.MediaOverviewState.Sorting
+import org.pirtch.mediaoverview.MediaOverviewState.Tab
 import org.thoughtcrime.securesms.database.MediaTable
 import org.thoughtcrime.securesms.testing.CoroutineDispatcherRule
 

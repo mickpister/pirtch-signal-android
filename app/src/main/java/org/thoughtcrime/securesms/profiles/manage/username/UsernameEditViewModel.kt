@@ -18,23 +18,23 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.UsernameEditMode
-import org.signal.appsettings.routes.navigateBack
-import org.signal.appsettings.usernameedit.UsernameEditAction
-import org.signal.appsettings.usernameedit.UsernameEditEvent
-import org.signal.appsettings.usernameedit.UsernameEditState
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.Result
-import org.signal.core.util.UsernameUtil
-import org.signal.core.util.UsernameUtil.InvalidReason
-import org.signal.core.util.logging.Log
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.UsernameEditMode
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.appsettings.usernameedit.UsernameEditAction
+import org.pirtch.appsettings.usernameedit.UsernameEditEvent
+import org.pirtch.appsettings.usernameedit.UsernameEditState
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.Result
+import org.pirtch.core.util.UsernameUtil
+import org.pirtch.core.util.UsernameUtil.InvalidReason
+import org.pirtch.core.util.logging.Log
 import org.signal.libsignal.usernames.Username
 import org.thoughtcrime.securesms.profiles.manage.UsernameEditStateMachine
 import org.thoughtcrime.securesms.profiles.manage.UsernameRepository.UsernameDeleteResult
 import org.thoughtcrime.securesms.profiles.manage.UsernameRepository.UsernameSetResult
 import org.thoughtcrime.securesms.profiles.manage.UsernameState
-import org.whispersystems.signalservice.api.util.Usernames
+import org.whispersystems.pirtchservice.api.util.Usernames
 
 /**
  * Lets the user choose, change, or delete their username. As they type a nickname, a discriminator is reserved for it

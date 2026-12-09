@@ -3,7 +3,7 @@
     <!-- RegistrationLockV2Dialog -->
     <string name="RegistrationLockV2Dialog_turn_on_registration_lock">Włączyć blokadę rejestracji?</string>
     <string name="RegistrationLockV2Dialog_turn_off_registration_lock">Wyłączyć blokadę rejestracji?</string>
-    <string name="RegistrationLockV2Dialog_if_you_forget_your_signal_pin_when_registering_again">Jeśli przy ponownej rejestracji w aplikacji Signal nie będziesz pamiętać PIN-u, stracisz dostęp do konta na 7 dni.</string>
+    <string name="RegistrationLockV2Dialog_if_you_forget_your_pirtch_pin_when_registering_again">Jeśli przy ponownej rejestracji w aplikacji Pirtch nie będziesz pamiętać PIN-u, stracisz dostęp do konta na 7 dni.</string>
     <string name="RegistrationLockV2Dialog_turn_on">Włącz</string>
     <string name="RegistrationLockV2Dialog_turn_off">Wyłącz</string>
     <string name="preferences__advanced_pin_settings">Zaawansowane ustawienia PIN-u</string>
@@ -12,20 +12,20 @@
     <string name="RegistrationLockFragment__switch_keyboard">Przełącz klawiaturę</string>
     <string name="preferences_chats__transfer_account">Przenieś konto</string>
     <string name="preferences_chats__transfer_account_to_a_new_android_device">Przenieś konto na nowe urządzenie z Androidem</string>
-    <string name="preferences_app_protection__signal_pin">PIN Signal</string>
+    <string name="preferences_app_protection__pirtch_pin">PIN Pirtch</string>
     <string name="preferences_app_protection__create_a_pin">Utwórz PIN</string>
     <string name="preferences_app_protection__change_your_pin">Zmień swój PIN</string>
     <string name="preferences_app_protection__pin_reminders">Przypomnienia o PIN-ie</string>
     <string name="preferences_app_protection__turn_off">Wyłącz</string>
     <string name="preferences_app_protection__confirm_pin">Potwierdź PIN</string>
-    <string name="preferences_app_protection__confirm_your_signal_pin">Potwierdź swój PIN Signal</string>
-    <string name="preferences_app_protection__make_sure_you_memorize_or_securely_store_your_pin">PIN-u nie można odzyskać, dlatego upewnij się, że go pamiętasz lub przechowujesz w bezpiecznym miejscu. Jeśli zapomnisz swój PIN, przy ponownej rejestracji konta Signal możesz stracić dane.</string>
+    <string name="preferences_app_protection__confirm_your_pirtch_pin">Potwierdź swój PIN Pirtch</string>
+    <string name="preferences_app_protection__make_sure_you_memorize_or_securely_store_your_pin">PIN-u nie można odzyskać, dlatego upewnij się, że go pamiętasz lub przechowujesz w bezpiecznym miejscu. Jeśli zapomnisz swój PIN, przy ponownej rejestracji konta Pirtch możesz stracić dane.</string>
     <string name="preferences_app_protection__incorrect_pin_try_again">Niepoprawny PIN. Spróbuj ponownie.</string>
     <string name="preferences_app_protection__registration_lock">Blokada rejestracji</string>
     <!-- Option in settings that will take use to re-register if they are no longer registered -->
     <string name="preferences_account_reregister">Zarejestruj konto ponownie</string>
     <!-- Option in settings that will take user to our website or playstore to update their expired build -->
-    <string name="preferences_account_update_signal">Zaktualizuj Signal</string>
+    <string name="preferences_account_update_pirtch">Zaktualizuj Pirtch</string>
     <!-- Option in settings shown when user is no longer registered or expired client that will WIPE ALL THEIR DATA -->
     <string name="preferences_account_delete_all_data">Usuń wszystkie dane</string>
     <!-- Title for confirmation dialog confirming user wants to delete all their data -->
@@ -40,16 +40,16 @@
     <!-- AccountSettingsFragment -->
     <string name="AccountSettingsFragment__account">Konto</string>
     <string name="AccountSettingsFragment__youll_be_asked_less_frequently">Z czasem będziemy pytać coraz rzadziej</string>
-    <string name="AccountSettingsFragment__require_your_signal_pin">Aby ponownie zarejestrować swój numer telefonu w aplikacji Signal, wymagaj PIN-u</string>
+    <string name="AccountSettingsFragment__require_your_pirtch_pin">Aby ponownie zarejestrować swój numer telefonu w aplikacji Pirtch, wymagaj PIN-u</string>
     <string name="AccountSettingsFragment__change_phone_number">Zmień numer telefonu</string>
-    <!-- Account setting that allows user to request and export their signal account data -->
+    <!-- Account setting that allows user to request and export their pirtch account data -->
     <string name="AccountSettingsFragment__request_account_data">Dane Twojego konta</string>
-    <!-- Section header for the Signal Login section of account settings -->
-    <string name="AccountSettingsFragment__signal_login">Signal Login</string>
-    <!-- Title of the card that opens the user\'s Signal Login account and recovery keys -->
+    <!-- Section header for the Pirtch Login section of account settings -->
+    <string name="AccountSettingsFragment__pirtch_login">Pirtch Login</string>
+    <!-- Title of the card that opens the user\'s Pirtch Login account and recovery keys -->
     <string name="AccountSettingsFragment__account_and_recovery">Konto i odzyskiwanie</string>
-    <!-- Description of what a Signal Login is, shown below the Signal Login card -->
-    <string name="AccountSettingsFragment__your_signal_login_is_used_to_recover">Twój identyfikator Signal Login służy do odzyskiwania i przywracania konta. Przechowuj te kody w bezpiecznym miejscu, na przykład w zaufanym menedżerze haseł.</string>
+    <!-- Description of what a Pirtch Login is, shown below the Pirtch Login card -->
+    <string name="AccountSettingsFragment__your_pirtch_login_is_used_to_recover">Twój identyfikator Pirtch Login służy do odzyskiwania i przywracania konta. Przechowuj te kody w bezpiecznym miejscu, na przykład w zaufanym menedżerze haseł.</string>
     <!-- Section header for the two-factor authentication section of account settings -->
     <string name="AccountSettingsFragment__two_factor_authentication">Weryfikacja dwuetapowa</string>
     <!-- Row that opens the menu of second factors the user can add -->
@@ -64,7 +64,7 @@
     <string name="AccountSettingsFragment__use_your_fingerprint_face_or_screen_lock">Użyj odcisku palca, rozpoznawania twarzy lub blokady ekranu</string>
     <!-- Default name given to a passkey before the user chooses one -->
     <string name="AccountSettingsRepository__passkey">Klucz dostępu</string>
-    <!-- Name given to a second factor added by a newer version of Signal that this one doesn\'t recognize -->
+    <!-- Name given to a second factor added by a newer version of Pirtch that this one doesn\'t recognize -->
     <string name="AccountSettingsFragment__two_factor_method">Metoda uwierzytelniania dwuskładnikowego</string>
     <!-- Subtitle of a second factor saying what kind it is and when it was added. First placeholder is the kind, second is a date or time. -->
     <string name="AccountSettingsFragment__s_added_s">%1$s · Dodano %2$s</string>
@@ -84,9 +84,9 @@
     <string name="AccountSettingsFragment__remove_passkey">Usunąć klucz dostępu?</string>
     <!-- Body of the dialog confirming removal of a passkey -->
     <string name="AccountSettingsFragment__you_wont_be_able_to_use_this_passkey">Nie będzie można używać tego klucza dostępu podczas logowania.</string>
-    <!-- Title of the dialog confirming removal of a second factor this version of Signal doesn\'t recognize -->
+    <!-- Title of the dialog confirming removal of a second factor this version of Pirtch doesn\'t recognize -->
     <string name="AccountSettingsFragment__remove_two_factor_method">Usunąć metodę uwierzytelniania dwuskładnikowego?</string>
-    <!-- Body of the dialog confirming removal of a second factor this version of Signal doesn\'t recognize -->
+    <!-- Body of the dialog confirming removal of a second factor this version of Pirtch doesn\'t recognize -->
     <string name="AccountSettingsFragment__you_wont_be_able_to_use_this_method">Nie będzie można używać tej metody podczas logowania.</string>
     <!-- Toast shown after a second factor has been removed from the account -->
     <string name="AccountSettingsFragment__two_factor_method_removed">Usunięto metodę uwierzytelniania dwuskładnikowego</string>
@@ -108,10 +108,10 @@
     <string name="AccountSettingsFragment__unlock_to_remove_two_factor_method">Odblokuj, aby usunąć metodę uwierzytelniania dwuskładnikowego</string>
     <!-- Title of the sheet explaining that the device screen lock is needed before a two-factor authentication method can be removed -->
     <string name="AccountSettingsFragment__to_remove_this_method_confirm_its_you">Aby usunąć tę metodę, potwierdź swoją tożsamość</string>
-    <!-- Title of the device screen lock prompt shown before the Signal Login details can be viewed -->
-    <string name="AccountSettingsFragment__unlock_to_view_signal_login">Odblokuj, aby wyświetlić identyfikator Signal Login</string>
-    <!-- Title of the sheet explaining that the device screen lock is needed before the Signal Login details can be viewed -->
-    <string name="AccountSettingsFragment__to_view_your_signal_login_confirm_its_you">Aby wyświetlić identyfikator Signal Login, potwierdź swoją tożsamość</string>
+    <!-- Title of the device screen lock prompt shown before the Pirtch Login details can be viewed -->
+    <string name="AccountSettingsFragment__unlock_to_view_pirtch_login">Odblokuj, aby wyświetlić identyfikator Pirtch Login</string>
+    <!-- Title of the sheet explaining that the device screen lock is needed before the Pirtch Login details can be viewed -->
+    <string name="AccountSettingsFragment__to_view_your_pirtch_login_confirm_its_you">Aby wyświetlić identyfikator Pirtch Login, potwierdź swoją tożsamość</string>
     <!-- Title of the device screen lock prompt shown before the delete account flow can be opened -->
     <string name="AccountSettingsFragment__unlock_to_confirm_its_you">Odblokuj, aby potwierdzić swoją tożsamość</string>
     <!-- Title of the sheet explaining that the device screen lock is needed before the delete account flow can be opened -->
@@ -131,7 +131,7 @@
     <!-- Toast shown when an authenticator app couldn\'t be removed -->
     <string name="AccountSettingsFragment__couldnt_remove_authenticator_app">Nie udało się usunąć aplikacji uwierzytelniającej. Sprawdź połączenie z internetem i spróbuj ponownie.</string>
     <!-- Description of two-factor authentication, shown below the two-factor authentication list -->
-    <string name="AccountSettingsFragment__use_a_second_form_of_authentication">Użyj dodatkowej metody weryfikacji, aby chronić swoje konto podczas korzystania z identyfikatora Signal Login na nowym urządzeniu.</string>
+    <string name="AccountSettingsFragment__use_a_second_form_of_authentication">Użyj dodatkowej metody weryfikacji, aby chronić swoje konto podczas korzystania z identyfikatora Pirtch Login na nowym urządzeniu.</string>
     <!-- Clickable text that takes the user to a support article -->
     <string name="AccountSettingsFragment__learn_more">Dowiedz się więcej</string>
 
@@ -140,7 +140,7 @@
     <!-- Part of requesting account data flow, this is the section title for requesting that account data -->
     <string name="ExportAccountDataFragment__your_account_data">Dane Twojego konta</string>
     <!-- Explanation of account data the user can request. %1$s is replaced with Learn more with a link -->
-    <string name="ExportAccountDataFragment__export_explanation">Wyeksportuj raport z danymi swojego konta Signal. Raport nie zawiera wiadomości ani multimediów. %1$s</string>
+    <string name="ExportAccountDataFragment__export_explanation">Wyeksportuj raport z danymi swojego konta Pirtch. Raport nie zawiera wiadomości ani multimediów. %1$s</string>
     <!-- Learn more link to more information about requesting account data -->
     <string name="ExportAccountDataFragment__learn_more">Dowiedz się więcej</string>
     <!-- Button action to export the report data to another app (e.g. email) -->
@@ -168,14 +168,14 @@
     <!-- Title for export confirmation dialog -->
     <string name="ExportAccountDataFragment__export_report_confirmation">Wyeksportować dane?</string>
     <!-- Message for export confirmation dialog -->
-    <string name="ExportAccountDataFragment__export_report_confirmation_message">Udostępniaj dane swojego konta Signal wyłącznie zaufanym osobom i aplikacjom.</string>
+    <string name="ExportAccountDataFragment__export_report_confirmation_message">Udostępniaj dane swojego konta Pirtch wyłącznie zaufanym osobom i aplikacjom.</string>
     <!-- Action to export in for export confirmation dialog -->
     <string name="ExportAccountDataFragment__export_report_action">Wyeksportuj</string>
 
     <!-- Shown in a dialog with a spinner while the report is downloading -->
     <string name="ExportAccountDataFragment__download_progress">Generowanie raportu…</string>
     <!-- Explanation that the report is only generated on export and is not saved on the device -->
-    <string name="ExportAccountDataFragment__report_not_stored_disclaimer">Raport jest generowany tylko wtedy, gdy go eksportujesz, i nie jest przechowywany przez Signal na Twoim urządzeniu.</string>
+    <string name="ExportAccountDataFragment__report_not_stored_disclaimer">Raport jest generowany tylko wtedy, gdy go eksportujesz, i nie jest przechowywany przez Pirtch na Twoim urządzeniu.</string>
 
     <!-- TotpSetupScreen -->
     <!-- Title of the screen that walks the user through setting up an authenticator app -->
@@ -191,7 +191,7 @@
     <!-- Header of the second step of authenticator app setup -->
     <string name="TotpSetupScreen__step_2">Krok 2</string>
     <!-- Body of the second step of authenticator app setup -->
-    <string name="TotpSetupScreen__open_your_authenticator_app">Dotknij poniższego przycisku, aby otworzyć aplikację uwierzytelniającą i dodać swoje konto Signal.</string>
+    <string name="TotpSetupScreen__open_your_authenticator_app">Dotknij poniższego przycisku, aby otworzyć aplikację uwierzytelniającą i dodać swoje konto Pirtch.</string>
     <!-- Button that opens the user\'s authenticator app -->
     <string name="TotpSetupScreen__open">Otwórz</string>
     <!-- Text above the setup key explaining that it can be entered by hand instead -->
@@ -205,7 +205,7 @@
     <!-- Dialog message shown when the account already has as many authenticator apps as it\'s allowed -->
     <string name="TotpSetupScreen__you_cant_add_more_than_d">Liczba aplikacji uwierzytelniających, które można dodać, nie może przekroczyć %1$d. Najpierw usuń jedną z nich.</string>
     <!-- Dialog message shown when we couldn\'t reach the service to start setting up an authenticator app -->
-    <string name="TotpSetupScreen__couldnt_reach_signal">Nie udało się połączyć z aplikacją Signal. Sprawdź połączenie z internetem i spróbuj ponownie.</string>
+    <string name="TotpSetupScreen__couldnt_reach_pirtch">Nie udało się połączyć z aplikacją Pirtch. Sprawdź połączenie z internetem i spróbuj ponownie.</string>
     <!-- Header of the third step of authenticator app setup -->
     <string name="TotpSetupScreen__step_3">Krok 3</string>
     <!-- Body of the third step of authenticator app setup -->
@@ -243,7 +243,7 @@
     <!-- Error shown under the code field when the code the user entered was rejected -->
     <string name="TotpCodeEntryScreen__incorrect_code">Niepoprawny kod. Wpisz kod wyświetlany w aplikacji uwierzytelniającej.</string>
     <!-- Error shown under the code field when we couldn\'t reach the service to check the code -->
-    <string name="TotpCodeEntryScreen__couldnt_reach_signal">Nie udało się połączyć z aplikacją Signal. Sprawdź połączenie z internetem i spróbuj ponownie.</string>
+    <string name="TotpCodeEntryScreen__couldnt_reach_pirtch">Nie udało się połączyć z aplikacją Pirtch. Sprawdź połączenie z internetem i spróbuj ponownie.</string>
 
     <!-- Default name given to an authenticator app the moment it\'s set up, before the user chooses their own name for it -->
     <string name="TotpRepository__authenticator">Aplikacja uwierzytelniająca</string>
@@ -255,9 +255,9 @@
     <string name="TwoFactorNameEntryScreen__choose_a_unique_name">Wybierz unikalną nazwę dla tej aplikacji uwierzytelniającej.</string>
     <!-- Instructions shown above the name field when naming a newly configured authenticator app -->
     <string name="TwoFactorNameEntryScreen__choose_a_unique_name_to_help_you_identify_it">Wybierz unikalną nazwę dla tej aplikacji uwierzytelniającej, aby móc ją później rozpoznać.</string>
-    <!-- Instructions shown above the name field when renaming a second factor this version of Signal doesn\'t recognize -->
+    <!-- Instructions shown above the name field when renaming a second factor this version of Pirtch doesn\'t recognize -->
     <string name="TwoFactorNameEntryScreen__choose_a_unique_name_for_this_method">Nadaj tej metodzie uwierzytelniania dwuskładnikowego unikalną nazwę.</string>
-    <!-- Instructions shown above the name field when naming a second factor this version of Signal doesn\'t recognize -->
+    <!-- Instructions shown above the name field when naming a second factor this version of Pirtch doesn\'t recognize -->
     <string name="TwoFactorNameEntryScreen__choose_a_unique_name_for_this_method_to_help_you_identify_it">Nadaj tej metodzie uwierzytelniania dwuskładnikowego unikalną nazwę, aby później łatwo ją rozpoznać.</string>
     <!-- Instructions shown above the name field when renaming a passkey -->
     <string name="TwoFactorNameEntryScreen__choose_a_unique_name_for_this_passkey">Nadaj temu kluczowi dostępu unikalną nazwę.</string>
@@ -275,9 +275,9 @@
     <string name="TwoFactorNameEntryScreen__passkey_set_up">Skonfigurowano klucz dostępu</string>
     <!-- Toast shown after a passkey has been renamed -->
     <string name="TwoFactorNameEntryScreen__passkey_renamed">Zmieniono nazwę klucza dostępu</string>
-    <!-- Toast shown after a second factor this version of Signal doesn\'t recognize has been set up -->
+    <!-- Toast shown after a second factor this version of Pirtch doesn\'t recognize has been set up -->
     <string name="TwoFactorNameEntryScreen__two_factor_method_set_up">Skonfigurowano metodę uwierzytelniania dwuskładnikowego</string>
-    <!-- Toast shown after a second factor this version of Signal doesn\'t recognize has been renamed -->
+    <!-- Toast shown after a second factor this version of Pirtch doesn\'t recognize has been renamed -->
     <string name="TwoFactorNameEntryScreen__two_factor_method_renamed">Zmieniono nazwę metody uwierzytelniania dwuskładnikowego</string>
     <!-- Toast shown when we couldn\'t reach the service to save the name -->
     <string name="TwoFactorNameEntryScreen__couldnt_save_name">Nie udało się zapisać nazwy. Sprawdź połączenie z internetem i spróbuj ponownie.</string>
@@ -294,7 +294,7 @@
     <string name="DeleteAccountFragment__no_number">Nie podano numeru</string>
     <string name="DeleteAccountFragment__the_phone_number">Podany numer telefonu nie zgadza się z tym na Twoim koncie.</string>
     <string name="DeleteAccountFragment__are_you_sure">Czy na pewno chcesz usunąć konto?</string>
-    <string name="DeleteAccountFragment__this_will_delete_your_signal_account">Spowoduje to usunięcie Twojego konta Signal i zresetowanie aplikacji. Następnie zostanie ona zamknięta.</string>
+    <string name="DeleteAccountFragment__this_will_delete_your_pirtch_account">Spowoduje to usunięcie Twojego konta Pirtch i zresetowanie aplikacji. Następnie zostanie ona zamknięta.</string>
     <string name="DeleteAccountFragment__failed_to_delete_local_data">Nie udało się usunąć lokalnych danych. Możesz usunąć je ręcznie w ustawieniach systemowych aplikacji.</string>
     <string name="DeleteAccountFragment__launch_app_settings">Otwórz ustawienia aplikacji</string>
     <!-- Title of progress dialog shown when a user deletes their account and the process is leaving all groups -->
@@ -322,12 +322,12 @@
     <!-- Bullet point on the delete account screen warning the user that the deletion is permanent -->
     <string name="DeleteAccountScreen__this_action_can_not_be_undone">Nie będzie można tego cofnąć</string>
     <!-- Message of the deletion confirmation dialog, shown when the account has a username. Placeholder is the username. -->
-    <string name="DeleteAccountScreen__this_will_delete_your_signal_account_with_username_s">Spowoduje to usunięcie Twojego konta Signal o nazwie użytkownika „%1$s” i zresetowanie aplikacji. Następnie zostanie ona zamknięta.</string>
+    <string name="DeleteAccountScreen__this_will_delete_your_pirtch_account_with_username_s">Spowoduje to usunięcie Twojego konta Pirtch o nazwie użytkownika „%1$s” i zresetowanie aplikacji. Następnie zostanie ona zamknięta.</string>
     <!-- Label of the checkbox the user has to tick in the confirmation dialog before they can delete their account -->
     <string name="DeleteAccountScreen__yes_delete_my_account">Tak, chcę usunąć konto</string>
 
     <!-- InviteScreen -->
-    <!-- Title of the screen where the user invites friends to join Signal -->
+    <!-- Title of the screen where the user invites friends to join Pirtch -->
     <string name="InviteScreen__invite_friends">Zaproś znajomych</string>
     <!-- Share button on invite screen to open the system share sheet -->
     <string name="InviteScreen__share">Udostępnij</string>
@@ -447,15 +447,15 @@
     <!-- Dialog message body explaining that we have to restart the app in order to apply the user\'s new language setting.  -->
     <string name="preferences_language_change_confirmation_message">Aby zastosować nowe ustawienie języka, aplikacja uruchomi się ponownie.</string>
     <!-- Dialog message body shown when selecting a language that hasn\'t been downloaded yet, notifying the user that a download will happen and then restart. -->
-    <string name="preferences_language_change_download_confirmation_message">Signal pobierze pakiet językowy, a następnie uruchomi aplikację ponownie, aby zastosować nowe ustawienie języka.</string>
+    <string name="preferences_language_change_download_confirmation_message">Pirtch pobierze pakiet językowy, a następnie uruchomi aplikację ponownie, aby zastosować nowe ustawienie języka.</string>
     <!-- Dialog message shown while a language pack is being downloaded after the user picks a language. -->
     <string name="preferences_language_change_downloading_message">Pobieranie pakietu językowego…</string>
     <!-- Dialog message shown when downloading a language pack fails for a reason that trying again may fix. %1$d is Google Play\'s numeric error code, for example -6, shown so the user can report it. -->
     <string name="preferences_language_change_download_failed_message">Nie udało się pobrać pakietu językowego (błąd %1$d). Sprawdź połączenie z internetem i spróbuj ponownie.</string>
     <!-- Dialog message shown when downloading a language pack fails because the device is out of storage. -->
     <string name="preferences_language_change_download_failed_storage_message">Nie udało się pobrać pakietu językowego. Zwolnij miejsce i spróbuj ponownie.</string>
-    <!-- Dialog message shown when a language pack can\'t be downloaded because the Google Play Store or Google Play services app is missing, or Google Play didn\'t install this copy of Signal. Directs the user to download a universal build with full language support from signal.org. "Google Play" is a product name and "signal.org" is a web address; do not translate either. -->
-    <string name="preferences_language_change_download_failed_play_unavailable_message">Google Play nie może pobrać pakietów językowych dla tej wersji aplikacji Signal. Aby korzystać ze wszystkich obsługiwanych języków, pobierz plik APK ze strony signal.org.</string>
+    <!-- Dialog message shown when a language pack can\'t be downloaded because the Google Play Store or Google Play services app is missing, or Google Play didn\'t install this copy of Pirtch. Directs the user to download a universal build with full language support from signal.org. "Google Play" is a product name and "signal.org" is a web address; do not translate either. -->
+    <string name="preferences_language_change_download_failed_play_unavailable_message">Google Play nie może pobrać pakietów językowych dla tej wersji aplikacji Pirtch. Aby korzystać ze wszystkich obsługiwanych języków, pobierz plik APK ze strony signal.org.</string>
     <!-- Dialog message shown when a language pack can\'t be downloaded because the user turned off the Google Play Store app in system settings. "Google Play" is a product name; do not translate it. -->
     <string name="preferences_language_change_download_failed_play_disabled_message">Pakiety językowe są pobierane przez usługi Google Play, które są wyłączone na tym urządzeniu. Włącz Usługi Google Play w ustawieniach, aby pobrać ten język.</string>
     <!-- Dialog message shown when a language pack can\'t be downloaded because the user turned off the Google Play services app in system settings. "Google Play" is a product name; do not translate it. -->
@@ -480,15 +480,15 @@
     <!-- Section title above two radio buttons for enabling and disabling whether users can find me by my phone number  -->
     <string name="PhoneNumberPrivacySettingsFragment_who_can_find_me_by_number_heading">Kto może mnie wyszukać po numerze telefonu</string>
     <!-- Subtext below radio buttons when who can find me by number is set to everyone -->
-    <string name="PhoneNumberPrivacySettingsFragment_discovery_on_description">Każdy, kto ma Twój numer telefonu, może Cię znaleźć w aplikacji Signal i rozpocząć z Tobą czat.</string>
+    <string name="PhoneNumberPrivacySettingsFragment_discovery_on_description">Każdy, kto ma Twój numer telefonu, może Cię znaleźć w aplikacji Pirtch i rozpocząć z Tobą czat.</string>
     <!-- Subtext below radio buttons when who can find me by number is set to nobody -->
-    <string name="PhoneNumberPrivacySettingsFragment_discovery_off_description">O tym, że korzystasz z aplikacji Signal, nie dowie się nikt oprócz osób, którym wyślesz wiadomość lub z którymi masz już czat.</string>
+    <string name="PhoneNumberPrivacySettingsFragment_discovery_off_description">O tym, że korzystasz z aplikacji Pirtch, nie dowie się nikt oprócz osób, którym wyślesz wiadomość lub z którymi masz już czat.</string>
     <!-- Snackbar text when pressing invalid radio item -->
     <string name="PhoneNumberPrivacySettingsFragment__to_change_this_setting">"Aby zmienić to ustawienie, w sekcji „Kto może wyświetlić mój numer telefonu” wybierz opcję „Nikt”."</string>
     <!-- Dialog title shown when selecting "Nobody" in phone number privacy settings for who can find me by number -->
     <string name="PhoneNumberPrivacySettingsFragment__nobody_can_find_me_warning_title">Chcesz kontynuować?</string>
     <!-- Dialog warning message shown when selecting "Nobody" in phone number privacy settings for who can find me by number -->
-    <string name="PhoneNumberPrivacySettingsFragment__nobody_can_find_me_warning_message">Jeśli w ustawieniu „Kto może mnie wyszukać po numerze telefonu” wybierzesz opcję „Nikt”, innym osobom będzie trudniej Cię znaleźć w aplikacji Signal.</string>
+    <string name="PhoneNumberPrivacySettingsFragment__nobody_can_find_me_warning_message">Jeśli w ustawieniu „Kto może mnie wyszukać po numerze telefonu” wybierzesz opcję „Nikt”, innym osobom będzie trudniej Cię znaleźć w aplikacji Pirtch.</string>
     <!-- Dialog button text for canceling change action -->
     <string name="PhoneNumberPrivacySettingsFragment__cancel">Anuluj</string>
     <string name="PhoneNumberPrivacy_everyone">Wszyscy</string>
@@ -520,7 +520,7 @@
     <!-- Disclaimer shown under the media auto-download settings. Placeholder is a formatted size like "100 KB". -->
     <string name="DataAndStorageSettingsFragment__voice_messages_and_stickers_under_size_are_always_auto_downloaded">Wiadomości głosowe i naklejki (poniżej %1$s) zawsze pobierają się automatycznie.</string>
     <string name="DataAndStorageSettingsFragment__calls">Połączenia</string>
-    <!-- Title of a toggle that keeps Signal connected in the background via a persistent foreground service instead of using FCM push messages -->
+    <!-- Title of a toggle that keeps Pirtch connected in the background via a persistent foreground service instead of using FCM push messages -->
     <string name="DataAndStorageSettingsFragment__stay_connected_in_background">Zachowuj połączenie w tle</string>
     <!-- Body of a confirmation dialog shown when a user tries to enable the "Stay connected in background" setting -->
     <string name="DataAndStorageSettingsFragment__staying_connected_while_in_the_background_will_likely_result_in_increased_battery_usage">Połączenie w tle prawdopodobnie spowoduje większe zużycie baterii. Na większości urządzeń nie jest konieczne. Włącz tę funkcję tylko wtedy, gdy nie otrzymujesz wszystkich powiadomień.</string>
@@ -538,7 +538,7 @@
     <!-- Text shown with toggle that when switched on will enable screen lock -->
     <string name="ScreenLockSettingsFragment__use_screen_lock">Odblokuj ekran</string>
     <!-- Description of what screen locking will do and how notification content will not be shown when screen is locked -->
-    <string name="ScreenLockSettingsFragment__your_android_device">Aby odblokować aplikację Signal po wyjściu z niej lub przejściu z niej do innej aplikacji, użyj tej samej metody, którą odblokowujesz to urządzenie z Androidem. Gdy urządzenie jest zablokowane, powiadomienia nie zawierają podglądu wiadomości.</string>
+    <string name="ScreenLockSettingsFragment__your_android_device">Aby odblokować aplikację Pirtch po wyjściu z niej lub przejściu z niej do innej aplikacji, użyj tej samej metody, którą odblokowujesz to urządzenie z Androidem. Gdy urządzenie jest zablokowane, powiadomienia nie zawierają podglądu wiadomości.</string>
     <!-- Title text explaining when users should start the screen lock -->
     <string name="ScreenLockSettingsFragment__start_screen_lock">Autoblokada ekranu</string>
     <!-- Option text explaining that screen lock should start after 1 minute of inactivity -->
@@ -550,9 +550,9 @@
     <!-- Option text explaining that screen lock should start at a custom time set by the user -->
     <string name="ScreenLockSettingsFragment__custom_time">Inny czas</string>
     <!-- Title on biometrics prompt explaining that biometrics are needed to turn on screen lock -->
-    <string name="ScreenLockSettingsFragment__use_signal_screen_lock">Włącz blokadę ekranu Signal</string>
+    <string name="ScreenLockSettingsFragment__use_pirtch_screen_lock">Włącz blokadę ekranu Pirtch</string>
     <!-- Title on biometrics prompt explaining that biometrics are needed to turn off screen lock -->
-    <string name="ScreenLockSettingsFragment__turn_off_signal_lock">Wyłącz blokadę ekranu Signal</string>
+    <string name="ScreenLockSettingsFragment__turn_off_pirtch_lock">Wyłącz blokadę ekranu Pirtch</string>
 
     <!-- HelpSettingsFragment -->
     <string name="preferences__help">Pomoc</string>
@@ -562,30 +562,30 @@
     <!-- Displayed when copying help screen text to the clipboard -->
     <string name="HelpSettingsFragment__copied_to_clipboard">Skopiowano do schowka</string>
     <string name="HelpSettingsFragment__debug_log">Dziennik debugowania</string>
-    <!--    Header for the screen that displays the licenses of the open-source software dependencies of the Signal app-->
+    <!--    Header for the screen that displays the licenses of the open-source software dependencies of the Pirtch app-->
     <string name="HelpSettingsFragment__licenses">Licencje</string>
     <string name="HelpSettingsFragment__terms_amp_privacy_policy">Regulamin i polityka prywatności</string>
-    <string name="HelpFragment__copyright_signal_messenger">Copyright Signal Messenger</string>
+    <string name="HelpFragment__copyright_pirtch_messenger">Copyright Signal Messenger</string>
     <string name="HelpFragment__licenced_under_the_agplv3">Oprogramowanie udostępniane na licencji GNU AGPLv3</string>
-    <!-- Non-English translations should use "Signal is a nonprofit." instead, dropping the 501c3 reference. -->
-    <string name="HelpSettingsFragment__signal_is_a_501c3">Signal to organizacja non profit</string>
+    <!-- Non-English translations should use "Pirtch is a nonprofit." instead, dropping the 501c3 reference. -->
+    <string name="HelpSettingsFragment__pirtch_is_a_501c3">Pirtch to organizacja non profit</string>
 
     <!-- AppIconTutorialScreen -->
     <!-- Visible warning label for the limitations of changing the app icon. -->
     <string name="preferences__app_icon_warning">Ikona i nazwa aplikacji będą widoczne na ekranie głównym oraz w szufladzie aplikacji.</string>
     <!-- Visible warning label explaining that changing the app icon and name does not affect notifications. -->
-    <string name="preferences__app_icon_notification_warning">W powiadomieniach zawsze będzie się wyświetlać oryginalna ikona i nazwa Signal.</string>
+    <string name="preferences__app_icon_notification_warning">W powiadomieniach zawsze będzie się wyświetlać oryginalna ikona i nazwa Pirtch.</string>
     <!--Text description of a graphic illustrating the limitations of the app icon change. -->
     <string name="preferences__graphic_illustrating_where_the_replacement_app_icon_will_be_visible">Graficzne przedstawienie tego, gdzie będzie widoczna zastępcza ikona aplikacji.</string>
 
     <!-- AppIconSelectionScreen -->
-    <!-- Alternate label for the Signal Application in the device\'s home screen launcher, as in a weather/climate application. -->
+    <!-- Alternate label for the Pirtch Application in the device\'s home screen launcher, as in a weather/climate application. -->
     <string name="app_icon_label_weather">Pogoda</string>
-    <!-- Alternate label for the Signal Application in the device\'s home screen launcher, as in a note-taking application.-->
+    <!-- Alternate label for the Pirtch Application in the device\'s home screen launcher, as in a note-taking application.-->
     <string name="app_icon_label_notes">Notatki</string>
-    <!-- Alternate label for the Signal Application in the device\'s home screen launcher, as in a news/journalism application. -->
+    <!-- Alternate label for the Pirtch Application in the device\'s home screen launcher, as in a news/journalism application. -->
     <string name="app_icon_label_news">Wiadomości</string>
-    <!-- Alternate label for the Signal Application in the device\'s home screen launcher, as in waves of the ocean. -->
+    <!-- Alternate label for the Pirtch Application in the device\'s home screen launcher, as in waves of the ocean. -->
     <string name="app_icon_label_waves">Fale</string>
     <!-- Approval for changing the app icon. -->
     <string name="preferences__app_icon_dialog_ok">OK</string>
@@ -594,9 +594,9 @@
     <!-- Title for the confirmation dialog of changing the app icon. -->
     <string name="preferences__app_icon_dialog_title">Zmień ikonę i nazwę aplikacji na „%1$s”</string>
     <!-- Description for the confirmation dialog of changing the app icon. -->
-    <string name="preferences__app_icon_dialog_description">Aby zmienić ikonę i nazwę, aplikacja Signal musi zostać zamknięta. W powiadomieniach zawsze będzie się wyświetlać oryginalna ikona i nazwa Signal.</string>
+    <string name="preferences__app_icon_dialog_description">Aby zmienić ikonę i nazwę, aplikacja Pirtch musi zostać zamknięta. W powiadomieniach zawsze będzie się wyświetlać oryginalna ikona i nazwa Pirtch.</string>
     <!-- Visible warning label for the limitations of changing the app icon with learn more call to action. -->
-    <string name="preferences__app_icon_warning_learn_more">Wybierz ikonę i nazwę aplikacji, które mają się wyświetlać na ekranie głównym oraz w szufladzie aplikacji Twojego telefonu. W powiadomieniach zawsze będzie się wyświetlać oryginalna ikona i nazwa Signal. Dowiedz się więcej</string>
+    <string name="preferences__app_icon_warning_learn_more">Wybierz ikonę i nazwę aplikacji, które mają się wyświetlać na ekranie głównym oraz w szufladzie aplikacji Twojego telefonu. W powiadomieniach zawsze będzie się wyświetlać oryginalna ikona i nazwa Pirtch. Dowiedz się więcej</string>
     <!--Call to action to get more information about the limitations of the change app icon functionality. -->
     <string name="preferences__app_icon_learn_more">Dowiedz się więcej</string>
 
@@ -626,7 +626,7 @@
     <string name="ApplicationPreferenceActivity_you_havent_set_a_passphrase_yet">Nie masz jeszcze ustawionego hasła</string>
     <string name="ApplicationPreferencesActivity_disable">Wyłącz</string>
     <string name="ApplicationPreferencesActivity_disable_passphrase">Wyłączyć hasło?</string>
-    <string name="ApplicationPreferencesActivity_this_will_permanently_unlock_signal_and_message_notifications">Spowoduje to odblokowanie na stałe aplikacji Signal oraz powiadomień o wiadomościach.</string>
+    <string name="ApplicationPreferencesActivity_this_will_permanently_unlock_pirtch_and_message_notifications">Spowoduje to odblokowanie na stałe aplikacji Pirtch oraz powiadomień o wiadomościach.</string>
     <string name="PrivacySettingsFragment__app_security">Bezpieczeństwo aplikacji</string>
     <!-- This refers to the multi-tasking overview (recent apps) from the Android operating system.-->
     <string name="PrivacySettingsFragment__block_screenshots_in_the_recents_list_and_inside_the_app">Blokuj zrzuty ekranu w widoku ostatnio używanych aplikacji oraz w aplikacji SIgnal</string>
@@ -649,10 +649,10 @@
     <!-- Description for the payment lock toggle in privacy settings -->
     <string name="PrivacySettingsFragment__payment_lock_require_lock">Aby wykonać płatność, wymagaj odblokowania ekranu odciskiem palca lub inną metodą dostępną na Androidzie</string>
     <string name="PrivacySettingsFragment__set_a_default_disappearing_message_timer_for_all_new_chats_started_by_you">Ustaw domyślny czas, po którym wiadomości znikają, we wszystkich nowych czatach rozpoczętych przez Ciebie.</string>
-    <string name="PrivacySettingsFragment__signal_message_and_calls">Wiadomości i połączenia Signal, pośredniczenie w połączeniach i zaszyfrowany nadawca</string>
+    <string name="PrivacySettingsFragment__pirtch_message_and_calls">Wiadomości i połączenia Pirtch, pośredniczenie w połączeniach i zaszyfrowany nadawca</string>
     <!-- Text shown when screen lock is not enabled -->
     <string name="ScreenLockSettingsFragment__off">Wyłączona</string>
-    <string name="preferences__auto_lock_signal_after_a_specified_time_interval_of_inactivity">Automatycznie blokuj Signal po określonym czasie bezczynności</string>
+    <string name="preferences__auto_lock_pirtch_after_a_specified_time_interval_of_inactivity">Automatycznie blokuj Pirtch po określonym czasie bezczynności</string>
     <string name="preferences__change_passphrase">Zmień hasło</string>
     <string name="preferences__change_your_passphrase">Zmień swoje hasło</string>
     <!-- Legacy preference menu item to enable a passphrase screen lock that is only available to those who have previously had a passphrase -->
@@ -665,7 +665,7 @@
     <string name="preferences__inactivity_timeout_passphrase">Blokuj hasłem w razie bezczynności</string>
     <string name="preferences__incognito_keyboard">Klawiatura w trybie incognito</string>
   <!-- Removed by excludeNonTranslatables <string name="preferences__incognito_keyboard_learn_more" translatable="false">https://support.signal.org/hc/articles/360055276112</string> -->
-    <string name="preferences__lock_signal_and_message_notifications_with_a_passphrase">Blokuj ekran i powiadomienia za pomocą hasła</string>
+    <string name="preferences__lock_pirtch_and_message_notifications_with_a_passphrase">Blokuj ekran i powiadomienia za pomocą hasła</string>
     <!-- Privacy settings payments section description -->
     <string name="preferences__payment_lock">Blokada płatności</string>
     <string name="preferences__read_receipts">Potwierdzenia odczytania</string>
@@ -674,7 +674,7 @@
     <string name="preferences__this_setting_is_not_a_guarantee">To ustawienie niczego nie gwarantuje, a Twoja klawiatura może je zignorować.</string>
     <string name="preferences__typing_indicators">Wskaźniki pisania</string>
     <!-- Subtext below option to launch into phone number privacy settings screen -->
-    <string name="preferences_app_protection__choose_who_can_see">Zdecyduj, kto może wyświetlić Twój numer telefonu lub użyć go do skontaktowania się z Tobą w aplikacji Signal.</string>
+    <string name="preferences_app_protection__choose_who_can_see">Zdecyduj, kto może wyświetlić Twój numer telefonu lub użyć go do skontaktowania się z Tobą w aplikacji Pirtch.</string>
     <!-- Privacy settings payments section title -->
     <string name="preferences_app_protection__payments">Płatności</string>
     <!-- Snackbar text shown when trying to enable screen lock but the user does not have a password or biometrics enabled -->
@@ -690,7 +690,7 @@
     <!-- Dismiss button on the dialog explaining payment lock needs a device screen lock -->
     <string name="PrivacySettingsScreen__not_now">Nie teraz</string>
     <!-- Title of the authentication prompt shown when turning off payment lock -->
-    <string name="PrivacySettingsScreen__signal">Signal</string>
+    <string name="PrivacySettingsScreen__pirtch">Pirtch</string>
     <!-- Link after the incognito keyboard disclaimer that opens a support article -->
     <string name="PrivacySettingsScreen__learn_more">Dowiedz się więcej</string>
     <!-- Section header in privacy settings above the rows for hidden and blocked contacts -->
@@ -746,10 +746,10 @@
     <string name="AppSettingsFragment__copied_donor_subscriber_id_to_clipboard">Identyfikator darczyńcy cyklicznego skopiowany do schowka</string>
     <!-- String alerting user that backup failed -->
     <string name="AppSettingsFragment__couldnt_complete_backup">Nie udało się utworzyć kopii zapasowej</string>
-    <!-- String displayed telling user to invite their friends to Signal -->
+    <!-- String displayed telling user to invite their friends to Pirtch -->
     <string name="AppSettingsFragment__invite_your_friends">Zaproś znajomych</string>
     <!-- String alerting user that something is wrong with their backups subscription -->
-    <string name="AppSettingsFragment__renew_your_signal_backups_subscription">Odnów subskrypcję bezpiecznych kopii zapasowych Signal</string>
+    <string name="AppSettingsFragment__renew_your_pirtch_backups_subscription">Odnów subskrypcję bezpiecznych kopii zapasowych Pirtch</string>
     <!-- App settings row that opens privacy settings -->
     <string name="preferences__privacy">Prywatność</string>
     <!-- Title of the top level app settings screen -->
@@ -759,7 +759,7 @@
     <!-- Warning row in app settings shown when the user\'s backups subscription was already redeemed -->
     <string name="AppSettingsScreen__couldnt_redeem_your_backups_subscription">Nie udało się skorzystać z usługi tworzenia kopii zapasowych</string>
     <!-- App settings row that opens donations -->
-    <string name="AppSettingsScreen__donate_to_signal">Wesprzyj Signal</string>
+    <string name="AppSettingsScreen__donate_to_pirtch">Wesprzyj Pirtch</string>
     <!-- App settings row that opens internal-only preferences -->
     <string name="AppSettingsScreen__internal_preferences">Preferencje zaawansowane</string>
     <!-- App settings row that opens linked devices -->
@@ -819,7 +819,7 @@
     <!-- Error shown under the code field when the service rejected the code -->
     <string name="TwoFactorVerifyScreen__incorrect_code">Niepoprawny kod. Wpisz kod wyświetlany w aplikacji uwierzytelniającej.</string>
     <!-- Error shown when the service could not be reached -->
-    <string name="TwoFactorVerifyScreen__couldnt_reach_signal">Nie udało się połączyć z aplikacją Signal. Sprawdź połączenie z internetem i spróbuj ponownie.</string>
+    <string name="TwoFactorVerifyScreen__couldnt_reach_pirtch">Nie udało się połączyć z aplikacją Pirtch. Sprawdź połączenie z internetem i spróbuj ponownie.</string>
     <!-- Dialog shown when verifying with a passkey failed -->
     <string name="TwoFactorVerifyScreen__something_went_wrong_with_your_passkey">Wystąpił problem z kluczem dostępu. Spróbuj ponownie lub wybierz inną metodę.</string>
 
@@ -949,17 +949,17 @@
 
     <!-- EditProfileScreen -->
     <!-- Explanation below the name, about and badges rows on the profile screen, saying who can see your profile -->
-    <string name="CreateProfileActivity_signal_profiles_are_end_to_end_encrypted">Twój profil oraz wprowadzane w nim zmiany są widoczne dla osób, z którymi wymieniasz wiadomości, a także Twoich kontaktów i grup.</string>
-    <!-- The title of a dialog prompting user to update to the latest version of Signal. -->
-    <string name="EditProfileFragment_deprecated_dialog_title">Zaktualizuj Signal</string>
-    <!-- The body of a dialog prompting user to update to the latest version of Signal. -->
-    <string name="EditProfileFragment_deprecated_dialog_body">Ta wersja Signal wygasła. Aby dalej korzystać z aplikacji, musisz ją zaktualizować.</string>
-    <!-- The button on a dialog prompting user to update to the latest version of Signal. When clicked, the user will be taken to the store to update their app. -->
+    <string name="CreateProfileActivity_pirtch_profiles_are_end_to_end_encrypted">Twój profil oraz wprowadzane w nim zmiany są widoczne dla osób, z którymi wymieniasz wiadomości, a także Twoich kontaktów i grup.</string>
+    <!-- The title of a dialog prompting user to update to the latest version of Pirtch. -->
+    <string name="EditProfileFragment_deprecated_dialog_title">Zaktualizuj Pirtch</string>
+    <!-- The body of a dialog prompting user to update to the latest version of Pirtch. -->
+    <string name="EditProfileFragment_deprecated_dialog_body">Ta wersja Pirtch wygasła. Aby dalej korzystać z aplikacji, musisz ją zaktualizować.</string>
+    <!-- The button on a dialog prompting user to update to the latest version of Pirtch. When clicked, the user will be taken to the store to update their app. -->
     <string name="EditProfileFragment_deprecated_dialog_update_button">Zaktualizuj</string>
     <!-- The title of a dialog informing the user that they cannot use this app feature when they are unregistered. -->
     <string name="EditProfileFragment_unregistered_dialog_title">Urządzenie nie jest zarejestrowane</string>
     <!-- The body of a dialog informing the user that they cannot use this app feature when they are unregistered. -->
-    <string name="EditProfileFragment_unregistered_dialog_body">To urządzenie nie jest już zarejestrowane w aplikacji Signal. Aby wprowadzić zmiany na koncie, zarejestruj urządzenie ponownie.</string>
+    <string name="EditProfileFragment_unregistered_dialog_body">To urządzenie nie jest już zarejestrowane w aplikacji Pirtch. Aby wprowadzić zmiany na koncie, zarejestruj urządzenie ponownie.</string>
     <!-- The button on a dialog informing the user that they cannot use this app feature when they are unregistered. When clicked, the user will be taken to a screen to help them re-register. -->
     <string name="EditProfileFragment_unregistered_dialog_reregister_button">Zarejestruj ponownie</string>
     <!-- Snackbar shown when your new avatar couldn\'t be saved because of a network problem -->
@@ -1009,9 +1009,9 @@
     <!-- Content description for the button that closes the tip about your username link -->
     <string name="EditProfileScreen__close_tip">Zamknij</string>
     <!-- Title of the sheet shown when someone without badges taps Badges on their profile -->
-    <string name="BecomeASustainerFragment__get_badges">Wspieraj Signal, a otrzymasz odznakę w swoim profilu.</string>
+    <string name="BecomeASustainerFragment__get_badges">Wspieraj Pirtch, a otrzymasz odznakę w swoim profilu.</string>
     <!-- Explanation in the sheet shown when someone without badges taps Badges on their profile -->
-    <string name="BecomeASustainerFragment__signal_is_a_non_profit">Signal jest organizacją non profit. Nie mamy reklamodawców ani inwestorów. Utrzymujemy się dzięki wsparciu osób takich jak Ty.</string>
+    <string name="BecomeASustainerFragment__pirtch_is_a_non_profit">Pirtch jest organizacją non profit. Nie mamy reklamodawców ani inwestorów. Utrzymujemy się dzięki wsparciu osób takich jak Ty.</string>
     <!-- Button in the sheet shown when someone without badges taps Badges on their profile, which opens monthly donations -->
     <string name="EditProfileScreen__become_a_sustainer">Wesprzyj nas</string>
 
@@ -1085,7 +1085,7 @@
     <!-- Dialog title shown when scanning an image from the gallery for a username QR code and there is no qr code in the image. -->
     <string name="UsernameLinkSettings_qr_code_not_found">Nie wykryto kodu QR</string>
     <!-- Dialog message shown when scanning an image from the gallery for a username QR code and there is no qr code in the image. -->
-    <string name="UsernameLinkSettings_try_scanning_another_image_containing_a_signal_qr_code">Spróbuj zeskanować inny obraz zawierający kod QR z aplikacji Signal.</string>
+    <string name="UsernameLinkSettings_try_scanning_another_image_containing_a_pirtch_qr_code">Spróbuj zeskanować inny obraz zawierający kod QR z aplikacji Pirtch.</string>
     <!-- Body of a dialog that is displayed when the username we looked up could not be found. -->
     <string name="UsernameLinkSettings_qr_result_not_found">Nie udało się znaleźć osoby o nazwie użytkownika %1$s.</string>
     <!-- Description text shown underneath the username QR code scanner -->
@@ -1093,19 +1093,19 @@
     <!-- Shown when the QR code you scanned leads to a username link that no one has -->
     <string name="UsernameLinkSettingsScreen__qr_result_not_found_no_username">Nie udało się znaleźć tego użytkownika.</string>
     <!-- Shown in place of the camera on the scan tab when the camera permission hasn\'t been granted -->
-    <string name="UsernameLinkSettingsScreen__allow_camera_to_scan">Aby zeskanować kod QR, zezwól aplikacji Signal na dostęp do aparatu.</string>
+    <string name="UsernameLinkSettingsScreen__allow_camera_to_scan">Aby zeskanować kod QR, zezwól aplikacji Pirtch na dostęp do aparatu.</string>
     <!-- Button on the scan tab that asks for the camera permission -->
     <string name="UsernameLinkSettingsScreen__allow_access">Zezwól na dostęp</string>
     <!-- Shown when the camera permission was denied, or permanently denied, and a QR code can\'t be scanned -->
-    <string name="UsernameLinkSettingsScreen__camera_needed">Aby skanować kody QR, Signal potrzebuje dostępu do aparatu</string>
+    <string name="UsernameLinkSettingsScreen__camera_needed">Aby skanować kody QR, Pirtch potrzebuje dostępu do aparatu</string>
 
     <!-- ManageStorageSettingsScreen -->
     <string name="preferences__storage">Pamięć</string>
     <string name="preferences_storage__storage_usage">Wykorzystana pamięć</string>
     <!-- Setting section title header for storage optimization -->
-    <string name="ManageStorageSettingsFragment__on_device_storage">Pamięć, którą zajmuje Signal</string>
+    <string name="ManageStorageSettingsFragment__on_device_storage">Pamięć, którą zajmuje Pirtch</string>
     <!-- Setting row title for storage optimization -->
-    <string name="ManageStorageSettingsFragment__optimize_on_device_storage">Optymalizuj pamięć, którą zajmuje Signal</string>
+    <string name="ManageStorageSettingsFragment__optimize_on_device_storage">Optymalizuj pamięć, którą zajmuje Pirtch</string>
     <!-- Setting row explanation for storage optimization -->
     <string name="ManageStorageSettingsFragment__unused_media_will_be_offloaded">Nieużywane multimedia będą usuwane z urządzenia, ale w każdej chwili można je pobrać z kopii zapasowej.</string>
     <!-- Settings section title header show above manage settings options for automatic chat history management (deleting) -->
@@ -1127,12 +1127,12 @@
     <string name="preferences_storage__all_message_history_will_be_permanently_removed_this_action_cannot_be_undone_linked_device">Spowoduje to trwałe usunięcie całej historii wiadomości ze wszystkich urządzeń. Nie będzie można tego cofnąć.</string>
     <string name="preferences_storage__delete_all_now">Usuń wszystko teraz</string>
     <!-- Dialog message for paid tier pending dialog -->
-    <string name="ManageStorageSettingsFragment__storage_optimization_can_only_be_used">Optymalizacja pamięci jest dostępna tylko w płatnym trybie tworzenia bezpiecznych kopii zapasowych Signal. Twoja subskrypcja kopii zapasowych jest jeszcze przetwarzana i nieaktywna. Spróbuj ponownie później.</string>
-    <!-- Title of a dialog shown when turning on "Optimize Signal storage" while on-device backups are enabled -->
+    <string name="ManageStorageSettingsFragment__storage_optimization_can_only_be_used">Optymalizacja pamięci jest dostępna tylko w płatnym trybie tworzenia bezpiecznych kopii zapasowych Pirtch. Twoja subskrypcja kopii zapasowych jest jeszcze przetwarzana i nieaktywna. Spróbuj ponownie później.</string>
+    <!-- Title of a dialog shown when turning on "Optimize Pirtch storage" while on-device backups are enabled -->
     <string name="ManageStorageSettingsFragment__media_will_be_removed_from_your_on_device_backup">Multimedia zostaną usunięte z lokalnej kopii zapasowej</string>
-    <!-- Body of a dialog shown when turning on "Optimize Signal storage" while on-device backups are enabled -->
-    <string name="ManageStorageSettingsFragment__turning_on_optimize_signal_storage_will_offload">Jeśli włączysz opcję „Optymalizuj pamięć, którą zajmuje Signal”, spowoduje to usunięcie starszych multimediów z urządzenia. W każdej chwili możesz je pobrać z powrotem. Starsze multimedia zostaną również usunięte z lokalnej kopii zapasowej.</string>
-    <!-- Dialog action to confirm turning on "Optimize Signal storage" -->
+    <!-- Body of a dialog shown when turning on "Optimize Pirtch storage" while on-device backups are enabled -->
+    <string name="ManageStorageSettingsFragment__turning_on_optimize_pirtch_storage_will_offload">Jeśli włączysz opcję „Optymalizuj pamięć, którą zajmuje Pirtch”, spowoduje to usunięcie starszych multimediów z urządzenia. W każdej chwili możesz je pobrać z powrotem. Starsze multimedia zostaną również usunięte z lokalnej kopii zapasowej.</string>
+    <!-- Dialog action to confirm turning on "Optimize Pirtch storage" -->
     <string name="ManageStorageSettingsFragment__turn_on">Włącz</string>
 
     <!-- MutedNotificationsScreen -->
@@ -1161,15 +1161,15 @@
     <!-- Displayed in a toast when we fail to open the ringtone picker -->
     <string name="NotificationSettingsFragment__failed_to_open_picker">Nie udało się otworzyć selektora.</string>
     <!-- Banner title when notification permission is disabled -->
-    <string name="NotificationSettingsFragment__to_enable_notifications">Aby włączyć powiadomienia, Signal potrzebuje uprawnienia do ich wyświetlania.</string>
+    <string name="NotificationSettingsFragment__to_enable_notifications">Aby włączyć powiadomienia, Pirtch potrzebuje uprawnienia do ich wyświetlania.</string>
     <!-- Banner action when notification permission is disabled -->
     <string name="NotificationSettingsFragment__turn_on">Włącz</string>
     <string name="NotificationsSettingsFragment__calls">Połączenia</string>
-    <string name="NotificationsSettingsFragment__contact_joins_signal">Kontakt zaczyna korzystać z aplikacji Signal</string>
+    <string name="NotificationsSettingsFragment__contact_joins_pirtch">Kontakt zaczyna korzystać z aplikacji Pirtch</string>
     <!-- Notification preference summary text -->
     <string name="NotificationsSettingsFragment__create_a_profile_to_receive_notifications_only_from_people_and_groups_you_choose">Utwórz profil, aby otrzymywać powiadomienia tylko od wybranych przez Ciebie osób i grup.</string>
-    <!-- Notification body to get notified when someone joins Signal -->
-    <string name="NotificationsSettingsFragment__notify_contact">Powiadamiaj, gdy kontakt z telefonu dołączy do Signal</string>
+    <!-- Notification body to get notified when someone joins Pirtch -->
+    <string name="NotificationsSettingsFragment__notify_contact">Powiadamiaj, gdy kontakt z telefonu dołączy do Pirtch</string>
     <!-- Option to reset their notification settings -->
     <string name="NotificationsSettingsFragment__reset">Zresetuj ustawienia powiadomień</string>
     <!-- Dialog to reset their notification settings -->
@@ -1235,7 +1235,7 @@
     <string name="preferences_notifications__notify_reaction">Powiadamiaj o reakcjach na wysyłane przez Ciebie wiadomości</string>
     <!-- Body option to turn on unread reminders -->
     <string name="preferences_notifications__notify_unread">Od czasu do czasu wysyłaj powiadomienie o nieprzeczytanych wiadomościach w wyciszonych czatach</string>
-    <!-- Option in settings that will provide a shortcut to notification system settings to control the priority of Signal notifications -->
+    <!-- Option in settings that will provide a shortcut to notification system settings to control the priority of Pirtch notifications -->
     <string name="preferences_notifications__priority">Priorytet</string>
     <!-- Option in settings to turn on reaction notifications -->
     <string name="preferences_notifications__reaction">Powiadomienia o reakcjach</string>
@@ -1255,18 +1255,18 @@
     <!-- AdvancedPrivacySettingsScreen -->
     <string name="preferences__advanced">Zaawansowane</string>
     <string name="preferences_advanced__always_relay_calls">Zawsze pośrednicz w połączeniach</string>
-    <string name="preferences_advanced__relay_all_calls_through_the_signal_server_to_avoid_revealing_your_ip_address">Aby nie ujawniać swojego adresu IP kontaktom, realizuj wszystkie połączenia za pośrednictwem serwera Signal. Gdy ta opcja jest włączona, połączenia mają gorszą jakość.</string>
+    <string name="preferences_advanced__relay_all_calls_through_the_pirtch_server_to_avoid_revealing_your_ip_address">Aby nie ujawniać swojego adresu IP kontaktom, realizuj wszystkie połączenia za pośrednictwem serwera Pirtch. Gdy ta opcja jest włączona, połączenia mają gorszą jakość.</string>
     <!-- Heading for the \'censorship circumvention\' section of privacy preferences -->
     <string name="preferences_communication__category_censorship_circumvention">Obchodzenie cenzury</string>
     <!-- Title of the \'censorship circumvention\' toggle switch -->
     <string name="preferences_communication__censorship_circumvention">Obchodzenie cenzury</string>
-    <string name="preferences_communication__censorship_circumvention_if_enabled_signal_will_attempt_to_circumvent_censorship">Gdy ta opcja jest włączona, Signal w miarę możliwości korzysta z mechanizmów obchodzenia cenzury. Nie włączaj tej opcji, jeśli znajdujesz się w miejscu, w którym aplikacja Signal nie jest blokowana.</string>
+    <string name="preferences_communication__censorship_circumvention_if_enabled_pirtch_will_attempt_to_circumvent_censorship">Gdy ta opcja jest włączona, Pirtch w miarę możliwości korzysta z mechanizmów obchodzenia cenzury. Nie włączaj tej opcji, jeśli znajdujesz się w miejscu, w którym aplikacja Pirtch nie jest blokowana.</string>
     <!-- Summary text for \'censorship circumvention\' toggle. Indicates that we automatically enabled it because we believe you\'re in a censored country -->
     <string name="preferences_communication__censorship_circumvention_has_been_activated_based_on_your_accounts_phone_number">Na podstawie numeru telefonu na Twoim koncie zostało włączone obchodzenie cenzury.</string>
     <!-- Summary text for \'censorship circumvention\' toggle. Indicates that you disabled it even though we believe you\'re in a censored country -->
     <string name="preferences_communication__censorship_circumvention_you_have_manually_disabled">Obchodzenie cenzury zostało przez Ciebie wyłączone.</string>
-    <!-- Summary text for \'censorship circumvention\' toggle. Indicates that you cannot use it because you\'re already connected to the Signal service -->
-    <string name="preferences_communication__censorship_circumvention_is_not_necessary_you_are_already_connected">Obchodzenie cenzury nie jest konieczne. Masz połączenie z usługą Signal.</string>
+    <!-- Summary text for \'censorship circumvention\' toggle. Indicates that you cannot use it because you\'re already connected to the Pirtch service -->
+    <string name="preferences_communication__censorship_circumvention_is_not_necessary_you_are_already_connected">Obchodzenie cenzury nie jest konieczne. Masz połączenie z usługą Pirtch.</string>
     <!-- Summary text for \'censorship circumvention\' toggle. Indicates that you cannot use it because you\'re not connected to the internet -->
     <string name="preferences_communication__censorship_circumvention_can_only_be_activated_when_connected_to_the_internet">Aby włączyć obchodzenie cenzury, musisz mieć połączenie z internetem.</string>
     <string name="preferences_communication__category_sealed_sender">Zaszyfrowany nadawca</string>
@@ -1277,7 +1277,7 @@
     <!-- Preference title for automatic key verification -->
     <string name="preferences_automatic_key_verification">Automatyczna weryfikacja kluczy</string>
     <!-- Preference summary for automatic key verification -->
-    <string name="preferences_automatic_key_verification_body">Gdy ta opcja jest włączona, Signal w miarę możliwości automatycznie weryfikuje szyfrowanie czatów prywatnych.</string>
+    <string name="preferences_automatic_key_verification_body">Gdy ta opcja jest włączona, Pirtch w miarę możliwości automatycznie weryfikuje szyfrowanie czatów prywatnych.</string>
 
     <!-- ExpireTimerSettingsScreen -->
     <!-- Title of the screen for choosing a disappearing messages timer -->
@@ -1307,9 +1307,9 @@
     <!-- Title of toolbar for the advanced pin settings screen -->
     <string name="preferences__advanced_pin_settings_title">Zaawansowane ustawienia PIN-u</string>
     <string name="preferences__enable_pin">Włącz PIN</string>
-    <string name="preferences__pins_keep_information_stored_with_signal_encrypted_so_only_you_can_access_it">Dzięki PIN-owi dane przechowywane w aplikacji Signal są szyfrowane i tylko Ty masz do nich dostęp. PIN pozwoli Ci przywrócić profil, ustawienia i kontakty, gdy ponownie zainstalujesz Signal. Nie potrzebujesz PIN-u, aby otwierać aplikację.</string>
+    <string name="preferences__pins_keep_information_stored_with_pirtch_encrypted_so_only_you_can_access_it">Dzięki PIN-owi dane przechowywane w aplikacji Pirtch są szyfrowane i tylko Ty masz do nich dostęp. PIN pozwoli Ci przywrócić profil, ustawienia i kontakty, gdy ponownie zainstalujesz Pirtch. Nie potrzebujesz PIN-u, aby otwierać aplikację.</string>
     <string name="preferences__disable_pin">Wyłącz PIN</string>
-    <string name="preferences__if_you_disable_the_pin_you_will_lose_all_data">Jeśli wyłączysz PIN, przy ponownej rejestracji w aplikacji Signal stracisz wszystkie dane (chyba że masz utworzoną ręcznie kopię zapasową do przywrócenia). Gdy PIN jest wyłączony, nie można też korzystać z funkcji blokady rejestracji.</string>
+    <string name="preferences__if_you_disable_the_pin_you_will_lose_all_data">Jeśli wyłączysz PIN, przy ponownej rejestracji w aplikacji Pirtch stracisz wszystkie dane (chyba że masz utworzoną ręcznie kopię zapasową do przywrócenia). Gdy PIN jest wyłączony, nie można też korzystać z funkcji blokady rejestracji.</string>
     <string name="ApplicationPreferencesActivity_pins_are_required_for_registration_lock">PIN jest wymagany przez blokadę rejestracji. Aby zrezygnować z PIN-u, wyłącz najpierw blokadę rejestracji.</string>
     <string name="ApplicationPreferencesActivity_record_payments_recovery_phrase">Ustaw frazę odzyskiwania płatności</string>
     <string name="ApplicationPreferencesActivity_before_you_can_disable_your_pin">Zanim wyłączysz PIN, musisz ustawić frazę odzyskiwania, czyli klucz do portfela płatności. Dzięki temu możesz mieć pewność, że gdy zajdzie taka potrzeba, odzyskasz swoje konto płatności.</string>

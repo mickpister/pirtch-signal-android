@@ -5,15 +5,15 @@
 
 package org.thoughtcrime.securesms.components.settings.app.subscription
 
-import org.signal.donations.CreditCardPaymentSource
-import org.signal.donations.GooglePayPaymentSource
-import org.signal.donations.IDEALPaymentSource
-import org.signal.donations.PayPalPaymentSource
-import org.signal.donations.PaymentSource
-import org.signal.donations.PaymentSourceType
-import org.signal.donations.SEPADebitPaymentSource
-import org.signal.donations.StripeApi
-import org.signal.donations.TokenPaymentSource
+import org.pirtch.donations.CreditCardPaymentSource
+import org.pirtch.donations.GooglePayPaymentSource
+import org.pirtch.donations.IDEALPaymentSource
+import org.pirtch.donations.PayPalPaymentSource
+import org.pirtch.donations.PaymentSource
+import org.pirtch.donations.PaymentSourceType
+import org.pirtch.donations.SEPADebitPaymentSource
+import org.pirtch.donations.StripeApi
+import org.pirtch.donations.TokenPaymentSource
 import org.thoughtcrime.securesms.database.InAppPaymentTable
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
 import org.thoughtcrime.securesms.jobs.InAppPaymentKeepAliveJob

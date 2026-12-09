@@ -2,15 +2,15 @@ package org.thoughtcrime.securesms.jobs
 
 import arrow.core.Either
 import kotlinx.coroutines.runBlocking
-import org.signal.core.models.backup.MediaName
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.util.Base64.decodeBase64
-import org.signal.core.util.ByteSize
-import org.signal.core.util.bytes
-import org.signal.core.util.logging.Log
-import org.signal.core.util.logging.logW
-import org.signal.network.service.ArchiveError
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.models.backup.MediaName
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.util.Base64.decodeBase64
+import org.pirtch.core.util.ByteSize
+import org.pirtch.core.util.bytes
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.logging.logW
+import org.pirtch.network.service.ArchiveError
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.attachments.Cdn
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment
 import org.thoughtcrime.securesms.backup.ArchiveUploadProgress
@@ -18,14 +18,14 @@ import org.thoughtcrime.securesms.backup.v2.ArchiveDatabaseExecutor
 import org.thoughtcrime.securesms.backup.v2.BackupRepository
 import org.thoughtcrime.securesms.backup.v2.hadIntegrityCheckPerformed
 import org.thoughtcrime.securesms.database.AttachmentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.CoroutineJob
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.jobmanager.impl.NoRemoteArchiveGarbageCollectionPendingConstraint
 import org.thoughtcrime.securesms.jobs.protos.CopyAttachmentToArchiveJobData
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.util.MediaUtil
 import java.util.concurrent.TimeUnit
 
@@ -67,7 +67,7 @@ class CopyAttachmentToArchiveJob private constructor(private val attachmentId: A
   override fun getFactoryKey(): String = KEY
 
   override fun onAdded() {
-    val transferStatus = SignalDatabase.attachments.getArchiveTransferState(attachmentId) ?: return
+    val transferStatus = PirtchDatabase.attachments.getArchiveTransferState(attachmentId) ?: return
 
     if (transferStatus == AttachmentTable.ArchiveTransferState.NONE || transferStatus == AttachmentTable.ArchiveTransferState.UPLOAD_IN_PROGRESS) {
       Log.d(TAG, "[$attachmentId] Updating archive transfer state to ${AttachmentTable.ArchiveTransferState.COPY_PENDING}")
@@ -76,23 +76,23 @@ class CopyAttachmentToArchiveJob private constructor(private val attachmentId: A
   }
 
   override suspend fun doRun(): Result {
-    if (SignalStore.account.isLinkedDevice) {
+    if (PirtchStore.account.isLinkedDevice) {
       Log.w(TAG, "[$attachmentId] Linked devices don't backup media. Skipping.")
       setArchiveTransferStateWithDelayedNotification(attachmentId, AttachmentTable.ArchiveTransferState.NONE)
       return Result.success()
     }
 
-    if (!SignalStore.backup.backsUpMedia) {
+    if (!PirtchStore.backup.backsUpMedia) {
       Log.w(TAG, "[$attachmentId] This user does not back up media. Skipping.")
       return Result.success()
     }
 
-    if (SignalStore.backup.isNotEnoughRemoteStorageSpace) {
+    if (PirtchStore.backup.isNotEnoughRemoteStorageSpace) {
       Log.w(TAG, "[$attachmentId] Already marked as out of remote storage space. Failing.")
       return Result.failure()
     }
 
-    val attachment: DatabaseAttachment? = SignalDatabase.attachments.getAttachment(attachmentId)
+    val attachment: DatabaseAttachment? = PirtchDatabase.attachments.getAttachment(attachmentId)
 
     if (attachment == null) {
       Log.w(TAG, "[$attachmentId] Attachment no longer exists! Skipping.")
@@ -100,7 +100,7 @@ class CopyAttachmentToArchiveJob private constructor(private val attachmentId: A
     }
 
     val mediaIdLog: String = if (RemoteConfig.internalUser && attachment.remoteKey != null && attachment.dataHash != null) {
-      val mediaId = MediaName.fromPlaintextHashAndRemoteKey(attachment.dataHash.decodeBase64()!!, attachment.remoteKey.decodeBase64()!!).toMediaId(SignalStore.backup.mediaRootBackupKey)
+      val mediaId = MediaName.fromPlaintextHashAndRemoteKey(attachment.dataHash.decodeBase64()!!, attachment.remoteKey.decodeBase64()!!).toMediaId(PirtchStore.backup.mediaRootBackupKey)
       "[$mediaId]"
     } else {
       ""
@@ -116,19 +116,19 @@ class CopyAttachmentToArchiveJob private constructor(private val attachmentId: A
       return Result.failure()
     }
 
-    if (SignalDatabase.messages.isStory(attachment.mmsId)) {
+    if (PirtchDatabase.messages.isStory(attachment.mmsId)) {
       Log.i(TAG, "[$attachmentId]$mediaIdLog Attachment is a story. Resetting transfer state to none and skipping.")
       setArchiveTransferStateWithDelayedNotification(attachmentId, AttachmentTable.ArchiveTransferState.NONE)
       return Result.success()
     }
 
-    if (SignalDatabase.messages.isViewOnce(attachment.mmsId)) {
+    if (PirtchDatabase.messages.isViewOnce(attachment.mmsId)) {
       Log.i(TAG, "[$attachmentId]$mediaIdLog Attachment is view-once. Resetting transfer state to none and skipping.")
       setArchiveTransferStateWithDelayedNotification(attachmentId, AttachmentTable.ArchiveTransferState.NONE)
       return Result.success()
     }
 
-    if (SignalDatabase.messages.willMessageExpireBeforeCutoff(attachment.mmsId)) {
+    if (PirtchDatabase.messages.willMessageExpireBeforeCutoff(attachment.mmsId)) {
       Log.i(TAG, "[$attachmentId]$mediaIdLog Message will expire in less than 24 hours. Resetting transfer state to none and skipping.")
       setArchiveTransferStateWithDelayedNotification(attachmentId, AttachmentTable.ArchiveTransferState.NONE)
       return Result.success()
@@ -201,13 +201,13 @@ class CopyAttachmentToArchiveJob private constructor(private val attachmentId: A
             Log.w(TAG, "[$attachmentId]$mediaIdLog Insufficient storage space! Can't upload!")
             val remoteStorageQuota = getServerQuota() ?: return Result.retry(defaultBackoff()).logW(TAG, "[$attachmentId] Failed to fetch server quota! Retrying.")
 
-            if (SignalDatabase.attachments.getPaidEstimatedArchiveMediaSize() > remoteStorageQuota.inWholeBytes) {
+            if (PirtchDatabase.attachments.getPaidEstimatedArchiveMediaSize() > remoteStorageQuota.inWholeBytes) {
               BackupRepository.markOutOfRemoteStorageSpaceError()
               return Result.failure()
             }
 
             Log.i(TAG, "[$attachmentId]$mediaIdLog Remote storage is full, but our local state indicates that once we reconcile our storage, we should have enough. Enqueuing the reconciliation job and retrying.")
-            SignalStore.backup.remoteStorageGarbageCollectionPending = true
+            PirtchStore.backup.remoteStorageGarbageCollectionPending = true
             ArchiveAttachmentReconciliationJob.enqueueIfRetryAllowed(forced = true)
 
             Result.retry(defaultBackoff())
@@ -239,7 +239,7 @@ class CopyAttachmentToArchiveJob private constructor(private val attachmentId: A
     if (result.isSuccess) {
       Log.d(TAG, "[$attachmentId]$mediaIdLog Updating archive transfer state to ${AttachmentTable.ArchiveTransferState.FINISHED}")
       ArchiveDatabaseExecutor.runBlocking {
-        SignalDatabase.attachments.setArchiveTransferState(attachmentId, attachment.remoteKey!!, attachment.dataHash!!, AttachmentTable.ArchiveTransferState.FINISHED, notify = false)
+        PirtchDatabase.attachments.setArchiveTransferState(attachmentId, attachment.remoteKey!!, attachment.dataHash!!, AttachmentTable.ArchiveTransferState.FINISHED, notify = false)
         ArchiveDatabaseExecutor.throttledNotifyAttachmentObservers()
       }
 
@@ -254,7 +254,7 @@ class CopyAttachmentToArchiveJob private constructor(private val attachmentId: A
       }
 
       ArchiveUploadProgress.onAttachmentFinished(attachmentId)
-      SignalStore.backup.archiveAttachmentReconciliationAttempts = 0
+      PirtchStore.backup.archiveAttachmentReconciliationAttempts = 0
     }
 
     return result
@@ -270,12 +270,12 @@ class CopyAttachmentToArchiveJob private constructor(private val attachmentId: A
     if (this.isCanceled) {
       Log.w(TAG, "[$attachmentId] Job was canceled, updating archive transfer state to ${AttachmentTable.ArchiveTransferState.COPY_PENDING}.")
       ArchiveDatabaseExecutor.runBlocking {
-        SignalDatabase.attachments.setArchiveTransferState(attachmentId, AttachmentTable.ArchiveTransferState.COPY_PENDING)
+        PirtchDatabase.attachments.setArchiveTransferState(attachmentId, AttachmentTable.ArchiveTransferState.COPY_PENDING)
       }
     } else {
       Log.w(TAG, "[$attachmentId] Job failed, updating archive transfer state to ${AttachmentTable.ArchiveTransferState.TEMPORARY_FAILURE}.")
       ArchiveDatabaseExecutor.runBlocking {
-        SignalDatabase.attachments.setArchiveTransferStateFailure(attachmentId, AttachmentTable.ArchiveTransferState.TEMPORARY_FAILURE)
+        PirtchDatabase.attachments.setArchiveTransferStateFailure(attachmentId, AttachmentTable.ArchiveTransferState.TEMPORARY_FAILURE)
       }
     }
 
@@ -284,7 +284,7 @@ class CopyAttachmentToArchiveJob private constructor(private val attachmentId: A
 
   private fun setArchiveTransferStateWithDelayedNotification(attachmentId: AttachmentId, transferState: AttachmentTable.ArchiveTransferState) {
     ArchiveDatabaseExecutor.runBlocking {
-      SignalDatabase.attachments.setArchiveTransferState(attachmentId, transferState, notify = false)
+      PirtchDatabase.attachments.setArchiveTransferState(attachmentId, transferState, notify = false)
       ArchiveDatabaseExecutor.throttledNotifyAttachmentObservers()
     }
   }

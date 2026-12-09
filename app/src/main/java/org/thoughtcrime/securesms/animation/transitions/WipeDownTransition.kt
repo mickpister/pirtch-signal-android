@@ -13,7 +13,7 @@ import android.view.ViewGroup
 import androidx.core.animation.addListener
 import androidx.fragment.app.FragmentContainerView
 
-private const val BOUNDS = "signal.wipedowntransition.bottom"
+private const val BOUNDS = "pirtch.wipedowntransition.bottom"
 
 /**
  * WipeDownTransition will animate the bottom position of a view such that it "wipes" down the screen to a final position.

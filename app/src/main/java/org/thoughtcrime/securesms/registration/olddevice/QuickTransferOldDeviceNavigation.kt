@@ -20,7 +20,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import kotlinx.parcelize.Parcelize
 import kotlinx.serialization.Serializable
-import org.signal.core.ui.navigation.TransitionSpecs
+import org.pirtch.core.ui.navigation.TransitionSpecs
 import org.thoughtcrime.securesms.registration.olddevice.preparedevice.PrepareDeviceScreen
 import org.thoughtcrime.securesms.registration.olddevice.transferaccount.TransferAccountScreen
 

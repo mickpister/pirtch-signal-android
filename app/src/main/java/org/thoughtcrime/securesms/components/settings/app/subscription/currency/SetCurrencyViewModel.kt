@@ -4,15 +4,15 @@ import androidx.annotation.VisibleForTesting
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import org.signal.donations.InAppPaymentType
+import org.pirtch.donations.InAppPaymentType
 import org.thoughtcrime.securesms.BuildConfig
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository.requireSubscriberType
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.util.livedata.Store
-import org.whispersystems.signalservice.api.subscriptions.SubscriberId
+import org.whispersystems.pirtchservice.api.subscriptions.SubscriberId
 import java.util.Currency
 import java.util.Locale
 
@@ -24,9 +24,9 @@ class SetCurrencyViewModel(
   private val store = Store(
     SetCurrencyState(
       selectedCurrencyCode = if (inAppPaymentType.recurring) {
-        SignalStore.inAppPayments.getRecurringDonationCurrency().currencyCode
+        PirtchStore.inAppPayments.getRecurringDonationCurrency().currencyCode
       } else {
-        SignalStore.inAppPayments.getOneTimeCurrency().currencyCode
+        PirtchStore.inAppPayments.getOneTimeCurrency().currencyCode
       },
       currencies = supportedCurrencyCodes
         .map(Currency::getInstance)
@@ -44,7 +44,7 @@ class SetCurrencyViewModel(
     store.update { it.copy(selectedCurrencyCode = selectedCurrencyCode) }
 
     if (!inAppPaymentType.recurring) {
-      SignalStore.inAppPayments.setOneTimeCurrency(Currency.getInstance(selectedCurrencyCode))
+      PirtchStore.inAppPayments.setOneTimeCurrency(Currency.getInstance(selectedCurrencyCode))
     } else {
       val currency = Currency.getInstance(selectedCurrencyCode)
       val subscriber = InAppPaymentsRepository.getRecurringDonationSubscriber(currency)

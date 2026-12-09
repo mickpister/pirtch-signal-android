@@ -7,9 +7,9 @@ import androidx.annotation.NonNull;
 import java.util.stream.Collectors;
 import com.bumptech.glide.util.ContentLengthInputStream;
 
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.logging.Log;
-import org.signal.core.util.Util;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.core.util.Util;
 
 import java.io.FilterInputStream;
 import java.io.IOException;
@@ -151,7 +151,7 @@ public class ChunkedDataFetcher {
       return;
     }
 
-    SignalExecutors.UNBOUNDED.execute(() -> {
+    PirtchExecutors.UNBOUNDED.execute(() -> {
       List<CallRequestController> controllers = requestPattern.stream().map(range -> makeChunkRequest(client, url, range)).collect(Collectors.toList());
       List<InputStream>           streams     = new ArrayList<>(controllers.size() + (firstChunk.isPresent() ? 1 : 0));
 

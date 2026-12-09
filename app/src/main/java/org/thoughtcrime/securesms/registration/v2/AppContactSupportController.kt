@@ -7,9 +7,9 @@ package org.thoughtcrime.securesms.registration.v2
 
 import android.content.Context
 import kotlinx.coroutines.suspendCancellableCoroutine
-import org.signal.core.util.logging.Log
-import org.signal.core.util.orNull
-import org.signal.registration.ContactSupportController
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.orNull
+import org.pirtch.registration.ContactSupportController
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.logsubmit.SubmitDebugLogRepository
 import org.thoughtcrime.securesms.util.CommunicationActions

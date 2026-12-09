@@ -3,8 +3,8 @@ package org.thoughtcrime.securesms.payments.currency;
 import androidx.annotation.AnyThread;
 import androidx.annotation.NonNull;
 
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.payments.Payments;
 import org.thoughtcrime.securesms.util.AsynchronousCallback;
 
@@ -22,7 +22,7 @@ public final class CurrencyExchangeRepository {
 
   @AnyThread
   public void getCurrencyExchange(@NonNull AsynchronousCallback.WorkerThread<CurrencyExchange, Throwable> callback, boolean refreshIfAble) {
-    SignalExecutors.BOUNDED.execute(() -> {
+    PirtchExecutors.BOUNDED.execute(() -> {
       try {
         callback.onComplete(payments.getCurrencyExchange(refreshIfAble));
       } catch (IOException e) {

@@ -7,25 +7,25 @@ package org.thoughtcrime.securesms.jobs
 
 import androidx.annotation.VisibleForTesting
 import okio.ByteString.Companion.toByteString
-import org.signal.core.util.logging.Log
-import org.signal.core.util.money.FiatMoney
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.money.FiatMoney
 import org.thoughtcrime.securesms.badges.Badges
 import org.thoughtcrime.securesms.components.settings.app.subscription.DonationSerializationHelper.toFiatValue
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository.toPaymentSourceType
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.JsonJobData
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
-import org.whispersystems.signalservice.api.subscriptions.ActiveSubscription
-import org.whispersystems.signalservice.internal.EmptyResponse
-import org.whispersystems.signalservice.internal.ServiceResponse
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
+import org.whispersystems.pirtchservice.api.subscriptions.ActiveSubscription
+import org.whispersystems.pirtchservice.internal.EmptyResponse
+import org.whispersystems.pirtchservice.internal.ServiceResponse
 import java.util.Currency
 import java.util.Locale
 import kotlin.concurrent.withLock
@@ -69,13 +69,13 @@ class InAppPaymentKeepAliveJob private constructor(
 
     @JvmStatic
     fun enqueueAndTrackTimeIfNecessary() {
-      if (SignalStore.account.isLinkedDevice) {
+      if (PirtchStore.account.isLinkedDevice) {
         Log.i(TAG, "Linked device. Skipping.")
         return
       }
 
       // TODO -- This should only be enqueued if we are completely drained of old subscription jobs. (No pending, no runnning)
-      val lastKeepAliveTime = SignalStore.inAppPayments.getLastKeepAliveLaunchTime().milliseconds
+      val lastKeepAliveTime = PirtchStore.inAppPayments.getLastKeepAliveLaunchTime().milliseconds
       val now = System.currentTimeMillis().milliseconds
 
       if (lastKeepAliveTime > now) {
@@ -91,14 +91,14 @@ class InAppPaymentKeepAliveJob private constructor(
 
     @JvmStatic
     fun enqueueAndTrackTime(now: Duration) {
-      if (SignalStore.account.isLinkedDevice) {
+      if (PirtchStore.account.isLinkedDevice) {
         Log.i(TAG, "Linked device. Skipping.")
         return
       }
 
       AppDependencies.jobManager.add(create(InAppPaymentSubscriberRecord.Type.DONATION))
       AppDependencies.jobManager.add(create(InAppPaymentSubscriberRecord.Type.BACKUP))
-      SignalStore.inAppPayments.setLastKeepAliveLaunchTime(now.inWholeMilliseconds)
+      PirtchStore.inAppPayments.setLastKeepAliveLaunchTime(now.inWholeMilliseconds)
     }
   }
 
@@ -109,19 +109,19 @@ class InAppPaymentKeepAliveJob private constructor(
   }
 
   private fun doRun() {
-    if (!SignalStore.account.isRegistered) {
+    if (!PirtchStore.account.isRegistered) {
       warn(type, "User is not registered. Skipping.")
       return
     }
 
-    if (SignalStore.account.isLinkedDevice) {
+    if (PirtchStore.account.isLinkedDevice) {
       info(type, "Not primary, skipping")
       return
     }
 
     clearOldPendingPaymentsIfRequired()
 
-    if (SignalDatabase.inAppPayments.hasPrePendingRecurringTransaction(type.inAppPaymentType)) {
+    if (PirtchDatabase.inAppPayments.hasPrePendingRecurringTransaction(type.inAppPaymentType)) {
       info(type, "We are currently processing a transaction for this type. Skipping.")
       return
     }
@@ -132,12 +132,12 @@ class InAppPaymentKeepAliveJob private constructor(
       return
     }
 
-    val response: ServiceResponse<EmptyResponse> = SignalNetwork.donationsService.putSubscription(subscriber.subscriberId)
+    val response: ServiceResponse<EmptyResponse> = PirtchNetwork.donationsService.putSubscription(subscriber.subscriberId)
 
     verifyResponse(response)
     info(type, "Successful call to putSubscription")
 
-    val activeSubscriptionResponse: ServiceResponse<ActiveSubscription> = SignalNetwork.donationsService.getSubscription(subscriber.subscriberId)
+    val activeSubscriptionResponse: ServiceResponse<ActiveSubscription> = PirtchNetwork.donationsService.getSubscription(subscriber.subscriberId)
 
     verifyResponse(activeSubscriptionResponse)
     info(type, "Successful call to GET active subscription")
@@ -191,7 +191,7 @@ class InAppPaymentKeepAliveJob private constructor(
           ).build()
         )
 
-        SignalDatabase.inAppPayments.update(payment)
+        PirtchDatabase.inAppPayments.update(payment)
         InAppPaymentRecurringContextJob.createJobChain(payment).enqueue()
       }
 
@@ -249,14 +249,14 @@ class InAppPaymentKeepAliveJob private constructor(
   private fun clearOldPendingPaymentsIfRequired() {
     info(type, "Clearing out old pending payments as required.")
 
-    val inAppPayments = SignalDatabase.inAppPayments.getOldPendingPayments(type.inAppPaymentType)
+    val inAppPayments = PirtchDatabase.inAppPayments.getOldPendingPayments(type.inAppPaymentType)
 
     inAppPayments.forEach { inAppPayment ->
       val queue = InAppPaymentsRepository.resolveJobQueueKey(inAppPayment)
 
       if (AppDependencies.jobManager.isQueueEmpty(queue)) {
         Log.i(TAG, "User has an aged-out pending in-app payment [${inAppPayment.id}][${inAppPayment.type}]. Marking failed and proceeding with check.")
-        SignalDatabase.inAppPayments.update(
+        PirtchDatabase.inAppPayments.update(
           inAppPayment = inAppPayment.copy(
             notified = true,
             endOfPeriod = 0.seconds,
@@ -281,10 +281,10 @@ class InAppPaymentKeepAliveJob private constructor(
   ): InAppPaymentTable.InAppPayment? {
     val endOfCurrentPeriod = subscription.endOfCurrentPeriod.seconds
     val type = subscriber.type
-    val current: InAppPaymentTable.InAppPayment? = SignalDatabase.inAppPayments.getByEndOfPeriod(type.inAppPaymentType, endOfCurrentPeriod)
+    val current: InAppPaymentTable.InAppPayment? = PirtchDatabase.inAppPayments.getByEndOfPeriod(type.inAppPaymentType, endOfCurrentPeriod)
 
     val inAppPayment = if (current == null) {
-      val oldInAppPayment = SignalDatabase.inAppPayments.getByLatestEndOfPeriod(type.inAppPaymentType)
+      val oldInAppPayment = PirtchDatabase.inAppPayments.getByLatestEndOfPeriod(type.inAppPaymentType)
       val oldEndOfPeriod = oldInAppPayment?.endOfPeriod ?: InAppPaymentsRepository.getFallbackLastEndOfPeriod(type)
       if (oldEndOfPeriod > endOfCurrentPeriod) {
         warn(type, "Active subscription returned an old end-of-period. Exiting. (old: ${oldEndOfPeriod.inWholeSeconds}, new: ${endOfCurrentPeriod.inWholeSeconds})")
@@ -293,7 +293,7 @@ class InAppPaymentKeepAliveJob private constructor(
 
       val badge = if (oldInAppPayment == null) {
         info(type, "Old payment not found in database. Loading badge / label information from donations configuration.")
-        val configuration = SignalNetwork.donationsService.getDonationsConfiguration(Locale.getDefault())
+        val configuration = PirtchNetwork.donationsService.getDonationsConfiguration(Locale.getDefault())
         if (configuration.result.isPresent) {
           val subscriptionConfig = configuration.result.get().levels[subscription.level]
           if (subscriptionConfig == null) {
@@ -312,7 +312,7 @@ class InAppPaymentKeepAliveJob private constructor(
 
       info(type, "End of period has changed. Requesting receipt refresh. (old: ${oldEndOfPeriod.inWholeSeconds}, new: ${endOfCurrentPeriod.inWholeSeconds})")
       if (type == InAppPaymentSubscriberRecord.Type.DONATION) {
-        SignalStore.inAppPayments.setLastEndOfPeriod(endOfCurrentPeriod.inWholeSeconds)
+        PirtchStore.inAppPayments.setLastEndOfPeriod(endOfCurrentPeriod.inWholeSeconds)
       }
 
       val subscriptionPaymentMethodType: InAppPaymentData.PaymentMethodType = subscription.paymentMethod.toInAppPaymentDataPaymentMethodType()
@@ -335,9 +335,9 @@ class InAppPaymentKeepAliveJob private constructor(
       }
 
       info(type, "Resolved payment method type from subscription: $newInAppPaymentMethodType")
-      SignalDatabase.inAppPaymentSubscribers.setPaymentMethod(subscriber.subscriberId, paymentMethodType = newInAppPaymentMethodType)
+      PirtchDatabase.inAppPaymentSubscribers.setPaymentMethod(subscriber.subscriberId, paymentMethodType = newInAppPaymentMethodType)
 
-      val inAppPaymentId = SignalDatabase.inAppPayments.insert(
+      val inAppPaymentId = PirtchDatabase.inAppPayments.insert(
         type = type.inAppPaymentType,
         state = InAppPaymentTable.State.PENDING,
         subscriberId = subscriber.subscriberId,
@@ -345,7 +345,7 @@ class InAppPaymentKeepAliveJob private constructor(
         inAppPaymentData = InAppPaymentData(
           paymentMethodType = newInAppPaymentMethodType,
           badge = badge,
-          amount = FiatMoney.fromSignalNetworkAmount(subscription.amount, Currency.getInstance(subscription.currency)).toFiatValue(),
+          amount = FiatMoney.fromPirtchNetworkAmount(subscription.amount, Currency.getInstance(subscription.currency)).toFiatValue(),
           error = null,
           level = subscription.level.toLong(),
           cancellation = null,
@@ -359,10 +359,10 @@ class InAppPaymentKeepAliveJob private constructor(
       )
 
       MultiDeviceSubscriptionSyncRequestJob.enqueue()
-      SignalDatabase.inAppPayments.getById(inAppPaymentId)
+      PirtchDatabase.inAppPayments.getById(inAppPaymentId)
     } else if (current.state == InAppPaymentTable.State.PENDING && current.data.error?.data_ == KEEP_ALIVE) {
       info(type, "Found failed keep-alive. Retrying.")
-      SignalDatabase.inAppPayments.update(
+      PirtchDatabase.inAppPayments.update(
         current.copy(
           data = current.data.copy(
             error = null
@@ -370,10 +370,10 @@ class InAppPaymentKeepAliveJob private constructor(
         )
       )
 
-      SignalDatabase.inAppPayments.getById(current.id)
+      PirtchDatabase.inAppPayments.getById(current.id)
     } else if (current.state == InAppPaymentTable.State.END && current.data.error != null && current.data.paymentMethodType == InAppPaymentData.PaymentMethodType.UNKNOWN && subscriber.paymentMethodType.toPaymentSourceType().isBankTransfer) {
       info(type, "Found failed SEPA payment but there's no payment method assigned. Assigning payment method and retrying.")
-      SignalDatabase.inAppPayments.update(
+      PirtchDatabase.inAppPayments.update(
         current.copy(
           state = InAppPaymentTable.State.PENDING,
           data = current.data.copy(
@@ -383,7 +383,7 @@ class InAppPaymentKeepAliveJob private constructor(
         )
       )
 
-      SignalDatabase.inAppPayments.getById(current.id)
+      PirtchDatabase.inAppPayments.getById(current.id)
     } else {
       current
     }
@@ -399,7 +399,7 @@ class InAppPaymentKeepAliveJob private constructor(
     ) {
       warn(type, "Detected possible timeout failure due to SEPA bug. We will resubmit.")
 
-      SignalDatabase.inAppPayments.update(
+      PirtchDatabase.inAppPayments.update(
         inAppPayment.copy(
           state = InAppPaymentTable.State.PENDING,
           data = inAppPayment.data.newBuilder()
@@ -408,7 +408,7 @@ class InAppPaymentKeepAliveJob private constructor(
         )
       )
 
-      return SignalDatabase.inAppPayments.getById(inAppPayment.id)
+      return PirtchDatabase.inAppPayments.getById(inAppPayment.id)
     } else {
       return inAppPayment
     }

@@ -8,8 +8,8 @@ import androidx.annotation.RawRes;
 import com.mobilecoin.lib.ClientConfig;
 
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
-import org.signal.network.api.PaymentsApi;
-import org.whispersystems.signalservice.internal.push.AuthCredentials;
+import org.pirtch.network.api.PaymentsApi;
+import org.whispersystems.pirtchservice.internal.push.AuthCredentials;
 
 import java.io.IOException;
 import java.io.InputStream;

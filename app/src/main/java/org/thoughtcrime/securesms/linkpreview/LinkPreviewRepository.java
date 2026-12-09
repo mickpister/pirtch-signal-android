@@ -12,31 +12,31 @@ import androidx.core.util.Consumer;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.engine.DiskCacheStrategy;
 
-import org.signal.core.util.ByteUnit;
-import org.signal.core.util.Hex;
-import org.signal.core.util.Result;
-import org.signal.core.util.bitmaps.BitmapDecodingException;
-import org.signal.core.util.bitmaps.ImageSizeLimit;
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.ByteUnit;
+import org.pirtch.core.util.Hex;
+import org.pirtch.core.util.Result;
+import org.pirtch.core.util.bitmaps.BitmapDecodingException;
+import org.pirtch.core.util.bitmaps.ImageSizeLimit;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.logging.Log;
 import org.signal.libsignal.protocol.InvalidMessageException;
 import org.signal.libsignal.zkgroup.VerificationFailedException;
 import org.signal.libsignal.zkgroup.groups.GroupMasterKey;
 import org.signal.ringrtc.CallLinkRootKey;
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroupJoinInfo;
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroupJoinInfo;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.attachments.Attachment;
 import org.thoughtcrime.securesms.attachments.UriAttachment;
 import org.thoughtcrime.securesms.calls.links.CallLinks;
 import org.thoughtcrime.securesms.database.AttachmentTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.model.GroupRecord;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.groups.GroupId;
 import org.thoughtcrime.securesms.groups.GroupManager;
 import org.thoughtcrime.securesms.groups.v2.GroupInviteLinkUrl;
 import org.thoughtcrime.securesms.jobs.AvatarGroupsV2DownloadJob;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.linkpreview.LinkPreviewUtil.OpenGraph;
 import org.thoughtcrime.securesms.mms.PushMediaConstraints;
 import org.thoughtcrime.securesms.net.CallRequestController;
@@ -55,11 +55,11 @@ import org.thoughtcrime.securesms.util.ImageCompressionUtil;
 import org.thoughtcrime.securesms.util.LinkUtil;
 import org.thoughtcrime.securesms.util.MediaUtil;
 import org.thoughtcrime.securesms.util.OkHttpUtil;
-import org.whispersystems.signalservice.api.SignalServiceMessageReceiver;
-import org.whispersystems.signalservice.api.groupsv2.GroupLinkNotActiveException;
-import org.whispersystems.signalservice.api.messages.SignalServiceStickerManifest;
-import org.whispersystems.signalservice.api.messages.SignalServiceStickerManifest.StickerInfo;
-import org.whispersystems.signalservice.api.util.OptionalUtil;
+import org.whispersystems.pirtchservice.api.PirtchServiceMessageReceiver;
+import org.whispersystems.pirtchservice.api.groupsv2.GroupLinkNotActiveException;
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceStickerManifest;
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceStickerManifest.StickerInfo;
+import org.whispersystems.pirtchservice.api.util.OptionalUtil;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -123,7 +123,7 @@ public class LinkPreviewRepository {
                                              @NonNull String url,
                                              @NonNull Callback callback)
   {
-    if (!SignalStore.settings().isLinkPreviewsEnabled()) {
+    if (!PirtchStore.settings().isLinkPreviewsEnabled()) {
       throw new IllegalStateException();
     }
 
@@ -235,7 +235,7 @@ public class LinkPreviewRepository {
     Call                  call       = client.newCall(new Request.Builder().url(imageUrl).build());
     CallRequestController controller = new CallRequestController(call);
 
-    SignalExecutors.UNBOUNDED.execute(() -> {
+    PirtchExecutors.UNBOUNDED.execute(() -> {
       try (Response response = call.execute()) {
         if (!response.isSuccessful() || response.body() == null) {
           callback.accept(Optional.empty());
@@ -285,7 +285,7 @@ public class LinkPreviewRepository {
                                                                @NonNull String packUrl,
                                                                @NonNull Callback callback)
   {
-    SignalExecutors.UNBOUNDED.execute(() -> {
+    PirtchExecutors.UNBOUNDED.execute(() -> {
       try {
         Pair<String, String> stickerParams = StickerUrl.parseShareLink(packUrl).orElse(new Pair<>("", ""));
         String               packIdString  = stickerParams.getFirst();
@@ -293,8 +293,8 @@ public class LinkPreviewRepository {
         byte[]               packIdBytes   = Hex.fromStringCondensed(packIdString);
         byte[]               packKeyBytes  = Hex.fromStringCondensed(packKeyString);
 
-        SignalServiceMessageReceiver receiver = AppDependencies.getSignalServiceMessageReceiver();
-        SignalServiceStickerManifest manifest = receiver.retrieveStickerManifest(packIdBytes, packKeyBytes);
+        PirtchServiceMessageReceiver receiver = AppDependencies.getPirtchServiceMessageReceiver();
+        PirtchServiceStickerManifest manifest = receiver.retrieveStickerManifest(packIdBytes, packKeyBytes);
 
         Optional<String>      packTitle    = manifest.getTitle().flatMap(OptionalUtil::absentIfEmpty);
         Optional<String>      packAuthor   = manifest.getAuthor().flatMap(OptionalUtil::absentIfEmpty);
@@ -337,7 +337,7 @@ public class LinkPreviewRepository {
       return () -> { };
     }
 
-    Disposable disposable = AppDependencies.getSignalCallManager()
+    Disposable disposable = AppDependencies.getPirtchCallManager()
                                            .getCallLinkManager()
                                            .readCallLink(new CallLinkCredentials(callLinkRootKey.getKeyBytes(), null))
                                            .observeOn(Schedulers.io())
@@ -380,7 +380,7 @@ public class LinkPreviewRepository {
                                                          @NonNull String groupUrl,
                                                          @NonNull Callback callback)
   {
-    SignalExecutors.UNBOUNDED.execute(() -> {
+    PirtchExecutors.UNBOUNDED.execute(() -> {
       try {
         GroupInviteLinkUrl groupInviteLinkUrl = GroupInviteLinkUrl.fromUri(groupUrl);
         if (groupInviteLinkUrl == null) {
@@ -389,7 +389,7 @@ public class LinkPreviewRepository {
 
         GroupMasterKey                      groupMasterKey = groupInviteLinkUrl.getGroupMasterKey();
         GroupId.V2            groupId = GroupId.v2(groupMasterKey);
-        Optional<GroupRecord> group   = SignalDatabase.groups().getGroup(groupId);
+        Optional<GroupRecord> group   = PirtchDatabase.groups().getGroup(groupId);
 
         if (group.isPresent()) {
           Log.i(TAG, "Creating preview for locally available group");

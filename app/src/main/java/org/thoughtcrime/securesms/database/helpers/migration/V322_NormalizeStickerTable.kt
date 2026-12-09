@@ -12,7 +12,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Splits the denormalized sticker table into two tables. One has pack-level details, and the other has all the packs.
  * This lets us reduce the duplication of things like pack_id/pack_key.
  */
-object V322_NormalizeStickerTable : SignalDatabaseMigration {
+object V322_NormalizeStickerTable : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     // Create pack table
     db.execSQL(

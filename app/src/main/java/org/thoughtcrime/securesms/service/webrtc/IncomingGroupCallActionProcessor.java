@@ -4,9 +4,9 @@ import android.net.Uri;
 
 import androidx.annotation.NonNull;
 
-import org.signal.core.models.ServiceId.ACI;
-import org.signal.core.util.logging.Log;
-import org.signal.remoteconfig.RemoteConfig;
+import org.pirtch.core.models.ServiceId.ACI;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.remoteconfig.RemoteConfig;
 import org.signal.ringrtc.CallException;
 import org.signal.ringrtc.CallId;
 import org.signal.ringrtc.CallManager;
@@ -14,19 +14,19 @@ import org.signal.ringrtc.GroupCall;
 import org.thoughtcrime.securesms.components.webrtc.BroadcastVideoSink;
 import org.thoughtcrime.securesms.components.webrtc.EglBaseWrapper;
 import org.thoughtcrime.securesms.database.RecipientTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.events.CallParticipant;
 import org.thoughtcrime.securesms.events.CallParticipantId;
 import org.thoughtcrime.securesms.events.WebRtcViewModel;
 import org.thoughtcrime.securesms.groups.GroupId;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.notifications.DoNotDisturbUtil;
 import org.thoughtcrime.securesms.notifications.NotificationChannels;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.ringrtc.OutgoingVideoSourceRouter;
 import org.thoughtcrime.securesms.ringrtc.RemotePeer;
 import org.thoughtcrime.securesms.service.webrtc.state.WebRtcServiceState;
-import org.signal.core.util.AppForegroundObserver;
+import org.pirtch.core.util.AppForegroundObserver;
 import org.thoughtcrime.securesms.util.NetworkUtil;
 import org.thoughtcrime.securesms.webrtc.locks.LockManager;
 
@@ -61,7 +61,7 @@ public final class IncomingGroupCallActionProcessor extends DeviceAwareActionPro
     boolean   updateForCurrentRingId = ringId == currentState.getCallSetupState(RemotePeer.GROUP_CALL_ID).getRingId();
     boolean   isCurrentlyRinging     = currentState.getCallInfoState().getGroupCallState().isRinging();
 
-    if (SignalDatabase.calls().isRingCancelled(ringId, remotePeerGroup.getId()) && !updateForCurrentRingId) {
+    if (PirtchDatabase.calls().isRingCancelled(ringId, remotePeerGroup.getId()) && !updateForCurrentRingId) {
       try {
         Log.i(TAG, "Ignoring incoming ring request for already cancelled ring: " + ringId);
         webRtcInteractor.getCallManager().cancelGroupRing(groupId.getDecodedId(), ringId, null);
@@ -72,7 +72,7 @@ public final class IncomingGroupCallActionProcessor extends DeviceAwareActionPro
     }
 
     if (ringUpdate != CallManager.RingUpdate.REQUESTED) {
-      SignalDatabase.calls().insertOrUpdateGroupCallFromRingState(ringId,
+      PirtchDatabase.calls().insertOrUpdateGroupCallFromRingState(ringId,
                                                                   remotePeerGroup.getId(),
                                                                   sender,
                                                                   System.currentTimeMillis(),
@@ -112,7 +112,7 @@ public final class IncomingGroupCallActionProcessor extends DeviceAwareActionPro
     Log.i(TAG, "Requesting new ring: " + ringId);
 
     Recipient ringerRecipient = Recipient.externalPush(sender);
-    SignalDatabase.calls().insertOrUpdateGroupCallFromRingState(
+    PirtchDatabase.calls().insertOrUpdateGroupCallFromRingState(
         ringId,
         remotePeerGroup.getId(),
         ringerRecipient.getId(),
@@ -137,16 +137,16 @@ public final class IncomingGroupCallActionProcessor extends DeviceAwareActionPro
         AppForegroundObserver.addListener(webRtcInteractor.getForegroundListener());
       }
 
-      boolean isCallNotificationsEnabled = SignalStore.settings().isCallNotificationsEnabled() && NotificationChannels.getInstance().areNotificationsEnabled();
+      boolean isCallNotificationsEnabled = PirtchStore.settings().isCallNotificationsEnabled() && NotificationChannels.getInstance().areNotificationsEnabled();
       if (isCallNotificationsEnabled) {
         Uri                         ringtone     = recipient.resolve().getCallRingtone();
         RecipientTable.VibrateState vibrateState = recipient.resolve().getCallVibrate();
 
         if (ringtone == null) {
-          ringtone = SignalStore.settings().getCallRingtone();
+          ringtone = PirtchStore.settings().getCallRingtone();
         }
 
-        webRtcInteractor.startIncomingRinger(ringtone, vibrateState == RecipientTable.VibrateState.ENABLED || (vibrateState == RecipientTable.VibrateState.DEFAULT && SignalStore.settings().isCallVibrateEnabled()));
+        webRtcInteractor.startIncomingRinger(ringtone, vibrateState == RecipientTable.VibrateState.ENABLED || (vibrateState == RecipientTable.VibrateState.DEFAULT && PirtchStore.settings().isCallVibrateEnabled()));
       }
 
       webRtcInteractor.registerPowerButtonReceiver();
@@ -222,7 +222,7 @@ public final class IncomingGroupCallActionProcessor extends DeviceAwareActionPro
     byte      dredDuration = (byte) RemoteConfig.dredDuration();
     byte[]    groupId      = currentState.getCallInfoState().getCallRecipient().requireGroupId().getDecodedId();
     GroupCall groupCall    = webRtcInteractor.getCallManager().createGroupCall(groupId,
-                                                                               SignalStore.internal().getGroupCallingServer(),
+                                                                               PirtchStore.internal().getGroupCallingServer(),
                                                                                new byte[0],
                                                                                AUDIO_LEVELS_INTERVAL,
                                                                                dredDuration,
@@ -297,7 +297,7 @@ public final class IncomingGroupCallActionProcessor extends DeviceAwareActionPro
     long              ringId    = currentState.getCallSetupState(RemotePeer.GROUP_CALL_ID).getRingId();
     Recipient         ringer    = currentState.getCallSetupState(RemotePeer.GROUP_CALL_ID).getRingerRecipient();
 
-    SignalDatabase.calls().insertOrUpdateGroupCallFromRingState(ringId,
+    PirtchDatabase.calls().insertOrUpdateGroupCallFromRingState(ringId,
                                                                 recipient.getId(),
                                                                 ringer.getId(),
                                                                 System.currentTimeMillis(),

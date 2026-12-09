@@ -17,8 +17,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/backup_enable_dialog__folder"
-            android:textAppearance="@style/Signal.Text.Caption"
-            android:textColor="@color/signal_text_primary_dialog"
+            android:textAppearance="@style/Pirtch.Text.Caption"
+            android:textColor="@color/pirtch_text_primary_dialog"
             android:textStyle="bold" />
 
         <TextView
@@ -26,7 +26,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="22dp"
-            android:textAppearance="@style/Signal.Text.Body"
+            android:textAppearance="@style/Pirtch.Text.Body"
             tools:text="Documents" />
 
         <View
@@ -34,13 +34,13 @@
             android:layout_height="1dp"
             android:layout_marginTop="12dp"
             android:layout_marginBottom="24dp"
-            android:background="@color/signal_divider_major" />
+            android:background="@color/pirtch_divider_major" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/backup_enable_dialog__you_must_have_this_passphrase"
-            android:textAppearance="@style/Signal.Text.Body" />
+            android:textAppearance="@style/Pirtch.Text.Body" />
 
         <TableLayout
             android:id="@+id/number_table"

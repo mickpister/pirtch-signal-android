@@ -27,9 +27,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.R;
-import org.signal.core.util.Util;
+import org.pirtch.core.util.Util;
 
 import java.util.HashSet;
 import java.util.Set;

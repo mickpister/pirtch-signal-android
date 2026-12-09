@@ -3,13 +3,13 @@ package org.thoughtcrime.securesms.migrations;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.logging.Log;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.pirtch.core.util.logging.Log;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.jobmanager.Job;
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
-import org.signal.core.models.ServiceId.PNI;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
+import org.pirtch.core.models.ServiceId.PNI;
 
 import java.io.IOException;
 
@@ -42,19 +42,19 @@ public class PniMigrationJob extends MigrationJob {
 
   @Override
   void performMigration() throws Exception {
-    if (!SignalStore.account().isRegistered() || SignalStore.account().getAci() == null) {
+    if (!PirtchStore.account().isRegistered() || PirtchStore.account().getAci() == null) {
       Log.w(TAG, "Not registered! Skipping migration, as it wouldn't do anything.");
       return;
     }
 
-    PNI pni = PNI.parseOrNull(AppDependencies.getSignalServiceAccountManager().getWhoAmI().getPni());
+    PNI pni = PNI.parseOrNull(AppDependencies.getPirtchServiceAccountManager().getWhoAmI().getPni());
 
     if (pni == null) {
       throw new IOException("Invalid PNI!");
     }
 
-    SignalDatabase.recipients().linkIdsForSelf(SignalStore.account().requireAci(), pni, SignalStore.account().requireE164());
-    SignalStore.account().setPni(pni);
+    PirtchDatabase.recipients().linkIdsForSelf(PirtchStore.account().requireAci(), pni, PirtchStore.account().requireE164());
+    PirtchStore.account().setPni(pni);
   }
 
   @Override

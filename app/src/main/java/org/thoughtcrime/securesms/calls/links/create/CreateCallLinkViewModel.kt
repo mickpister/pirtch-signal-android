@@ -17,13 +17,13 @@ import io.reactivex.rxjava3.kotlin.subscribeBy
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.signal.ringrtc.CallLinkState.Restrictions
 import org.thoughtcrime.securesms.calls.links.CallLinks
 import org.thoughtcrime.securesms.calls.links.UpdateCallLinkRepository
 import org.thoughtcrime.securesms.database.CallLinkTable
 import org.thoughtcrime.securesms.service.webrtc.links.CallLinkCredentials
-import org.thoughtcrime.securesms.service.webrtc.links.SignalCallLinkState
+import org.thoughtcrime.securesms.service.webrtc.links.PirtchCallLinkState
 import org.thoughtcrime.securesms.service.webrtc.links.UpdateCallLinkResult
 import java.time.Instant
 
@@ -37,7 +37,7 @@ class CreateCallLinkViewModel(
       recipientId = RecipientId.UNKNOWN,
       roomId = initialCredentials.roomId,
       credentials = initialCredentials,
-      state = SignalCallLinkState(
+      state = PirtchCallLinkState(
         name = "",
         restrictions = Restrictions.ADMIN_APPROVAL,
         revoked = false,

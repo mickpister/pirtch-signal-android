@@ -1,10 +1,10 @@
 plugins {
-  id("signal-library")
+  id("pirtch-library")
   id("kotlin-parcelize")
 }
 
 android {
-  namespace = "org.signal.debuglogsviewer"
+  namespace = "org.pirtch.debuglogsviewer"
 
   buildFeatures {
     buildConfig = true

@@ -7,7 +7,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/checkout_flow"
-    app:startDestination="@id/donateToSignalFragment">
+    app:startDestination="@id/donateToPirtchFragment">
 
     <!-- region Unified Checkout -->
 
@@ -208,21 +208,21 @@
 
     <!-- endregion -->
 
-    <!-- region DonateToSignal -->
+    <!-- region DonateToPirtch -->
 
     <fragment
-        android:id="@+id/donateToSignalFragment"
-        android:name="org.thoughtcrime.securesms.components.settings.app.subscription.donate.DonateToSignalFragment"
-        android:label="donate_to_signal_fragment"
+        android:id="@+id/donateToPirtchFragment"
+        android:name="org.thoughtcrime.securesms.components.settings.app.subscription.donate.DonateToPirtchFragment"
+        android:label="donate_to_pirtch_fragment"
         tools:layout="@layout/dsl_settings_fragment">
 
         <argument
             android:name="start_type"
-            app:argType="org.signal.donations.InAppPaymentType"
+            app:argType="org.pirtch.donations.InAppPaymentType"
             app:nullable="false" />
 
         <action
-            android:id="@+id/action_donateToSignalFragment_to_setCurrencyFragment"
+            android:id="@+id/action_donateToPirtchFragment_to_setCurrencyFragment"
             app:destination="@id/setCurrencyFragment"
             app:enterAnim="@anim/fragment_open_enter"
             app:exitAnim="@anim/fragment_open_exit"
@@ -230,31 +230,31 @@
             app:popExitAnim="@anim/fragment_close_exit" />
 
         <action
-            android:id="@+id/action_donateToSignalFragment_to_gatewaySelectorBottomSheetDialog"
+            android:id="@+id/action_donateToPirtchFragment_to_gatewaySelectorBottomSheetDialog"
             app:destination="@id/gatewaySelectorBottomSheet" />
         <action
-            android:id="@+id/action_donateToSignalFragment_to_thanksForYourSupportBottomSheetDialog"
+            android:id="@+id/action_donateToPirtchFragment_to_thanksForYourSupportBottomSheetDialog"
             app:destination="@id/thanksForYourSupportBottomSheetDialog" />
         <action
-            android:id="@+id/action_donateToSignalFragment_to_subscribeLearnMoreBottomSheetDialog"
+            android:id="@+id/action_donateToPirtchFragment_to_subscribeLearnMoreBottomSheetDialog"
             app:destination="@id/subscribeLearnMoreBottomSheetDialog" />
         <action
-            android:id="@+id/action_donateToSignalFragment_to_creditCardFragment"
+            android:id="@+id/action_donateToPirtchFragment_to_creditCardFragment"
             app:destination="@id/creditCardFragment" />
         <action
-            android:id="@+id/action_donateToSignalFragment_to_stripePaymentInProgressFragment"
+            android:id="@+id/action_donateToPirtchFragment_to_stripePaymentInProgressFragment"
             app:destination="@id/stripePaymentInProgressFragment" />
         <action
-            android:id="@+id/action_donateToSignalFragment_to_paypalPaymentInProgressFragment"
+            android:id="@+id/action_donateToPirtchFragment_to_paypalPaymentInProgressFragment"
             app:destination="@id/paypalPaymentInProgressFragment" />
         <action
-            android:id="@+id/action_donateToSignalFragment_to_bankTransferMandateFragment"
+            android:id="@+id/action_donateToPirtchFragment_to_bankTransferMandateFragment"
             app:destination="@id/bankTransferMandateFragment" />
         <action
-            android:id="@+id/action_donateToSignalFragment_to_donationPendingBottomSheet"
+            android:id="@+id/action_donateToPirtchFragment_to_donationPendingBottomSheet"
             app:destination="@id/donationPendingBottomSheet" />
         <action
-            android:id="@+id/action_donateToSignalFragment_to_idealTransferDetailsFragment"
+            android:id="@+id/action_donateToPirtchFragment_to_idealTransferDetailsFragment"
             app:destination="@id/idealTransferDetailsFragment" />
     </fragment>
 
@@ -279,7 +279,7 @@
 
         <argument
             android:name="inAppPaymentType"
-            app:argType="org.signal.donations.InAppPaymentType" />
+            app:argType="org.pirtch.donations.InAppPaymentType" />
 
         <argument
             android:name="supportedCurrencyCodes"
@@ -294,7 +294,7 @@
 
         <argument
             android:name="badge"
-            app:argType="org.signal.core.models.badges.Badge"
+            app:argType="org.pirtch.core.models.badges.Badge"
             app:nullable="false" />
 
     </dialog>
@@ -318,7 +318,7 @@
             app:destination="@id/setCurrencyFragment">
             <argument
                 android:name="inAppPaymentType"
-                app:argType="org.signal.donations.InAppPaymentType" />
+                app:argType="org.pirtch.donations.InAppPaymentType" />
 
             <argument
                 android:name="supportedCurrencyCodes"

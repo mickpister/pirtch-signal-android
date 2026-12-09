@@ -3,8 +3,8 @@ package org.thoughtcrime.securesms.avatar
 import android.content.Context
 import android.net.Uri
 import android.webkit.MimeTypeMap
-import org.signal.core.models.media.Media
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.models.media.Media
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.mms.PartAuthority
 import org.thoughtcrime.securesms.util.MediaUtil
 import org.thoughtcrime.securesms.util.storage.FileStorage
@@ -33,7 +33,7 @@ object AvatarPickerStorage {
   @JvmStatic
   fun cleanOrphans(context: Context) {
     val avatarFiles = FileStorage.getAllFiles(context, DIRECTORY, FILENAME_BASE)
-    val database = SignalDatabase.avatarPicker
+    val database = PirtchDatabase.avatarPicker
     val photoAvatars = database
       .getAllAvatars()
       .filterIsInstance<Avatar.Photo>()

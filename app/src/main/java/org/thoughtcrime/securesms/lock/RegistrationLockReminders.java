@@ -5,7 +5,7 @@ import android.content.Context;
 
 import androidx.annotation.NonNull;
 
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 
 import java.util.NavigableSet;
 import java.util.TreeSet;
@@ -24,26 +24,26 @@ public class RegistrationLockReminders {
   public static final long INITIAL_INTERVAL = INTERVALS.first();
 
   public static boolean needsReminder(@NonNull Context context) {
-    long lastReminderTime = SignalStore.pin().getLastSuccessfulEntryTime();
-    long nextIntervalTime = SignalStore.pin().getNextReminderInterval();
+    long lastReminderTime = PirtchStore.pin().getLastSuccessfulEntryTime();
+    long nextIntervalTime = PirtchStore.pin().getNextReminderInterval();
 
     return System.currentTimeMillis() > lastReminderTime + nextIntervalTime;
   }
 
   public static void scheduleReminder(@NonNull Context context, boolean success) {
     if (success) {
-      long timeSinceLastReminder = System.currentTimeMillis() - SignalStore.pin().getLastSuccessfulEntryTime();
+      long timeSinceLastReminder = System.currentTimeMillis() - PirtchStore.pin().getLastSuccessfulEntryTime();
       Long nextReminderInterval = INTERVALS.higher(timeSinceLastReminder);
 
       if (nextReminderInterval == null) {
         nextReminderInterval = INTERVALS.last();
       }
 
-      SignalStore.pin().setLastSuccessfulEntryTime(System.currentTimeMillis());
-      SignalStore.pin().setNextReminderInterval(nextReminderInterval);
+      PirtchStore.pin().setLastSuccessfulEntryTime(System.currentTimeMillis());
+      PirtchStore.pin().setNextReminderInterval(nextReminderInterval);
     } else {
-      long timeSinceLastReminder = SignalStore.pin().getLastSuccessfulEntryTime() + TimeUnit.MINUTES.toMillis(5);
-      SignalStore.pin().setLastSuccessfulEntryTime(timeSinceLastReminder);
+      long timeSinceLastReminder = PirtchStore.pin().getLastSuccessfulEntryTime() + TimeUnit.MINUTES.toMillis(5);
+      PirtchStore.pin().setLastSuccessfulEntryTime(timeSinceLastReminder);
     }
   }
 }

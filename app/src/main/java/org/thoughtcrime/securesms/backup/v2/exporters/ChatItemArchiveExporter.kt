@@ -11,67 +11,67 @@ import okio.ByteString
 import okio.ByteString.Companion.toByteString
 import org.json.JSONArray
 import org.json.JSONException
-import org.signal.archive.proto.AdminDeletedMessage
-import org.signal.archive.proto.ChatItem
-import org.signal.archive.proto.ChatUpdateMessage
-import org.signal.archive.proto.ContactAttachment
-import org.signal.archive.proto.ContactMessage
-import org.signal.archive.proto.DirectStoryReplyMessage
-import org.signal.archive.proto.ExpirationTimerChatUpdate
-import org.signal.archive.proto.GenericGroupUpdate
-import org.signal.archive.proto.GroupCall
-import org.signal.archive.proto.GroupChangeChatUpdate
-import org.signal.archive.proto.GroupExpirationTimerUpdate
-import org.signal.archive.proto.GroupV2MigrationUpdate
-import org.signal.archive.proto.IndividualCall
-import org.signal.archive.proto.LearnedProfileChatUpdate
-import org.signal.archive.proto.MessageAttachment
-import org.signal.archive.proto.PaymentNotification
-import org.signal.archive.proto.PinMessageUpdate
-import org.signal.archive.proto.Poll
-import org.signal.archive.proto.PollTerminateUpdate
-import org.signal.archive.proto.ProfileChangeChatUpdate
-import org.signal.archive.proto.Quote
-import org.signal.archive.proto.Reaction
-import org.signal.archive.proto.RemoteDeletedMessage
-import org.signal.archive.proto.SendStatus
-import org.signal.archive.proto.SessionSwitchoverChatUpdate
-import org.signal.archive.proto.SimpleChatUpdate
-import org.signal.archive.proto.StandardMessage
-import org.signal.archive.proto.Sticker
-import org.signal.archive.proto.StickerMessage
-import org.signal.archive.proto.Text
-import org.signal.archive.proto.ThreadMergeChatUpdate
-import org.signal.archive.proto.ViewOnceMessage
-import org.signal.core.models.ServiceId
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Base64
-import org.signal.core.util.EventTimer
-import org.signal.core.util.Hex
-import org.signal.core.util.JsonUtils
-import org.signal.core.util.ParallelEventTimer
-import org.signal.core.util.StringUtil
-import org.signal.core.util.UuidUtil
-import org.signal.core.util.bytes
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.emptyIfNull
-import org.signal.core.util.isNotEmpty
-import org.signal.core.util.isNotNullOrBlank
-import org.signal.core.util.kibiBytes
-import org.signal.core.util.logging.Log
-import org.signal.core.util.logging.logW
-import org.signal.core.util.nullIfBlank
-import org.signal.core.util.nullIfEmpty
-import org.signal.core.util.orNull
-import org.signal.core.util.readFully
-import org.signal.core.util.requireBlob
-import org.signal.core.util.requireBoolean
-import org.signal.core.util.requireInt
-import org.signal.core.util.requireLong
-import org.signal.core.util.requireLongOrNull
-import org.signal.core.util.requireString
-import org.signal.core.util.toByteArray
+import org.pirtch.archive.proto.AdminDeletedMessage
+import org.pirtch.archive.proto.ChatItem
+import org.pirtch.archive.proto.ChatUpdateMessage
+import org.pirtch.archive.proto.ContactAttachment
+import org.pirtch.archive.proto.ContactMessage
+import org.pirtch.archive.proto.DirectStoryReplyMessage
+import org.pirtch.archive.proto.ExpirationTimerChatUpdate
+import org.pirtch.archive.proto.GenericGroupUpdate
+import org.pirtch.archive.proto.GroupCall
+import org.pirtch.archive.proto.GroupChangeChatUpdate
+import org.pirtch.archive.proto.GroupExpirationTimerUpdate
+import org.pirtch.archive.proto.GroupV2MigrationUpdate
+import org.pirtch.archive.proto.IndividualCall
+import org.pirtch.archive.proto.LearnedProfileChatUpdate
+import org.pirtch.archive.proto.MessageAttachment
+import org.pirtch.archive.proto.PaymentNotification
+import org.pirtch.archive.proto.PinMessageUpdate
+import org.pirtch.archive.proto.Poll
+import org.pirtch.archive.proto.PollTerminateUpdate
+import org.pirtch.archive.proto.ProfileChangeChatUpdate
+import org.pirtch.archive.proto.Quote
+import org.pirtch.archive.proto.Reaction
+import org.pirtch.archive.proto.RemoteDeletedMessage
+import org.pirtch.archive.proto.SendStatus
+import org.pirtch.archive.proto.SessionSwitchoverChatUpdate
+import org.pirtch.archive.proto.SimpleChatUpdate
+import org.pirtch.archive.proto.StandardMessage
+import org.pirtch.archive.proto.Sticker
+import org.pirtch.archive.proto.StickerMessage
+import org.pirtch.archive.proto.Text
+import org.pirtch.archive.proto.ThreadMergeChatUpdate
+import org.pirtch.archive.proto.ViewOnceMessage
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.EventTimer
+import org.pirtch.core.util.Hex
+import org.pirtch.core.util.JsonUtils
+import org.pirtch.core.util.ParallelEventTimer
+import org.pirtch.core.util.StringUtil
+import org.pirtch.core.util.UuidUtil
+import org.pirtch.core.util.bytes
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.emptyIfNull
+import org.pirtch.core.util.isNotEmpty
+import org.pirtch.core.util.isNotNullOrBlank
+import org.pirtch.core.util.kibiBytes
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.logging.logW
+import org.pirtch.core.util.nullIfBlank
+import org.pirtch.core.util.nullIfEmpty
+import org.pirtch.core.util.orNull
+import org.pirtch.core.util.readFully
+import org.pirtch.core.util.requireBlob
+import org.pirtch.core.util.requireBoolean
+import org.pirtch.core.util.requireInt
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.requireLongOrNull
+import org.pirtch.core.util.requireString
+import org.pirtch.core.util.toByteArray
 import org.signal.libsignal.zkgroup.InvalidInputException
 import org.signal.libsignal.zkgroup.receipts.ReceiptCredentialPresentation
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment
@@ -88,7 +88,7 @@ import org.thoughtcrime.securesms.database.GroupReceiptTable
 import org.thoughtcrime.securesms.database.MessageTable
 import org.thoughtcrime.securesms.database.MessageTypes
 import org.thoughtcrime.securesms.database.PaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.documents.IdentityKeyMismatchSet
 import org.thoughtcrime.securesms.database.documents.NetworkFailureSet
 import org.thoughtcrime.securesms.database.model.GroupCallUpdateDetailsUtil
@@ -103,7 +103,7 @@ import org.thoughtcrime.securesms.database.model.databaseprotos.ProfileChangeDet
 import org.thoughtcrime.securesms.database.model.databaseprotos.SessionSwitchoverEvent
 import org.thoughtcrime.securesms.database.model.databaseprotos.ThreadMergeEvent
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.linkpreview.LinkPreview
 import org.thoughtcrime.securesms.mms.PartAuthority
 import org.thoughtcrime.securesms.mms.QuoteMissingState
@@ -122,8 +122,8 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Future
 import kotlin.math.max
 import kotlin.time.Duration.Companion.days
-import org.signal.archive.proto.BodyRange as BackupBodyRange
-import org.signal.archive.proto.GiftBadge as BackupGiftBadge
+import org.pirtch.archive.proto.BodyRange as BackupBodyRange
+import org.pirtch.archive.proto.GiftBadge as BackupGiftBadge
 
 private val TAG = Log.tag(ChatItemArchiveExporter::class.java)
 private val MAX_INLINED_BODY_SIZE = 128.kibiBytes.bytes.toInt()
@@ -141,7 +141,7 @@ private const val MAX_POLL_OPTIONS = 10
  * All of this complexity is hidden from the user -- they just get a normal iterator interface.
  */
 class ChatItemArchiveExporter(
-  private val db: SignalDatabase,
+  private val db: PirtchDatabase,
   private val selfRecipientId: RecipientId,
   private val noteToSelfThreadId: Long,
   private val backupStartTime: Long,
@@ -238,7 +238,7 @@ class ChatItemArchiveExporter(
         }
 
         MessageTypes.isJoinedType(record.type) -> {
-          builder.updateMessage = simpleUpdate(SimpleChatUpdate.Type.JOINED_SIGNAL)
+          builder.updateMessage = simpleUpdate(SimpleChatUpdate.Type.JOINED_PIRTCH)
           transformTimer.emit("simple-update")
         }
 
@@ -579,8 +579,8 @@ class ChatItemArchiveExporter(
     }
   }
 
-  private fun fetchExtraMessageData(db: SignalDatabase, messageIds: Set<Long>): ExtraMessageData {
-    val executor = SignalExecutors.BOUNDED
+  private fun fetchExtraMessageData(db: PirtchDatabase, messageIds: Set<Long>): ExtraMessageData {
+    val executor = PirtchExecutors.BOUNDED
 
     val mentionsFuture = executor.submitTyped {
       extraDataTimer.timeEvent("mentions") {
@@ -819,7 +819,7 @@ private fun BackupMessageRecord.toRemoteGroupUpdate(): ChatUpdateMessage? {
       val decoded: ByteArray = Base64.decode(body)
       val context = DecryptedGroupV2Context.ADAPTER.decode(decoded)
       ChatUpdateMessage(
-        groupChange = GroupsV2UpdateMessageConverter.translateDecryptedChange(selfIds = SignalStore.account.getServiceIds(), context)
+        groupChange = GroupsV2UpdateMessageConverter.translateDecryptedChange(selfIds = PirtchStore.account.getServiceIds(), context)
       )
     } catch (e: IOException) {
       Log.w(TAG, ExportSkips.failedToParseGroupUpdate(this.dateSent), e)
@@ -925,7 +925,7 @@ private fun CallTable.Call.toRemoteCallUpdate(exportState: ExportState, messageR
   }
 }
 
-private fun BackupMessageRecord.toRemotePaymentNotificationUpdate(db: SignalDatabase): PaymentNotification {
+private fun BackupMessageRecord.toRemotePaymentNotificationUpdate(db: PirtchDatabase): PaymentNotification {
   val paymentUuid = UuidUtil.parseOrNull(this.body)
   val payment = if (paymentUuid != null) {
     db.paymentTable.getPayment(paymentUuid)
@@ -1047,8 +1047,8 @@ private fun BackupMessageRecord.toRemoteLinkPreviews(attachments: List<DatabaseA
   return emptyList()
 }
 
-private fun LinkPreview.toRemoteLinkPreview(backupMode: BackupMode): org.signal.archive.proto.LinkPreview {
-  return org.signal.archive.proto.LinkPreview(
+private fun LinkPreview.toRemoteLinkPreview(backupMode: BackupMode): org.pirtch.archive.proto.LinkPreview {
+  return org.pirtch.archive.proto.LinkPreview(
     url = url,
     title = title.nullIfEmpty(),
     image = (thumbnail.orNull() as? DatabaseAttachment)?.toRemoteMessageAttachment(backupMode = backupMode)?.pointer,
@@ -1116,12 +1116,12 @@ private fun BackupMessageRecord.toRemoteContactMessage(reactionRecords: List<Rea
   )
 }
 
-private fun Contact.SignalNickname?.toRemote(): ContactAttachment.SignalNickname? {
+private fun Contact.PirtchNickname?.toRemote(): ContactAttachment.PirtchNickname? {
   if (this == null || this.isEmpty) {
     return null
   }
 
-  return ContactAttachment.SignalNickname(
+  return ContactAttachment.PirtchNickname(
     given = this.given ?: "",
     family = this.family ?: ""
   )
@@ -1893,7 +1893,7 @@ private fun ChatItem.validateChatItem(exportState: ExportState, selfRecipientId:
 }
 
 private fun ChatUpdateMessage.isOnlyForIndividualChats(): Boolean {
-  return this.simpleUpdate?.type == SimpleChatUpdate.Type.JOINED_SIGNAL ||
+  return this.simpleUpdate?.type == SimpleChatUpdate.Type.JOINED_PIRTCH ||
     this.simpleUpdate?.type == SimpleChatUpdate.Type.END_SESSION ||
     this.simpleUpdate?.type == SimpleChatUpdate.Type.CHAT_SESSION_REFRESH ||
     this.simpleUpdate?.type == SimpleChatUpdate.Type.PAYMENT_ACTIVATION_REQUEST ||

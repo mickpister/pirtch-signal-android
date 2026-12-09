@@ -49,16 +49,16 @@ import com.bumptech.glide.Glide
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.ui.viewModel
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.ui.viewModel
 import org.signal.ringrtc.CallLinkRootKey
 import org.thoughtcrime.securesms.PassphraseRequiredActivity
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.menu.ActionItem
-import org.thoughtcrime.securesms.components.menu.SignalContextMenu
+import org.thoughtcrime.securesms.components.menu.PirtchContextMenu
 import org.thoughtcrime.securesms.components.recyclerview.SmoothScrollingLinearLayoutManager
 import org.thoughtcrime.securesms.components.voice.VoiceNotePlaybackState
 import org.thoughtcrime.securesms.contactshare.Contact
@@ -69,7 +69,7 @@ import org.thoughtcrime.securesms.conversation.ConversationItemDisplayMode
 import org.thoughtcrime.securesms.conversation.ConversationMessage
 import org.thoughtcrime.securesms.conversation.colors.ColorizerV1
 import org.thoughtcrime.securesms.conversation.mutiselect.MultiselectPart
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InMemoryMessageRecord
 import org.thoughtcrime.securesms.database.model.MessageRecord
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord
@@ -84,7 +84,7 @@ import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.StickyHeaderDecoration
 import org.thoughtcrime.securesms.video.inline.InlineVideoController
 import java.util.Locale
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 class StarredMessagesActivity : PassphraseRequiredActivity() {
 
@@ -113,7 +113,7 @@ class StarredMessagesActivity : PassphraseRequiredActivity() {
 
   override fun onCreate(savedInstanceState: Bundle?, ready: Boolean) {
     setContent {
-      SignalTheme {
+      PirtchTheme {
         StarredMessagesScreen(
           viewModel = viewModel,
           onNavigateBack = { supportFinishAfterTransition() },
@@ -126,8 +126,8 @@ class StarredMessagesActivity : PassphraseRequiredActivity() {
   private fun navigateToMessage(messageRecord: MessageRecord) {
     lifecycleScope.launch {
       val (threadRecipient, startingPosition) = withContext(Dispatchers.Default) {
-        val position = SignalDatabase.messages.getMessagePositionInConversation(messageRecord.threadId, messageRecord.dateReceived)
-        val recipient = SignalDatabase.threads.getRecipientForThreadId(messageRecord.threadId)
+        val position = PirtchDatabase.messages.getMessagePositionInConversation(messageRecord.threadId, messageRecord.dateReceived)
+        val recipient = PirtchDatabase.threads.getRecipientForThreadId(messageRecord.threadId)
         Pair(recipient, maxOf(0, position))
       }
       if (threadRecipient != null) {
@@ -158,7 +158,7 @@ private fun StarredMessagesScreen(
       Scaffolds.DefaultTopAppBar(
         title = stringResource(R.string.StarredMessagesActivity__starred_messages),
         titleContent = { _, title -> Text(text = title, style = MaterialTheme.typography.titleLarge) },
-        navigationIcon = SignalIcons.ArrowStart.imageVector,
+        navigationIcon = PirtchIcons.ArrowStart.imageVector,
         navigationContentDescription = stringResource(CoreUiR.string.DefaultTopAppBar__navigate_up_content_description),
         onNavigationClick = onNavigateBack,
         scrollBehavior = scrollBehavior
@@ -331,8 +331,8 @@ private class StarredMessageClickListener(
       }
     )
 
-    SignalContextMenu.Builder(itemView, itemView.rootView as ViewGroup)
-      .preferredHorizontalPosition(SignalContextMenu.HorizontalPosition.START)
+    PirtchContextMenu.Builder(itemView, itemView.rootView as ViewGroup)
+      .preferredHorizontalPosition(PirtchContextMenu.HorizontalPosition.START)
       .show(items)
   }
 
@@ -387,7 +387,7 @@ private class StarredMessageClickListener(
   override fun onChangeNumberUpdateContact(recipient: Recipient) = Unit
   override fun onChangeProfileNameUpdateContact(recipient: Recipient) = Unit
   override fun onBlockJoinRequest(recipient: Recipient) = Unit
-  override fun onInviteToSignalClicked() = Unit
+  override fun onInviteToPirtchClicked() = Unit
   override fun onScheduledIndicatorClicked(view: View, conversationMessage: ConversationMessage) = Unit
   override fun onUrlClicked(url: String): Boolean = false
   override fun onGiftBadgeRevealed(messageRecord: MessageRecord) = Unit
@@ -398,7 +398,7 @@ private class StarredMessageClickListener(
   override fun onPaymentTombstoneClicked() = Unit
   override fun onDisplayMediaNoLongerAvailableSheet() = Unit
   override fun onShowUnverifiedProfileSheet(forGroup: Boolean) = Unit
-  override fun onUpdateSignalClicked() = Unit
+  override fun onUpdatePirtchClicked() = Unit
   override fun onViewPollClicked(messageId: Long) = Unit
   override fun onViewPinnedMessage(messageId: Long) = Unit
   override fun onCollapseEvents(messageId: Long, itemView: View, collapsedSize: Int) = Unit

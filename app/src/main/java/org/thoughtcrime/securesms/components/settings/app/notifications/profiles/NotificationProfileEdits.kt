@@ -7,9 +7,9 @@ package org.thoughtcrime.securesms.components.settings.app.notifications.profile
 
 import kotlinx.coroutines.rx3.await
 import kotlinx.coroutines.withContext
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.notifications.profiles.NotificationProfile
 import org.thoughtcrime.securesms.recipients.Recipient
 
@@ -24,7 +24,7 @@ object NotificationProfileEdits {
   suspend fun removeMember(profileId: Long, recipientId: RecipientId): Recipient {
     NotificationProfilesRepository().removeMember(profileId, recipientId).await()
 
-    return withContext(SignalDispatchers.Default) {
+    return withContext(PirtchDispatchers.Default) {
       Recipient.resolved(recipientId)
     }
   }
@@ -42,7 +42,7 @@ object NotificationProfileEdits {
   }
 
   private suspend fun updateProfile(profileId: Long, transform: (NotificationProfile) -> NotificationProfile) {
-    val profile = withContext(SignalDispatchers.Default) { SignalDatabase.notificationProfiles.getProfile(profileId) } ?: return
+    val profile = withContext(PirtchDispatchers.Default) { PirtchDatabase.notificationProfiles.getProfile(profileId) } ?: return
     NotificationProfilesRepository().updateProfile(transform(profile)).await()
   }
 }

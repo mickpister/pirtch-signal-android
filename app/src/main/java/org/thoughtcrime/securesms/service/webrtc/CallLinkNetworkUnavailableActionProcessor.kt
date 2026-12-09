@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.service.webrtc
 
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.components.webrtc.EglBaseWrapper
 import org.thoughtcrime.securesms.events.WebRtcViewModel
 import org.thoughtcrime.securesms.ringrtc.RemotePeer

@@ -21,9 +21,9 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.signal.appsettings.help.LicenseEvent
-import org.signal.appsettings.help.LicenseState
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.help.LicenseEvent
+import org.pirtch.appsettings.help.LicenseState
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
 import org.thoughtcrime.securesms.testing.CoroutineDispatcherRule
 
 @OptIn(ExperimentalCoroutinesApi::class)

@@ -8,16 +8,16 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.rx3.asFlow
 import kotlinx.coroutines.withContext
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.conversation.ConversationMessage
 import org.thoughtcrime.securesms.database.DatabaseObserver
 import org.thoughtcrime.securesms.database.MessageTable
 import org.thoughtcrime.securesms.database.NoSuchMessageException
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.RxDatabaseObserver
-import org.thoughtcrime.securesms.database.SignalDatabase
 import org.thoughtcrime.securesms.database.model.DistributionListId
 import org.thoughtcrime.securesms.database.model.MessageRecord
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord
@@ -26,7 +26,7 @@ import org.thoughtcrime.securesms.database.model.StoryViewState
 import org.thoughtcrime.securesms.database.withAttachments
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.MultiDeviceReadUpdateJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.recipients.RecipientForeverObserver
 import org.thoughtcrime.securesms.sms.MessageSender
@@ -48,15 +48,15 @@ object StoriesLandingRepository {
     return getStoryData()
       .asFlow()
       .map { items -> items.sorted().map { it.toStoryRow() } }
-      .flowOn(SignalDispatchers.Default)
+      .flowOn(PirtchDispatchers.Default)
   }
 
   fun getSelfRecipientId(): RecipientId = Recipient.self().id
 
   suspend fun getMessageRecord(messageId: Long): MessageRecord? {
-    return withContext(SignalDispatchers.Default) {
+    return withContext(PirtchDispatchers.Default) {
       try {
-        SignalDatabase.messages.getMessageRecord(messageId).withAttachments()
+        PirtchDatabase.messages.getMessageRecord(messageId).withAttachments()
       } catch (e: NoSuchMessageException) {
         Log.w(TAG, "Story $messageId no longer exists.", e)
         null
@@ -66,20 +66,20 @@ object StoriesLandingRepository {
 
   suspend fun getConversationMessage(messageId: Long, storyRecipientId: RecipientId): ConversationMessage? {
     val record = getMessageRecord(messageId) ?: return null
-    return withContext(SignalDispatchers.Default) {
+    return withContext(PirtchDispatchers.Default) {
       ConversationMessage.ConversationMessageFactory.createWithUnresolvedData(context, record, Recipient.resolved(storyRecipientId))
     }
   }
 
   suspend fun resend(record: MessageRecord) {
-    withContext(SignalDispatchers.Default) {
+    withContext(PirtchDispatchers.Default) {
       MessageSender.resend(context, record)
     }
   }
 
   suspend fun setHideStory(recipientId: RecipientId, hideStory: Boolean) {
-    withContext(SignalDispatchers.Default) {
-      SignalDatabase.recipients.setHideStory(recipientId, hideStory)
+    withContext(PirtchDispatchers.Default) {
+      PirtchDatabase.recipients.setHideStory(recipientId, hideStory)
     }
   }
 
@@ -91,9 +91,9 @@ object StoriesLandingRepository {
    * Marks all stories as "seen" by the user (marking them as read in the database)
    */
   fun markStoriesRead() {
-    SignalExecutors.BOUNDED_IO.execute {
-      val messageInfos: List<MessageTable.MarkedMessageInfo> = SignalDatabase.messages.markAllIncomingStoriesRead()
-      val releaseThread: Long? = SignalStore.releaseChannel.releaseChannelRecipientId?.let { SignalDatabase.threads.getThreadIdIfExistsFor(it) }
+    PirtchExecutors.BOUNDED_IO.execute {
+      val messageInfos: List<MessageTable.MarkedMessageInfo> = PirtchDatabase.messages.markAllIncomingStoriesRead()
+      val releaseThread: Long? = PirtchStore.releaseChannel.releaseChannelRecipientId?.let { PirtchDatabase.threads.getThreadIdIfExistsFor(it) }
 
       MultiDeviceReadUpdateJob.enqueue(messageInfos.filter { it.threadId == releaseThread }.map { it.syncMessageId })
     }
@@ -103,8 +103,8 @@ object StoriesLandingRepository {
    * Marks all failed stories as "notified" by the user (marking them as notified in the database)
    */
   fun markFailedStoriesNotified() {
-    SignalExecutors.BOUNDED_IO.execute {
-      SignalDatabase.messages.markAllFailedStoriesNotified()
+    PirtchExecutors.BOUNDED_IO.execute {
+      PirtchDatabase.messages.markAllFailedStoriesNotified()
     }
   }
 
@@ -114,10 +114,10 @@ object StoriesLandingRepository {
       .conversationList
       .toObservable()
       .map {
-        val myStoriesId = SignalDatabase.recipients.getOrInsertFromDistributionListId(DistributionListId.MY_STORY)
+        val myStoriesId = PirtchDatabase.recipients.getOrInsertFromDistributionListId(DistributionListId.MY_STORY)
         val myStories = Recipient.resolved(myStoriesId)
 
-        val stories = SignalDatabase.messages.getOrderedStoryRecipientsAndIds(false)
+        val stories = PirtchDatabase.messages.getOrderedStoryRecipientsAndIds(false)
         val mapping: MutableMap<Recipient, List<StoryResult>> = mutableMapOf()
 
         stories.forEach {
@@ -144,7 +144,7 @@ object StoriesLandingRepository {
           .take(if (recipient.isMyStory) 2 else 1)
           .mapNotNull {
             try {
-              SignalDatabase.messages.getMessageRecord(it.messageId).withAttachments()
+              PirtchDatabase.messages.getMessageRecord(it.messageId).withAttachments()
             } catch (e: NoSuchMessageException) {
               Log.w(TAG, "Failed to find message record ${it.messageId} sent at ${it.messageSentTimestamp} for story.", e)
               null
@@ -155,7 +155,7 @@ object StoriesLandingRepository {
         var failureCount: Long = 0
 
         if (recipient.isMyStory) {
-          SignalDatabase.messages.getMessages(results.map { it.messageId }).use { reader ->
+          PirtchDatabase.messages.getMessages(results.map { it.messageId }).use { reader ->
             var messageRecord: MessageRecord? = reader.getNext()
             while (messageRecord != null) {
               if (messageRecord.isOutgoing && (messageRecord.isPending || messageRecord.isMediaPending)) {
@@ -193,8 +193,8 @@ object StoriesLandingRepository {
         val itemData = StoriesLandingItemData(
           storyRecipient = sender,
           storyViewState = StoryViewState.NONE,
-          hasReplies = messageRecords.any { SignalDatabase.messages.getNumberOfStoryReplies(it.id) > 0 },
-          hasRepliesFromSelf = messageRecords.any { SignalDatabase.messages.hasSelfReplyInStory(it.id) },
+          hasReplies = messageRecords.any { PirtchDatabase.messages.getNumberOfStoryReplies(it.id) > 0 },
+          hasRepliesFromSelf = messageRecords.any { PirtchDatabase.messages.hasSelfReplyInStory(it.id) },
           isHidden = sender.shouldHideStory,
           primaryStory = ConversationMessage.ConversationMessageFactory.createWithUnresolvedData(context, messageRecords[primaryIndex], sender),
           secondaryStory = if (sender.isMyStory) {

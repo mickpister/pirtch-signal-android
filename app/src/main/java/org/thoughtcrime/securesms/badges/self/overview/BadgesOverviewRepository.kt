@@ -13,12 +13,12 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNot
 import kotlinx.coroutines.rx3.asFlow
 import kotlinx.coroutines.rx3.await
-import org.signal.core.util.logging.Log
-import org.signal.network.NetworkResult
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.NetworkResult
 import org.thoughtcrime.securesms.badges.BadgeRepository
 import org.thoughtcrime.securesms.components.settings.app.subscription.RecurringInAppPaymentRepository
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.InternetConnectionObserver
 
@@ -37,7 +37,7 @@ object BadgesOverviewRepository {
     return InternetConnectionObserver.observe().asFlow().distinctUntilChanged()
   }
 
-  fun getDisplayBadgesOnProfile(): Boolean = SignalStore.inAppPayments.getDisplayBadgesOnProfile()
+  fun getDisplayBadgesOnProfile(): Boolean = PirtchStore.inAppPayments.getDisplayBadgesOnProfile()
 
   /**
    * The badge of a monthly donation that's been cancelled but hasn't run out yet, or null if there isn't one or the

@@ -8,7 +8,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Adds the tables for managing chat folders
  */
 @Suppress("ClassName")
-object V253_CreateChatFolderTables : SignalDatabaseMigration {
+object V253_CreateChatFolderTables : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL(
       """

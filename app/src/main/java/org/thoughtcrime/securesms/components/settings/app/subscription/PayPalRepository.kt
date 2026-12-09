@@ -1,18 +1,18 @@
 package org.thoughtcrime.securesms.components.settings.app.subscription
 
 import androidx.annotation.WorkerThread
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
-import org.signal.core.util.money.FiatMoney
-import org.signal.donations.PaymentSourceType
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.money.FiatMoney
+import org.pirtch.donations.PaymentSourceType
 import org.thoughtcrime.securesms.components.settings.app.subscription.donate.paypal.PayPalConfirmationResult
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
-import org.whispersystems.signalservice.api.services.DonationsService
-import org.whispersystems.signalservice.api.subscriptions.PayPalConfirmPaymentIntentResponse
-import org.whispersystems.signalservice.api.subscriptions.PayPalCreatePaymentIntentResponse
-import org.whispersystems.signalservice.api.subscriptions.PayPalCreatePaymentMethodResponse
+import org.whispersystems.pirtchservice.api.services.DonationsService
+import org.whispersystems.pirtchservice.api.subscriptions.PayPalConfirmPaymentIntentResponse
+import org.whispersystems.pirtchservice.api.subscriptions.PayPalCreatePaymentIntentResponse
+import org.whispersystems.pirtchservice.api.subscriptions.PayPalCreatePaymentMethodResponse
 import java.util.Locale
 
 /**
@@ -53,7 +53,7 @@ class PayPalRepository(private val donationsService: DonationsService) {
   }
 
   /**
-   * Confirms a one-time payment via the Signal Service to complete a donation.
+   * Confirms a one-time payment via the Pirtch Service to complete a donation.
    */
   @WorkerThread
   fun confirmOneTimePaymentIntent(
@@ -73,7 +73,7 @@ class PayPalRepository(private val donationsService: DonationsService) {
   }
 
   /**
-   * Creates the PaymentMethod via the Signal Service. Note that if the operation fails with a 409,
+   * Creates the PaymentMethod via the Pirtch Service. Note that if the operation fails with a 409,
    * it means that the PaymentMethod is already tied to a Stripe account. We can retry in this
    * situation by simply deleting the old subscriber id on the service and replacing it.
    */
@@ -95,7 +95,7 @@ class PayPalRepository(private val donationsService: DonationsService) {
   }
 
   /**
-   * Sets the default payment method via the Signal Service.
+   * Sets the default payment method via the Pirtch Service.
    */
   @WorkerThread
   fun setDefaultPaymentMethod(subscriberType: InAppPaymentSubscriberRecord.Type, paymentMethodId: String) {
@@ -110,7 +110,7 @@ class PayPalRepository(private val donationsService: DonationsService) {
     Log.d(TAG, "Set default payment method.", true)
     Log.d(TAG, "Storing the subscription payment source type locally.", true)
 
-    SignalDatabase.inAppPaymentSubscribers.setPaymentMethod(
+    PirtchDatabase.inAppPaymentSubscribers.setPaymentMethod(
       subscriber.subscriberId,
       InAppPaymentData.PaymentMethodType.PAYPAL
     )

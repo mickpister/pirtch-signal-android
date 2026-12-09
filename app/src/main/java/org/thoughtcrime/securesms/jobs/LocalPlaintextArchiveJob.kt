@@ -9,15 +9,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import org.signal.core.util.PendingIntentFlags.immutable
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.UnableToStartException
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.PendingIntentFlags.immutable
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.UnableToStartException
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.backup.LocalExportProgress
 import org.thoughtcrime.securesms.backup.v2.local.LocalArchiver
 import org.thoughtcrime.securesms.components.settings.app.AppSettingsActivity
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.JsonJobData
@@ -29,8 +29,8 @@ import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import org.signal.appsettings.R as AppSettingsR
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.appsettings.R as AppSettingsR
+import org.pirtch.core.ui.R as CoreUiR
 
 class LocalPlaintextArchiveJob internal constructor(
   private val destinationUri: String,
@@ -74,9 +74,9 @@ class LocalPlaintextArchiveJob internal constructor(
     try {
       notification = GenericForegroundService.startForegroundTask(
         context,
-        context.getString(R.string.LocalBackupJob_creating_signal_backup),
+        context.getString(R.string.LocalBackupJob_creating_pirtch_backup),
         NotificationChannels.getInstance().BACKUPS,
-        CoreUiR.drawable.ic_signal_backup,
+        CoreUiR.drawable.ic_pirtch_backup,
         contentIntent
       )
     } catch (e: UnableToStartException) {
@@ -96,7 +96,7 @@ class LocalPlaintextArchiveJob internal constructor(
       }
 
       val timestamp = SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.US).format(Date())
-      val fileName = "signal-export-$timestamp"
+      val fileName = "pirtch-export-$timestamp"
 
       exportDir = root.createDirectory(fileName)
       val exportDir = this.exportDir ?: run {
@@ -109,8 +109,8 @@ class LocalPlaintextArchiveJob internal constructor(
       stopwatch.split("create-dir")
 
       try {
-        SignalDatabase.attachments.createRemoteKeyForAttachmentsThatNeedArchiveUpload()
-        SignalDatabase.attachmentMetadata.insertNewKeysForExistingAttachments()
+        PirtchDatabase.attachments.createRemoteKeyForAttachmentsThatNeedArchiveUpload()
+        PirtchDatabase.attachmentMetadata.insertNewKeysForExistingAttachments()
 
         val progressScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         progressScope.launch {
@@ -126,7 +126,7 @@ class LocalPlaintextArchiveJob internal constructor(
             exportDir.delete()
             setProgress(LocalBackupCreationProgress(canceled = LocalBackupCreationProgress.Canceled()), notification)
             return Result.failure()
-          } else if (result !is org.signal.core.util.Result.Success) {
+          } else if (result !is org.pirtch.core.util.Result.Success) {
             exportDir.delete()
             setProgress(LocalBackupCreationProgress(failed = LocalBackupCreationProgress.Failed()), notification)
             return Result.failure()

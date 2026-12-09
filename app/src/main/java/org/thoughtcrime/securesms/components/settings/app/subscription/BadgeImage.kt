@@ -14,7 +14,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.viewinterop.AndroidView
 import com.bumptech.glide.load.engine.DiskCacheStrategy
-import org.signal.core.models.badges.Badge
+import org.pirtch.core.models.badges.Badge
 import org.thoughtcrime.securesms.badges.BadgeImageView
 
 enum class BadgeImageSize(val sizeCode: Int) {

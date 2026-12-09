@@ -2,16 +2,16 @@ package org.thoughtcrime.securesms.keyvalue;
 
 import androidx.annotation.NonNull;
 
-import org.signal.core.util.eventbus.EventBus;
-import org.signal.core.util.logging.Log;
-import org.signal.storage.keyvalue.KeyValueStore;
-import org.signal.storage.keyvalue.SignalStoreValues;
+import org.pirtch.core.util.eventbus.EventBus;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.storage.keyvalue.KeyValueStore;
+import org.pirtch.storage.keyvalue.PirtchStoreValues;
 import org.thoughtcrime.securesms.ratelimit.RecaptchaRequiredEvent;
 
 import java.util.Collections;
 import java.util.List;
 
-public final class RateLimitValues extends SignalStoreValues {
+public final class RateLimitValues extends PirtchStoreValues {
 
   private static final String TAG = Log.tag(RateLimitValues.class);
 

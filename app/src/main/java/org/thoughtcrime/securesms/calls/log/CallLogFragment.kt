@@ -21,15 +21,15 @@ import io.reactivex.rxjava3.core.BackpressureStrategy
 import io.reactivex.rxjava3.kotlin.Flowables
 import io.reactivex.rxjava3.kotlin.subscribeBy
 import kotlinx.coroutines.launch
-import org.signal.core.ui.BottomSheetUtil
-import org.signal.core.ui.compose.Snackbars
-import org.signal.core.ui.isSplitPane
-import org.signal.core.ui.util.ViewUtil
-import org.signal.core.util.DimensionUnit
-import org.signal.core.util.concurrent.LifecycleDisposable
-import org.signal.core.util.concurrent.addTo
-import org.signal.core.util.logging.Log
-import org.signal.core.util.orNull
+import org.pirtch.core.ui.BottomSheetUtil
+import org.pirtch.core.ui.compose.Snackbars
+import org.pirtch.core.ui.isSplitPane
+import org.pirtch.core.ui.util.ViewUtil
+import org.pirtch.core.util.DimensionUnit
+import org.pirtch.core.util.concurrent.LifecycleDisposable
+import org.pirtch.core.util.concurrent.addTo
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.orNull
 import org.thoughtcrime.securesms.MainNavigator
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.calls.links.create.CreateCallLinkBottomSheetDialogFragment
@@ -40,7 +40,7 @@ import org.thoughtcrime.securesms.components.menu.ActionItem
 import org.thoughtcrime.securesms.components.settings.conversation.ConversationSettingsActivity
 import org.thoughtcrime.securesms.components.snackbars.SnackbarState
 import org.thoughtcrime.securesms.conversation.ConversationUpdateTick
-import org.thoughtcrime.securesms.conversation.SignalBottomActionBarController
+import org.thoughtcrime.securesms.conversation.PirtchBottomActionBarController
 import org.thoughtcrime.securesms.conversation.v2.ConversationDialogs
 import org.thoughtcrime.securesms.conversationlist.ConversationFilterBehavior
 import org.thoughtcrime.securesms.conversationlist.chatfilter.ConversationFilterSource
@@ -65,7 +65,7 @@ import org.thoughtcrime.securesms.util.doAfterNextLayout
 import org.thoughtcrime.securesms.util.fragments.requireListener
 import org.thoughtcrime.securesms.util.visible
 import java.util.Objects
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Call Log tab.
@@ -90,7 +90,7 @@ class CallLogFragment : Fragment(R.layout.call_log_fragment), CallLogAdapter.Cal
   private var callLogAdapter: CallLogAdapter? = null
   private val backPressedCallback = OnBackPressed()
 
-  private lateinit var signalBottomActionBarController: SignalBottomActionBarController
+  private lateinit var pirtchBottomActionBarController: PirtchBottomActionBarController
 
   private val viewModel: CallLogViewModel by activityViewModels()
   private val mainToolbarViewModel: MainToolbarViewModel by activityViewModels()
@@ -191,7 +191,7 @@ class CallLogFragment : Fragment(R.layout.call_log_fragment), CallLogAdapter.Cal
       ViewUtil.setBottomMargin(binding.bottomActionBar, ViewUtil.getNavigationBarHeight(binding.bottomActionBar))
     }
 
-    signalBottomActionBarController = SignalBottomActionBarController(
+    pirtchBottomActionBarController = PirtchBottomActionBarController(
       binding.bottomActionBar,
       binding.recycler,
       BottomActionBarControllerCallback()
@@ -276,7 +276,7 @@ class CallLogFragment : Fragment(R.layout.call_log_fragment), CallLogAdapter.Cal
         }
 
         FilterPullState.OPEN_APEX -> if (source === ConversationFilterSource.DRAG) {
-          // TODO[alex] -- hint here? SignalStore.uiHints.incrementNeverDisplayPullToFilterTip()
+          // TODO[alex] -- hint here? PirtchStore.uiHints.incrementNeverDisplayPullToFilterTip()
         }
 
         FilterPullState.CLOSE_APEX -> ViewUtil.setMinimumHeight(collapsingToolbarLayout, 0)
@@ -495,19 +495,19 @@ class CallLogFragment : Fragment(R.layout.call_log_fragment), CallLogAdapter.Cal
       .addTo(disposables)
   }
 
-  private inner class BottomActionBarControllerCallback : SignalBottomActionBarController.Callback {
+  private inner class BottomActionBarControllerCallback : PirtchBottomActionBarController.Callback {
     override fun onBottomActionBarVisibilityChanged(visibility: Int) = Unit
   }
 
   inner class CallLogActionModeCallback : CallLogActionMode.Callback {
     override fun startActionMode() {
       requireListener<Callback>().onMultiSelectStarted()
-      signalBottomActionBarController.setVisibility(true)
+      pirtchBottomActionBarController.setVisibility(true)
     }
 
     override fun onActionModeWillEnd() {
       requireListener<Callback>().onMultiSelectFinished()
-      signalBottomActionBarController.setVisibility(false)
+      pirtchBottomActionBarController.setVisibility(false)
       viewModel.clearSelected()
     }
 

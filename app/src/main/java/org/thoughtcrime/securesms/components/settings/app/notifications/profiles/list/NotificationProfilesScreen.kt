@@ -36,16 +36,16 @@ import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.compose.ui.unit.dp
-import org.signal.appsettings.AppSettingsLazyColumn
-import org.signal.appsettings.appSettingsScreen
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Rows
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.SignalPreviewWrapper
-import org.signal.core.ui.compose.Texts
-import org.signal.core.ui.compose.horizontalGutters
-import org.signal.emoji.EmojiStrings
+import org.pirtch.appsettings.AppSettingsLazyColumn
+import org.pirtch.appsettings.appSettingsScreen
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.PirtchPreviewWrapper
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.Texts
+import org.pirtch.core.ui.compose.horizontalGutters
+import org.pirtch.emoji.EmojiStrings
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.app.notifications.profiles.models.NotificationProfileRow
 import org.thoughtcrime.securesms.conversation.colors.AvatarColor
@@ -55,7 +55,7 @@ import org.thoughtcrime.securesms.notifications.profiles.NotificationProfileSche
 import org.thoughtcrime.securesms.notifications.profiles.NotificationProfiles
 import java.time.LocalTime
 import java.util.UUID
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 @VisibleForTesting
 object NotificationProfilesTestTags {
@@ -82,7 +82,7 @@ fun NotificationProfilesScreen(
   Scaffolds.Settings(
     title = if (profiles.isNullOrEmpty()) "" else stringResource(R.string.NotificationsSettingsFragment__notification_profiles),
     onNavigationClick = { onEvent(NotificationProfilesEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = PirtchIcons.ArrowStart.imageVector,
     navigationContentDescription = stringResource(CoreUiR.string.CloseButton__content_description),
     modifier = modifier,
     expandableTitle = !profiles.isNullOrEmpty()
@@ -120,7 +120,7 @@ private fun ProfileList(
         },
         icon = {
           Icon(
-            imageVector = SignalIcons.Plus.imageVector,
+            imageVector = PirtchIcons.Plus.imageVector,
             contentDescription = null,
             modifier = Modifier
               .size(40.dp)
@@ -215,7 +215,7 @@ private fun NoNotificationProfilesEmpty(
   }
 }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @DayNightPreviews
 @Composable
 private fun NotificationProfilesScreenPreview() {
@@ -238,7 +238,7 @@ private fun NotificationProfilesScreenPreview() {
   )
 }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @DayNightPreviews
 @Composable
 private fun NotificationProfilesScreenEmptyPreview() {

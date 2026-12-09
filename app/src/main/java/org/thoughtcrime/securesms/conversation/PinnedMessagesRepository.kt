@@ -3,12 +3,12 @@ package org.thoughtcrime.securesms.conversation
 import android.app.Application
 import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.schedulers.Schedulers
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.conversation.ConversationMessage.ConversationMessageFactory
 import org.thoughtcrime.securesms.conversation.v2.data.AttachmentHelper
 import org.thoughtcrime.securesms.conversation.v2.data.ReactionHelper
 import org.thoughtcrime.securesms.database.DatabaseObserver
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.MessageRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 
@@ -33,7 +33,7 @@ class PinnedMessagesRepository {
   }
 
   fun getPinnedMessageRecords(threadId: Long): List<MessageRecord> {
-    return SignalDatabase.messages.getPinnedMessages(threadId = threadId, orderByPinned = false)
+    return PirtchDatabase.messages.getPinnedMessages(threadId = threadId, orderByPinned = false)
   }
 
   private fun getPinnedMessages(application: Application, threadId: Long): List<ConversationMessage> {
@@ -41,7 +41,7 @@ class PinnedMessagesRepository {
 
     val reactionHelper = ReactionHelper()
     val attachmentHelper = AttachmentHelper()
-    val threadRecipient = requireNotNull(SignalDatabase.threads.getRecipientForThreadId(threadId))
+    val threadRecipient = requireNotNull(PirtchDatabase.threads.getRecipientForThreadId(threadId))
 
     reactionHelper.addAll(records)
     attachmentHelper.addAll(records)

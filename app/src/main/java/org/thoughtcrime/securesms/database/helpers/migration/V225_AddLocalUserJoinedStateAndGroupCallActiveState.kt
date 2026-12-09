@@ -16,7 +16,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Pre-migration call events will display as if the user joined the call.
  */
 @Suppress("ClassName")
-object V225_AddLocalUserJoinedStateAndGroupCallActiveState : SignalDatabaseMigration {
+object V225_AddLocalUserJoinedStateAndGroupCallActiveState : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("ALTER TABLE call ADD COLUMN local_joined INTEGER DEFAULT 0")
     db.execSQL("ALTER TABLE call ADD COLUMN group_call_active INTEGER DEFAULT 0")

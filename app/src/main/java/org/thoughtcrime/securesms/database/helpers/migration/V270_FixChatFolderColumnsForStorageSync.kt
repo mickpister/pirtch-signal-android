@@ -1,9 +1,9 @@
 package org.thoughtcrime.securesms.database.helpers.migration
 
 import android.app.Application
-import org.signal.core.util.Base64
-import org.signal.core.util.readToList
-import org.signal.core.util.requireLong
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.requireLong
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
 import java.util.UUID
@@ -13,7 +13,7 @@ import java.util.UUID
  * Removes unnecessary is_muted column in chat folders table.
  */
 @Suppress("ClassName")
-object V270_FixChatFolderColumnsForStorageSync : SignalDatabaseMigration {
+object V270_FixChatFolderColumnsForStorageSync : PirtchDatabaseMigration {
 
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("ALTER TABLE chat_folder DROP COLUMN is_muted")

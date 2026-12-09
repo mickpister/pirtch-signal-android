@@ -6,7 +6,7 @@
 package org.thoughtcrime.securesms.glide.cache
 
 import android.os.ParcelFileDescriptor
-import org.signal.core.util.bitmaps.ImageSizeLimit
+import org.pirtch.core.util.bitmaps.ImageSizeLimit
 
 class OversizedImageFileDescriptorDecoder<DecodeType : Any> : OversizedImageResourceDecoder<ParcelFileDescriptor, DecodeType>() {
   override fun exceedsLimit(source: ParcelFileDescriptor): Boolean {

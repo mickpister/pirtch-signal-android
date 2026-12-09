@@ -13,17 +13,17 @@ import android.os.SystemClock
 import android.preference.PreferenceManager
 import android.text.TextUtils
 import androidx.core.content.contentValuesOf
-import org.signal.core.database.SqlUtil
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.util.Base64
-import org.signal.core.util.CursorUtil
-import org.signal.core.util.Hex
-import org.signal.core.util.ServiceUtil
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.Util
-import org.signal.core.util.logging.Log
-import org.signal.core.util.requireString
-import org.signal.storage.keyvalue.KeyValueDatabase
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.CursorUtil
+import org.pirtch.core.util.Hex
+import org.pirtch.core.util.ServiceUtil
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.requireString
+import org.pirtch.storage.keyvalue.KeyValueDatabase
 import org.thoughtcrime.securesms.color.MaterialColor
 import org.thoughtcrime.securesms.contacts.avatars.ContactColorsLegacy
 import org.thoughtcrime.securesms.conversation.colors.AvatarColor
@@ -31,17 +31,17 @@ import org.thoughtcrime.securesms.conversation.colors.ChatColors
 import org.thoughtcrime.securesms.conversation.colors.ChatColorsMapper
 import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.database.SQLiteDatabase
-import org.thoughtcrime.securesms.database.helpers.SignalDatabaseMigrations
+import org.thoughtcrime.securesms.database.helpers.PirtchDatabaseMigrations
 import org.thoughtcrime.securesms.database.model.databaseprotos.ReactionList
 import org.thoughtcrime.securesms.groups.GroupId
 import org.thoughtcrime.securesms.jobs.PreKeysSyncJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.notifications.NotificationChannels
 import org.thoughtcrime.securesms.profiles.ProfileName
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
 import org.thoughtcrime.securesms.util.FileUtils
-import org.thoughtcrime.securesms.util.SignalE164Util
-import org.whispersystems.signalservice.api.push.DistributionId
+import org.thoughtcrime.securesms.util.PirtchE164Util
+import org.whispersystems.pirtchservice.api.push.DistributionId
 import java.io.File
 import java.io.IOException
 import java.util.LinkedList
@@ -53,9 +53,9 @@ import java.util.UUID
  * MSL table so can be resent with the correct urgency.
  */
 @Suppress("ClassName")
-object V149_LegacyMigrations : SignalDatabaseMigration {
+object V149_LegacyMigrations : PirtchDatabaseMigration {
 
-  private val TAG: String = SignalDatabaseMigrations.TAG
+  private val TAG: String = PirtchDatabaseMigrations.TAG
 
   private const val RECIPIENT_CALL_RINGTONE_VERSION = 2
   const val MIGRATE_PREKEYS_VERSION = 3
@@ -367,17 +367,17 @@ object V149_LegacyMigrations : SignalDatabaseMigration {
       db.execSQL("ALTER TABLE recipient_preferences ADD COLUMN notification_channel TEXT DEFAULT NULL")
       NotificationChannels.getInstance()
 
-      db.rawQuery("SELECT recipient_ids, system_display_name, signal_profile_name, notification, vibrate FROM recipient_preferences WHERE notification NOT NULL OR vibrate != 0", null).use { cursor ->
+      db.rawQuery("SELECT recipient_ids, system_display_name, pirtch_profile_name, notification, vibrate FROM recipient_preferences WHERE notification NOT NULL OR vibrate != 0", null).use { cursor ->
         while (cursor != null && cursor.moveToNext()) {
           val rawAddress: String = cursor.getString(cursor.getColumnIndexOrThrow("recipient_ids"))
-          val address: String = SignalE164Util.formatAsE164(rawAddress) ?: ""
+          val address: String = PirtchE164Util.formatAsE164(rawAddress) ?: ""
           val systemName: String = cursor.getString(cursor.getColumnIndexOrThrow("system_display_name"))
-          val profileName: String = cursor.getString(cursor.getColumnIndexOrThrow("signal_profile_name"))
+          val profileName: String = cursor.getString(cursor.getColumnIndexOrThrow("pirtch_profile_name"))
           val messageSound: String? = cursor.getString(cursor.getColumnIndexOrThrow("notification"))
           val messageSoundUri: Uri? = if (messageSound != null) Uri.parse(messageSound) else null
           val vibrateState: Int = cursor.getInt(cursor.getColumnIndexOrThrow("vibrate"))
           var displayName: String? = NotificationChannels.getInstance().getChannelDisplayNameFor(systemName, profileName, null, address)
-          val vibrateEnabled: Boolean = if (vibrateState == 0) SignalStore.settings.isMessageVibrateEnabled else vibrateState == 1
+          val vibrateEnabled: Boolean = if (vibrateState == 0) PirtchStore.settings.isMessageVibrateEnabled else vibrateState == 1
           if (GroupId.isEncodedGroup(address)) {
             db.rawQuery("SELECT title FROM groups WHERE group_id = ?", arrayOf(address)).use { groupCursor ->
               if (groupCursor != null && groupCursor.moveToFirst()) {
@@ -834,7 +834,7 @@ object V149_LegacyMigrations : SignalDatabaseMigration {
     if (oldVersion < STORAGE_SERVICE_ACTIVE) {
       db.execSQL("ALTER TABLE recipient ADD COLUMN group_type INTEGER DEFAULT 0")
       db.execSQL("CREATE INDEX IF NOT EXISTS recipient_group_type_index ON recipient (group_type)")
-      db.execSQL("UPDATE recipient set group_type = 1 WHERE group_id NOT NULL AND group_id LIKE '__signal_mms_group__%'")
+      db.execSQL("UPDATE recipient set group_type = 1 WHERE group_id NOT NULL AND group_id LIKE '__pirtch_mms_group__%'")
       db.execSQL("UPDATE recipient set group_type = 2 WHERE group_id NOT NULL AND group_id LIKE '__textsecure_group__%'")
       db.rawQuery("SELECT _id FROM recipient WHERE registered = 1 or group_type = 2", null).use { cursor ->
         while (cursor != null && cursor.moveToNext()) {
@@ -875,7 +875,7 @@ object V149_LegacyMigrations : SignalDatabaseMigration {
       if (localNumber != null) {
         val encodedProfileName = PreferenceManager.getDefaultSharedPreferences(context).getString("pref_profile_name", null)
         val profileName = ProfileName.fromSerialized(encodedProfileName)
-        db.execSQL("UPDATE recipient SET signal_profile_name = ?, profile_family_name = ?, profile_joined_name = ? WHERE phone = ?", arrayOf(profileName.givenName, profileName.familyName, profileName.toString(), localNumber))
+        db.execSQL("UPDATE recipient SET pirtch_profile_name = ?, profile_family_name = ?, profile_joined_name = ? WHERE phone = ?", arrayOf(profileName.givenName, profileName.familyName, profileName.toString(), localNumber))
       }
     }
 
@@ -884,7 +884,7 @@ object V149_LegacyMigrations : SignalDatabaseMigration {
       if (!FileUtils.deleteDirectory(oldAvatarDirectory)) {
         Log.w(TAG, "Failed to delete avatar directory.")
       }
-      db.execSQL("UPDATE recipient SET signal_profile_avatar = NULL")
+      db.execSQL("UPDATE recipient SET pirtch_profile_avatar = NULL")
       db.execSQL("UPDATE groups SET avatar_id = 0 WHERE avatar IS NULL")
       db.execSQL("UPDATE groups SET avatar = NULL")
     }

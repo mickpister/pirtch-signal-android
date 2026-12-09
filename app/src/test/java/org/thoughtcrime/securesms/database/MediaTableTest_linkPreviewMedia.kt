@@ -17,9 +17,9 @@ import org.junit.BeforeClass
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.util.logging.Log
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.util.logging.Log
 import org.thoughtcrime.securesms.database.MediaTable.Sorting
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
 import org.thoughtcrime.securesms.testutil.SystemOutLogger
@@ -38,7 +38,7 @@ class MediaTableTest_linkPreviewMedia {
   private val fixtures = GalleryMediaFixtures(recipients)
 
   companion object {
-    private const val LINK_PREVIEWS = """[{"url":"https://signal.org","title":"Signal","description":"","date":0,"attachmentId":null}]"""
+    private const val LINK_PREVIEWS = """[{"url":"https://signal.org","title":"Pirtch","description":"","date":0,"attachmentId":null}]"""
 
     @BeforeClass
     @JvmStatic
@@ -53,7 +53,7 @@ class MediaTableTest_linkPreviewMedia {
     val messageId = fixtures.insertMessage(threadId, linkPreviews = LINK_PREVIEWS)
     val pdf = fixtures.insertAttachment(messageId, contentType = "application/pdf")
 
-    val records = SignalDatabase.media.getDocumentMediaForThread(threadId, Sorting.Newest).readRecords()
+    val records = PirtchDatabase.media.getDocumentMediaForThread(threadId, Sorting.Newest).readRecords()
 
     assertThat(records).hasSize(1)
     assertThat(records[0].attachment?.attachmentId?.id).isEqualTo(pdf)
@@ -66,7 +66,7 @@ class MediaTableTest_linkPreviewMedia {
     val messageId = fixtures.insertMessage(threadId, linkPreviews = LINK_PREVIEWS)
     fixtures.insertAttachment(messageId, contentType = "application/pdf")
 
-    val records = SignalDatabase.media.getLinkMediaForThread(threadId, Sorting.Newest).readRecords()
+    val records = PirtchDatabase.media.getLinkMediaForThread(threadId, Sorting.Newest).readRecords()
 
     assertThat(records).hasSize(1)
     assertThat(records[0].attachment).isNull()
@@ -79,7 +79,7 @@ class MediaTableTest_linkPreviewMedia {
     val messageId = fixtures.insertMessage(threadId, linkPreviews = LINK_PREVIEWS)
     val thumbnail = fixtures.insertAttachment(messageId, contentType = "image/jpeg")
 
-    val records = SignalDatabase.media.getLinkMediaForThread(threadId, Sorting.Newest).readRecords()
+    val records = PirtchDatabase.media.getLinkMediaForThread(threadId, Sorting.Newest).readRecords()
 
     assertThat(records).hasSize(1)
     assertThat(records[0].attachment?.attachmentId?.id).isEqualTo(thumbnail)
@@ -92,9 +92,9 @@ class MediaTableTest_linkPreviewMedia {
     val messageId = fixtures.insertMessage(threadId, linkPreviews = LINK_PREVIEWS)
     val video = fixtures.insertAttachment(messageId, contentType = "video/mp4")
 
-    assertThat(SignalDatabase.media.getGalleryMediaForThread(threadId, Sorting.Newest).readIds()).containsExactly(video)
-    assertThat(SignalDatabase.media.getViewableGalleryMediaForThread(threadId, Sorting.Newest).map { it.attachment!!.attachmentId.id }).containsExactly(video)
-    assertThat(SignalDatabase.media.getViewableGalleryMediaForAttachment(threadId, video)?.attachment?.attachmentId?.id).isEqualTo(video)
+    assertThat(PirtchDatabase.media.getGalleryMediaForThread(threadId, Sorting.Newest).readIds()).containsExactly(video)
+    assertThat(PirtchDatabase.media.getViewableGalleryMediaForThread(threadId, Sorting.Newest).map { it.attachment!!.attachmentId.id }).containsExactly(video)
+    assertThat(PirtchDatabase.media.getViewableGalleryMediaForAttachment(threadId, video)?.attachment?.attachmentId?.id).isEqualTo(video)
   }
 
   @Test
@@ -103,8 +103,8 @@ class MediaTableTest_linkPreviewMedia {
     val messageId = fixtures.insertMessage(threadId, linkPreviews = LINK_PREVIEWS)
     fixtures.insertAttachment(messageId, contentType = "image/jpeg")
 
-    assertThat(SignalDatabase.media.getGalleryMediaForThread(threadId, Sorting.Newest).readIds()).isEmpty()
-    assertThat(SignalDatabase.media.getViewableGalleryMediaForThread(threadId, Sorting.Newest)).isEmpty()
+    assertThat(PirtchDatabase.media.getGalleryMediaForThread(threadId, Sorting.Newest).readIds()).isEmpty()
+    assertThat(PirtchDatabase.media.getViewableGalleryMediaForThread(threadId, Sorting.Newest)).isEmpty()
   }
 
   @Test
@@ -113,7 +113,7 @@ class MediaTableTest_linkPreviewMedia {
     val messageId = fixtures.insertMessage(threadId, linkPreviews = LINK_PREVIEWS)
     val pdf = fixtures.insertAttachment(messageId, contentType = "application/pdf")
 
-    val records = SignalDatabase.media.getAllMediaForThread(threadId, Sorting.Newest).readRecords()
+    val records = PirtchDatabase.media.getAllMediaForThread(threadId, Sorting.Newest).readRecords()
 
     assertThat(records).hasSize(2)
     val document = records.single { it.linkPreviewJson == null }
@@ -128,8 +128,8 @@ class MediaTableTest_linkPreviewMedia {
     val messageId = fixtures.insertMessage(threadId, linkPreviews = LINK_PREVIEWS)
     val pdf = fixtures.insertAttachment(messageId, contentType = "application/pdf")
 
-    val newest = SignalDatabase.media.getAllMediaForThread(threadId, Sorting.Newest).readRecords()
-    val oldest = SignalDatabase.media.getAllMediaForThread(threadId, Sorting.Oldest).readRecords()
+    val newest = PirtchDatabase.media.getAllMediaForThread(threadId, Sorting.Newest).readRecords()
+    val oldest = PirtchDatabase.media.getAllMediaForThread(threadId, Sorting.Oldest).readRecords()
 
     assertThat(newest.map { it.attachment?.attachmentId?.id }).containsExactly(pdf, null)
     assertThat(oldest.map { it.attachment?.attachmentId?.id }).containsExactly(null, pdf)
@@ -141,7 +141,7 @@ class MediaTableTest_linkPreviewMedia {
     val messageId = fixtures.insertMessage(threadId, linkPreviews = LINK_PREVIEWS)
     fixtures.insertAttachment(messageId, contentType = "image/jpeg")
 
-    val records = SignalDatabase.media.getAllMediaForThread(threadId, Sorting.Newest).readRecords()
+    val records = PirtchDatabase.media.getAllMediaForThread(threadId, Sorting.Newest).readRecords()
 
     assertThat(records).hasSize(1)
     assertThat(records[0].linkPreviewJson).isNotNull()

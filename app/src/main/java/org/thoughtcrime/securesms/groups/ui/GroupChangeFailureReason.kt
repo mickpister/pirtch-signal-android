@@ -1,10 +1,10 @@
 package org.thoughtcrime.securesms.groups.ui
 
-import org.signal.core.util.groups.GroupChangeBusyException
-import org.signal.core.util.groups.GroupInsufficientRightsException
-import org.signal.core.util.groups.GroupNotAMemberException
-import org.signal.core.util.groups.MembershipNotSuitableForV2Exception
-import org.whispersystems.signalservice.internal.push.exceptions.GroupTerminatedException
+import org.pirtch.core.util.groups.GroupChangeBusyException
+import org.pirtch.core.util.groups.GroupInsufficientRightsException
+import org.pirtch.core.util.groups.GroupNotAMemberException
+import org.pirtch.core.util.groups.MembershipNotSuitableForV2Exception
+import org.whispersystems.pirtchservice.internal.push.exceptions.GroupTerminatedException
 import java.io.IOException
 
 enum class GroupChangeFailureReason {

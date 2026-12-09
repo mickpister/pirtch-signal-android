@@ -23,14 +23,14 @@ import org.junit.Before
 import org.junit.BeforeClass
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
 import org.signal.ringrtc.CallId
 import org.signal.ringrtc.CallManager
 import org.thoughtcrime.securesms.components.webrtc.BroadcastVideoSink
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.events.WebRtcViewModel
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.recipients.RecipientUtil
@@ -39,10 +39,10 @@ import org.thoughtcrime.securesms.ringrtc.OutgoingVideoSourceRouter
 import org.thoughtcrime.securesms.ringrtc.RemotePeer
 import org.thoughtcrime.securesms.service.webrtc.state.WebRtcServiceState
 import org.thoughtcrime.securesms.testutil.SystemOutLogger
-import org.thoughtcrime.securesms.webrtc.audio.SignalAudioManager
+import org.thoughtcrime.securesms.webrtc.audio.PirtchAudioManager
 import org.thoughtcrime.securesms.webrtc.locks.LockManager
 import org.webrtc.PeerConnection
-import org.whispersystems.signalservice.api.messages.calls.OfferMessage
+import org.whispersystems.pirtchservice.api.messages.calls.OfferMessage
 
 /**
  * State transition tests for the outgoing 1:1 call processor, focused on calls that die during setup
@@ -78,9 +78,9 @@ class OutgoingCallActionProcessorTest {
     mockkObject(Recipient.Companion)
     every { Recipient.resolved(any()) } returns mockk(relaxed = true)
 
-    mockkObject(SignalDatabase.Companion)
-    every { SignalDatabase.threads } returns mockk(relaxed = true)
-    every { SignalDatabase.calls } returns mockk(relaxed = true)
+    mockkObject(PirtchDatabase.Companion)
+    every { PirtchDatabase.threads } returns mockk(relaxed = true)
+    every { PirtchDatabase.calls } returns mockk(relaxed = true)
 
     mockkStatic(RecipientUtil::class)
     every { RecipientUtil.setAndSendUniversalExpireTimerIfNecessary(any(), any(), any()) } returns null
@@ -290,12 +290,12 @@ class OutgoingCallActionProcessorTest {
   fun `Given an audio device picked before the call, when a telecom call starts, then I expect it to be passed to telecom`() {
     every { webRtcInteractor.shouldUseTelecom() } returns true
 
-    processor.handleStartOutgoingCall(idleState(microphoneEnabled = true, userSelectedAudioDevice = SignalAudioManager.AudioDevice.SPEAKER_PHONE), RemotePeer(RecipientId.from(1L), CALL_ID), OfferMessage.Type.AUDIO_CALL)
+    processor.handleStartOutgoingCall(idleState(microphoneEnabled = true, userSelectedAudioDevice = PirtchAudioManager.AudioDevice.SPEAKER_PHONE), RemotePeer(RecipientId.from(1L), CALL_ID), OfferMessage.Type.AUDIO_CALL)
 
-    verify { webRtcInteractor.addNewOutgoingCall(RecipientId.from(1L), CALL_ID.longValue(), false, SignalAudioManager.AudioDevice.SPEAKER_PHONE) }
+    verify { webRtcInteractor.addNewOutgoingCall(RecipientId.from(1L), CALL_ID.longValue(), false, PirtchAudioManager.AudioDevice.SPEAKER_PHONE) }
   }
 
-  private fun idleState(microphoneEnabled: Boolean, userSelectedAudioDevice: SignalAudioManager.AudioDevice? = null): WebRtcServiceState {
+  private fun idleState(microphoneEnabled: Boolean, userSelectedAudioDevice: PirtchAudioManager.AudioDevice? = null): WebRtcServiceState {
     return WebRtcServiceState(processor)
       .builder()
       .changeLocalDeviceState()

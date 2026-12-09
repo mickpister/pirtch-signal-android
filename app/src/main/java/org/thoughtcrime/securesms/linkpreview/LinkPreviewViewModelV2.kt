@@ -12,10 +12,10 @@ import io.reactivex.rxjava3.core.Flowable
 import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.disposables.Disposable
 import io.reactivex.rxjava3.kotlin.subscribeBy
-import org.signal.core.util.Debouncer
-import org.signal.core.util.Result
-import org.signal.core.util.isAbsent
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.pirtch.core.util.Debouncer
+import org.pirtch.core.util.Result
+import org.pirtch.core.util.isAbsent
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.util.delegate
 import org.thoughtcrime.securesms.util.rx.RxStore
 import java.util.Optional
@@ -35,7 +35,7 @@ class LinkPreviewViewModelV2(
     private const val LINK_PREVIEW_STATE = "link_preview_state"
   }
 
-  private var enabled = SignalStore.settings.isLinkPreviewsEnabled
+  private var enabled = PirtchStore.settings.isLinkPreviewsEnabled
   private var savedLinkPreviewState by savedStateHandle.delegate(LINK_PREVIEW_STATE) { LinkPreviewState.forNoLinks() }
   private val linkPreviewStateStore = RxStore(savedLinkPreviewState)
 
@@ -127,7 +127,7 @@ class LinkPreviewViewModelV2(
 
   fun onEnabled() {
     userCancelled = false
-    enabled = SignalStore.settings.isLinkPreviewsEnabled
+    enabled = PirtchStore.settings.isLinkPreviewsEnabled
   }
 
   fun onUserCancel() {

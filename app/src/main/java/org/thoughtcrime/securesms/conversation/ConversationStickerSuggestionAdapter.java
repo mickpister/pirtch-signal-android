@@ -12,8 +12,8 @@ import com.bumptech.glide.RequestManager;
 import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions;
 
 import org.thoughtcrime.securesms.R;
-import org.signal.core.models.database.StickerRecord;
-import org.signal.glide.decryptableuri.DecryptableUri;
+import org.pirtch.core.models.database.StickerRecord;
+import org.pirtch.glide.decryptableuri.DecryptableUri;
 
 import java.util.ArrayList;
 import java.util.List;

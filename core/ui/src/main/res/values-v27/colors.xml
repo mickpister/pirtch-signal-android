@@ -3,6 +3,6 @@
 
     <!-- Transparent on API 27+: Material's BottomSheetDialog only lays the sheet out edge-to-edge
          (and pads it for the navigation bar) when the window navigation bar color is non-opaque. -->
-    <color name="signal_bottom_sheet_navigation_bar">@android:color/transparent</color>
+    <color name="pirtch_bottom_sheet_navigation_bar">@android:color/transparent</color>
 
 </resources>

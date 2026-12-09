@@ -5,22 +5,22 @@
 
 package org.thoughtcrime.securesms.components.settings.app.account.twofactor.verify
 
-import org.signal.appsettings.twofactorverify.PasskeyAssertionParameters
-import org.signal.core.util.logging.Log
+import org.pirtch.appsettings.twofactorverify.PasskeyAssertionParameters
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.api.AccountApiV2
 import org.signal.libsignal.net.MfaNotVerifiedException
 import org.signal.libsignal.net.MfaVerificationCredential
 import org.signal.libsignal.net.RequestResult
-import org.signal.network.api.AccountApiV2
 import org.thoughtcrime.securesms.BuildConfig
 import org.thoughtcrime.securesms.megaphone.TwoFactorReminderSchedule
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.net.PirtchNetwork
 
 /**
  * The network and storage behind [TwoFactorVerifyViewModel]: the service's two-phase verification check, plus the
  * bookkeeping that decides when the reminder comes back.
  */
 class TwoFactorVerifyRepository(
-  private val api: AccountApiV2 = SignalNetwork.accountApiV2,
+  private val api: AccountApiV2 = PirtchNetwork.accountApiV2,
   private val relyingPartyId: String = BuildConfig.WEBAUTHN_RP_ID
 ) {
 

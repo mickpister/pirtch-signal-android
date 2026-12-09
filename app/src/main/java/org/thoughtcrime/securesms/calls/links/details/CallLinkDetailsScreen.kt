@@ -29,23 +29,23 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.Dividers
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Rows
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.Snackbars
-import org.signal.core.ui.rememberIsSplitPane
-import org.signal.core.util.Util
-import org.signal.core.util.concurrent.LifecycleDisposable
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.Dividers
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.Snackbars
+import org.pirtch.core.ui.rememberIsSplitPane
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.concurrent.LifecycleDisposable
 import org.signal.ringrtc.CallLinkState.Restrictions
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.calls.YouAreAlreadyInACallSnackbar.YouAreAlreadyInACallSnackbar
 import org.thoughtcrime.securesms.calls.links.CallLinks
-import org.thoughtcrime.securesms.calls.links.SignalCallRow
+import org.thoughtcrime.securesms.calls.links.PirtchCallRow
 import org.thoughtcrime.securesms.database.CallLinkTable
 import org.thoughtcrime.securesms.main.MainDetailRoute
 import org.thoughtcrime.securesms.main.MainNavigationEventSink
@@ -53,7 +53,7 @@ import org.thoughtcrime.securesms.main.MainNavigationEvents
 import org.thoughtcrime.securesms.main.MainNavigationViewModel
 import org.thoughtcrime.securesms.service.webrtc.links.CallLinkCredentials
 import org.thoughtcrime.securesms.service.webrtc.links.CallLinkRoomId
-import org.thoughtcrime.securesms.service.webrtc.links.SignalCallLinkState
+import org.thoughtcrime.securesms.service.webrtc.links.PirtchCallLinkState
 import org.thoughtcrime.securesms.sharing.v2.ShareActivity
 import org.thoughtcrime.securesms.util.CommunicationActions
 import java.time.Instant
@@ -143,11 +143,11 @@ class DefaultCallLinkDetailsCallback(
     Toast.makeText(activity, R.string.CreateCallLinkBottomSheetDialogFragment__copied_to_clipboard, Toast.LENGTH_LONG).show()
   }
 
-  override fun onShareLinkViaSignalClicked() {
+  override fun onShareLinkViaPirtchClicked() {
     activity.startActivity(
       ShareActivity.sendSimpleText(
         activity,
-        activity.getString(R.string.CreateCallLink__use_this_link_to_join_a_signal_call, CallLinks.url(viewModel.rootKeySnapshot))
+        activity.getString(R.string.CreateCallLink__use_this_link_to_join_a_pirtch_call, CallLinks.url(viewModel.rootKeySnapshot))
       )
     )
   }
@@ -182,7 +182,7 @@ interface CallLinkDetailsCallback {
   fun onEditNameClicked() = Unit
   fun onShareClicked() = Unit
   fun onCopyClicked() = Unit
-  fun onShareLinkViaSignalClicked() = Unit
+  fun onShareLinkViaPirtchClicked() = Unit
   fun onDeleteClicked() = Unit
   fun onDeleteConfirmed() = Unit
   fun onDeleteCanceled() = Unit
@@ -206,7 +206,7 @@ fun CallLinkDetailsScreen(
     },
     onNavigationClick = callback::onNavigationClicked,
     navigationIcon = if (showNavigationIcon) {
-      SignalIcons.ArrowStart.imageVector
+      PirtchIcons.ArrowStart.imageVector
     } else {
       null
     }
@@ -221,7 +221,7 @@ fun CallLinkDetailsScreen(
         .fillMaxHeight()
     ) {
       item {
-        SignalCallRow(
+        PirtchCallRow(
           callLink = state.callLink,
           callLinkPeekInfo = state.peekInfo,
           onJoinClicked = callback::onJoinClicked,
@@ -259,16 +259,16 @@ fun CallLinkDetailsScreen(
 
       item {
         Rows.TextRow(
-          text = stringResource(id = R.string.CreateCallLinkBottomSheetDialogFragment__share_link_via_signal),
-          icon = SignalIcons.Forward.imageVector,
-          onClick = callback::onShareLinkViaSignalClicked
+          text = stringResource(id = R.string.CreateCallLinkBottomSheetDialogFragment__share_link_via_pirtch),
+          icon = PirtchIcons.Forward.imageVector,
+          onClick = callback::onShareLinkViaPirtchClicked
         )
       }
 
       item {
         Rows.TextRow(
           text = stringResource(id = R.string.CreateCallLinkBottomSheetDialogFragment__copy_link),
-          icon = SignalIcons.Copy.imageVector,
+          icon = PirtchIcons.Copy.imageVector,
           onClick = callback::onCopyClicked
         )
       }
@@ -276,7 +276,7 @@ fun CallLinkDetailsScreen(
       item {
         Rows.TextRow(
           text = stringResource(id = R.string.CallLinkDetailsFragment__share_link),
-          icon = SignalIcons.Link.imageVector,
+          icon = PirtchIcons.Link.imageVector,
           onClick = callback::onShareClicked
         )
       }
@@ -285,7 +285,7 @@ fun CallLinkDetailsScreen(
         item {
           Rows.TextRow(
             text = stringResource(id = R.string.CallLinkDetailsFragment__delete_call_link),
-            icon = SignalIcons.Trash.imageVector,
+            icon = PirtchIcons.Trash.imageVector,
             foregroundTint = MaterialTheme.colorScheme.error,
             onClick = callback::onDeleteClicked
           )
@@ -340,7 +340,7 @@ private fun CallLinkDetailsScreenPreview() {
       recipientId = RecipientId.UNKNOWN,
       roomId = CallLinkRoomId.fromBytes(byteArrayOf(1, 2, 3, 4)),
       credentials = credentials,
-      state = SignalCallLinkState(
+      state = PirtchCallLinkState(
         name = "Call Name",
         revoked = false,
         restrictions = Restrictions.NONE,

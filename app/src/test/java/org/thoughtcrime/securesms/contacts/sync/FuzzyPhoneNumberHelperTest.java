@@ -3,7 +3,7 @@ package org.thoughtcrime.securesms.contacts.sync;
 import org.junit.Test;
 import org.thoughtcrime.securesms.contacts.sync.FuzzyPhoneNumberHelper.InputResult;
 import org.thoughtcrime.securesms.contacts.sync.FuzzyPhoneNumberHelper.OutputResult;
-import org.signal.core.models.ServiceId.ACI;
+import org.pirtch.core.models.ServiceId.ACI;
 
 import java.util.Arrays;
 import java.util.Collections;

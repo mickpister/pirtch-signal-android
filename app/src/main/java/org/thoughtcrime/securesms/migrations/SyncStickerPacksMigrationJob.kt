@@ -1,14 +1,14 @@
 package org.thoughtcrime.securesms.migrations
 
-import org.signal.core.database.select
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToList
-import org.signal.core.util.requireNonNullString
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.database.select
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.requireNonNullString
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.StickerTables
 import org.thoughtcrime.securesms.database.model.StickerPackId
 import org.thoughtcrime.securesms.jobmanager.Job
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
 
 /**
@@ -26,14 +26,14 @@ internal class SyncStickerPacksMigrationJob(parameters: Parameters = Parameters.
   override fun isUiBlocking(): Boolean = false
 
   override fun performMigration() {
-    if (SignalStore.account.aci == null) {
+    if (PirtchStore.account.aci == null) {
       Log.w(TAG, "Self not available yet.")
       return
     }
 
-    val packIds = SignalDatabase.stickers.getInstalledPackIds()
+    val packIds = PirtchDatabase.stickers.getInstalledPackIds()
 
-    SignalDatabase.stickers.markNeedsSync(packIds)
+    PirtchDatabase.stickers.markNeedsSync(packIds)
     StorageSyncHelper.scheduleSyncForDataChange()
   }
 

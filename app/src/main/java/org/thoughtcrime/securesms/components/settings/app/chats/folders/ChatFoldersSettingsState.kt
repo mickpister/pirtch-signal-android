@@ -1,6 +1,6 @@
 package org.thoughtcrime.securesms.components.settings.app.chats.folders
 
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.contacts.paged.ChatType
 
 /**

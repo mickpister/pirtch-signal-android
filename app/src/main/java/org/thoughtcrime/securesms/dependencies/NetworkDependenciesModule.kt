@@ -8,65 +8,65 @@ package org.thoughtcrime.securesms.dependencies
 import android.app.Application
 import okhttp3.ConnectionSpec
 import okhttp3.OkHttpClient
-import org.signal.core.util.logging.Log
-import org.signal.core.util.orNull
-import org.signal.core.util.resettableLazy
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.orNull
+import org.pirtch.core.util.resettableLazy
+import org.pirtch.network.api.AccountApiV2
+import org.pirtch.network.api.ArchiveApiV2
+import org.pirtch.network.api.AttachmentApi
+import org.pirtch.network.api.CallingApi
+import org.pirtch.network.api.CdnApi
+import org.pirtch.network.api.CdsApi
+import org.pirtch.network.api.CertificateApi
+import org.pirtch.network.api.KeysApiV2
+import org.pirtch.network.api.LinkDeviceApi
+import org.pirtch.network.api.MessageApiV2
+import org.pirtch.network.api.PaymentsApi
+import org.pirtch.network.api.ProfileApi
+import org.pirtch.network.api.ProvisioningApi
+import org.pirtch.network.api.RateLimitChallengeApi
+import org.pirtch.network.api.RegistrationApiV2
+import org.pirtch.network.api.RemoteConfigApi
+import org.pirtch.network.api.SvrBApi
+import org.pirtch.network.api.UsernameApi
+import org.pirtch.network.config.NetworkProxyState
+import org.pirtch.network.config.TrustStore
+import org.pirtch.network.rest.PirtchRestClient
+import org.pirtch.network.service.ArchiveService
+import org.pirtch.network.service.CdnService
+import org.pirtch.network.service.MessageService
+import org.pirtch.network.service.StorageServiceService
+import org.pirtch.network.service.TwoFactorMethodService
+import org.pirtch.network.service.UsernameService
+import org.pirtch.network.util.Tls12SocketFactory
+import org.pirtch.network.util.TlsProxySocketFactory
 import org.signal.libsignal.net.Network
 import org.signal.libsignal.zkgroup.receipts.ClientZkReceiptOperations
-import org.signal.network.api.AccountApiV2
-import org.signal.network.api.ArchiveApiV2
-import org.signal.network.api.AttachmentApi
-import org.signal.network.api.CallingApi
-import org.signal.network.api.CdnApi
-import org.signal.network.api.CdsApi
-import org.signal.network.api.CertificateApi
-import org.signal.network.api.KeysApiV2
-import org.signal.network.api.LinkDeviceApi
-import org.signal.network.api.MessageApiV2
-import org.signal.network.api.PaymentsApi
-import org.signal.network.api.ProfileApi
-import org.signal.network.api.ProvisioningApi
-import org.signal.network.api.RateLimitChallengeApi
-import org.signal.network.api.RegistrationApiV2
-import org.signal.network.api.RemoteConfigApi
-import org.signal.network.api.SvrBApi
-import org.signal.network.api.UsernameApi
-import org.signal.network.config.NetworkProxyState
-import org.signal.network.config.TrustStore
-import org.signal.network.rest.SignalRestClient
-import org.signal.network.service.ArchiveService
-import org.signal.network.service.CdnService
-import org.signal.network.service.MessageService
-import org.signal.network.service.StorageServiceService
-import org.signal.network.service.TwoFactorMethodService
-import org.signal.network.service.UsernameService
-import org.signal.network.util.Tls12SocketFactory
-import org.signal.network.util.TlsProxySocketFactory
-import org.thoughtcrime.securesms.crypto.storage.SignalServiceDataStoreImpl
+import org.thoughtcrime.securesms.crypto.storage.PirtchServiceDataStoreImpl
 import org.thoughtcrime.securesms.groups.GroupsV2Authorization
 import org.thoughtcrime.securesms.groups.GroupsV2AuthorizationMemoryValueCache
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.messages.IncomingMessageObserver
 import org.thoughtcrime.securesms.payments.Payments
-import org.thoughtcrime.securesms.push.SignalServiceNetworkAccess
-import org.thoughtcrime.securesms.push.SignalServiceTrustStore
-import org.whispersystems.signalservice.api.SignalServiceAccountManager
-import org.whispersystems.signalservice.api.SignalServiceMessageReceiver
-import org.whispersystems.signalservice.api.SignalServiceMessageSender
-import org.whispersystems.signalservice.api.account.AccountApi
-import org.whispersystems.signalservice.api.donations.DonationsApi
-import org.whispersystems.signalservice.api.groupsv2.GroupsV2Operations
-import org.whispersystems.signalservice.api.keys.KeysApi
-import org.whispersystems.signalservice.api.message.MessageApi
-import org.whispersystems.signalservice.api.registration.RegistrationApi
-import org.whispersystems.signalservice.api.services.DonationsService
-import org.whispersystems.signalservice.api.services.ProfileService
-import org.whispersystems.signalservice.api.storage.StorageServiceApi
-import org.whispersystems.signalservice.api.websocket.SignalWebSocket
-import org.whispersystems.signalservice.api.websocket.WebSocketUnavailableException
-import org.whispersystems.signalservice.internal.push.PushServiceSocket
-import org.whispersystems.signalservice.internal.util.BlacklistingTrustManager
-import org.whispersystems.signalservice.internal.util.Util
+import org.thoughtcrime.securesms.push.PirtchServiceNetworkAccess
+import org.thoughtcrime.securesms.push.PirtchServiceTrustStore
+import org.whispersystems.pirtchservice.api.PirtchServiceAccountManager
+import org.whispersystems.pirtchservice.api.PirtchServiceMessageReceiver
+import org.whispersystems.pirtchservice.api.PirtchServiceMessageSender
+import org.whispersystems.pirtchservice.api.account.AccountApi
+import org.whispersystems.pirtchservice.api.donations.DonationsApi
+import org.whispersystems.pirtchservice.api.groupsv2.GroupsV2Operations
+import org.whispersystems.pirtchservice.api.keys.KeysApi
+import org.whispersystems.pirtchservice.api.message.MessageApi
+import org.whispersystems.pirtchservice.api.registration.RegistrationApi
+import org.whispersystems.pirtchservice.api.services.DonationsService
+import org.whispersystems.pirtchservice.api.services.ProfileService
+import org.whispersystems.pirtchservice.api.storage.StorageServiceApi
+import org.whispersystems.pirtchservice.api.websocket.PirtchWebSocket
+import org.whispersystems.pirtchservice.api.websocket.WebSocketUnavailableException
+import org.whispersystems.pirtchservice.internal.push.PushServiceSocket
+import org.whispersystems.pirtchservice.internal.util.BlacklistingTrustManager
+import org.whispersystems.pirtchservice.internal.util.Util
 import java.security.KeyManagementException
 import java.security.NoSuchAlgorithmException
 import java.util.function.Supplier
@@ -80,8 +80,8 @@ import javax.net.ssl.X509TrustManager
 class NetworkDependenciesModule(
   private val application: Application,
   private val provider: AppDependencies.Provider,
-  private val authWebSocket: SignalWebSocket.AuthenticatedWebSocket,
-  private val unauthWebSocket: SignalWebSocket.UnauthenticatedWebSocket,
+  private val authWebSocket: PirtchWebSocket.AuthenticatedWebSocket,
+  private val unauthWebSocket: PirtchWebSocket.UnauthenticatedWebSocket,
   private val libsignalNetworkSupplier: Supplier<Network>
 ) {
 
@@ -89,19 +89,19 @@ class NetworkDependenciesModule(
     private val TAG = "NetworkDependencies"
   }
 
-  val signalServiceNetworkAccess: SignalServiceNetworkAccess by lazy {
-    provider.provideSignalServiceNetworkAccess()
+  val pirtchServiceNetworkAccess: PirtchServiceNetworkAccess by lazy {
+    provider.providePirtchServiceNetworkAccess()
   }
 
   private val _protocolStore = resettableLazy {
     provider.provideProtocolStore()
   }
-  val protocolStore: SignalServiceDataStoreImpl by _protocolStore
+  val protocolStore: PirtchServiceDataStoreImpl by _protocolStore
 
-  private val _signalServiceMessageSender = resettableLazy {
-    provider.provideSignalServiceMessageSender(protocolStore, pushServiceSocket, messageApi, keysApi, cdnService)
+  private val _pirtchServiceMessageSender = resettableLazy {
+    provider.providePirtchServiceMessageSender(protocolStore, pushServiceSocket, messageApi, keysApi, cdnService)
   }
-  val signalServiceMessageSender: SignalServiceMessageSender by _signalServiceMessageSender
+  val pirtchServiceMessageSender: PirtchServiceMessageSender by _pirtchServiceMessageSender
 
   val messageApiV2: MessageApiV2 by lazy { provider.provideMessageApiV2(authWebSocket, unauthWebSocket) }
 
@@ -114,13 +114,13 @@ class NetworkDependenciesModule(
   }
 
   val pushServiceSocket: PushServiceSocket by lazy {
-    provider.providePushServiceSocket(signalServiceNetworkAccess.getConfiguration(), signalServiceNetworkAccess.uncensoredConfiguration, ::preferDirectRoute, groupsV2Operations)
+    provider.providePushServiceSocket(pirtchServiceNetworkAccess.getConfiguration(), pirtchServiceNetworkAccess.uncensoredConfiguration, ::preferDirectRoute, groupsV2Operations)
   }
 
-  private val _signalRestClient = lazy {
-    provider.provideSignalRestClient(signalServiceNetworkAccess.getConfiguration(), signalServiceNetworkAccess.uncensoredConfiguration, ::preferDirectRoute)
+  private val _pirtchRestClient = lazy {
+    provider.providePirtchRestClient(pirtchServiceNetworkAccess.getConfiguration(), pirtchServiceNetworkAccess.uncensoredConfiguration, ::preferDirectRoute)
   }
-  val signalRestClient: SignalRestClient by _signalRestClient
+  val pirtchRestClient: PirtchRestClient by _pirtchRestClient
 
   /**
    * Whether CDN and storage requests should go direct even with censorship circumvention enabled. A direct chat connection
@@ -128,30 +128,30 @@ class NetworkDependenciesModule(
    */
   private fun preferDirectRoute(): Boolean {
     return (authWebSocket.isConnectedDirectly || unauthWebSocket.isConnectedDirectly) &&
-      !signalServiceNetworkAccess.hasRecentDirectTransportFailure()
+      !pirtchServiceNetworkAccess.hasRecentDirectTransportFailure()
   }
 
-  val signalServiceAccountManager: SignalServiceAccountManager by lazy {
-    provider.provideSignalServiceAccountManager(authWebSocket, accountApi, pushServiceSocket, cdnService, groupsV2Operations)
+  val pirtchServiceAccountManager: PirtchServiceAccountManager by lazy {
+    provider.providePirtchServiceAccountManager(authWebSocket, accountApi, pushServiceSocket, cdnService, groupsV2Operations)
   }
 
   val networkProxyState: NetworkProxyState = NetworkProxyState()
 
   val groupsV2Authorization: GroupsV2Authorization by lazy {
-    val authCache: GroupsV2Authorization.ValueCache = GroupsV2AuthorizationMemoryValueCache(SignalStore.groupsV2AciAuthorizationCache)
-    GroupsV2Authorization(signalServiceAccountManager.groupsV2Api, authCache)
+    val authCache: GroupsV2Authorization.ValueCache = GroupsV2AuthorizationMemoryValueCache(PirtchStore.groupsV2AciAuthorizationCache)
+    GroupsV2Authorization(pirtchServiceAccountManager.groupsV2Api, authCache)
   }
 
   val groupsV2Operations: GroupsV2Operations by lazy {
-    provider.provideGroupsV2Operations(signalServiceNetworkAccess.getConfiguration())
+    provider.provideGroupsV2Operations(pirtchServiceNetworkAccess.getConfiguration())
   }
 
   val clientZkReceiptOperations: ClientZkReceiptOperations by lazy {
-    provider.provideClientZkReceiptOperations(signalServiceNetworkAccess.getConfiguration())
+    provider.provideClientZkReceiptOperations(pirtchServiceNetworkAccess.getConfiguration())
   }
 
-  val signalServiceMessageReceiver: SignalServiceMessageReceiver by lazy {
-    provider.provideSignalServiceMessageReceiver(pushServiceSocket)
+  val pirtchServiceMessageReceiver: PirtchServiceMessageReceiver by lazy {
+    provider.providePirtchServiceMessageReceiver(pushServiceSocket)
   }
 
   val payments: Payments by lazy {
@@ -166,7 +166,7 @@ class NetworkDependenciesModule(
     provider.provideDonationsService(donationsApi)
   }
 
-  val archiveApiV2: ArchiveApiV2 by lazy { provider.provideArchiveApiV2(authWebSocket, unauthWebSocket, signalServiceNetworkAccess.getConfiguration()) }
+  val archiveApiV2: ArchiveApiV2 by lazy { provider.provideArchiveApiV2(authWebSocket, unauthWebSocket, pirtchServiceNetworkAccess.getConfiguration()) }
 
   val archiveService: ArchiveService by lazy { provider.provideArchiveService(archiveApiV2) }
 
@@ -178,7 +178,7 @@ class NetworkDependenciesModule(
     provider.provideAttachmentApi(authWebSocket)
   }
 
-  val cdnApi: CdnApi by lazy { provider.provideCdnApi(signalRestClient) }
+  val cdnApi: CdnApi by lazy { provider.provideCdnApi(pirtchRestClient) }
 
   val cdnService: CdnService by lazy { provider.provideCdnService(cdnApi, attachmentApi) }
 
@@ -190,7 +190,7 @@ class NetworkDependenciesModule(
     provider.provideRegistrationApi(pushServiceSocket)
   }
 
-  val registrationApiV2: RegistrationApiV2 by lazy { provider.provideRegistrationApiV2(signalRestClient) }
+  val registrationApiV2: RegistrationApiV2 by lazy { provider.provideRegistrationApiV2(pirtchRestClient) }
 
   val storageServiceApi: StorageServiceApi by lazy {
     provider.provideStorageServiceApi(authWebSocket, pushServiceSocket)
@@ -266,11 +266,11 @@ class NetworkDependenciesModule(
     provider.provideOkHttpClient()
   }
 
-  val signalOkHttpClient: OkHttpClient by lazy {
+  val pirtchOkHttpClient: OkHttpClient by lazy {
     try {
       val baseClient = okHttpClient
       val sslContext = SSLContext.getInstance("TLS")
-      val trustStore: TrustStore = SignalServiceTrustStore(application)
+      val trustStore: TrustStore = PirtchServiceTrustStore(application)
       val trustManagers = BlacklistingTrustManager.createFor(trustStore)
 
       sslContext.init(null, trustManagers, null)
@@ -279,9 +279,9 @@ class NetworkDependenciesModule(
         .sslSocketFactory(Tls12SocketFactory(sslContext.socketFactory), trustManagers[0] as X509TrustManager)
         .connectionSpecs(Util.immutableList(ConnectionSpec.RESTRICTED_TLS))
 
-      val proxy = signalServiceNetworkAccess.getConfiguration().signalProxy.orNull()
+      val proxy = pirtchServiceNetworkAccess.getConfiguration().pirtchProxy.orNull()
       if (proxy != null) {
-        builder.socketFactory(TlsProxySocketFactory(proxy.host, proxy.port, signalServiceNetworkAccess.getConfiguration().dns))
+        builder.socketFactory(TlsProxySocketFactory(proxy.host, proxy.port, pirtchServiceNetworkAccess.getConfiguration().dns))
       }
 
       builder.build()
@@ -295,11 +295,11 @@ class NetworkDependenciesModule(
   fun closeConnections() {
     Log.i(TAG, "Closing connections.")
     incomingMessageObserver.terminate()
-    if (_signalServiceMessageSender.isInitialized()) {
-      signalServiceMessageSender.cancelInFlightRequests()
+    if (_pirtchServiceMessageSender.isInitialized()) {
+      pirtchServiceMessageSender.cancelInFlightRequests()
     }
-    if (_signalRestClient.isInitialized()) {
-      signalRestClient.cancelInFlightRequests()
+    if (_pirtchRestClient.isInitialized()) {
+      pirtchRestClient.cancelInFlightRequests()
     }
     unauthWebSocket.disconnect()
   }
@@ -322,6 +322,6 @@ class NetworkDependenciesModule(
 
   fun resetProtocolStores() {
     _protocolStore.reset()
-    _signalServiceMessageSender.reset()
+    _pirtchServiceMessageSender.reset()
   }
 }

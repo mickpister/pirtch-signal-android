@@ -5,8 +5,8 @@
 
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.MessageId
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
@@ -47,11 +47,11 @@ class RetryPendingSendsJob private constructor(parameters: Parameters) : Job(par
   override fun getFactoryKey(): String = KEY
 
   override fun run(): Result {
-    SignalDatabase.messages.getRecentPendingMessages().use { reader ->
+    PirtchDatabase.messages.getRecentPendingMessages().use { reader ->
       reader.forEach { message ->
-        val threadRecipient = SignalDatabase.threads.getRecipientForThreadId(message.threadId)
+        val threadRecipient = PirtchDatabase.threads.getRecipientForThreadId(message.threadId)
         if (threadRecipient != null) {
-          val hasMedia = SignalDatabase.attachments.getAttachmentsForMessage(message.id).isNotEmpty()
+          val hasMedia = PirtchDatabase.attachments.getAttachmentsForMessage(message.id).isNotEmpty()
           Log.d(TAG, "[${message.dateSent}] Found pending message MessageId::${message.id}, enqueueing second check job")
           AppDependencies.jobManager.add(RetryPendingSendSecondCheckJob(MessageId(message.id), threadRecipient, hasMedia))
         }

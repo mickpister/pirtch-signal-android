@@ -12,7 +12,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Changes our PNI prekey stores to use a constant indicating it's for a PNI rather than the specific PNI.
  */
 @Suppress("ClassName")
-object V219_PniPreKeyStores : SignalDatabaseMigration {
+object V219_PniPreKeyStores : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL(
       """

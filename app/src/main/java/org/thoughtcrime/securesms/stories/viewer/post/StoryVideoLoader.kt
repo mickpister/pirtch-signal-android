@@ -2,8 +2,8 @@ package org.thoughtcrime.securesms.stories.viewer.post
 
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
-import org.signal.core.util.logging.Log
-import org.signal.video.VideoPlayer
+import org.pirtch.core.util.logging.Log
+import org.pirtch.video.VideoPlayer
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 
 /**

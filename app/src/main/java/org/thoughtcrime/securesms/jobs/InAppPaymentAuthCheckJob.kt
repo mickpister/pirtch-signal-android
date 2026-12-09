@@ -6,33 +6,33 @@
 package org.thoughtcrime.securesms.jobs
 
 import androidx.annotation.VisibleForTesting
-import org.signal.core.util.logging.Log
-import org.signal.core.util.money.FiatMoney
-import org.signal.donations.InAppPaymentType
-import org.signal.donations.PaymentSourceType
-import org.signal.donations.StripeApi
-import org.signal.donations.StripeIntentAccessor
-import org.signal.donations.json.StripeIntentStatus
-import org.signal.donations.json.StripePaymentIntent
-import org.signal.donations.json.StripeSetupIntent
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.money.FiatMoney
+import org.pirtch.donations.InAppPaymentType
+import org.pirtch.donations.PaymentSourceType
+import org.pirtch.donations.StripeApi
+import org.pirtch.donations.StripeIntentAccessor
+import org.pirtch.donations.json.StripeIntentStatus
+import org.pirtch.donations.json.StripePaymentIntent
+import org.pirtch.donations.json.StripeSetupIntent
 import org.signal.libsignal.net.RequestResult
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository.requireSubscriberType
 import org.thoughtcrime.securesms.components.settings.app.subscription.RecurringInAppPaymentRepository
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.subscription.LevelUpdate
 import org.thoughtcrime.securesms.subscription.LevelUpdateOperation
 import org.thoughtcrime.securesms.util.Environment
-import org.whispersystems.signalservice.api.successOrThrow
-import org.whispersystems.signalservice.internal.ServiceResponse
+import org.whispersystems.pirtchservice.api.successOrThrow
+import org.whispersystems.pirtchservice.internal.ServiceResponse
 import kotlin.concurrent.withLock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
@@ -63,7 +63,7 @@ class InAppPaymentAuthCheckJob private constructor(parameters: Parameters) : Bas
 
     @JvmStatic
     fun enqueueIfNeeded() {
-      if (SignalDatabase.inAppPayments.hasWaitingForAuth()) {
+      if (PirtchDatabase.inAppPayments.hasWaitingForAuth()) {
         AppDependencies.jobManager.add(InAppPaymentAuthCheckJob())
       }
     }
@@ -76,7 +76,7 @@ class InAppPaymentAuthCheckJob private constructor(parameters: Parameters) : Bas
   override fun getFactoryKey(): String = KEY
 
   override fun onFailure() {
-    SignalDatabase.inAppPayments.getAllWaitingForAuth()
+    PirtchDatabase.inAppPayments.getAllWaitingForAuth()
       .filter { it.data.waitForAuth?.checkedVerification == true && it.isOlderThan(LIFESPAN) }
       .forEach {
         Log.w(TAG, "InAppPayment::${it.id.serialize()} still unresolved after $LIFESPAN. Marking as failed.", true)
@@ -87,7 +87,7 @@ class InAppPaymentAuthCheckJob private constructor(parameters: Parameters) : Bas
   override fun onRun() {
     migrateLegacyData()
 
-    val unauthorizedInAppPayments = SignalDatabase.inAppPayments.getAllWaitingForAuth()
+    val unauthorizedInAppPayments = PirtchDatabase.inAppPayments.getAllWaitingForAuth()
     Log.i(TAG, "Found ${unauthorizedInAppPayments.size} payments awaiting authorization.", true)
 
     var hasRetry = false
@@ -130,11 +130,11 @@ class InAppPaymentAuthCheckJob private constructor(parameters: Parameters) : Bas
   }
 
   private fun migrateLegacyData() {
-    val pending3DSData = SignalStore.inAppPayments.consumePending3DSData()
+    val pending3DSData = PirtchStore.inAppPayments.consumePending3DSData()
     if (pending3DSData != null) {
       Log.i(TAG, "Found legacy data. Performing migration.", true)
 
-      SignalDatabase.inAppPayments.insert(
+      PirtchDatabase.inAppPayments.insert(
         type = pending3DSData.inAppPayment.type,
         state = InAppPaymentTable.State.WAITING_FOR_AUTHORIZATION,
         subscriberId = if (pending3DSData.inAppPayment.type == InAppPaymentType.RECURRING_DONATION) {
@@ -176,7 +176,7 @@ class InAppPaymentAuthCheckJob private constructor(parameters: Parameters) : Bas
     }
 
     Log.i(TAG, "Verified payment. Updating InAppPayment::${inAppPayment.id.serialize()}")
-    SignalDatabase.inAppPayments.update(
+    PirtchDatabase.inAppPayments.update(
       inAppPayment = inAppPayment.copy(
         state = InAppPaymentTable.State.PENDING,
         data = inAppPayment.data.newBuilder().redemption(
@@ -189,7 +189,7 @@ class InAppPaymentAuthCheckJob private constructor(parameters: Parameters) : Bas
     )
 
     Log.i(TAG, "Enqueuing job chain.")
-    val updatedPayment = SignalDatabase.inAppPayments.getById(inAppPayment.id)
+    val updatedPayment = PirtchDatabase.inAppPayments.getById(inAppPayment.id)
     InAppPaymentOneTimeContextJob.createJobChain(updatedPayment!!, isFromAuthCheck = true).enqueue()
     return CheckResult.Success(Unit)
   }
@@ -235,7 +235,7 @@ class InAppPaymentAuthCheckJob private constructor(parameters: Parameters) : Bas
     if (subscriber.subscriberId != inAppPayment.subscriberId) {
       Log.w(TAG, "Found an old subscription with a subscriber id mismatch. Dropping.", true)
 
-      SignalDatabase.inAppPayments.update(
+      PirtchDatabase.inAppPayments.update(
         inAppPayment = inAppPayment.copy(
           state = InAppPaymentTable.State.END,
           notified = true,
@@ -250,9 +250,9 @@ class InAppPaymentAuthCheckJob private constructor(parameters: Parameters) : Bas
 
     Log.i(TAG, "Setting default payment method...", true)
     val setPaymentMethodResponse = if (inAppPayment.data.paymentMethodType == InAppPaymentData.PaymentMethodType.IDEAL) {
-      SignalNetwork.donationsService.setDefaultIdealPaymentMethod(subscriber.subscriberId, stripeSetupIntent.id)
+      PirtchNetwork.donationsService.setDefaultIdealPaymentMethod(subscriber.subscriberId, stripeSetupIntent.id)
     } else {
-      SignalNetwork.donationsService.setDefaultStripePaymentMethod(subscriber.subscriberId, stripeSetupIntent.paymentMethodId)
+      PirtchNetwork.donationsService.setDefaultStripePaymentMethod(subscriber.subscriberId, stripeSetupIntent.paymentMethodId)
     }
 
     when (val result = checkResult(setPaymentMethodResponse)) {
@@ -261,9 +261,9 @@ class InAppPaymentAuthCheckJob private constructor(parameters: Parameters) : Bas
       else -> Unit
     }
 
-    Log.d(TAG, "Set default payment method via Signal service.", true)
+    Log.d(TAG, "Set default payment method via Pirtch service.", true)
 
-    SignalDatabase.inAppPaymentSubscribers.setPaymentMethod(subscriber.subscriberId, inAppPayment.data.paymentMethodType)
+    PirtchDatabase.inAppPaymentSubscribers.setPaymentMethod(subscriber.subscriberId, inAppPayment.data.paymentMethodType)
 
     Log.d(TAG, "Wrote default payment method to subscriber database entry.", true)
 
@@ -273,7 +273,7 @@ class InAppPaymentAuthCheckJob private constructor(parameters: Parameters) : Bas
       val updateOperation: LevelUpdateOperation = RecurringInAppPaymentRepository.getOrCreateLevelUpdateOperation(TAG, level)
       Log.d(TAG, "Attempting to set user subscription level to $level", true)
 
-      val updateLevelResponse = SignalNetwork.donationsService.updateSubscriptionLevel(
+      val updateLevelResponse = PirtchNetwork.donationsService.updateSubscriptionLevel(
         subscriber.subscriberId,
         level,
         subscriber.currency!!.currencyCode,
@@ -283,7 +283,7 @@ class InAppPaymentAuthCheckJob private constructor(parameters: Parameters) : Bas
 
       val updateLevelResult = checkResult(updateLevelResponse)
       if (updateLevelResult is CheckResult.Failure) {
-        SignalStore.inAppPayments.clearLevelOperations()
+        PirtchStore.inAppPayments.clearLevelOperations()
         return CheckResult.Failure(updateLevelResult.errorData)
       }
 
@@ -294,7 +294,7 @@ class InAppPaymentAuthCheckJob private constructor(parameters: Parameters) : Bas
       if (updateLevelResponse.status in listOf(200, 204)) {
         Log.d(TAG, "Successfully set user subscription to level $level with response code ${updateLevelResponse.status}", true)
         RecurringInAppPaymentRepository.onSubscriptionLevelSet(subscriber.type)
-        SignalDatabase.inAppPayments.update(
+        PirtchDatabase.inAppPayments.update(
           inAppPayment = inAppPayment.copy(
             state = InAppPaymentTable.State.PENDING,
             data = inAppPayment.data.newBuilder().redemption(
@@ -306,7 +306,7 @@ class InAppPaymentAuthCheckJob private constructor(parameters: Parameters) : Bas
         )
 
         Log.d(TAG, "Reading fresh InAppPayment and enqueueing redemption chain.")
-        with(SignalDatabase.inAppPayments.getById(inAppPayment.id)!!) {
+        with(PirtchDatabase.inAppPayments.getById(inAppPayment.id)!!) {
           InAppPaymentRecurringContextJob.createJobChain(this).enqueue()
         }
 
@@ -361,7 +361,7 @@ class InAppPaymentAuthCheckJob private constructor(parameters: Parameters) : Bas
   }
 
   private fun markFailed(inAppPayment: InAppPaymentTable.InAppPayment, errorData: String?) {
-    SignalDatabase.inAppPayments.update(
+    PirtchDatabase.inAppPayments.update(
       inAppPayment = inAppPayment.copy(
         state = InAppPaymentTable.State.END,
         notified = true,
@@ -394,8 +394,8 @@ class InAppPaymentAuthCheckJob private constructor(parameters: Parameters) : Bas
   }
 
   private fun markChecked(inAppPayment: InAppPaymentTable.InAppPayment) {
-    val fresh = SignalDatabase.inAppPayments.getById(inAppPayment.id)
-    SignalDatabase.inAppPayments.update(
+    val fresh = PirtchDatabase.inAppPayments.getById(inAppPayment.id)
+    PirtchDatabase.inAppPayments.update(
       inAppPayment = fresh!!.copy(
         data = fresh.data.copy(
           waitForAuth = fresh.data.waitForAuth!!.copy(

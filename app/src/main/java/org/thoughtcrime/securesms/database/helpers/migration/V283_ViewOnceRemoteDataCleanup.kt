@@ -11,7 +11,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
 /**
  * We were unnecessarily holding on to some attachment download data for viewed view-once messages that we don't need to hold onto.
  */
-object V283_ViewOnceRemoteDataCleanup : SignalDatabaseMigration {
+object V283_ViewOnceRemoteDataCleanup : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL(
       """

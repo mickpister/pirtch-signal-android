@@ -41,19 +41,19 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import kotlinx.collections.immutable.persistentHashMapOf
 import kotlinx.coroutines.launch
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.BottomSheetUtil
-import org.signal.core.ui.compose.ComposeFragment
-import org.signal.core.ui.compose.LocalFragmentManager
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.ui.rememberIsSplitPane
-import org.signal.core.ui.util.ViewUtil
-import org.signal.core.ui.viewModel
-import org.signal.core.util.concurrent.LifecycleDisposable
-import org.signal.core.util.getParcelableArrayListCompat
-import org.signal.core.util.getParcelableCompat
-import org.signal.core.util.logging.Log
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.BottomSheetUtil
+import org.pirtch.core.ui.compose.ComposeFragment
+import org.pirtch.core.ui.compose.LocalFragmentManager
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.ui.rememberIsSplitPane
+import org.pirtch.core.ui.util.ViewUtil
+import org.pirtch.core.ui.viewModel
+import org.pirtch.core.util.concurrent.LifecycleDisposable
+import org.pirtch.core.util.getParcelableArrayListCompat
+import org.pirtch.core.util.getParcelableCompat
+import org.pirtch.core.util.logging.Log
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.TooltipPopup
 import org.thoughtcrime.securesms.components.WrapperDialogFragment
@@ -67,7 +67,7 @@ import org.thoughtcrime.securesms.contacts.paged.ContactSearchState
 import org.thoughtcrime.securesms.contacts.paged.ContactSearchViewModel
 import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.database.model.IdentityRecord
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.mediasend.v2.stories.ChooseGroupStoryBottomSheet
 import org.thoughtcrime.securesms.mediasend.v2.stories.ChooseStoryTypeBottomSheet
 import org.thoughtcrime.securesms.recipients.Recipient
@@ -322,7 +322,7 @@ class MultiselectForwardFragment :
       setContent {
         val state by viewModel.bottomBarState.collectAsStateWithLifecycle()
 
-        SignalTheme {
+        PirtchTheme {
           MultiselectForwardBottomBarSurface(
             isSplitPane = false,
             state = state,
@@ -345,7 +345,7 @@ class MultiselectForwardFragment :
   }
 
   private fun displayFirstSendConfirmation() {
-    SignalStore.tooltips.markMultiForwardDialogSeen()
+    PirtchStore.tooltips.markMultiForwardDialogSeen()
 
     val messageCount = getMessageCount()
 
@@ -540,7 +540,7 @@ class MultiselectForwardFragment :
   }
 
   override fun onGroupStoryClicked() {
-    if (SignalStore.story.userHasSeenGroupStoryEducationSheet) {
+    if (PirtchStore.story.userHasSeenGroupStoryEducationSheet) {
       onGroupStoryEducationSheetNext()
     } else {
       GroupStoryEducationSheet().show(childFragmentManager, GroupStoryEducationSheet.KEY)

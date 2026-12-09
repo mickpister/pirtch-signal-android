@@ -1,9 +1,9 @@
 package org.thoughtcrime.securesms.database
 
 import android.database.Cursor
-import org.signal.core.util.requireInt
-import org.signal.core.util.requireLong
-import org.signal.spinner.ColumnTransformer
+import org.pirtch.core.util.requireInt
+import org.pirtch.core.util.requireLong
+import org.pirtch.spinner.ColumnTransformer
 
 /**
  * Transforms enum integers for [CollapsedState] into a human readable state

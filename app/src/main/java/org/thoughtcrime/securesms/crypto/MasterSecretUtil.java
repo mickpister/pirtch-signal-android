@@ -24,13 +24,13 @@ import android.text.TextUtils;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.signal.libsignal.protocol.InvalidKeyException;
 import org.signal.libsignal.protocol.ecc.ECKeyPair;
 import org.signal.libsignal.protocol.ecc.ECPrivateKey;
 import org.signal.libsignal.protocol.ecc.ECPublicKey;
-import org.signal.core.util.Base64;
-import org.signal.core.util.Util;
+import org.pirtch.core.util.Base64;
+import org.pirtch.core.util.Util;
 
 import java.io.IOException;
 import java.security.GeneralSecurityException;

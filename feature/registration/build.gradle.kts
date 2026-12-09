@@ -1,5 +1,5 @@
 plugins {
-  id("signal-library")
+  id("pirtch-library")
   id("kotlin-parcelize")
   id("com.squareup.wire")
   alias(libs.plugins.compose.compiler)
@@ -7,7 +7,7 @@ plugins {
 }
 
 android {
-  namespace = "org.signal.registration"
+  namespace = "org.pirtch.registration"
 
   buildFeatures {
     compose = true
@@ -61,7 +61,7 @@ dependencies {
   implementation(project(":lib:device-transfer"))
   implementation(project(":lib:locale"))
   implementation(project(":lib:password-manager"))
-  implementation(project(":lib:signal-login"))
+  implementation(project(":lib:pirtch-login"))
   implementation(project(":lib:ui-components"))
   implementation(libs.libsignal.android)
 

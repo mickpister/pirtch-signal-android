@@ -8,7 +8,7 @@ package org.thoughtcrime.securesms.calls.links
 import org.junit.Assert.assertNull
 import org.junit.BeforeClass
 import org.junit.Test
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.testutil.EmptyLogger
 
 /**

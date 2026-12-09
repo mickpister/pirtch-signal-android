@@ -39,15 +39,15 @@ import androidx.fragment.app.setFragmentResult
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.fragment.findNavController
-import org.signal.core.ui.compose.ComposeFragment
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.Dividers
-import org.signal.core.ui.compose.LocalFragmentManager
-import org.signal.core.ui.compose.Rows
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.util.logging.Log
-import org.signal.core.util.requireParcelableCompat
-import org.signal.remoteconfig.SelectionLimits
+import org.pirtch.core.ui.compose.ComposeFragment
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.Dividers
+import org.pirtch.core.ui.compose.LocalFragmentManager
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.requireParcelableCompat
+import org.pirtch.remoteconfig.SelectionLimits
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.contacts.paged.ArbitraryRepository
 import org.thoughtcrime.securesms.contacts.paged.ContactSearch
@@ -282,7 +282,7 @@ fun MemberSearchScreen(
         navigationIcon = {
           IconButton(onClick = { onBackPressedDispatcher?.onBackPressed() }) {
             Icon(
-              imageVector = SignalIcons.ArrowStart.imageVector,
+              imageVector = PirtchIcons.ArrowStart.imageVector,
               contentDescription = stringResource(R.string.DSLSettingsToolbar__navigate_up)
             )
           }
@@ -331,7 +331,7 @@ private fun MemberSearchContent(
         text = { Text(text = stringResource(R.string.AddMembersActivity__add_members)) },
         icon = {
           Icon(
-            imageVector = ImageVector.vectorResource(org.signal.core.ui.R.drawable.symbol_plus_24),
+            imageVector = ImageVector.vectorResource(org.pirtch.core.ui.R.drawable.symbol_plus_24),
             tint = MaterialTheme.colorScheme.onSurface,
             contentDescription = null,
             modifier = Modifier
@@ -349,7 +349,7 @@ private fun MemberSearchContent(
         text = { Text(text = stringResource(R.string.MemberSearchFragment__invite_via)) },
         icon = {
           Icon(
-            imageVector = ImageVector.vectorResource(org.signal.core.ui.R.drawable.symbol_link_24),
+            imageVector = ImageVector.vectorResource(org.pirtch.core.ui.R.drawable.symbol_link_24),
             tint = MaterialTheme.colorScheme.onSurface,
             contentDescription = null,
             modifier = Modifier

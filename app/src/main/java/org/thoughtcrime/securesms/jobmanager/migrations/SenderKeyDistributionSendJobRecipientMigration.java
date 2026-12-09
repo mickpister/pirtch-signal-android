@@ -3,10 +3,10 @@ package org.thoughtcrime.securesms.jobmanager.migrations;
 import androidx.annotation.NonNull;
 import androidx.annotation.VisibleForTesting;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.database.GroupTable;
 import org.thoughtcrime.securesms.database.model.GroupRecord;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.groups.GroupId;
 import org.thoughtcrime.securesms.jobmanager.JsonJobData;
 import org.thoughtcrime.securesms.jobmanager.JobMigration;
@@ -25,7 +25,7 @@ public class SenderKeyDistributionSendJobRecipientMigration extends JobMigration
   private final GroupTable groupDatabase;
 
   public SenderKeyDistributionSendJobRecipientMigration() {
-    this(SignalDatabase.groups());
+    this(PirtchDatabase.groups());
   }
 
   @VisibleForTesting

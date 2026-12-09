@@ -17,9 +17,9 @@ import androidx.annotation.Px
 import androidx.annotation.UiThread
 import androidx.core.os.bundleOf
 import com.bumptech.glide.RequestManager
-import org.signal.core.ui.view.Stub
-import org.signal.core.util.dp
-import org.signal.core.util.getParcelableCompat
+import org.pirtch.core.ui.view.Stub
+import org.pirtch.core.util.dp
+import org.pirtch.core.util.getParcelableCompat
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.mms.Slide
 import org.thoughtcrime.securesms.mms.SlideClickListener

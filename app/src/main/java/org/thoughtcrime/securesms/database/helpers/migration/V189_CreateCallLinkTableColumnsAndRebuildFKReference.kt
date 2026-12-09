@@ -13,7 +13,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * At this point, there should be no records in the call link database.
  */
 @Suppress("ClassName")
-object V189_CreateCallLinkTableColumnsAndRebuildFKReference : SignalDatabaseMigration {
+object V189_CreateCallLinkTableColumnsAndRebuildFKReference : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL(
       """

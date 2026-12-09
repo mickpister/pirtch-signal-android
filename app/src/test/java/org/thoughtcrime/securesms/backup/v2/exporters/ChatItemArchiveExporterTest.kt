@@ -23,9 +23,9 @@ import okio.ByteString
 import okio.ByteString.Companion.toByteString
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.models.recipients.RecipientId
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
 import org.signal.libsignal.zkgroup.ServerSecretParams
 import org.signal.libsignal.zkgroup.receipts.ClientZkReceiptOperations
 import org.signal.libsignal.zkgroup.receipts.ReceiptSerial
@@ -33,12 +33,12 @@ import org.signal.libsignal.zkgroup.receipts.ServerZkReceiptOperations
 import org.thoughtcrime.securesms.backup.v2.BackupMode
 import org.thoughtcrime.securesms.backup.v2.ExportState
 import org.thoughtcrime.securesms.database.MessageTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.databaseprotos.GiftBadge
 import org.thoughtcrime.securesms.mms.QuoteMissingState
 import org.thoughtcrime.securesms.polls.PollOption
 import org.thoughtcrime.securesms.polls.PollRecord
-import org.signal.archive.proto.GiftBadge as BackupGiftBadge
+import org.pirtch.archive.proto.GiftBadge as BackupGiftBadge
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)
@@ -411,7 +411,7 @@ class ChatItemArchiveExporterTest {
 
     fun exporter(batchSize: Int): ChatItemArchiveExporter {
       return ChatItemArchiveExporter(
-        db = mockk<SignalDatabase>(relaxed = true),
+        db = mockk<PirtchDatabase>(relaxed = true),
         selfRecipientId = RecipientId.from(1),
         noteToSelfThreadId = 1,
         backupStartTime = 0,

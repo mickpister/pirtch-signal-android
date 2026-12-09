@@ -8,16 +8,16 @@
         <item name="android:windowEnterAnimation">@anim/slide_from_bottom</item>
         <item name="android:windowExitAnimation">@anim/slide_to_bottom</item>
         <!-- Only applies under API 35, otherwise edge-to-edge enforcement keeps the bar transparent and the sheet draws behind it. -->
-        <item name="android:navigationBarColor" tools:targetApi="lollipop">@color/signal_bottom_sheet_navigation_bar</item>
+        <item name="android:navigationBarColor" tools:targetApi="lollipop">@color/pirtch_bottom_sheet_navigation_bar</item>
     </style>
 
     <style name="Widget.CoreUi.FixedRoundedCorners.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
-        <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.Signal.BottomSheet.Rounded</item>
-        <item name="backgroundTint">@color/signal_colorSurface1</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.Pirtch.BottomSheet.Rounded</item>
+        <item name="backgroundTint">@color/pirtch_colorSurface1</item>
         <item name="android:elevation" tools:ignore="NewApi">0dp</item>
     </style>
 
-    <style name="ShapeAppearanceOverlay.Signal.BottomSheet.Rounded" parent="">
+    <style name="ShapeAppearanceOverlay.Pirtch.BottomSheet.Rounded" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSizeTopRight">@dimen/bottom_sheet_corner_size</item>
         <item name="cornerSizeTopLeft">@dimen/bottom_sheet_corner_size</item>

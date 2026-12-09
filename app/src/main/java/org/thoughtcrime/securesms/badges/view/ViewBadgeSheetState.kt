@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.badges.view
 
-import org.signal.core.models.badges.Badge
+import org.pirtch.core.models.badges.Badge
 
 /**
  * What [ViewBadgeSheetContent] shows: someone's badges, and whether to invite the viewer to earn one.

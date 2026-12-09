@@ -8,8 +8,8 @@ import androidx.annotation.WorkerThread;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.concurrent.SignalExecutors;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
 import org.thoughtcrime.securesms.conversation.ConversationMessage.ConversationMessageFactory;
 import org.thoughtcrime.securesms.database.AttachmentTable;
 import org.thoughtcrime.securesms.database.DatabaseObserver;
@@ -17,7 +17,7 @@ import org.thoughtcrime.securesms.database.GroupReceiptTable;
 import org.thoughtcrime.securesms.database.GroupTable;
 import org.thoughtcrime.securesms.database.MessageTable;
 import org.thoughtcrime.securesms.database.NoSuchMessageException;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.documents.IdentityKeyMismatch;
 import org.thoughtcrime.securesms.database.documents.NetworkFailure;
 import org.thoughtcrime.securesms.database.model.MessageId;
@@ -26,7 +26,7 @@ import org.thoughtcrime.securesms.database.model.MmsMessageRecord;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.mms.Slide;
 import org.thoughtcrime.securesms.recipients.Recipient;
-import org.whispersystems.signalservice.api.push.DistributionId;
+import org.whispersystems.pirtchservice.api.push.DistributionId;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -48,7 +48,7 @@ public final class MessageDetailsRepository {
     final MutableLiveData<MessageDetails> liveData = new MutableLiveData<>();
 
     if (messageRecord != null) {
-      SignalExecutors.BOUNDED.execute(() -> liveData.postValue(getRecipientDeliveryStatusesInternal(messageRecord)));
+      PirtchExecutors.BOUNDED.execute(() -> liveData.postValue(getRecipientDeliveryStatusesInternal(messageRecord)));
     } else {
       liveData.setValue(null);
     }
@@ -60,7 +60,7 @@ public final class MessageDetailsRepository {
     return Observable.<MessageDetails>create(emitter -> {
       DatabaseObserver.MessageObserver messageObserver = mId -> {
         try {
-          MessageRecord  messageRecord  = MessageTable.withAttachmentData(SignalDatabase.messages().getMessageRecord(messageId.getId()));
+          MessageRecord  messageRecord  = MessageTable.withAttachmentData(PirtchDatabase.messages().getMessageRecord(messageId.getId()));
           MessageDetails messageDetails = getRecipientDeliveryStatusesInternal(messageRecord);
 
           emitter.onNext(messageDetails);
@@ -89,10 +89,10 @@ public final class MessageDetailsRepository {
                                                  getNetworkFailure(messageRecord, messageRecord.getToRecipient()),
                                                  getKeyMismatchFailure(messageRecord, messageRecord.getToRecipient())));
     } else {
-      List<GroupReceiptTable.GroupReceiptInfo> receiptInfoList = SignalDatabase.groupReceipts().getGroupReceiptInfo(messageRecord.getId());
+      List<GroupReceiptTable.GroupReceiptInfo> receiptInfoList = PirtchDatabase.groupReceipts().getGroupReceiptInfo(messageRecord.getId());
 
       if (receiptInfoList.isEmpty() && messageRecord.getToRecipient().isGroup()) {
-        List<Recipient> group = SignalDatabase.groups().getGroupMembers(messageRecord.getToRecipient().requireGroupId(), GroupTable.MemberSet.FULL_MEMBERS_EXCLUDING_SELF);
+        List<Recipient> group = PirtchDatabase.groups().getGroupMembers(messageRecord.getToRecipient().requireGroupId(), GroupTable.MemberSet.FULL_MEMBERS_EXCLUDING_SELF);
 
         for (Recipient recipient : group) {
           recipients.add(new RecipientDeliveryStatus(messageRecord,
@@ -104,8 +104,8 @@ public final class MessageDetailsRepository {
                                                      getKeyMismatchFailure(messageRecord, recipient)));
         }
       } else if (receiptInfoList.isEmpty() && messageRecord.getToRecipient().isDistributionList()) {
-        DistributionId   distributionId = SignalDatabase.distributionLists().getDistributionId(messageRecord.getToRecipient().requireDistributionListId());
-        Set<RecipientId> recipientIds   = SignalDatabase.storySends().getRecipientsForDistributionId(messageRecord.getId(), Objects.requireNonNull(distributionId));
+        DistributionId   distributionId = PirtchDatabase.distributionLists().getDistributionId(messageRecord.getToRecipient().requireDistributionListId());
+        Set<RecipientId> recipientIds   = PirtchDatabase.storySends().getRecipientsForDistributionId(messageRecord.getId(), Objects.requireNonNull(distributionId));
         List<Recipient>  resolved       = Recipient.resolvedList(recipientIds);
 
         for (Recipient recipient : resolved) {
@@ -135,7 +135,7 @@ public final class MessageDetailsRepository {
       }
     }
 
-    Recipient threadRecipient = Objects.requireNonNull(SignalDatabase.threads().getRecipientForThreadId(messageRecord.getThreadId()));
+    Recipient threadRecipient = Objects.requireNonNull(PirtchDatabase.threads().getRecipientForThreadId(messageRecord.getThreadId()));
     return new MessageDetails(ConversationMessageFactory.createWithUnresolvedData(context, messageRecord, threadRecipient), recipients);
   }
 

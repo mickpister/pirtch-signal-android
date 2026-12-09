@@ -29,20 +29,20 @@ import kotlinx.coroutines.reactive.asFlow
 import kotlinx.coroutines.rx3.asObservable
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.ui.compose.split.ListDetailEvents
-import org.signal.core.ui.compose.split.ListDetailNavigator
-import org.signal.core.ui.compose.split.PaneAnchor
-import org.signal.core.ui.compose.split.detailLocation
-import org.signal.core.ui.compose.split.exitDetail
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.ui.compose.split.ListDetailEvents
+import org.pirtch.core.ui.compose.split.ListDetailNavigator
+import org.pirtch.core.ui.compose.split.PaneAnchor
+import org.pirtch.core.ui.compose.split.detailLocation
+import org.pirtch.core.ui.compose.split.exitDetail
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.calls.log.CallLogRow
 import org.thoughtcrime.securesms.components.settings.app.notifications.profiles.NotificationProfilesRepository
 import org.thoughtcrime.securesms.components.snackbars.SnackbarStateConsumerRegistry
 import org.thoughtcrime.securesms.conversation.ConversationArgs
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.megaphone.Megaphone
 import org.thoughtcrime.securesms.megaphone.Megaphones
 import org.thoughtcrime.securesms.notifications.profiles.NotificationProfile
@@ -320,7 +320,7 @@ class MainNavigationViewModel(
   private fun refreshNavigationBarState() {
     internalMainNavigationBarState.update {
       it.copy(
-        compact = SignalStore.settings.useCompactNavigationBar,
+        compact = PirtchStore.settings.useCompactNavigationBar,
         destinations = MainNavigationBarState.ALL_DESTINATIONS.filter { destination ->
           destination != MainListRoute.Stories || Stories.isFeatureEnabled()
         }

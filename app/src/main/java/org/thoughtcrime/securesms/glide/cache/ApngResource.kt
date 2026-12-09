@@ -6,7 +6,7 @@
 package org.thoughtcrime.securesms.glide.cache
 
 import com.bumptech.glide.load.engine.Resource
-import org.signal.apng.ApngDecoder
+import org.pirtch.apng.ApngDecoder
 
 class ApngResource(private val decoder: ApngDecoder) : Resource<ApngDecoder> {
   override fun getResourceClass(): Class<ApngDecoder> = ApngDecoder::class.java

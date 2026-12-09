@@ -1,12 +1,12 @@
 package org.thoughtcrime.securesms.migrations
 
-import org.signal.core.database.select
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToList
-import org.signal.core.util.requireLong
+import org.pirtch.core.database.select
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.requireLong
 import org.thoughtcrime.securesms.database.ChatFolderTables
 import org.thoughtcrime.securesms.database.ChatFolderTables.ChatFolderTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
 
@@ -25,9 +25,9 @@ internal class SyncChatFoldersMigrationJob(parameters: Parameters = Parameters.B
   override fun isUiBlocking(): Boolean = false
 
   override fun performMigration() {
-    val folderIds = SignalDatabase.chatFolders.getAllFoldersForSync()
+    val folderIds = PirtchDatabase.chatFolders.getAllFoldersForSync()
 
-    SignalDatabase.chatFolders.markNeedsSync(folderIds)
+    PirtchDatabase.chatFolders.markNeedsSync(folderIds)
     StorageSyncHelper.scheduleSyncForDataChange()
   }
 

@@ -24,11 +24,11 @@ import com.google.android.gms.common.GoogleApiAvailability
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.rx3.asFlowable
-import org.signal.core.ui.compose.ComposeBottomSheetDialogFragment
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.viewModel
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.passwordmanager.SignalCredentialManager
+import org.pirtch.core.ui.compose.ComposeBottomSheetDialogFragment
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.viewModel
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.passwordmanager.PirtchCredentialManager
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.backup.v2.MessageBackupTier
 import org.thoughtcrime.securesms.backup.v2.ui.subscription.MessageBackupsFlowViewModel
@@ -37,7 +37,7 @@ import org.thoughtcrime.securesms.backup.v2.ui.subscription.MessageBackupsType
 import org.thoughtcrime.securesms.components.settings.app.subscription.donate.InAppPaymentCheckoutDelegate
 import org.thoughtcrime.securesms.database.InAppPaymentTable
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 /**
  * BottomSheet that encapsulates the common logic for updating someone to paid tier.
@@ -69,8 +69,8 @@ abstract class UpgradeToPaidTierBottomSheet : ComposeBottomSheetDialogFragment()
     MessageBackupsFlowViewModel(
       initialTierSelection = MessageBackupTier.PAID,
       googlePlayApiAvailability = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(requireContext()),
-      isCredentialManagerSupported = SignalCredentialManager.isSupported(requireContext()),
-      isPhoneNumberless = SignalStore.account.isPhoneNumberless,
+      isCredentialManagerSupported = PirtchCredentialManager.isSupported(requireContext()),
+      isPhoneNumberless = PirtchStore.account.isPhoneNumberless,
       startScreen = MessageBackupsStage.TYPE_SELECTION
     )
   }
@@ -88,7 +88,7 @@ abstract class UpgradeToPaidTierBottomSheet : ComposeBottomSheetDialogFragment()
         .map { it.inAppPayment!!.id }
     )
 
-    viewLifecycleOwner.lifecycleScope.launch(SignalDispatchers.Main) {
+    viewLifecycleOwner.lifecycleScope.launch(PirtchDispatchers.Main) {
       repeatOnLifecycle(Lifecycle.State.RESUMED) {
         viewModel.deletionState.collectLatest {
           if (it.isInProgress()) {

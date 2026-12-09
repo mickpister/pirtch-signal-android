@@ -14,13 +14,13 @@ import org.junit.BeforeClass
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.util.logging.Log
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.mms.PartAuthority
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
-import org.thoughtcrime.securesms.testutil.SignalDatabaseRule
+import org.thoughtcrime.securesms.testutil.PirtchDatabaseRule
 import org.thoughtcrime.securesms.testutil.SystemOutLogger
 import java.io.File
 
@@ -30,7 +30,7 @@ import java.io.File
 class AvatarPickerStorageTest_cleanOrphans {
 
   @get:Rule
-  val signalDatabaseRule = SignalDatabaseRule()
+  val pirtchDatabaseRule = PirtchDatabaseRule()
 
   @get:Rule
   val appDependencies = MockAppDependenciesRule()
@@ -90,7 +90,7 @@ class AvatarPickerStorageTest_cleanOrphans {
   @Test
   fun givenTextAvatarAndOrphanFile_whenCleanOrphans_thenOrphanFileDeletedAndTextAvatarUntouched() {
     val context = ApplicationProvider.getApplicationContext<Application>()
-    val textAvatar = SignalDatabase.avatarPicker.saveAvatarForSelf(
+    val textAvatar = PirtchDatabase.avatarPicker.saveAvatarForSelf(
       Avatar.Text("AB", Avatars.colors[0], Avatar.DatabaseId.NotSet)
     )
     val diskOnlyFilename = createDiskFile("avatar_orphan_with_text.jpg").name
@@ -116,7 +116,7 @@ class AvatarPickerStorageTest_cleanOrphans {
 
   private fun insertPhotoAvatar(filename: String): Avatar {
     val uri = PartAuthority.getAvatarPickerUri(filename)
-    return SignalDatabase.avatarPicker.saveAvatarForSelf(
+    return PirtchDatabase.avatarPicker.saveAvatarForSelf(
       Avatar.Photo(uri, 0L, Avatar.DatabaseId.NotSet)
     )
   }
@@ -128,7 +128,7 @@ class AvatarPickerStorageTest_cleanOrphans {
 
   private fun dbRowExists(avatar: Avatar): Boolean {
     val id = (avatar.databaseId as? Avatar.DatabaseId.Saved)?.id ?: return false
-    return SignalDatabase.avatarPicker.getAllAvatars().any {
+    return PirtchDatabase.avatarPicker.getAllAvatars().any {
       (it.databaseId as? Avatar.DatabaseId.Saved)?.id == id
     }
   }

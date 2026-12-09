@@ -13,16 +13,16 @@ import assertk.assertions.isNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.database.insertInto
+import org.pirtch.core.database.select
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.readToSingleObject
+import org.pirtch.core.util.requireInt
+import org.pirtch.core.util.requireNonNullString
+import org.pirtch.core.util.requireString
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.database.insertInto
-import org.signal.core.database.select
-import org.signal.core.util.readToList
-import org.signal.core.util.readToSingleObject
-import org.signal.core.util.requireInt
-import org.signal.core.util.requireNonNullString
-import org.signal.core.util.requireString
-import org.thoughtcrime.securesms.testutil.SignalDatabaseMigrationRule
+import org.thoughtcrime.securesms.testutil.PirtchDatabaseMigrationRule
 
 @Suppress("ClassName")
 @RunWith(RobolectricTestRunner::class)
@@ -35,9 +35,9 @@ class V324_MoveGroupV1StorageIdsToUnknownIdsTest {
     private const val MANIFEST_TYPE_GROUPV1 = 2
   }
 
-  @get:Rule val signalDatabaseRule = SignalDatabaseMigrationRule(323)
+  @get:Rule val pirtchDatabaseRule = PirtchDatabaseMigrationRule(323)
 
-  private val db get() = signalDatabaseRule.database
+  private val db get() = pirtchDatabaseRule.database
 
   @Test
   fun migrate_movesGroupV1StorageIdIntoUnknownIds() {

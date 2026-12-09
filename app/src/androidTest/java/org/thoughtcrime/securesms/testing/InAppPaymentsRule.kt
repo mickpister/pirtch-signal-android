@@ -10,8 +10,8 @@ import io.mockk.coEvery
 import io.mockk.every
 import org.json.JSONObject
 import org.junit.rules.ExternalResource
+import org.pirtch.network.NetworkResult
 import org.signal.libsignal.net.RequestResult
-import org.signal.network.NetworkResult
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.testing.endpoints.DonationResponses
 import org.thoughtcrime.securesms.testing.endpoints.DonationTestServer
@@ -22,13 +22,13 @@ import org.thoughtcrime.securesms.testing.endpoints.get
 import org.thoughtcrime.securesms.testing.endpoints.ok
 import org.thoughtcrime.securesms.testing.endpoints.post
 import org.thoughtcrime.securesms.testing.endpoints.put
-import org.whispersystems.signalservice.internal.push.WhoAmIResponse
+import org.whispersystems.pirtchservice.internal.push.WhoAmIResponse
 
 /**
  * Sets up common infrastructure for on-device InAppPayment testing.
  *
- * The Signal-service edge is driven through the shared [MockEndpoints.responder] (the real
- * [org.whispersystems.signalservice.api.donations.DonationsApi] runs against these handlers), while
+ * The Pirtch-service edge is driven through the shared [MockEndpoints.responder] (the real
+ * [org.whispersystems.pirtchservice.api.donations.DonationsApi] runs against these handlers), while
  * account/archive lookups that are not websocket-backed here stay mocked via mockk. A scenario can
  * override any default by registering a more specific handler after this rule runs (last-registered
  * wins).
@@ -48,7 +48,7 @@ class InAppPaymentsRule : ExternalResource() {
   }
 
   /**
-   * Default happy-path responses for the Signal donations endpoints. Registered generic-to-specific
+   * Default happy-path responses for the Pirtch donations endpoints. Registered generic-to-specific
    * so more specific paths registered later win.
    */
   private fun registerDonationServiceDefaults() {

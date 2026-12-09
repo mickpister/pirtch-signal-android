@@ -1,10 +1,10 @@
 package org.thoughtcrime.securesms.keyboard.sticker
 
 import androidx.annotation.WorkerThread
-import org.signal.core.models.database.StickerRecord
-import org.signal.emoji.EmojiUtil
+import org.pirtch.core.models.database.StickerRecord
+import org.pirtch.emoji.EmojiUtil
 import org.thoughtcrime.securesms.database.EmojiSearchTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.StickerTables
 import org.thoughtcrime.securesms.database.StickerTables.StickerRecordReader
 
@@ -13,8 +13,8 @@ private const val EMOJI_SEARCH_RESULTS_LIMIT = 20
 
 class StickerSearchRepository {
 
-  private val emojiSearchTable: EmojiSearchTable = SignalDatabase.emojiSearch
-  private val stickerTables: StickerTables = SignalDatabase.stickers
+  private val emojiSearchTable: EmojiSearchTable = PirtchDatabase.emojiSearch
+  private val stickerTables: StickerTables = PirtchDatabase.stickers
 
   @WorkerThread
   fun search(query: String): List<StickerRecord> {

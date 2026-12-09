@@ -6,7 +6,7 @@
 package org.thoughtcrime.securesms.delete
 
 /**
- * Sent through the [org.signal.core.ui.navigation.ResultEventBus] when the user picks a country for the number they
+ * Sent through the [org.pirtch.core.ui.navigation.ResultEventBus] when the user picks a country for the number they
  * confirm when deleting their account.
  */
 data class DeleteAccountCountrySelected(val regionCode: String)

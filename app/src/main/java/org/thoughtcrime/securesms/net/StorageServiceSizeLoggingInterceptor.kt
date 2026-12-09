@@ -8,9 +8,9 @@ package org.thoughtcrime.securesms.net
 import okhttp3.Interceptor
 import okhttp3.Request
 import okhttp3.Response
-import org.signal.core.util.bytes
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.bytes
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.database.LocalMetricsDatabase
 import org.thoughtcrime.securesms.database.model.LocalMetricsEvent
 import org.thoughtcrime.securesms.database.model.LocalMetricsSplit
@@ -33,7 +33,7 @@ class StorageServiceSizeLoggingInterceptor : Interceptor {
     private val PATH_REGEX = ".*/v1/storage.*".toRegex()
   }
 
-  private val executor: Executor = SignalExecutors.UNBOUNDED
+  private val executor: Executor = PirtchExecutors.UNBOUNDED
 
   override fun intercept(chain: Interceptor.Chain): Response {
     val request = chain.request()

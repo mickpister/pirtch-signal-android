@@ -8,11 +8,11 @@ import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
-import org.signal.core.util.logging.Log;
-import org.signal.core.util.money.FiatMoney;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.core.util.money.FiatMoney;
 import org.thoughtcrime.securesms.database.PaymentTable.PaymentTransaction;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.payments.CreatePaymentDetails;
 import org.thoughtcrime.securesms.payments.FiatMoneyUtil;
 import org.thoughtcrime.securesms.payments.PaymentTransactionLiveData;
@@ -22,7 +22,7 @@ import org.thoughtcrime.securesms.util.DefaultValueLiveData;
 import org.thoughtcrime.securesms.util.SingleLiveEvent;
 import org.thoughtcrime.securesms.util.livedata.LiveDataUtil;
 import org.thoughtcrime.securesms.util.livedata.Store;
-import org.whispersystems.signalservice.api.payments.Money;
+import org.whispersystems.pirtchservice.api.payments.Money;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -46,7 +46,7 @@ final class ConfirmPaymentViewModel extends ViewModel {
     this.errorEvents              = new SingleLiveEvent<>();
     this.feeRetry                 = new DefaultValueLiveData<>(true);
 
-    this.store.update(SignalStore.payments().liveMobileCoinBalance(), (balance, state) -> state.updateBalance(balance.getFullAmount()));
+    this.store.update(PirtchStore.payments().liveMobileCoinBalance(), (balance, state) -> state.updateBalance(balance.getFullAmount()));
 
     LiveData<Boolean> longLoadTime = LiveDataUtil.delay(1000, true);
     this.store.update(longLoadTime, (l, s) -> {
@@ -71,7 +71,7 @@ final class ConfirmPaymentViewModel extends ViewModel {
     this.store.update(exchange, (exchange1, confirmPaymentState1) -> confirmPaymentState1.updateExchange(exchange1.orElse(null)));
 
     LiveData<ConfirmPaymentState.Status> statusLiveData = Transformations.map(store.getStateLiveData(), ConfirmPaymentState::getStatus);
-    LiveData<ConfirmPaymentState.Status> timeoutSignal  = Transformations.switchMap(statusLiveData,
+    LiveData<ConfirmPaymentState.Status> timeoutPirtch  = Transformations.switchMap(statusLiveData,
                                                                                     s -> {
                                                                                       if (s == ConfirmPaymentState.Status.PROCESSING) {
                                                                                         Log.i(TAG, "Beginning timeout timer");
@@ -81,7 +81,7 @@ final class ConfirmPaymentViewModel extends ViewModel {
                                                                                       }
                                                                                     });
 
-    this.store.update(timeoutSignal, this::handleTimeout);
+    this.store.update(timeoutPirtch, this::handleTimeout);
   }
 
   @NonNull LiveData<ConfirmPaymentState> getState() {

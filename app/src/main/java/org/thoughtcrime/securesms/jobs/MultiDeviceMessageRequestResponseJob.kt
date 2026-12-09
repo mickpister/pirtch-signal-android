@@ -1,20 +1,20 @@
 package org.thoughtcrime.securesms.jobs
 
 import okio.ByteString.Companion.toByteString
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.RecipientTable.RegisteredState
-import org.thoughtcrime.securesms.database.SignalDatabase
 import org.thoughtcrime.securesms.jobmanager.CoroutineJob
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.JsonJobData
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.jobmanager.impl.SealedSenderConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.OutgoingContent
-import org.whispersystems.signalservice.internal.push.SyncMessage
+import org.whispersystems.pirtchservice.internal.push.SyncMessage
 import kotlin.time.Duration.Companion.days
 
 class MultiDeviceMessageRequestResponseJob private constructor(
@@ -89,17 +89,17 @@ class MultiDeviceMessageRequestResponseJob private constructor(
       return Result.failure()
     }
 
-    if (!SignalStore.account.isMultiDevice) {
+    if (!PirtchStore.account.isMultiDevice) {
       Log.i(TAG, "Not multi device, aborting...")
       return Result.success()
     }
 
-    if (!SignalDatabase.recipients.containsId(threadRecipient)) {
+    if (!PirtchDatabase.recipients.containsId(threadRecipient)) {
       Log.i(TAG, "Missing record for recipient, likely a deleted group")
       return Result.success()
     }
 
-    val recipient = SignalDatabase.recipients.getRecord(threadRecipient)
+    val recipient = PirtchDatabase.recipients.getRecord(threadRecipient)
     val groupId = recipient.groupId
     val serviceId = recipient.serviceId
 
@@ -119,7 +119,7 @@ class MultiDeviceMessageRequestResponseJob private constructor(
       return Result.failure()
     }
 
-    val result = SignalNetwork.messageService.sendSyncMessage(
+    val result = PirtchNetwork.messageService.sendSyncMessage(
       timestamp = System.currentTimeMillis(),
       envelopeContent = OutgoingContent.syncMessageRequestResponse(response),
       urgent = false,

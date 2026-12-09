@@ -1,8 +1,8 @@
 package org.thoughtcrime.securesms.database.model
 
-import org.signal.core.util.money.FiatMoney
-import org.whispersystems.signalservice.api.subscriptions.ActiveSubscription
-import org.whispersystems.signalservice.internal.push.SubscriptionsConfiguration
+import org.pirtch.core.util.money.FiatMoney
+import org.whispersystems.pirtchservice.api.subscriptions.ActiveSubscription
+import org.whispersystems.pirtchservice.internal.push.SubscriptionsConfiguration
 import java.util.Currency
 
 data class InAppPaymentReceiptRecord(
@@ -32,7 +32,7 @@ data class InAppPaymentReceiptRecord(
 
       return InAppPaymentReceiptRecord(
         id = -1L,
-        amount = FiatMoney.fromSignalNetworkAmount(subscription.amount, activeCurrency),
+        amount = FiatMoney.fromPirtchNetworkAmount(subscription.amount, activeCurrency),
         timestamp = System.currentTimeMillis(),
         subscriptionLevel = subscription.level,
         type = if (subscription.level == SubscriptionsConfiguration.BACKUPS_LEVEL) Type.RECURRING_BACKUP else Type.RECURRING_DONATION

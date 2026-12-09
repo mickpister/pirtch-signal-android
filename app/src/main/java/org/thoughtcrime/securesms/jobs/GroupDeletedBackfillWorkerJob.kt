@@ -5,9 +5,9 @@
 
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.util.ThreadUtil
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.ThreadUtil
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.jobmanager.Job
 
 /**
@@ -41,10 +41,10 @@ class GroupDeletedBackfillWorkerJob private constructor(parameters: Parameters) 
   override fun getFactoryKey(): String = KEY
 
   override fun run(): Result {
-    val groupIdsToClear = SignalDatabase.groups.getGroups().use { groups ->
+    val groupIdsToClear = PirtchDatabase.groups.getGroups().use { groups ->
       groups
         .asSequence()
-        .filter { !it.isActive && !SignalDatabase.threads.hasActiveThread(it.recipientId) }
+        .filter { !it.isActive && !PirtchDatabase.threads.hasActiveThread(it.recipientId) }
         .map { it.id }
         .toList()
     }
@@ -54,7 +54,7 @@ class GroupDeletedBackfillWorkerJob private constructor(parameters: Parameters) 
         ThreadUtil.sleep(PAUSE_BETWEEN_GROUPS_MS)
       }
 
-      SignalDatabase.groups.clearGroupIfLeftAndDeleted(id)
+      PirtchDatabase.groups.clearGroupIfLeftAndDeleted(id)
     }
 
     Log.i(TAG, "Cleared ${groupIdsToClear.size} group(s) during backfill.")

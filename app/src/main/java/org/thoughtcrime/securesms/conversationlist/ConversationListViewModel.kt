@@ -21,11 +21,11 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.rx3.asFlowable
 import kotlinx.parcelize.Parcelize
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
-import org.signal.paging.PagedData
-import org.signal.paging.PagingConfig
-import org.signal.paging.ProxyPagingController
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
+import org.pirtch.paging.PagedData
+import org.pirtch.paging.PagingConfig
+import org.pirtch.paging.ProxyPagingController
 import org.thoughtcrime.securesms.components.settings.app.chats.folders.ChatFolderRecord
 import org.thoughtcrime.securesms.components.settings.app.chats.folders.ChatFoldersRepository
 import org.thoughtcrime.securesms.conversationlist.chatfilter.ConversationFilterRequest
@@ -34,16 +34,16 @@ import org.thoughtcrime.securesms.conversationlist.model.Conversation
 import org.thoughtcrime.securesms.conversationlist.model.ConversationFilter
 import org.thoughtcrime.securesms.conversationlist.model.ConversationSet
 import org.thoughtcrime.securesms.database.ChatFolderQuery
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.RxDatabaseObserver
-import org.thoughtcrime.securesms.database.SignalDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.notifications.MarkReadReceiver
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
-import org.thoughtcrime.securesms.util.SignalTrace
+import org.thoughtcrime.securesms.util.PirtchTrace
 import org.thoughtcrime.securesms.util.rx.RxStore
-import org.whispersystems.signalservice.api.websocket.WebSocketConnectionState
+import org.whispersystems.pirtchservice.api.websocket.WebSocketConnectionState
 import java.util.concurrent.TimeUnit
 
 sealed class ConversationListViewModel(
@@ -113,7 +113,7 @@ sealed class ConversationListViewModel(
           folder,
           filterRequest.filter,
           isArchived,
-          SignalStore.uiHints.canDisplayPullToFilterTip() && filterRequest.source === ConversationFilterSource.OVERFLOW
+          PirtchStore.uiHints.canDisplayPullToFilterTip() && filterRequest.source === ConversationFilterSource.OVERFLOW
         )
       }
       .replay(1)
@@ -136,12 +136,12 @@ sealed class ConversationListViewModel(
     viewModelScope.launch(Dispatchers.Default) {
       for (request in folderRefreshRequests) {
         try {
-          SignalTrace.beginSection("ConversationListViewModel#loadCurrentFolders")
+          PirtchTrace.beginSection("ConversationListViewModel#loadCurrentFolders")
           loadCurrentFolders()
         } catch (e: Exception) {
           Log.w(TAG, "Failed to load current folders", e)
         } finally {
-          SignalTrace.endSection()
+          PirtchTrace.endSection()
         }
       }
     }
@@ -159,7 +159,7 @@ sealed class ConversationListViewModel(
 
     val pinnedCount = RxDatabaseObserver
       .conversationList
-      .map { SignalDatabase.threads.getPinnedConversationListCount(ConversationFilter.OFF) }
+      .map { PirtchDatabase.threads.getPinnedConversationListCount(ConversationFilter.OFF) }
       .distinctUntilChanged()
 
     store.update(pinnedCount) { pinned, state -> state.copy(pinnedCount = pinned) }
@@ -175,8 +175,8 @@ sealed class ConversationListViewModel(
         if (conversations.isNotEmpty()) {
           false
         } else {
-          val archivedCount = SignalDatabase.threads.getArchivedConversationListCount(filterRequest.filter)
-          val unarchivedCount = SignalDatabase.threads.getUnarchivedConversationListCount(filterRequest.filter)
+          val archivedCount = PirtchDatabase.threads.getArchivedConversationListCount(filterRequest.filter)
+          val unarchivedCount = PirtchDatabase.threads.getUnarchivedConversationListCount(filterRequest.filter)
           (archivedCount + unarchivedCount) == 0
         }
       }
@@ -291,20 +291,20 @@ sealed class ConversationListViewModel(
 
   fun onUpdateMute(chatFolder: ChatFolderRecord, until: Long) {
     viewModelScope.launch(Dispatchers.Default) {
-      val ids = SignalDatabase.threads.getRecipientIdsByChatFolder(chatFolder)
+      val ids = PirtchDatabase.threads.getRecipientIdsByChatFolder(chatFolder)
       val recipientIds: List<RecipientId> = ids.filter { id ->
         Recipient.resolved(id).muteUntil != until
       }
       if (recipientIds.isNotEmpty()) {
-        SignalDatabase.recipients.setMuted(recipientIds, until)
+        PirtchDatabase.recipients.setMuted(recipientIds, until)
       }
     }
   }
 
   fun markChatFolderRead(chatFolder: ChatFolderRecord) {
     viewModelScope.launch(Dispatchers.IO) {
-      val ids = SignalDatabase.threads.getThreadIdsByChatFolder(chatFolder)
-      val messageIds = SignalDatabase.threads.setRead(ids)
+      val ids = PirtchDatabase.threads.getThreadIdsByChatFolder(chatFolder)
+      val messageIds = PirtchDatabase.threads.setRead(ids)
       AppDependencies.messageNotifier.updateNotification(AppDependencies.application)
       MarkReadReceiver.process(messageIds)
     }
@@ -312,7 +312,7 @@ sealed class ConversationListViewModel(
 
   fun removeChatFromFolder(threadId: Long) {
     viewModelScope.launch(Dispatchers.Default) {
-      SignalDatabase.chatFolders.removeFromFolder(currentFolder.id, threadId)
+      PirtchDatabase.chatFolders.removeFromFolder(currentFolder.id, threadId)
       scheduleChatFolderSync(currentFolder.id)
     }
   }
@@ -323,13 +323,13 @@ sealed class ConversationListViewModel(
       val threadIdsNotIncluded = threadIds.filterNot { threadId ->
         includedChats?.contains(threadId) ?: false
       }
-      SignalDatabase.chatFolders.addToFolder(folderId, threadIdsNotIncluded)
+      PirtchDatabase.chatFolders.addToFolder(folderId, threadIdsNotIncluded)
       scheduleChatFolderSync(folderId)
     }
   }
 
   private fun scheduleChatFolderSync(id: Long) {
-    SignalDatabase.chatFolders.markNeedsSync(id)
+    PirtchDatabase.chatFolders.markNeedsSync(id)
     StorageSyncHelper.scheduleSyncForDataChange()
   }
 

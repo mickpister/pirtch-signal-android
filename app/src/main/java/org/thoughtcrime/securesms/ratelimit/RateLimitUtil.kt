@@ -1,8 +1,8 @@
 package org.thoughtcrime.securesms.ratelimit
 
 import androidx.annotation.WorkerThread
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.persistence.JobSpec
 import org.thoughtcrime.securesms.jobs.IndividualSendJob
@@ -24,11 +24,11 @@ object RateLimitUtil {
   @JvmStatic
   @WorkerThread
   fun retryAllRateLimitedMessages() {
-    val messageIds = SignalDatabase.messages.getAllRateLimitedMessageIds()
+    val messageIds = PirtchDatabase.messages.getAllRateLimitedMessageIds()
 
     if (messageIds.isNotEmpty()) {
       Log.i(TAG, "Retrying ${messageIds.size} message records.")
-      SignalDatabase.messages.clearRateLimitStatus(messageIds)
+      PirtchDatabase.messages.clearRateLimitStatus(messageIds)
     }
 
     resetSendJobBackoffs(messageIds)
@@ -56,7 +56,7 @@ object RateLimitUtil {
       .mapNotNull { getSendJobMessageId(it) }
       .toSet()
 
-    val existingMessageIds = SignalDatabase.messages.checkMessagesStillExist(backedOffMessageIds)
+    val existingMessageIds = PirtchDatabase.messages.checkMessagesStillExist(backedOffMessageIds)
     val deletedMessageIds = backedOffMessageIds - existingMessageIds
     val messageIdsToUnblock = (rateLimitedMessageIds intersect backedOffMessageIds) + deletedMessageIds
 

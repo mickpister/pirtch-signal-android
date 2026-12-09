@@ -27,23 +27,23 @@ import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.tooling.preview.PreviewWrapper
-import org.signal.appsettings.AppSettingsLazyColumn
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Dividers
-import org.signal.core.ui.compose.Rows
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.SignalPreviewWrapper
-import org.signal.core.ui.compose.Texts
+import org.pirtch.appsettings.AppSettingsLazyColumn
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Dividers
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.PirtchPreviewWrapper
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.Texts
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.database.model.DistributionListPrivacyMode
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 @VisibleForTesting
 object MyStorySettingsTestTags {
   const val SCROLLER = "scroller"
-  const val ROW_ALL_SIGNAL_CONNECTIONS = "row-all-signal-connections"
-  const val BUTTON_VIEW_ALL_SIGNAL_CONNECTIONS = "button-view-all-signal-connections"
+  const val ROW_ALL_PIRTCH_CONNECTIONS = "row-all-pirtch-connections"
+  const val BUTTON_VIEW_ALL_PIRTCH_CONNECTIONS = "button-view-all-pirtch-connections"
   const val ROW_ALL_EXCEPT = "row-all-except"
   const val ROW_ONLY_SHARE_WITH = "row-only-share-with"
   const val TEXT_LEARN_MORE = "text-learn-more"
@@ -65,7 +65,7 @@ fun MyStorySettingsScreen(
   Scaffolds.Settings(
     title = stringResource(R.string.MyStorySettingsFragment__my_story),
     onNavigationClick = { onEvent(MyStorySettingsEvent.NavigateBackClicked) },
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = PirtchIcons.ArrowStart.imageVector,
     navigationContentDescription = stringResource(R.string.DSLSettingsToolbar__navigate_up),
     modifier = modifier,
     expandableTitle = true
@@ -79,9 +79,9 @@ fun MyStorySettingsScreen(
       }
 
       item {
-        AllSignalConnectionsRow(
+        AllPirtchConnectionsRow(
           selected = state.selectedPrivacyMode == DistributionListPrivacyMode.ALL,
-          count = state.allSignalConnectionsCount,
+          count = state.allPirtchConnectionsCount,
           onEvent = onEvent
         )
       }
@@ -150,7 +150,7 @@ fun MyStorySettingsScreen(
 }
 
 @Composable
-private fun AllSignalConnectionsRow(
+private fun AllPirtchConnectionsRow(
   selected: Boolean,
   count: Int,
   onEvent: (MyStorySettingsEvent) -> Unit
@@ -161,9 +161,9 @@ private fun AllSignalConnectionsRow(
       .selectable(
         selected = selected,
         role = Role.RadioButton,
-        onClick = { onEvent(MyStorySettingsEvent.AllSignalConnectionsClicked) }
+        onClick = { onEvent(MyStorySettingsEvent.AllPirtchConnectionsClicked) }
       )
-      .testTag(MyStorySettingsTestTags.ROW_ALL_SIGNAL_CONNECTIONS),
+      .testTag(MyStorySettingsTestTags.ROW_ALL_PIRTCH_CONNECTIONS),
     content = {
       FlowRow(
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -172,7 +172,7 @@ private fun AllSignalConnectionsRow(
       ) {
         Column {
           Text(
-            text = stringResource(R.string.ChooseInitialMyStoryMembershipFragment__all_signal_connections),
+            text = stringResource(R.string.ChooseInitialMyStoryMembershipFragment__all_pirtch_connections),
             style = MaterialTheme.typography.bodyLarge
           )
 
@@ -186,8 +186,8 @@ private fun AllSignalConnectionsRow(
         }
 
         TextButton(
-          onClick = { onEvent(MyStorySettingsEvent.ViewAllSignalConnectionsClicked) },
-          modifier = Modifier.testTag(MyStorySettingsTestTags.BUTTON_VIEW_ALL_SIGNAL_CONNECTIONS)
+          onClick = { onEvent(MyStorySettingsEvent.ViewAllPirtchConnectionsClicked) },
+          modifier = Modifier.testTag(MyStorySettingsTestTags.BUTTON_VIEW_ALL_PIRTCH_CONNECTIONS)
         ) {
           Text(text = stringResource(R.string.MyStorySettingsFragment__view))
         }
@@ -222,7 +222,7 @@ private fun LearnMoreText(onEvent: (MyStorySettingsEvent) -> Unit) {
   )
 }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @DayNightPreviews
 @Composable
 private fun MyStorySettingsScreenPreview() {
@@ -233,14 +233,14 @@ private fun MyStorySettingsScreenPreview() {
         connectionCount = 3
       ),
       areRepliesAndReactionsEnabled = true,
-      allSignalConnectionsCount = 42,
+      allPirtchConnectionsCount = 42,
       hasUserPerformedManualSelection = true
     ),
     onEvent = {}
   )
 }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @DayNightPreviews
 @Composable
 private fun MyStorySettingsScreenNoSelectionPreview() {

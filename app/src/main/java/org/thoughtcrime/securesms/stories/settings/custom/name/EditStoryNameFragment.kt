@@ -13,9 +13,9 @@ import androidx.navigation.fragment.findNavController
 import com.airbnb.lottie.SimpleColorFilter
 import com.google.android.material.textfield.TextInputLayout
 import io.reactivex.rxjava3.kotlin.subscribeBy
-import org.signal.appsettings.routes.navigateBack
-import org.signal.core.ui.util.ViewUtil
-import org.signal.core.util.concurrent.LifecycleDisposable
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.core.ui.util.ViewUtil
+import org.pirtch.core.util.concurrent.LifecycleDisposable
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.app.appSettingsRouter
 import org.thoughtcrime.securesms.components.settings.insetForSafeAreaWithKeyboard
@@ -49,7 +49,7 @@ class EditStoryNameFragment : Fragment(R.layout.stories_edit_story_name_fragment
     insetForSafeAreaWithKeyboard(view)
 
     val toolbar: Toolbar = view.findViewById(R.id.toolbar)
-    toolbar.navigationIcon?.colorFilter = SimpleColorFilter(ContextCompat.getColor(requireContext(), R.color.signal_icon_tint_primary))
+    toolbar.navigationIcon?.colorFilter = SimpleColorFilter(ContextCompat.getColor(requireContext(), R.color.pirtch_icon_tint_primary))
     toolbar.setNavigationOnClickListener { (appSettingsRouter::onEvent).navigateBack() }
 
     storyNameWrapper = view.findViewById(R.id.story_name_wrapper)

@@ -6,10 +6,10 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import com.google.android.material.button.MaterialButton
-import org.signal.core.ui.FixedRoundedCornerBottomSheetDialogFragment
+import org.pirtch.core.ui.FixedRoundedCornerBottomSheetDialogFragment
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.conversation.ConversationMessage
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.util.fragments.requireListener
 
 /**
@@ -28,7 +28,7 @@ class DoubleTapEditEducationSheet(private val conversationMessage: ConversationM
   }
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-    SignalStore.uiHints.hasSeenDoubleTapEditEducationSheet = true
+    PirtchStore.uiHints.hasSeenDoubleTapEditEducationSheet = true
 
     view.findViewById<MaterialButton>(R.id.got_it).setOnClickListener {
       requireListener<Callback>().onDoubleTapEditEducationSheetNext(conversationMessage)

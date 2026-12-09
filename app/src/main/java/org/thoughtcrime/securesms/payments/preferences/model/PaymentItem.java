@@ -16,11 +16,11 @@ import org.thoughtcrime.securesms.payments.State;
 import org.thoughtcrime.securesms.payments.preferences.PaymentType;
 import org.thoughtcrime.securesms.payments.preferences.details.PaymentDetailsParcelable;
 import org.thoughtcrime.securesms.util.DateUtils;
-import org.signal.core.ui.util.SpanUtil;
+import org.pirtch.core.ui.util.SpanUtil;
 import org.thoughtcrime.securesms.util.adapter.mapping.MappingModel;
 import org.thoughtcrime.securesms.util.adapter.mapping.MappingModelList;
-import org.whispersystems.signalservice.api.payments.FormatterOptions;
-import org.whispersystems.signalservice.api.payments.PaymentsConstants;
+import org.whispersystems.pirtchservice.api.payments.FormatterOptions;
+import org.whispersystems.pirtchservice.api.payments.PaymentsConstants;
 
 import java.util.List;
 import java.util.Locale;
@@ -73,7 +73,7 @@ public final class PaymentItem implements MappingModel<PaymentItem> {
     }
 
     if (payment.getState() == State.FAILED) {
-      return SpanUtil.color(ContextCompat.getColor(context, R.color.signal_alert_primary), context.getString(R.string.PaymentsHomeFragment__payment_failed));
+      return SpanUtil.color(ContextCompat.getColor(context, R.color.pirtch_alert_primary), context.getString(R.string.PaymentsHomeFragment__payment_failed));
     }
 
     String date   = DateUtils.formatDateWithoutDayOfWeek(Locale.getDefault(), payment.getDisplayTimestamp());
@@ -100,15 +100,15 @@ public final class PaymentItem implements MappingModel<PaymentItem> {
 
   public @ColorRes int getAmountColor() {
     if (isInProgress()) {
-      return R.color.signal_text_primary_disabled;
+      return R.color.pirtch_text_primary_disabled;
     } else if (payment.getState() == State.FAILED) {
-      return R.color.signal_text_secondary;
+      return R.color.pirtch_text_secondary;
     } else if (paymentType == PaymentType.REQUEST) {
-      return org.signal.core.ui.R.color.core_grey_45;
+      return org.pirtch.core.ui.R.color.core_grey_45;
     } else if (payment.getDirection().isReceived()) {
-      return org.signal.core.ui.R.color.core_green;
+      return org.pirtch.core.ui.R.color.core_green;
     } else {
-      return R.color.signal_text_primary;
+      return R.color.pirtch_text_primary;
     }
   }
 

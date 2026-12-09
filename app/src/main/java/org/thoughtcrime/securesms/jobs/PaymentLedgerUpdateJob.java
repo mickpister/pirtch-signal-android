@@ -5,13 +5,13 @@ import androidx.annotation.Nullable;
 
 import com.mobilecoin.lib.exceptions.FogSyncException;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.database.PaymentTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.jobmanager.JsonJobData;
 import org.thoughtcrime.securesms.jobmanager.Job;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.payments.MobileCoinLedgerWrapper;
 import org.thoughtcrime.securesms.transport.RetryLaterException;
 
@@ -57,14 +57,14 @@ public final class PaymentLedgerUpdateJob extends BaseJob {
 
   @Override
   protected void onRun() throws IOException, RetryLaterException, FogSyncException {
-    if (!SignalStore.payments().mobileCoinPaymentsEnabled()) {
+    if (!PirtchStore.payments().mobileCoinPaymentsEnabled()) {
       Log.w(TAG, "Payments are not enabled");
       return;
     }
 
     Long minimumBlockIndex = null;
     if (paymentUuid != null) {
-      PaymentTable.PaymentTransaction payment = SignalDatabase.payments()
+      PaymentTable.PaymentTransaction payment = PirtchDatabase.payments()
                                                               .getPayment(paymentUuid);
 
       if (payment != null) {
@@ -86,7 +86,7 @@ public final class PaymentLedgerUpdateJob extends BaseJob {
 
     Log.i(TAG, "Ledger fetched successfully");
 
-    SignalStore.payments()
+    PirtchStore.payments()
                .setMobileCoinFullLedger(ledger);
   }
 

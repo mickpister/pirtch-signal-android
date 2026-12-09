@@ -8,10 +8,10 @@ package org.thoughtcrime.securesms.components.settings.app.notifications.profile
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Rule
 import org.junit.Test
-import org.signal.core.ui.SignalLayoutStressTest
-import org.signal.emoji.EmojiDependenciesRule
+import org.pirtch.core.ui.PirtchLayoutStressTest
+import org.pirtch.emoji.EmojiDependenciesRule
 
-class EditNotificationProfileLayoutTest : SignalLayoutStressTest() {
+class EditNotificationProfileLayoutTest : PirtchLayoutStressTest() {
 
   /** The emoji button and presets render their emoji with Emojifier. */
   @get:Rule

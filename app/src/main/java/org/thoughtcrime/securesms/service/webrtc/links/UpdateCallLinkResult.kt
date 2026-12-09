@@ -10,7 +10,7 @@ package org.thoughtcrime.securesms.service.webrtc.links
  */
 sealed interface UpdateCallLinkResult {
   data class Update(
-    val state: SignalCallLinkState
+    val state: PirtchCallLinkState
   ) : UpdateCallLinkResult
 
   data class Delete(

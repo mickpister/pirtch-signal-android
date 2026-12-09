@@ -2,8 +2,8 @@ package org.thoughtcrime.securesms.logging
 
 import android.app.Application
 import android.os.Looper
-import org.signal.core.util.logging.Log
-import org.signal.core.util.logging.Scrubber
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.logging.Scrubber
 import org.thoughtcrime.securesms.BuildConfig
 import org.thoughtcrime.securesms.database.LogDatabase
 import org.thoughtcrime.securesms.database.model.LogEntry
@@ -118,7 +118,7 @@ class PersistentLogger private constructor(application: Application) : Log.Logge
   private class WriteThread(
     private val requests: LogRequests,
     private val db: LogDatabase
-  ) : Thread("signal-logger") {
+  ) : Thread("pirtch-logger") {
 
     private val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS zzz", Locale.US)
 

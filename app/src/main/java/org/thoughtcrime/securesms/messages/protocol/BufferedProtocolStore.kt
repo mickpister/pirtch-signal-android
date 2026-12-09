@@ -1,10 +1,10 @@
 package org.thoughtcrime.securesms.messages.protocol
 
-import org.signal.core.models.ServiceId
-import org.signal.core.models.ServiceId.PNI
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.ServiceId.PNI
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 /**
  * The entry point for creating and retrieving buffered protocol stores.
@@ -14,14 +14,14 @@ import org.thoughtcrime.securesms.keyvalue.SignalStore
  * This allows you to efficiently do batches of work and avoid unnecessary intermediate writes.
  */
 class BufferedProtocolStore private constructor(
-  private val aciStore: Pair<ServiceId, BufferedSignalServiceAccountDataStore>,
-  private val pniStore: Pair<PNI, BufferedSignalServiceAccountDataStore>?
+  private val aciStore: Pair<ServiceId, BufferedPirtchServiceAccountDataStore>,
+  private val pniStore: Pair<PNI, BufferedPirtchServiceAccountDataStore>?
 ) {
 
-  /** The PNI captured when this batch's store was created, or null if the account had no PNI. Does not refresh if [SignalStore.account.pni] later changes mid-batch. */
+  /** The PNI captured when this batch's store was created, or null if the account had no PNI. Does not refresh if [PirtchStore.account.pni] later changes mid-batch. */
   val pni: PNI? get() = pniStore?.first
 
-  fun get(serviceId: ServiceId): BufferedSignalServiceAccountDataStore {
+  fun get(serviceId: ServiceId): BufferedPirtchServiceAccountDataStore {
     return when {
       serviceId == aciStore.first -> aciStore.second
       pniStore != null && serviceId == pniStore.first -> pniStore.second
@@ -29,7 +29,7 @@ class BufferedProtocolStore private constructor(
     }
   }
 
-  fun getAciStore(): BufferedSignalServiceAccountDataStore {
+  fun getAciStore(): BufferedPirtchServiceAccountDataStore {
     return aciStore.second
   }
 
@@ -53,12 +53,12 @@ class BufferedProtocolStore private constructor(
     private val TAG = Log.tag(BufferedProtocolStore::class)
 
     fun create(): BufferedProtocolStore {
-      val aci = SignalStore.account.requireAci()
-      val pni = SignalStore.account.pni
+      val aci = PirtchStore.account.requireAci()
+      val pni = PirtchStore.account.pni
 
       return BufferedProtocolStore(
-        aciStore = aci to BufferedSignalServiceAccountDataStore(aci),
-        pniStore = pni?.let { it to BufferedSignalServiceAccountDataStore(it) }
+        aciStore = aci to BufferedPirtchServiceAccountDataStore(aci),
+        pniStore = pni?.let { it to BufferedPirtchServiceAccountDataStore(it) }
       )
     }
   }

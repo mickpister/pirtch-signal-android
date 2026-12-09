@@ -13,7 +13,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * track the snippet message id in the thread table.
  */
 @Suppress("ClassName")
-object V282_AddSnippetMessageIdColumnToThreadTable : SignalDatabaseMigration {
+object V282_AddSnippetMessageIdColumnToThreadTable : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("ALTER TABLE thread ADD COLUMN snippet_message_id INTEGER DEFAULT 0")
   }

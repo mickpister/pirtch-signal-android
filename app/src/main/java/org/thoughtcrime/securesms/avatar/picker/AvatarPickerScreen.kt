@@ -58,23 +58,23 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import kotlinx.coroutines.flow.first
-import org.signal.core.ui.WindowBreakpoint
-import org.signal.core.ui.compose.AllDevicePreviews
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.Dividers
-import org.signal.core.ui.compose.DropdownMenus
-import org.signal.core.ui.compose.IconButtons
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.SignalPreviewWrapper
-import org.signal.core.ui.compose.Snackbars
-import org.signal.core.ui.compose.horizontalGutters
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.ui.rememberWindowBreakpoint
+import org.pirtch.core.ui.WindowBreakpoint
+import org.pirtch.core.ui.compose.AllDevicePreviews
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.Dividers
+import org.pirtch.core.ui.compose.DropdownMenus
+import org.pirtch.core.ui.compose.IconButtons
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.PirtchPreviewWrapper
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.Snackbars
+import org.pirtch.core.ui.compose.horizontalGutters
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.ui.rememberWindowBreakpoint
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.avatar.Avatar
 import org.thoughtcrime.securesms.avatar.compose.AvatarImage
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 private val AVATAR_SIZE = 72.dp
 private val SELECTED_AVATAR_SIZE = 56.dp
@@ -93,7 +93,7 @@ fun AvatarPickerScreen(
   Scaffolds.Settings(
     title = "",
     onNavigationClick = { onEvent(AvatarPickerEvents.Close) },
-    navigationIcon = SignalIcons.X.imageVector,
+    navigationIcon = PirtchIcons.X.imageVector,
     snackbarHost = { Snackbars.Host(snackbarHostState) },
     bottomBar = {
       Box(
@@ -195,21 +195,21 @@ private fun AvatarPickerHeader(
         .horizontalGutters()
     ) {
       Buttons.ActionButton(
-        imageVector = SignalIcons.Camera.imageVector,
+        imageVector = PirtchIcons.Camera.imageVector,
         label = stringResource(R.string.AvatarPickerFragment__camera),
         onClick = { onEvent(AvatarPickerEvents.CapturePhoto) },
         modifier = Modifier.testTag(AvatarPickerTestTags.CAMERA_BUTTON)
       )
 
       Buttons.ActionButton(
-        imageVector = SignalIcons.Photo.imageVector,
+        imageVector = PirtchIcons.Photo.imageVector,
         label = stringResource(R.string.AvatarPickerFragment__photo),
         onClick = { onEvent(AvatarPickerEvents.SelectPhoto) },
         modifier = Modifier.testTag(AvatarPickerTestTags.PHOTO_BUTTON)
       )
 
       Buttons.ActionButton(
-        imageVector = SignalIcons.Text.imageVector,
+        imageVector = PirtchIcons.Text.imageVector,
         label = stringResource(R.string.AvatarPickerFragment__text),
         onClick = { onEvent(AvatarPickerEvents.SelectText) },
         modifier = Modifier.testTag(AvatarPickerTestTags.TEXT_BUTTON)
@@ -262,7 +262,7 @@ private fun CurrentAvatar(
               .align(Alignment.TopEnd)
           ) {
             Icon(
-              imageVector = SignalIcons.X.imageVector,
+              imageVector = PirtchIcons.X.imageVector,
               contentDescription = stringResource(R.string.AvatarPickerFragment__clear_avatar)
             )
           }
@@ -331,9 +331,9 @@ private fun SelectableAvatar(
         .size(avatarSize)
     ) {
       Icon(
-        imageVector = SignalIcons.Edit.imageVector,
+        imageVector = PirtchIcons.Edit.imageVector,
         contentDescription = stringResource(R.string.AvatarPickerFragment__edit_avatar),
-        tint = SignalTheme.colors.colorOnCustom
+        tint = PirtchTheme.colors.colorOnCustom
       )
     }
 
@@ -399,7 +399,7 @@ private val Avatar.gridKey: String
 private val Avatar.canDelete: Boolean
   get() = databaseId is Avatar.DatabaseId.Saved && (this is Avatar.Photo || this is Avatar.Text)
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @AllDevicePreviews
 @Composable
 private fun AvatarPickerScreenPreview() {

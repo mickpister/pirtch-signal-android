@@ -1,7 +1,7 @@
 package org.thoughtcrime.securesms.storage
 
-import org.signal.core.util.logging.Log
-import org.whispersystems.signalservice.api.storage.SignalRecord
+import org.pirtch.core.util.logging.Log
+import org.whispersystems.pirtchservice.api.storage.PirtchRecord
 import java.io.IOException
 import java.util.Optional
 import java.util.TreeSet
@@ -15,7 +15,7 @@ import java.util.TreeSet
  * our local store). We use it for a [TreeSet], so mainly it's just important that the '0'
  * case is correct. Other cases are whatever, just make it something stable.
  */
-abstract class DefaultStorageRecordProcessor<E : SignalRecord<*>> : StorageRecordProcessor<E>, Comparator<E> {
+abstract class DefaultStorageRecordProcessor<E : PirtchRecord<*>> : StorageRecordProcessor<E>, Comparator<E> {
   companion object {
     private val TAG = Log.tag(DefaultStorageRecordProcessor::class.java)
   }
@@ -28,7 +28,7 @@ abstract class DefaultStorageRecordProcessor<E : SignalRecord<*>> : StorageRecor
    *
    * This is a bit tricky -- as we process records, ID's are written back to the local store, so we
    * can't easily be like "oh multiple records are mapping to the same local storage ID". And in
-   * general we rely on SignalRecords to implement an equals() that includes the StorageId, so using
+   * general we rely on PirtchRecords to implement an equals() that includes the StorageId, so using
    * a regular set is out. Instead, we use a [TreeSet], which allows us to define a custom
    * comparator for checking equality. Then we delegate to the subclass to tell us if two items are
    * the same based on their actual data (i.e. two contacts having the same UUID, or two groups

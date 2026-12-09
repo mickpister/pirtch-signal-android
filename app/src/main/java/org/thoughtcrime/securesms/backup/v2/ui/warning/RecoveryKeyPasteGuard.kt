@@ -7,7 +7,7 @@ package org.thoughtcrime.securesms.backup.v2.ui.warning
 
 import androidx.fragment.app.Fragment
 import org.thoughtcrime.securesms.components.ComposeText
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 /**
  * Wires this [ComposeText] so that pasting the user's own recovery key first shows
@@ -39,7 +39,7 @@ fun ComposeText.guardAgainstRecoveryKeyPaste(
   }
 
   setOnPasteListener { pasteText ->
-    if (RecoveryKeyDetector.containsRecoveryKey(pasteText?.toString(), SignalStore.account.accountEntropyPoolOrNull)) {
+    if (RecoveryKeyDetector.containsRecoveryKey(pasteText?.toString(), PirtchStore.account.accountEntropyPoolOrNull)) {
       pendingPaste = pasteText
       onWarningShown()
       RecoveryKeyPasteWarningFragment().show(host.childFragmentManager, null)

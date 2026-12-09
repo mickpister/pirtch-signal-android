@@ -8,25 +8,25 @@ import androidx.annotation.Nullable;
 
 import java.util.stream.Collectors;
 
-import org.signal.core.util.logging.Log;
-import org.signal.emoji.EmojiPageModel;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.emoji.EmojiPageModel;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
-import org.signal.emoji.EmojiData;
-import org.signal.emoji.EmojiDownloader;
-import org.signal.emoji.EmojiFiles;
-import org.signal.emoji.EmojiImageRequest;
-import org.signal.emoji.EmojiJsonRequest;
-import org.signal.emoji.EmojiPageCache;
-import org.signal.emoji.EmojiRemote;
-import org.signal.emoji.EmojiSource;
-import org.signal.emoji.JumboEmoji;
+import org.pirtch.emoji.EmojiData;
+import org.pirtch.emoji.EmojiDownloader;
+import org.pirtch.emoji.EmojiFiles;
+import org.pirtch.emoji.EmojiImageRequest;
+import org.pirtch.emoji.EmojiJsonRequest;
+import org.pirtch.emoji.EmojiPageCache;
+import org.pirtch.emoji.EmojiRemote;
+import org.pirtch.emoji.EmojiSource;
+import org.pirtch.emoji.JumboEmoji;
 import org.thoughtcrime.securesms.jobmanager.JsonJobData;
 import org.thoughtcrime.securesms.jobmanager.Job;
 import org.thoughtcrime.securesms.jobmanager.impl.AutoDownloadEmojiConstraint;
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.util.FileUtils;
-import org.signal.core.util.ScreenDensity;
+import org.pirtch.core.util.ScreenDensity;
 
 import java.io.File;
 import java.io.IOException;
@@ -57,7 +57,7 @@ public class DownloadLatestEmojiDataJob extends BaseJob {
   private EmojiFiles.Version targetVersion;
 
   public static void scheduleIfNecessary(@NonNull Context context) {
-    long nextScheduledCheck = SignalStore.emoji().getNextScheduledImageCheck();
+    long nextScheduledCheck = PirtchStore.emoji().getNextScheduledImageCheck();
 
     if (nextScheduledCheck <= System.currentTimeMillis()) {
       Log.i(TAG, "Scheduling DownloadLatestEmojiDataJob.");
@@ -72,7 +72,7 @@ public class DownloadLatestEmojiDataJob extends BaseJob {
         interval = INTERVAL_WITHOUT_REMOTE_DOWNLOAD;
       }
 
-      SignalStore.emoji().setNextScheduledImageCheck(System.currentTimeMillis() + interval);
+      PirtchStore.emoji().setNextScheduledImageCheck(System.currentTimeMillis() + interval);
     }
   }
 
@@ -353,7 +353,7 @@ public class DownloadLatestEmojiDataJob extends BaseJob {
     EmojiPageCache.INSTANCE.clear();
 
     if (version != null) {
-      SignalStore.emoji().clearJumboEmojiSheets(version.getVersion());
+      PirtchStore.emoji().clearJumboEmojiSheets(version.getVersion());
     }
   }
 

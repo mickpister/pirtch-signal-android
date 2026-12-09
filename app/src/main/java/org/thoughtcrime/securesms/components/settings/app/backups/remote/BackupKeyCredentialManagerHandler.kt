@@ -5,10 +5,10 @@
 
 package org.thoughtcrime.securesms.components.settings.app.backups.remote
 
-import org.signal.core.util.logging.Log
-import org.signal.core.util.logging.logW
-import org.signal.passwordmanager.CredentialManagerError
-import org.signal.passwordmanager.CredentialManagerResult
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.logging.logW
+import org.pirtch.passwordmanager.CredentialManagerError
+import org.pirtch.passwordmanager.CredentialManagerResult
 
 /**
  * Handles the process of storing a backup key to the device password manager.

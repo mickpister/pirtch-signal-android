@@ -13,22 +13,22 @@ import arrow.core.raise.Raise
 import arrow.core.raise.either
 import arrow.core.right
 import okio.utf8Size
-import org.signal.core.util.logging.Log
-import org.signal.core.util.orNull
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.orNull
+import org.pirtch.network.service.MessageService
+import org.pirtch.network.service.SendRequest
+import org.pirtch.network.service.SentTranscripts
+import org.pirtch.remoteconfig.RemoteConfig
 import org.signal.libsignal.net.ChallengeOption
 import org.signal.libsignal.protocol.InvalidSessionException
 import org.signal.libsignal.protocol.SignalProtocolAddress
-import org.signal.network.service.MessageService
-import org.signal.network.service.SendRequest
-import org.signal.network.service.SentTranscripts
-import org.signal.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.BuildConfig
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment
 import org.thoughtcrime.securesms.crypto.SealedSenderAccessUtil
 import org.thoughtcrime.securesms.database.MessageTypes
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.RecipientTable.SealedSenderAccessMode
-import org.thoughtcrime.securesms.database.SignalDatabase
 import org.thoughtcrime.securesms.database.model.MessageId
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.CoroutineJob
@@ -38,25 +38,25 @@ import org.thoughtcrime.securesms.jobmanager.impl.BackoffUtil
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.jobmanager.impl.SealedSenderConstraint
 import org.thoughtcrime.securesms.jobs.protos.IndividualSendJobV2Data
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.ratelimit.ProofRequiredExceptionHandler
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.recipients.RecipientUtil
 import org.thoughtcrime.securesms.util.OutgoingContent
-import org.thoughtcrime.securesms.util.SignalLocalMetrics
+import org.thoughtcrime.securesms.util.PirtchLocalMetrics
 import org.thoughtcrime.securesms.util.isUrgent
 import org.thoughtcrime.securesms.util.toDataMessage
-import org.whispersystems.signalservice.api.crypto.ContentHint
-import org.whispersystems.signalservice.api.crypto.EnvelopeContent
-import org.whispersystems.signalservice.api.messages.SendMessageResult
-import org.whispersystems.signalservice.api.messages.SignalServiceMessageLimits
-import org.whispersystems.signalservice.api.push.SignalServiceAddress
-import org.whispersystems.signalservice.api.push.exceptions.ProofRequiredException
-import org.whispersystems.signalservice.internal.push.Content
-import org.whispersystems.signalservice.internal.push.DataMessage
-import org.whispersystems.signalservice.internal.push.EditMessage
-import org.whispersystems.signalservice.internal.push.ProofRequiredResponse
+import org.whispersystems.pirtchservice.api.crypto.ContentHint
+import org.whispersystems.pirtchservice.api.crypto.EnvelopeContent
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceMessageLimits
+import org.whispersystems.pirtchservice.api.messages.SendMessageResult
+import org.whispersystems.pirtchservice.api.push.PirtchServiceAddress
+import org.whispersystems.pirtchservice.api.push.exceptions.ProofRequiredException
+import org.whispersystems.pirtchservice.internal.push.Content
+import org.whispersystems.pirtchservice.internal.push.DataMessage
+import org.whispersystems.pirtchservice.internal.push.EditMessage
+import org.whispersystems.pirtchservice.internal.push.ProofRequiredResponse
 import java.util.Optional
 import java.util.concurrent.TimeUnit
 import kotlin.jvm.optionals.getOrNull
@@ -88,10 +88,10 @@ class IndividualSendJobV2 private constructor(parameters: Parameters, private va
     @JvmStatic
     @WorkerThread
     fun enqueue(context: Context, messageId: Long, recipient: Recipient, isScheduledSend: Boolean) {
-      val message = SignalDatabase.messages.getOutgoingMessageOrNull(messageId)
+      val message = PirtchDatabase.messages.getOutgoingMessageOrNull(messageId)
       if (message == null) {
         Log.w(TAG, "${logPrefix(null, messageId)} Failed to enqueue message.")
-        SignalDatabase.messages.markAsSentFailed(messageId)
+        PirtchDatabase.messages.markAsSentFailed(messageId)
         PushSendJob.notifyMediaMessageDeliveryFailed(context, messageId)
         return
       }
@@ -136,20 +136,20 @@ class IndividualSendJobV2 private constructor(parameters: Parameters, private va
   override fun getFactoryKey(): String = KEY
 
   override fun onAdded() {
-    SignalDatabase.messages.markAsSending(messageId)
+    PirtchDatabase.messages.markAsSending(messageId)
   }
 
   override suspend fun doRun(): Result {
-    SignalLocalMetrics.IndividualMessageSend.onJobStarted(messageId)
+    PirtchLocalMetrics.IndividualMessageSend.onJobStarted(messageId)
     val result = doWork()
-    SignalLocalMetrics.IndividualMessageSend.onJobFinished(messageId)
+    PirtchLocalMetrics.IndividualMessageSend.onJobFinished(messageId)
     return result
   }
 
   suspend fun doWork(): Result {
     syncPreKeysIfNecessary().getOrElse { return it }
 
-    if (SignalStore.misc.isClientDeprecated) {
+    if (PirtchStore.misc.isClientDeprecated) {
       Log.w(TAG, "${logPrefix()} Client is deprecated (build ${BuildConfig.BUILD_TIMESTAMP}); failing message.")
       return Result.failure()
     }
@@ -159,13 +159,13 @@ class IndividualSendJobV2 private constructor(parameters: Parameters, private va
       return Result.failure()
     }
 
-    val message = SignalDatabase.messages.getOutgoingMessageOrNull(messageId)
+    val message = PirtchDatabase.messages.getOutgoingMessageOrNull(messageId)
     if (message == null) {
       Log.w(TAG, "${logPrefix()} No outgoing message found for id; failing.")
       return Result.failure()
     }
 
-    val messageRecord = SignalDatabase.messages.getMessageRecordOrNull(messageId)
+    val messageRecord = PirtchDatabase.messages.getMessageRecordOrNull(messageId)
     if (messageRecord == null) {
       Log.w(TAG, "${logPrefix(message.sentTimeMillis)} No message record found for id; failing.")
       return Result.failure()
@@ -178,13 +178,13 @@ class IndividualSendJobV2 private constructor(parameters: Parameters, private va
 
     val threadId = messageRecord.threadId
     val originalEditedMessage = if (message.messageToEdit > 0) {
-      SignalDatabase.messages.getMessageRecordOrNull(message.messageToEdit)
+      PirtchDatabase.messages.getMessageRecordOrNull(message.messageToEdit)
     } else {
       null
     }
 
-    if (message.body.utf8Size() > SignalServiceMessageLimits.MAX_INLINE_BODY_SIZE_BYTES) {
-      Log.w(TAG, "${logPrefix(message.sentTimeMillis)} Body size exceeds limit of ${SignalServiceMessageLimits.MAX_INLINE_BODY_SIZE_BYTES} bytes; failing.")
+    if (message.body.utf8Size() > PirtchServiceMessageLimits.MAX_INLINE_BODY_SIZE_BYTES) {
+      Log.w(TAG, "${logPrefix(message.sentTimeMillis)} Body size exceeds limit of ${PirtchServiceMessageLimits.MAX_INLINE_BODY_SIZE_BYTES} bytes; failing.")
       return Result.failure()
     }
 
@@ -198,14 +198,14 @@ class IndividualSendJobV2 private constructor(parameters: Parameters, private va
     }
 
     Log.i(TAG, "${logPrefix(message.sentTimeMillis)} Sending message. Recipient: ${message.threadRecipient.id}, Thread: $threadId, Attachments: ${buildAttachmentString(message.attachments)}, Editing: ${originalEditedMessage?.dateSent ?: "N/A"}")
-    SignalLocalMetrics.IndividualMessageSend.onDeliveryStarted(messageId, message.sentTimeMillis)
+    PirtchLocalMetrics.IndividualMessageSend.onDeliveryStarted(messageId, message.sentTimeMillis)
 
     return sendMessage(recipient, dataMessage, originalEditedMessage?.dateSent).fold(
       ifRight = { success ->
         val content = success.envelopeContent.content.get()
 
         val syntheticResult = SendMessageResult.success(
-          SignalServiceAddress(recipient.requireServiceId(), recipient.e164.orNull()),
+          PirtchServiceAddress(recipient.requireServiceId(), recipient.e164.orNull()),
           success.devices,
           success.sentSealedSender,
           false,
@@ -213,7 +213,7 @@ class IndividualSendJobV2 private constructor(parameters: Parameters, private va
           Optional.of(content)
         )
 
-        SignalDatabase.messageLog.insertIfPossible(
+        PirtchDatabase.messageLog.insertIfPossible(
           recipientId = recipient.id,
           sentTimestamp = message.sentTimeMillis,
           sendMessageResult = syntheticResult,
@@ -223,46 +223,46 @@ class IndividualSendJobV2 private constructor(parameters: Parameters, private va
         )
 
         if (recipient.needsPniSignature) {
-          SignalDatabase.pendingPniSignatureMessages.insertIfNecessary(recipient.id, message.sentTimeMillis, syntheticResult)
+          PirtchDatabase.pendingPniSignatureMessages.insertIfNecessary(recipient.id, message.sentTimeMillis, syntheticResult)
         }
 
-        SignalDatabase.messages.markAsSent(messageId, success.sentSealedSender)
+        PirtchDatabase.messages.markAsSent(messageId, success.sentSealedSender)
         PushSendJob.markAttachmentsUploaded(messageId, message)
 
-        SignalDatabase.threads.updateSilently(threadId, false)
+        PirtchDatabase.threads.updateSilently(threadId, false)
 
         if (recipient.isSelf) {
-          SignalDatabase.messages.incrementDeliveryReceiptCount(message.sentTimeMillis, recipient.id, System.currentTimeMillis())
-          SignalDatabase.messages.incrementReadReceiptCount(message.sentTimeMillis, recipient.id, System.currentTimeMillis())
-          SignalDatabase.messages.incrementViewedReceiptCount(message.sentTimeMillis, recipient.id, System.currentTimeMillis())
+          PirtchDatabase.messages.incrementDeliveryReceiptCount(message.sentTimeMillis, recipient.id, System.currentTimeMillis())
+          PirtchDatabase.messages.incrementReadReceiptCount(message.sentTimeMillis, recipient.id, System.currentTimeMillis())
+          PirtchDatabase.messages.incrementViewedReceiptCount(message.sentTimeMillis, recipient.id, System.currentTimeMillis())
         }
 
         val accessMode = recipient.sealedSenderAccessMode
         if (success.sentSealedSender && accessMode == SealedSenderAccessMode.UNKNOWN && recipient.profileKey == null) {
-          SignalDatabase.recipients.setSealedSenderAccessMode(recipient.id, SealedSenderAccessMode.UNRESTRICTED)
+          PirtchDatabase.recipients.setSealedSenderAccessMode(recipient.id, SealedSenderAccessMode.UNRESTRICTED)
         } else if (success.sentSealedSender && accessMode == SealedSenderAccessMode.UNKNOWN) {
-          SignalDatabase.recipients.setSealedSenderAccessMode(recipient.id, SealedSenderAccessMode.ENABLED)
+          PirtchDatabase.recipients.setSealedSenderAccessMode(recipient.id, SealedSenderAccessMode.ENABLED)
         } else if (!success.sentSealedSender && accessMode != SealedSenderAccessMode.DISABLED) {
-          SignalDatabase.recipients.setSealedSenderAccessMode(recipient.id, SealedSenderAccessMode.DISABLED)
+          PirtchDatabase.recipients.setSealedSenderAccessMode(recipient.id, SealedSenderAccessMode.DISABLED)
         }
 
         if (originalEditedMessage != null && originalEditedMessage.expireStarted > 0) {
-          SignalDatabase.messages.markExpireStarted(messageId, originalEditedMessage.expireStarted)
+          PirtchDatabase.messages.markExpireStarted(messageId, originalEditedMessage.expireStarted)
           AppDependencies.expiringMessageManager.scheduleDeletion(messageId, true, originalEditedMessage.expireStarted, originalEditedMessage.expiresIn)
         } else if (message.expiresIn > 0 && !message.isExpirationUpdate) {
-          SignalDatabase.messages.markExpireStarted(messageId)
+          PirtchDatabase.messages.markExpireStarted(messageId)
           AppDependencies.expiringMessageManager.scheduleDeletion(messageId, true, message.expiresIn)
         }
 
         if (message.isViewOnce) {
-          SignalDatabase.attachments.deleteAttachmentFilesForViewOnceMessage(messageId)
+          PirtchDatabase.attachments.deleteAttachmentFilesForViewOnceMessage(messageId)
         }
 
         ConversationShortcutRankingUpdateJob.enqueueForOutgoingIfNecessary(recipient)
 
-        if (SignalStore.rateLimit.needsRecaptcha()) {
+        if (PirtchStore.rateLimit.needsRecaptcha()) {
           Log.i(TAG, "${logPrefix(message.sentTimeMillis)} Successfully sent message. Assuming reCAPTCHA no longer needed.")
-          SignalStore.rateLimit.onProofAccepted()
+          PirtchStore.rateLimit.onProofAccepted()
         }
 
         Log.i(TAG, "${logPrefix(message.sentTimeMillis)} Sent message.")
@@ -276,8 +276,8 @@ class IndividualSendJobV2 private constructor(parameters: Parameters, private va
             if (externalRecipient == null) {
               Log.w(TAG, "${logPrefix(message.sentTimeMillis)} Failed to create a Recipient for the identifier!")
             } else {
-              SignalDatabase.messages.addMismatchedIdentity(messageId, externalRecipient.id, error.exception.untrustedIdentity)
-              SignalDatabase.messages.markAsSentFailed(messageId)
+              PirtchDatabase.messages.addMismatchedIdentity(messageId, externalRecipient.id, error.exception.untrustedIdentity)
+              PirtchDatabase.messages.markAsSentFailed(messageId)
               RetrieveProfileJob.enqueue(externalRecipient.id, true)
             }
             Result.success()
@@ -285,7 +285,7 @@ class IndividualSendJobV2 private constructor(parameters: Parameters, private va
 
           is MessageService.SendError.NotRegistered -> {
             Log.w(TAG, "${logPrefix(message.sentTimeMillis)} Recipient not registered", error)
-            SignalDatabase.messages.markAsSentFailed(messageId)
+            PirtchDatabase.messages.markAsSentFailed(messageId)
             PushSendJob.notifyMediaMessageDeliveryFailed(context, messageId)
             AppDependencies.jobManager.add(DirectoryRefreshJob(false))
             Result.success()
@@ -308,7 +308,7 @@ class IndividualSendJobV2 private constructor(parameters: Parameters, private va
               }
             )
             val proofException = ProofRequiredException(proofResponse, error.retryAfter?.inWholeSeconds ?: 0L)
-            val threadRecipient = SignalDatabase.threads.getRecipientForThreadId(threadId)
+            val threadRecipient = PirtchDatabase.threads.getRecipientForThreadId(threadId)
             when (ProofRequiredExceptionHandler.handle(context, proofException, threadRecipient, threadId, messageId)) {
               ProofRequiredExceptionHandler.Result.RETRY_NOW -> Result.retry(0L)
               ProofRequiredExceptionHandler.Result.RETRY_LATER -> Result.retry(nextRunAttemptBackoff(runAttempt + 1))
@@ -378,12 +378,12 @@ class IndividualSendJobV2 private constructor(parameters: Parameters, private va
       dataMessage = dataMessage,
       editMessageTarget = editMessageTarget
     ).also {
-      SignalLocalMetrics.IndividualMessageSend.onMessageSent(messageId)
+      PirtchLocalMetrics.IndividualMessageSend.onMessageSent(messageId)
     }
 
-    if (SignalStore.account.isMultiDevice) {
+    if (PirtchStore.account.isMultiDevice) {
       sendSyncMessage(recipient, primaryResult).also {
-        SignalLocalMetrics.IndividualMessageSend.onSyncMessageSent(messageId)
+        PirtchLocalMetrics.IndividualMessageSend.onSyncMessageSent(messageId)
       }
     }
 
@@ -416,16 +416,16 @@ class IndividualSendJobV2 private constructor(parameters: Parameters, private va
     val envelopeContent = EnvelopeContent.encrypted(content, ContentHint.RESENDABLE, Optional.empty())
 
     // If this is a note to self message, don't actually send it. Instead, craft a result of what we *would* send. Then it'll be sent via sync message if appropriate.
-    if (SignalStore.account.aci == recipient.serviceId.getOrNull()) {
+    if (PirtchStore.account.aci == recipient.serviceId.getOrNull()) {
       Log.i(TAG, "${logPrefix(dataMessage.timestamp)} Note to self. Skipping primary send.")
-      return MessageService.SendSuccess(envelopeContent, true, listOf(SignalServiceAddress.DEFAULT_DEVICE_ID))
+      return MessageService.SendSuccess(envelopeContent, true, listOf(PirtchServiceAddress.DEFAULT_DEVICE_ID))
     }
 
-    return SignalNetwork.messageService.sendMessage(
+    return PirtchNetwork.messageService.sendMessage(
       serviceId = recipient.requireServiceId(),
       sealedSenderAccess = SealedSenderAccessUtil.getSealedSenderAccessFor(recipient),
       request = SendRequest(envelopeContent, timestamp = dataMessage.timestamp!!, urgent = content.isUrgent()),
-      onEncrypted = { SignalLocalMetrics.IndividualMessageSend.onMessageEncrypted(messageId) }
+      onEncrypted = { PirtchLocalMetrics.IndividualMessageSend.onMessageEncrypted(messageId) }
     ).bind()
   }
 
@@ -440,27 +440,27 @@ class IndividualSendJobV2 private constructor(parameters: Parameters, private va
       results = listOf(MessageService.RecipientSendResult(recipientServiceId, primaryResult.right())),
       destination = recipientServiceId,
       isRecipientUpdate = false,
-      pniIdentityKey = { pni -> AppDependencies.protocolStore.aci().identities().getIdentity(SignalProtocolAddress(pni.toString(), SignalServiceAddress.DEFAULT_DEVICE_ID)) }
+      pniIdentityKey = { pni -> AppDependencies.protocolStore.aci().identities().getIdentity(SignalProtocolAddress(pni.toString(), PirtchServiceAddress.DEFAULT_DEVICE_ID)) }
     )
 
-    return SignalNetwork.messageService.sendSyncMessage(
+    return PirtchNetwork.messageService.sendSyncMessage(
       envelopeContent = OutgoingContent.syncSent(transcript),
       timestamp = timestamp,
       urgent = true,
-      onEncrypted = { SignalLocalMetrics.IndividualMessageSend.onSyncMessageEncrypted(messageId) }
+      onEncrypted = { PirtchLocalMetrics.IndividualMessageSend.onSyncMessageEncrypted(messageId) }
     ).bind()
   }
 
   override fun onRetry() {
-    SignalLocalMetrics.IndividualMessageSend.cancel(messageId)
+    PirtchLocalMetrics.IndividualMessageSend.cancel(messageId)
     if (runAttempt > 1) {
       AppDependencies.jobManager.add(ServiceOutageDetectionJob())
     }
   }
 
   override fun onFailure() {
-    SignalLocalMetrics.IndividualMessageSend.cancel(messageId)
-    SignalDatabase.messages.markAsSentFailed(messageId)
+    PirtchLocalMetrics.IndividualMessageSend.cancel(messageId)
+    PirtchDatabase.messages.markAsSentFailed(messageId)
     PushSendJob.notifyMediaMessageDeliveryFailed(context, messageId)
   }
 
@@ -473,8 +473,8 @@ class IndividualSendJobV2 private constructor(parameters: Parameters, private va
    * @return if non-null, this should be used as the overall job result.
    */
   private fun syncPreKeysIfNecessary(): Either<Result, Unit> = either {
-    val timeSinceAciSignedPreKeyRotation = System.currentTimeMillis() - SignalStore.account.aciPreKeys.lastSignedPreKeyRotationTime
-    val timeSincePniSignedPreKeyRotation = System.currentTimeMillis() - SignalStore.account.pniPreKeys.lastSignedPreKeyRotationTime
+    val timeSinceAciSignedPreKeyRotation = System.currentTimeMillis() - PirtchStore.account.aciPreKeys.lastSignedPreKeyRotationTime
+    val timeSincePniSignedPreKeyRotation = System.currentTimeMillis() - PirtchStore.account.pniPreKeys.lastSignedPreKeyRotationTime
     if (timeSinceAciSignedPreKeyRotation > PreKeysSyncJob.MAXIMUM_ALLOWED_SIGNED_PREKEY_AGE ||
       timeSinceAciSignedPreKeyRotation < 0 ||
       timeSincePniSignedPreKeyRotation > PreKeysSyncJob.MAXIMUM_ALLOWED_SIGNED_PREKEY_AGE ||

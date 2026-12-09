@@ -13,11 +13,11 @@ import org.junit.BeforeClass
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.util.logging.Log
+import org.pirtch.paging.PagedDataSource
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.util.logging.Log
-import org.signal.paging.PagedDataSource
 import org.thoughtcrime.securesms.database.AttachmentTable
 import org.thoughtcrime.securesms.database.GalleryMediaFixtures
 import org.thoughtcrime.securesms.database.MediaTable

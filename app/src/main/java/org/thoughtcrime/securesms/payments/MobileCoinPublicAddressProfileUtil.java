@@ -4,7 +4,7 @@ import androidx.annotation.NonNull;
 
 import org.signal.libsignal.protocol.IdentityKey;
 import org.signal.libsignal.protocol.IdentityKeyPair;
-import org.whispersystems.signalservice.internal.push.PaymentAddress;
+import org.whispersystems.pirtchservice.internal.push.PaymentAddress;
 
 import okio.ByteString;
 

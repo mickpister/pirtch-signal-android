@@ -6,7 +6,7 @@
 package org.thoughtcrime.securesms.backup.v2.ui.subscription
 
 import androidx.compose.runtime.Stable
-import org.signal.core.util.money.FiatMoney
+import org.pirtch.core.util.money.FiatMoney
 import org.thoughtcrime.securesms.backup.v2.MessageBackupTier
 import kotlin.time.Duration
 

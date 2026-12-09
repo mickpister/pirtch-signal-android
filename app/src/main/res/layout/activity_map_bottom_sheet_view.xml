@@ -23,7 +23,7 @@
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/signal_colorBackground">
+            android:background="@color/pirtch_colorBackground">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -34,7 +34,7 @@
 
                 <TextView
                     android:id="@+id/text_view_place_name"
-                    style="@style/Signal.Text.TitleSmall"
+                    style="@style/Pirtch.Text.TitleSmall"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"
@@ -43,19 +43,19 @@
                     android:ellipsize="end"
                     android:fontFamily="sans-serif-medium"
                     android:maxLines="1"
-                    android:textColor="@color/signal_text_primary"
+                    android:textColor="@color/pirtch_text_primary"
                     tools:text="Short address" />
 
                 <TextView
                     android:id="@+id/text_view_place_address"
-                    style="@style/Signal.Text.BodyMedium"
+                    style="@style/Pirtch.Text.BodyMedium"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="16dp"
                     android:layout_marginEnd="70dp"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:textColor="@color/signal_text_secondary"
+                    android:textColor="@color/pirtch_text_secondary"
                     tools:text="Precise address" />
             </LinearLayout>
 

@@ -34,7 +34,7 @@ class ContactSerializationTest {
       listOf(Contact.PostalAddress(Contact.PostalAddress.Type.HOME, null, "1 Main St", null, null, "Oakland", "CA", "94612", "US")),
       null,
       ACI_STRING,
-      Contact.SignalNickname("Pea", "H"),
+      Contact.PirtchNickname("Pea", "H"),
       "Met at the conference"
     )
 
@@ -62,7 +62,7 @@ class ContactSerializationTest {
         emptyList(),
         null,
         ACI_STRING,
-        Contact.SignalNickname("Pea", null),
+        Contact.PirtchNickname("Pea", null),
         "a note"
       ).serialize()
     )

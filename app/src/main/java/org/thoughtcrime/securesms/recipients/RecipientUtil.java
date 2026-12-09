@@ -7,14 +7,14 @@ import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
 
 
-import org.signal.core.util.groups.GroupChangeBusyException;
-import org.signal.core.util.groups.GroupChangeException;
-import org.signal.core.util.groups.GroupChangeFailedException;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.groups.GroupChangeBusyException;
+import org.pirtch.core.util.groups.GroupChangeException;
+import org.pirtch.core.util.groups.GroupChangeFailedException;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.contacts.sync.ContactDiscovery;
 import org.thoughtcrime.securesms.database.GroupTable;
 import org.thoughtcrime.securesms.database.RecipientTable.RegisteredState;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.ThreadTable;
 import org.thoughtcrime.securesms.database.model.GroupRecord;
 import org.thoughtcrime.securesms.database.model.RecipientRecord;
@@ -24,14 +24,14 @@ import org.thoughtcrime.securesms.jobs.GroupV2UpdateSelfProfileKeyJob;
 import org.thoughtcrime.securesms.jobs.MultiDeviceBlockedUpdateJob;
 import org.thoughtcrime.securesms.jobs.RefreshOwnProfileJob;
 import org.thoughtcrime.securesms.jobs.RotateProfileKeyJob;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.mms.MmsException;
 import org.thoughtcrime.securesms.mms.OutgoingMessage;
 import org.thoughtcrime.securesms.sms.MessageSender;
 import org.thoughtcrime.securesms.storage.StorageSyncHelper;
-import org.signal.core.models.ServiceId;
-import org.whispersystems.signalservice.api.push.SignalServiceAddress;
-import org.whispersystems.signalservice.api.push.exceptions.NotFoundException;
+import org.pirtch.core.models.ServiceId;
+import org.whispersystems.pirtchservice.api.push.PirtchServiceAddress;
+import org.whispersystems.pirtchservice.api.push.exceptions.NotFoundException;
 
 import java.io.IOException;
 import java.util.Collection;
@@ -45,39 +45,39 @@ public class RecipientUtil {
   private static final String TAG = Log.tag(RecipientUtil.class);
 
   /**
-   * Crafts a fully-populated {@link SignalServiceAddress} based on the provided recipient. If the recipient
+   * Crafts a fully-populated {@link PirtchServiceAddress} based on the provided recipient. If the recipient
    * has no serviceId then they are not a valid send target and a {@link NotFoundException} is thrown.
    */
   @WorkerThread
-  public static @NonNull SignalServiceAddress toSignalServiceAddress(@NonNull Context context, @NonNull Recipient recipient)
+  public static @NonNull PirtchServiceAddress toPirtchServiceAddress(@NonNull Context context, @NonNull Recipient recipient)
       throws IOException
   {
     recipient = recipient.resolve();
 
     if (recipient.getHasServiceId()) {
-      return new SignalServiceAddress(recipient.requireServiceId(), recipient.getE164());
+      return new PirtchServiceAddress(recipient.requireServiceId(), recipient.getE164());
     } else {
       throw new NotFoundException(recipient.getId() + " is not registered!");
     }
   }
 
   /**
-   * Crafts a fully-populated {@link SignalServiceAddress} based on the provided record. If the record has
+   * Crafts a fully-populated {@link PirtchServiceAddress} based on the provided record. If the record has
    * no serviceId then they are not a valid send target and a {@link NotFoundException} is thrown.
    */
-  public static @NonNull SignalServiceAddress toSignalServiceAddress(@NonNull RecipientRecord record)
+  public static @NonNull PirtchServiceAddress toPirtchServiceAddress(@NonNull RecipientRecord record)
       throws IOException
   {
     ServiceId serviceId = record.getServiceId();
 
     if (serviceId != null) {
-      return new SignalServiceAddress(serviceId, Optional.ofNullable(record.getE164()));
+      return new PirtchServiceAddress(serviceId, Optional.ofNullable(record.getE164()));
     } else {
       throw new NotFoundException(record.getId() + " is not registered!");
     }
   }
 
-  public static @NonNull List<SignalServiceAddress> toSignalServiceAddressesFromResolved(@NonNull Context context, @NonNull List<Recipient> recipients)
+  public static @NonNull List<PirtchServiceAddress> toPirtchServiceAddressesFromResolved(@NonNull Context context, @NonNull List<Recipient> recipients)
       throws IOException
   {
     ensureUuidsAreAvailable(context, recipients);
@@ -90,7 +90,7 @@ public class RecipientUtil {
 
     return latestRecipients
         .stream()
-        .map(r -> new SignalServiceAddress(r.requireServiceId(), r.getE164().orElse(null)))
+        .map(r -> new PirtchServiceAddress(r.requireServiceId(), r.getE164().orElse(null)))
         .collect(Collectors.toList());
   }
 
@@ -165,8 +165,8 @@ public class RecipientUtil {
       GroupManager.leaveGroupFromBlockOrMessageRequest(context, recipient.getGroupId().get().requirePush());
     }
 
-    SignalDatabase.recipients().setBlocked(recipient.getId(), true, System.currentTimeMillis());
-    insertBlockedUpdate(recipient, SignalDatabase.threads().getOrCreateThreadIdFor(recipient));
+    PirtchDatabase.recipients().setBlocked(recipient.getId(), true, System.currentTimeMillis());
+    insertBlockedUpdate(recipient, PirtchDatabase.threads().getOrCreateThreadIdFor(recipient));
 
     RecipientUtil.updateProfileSharingAfterBlock(recipient, true);
 
@@ -177,7 +177,7 @@ public class RecipientUtil {
   @WorkerThread
   public static boolean updateProfileSharingAfterBlock(@NonNull Recipient recipient, boolean rotateProfileKeyOnBlock) {
     if (recipient.isSystemContact() || recipient.isProfileSharing() || isProfileSharedViaGroup(recipient)) {
-      SignalDatabase.recipients().setProfileSharing(recipient.getId(), false);
+      PirtchDatabase.recipients().setProfileSharing(recipient.getId(), false);
 
       if (rotateProfileKeyOnBlock) {
         Log.i(TAG, "Rotating profile key");
@@ -199,20 +199,20 @@ public class RecipientUtil {
     }
     Log.i(TAG, "Unblocking " + recipient.getId() + " (group: " + recipient.isGroup() + ")", new Throwable());
 
-    SignalDatabase.recipients().setBlocked(recipient.getId(), false, 0);
-    SignalDatabase.recipients().setProfileSharing(recipient.getId(), true);
-    insertUnblockedUpdate(recipient, SignalDatabase.threads().getOrCreateThreadIdFor(recipient));
+    PirtchDatabase.recipients().setBlocked(recipient.getId(), false, 0);
+    PirtchDatabase.recipients().setProfileSharing(recipient.getId(), true);
+    insertUnblockedUpdate(recipient, PirtchDatabase.threads().getOrCreateThreadIdFor(recipient));
     AppDependencies.getJobManager().add(new MultiDeviceBlockedUpdateJob());
     StorageSyncHelper.scheduleSyncForDataChange();
 
     if (recipient.isGroup()) {
-      SignalDatabase.groups().clearGroupIfLeftAndDeleted(recipient.getId());
+      PirtchDatabase.groups().clearGroupIfLeftAndDeleted(recipient.getId());
     }
   }
 
   private static void insertBlockedUpdate(@NonNull Recipient recipient, long threadId) {
     try {
-      SignalDatabase.messages().insertMessageOutbox(
+      PirtchDatabase.messages().insertMessageOutbox(
           OutgoingMessage.blockedMessage(recipient, System.currentTimeMillis(), TimeUnit.SECONDS.toMillis(recipient.getExpiresInSeconds())),
           threadId,
           false,
@@ -225,7 +225,7 @@ public class RecipientUtil {
 
   private static void insertUnblockedUpdate(@NonNull Recipient recipient, long threadId) {
     try {
-      SignalDatabase.messages().insertMessageOutbox(
+      PirtchDatabase.messages().insertMessageOutbox(
           OutgoingMessage.unblockedMessage(recipient, System.currentTimeMillis(), TimeUnit.SECONDS.toMillis(recipient.getExpiresInSeconds())),
           threadId,
           false,
@@ -242,7 +242,7 @@ public class RecipientUtil {
       return Recipient.HiddenState.NOT_HIDDEN;
     }
 
-    ThreadTable threadTable     = SignalDatabase.threads();
+    ThreadTable threadTable     = PirtchDatabase.threads();
     Recipient   threadRecipient = threadTable.getRecipientForThreadId(threadId);
 
     if (threadRecipient == null) {
@@ -258,7 +258,7 @@ public class RecipientUtil {
       return false;
     }
 
-    ThreadTable threadTable     = SignalDatabase.threads();
+    ThreadTable threadTable     = PirtchDatabase.threads();
     Recipient   threadRecipient = threadTable.getRecipientForThreadId(threadId);
 
     if (threadRecipient == null) {
@@ -281,7 +281,7 @@ public class RecipientUtil {
       return true;
     }
 
-    ThreadTable threadTable     = SignalDatabase.threads();
+    ThreadTable threadTable     = PirtchDatabase.threads();
     Recipient   threadRecipient = threadTable.getRecipientForThreadId(threadId);
 
     if (threadRecipient == null) {
@@ -300,7 +300,7 @@ public class RecipientUtil {
       return true;
     }
 
-    Long threadId = SignalDatabase.threads().getThreadIdFor(threadRecipient.getId());
+    Long threadId = PirtchDatabase.threads().getThreadIdFor(threadRecipient.getId());
     return isMessageRequestAccepted(threadId, threadRecipient);
   }
 
@@ -314,7 +314,7 @@ public class RecipientUtil {
       return true;
     }
 
-    Long threadId = SignalDatabase.threads().getThreadIdFor(threadRecipient.getId());
+    Long threadId = PirtchDatabase.threads().getThreadIdFor(threadRecipient.getId());
     return isCallRequestAccepted(threadId, threadRecipient);
   }
 
@@ -324,11 +324,11 @@ public class RecipientUtil {
       return;
     }
 
-    long    threadId     = SignalDatabase.threads().getThreadIdIfExistsFor(recipient.getId());
-    boolean firstMessage = SignalDatabase.messages().getOutgoingSecureMessageCount(threadId) == 0;
+    long    threadId     = PirtchDatabase.threads().getThreadIdIfExistsFor(recipient.getId());
+    boolean firstMessage = PirtchDatabase.messages().getOutgoingSecureMessageCount(threadId) == 0;
 
     if (firstMessage || recipient.isHidden()) {
-      SignalDatabase.recipients().setProfileSharing(recipient.getId(), true);
+      PirtchDatabase.recipients().setProfileSharing(recipient.getId(), true);
     }
   }
 
@@ -352,7 +352,7 @@ public class RecipientUtil {
     if (recipient.isProfileSharing()) {
       return true;
     } else {
-      GroupTable groupDatabase = SignalDatabase.groups();
+      GroupTable groupDatabase = PirtchDatabase.groups();
       return groupDatabase.getPushGroupsContainingMember(recipient.getId())
                           .stream()
                           .filter(GroupRecord::getHasV2GroupProperties)
@@ -379,15 +379,15 @@ public class RecipientUtil {
    */
   @WorkerThread
   public static @Nullable Integer setAndSendUniversalExpireTimerIfNecessary(@NonNull Context context, @NonNull Recipient recipient, long threadId) {
-    int defaultTimer = SignalStore.settings().getUniversalExpireTimer();
+    int defaultTimer = PirtchStore.settings().getUniversalExpireTimer();
     if (defaultTimer == 0 || recipient.isGroup() || recipient.isDistributionList() || recipient.getExpiresInSeconds() != 0 || !recipient.isRegistered()) {
       return null;
     }
 
-    if (threadId == -1 || SignalDatabase.messages().canSetUniversalTimer(threadId)) {
-      int             expireTimerVersion = SignalDatabase.recipients().setExpireMessagesAndIncrementVersion(recipient.getId(), defaultTimer);
+    if (threadId == -1 || PirtchDatabase.messages().canSetUniversalTimer(threadId)) {
+      int             expireTimerVersion = PirtchDatabase.recipients().setExpireMessagesAndIncrementVersion(recipient.getId(), defaultTimer);
       OutgoingMessage outgoingMessage    = OutgoingMessage.expirationUpdateMessage(recipient, System.currentTimeMillis(), defaultTimer * 1000L, expireTimerVersion);
-      MessageSender.send(context, outgoingMessage, SignalDatabase.threads().getOrCreateThreadIdFor(recipient), MessageSender.SendType.SIGNAL, null, null);
+      MessageSender.send(context, outgoingMessage, PirtchDatabase.threads().getOrCreateThreadIdFor(recipient), MessageSender.SendType.PIRTCH, null, null);
       return expireTimerVersion;
     }
     return null;
@@ -415,7 +415,7 @@ public class RecipientUtil {
 
   @WorkerThread
   public static boolean hasSentMessageInThread(@Nullable Long threadId) {
-    return threadId != null && SignalDatabase.messages().getOutgoingSecureMessageCount(threadId) != 0;
+    return threadId != null && PirtchDatabase.messages().getOutgoingSecureMessageCount(threadId) != 0;
   }
 
   @WorkerThread
@@ -424,13 +424,13 @@ public class RecipientUtil {
       return true;
     }
 
-    return SignalDatabase.messages().getSecureMessageCount(threadId) == 0 &&
-           !SignalDatabase.threads().hasReceivedAnyCallsSince(threadId, 0);
+    return PirtchDatabase.messages().getSecureMessageCount(threadId) == 0 &&
+           !PirtchDatabase.threads().hasReceivedAnyCallsSince(threadId, 0);
   }
 
   @WorkerThread
   private static boolean isProfileSharedViaGroup(@NonNull Recipient recipient) {
-    return SignalDatabase.groups().getPushGroupsContainingMember(recipient.getId()).stream()
+    return PirtchDatabase.groups().getPushGroupsContainingMember(recipient.getId()).stream()
                          .anyMatch(group -> Recipient.resolved(group.getRecipientId()).isProfileSharing());
   }
 }

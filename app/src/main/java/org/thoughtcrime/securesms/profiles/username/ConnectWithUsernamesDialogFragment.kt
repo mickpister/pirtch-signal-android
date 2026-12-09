@@ -28,16 +28,16 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.ComposeDialogFragment
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.enableEdgeToEdge
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.ComposeDialogFragment
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.enableEdgeToEdge
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.profiles.manage.EditProfileActivity
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Explains usernames to accounts registered without a phone number and gives them the
@@ -48,7 +48,7 @@ class ConnectWithUsernamesDialogFragment : ComposeDialogFragment() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
 
-    setStyle(STYLE_NO_FRAME, R.style.Signal_DayNight_Dialog_FullScreen)
+    setStyle(STYLE_NO_FRAME, R.style.Pirtch_DayNight_Dialog_FullScreen)
   }
 
   override fun onGetLayoutInflater(savedInstanceState: Bundle?): LayoutInflater {
@@ -77,7 +77,7 @@ private fun ConnectWithUsernamesDialogContent(
   Scaffolds.Settings(
     title = "",
     onNavigationClick = onNotNowClick,
-    navigationIcon = SignalIcons.X.imageVector
+    navigationIcon = PirtchIcons.X.imageVector
   ) {
     Column(modifier = Modifier.padding(it)) {
       Column(

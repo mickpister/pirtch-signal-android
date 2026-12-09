@@ -7,27 +7,27 @@
 
 package org.thoughtcrime.securesms.keyvalue
 
-import org.signal.core.util.logging.Log
-import org.signal.storage.keyvalue.PinValues
-import org.thoughtcrime.securesms.lock.SignalPinReminders
+import org.pirtch.core.util.logging.Log
+import org.pirtch.storage.keyvalue.PinValues
+import org.thoughtcrime.securesms.lock.PirtchPinReminders
 import org.thoughtcrime.securesms.lock.v2.PinKeyboardType
 
 private val TAG = Log.tag(PinValues::class)
 
 fun PinValues.onEntrySuccess(pin: String) {
-  val nextInterval = SignalPinReminders.getNextInterval(nextReminderInterval)
+  val nextInterval = PirtchPinReminders.getNextInterval(nextReminderInterval)
   Log.i(TAG, "onEntrySuccess() nextInterval: $nextInterval")
 
   recordSuccessfulEntry(nextInterval)
-  SignalStore.svr.setPinIfNotPresent(pin)
+  PirtchStore.svr.setPinIfNotPresent(pin)
 }
 
 fun PinValues.onEntrySuccessWithWrongGuess(pin: String) {
-  val nextInterval = SignalPinReminders.getPreviousInterval(nextReminderInterval)
+  val nextInterval = PirtchPinReminders.getPreviousInterval(nextReminderInterval)
   Log.i(TAG, "onEntrySuccessWithWrongGuess() nextInterval: $nextInterval")
 
   recordSuccessfulEntry(nextInterval)
-  SignalStore.svr.setPinIfNotPresent(pin)
+  PirtchStore.svr.setPinIfNotPresent(pin)
 }
 
 /**
@@ -35,7 +35,7 @@ fun PinValues.onEntrySuccessWithWrongGuess(pin: String) {
  */
 fun PinValues.onEntrySkip(includedFailure: Boolean) {
   val nextInterval = if (includedFailure) {
-    SignalPinReminders.getPreviousInterval(nextReminderInterval)
+    PirtchPinReminders.getPreviousInterval(nextReminderInterval)
   } else {
     nextReminderInterval
   }
@@ -45,7 +45,7 @@ fun PinValues.onEntrySkip(includedFailure: Boolean) {
 }
 
 fun PinValues.resetPinReminders() {
-  val nextInterval = SignalPinReminders.INITIAL_INTERVAL
+  val nextInterval = PirtchPinReminders.INITIAL_INTERVAL
   Log.i(TAG, "resetPinReminders() nextInterval: $nextInterval", Throwable())
 
   resetReminders(nextInterval)
@@ -53,7 +53,7 @@ fun PinValues.resetPinReminders() {
 
 val PinValues.keyboardType: PinKeyboardType
   get() {
-    val pin = SignalStore.svr.pin ?: return PinKeyboardType.NUMERIC
+    val pin = PirtchStore.svr.pin ?: return PinKeyboardType.NUMERIC
 
     return if (pin.all { it.isDigit() }) {
       PinKeyboardType.NUMERIC

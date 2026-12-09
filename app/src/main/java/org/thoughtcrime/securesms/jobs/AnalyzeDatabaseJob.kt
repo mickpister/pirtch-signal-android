@@ -5,10 +5,10 @@
 
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.database.getAllTables
-import org.signal.core.util.logTime
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.database.getAllTables
+import org.pirtch.core.util.logTime
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.JsonJobData
 import kotlin.time.Duration.Companion.days
@@ -52,7 +52,7 @@ class AnalyzeDatabaseJob private constructor(
   override fun getFactoryKey(): String = KEY
 
   override fun run(): Result {
-    val tables = SignalDatabase.rawDatabase.getAllTables()
+    val tables = PirtchDatabase.rawDatabase.getAllTables()
       .sorted()
       .filterNot { it.startsWith("sqlite_") || it.contains("fts_") }
 
@@ -75,8 +75,8 @@ class AnalyzeDatabaseJob private constructor(
     val table = tables[startingIndex]
 
     logTime(TAG, "analyze-$table", decimalPlaces = 2) {
-      SignalDatabase.rawDatabase.rawQuery("PRAGMA analysis_limit=1000").close()
-      SignalDatabase.rawDatabase.rawQuery("ANALYZE $table").close()
+      PirtchDatabase.rawDatabase.rawQuery("PRAGMA analysis_limit=1000").close()
+      PirtchDatabase.rawDatabase.rawQuery("ANALYZE $table").close()
     }
 
     if (startingIndex >= tables.size - 1) {

@@ -4,14 +4,14 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
-import org.signal.core.util.Hex;
+import org.pirtch.core.util.Hex;
 import org.signal.libsignal.zkgroup.groups.GroupMasterKey;
 
 import java.util.Arrays;
 import java.util.Collection;
 
 import static org.junit.Assert.assertEquals;
-import static org.whispersystems.signalservice.test.LibSignalLibraryUtil.assumeLibSignalSupportedOnOS;
+import static org.whispersystems.pirtchservice.test.LibSignalLibraryUtil.assumeLibSignalSupportedOnOS;
 
 @RunWith(Parameterized.class)
 public final class GroupId_v1_v2_migration_derivation_Test {

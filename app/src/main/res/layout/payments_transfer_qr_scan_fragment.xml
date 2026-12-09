@@ -9,13 +9,13 @@
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/payments_transfer_scan_qr"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/signal_m3_toolbar_height"
-        android:minHeight="@dimen/signal_m3_toolbar_height"
+        android:layout_height="@dimen/pirtch_m3_toolbar_height"
+        android:minHeight="@dimen/pirtch_m3_toolbar_height"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:navigationIcon="@drawable/symbol_arrow_start_24"
         app:title="@string/PaymentsTransferQrScanFragment__scan_address_qr_code"
-        app:titleTextAppearance="@style/Signal.Text.TitleLarge" />
+        app:titleTextAppearance="@style/Pirtch.Text.TitleLarge" />
 
     <FrameLayout
         android:layout_width="0dp"
@@ -26,7 +26,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/payments_transfer_scan_qr">
 
-        <org.signal.qr.QrScannerView
+        <org.pirtch.qr.QrScannerView
             android:id="@+id/scanner"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />

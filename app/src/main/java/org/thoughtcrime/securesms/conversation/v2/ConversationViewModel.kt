@@ -50,13 +50,13 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.rx3.asFlow
 import kotlinx.coroutines.withContext
-import org.signal.core.models.ServiceId
-import org.signal.core.models.database.StickerRecord
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.logging.Log
-import org.signal.core.util.orNull
-import org.signal.paging.ProxyPagingController
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.database.StickerRecord
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.orNull
+import org.pirtch.paging.ProxyPagingController
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.banner.Banner
 import org.thoughtcrime.securesms.banner.banners.BubbleOptOutBanner
@@ -74,8 +74,8 @@ import org.thoughtcrime.securesms.conversation.v2.data.ConversationElementKey
 import org.thoughtcrime.securesms.conversation.v2.items.ChatColorsDrawable
 import org.thoughtcrime.securesms.database.DatabaseObserver
 import org.thoughtcrime.securesms.database.MessageTable
-import org.thoughtcrime.securesms.database.SignalDatabase
-import org.thoughtcrime.securesms.database.SignalDatabase.Companion.recipients
+import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.recipients
 import org.thoughtcrime.securesms.database.model.GroupRecord
 import org.thoughtcrime.securesms.database.model.IdentityRecord
 import org.thoughtcrime.securesms.database.model.Mention
@@ -90,7 +90,7 @@ import org.thoughtcrime.securesms.groups.v2.GroupAddMembersResult
 import org.thoughtcrime.securesms.jobs.PollVoteJob
 import org.thoughtcrime.securesms.jobs.RetrieveProfileJob
 import org.thoughtcrime.securesms.keyboard.KeyboardUtil
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.linkpreview.LinkPreview
 import org.thoughtcrime.securesms.messagerequests.MessageRequestRepository
 import org.thoughtcrime.securesms.messagerequests.MessageRequestState
@@ -351,8 +351,8 @@ class ConversationViewModel(
         conversationRecipient = recipient,
         messageRequestState = messageRequestRepository.getMessageRequestState(recipient, threadId),
         groupRecord = groupRecord.orNull(),
-        isClientExpired = SignalStore.misc.isClientDeprecated,
-        isUnauthorized = SignalStore.account.isUnauthorizedReceived,
+        isClientExpired = PirtchStore.misc.isClientDeprecated,
+        isUnauthorized = PirtchStore.account.isUnauthorizedReceived,
         threadContainsSms = !recipient.isRegistered && !recipient.isPushGroup && !recipient.isSelf && messageRequestRepository.threadContainsSms(threadId)
       )
     }.doOnNext {
@@ -411,7 +411,7 @@ class ConversationViewModel(
 
   private fun getPinnedMessages() {
     viewModelScope.launch(Dispatchers.Default) {
-      val threadRecipient = SignalDatabase.threads.getRecipientForThreadId(threadId)
+      val threadRecipient = PirtchDatabase.threads.getRecipientForThreadId(threadId)
       internalPinnedMessages.value = repository.getPinnedMessages(threadId).map {
         ConversationMessage.ConversationMessageFactory.createWithUnresolvedData(AppDependencies.application, it, threadRecipient!!)
       }
@@ -811,9 +811,9 @@ class ConversationViewModel(
   fun toggleVote(poll: PollRecord, pollOption: PollOption, isChecked: Boolean) {
     viewModelScope.launch(Dispatchers.Default) {
       val voteCount = if (isChecked) {
-        SignalDatabase.polls.insertVote(poll, pollOption)
+        PirtchDatabase.polls.insertVote(poll, pollOption)
       } else {
-        SignalDatabase.polls.removeVote(poll, pollOption)
+        PirtchDatabase.polls.removeVote(poll, pollOption)
       }
       val pollVoteJob = PollVoteJob.create(
         messageId = poll.messageId,
@@ -891,7 +891,7 @@ class ConversationViewModel(
   }
 
   fun collapseAllEvents() {
-    viewModelScope.launch(SignalDispatchers.Default) {
+    viewModelScope.launch(PirtchDispatchers.Default) {
       repository.collapseAllEvents()
     }
   }

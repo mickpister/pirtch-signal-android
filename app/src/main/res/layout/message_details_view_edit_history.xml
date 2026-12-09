@@ -7,7 +7,7 @@
 
     <TextView
         android:id="@+id/view_edit_history"
-        style="@style/Signal.Text.BodyLarge"
+        style="@style/Pirtch.Text.BodyLarge"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="?selectableItemBackground"
@@ -16,7 +16,7 @@
         android:minHeight="56dp"
         android:paddingHorizontal="24dp"
         android:text="@string/MessageDetails__view_edit_history"
-        app:drawableTint="@color/signal_colorOnSurface"
+        app:drawableTint="@color/pirtch_colorOnSurface"
         app:drawableStartCompat="@drawable/symbol_edit_24" />
 
     <include

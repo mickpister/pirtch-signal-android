@@ -10,13 +10,13 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.core.ui.compose.CollectActions
-import org.signal.core.ui.navigation.LocalResultEventBus
-import org.signal.emoji.LocalEmojiTextInput
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.core.ui.compose.CollectActions
+import org.pirtch.core.ui.navigation.LocalResultEventBus
+import org.pirtch.emoji.LocalEmojiTextInput
 import org.thoughtcrime.securesms.avatar.Avatar
 import org.thoughtcrime.securesms.avatar.picker.AvatarEditorResult
-import org.thoughtcrime.securesms.components.emoji.SignalEmojiTextInput
+import org.thoughtcrime.securesms.components.emoji.PirtchEmojiTextInput
 
 /**
  * Hosts [TextAvatarCreationScreen], starting from [initialAvatar] and sending the finished avatar to the host's result
@@ -39,7 +39,7 @@ fun TextAvatarCreationEntry(initialAvatar: Avatar.Text, parentEventEmitter: (App
     }
   }
 
-  CompositionLocalProvider(LocalEmojiTextInput provides SignalEmojiTextInput) {
+  CompositionLocalProvider(LocalEmojiTextInput provides PirtchEmojiTextInput) {
     TextAvatarCreationScreen(
       state = state,
       onEvent = viewModel::onEvent

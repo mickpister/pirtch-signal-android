@@ -11,11 +11,11 @@ import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import androidx.annotation.RequiresApi
-import org.signal.core.util.ThreadUtil
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.ThreadUtil
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.webrtc.audio.SignalAudioHandler
+import org.thoughtcrime.securesms.webrtc.audio.PirtchAudioHandler
 
 internal const val TAG = "BluetoothVoiceNoteUtil"
 
@@ -67,50 +67,50 @@ private class BluetoothVoiceNoteUtil31(val listener: (Boolean) -> Unit) : Blueto
  * @param bluetoothPermissionDeniedHandler called when we detect the Bluetooth permission has been denied to our app.
  */
 private class BluetoothVoiceNoteUtilLegacy(val context: Context, val listener: (Boolean) -> Unit, val bluetoothPermissionDeniedHandler: () -> Unit) : BluetoothVoiceNoteUtil {
-  private val commandAndControlThread: HandlerThread = SignalExecutors.getAndStartHandlerThread("voice-note-audio", ThreadUtil.PRIORITY_IMPORTANT_BACKGROUND_THREAD)
+  private val commandAndControlThread: HandlerThread = PirtchExecutors.getAndStartHandlerThread("voice-note-audio", ThreadUtil.PRIORITY_IMPORTANT_BACKGROUND_THREAD)
   private val uiThreadHandler = Handler(context.mainLooper)
-  private val audioHandler: SignalAudioHandler = SignalAudioHandler(commandAndControlThread.looper)
+  private val audioHandler: PirtchAudioHandler = PirtchAudioHandler(commandAndControlThread.looper)
   private val deviceUpdatedListener: AudioDeviceUpdatedListener = object : AudioDeviceUpdatedListener {
     override fun onAudioDeviceUpdated() {
-      when (signalBluetoothManager.state) {
-        SignalBluetoothManager.State.CONNECTED -> {
+      when (pirtchBluetoothManager.state) {
+        PirtchBluetoothManager.State.CONNECTED -> {
           Log.d(TAG, "Bluetooth SCO connected. Starting voice note recording on UI thread.")
           uiThreadHandler.post { listener(true) }
         }
-        SignalBluetoothManager.State.ERROR,
-        SignalBluetoothManager.State.PERMISSION_DENIED -> {
-          Log.w(TAG, "Unable to complete Bluetooth connection due to ${signalBluetoothManager.state}. Starting voice note recording anyway on UI thread.")
+        PirtchBluetoothManager.State.ERROR,
+        PirtchBluetoothManager.State.PERMISSION_DENIED -> {
+          Log.w(TAG, "Unable to complete Bluetooth connection due to ${pirtchBluetoothManager.state}. Starting voice note recording anyway on UI thread.")
           uiThreadHandler.post { listener(false) }
         }
-        else -> Log.d(TAG, "Current Bluetooth connection state: ${signalBluetoothManager.state}.")
+        else -> Log.d(TAG, "Current Bluetooth connection state: ${pirtchBluetoothManager.state}.")
       }
     }
   }
-  private val signalBluetoothManager: SignalBluetoothManager = SignalBluetoothManager(context, deviceUpdatedListener, audioHandler)
+  private val pirtchBluetoothManager: PirtchBluetoothManager = PirtchBluetoothManager(context, deviceUpdatedListener, audioHandler)
 
   private var hasWarnedAboutBluetooth = false
 
   init {
     audioHandler.post {
-      signalBluetoothManager.start()
+      pirtchBluetoothManager.start()
       Log.d(TAG, "Bluetooth manager started.")
     }
   }
 
   override fun connectBluetoothScoConnection() {
     audioHandler.post {
-      if (signalBluetoothManager.state.shouldUpdate()) {
+      if (pirtchBluetoothManager.state.shouldUpdate()) {
         Log.d(TAG, "Bluetooth manager updating devices.")
-        signalBluetoothManager.updateDevice()
+        pirtchBluetoothManager.updateDevice()
       }
-      val currentState = signalBluetoothManager.state
-      if (currentState == SignalBluetoothManager.State.AVAILABLE) {
+      val currentState = pirtchBluetoothManager.state
+      if (currentState == PirtchBluetoothManager.State.AVAILABLE) {
         Log.d(TAG, "Bluetooth manager state is AVAILABLE. Starting SCO connection.")
-        signalBluetoothManager.startScoAudio()
+        pirtchBluetoothManager.startScoAudio()
       } else {
-        Log.d(TAG, "Recording from phone mic because bluetooth state was " + currentState + ", not " + SignalBluetoothManager.State.AVAILABLE)
+        Log.d(TAG, "Recording from phone mic because bluetooth state was " + currentState + ", not " + PirtchBluetoothManager.State.AVAILABLE)
         uiThreadHandler.post {
-          if (currentState == SignalBluetoothManager.State.PERMISSION_DENIED && !hasWarnedAboutBluetooth) {
+          if (currentState == PirtchBluetoothManager.State.PERMISSION_DENIED && !hasWarnedAboutBluetooth) {
             Log.d(TAG, "Warning about Bluetooth permissions.")
             bluetoothPermissionDeniedHandler()
             hasWarnedAboutBluetooth = true
@@ -123,15 +123,15 @@ private class BluetoothVoiceNoteUtilLegacy(val context: Context, val listener: (
 
   override fun disconnectBluetoothScoConnection() {
     audioHandler.post {
-      if (signalBluetoothManager.state == SignalBluetoothManager.State.CONNECTED) {
-        signalBluetoothManager.stopScoAudio()
+      if (pirtchBluetoothManager.state == PirtchBluetoothManager.State.CONNECTED) {
+        pirtchBluetoothManager.stopScoAudio()
       }
     }
   }
 
   override fun destroy() {
     audioHandler.post {
-      signalBluetoothManager.stop()
+      pirtchBluetoothManager.stop()
     }
   }
 }

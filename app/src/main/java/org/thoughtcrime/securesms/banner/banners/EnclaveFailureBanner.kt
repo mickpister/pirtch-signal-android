@@ -12,9 +12,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.util.PlayStoreUtil
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.util.PlayStoreUtil
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.banner.Banner
 import org.thoughtcrime.securesms.banner.ui.compose.Action
@@ -45,7 +45,7 @@ class EnclaveFailureBanner(private val enclaveFailed: Boolean) : Banner<Unit>() 
 private fun Banner(contentPadding: PaddingValues, onUpdateNow: () -> Unit = {}) {
   DefaultBanner(
     title = null,
-    body = stringResource(id = R.string.EnclaveFailureReminder_update_signal),
+    body = stringResource(id = R.string.EnclaveFailureReminder_update_pirtch),
     importance = Importance.ERROR,
     actions = listOf(
       Action(R.string.ExpiredBuildReminder_update_now) {

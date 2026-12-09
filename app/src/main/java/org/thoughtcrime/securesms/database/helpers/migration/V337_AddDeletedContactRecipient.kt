@@ -10,7 +10,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
 
 /** Adds the single recipient that deleted contacts are remapped to. */
 @Suppress("ClassName")
-object V337_AddDeletedContactRecipient : SignalDatabaseMigration {
+object V337_AddDeletedContactRecipient : PirtchDatabaseMigration {
 
   private const val DELETED_CONTACT_TYPE = 6
   private const val DELETED_CONTACT_ACI = "de1e7ed0-0000-4000-8000-000000000000"

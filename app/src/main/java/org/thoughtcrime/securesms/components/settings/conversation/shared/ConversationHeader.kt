@@ -34,11 +34,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import org.signal.core.models.badges.Badge
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.emoji.EmojiText
+import org.pirtch.core.models.badges.Badge
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.emoji.EmojiText
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.avatar.AvatarImage
 import org.thoughtcrime.securesms.avatar.view.AvatarView
@@ -47,7 +47,7 @@ import org.thoughtcrime.securesms.components.settings.app.subscription.BadgeImag
 import org.thoughtcrime.securesms.database.model.StoryViewState
 import org.thoughtcrime.securesms.profiles.ProfileName
 import org.thoughtcrime.securesms.recipients.Recipient
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 private val AVATAR_SIZE = 80.dp
 private val BADGE_SIZE = 36.dp
@@ -176,7 +176,7 @@ private fun AvatarHeader(
 
 /**
  * The conversation's name, plus the decorations the old `Recipient.getDisplayNameForHeadline` baked into a spanned
- * string. They're drawn as real icons here rather than SignalSymbols font glyphs, which only render inside a TextView
+ * string. They're drawn as real icons here rather than PirtchSymbols font glyphs, which only render inside a TextView
  * that has the symbols typeface applied.
  */
 @Composable

@@ -28,10 +28,10 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.signal.appsettings.mutednotifications.MutedNotificationsEvent
-import org.signal.appsettings.mutednotifications.MutedNotificationsState
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.appsettings.mutednotifications.MutedNotificationsEvent
+import org.pirtch.appsettings.mutednotifications.MutedNotificationsState
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.testing.CoroutineDispatcherRule
 
 @OptIn(ExperimentalCoroutinesApi::class)

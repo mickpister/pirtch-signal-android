@@ -12,14 +12,14 @@ import android.os.SystemClock;
 
 import androidx.annotation.NonNull;
 
-import org.signal.core.util.PendingIntentFlags;
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.logging.Log;
-import org.signal.remoteconfig.RemoteConfig;
+import org.pirtch.core.util.PendingIntentFlags;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.remoteconfig.RemoteConfig;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.jobmanager.JobTracker;
 import org.thoughtcrime.securesms.jobs.MessageFetchJob;
-import org.signal.core.util.AppForegroundObserver;
+import org.pirtch.core.util.AppForegroundObserver;
 import org.thoughtcrime.securesms.util.BatterySnapshotTracker;
 
 import java.util.Locale;
@@ -61,7 +61,7 @@ public final class RoutineMessageFetchReceiver extends BroadcastReceiver {
 
       new Handler(Looper.getMainLooper()).postDelayed(pendingResult::finish, jobTimeout);
 
-      SignalExecutors.BOUNDED.submit(() -> {
+      PirtchExecutors.BOUNDED.submit(() -> {
         Log.i(TAG, "Running PushNotificationReceiveJob");
 
         Optional<JobTracker.JobState> jobState = AppDependencies.getJobManager()

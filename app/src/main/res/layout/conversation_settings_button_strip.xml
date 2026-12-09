@@ -29,13 +29,13 @@
 
             <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/add_to_story"
-                style="@style/Signal.Widget.ImageView.ActionButton"
+                style="@style/Pirtch.Widget.ImageView.ActionButton"
                 android:contentDescription="@string/ConversationSettingsFragment__story"
                 app:srcCompat="@drawable/add_to_story_24" />
 
             <TextView
                 android:id="@+id/add_to_story_label"
-                style="@style/Signal.Widget.TextView.ActionButton"
+                style="@style/Pirtch.Widget.TextView.ActionButton"
                 android:hyphenationFrequency="normal"
                 android:text="@string/ConversationSettingsFragment__story"
                 android:maxLines="4"
@@ -55,13 +55,13 @@
 
             <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/message"
-                style="@style/Signal.Widget.ImageView.ActionButton"
+                style="@style/Pirtch.Widget.ImageView.ActionButton"
                 android:contentDescription="@string/ConversationSettingsFragment__message"
                 app:srcCompat="@drawable/ic_chat_message_24" />
 
             <TextView
                 android:id="@+id/message_label"
-                style="@style/Signal.Widget.TextView.ActionButton"
+                style="@style/Pirtch.Widget.TextView.ActionButton"
                 android:hyphenationFrequency="normal"
                 android:text="@string/ConversationSettingsFragment__message"
                 android:maxLines="4"
@@ -81,13 +81,13 @@
 
             <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/start_video"
-                style="@style/Signal.Widget.ImageView.ActionButton"
+                style="@style/Pirtch.Widget.ImageView.ActionButton"
                 android:contentDescription="@string/ConversationSettingsFragment__start_video_call"
                 app:srcCompat="@drawable/symbol_video_24" />
 
             <TextView
                 android:id="@+id/start_video_label"
-                style="@style/Signal.Widget.TextView.ActionButton"
+                style="@style/Pirtch.Widget.TextView.ActionButton"
                 android:hyphenationFrequency="normal"
                 android:text="@string/ConversationSettingsFragment__video"
                 android:maxLines="4"
@@ -107,13 +107,13 @@
 
             <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/start_audio"
-                style="@style/Signal.Widget.ImageView.ActionButton"
+                style="@style/Pirtch.Widget.ImageView.ActionButton"
                 android:contentDescription="@string/ConversationSettingsFragment__start_audio_call"
                 app:srcCompat="@drawable/symbol_phone_24" />
 
             <TextView
                 android:id="@+id/start_audio_label"
-                style="@style/Signal.Widget.TextView.ActionButton"
+                style="@style/Pirtch.Widget.TextView.ActionButton"
                 android:hyphenationFrequency="normal"
                 android:text="@string/ConversationSettingsFragment__audio"
                 android:maxLines="4"
@@ -133,13 +133,13 @@
 
             <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/mute"
-                style="@style/Signal.Widget.ImageView.ActionButton"
+                style="@style/Pirtch.Widget.ImageView.ActionButton"
                 android:contentDescription="@string/ConversationSettingsFragment__mute"
                 app:srcCompat="@drawable/symbol_bell_24" />
 
             <TextView
                 android:id="@+id/mute_label"
-                style="@style/Signal.Widget.TextView.ActionButton"
+                style="@style/Pirtch.Widget.TextView.ActionButton"
                 android:hyphenationFrequency="normal"
                 android:text="@string/ConversationSettingsFragment__mute"
                 android:maxLines="4"
@@ -159,13 +159,13 @@
 
             <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/search"
-                style="@style/Signal.Widget.ImageView.ActionButton"
+                style="@style/Pirtch.Widget.ImageView.ActionButton"
                 android:contentDescription="@string/ConversationSettingsFragment__search"
                 app:srcCompat="@drawable/symbol_search_24" />
 
             <TextView
                 android:id="@+id/search_label"
-                style="@style/Signal.Widget.TextView.ActionButton"
+                style="@style/Pirtch.Widget.TextView.ActionButton"
                 android:hyphenationFrequency="normal"
                 android:text="@string/ConversationSettingsFragment__search"
                 android:maxLines="4"

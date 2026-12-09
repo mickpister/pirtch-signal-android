@@ -12,9 +12,9 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.annotation.VisibleForTesting
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import org.signal.core.util.isNotNullOrBlank
-import org.signal.core.util.logging.Log
-import org.signal.donations.StripeApi
+import org.pirtch.core.util.isNotNullOrBlank
+import org.pirtch.core.util.logging.Log
+import org.pirtch.donations.StripeApi
 import org.thoughtcrime.securesms.R
 import java.net.URISyntaxException
 
@@ -47,7 +47,7 @@ object ExternalNavigationHelper {
     }
 
     MaterialAlertDialogBuilder(context)
-      .setTitle(R.string.ExternalNavigationHelper__leave_signal_to_confirm_payment)
+      .setTitle(R.string.ExternalNavigationHelper__leave_pirtch_to_confirm_payment)
       .setMessage(message)
       .setPositiveButton(android.R.string.ok) { _, _ -> attemptIntentLaunch(context, intent, launchIntent) }
       .setNegativeButton(android.R.string.cancel, null)

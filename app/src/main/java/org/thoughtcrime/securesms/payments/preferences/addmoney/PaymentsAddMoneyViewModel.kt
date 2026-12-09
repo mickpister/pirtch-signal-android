@@ -6,8 +6,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.map
 import io.reactivex.rxjava3.disposables.Disposable
-import org.signal.core.util.Result
-import org.signal.core.util.StringUtil
+import org.pirtch.core.util.Result
+import org.pirtch.core.util.StringUtil
 
 internal class PaymentsAddMoneyViewModel(paymentsAddMoneyRepository: PaymentsAddMoneyRepository) : ViewModel() {
   private val selfAddressAndUri = MutableLiveData<AddressAndUri>()

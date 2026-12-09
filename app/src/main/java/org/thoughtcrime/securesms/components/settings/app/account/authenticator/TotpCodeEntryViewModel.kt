@@ -12,19 +12,19 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
-import org.signal.appsettings.account.TwoFactorMethod
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.appsettings.routes.PopUpTo
-import org.signal.appsettings.routes.navigateBack
-import org.signal.appsettings.routes.navigateTo
-import org.signal.appsettings.totpcodeentry.TotpCodeEntryEvent
-import org.signal.appsettings.totpcodeentry.TotpCodeEntryState
-import org.signal.appsettings.totpcodeentry.TotpCodeEntryState.Error
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.logging.Log
-import org.signal.uicomponents.codeentryfield.CodeEntryFieldAction
-import org.signal.uicomponents.codeentryfield.CodeEntryFieldPresenter
+import org.pirtch.appsettings.account.TwoFactorMethod
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.appsettings.routes.PopUpTo
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.appsettings.routes.navigateTo
+import org.pirtch.appsettings.totpcodeentry.TotpCodeEntryEvent
+import org.pirtch.appsettings.totpcodeentry.TotpCodeEntryState
+import org.pirtch.appsettings.totpcodeentry.TotpCodeEntryState.Error
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.logging.Log
+import org.pirtch.uicomponents.codeentryfield.CodeEntryFieldAction
+import org.pirtch.uicomponents.codeentryfield.CodeEntryFieldPresenter
 
 /**
  * Drives the screen that collects a code from the user's authenticator app, which is how the service learns the user

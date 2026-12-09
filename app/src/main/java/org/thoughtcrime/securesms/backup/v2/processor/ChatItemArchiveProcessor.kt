@@ -5,17 +5,17 @@
 
 package org.thoughtcrime.securesms.backup.v2.processor
 
-import org.signal.archive.proto.ChatItem
-import org.signal.archive.proto.Frame
-import org.signal.archive.stream.BackupFrameEmitter
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
+import org.pirtch.archive.proto.ChatItem
+import org.pirtch.archive.proto.Frame
+import org.pirtch.archive.stream.BackupFrameEmitter
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.backup.v2.ExportState
 import org.thoughtcrime.securesms.backup.v2.ImportState
 import org.thoughtcrime.securesms.backup.v2.database.createChatItemInserter
 import org.thoughtcrime.securesms.backup.v2.database.getMessagesForBackup
 import org.thoughtcrime.securesms.backup.v2.importer.ChatItemArchiveImporter
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 
 /**
  * Handles importing/exporting [ChatItem] frames for an archive.
@@ -23,7 +23,7 @@ import org.thoughtcrime.securesms.database.SignalDatabase
 object ChatItemArchiveProcessor {
   val TAG = Log.tag(ChatItemArchiveProcessor::class.java)
 
-  fun export(db: SignalDatabase, exportState: ExportState, selfRecipientId: RecipientId, messageInclusionCutoffTime: Long, cancellationSignal: () -> Boolean, emitter: BackupFrameEmitter) {
+  fun export(db: PirtchDatabase, exportState: ExportState, selfRecipientId: RecipientId, messageInclusionCutoffTime: Long, cancellationSignal: () -> Boolean, emitter: BackupFrameEmitter) {
     db.messageTable.getMessagesForBackup(db, exportState.backupTime, selfRecipientId, messageInclusionCutoffTime, exportState).use { chatItems ->
       var count = 0
       while (chatItems.hasNext()) {
@@ -43,6 +43,6 @@ object ChatItemArchiveProcessor {
   }
 
   fun beginImport(importState: ImportState): ChatItemArchiveImporter {
-    return SignalDatabase.messages.createChatItemInserter(importState)
+    return PirtchDatabase.messages.createChatItemInserter(importState)
   }
 }

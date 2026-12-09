@@ -24,14 +24,14 @@ import androidx.media3.session.MediaNotification
 import androidx.media3.session.MediaSession
 import androidx.media3.session.SessionCommand
 import com.google.common.collect.ImmutableList
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.PendingIntentFlags.cancelCurrent
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.PendingIntentFlags.cancelCurrent
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.conversation.ConversationIntents
 import org.thoughtcrime.securesms.conversation.colors.ChatColorsPalette
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.notifications.NotificationChannels
 import org.thoughtcrime.securesms.notifications.NotificationIds
 import org.thoughtcrime.securesms.recipients.Recipient
@@ -266,7 +266,7 @@ class VoiceNoteMediaNotificationProvider(val context: Context) : MediaNotificati
    * OR it will set a callback to update the notification once the bitmap is fetched by [AvatarUtil]
    */
   private fun addLargeIcon(builder: NotificationCompat.Builder, extras: Bundle?, callback: MediaNotification.Provider.Callback) {
-    if (extras == null || !SignalStore.settings.messageNotificationsPrivacy.isDisplayContact) {
+    if (extras == null || !PirtchStore.settings.messageNotificationsPrivacy.isDisplayContact) {
       cachedBitmap = null
       cachedRecipientId = null
       return
@@ -280,7 +280,7 @@ class VoiceNoteMediaNotificationProvider(val context: Context) : MediaNotificati
       builder.setLargeIcon(cachedBitmap)
     } else {
       cachedRecipientId = currentRecipientId
-      SignalExecutors.BOUNDED.execute {
+      PirtchExecutors.BOUNDED.execute {
         try {
           cachedBitmap = AvatarUtil.getBitmapForNotification(context, Recipient.resolved(cachedRecipientId!!))
           builder.setLargeIcon(cachedBitmap)

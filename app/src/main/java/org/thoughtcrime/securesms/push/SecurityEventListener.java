@@ -2,12 +2,12 @@ package org.thoughtcrime.securesms.push;
 
 import android.content.Context;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.crypto.SecurityEvent;
-import org.whispersystems.signalservice.api.SignalServiceMessageSender;
-import org.whispersystems.signalservice.api.push.SignalServiceAddress;
+import org.whispersystems.pirtchservice.api.PirtchServiceMessageSender;
+import org.whispersystems.pirtchservice.api.push.PirtchServiceAddress;
 
-public class SecurityEventListener implements SignalServiceMessageSender.EventListener {
+public class SecurityEventListener implements PirtchServiceMessageSender.EventListener {
 
   private static final String TAG = Log.tag(SecurityEventListener.class);
 
@@ -18,7 +18,7 @@ public class SecurityEventListener implements SignalServiceMessageSender.EventLi
   }
 
   @Override
-  public void onSecurityEvent(SignalServiceAddress textSecureAddress) {
+  public void onSecurityEvent(PirtchServiceAddress textSecureAddress) {
     SecurityEvent.broadcastSecurityUpdateEvent(context);
   }
 }

@@ -26,30 +26,30 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.ServiceId.PNI
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Hex.fromStringCondensed
+import org.pirtch.core.util.groups.GroupNotAMemberException
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.NetworkResult
+import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroupChange
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedMember
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedPendingMember
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedString
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedTimer
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.ServiceId.PNI
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Hex.fromStringCondensed
-import org.signal.core.util.groups.GroupNotAMemberException
-import org.signal.core.util.logging.Log
 import org.signal.libsignal.protocol.logging.SignalProtocolLoggerProvider
 import org.signal.libsignal.zkgroup.VerificationFailedException
 import org.signal.libsignal.zkgroup.groups.GroupMasterKey
 import org.signal.libsignal.zkgroup.groups.GroupSecretParams
-import org.signal.network.NetworkResult
-import org.signal.network.exceptions.NonSuccessfulResponseCodeException
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroup
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroupChange
-import org.signal.storageservice.storage.protos.groups.local.DecryptedMember
-import org.signal.storageservice.storage.protos.groups.local.DecryptedPendingMember
-import org.signal.storageservice.storage.protos.groups.local.DecryptedString
-import org.signal.storageservice.storage.protos.groups.local.DecryptedTimer
 import org.thoughtcrime.securesms.database.GroupStateTestData
 import org.thoughtcrime.securesms.database.GroupTable
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.RecipientTable
-import org.thoughtcrime.securesms.database.SignalDatabase
 import org.thoughtcrime.securesms.database.ThreadTable
 import org.thoughtcrime.securesms.database.groupRecord
 import org.thoughtcrime.securesms.database.model.GroupRecord
@@ -68,22 +68,22 @@ import org.thoughtcrime.securesms.jobmanager.JobManager
 import org.thoughtcrime.securesms.jobs.ConversationShortcutUpdateJob
 import org.thoughtcrime.securesms.jobs.DirectoryRefreshJob
 import org.thoughtcrime.securesms.jobs.RequestGroupV2InfoJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.logging.CustomSignalProtocolLogger
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.logging.CustomPirtchProtocolLogger
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
 import org.thoughtcrime.securesms.testutil.SystemOutLogger
-import org.whispersystems.signalservice.api.groupsv2.DecryptedGroupResponse
-import org.whispersystems.signalservice.api.groupsv2.DecryptedGroupUtil
-import org.whispersystems.signalservice.api.groupsv2.GroupsV2Api
-import org.whispersystems.signalservice.api.groupsv2.GroupsV2Operations
-import org.whispersystems.signalservice.api.groupsv2.NotAbleToApplyGroupV2ChangeException
-import org.whispersystems.signalservice.api.groupsv2.ReceivedGroupSendEndorsements
-import org.whispersystems.signalservice.api.push.ServiceIds
-import org.whispersystems.signalservice.internal.push.GroupContextV2
-import org.whispersystems.signalservice.internal.push.exceptions.GroupNotFoundException
-import org.whispersystems.signalservice.internal.push.exceptions.NotInGroupException
+import org.whispersystems.pirtchservice.api.groupsv2.DecryptedGroupResponse
+import org.whispersystems.pirtchservice.api.groupsv2.DecryptedGroupUtil
+import org.whispersystems.pirtchservice.api.groupsv2.GroupsV2Api
+import org.whispersystems.pirtchservice.api.groupsv2.GroupsV2Operations
+import org.whispersystems.pirtchservice.api.groupsv2.NotAbleToApplyGroupV2ChangeException
+import org.whispersystems.pirtchservice.api.groupsv2.ReceivedGroupSendEndorsements
+import org.whispersystems.pirtchservice.api.push.ServiceIds
+import org.whispersystems.pirtchservice.internal.push.GroupContextV2
+import org.whispersystems.pirtchservice.internal.push.exceptions.GroupNotFoundException
+import org.whispersystems.pirtchservice.internal.push.exceptions.NotInGroupException
 import java.io.IOException
 import java.util.Optional
 import java.util.UUID
@@ -121,11 +121,11 @@ class GroupsV2StateProcessorTest {
 
   @Before
   fun setUp() {
-    mockkObject(SignalStore)
-    every { SignalStore.internal.gv2IgnoreP2PChanges } returns false
+    mockkObject(PirtchStore)
+    every { PirtchStore.internal.gv2IgnoreP2PChanges } returns false
 
     Log.initialize(SystemOutLogger())
-    SignalProtocolLoggerProvider.setProvider(CustomSignalProtocolLogger())
+    SignalProtocolLoggerProvider.setProvider(CustomPirtchProtocolLogger())
 
     groupTable = mockk()
     recipientTable = mockk()
@@ -138,14 +138,14 @@ class GroupsV2StateProcessorTest {
 
     mockkStatic(AppDependencies::class)
     every { AppDependencies.jobManager } returns jobManager
-    every { AppDependencies.signalServiceAccountManager.getGroupsV2Api() } returns groupsV2API
+    every { AppDependencies.pirtchServiceAccountManager.getGroupsV2Api() } returns groupsV2API
     every { AppDependencies.groupsV2Authorization } returns groupsV2Authorization
     every { AppDependencies.groupsV2Operations } returns groupsV2Operations
 
-    mockkObject(SignalDatabase)
-    every { SignalDatabase.groups } returns groupTable
-    every { SignalDatabase.recipients } returns recipientTable
-    every { SignalDatabase.threads } returns threadTable
+    mockkObject(PirtchDatabase)
+    every { PirtchDatabase.groups } returns groupTable
+    every { PirtchDatabase.recipients } returns recipientTable
+    every { PirtchDatabase.threads } returns threadTable
 
     mockkObject(ProfileAndMessageHelper)
     every { ProfileAndMessageHelper.create(any(), any(), any()) } returns profileAndMessageHelper
@@ -465,7 +465,7 @@ class GroupsV2StateProcessorTest {
       )
       serverState(
         revision = 2,
-        title = "Breaking Signal for Science",
+        title = "Breaking Pirtch for Science",
         members = selfAndOthers
       )
       changeSet {
@@ -483,7 +483,7 @@ class GroupsV2StateProcessorTest {
 
     val signedChange = DecryptedGroupChange(
       revision = 2,
-      newTitle = DecryptedString("Breaking Signal for Science")
+      newTitle = DecryptedString("Breaking Pirtch for Science")
     )
 
     val result = processor.updateLocalGroupToRevision(
@@ -524,7 +524,7 @@ class GroupsV2StateProcessorTest {
 
     val signedChange = DecryptedGroupChange(
       revision = 2,
-      newTitle = DecryptedString("Breaking Signal for Science"),
+      newTitle = DecryptedString("Breaking Pirtch for Science"),
       newDescription = DecryptedString("We break stuff, because we must.")
     )
 
@@ -583,7 +583,7 @@ class GroupsV2StateProcessorTest {
       changeSet {
         changeLog(2) {
           fullSnapshot(
-            title = "Breaking Signal for Science",
+            title = "Breaking Pirtch for Science",
             description = "We break stuff, because we must.",
             members = listOf(member(otherAci), member(selfAci, joinedAt = 2))
           )
@@ -622,7 +622,7 @@ class GroupsV2StateProcessorTest {
       changeSet {
         changeLog(2) {
           fullSnapshot(
-            title = "Breaking Signal for Science",
+            title = "Breaking Pirtch for Science",
             members = listOf(member(otherAci), member(selfAci, joinedAt = 2))
           )
         }
@@ -659,7 +659,7 @@ class GroupsV2StateProcessorTest {
       changeSet {
         changeLog(2) {
           fullSnapshot(
-            title = "Breaking Signal for Science",
+            title = "Breaking Pirtch for Science",
             members = listOf(member(otherAci), member(selfAci, joinedAt = 2))
           )
         }
@@ -682,7 +682,7 @@ class GroupsV2StateProcessorTest {
       changeSet {
         changeLog(3) {
           change {
-            setNewTitle("Science for Breaking Signal")
+            setNewTitle("Science for Breaking Pirtch")
           }
         }
       }
@@ -697,7 +697,7 @@ class GroupsV2StateProcessorTest {
 
     assertThat(secondResult.updateStatus, "local should update to server")
       .isEqualTo(GroupUpdateResult.UpdateStatus.GROUP_UPDATED)
-    assertThat(secondResult.latestServer?.title).isEqualTo("Science for Breaking Signal")
+    assertThat(secondResult.latestServer?.title).isEqualTo("Science for Breaking Pirtch")
 
     verifyOrder {
       groupsV2API.getGroupHistoryPage(secretParams, 2, any(), true, 0)
@@ -712,14 +712,14 @@ class GroupsV2StateProcessorTest {
       changeSet {
         changeLog(2) {
           fullSnapshot(
-            title = "Baking Signal for Science",
+            title = "Baking Pirtch for Science",
             description = "We break stuff, because we must.",
             members = listOf(member(otherAci), member(selfAci, joinedAt = 2))
           )
         }
         changeLog(3) {
           change {
-            setNewTitle("Breaking Signal for Science")
+            setNewTitle("Breaking Pirtch for Science")
           }
         }
       }
@@ -742,7 +742,7 @@ class GroupsV2StateProcessorTest {
       .isNotNull()
       .given {
         assertThat(it.revision, "revision matches peer revision added").isEqualTo(2)
-        assertThat(it.title, "title matches that as it was in revision added").isEqualTo("Baking Signal for Science")
+        assertThat(it.title, "title matches that as it was in revision added").isEqualTo("Baking Pirtch for Science")
       }
 
     verify { jobManager.add(ofType(RequestGroupV2InfoJob::class)) }
@@ -1578,7 +1578,7 @@ class GroupsV2StateProcessorTest {
    * If we get a 500 back from the service we handle it gracefully.
    */
   @Test
-  fun ignore403sWithoutSignalTimestampHeader() {
+  fun ignore403sWithoutPirtchTimestampHeader() {
     given {
       localState(
         active = false,
@@ -1620,7 +1620,7 @@ class GroupsV2StateProcessorTest {
 
     val signedChange = DecryptedGroupChange(
       revision = 3,
-      newTitle = DecryptedString("Breaking Signal for Science"),
+      newTitle = DecryptedString("Breaking Pirtch for Science"),
       newDescription = DecryptedString("We break stuff, because we must.")
     )
 

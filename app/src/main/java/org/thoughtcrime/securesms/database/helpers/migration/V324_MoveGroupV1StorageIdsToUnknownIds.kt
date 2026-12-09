@@ -15,7 +15,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * A gv1 row can still be given a storage id after this runs, it is just never read, so this is not a lasting invariant.
  */
 @Suppress("ClassName")
-object V324_MoveGroupV1StorageIdsToUnknownIds : SignalDatabaseMigration {
+object V324_MoveGroupV1StorageIdsToUnknownIds : PirtchDatabaseMigration {
 
   private const val RECIPIENT_TYPE_GV1 = 2
   private const val MANIFEST_TYPE_GROUPV1 = 2

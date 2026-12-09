@@ -7,7 +7,7 @@ package org.thoughtcrime.securesms.contacts.index
 
 import android.app.Application
 import androidx.annotation.WorkerThread
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import java.io.Closeable
 
@@ -51,7 +51,7 @@ class ContactIndexRepository(private val application: Application = AppDependenc
     Log.i(TAG, "Index build took ${System.currentTimeMillis() - start} ms.")
 
     when (result) {
-      is ContactIndexBuildResult.Success, is ContactIndexBuildResult.SignalOnly -> {
+      is ContactIndexBuildResult.Success, is ContactIndexBuildResult.PirtchOnly -> {
         database = created
       }
 

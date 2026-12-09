@@ -10,15 +10,15 @@ fun optionalBuildCacheValue(envKey: String, localKey: String): String? {
     ?: localProps.getProperty(localKey)?.takeIf { it.isNotBlank() }
 }
 
-val remoteBuildCacheUrl: String? = optionalBuildCacheValue("SIGNAL_BUILD_CACHE_URL", "signal.build.cache.url")
-val remoteBuildCacheUser: String? = optionalBuildCacheValue("SIGNAL_BUILD_CACHE_USER", "signal.build.cache.user")
-val remoteBuildCachePassword: String? = optionalBuildCacheValue("SIGNAL_BUILD_CACHE_PASSWORD", "signal.build.cache.password")
+val remoteBuildCacheUrl: String? = optionalBuildCacheValue("PIRTCH_BUILD_CACHE_URL", "pirtch.build.cache.url")
+val remoteBuildCacheUser: String? = optionalBuildCacheValue("PIRTCH_BUILD_CACHE_USER", "pirtch.build.cache.user")
+val remoteBuildCachePassword: String? = optionalBuildCacheValue("PIRTCH_BUILD_CACHE_PASSWORD", "pirtch.build.cache.password")
 
 buildCache {
   if (remoteBuildCacheUrl != null) {
     remote<HttpBuildCache> {
       url = uri(remoteBuildCacheUrl)
-      isPush = System.getenv("SIGNAL_BUILD_CACHE_PUSH") == "true"
+      isPush = System.getenv("PIRTCH_BUILD_CACHE_PUSH") == "true"
       if (remoteBuildCacheUser != null && remoteBuildCachePassword != null) {
         credentials {
           username = remoteBuildCacheUser
@@ -59,7 +59,7 @@ dependencyResolutionManagement {
       url = uri("https://dl.cloudsmith.io/qxAgwaeEE1vN8aLU/mobilecoin/mobilecoin/maven/")
     }
     maven {
-      name = "SignalBuildArtifacts"
+      name = "PirtchBuildArtifacts"
       url = uri("https://build-artifacts.signal.org/libraries/maven/")
       content {
         includeGroupByRegex("org\\.signal.*")
@@ -124,7 +124,7 @@ include(":lib:apng")
 include(":lib:emoji")
 include(":lib:archive")
 include(":lib:ui-components")
-include(":lib:signal-login")
+include(":lib:pirtch-login")
 include(":lib:password-manager")
 include(":lib:storage")
 include(":lib:remote-config")
@@ -166,6 +166,6 @@ include(":baseline-profile")
 include(":microbenchmark")
 include(":language-split-tests")
 // App project name
-project(":app").name = "Signal-Android"
+project(":app").name = "Pirtch-Android"
 
-rootProject.name = "Signal"
+rootProject.name = "Pirtch"

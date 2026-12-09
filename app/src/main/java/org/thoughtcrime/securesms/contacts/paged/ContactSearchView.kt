@@ -25,8 +25,8 @@ import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.FragmentManager
 import kotlinx.collections.immutable.persistentHashMapOf
 import kotlinx.coroutines.flow.filter
-import org.signal.core.ui.compose.LocalFragmentManager
-import org.signal.core.ui.util.ViewUtil
+import org.pirtch.core.ui.compose.LocalFragmentManager
+import org.pirtch.core.ui.util.ViewUtil
 import org.thoughtcrime.securesms.util.adapter.mapping.compose.MappingEntryProvider
 
 /**

@@ -1,13 +1,13 @@
 plugins {
-  id("signal-sample-app")
+  id("pirtch-sample-app")
   alias(libs.plugins.compose.compiler)
 }
 
 android {
-  namespace = "org.signal.debuglogsviewer.app"
+  namespace = "org.pirtch.debuglogsviewer.app"
 
   defaultConfig {
-    applicationId = "org.signal.debuglogsviewer.app"
+    applicationId = "org.pirtch.debuglogsviewer.app"
   }
 }
 

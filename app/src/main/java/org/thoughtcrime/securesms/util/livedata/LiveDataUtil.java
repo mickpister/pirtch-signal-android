@@ -10,9 +10,9 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.Transformations;
 
-import org.signal.core.util.concurrent.SignalExecutors;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
 import org.thoughtcrime.securesms.util.concurrent.SerialMonoLifoExecutor;
-import org.signal.network.util.Preconditions;
+import org.pirtch.network.util.Preconditions;
 
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -50,14 +50,14 @@ public final class LiveDataUtil {
   }
 
   /**
-   * Runs the {@param backgroundFunction} on {@link SignalExecutors#BOUNDED}.
+   * Runs the {@param backgroundFunction} on {@link PirtchExecutors#BOUNDED}.
    * <p>
    * The background function order is run serially, albeit possibly across multiple threads.
    * <p>
    * The background function may not run for all {@param source} updates. Later updates taking priority.
    */
   public static <A, B> LiveData<B> mapAsync(@NonNull LiveData<A> source, @NonNull Function<A, B> backgroundFunction) {
-    return mapAsync(SignalExecutors.BOUNDED, source, backgroundFunction);
+    return mapAsync(PirtchExecutors.BOUNDED, source, backgroundFunction);
   }
 
   /**

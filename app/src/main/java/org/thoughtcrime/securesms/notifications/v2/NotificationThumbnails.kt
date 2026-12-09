@@ -3,12 +3,12 @@ package org.thoughtcrime.securesms.notifications.v2
 import android.content.Context
 import android.net.Uri
 import android.os.Build
-import org.signal.core.util.asListContains
-import org.signal.core.util.bitmaps.BitmapDecodingException
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.logging.Log
-import org.signal.glide.decryptableuri.DecryptableUri
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.util.asListContains
+import org.pirtch.core.util.bitmaps.BitmapDecodingException
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.logging.Log
+import org.pirtch.glide.decryptableuri.DecryptableUri
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.database.model.MessageId
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.mms.Slide
@@ -31,7 +31,7 @@ object NotificationThumbnails {
   private val TARGET_SIZE = 128.kb
   private val SUPPORTED_SIZE_THRESHOLD = 1.mb
 
-  private val executor = SignalExecutors.BOUNDED_IO
+  private val executor = PirtchExecutors.BOUNDED_IO
 
   private val thumbnailCache = LinkedHashMap<MessageId, CachedThumbnail>(MAX_CACHE_SIZE)
 

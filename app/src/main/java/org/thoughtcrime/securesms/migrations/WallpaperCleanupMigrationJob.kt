@@ -5,8 +5,8 @@
 
 package org.thoughtcrime.securesms.migrations
 
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.jobmanager.Job
 
 /**
@@ -25,7 +25,7 @@ internal class WallpaperCleanupMigrationJob(parameters: Parameters = Parameters.
   override fun isUiBlocking(): Boolean = false
 
   override fun performMigration() {
-    val count = SignalDatabase.recipients.clearMissingFileWallpapersPostMigration()
+    val count = PirtchDatabase.recipients.clearMissingFileWallpapersPostMigration()
     if (count > 0) {
       Log.w(TAG, "There were $count legacy wallpapers that needed to be cleared.")
     } else {

@@ -8,8 +8,8 @@ package org.thoughtcrime.securesms.wallpaper
 import android.content.Context
 import android.content.Intent
 import androidx.activity.result.contract.ActivityResultContract
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.getParcelableExtraCompat
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.getParcelableExtraCompat
 
 class ChatWallpaperPreviewContract : ActivityResultContract<ChatWallpaperPreviewContract.Args, ChatWallpaperPickResult>() {
 

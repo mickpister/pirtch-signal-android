@@ -6,15 +6,15 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.ServiceId.ACI.Companion.parseOrThrow
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.ServiceId.ACI.Companion.parseOrThrow
 import org.thoughtcrime.securesms.storage.StorageSyncHelper.findIdDifference
 import org.thoughtcrime.securesms.storage.StorageSyncHelper.profileKeyChanged
 import org.thoughtcrime.securesms.testutil.TestHelpers
-import org.whispersystems.signalservice.api.storage.SignalContactRecord
-import org.whispersystems.signalservice.api.storage.SignalRecord
-import org.whispersystems.signalservice.api.storage.StorageId
-import org.whispersystems.signalservice.internal.storage.protos.ContactRecord
+import org.whispersystems.pirtchservice.api.storage.PirtchContactRecord
+import org.whispersystems.pirtchservice.api.storage.PirtchRecord
+import org.whispersystems.pirtchservice.api.storage.StorageId
+import org.whispersystems.pirtchservice.internal.storage.protos.ContactRecord
 
 class StorageSyncHelperTest {
   @Test
@@ -95,13 +95,13 @@ class StorageSyncHelperTest {
     val contactA = contactBuilder(ACI_A, E164_A, "a").profileKey(ByteString.of(*profileKey)).build()
     val contactB = contactBuilder(ACI_A, E164_A, "a").profileKey(ByteString.of(*profileKeyCopy)).build()
 
-    val signalContactA = SignalContactRecord(StorageId.forContact(TestHelpers.byteArray(1)), contactA)
-    val signalContactB = SignalContactRecord(StorageId.forContact(TestHelpers.byteArray(1)), contactB)
+    val pirtchContactA = PirtchContactRecord(StorageId.forContact(TestHelpers.byteArray(1)), contactA)
+    val pirtchContactB = PirtchContactRecord(StorageId.forContact(TestHelpers.byteArray(1)), contactB)
 
-    assertEquals(signalContactA, signalContactB)
-    assertEquals(signalContactA.hashCode(), signalContactB.hashCode())
+    assertEquals(pirtchContactA, pirtchContactB)
+    assertEquals(pirtchContactA.hashCode(), pirtchContactB.hashCode())
 
-    assertFalse(profileKeyChanged(update(signalContactA, signalContactB)))
+    assertFalse(profileKeyChanged(update(pirtchContactA, pirtchContactB)))
   }
 
   @Test
@@ -113,13 +113,13 @@ class StorageSyncHelperTest {
     val contactA = contactBuilder(ACI_A, E164_A, "a").profileKey(ByteString.of(*profileKey)).build()
     val contactB = contactBuilder(ACI_A, E164_A, "a").profileKey(ByteString.of(*profileKeyCopy)).build()
 
-    val signalContactA = SignalContactRecord(StorageId.forContact(TestHelpers.byteArray(1)), contactA)
-    val signalContactB = SignalContactRecord(StorageId.forContact(TestHelpers.byteArray(1)), contactB)
+    val pirtchContactA = PirtchContactRecord(StorageId.forContact(TestHelpers.byteArray(1)), contactA)
+    val pirtchContactB = PirtchContactRecord(StorageId.forContact(TestHelpers.byteArray(1)), contactB)
 
-    assertNotEquals(signalContactA, signalContactB)
-    assertNotEquals(signalContactA.hashCode(), signalContactB.hashCode())
+    assertNotEquals(pirtchContactA, pirtchContactB)
+    assertNotEquals(pirtchContactA.hashCode(), pirtchContactB.hashCode())
 
-    assertTrue(profileKeyChanged(update(signalContactA, signalContactB)))
+    assertTrue(profileKeyChanged(update(pirtchContactA, pirtchContactB)))
   }
 
   companion object {
@@ -136,7 +136,7 @@ class StorageSyncHelperTest {
         .givenName(profileName)
     }
 
-    private fun <E : SignalRecord<*>> update(oldRecord: E, newRecord: E): StorageRecordUpdate<E> {
+    private fun <E : PirtchRecord<*>> update(oldRecord: E, newRecord: E): StorageRecordUpdate<E> {
       return StorageRecordUpdate(oldRecord, newRecord)
     }
 

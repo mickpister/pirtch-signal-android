@@ -13,7 +13,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.thoughtcrime.securesms.testutil.SignalStoreRule
+import org.thoughtcrime.securesms.testutil.PirtchStoreRule
 import kotlin.time.Duration.Companion.days
 
 @RunWith(RobolectricTestRunner::class)
@@ -21,43 +21,43 @@ import kotlin.time.Duration.Companion.days
 class BackupEstimateInvalidationTest {
 
   @get:Rule
-  val signalStore = SignalStoreRule()
+  val pirtchStore = PirtchStoreRule()
 
   @Test
   fun `changing the message cutoff clears the remote estimate`() {
-    SignalStore.backup.lastBackupUncompressedSize = 1234L
+    PirtchStore.backup.lastBackupUncompressedSize = 1234L
 
-    SignalStore.backup.messageCuttoffDuration = 30.days
+    PirtchStore.backup.messageCuttoffDuration = 30.days
 
-    assertNull(SignalStore.backup.lastBackupUncompressedSize)
+    assertNull(PirtchStore.backup.lastBackupUncompressedSize)
   }
 
   @Test
   fun `setting the message cutoff to its current value leaves the estimate alone`() {
-    SignalStore.backup.messageCuttoffDuration = 30.days
-    SignalStore.backup.lastBackupUncompressedSize = 1234L
+    PirtchStore.backup.messageCuttoffDuration = 30.days
+    PirtchStore.backup.lastBackupUncompressedSize = 1234L
 
-    SignalStore.backup.messageCuttoffDuration = 30.days
+    PirtchStore.backup.messageCuttoffDuration = 30.days
 
-    assertEquals(1234L, SignalStore.backup.lastBackupUncompressedSize)
+    assertEquals(1234L, PirtchStore.backup.lastBackupUncompressedSize)
   }
 
   @Test
   fun `clearing the message cutoff also clears the remote estimate`() {
-    SignalStore.backup.messageCuttoffDuration = 30.days
-    SignalStore.backup.lastBackupUncompressedSize = 1234L
+    PirtchStore.backup.messageCuttoffDuration = 30.days
+    PirtchStore.backup.lastBackupUncompressedSize = 1234L
 
-    SignalStore.backup.messageCuttoffDuration = null
+    PirtchStore.backup.messageCuttoffDuration = null
 
-    assertNull(SignalStore.backup.lastBackupUncompressedSize)
+    assertNull(PirtchStore.backup.lastBackupUncompressedSize)
   }
 
   @Test
   fun `the local estimate survives a cutoff change, since local backups ignore the cutoff`() {
-    SignalStore.backup.lastLocalBackupUncompressedSize = 5678L
+    PirtchStore.backup.lastLocalBackupUncompressedSize = 5678L
 
-    SignalStore.backup.messageCuttoffDuration = 30.days
+    PirtchStore.backup.messageCuttoffDuration = 30.days
 
-    assertEquals(5678L, SignalStore.backup.lastLocalBackupUncompressedSize)
+    assertEquals(5678L, PirtchStore.backup.lastLocalBackupUncompressedSize)
   }
 }

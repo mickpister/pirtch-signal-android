@@ -3,7 +3,7 @@
     <!-- RegistrationLockV2Dialog -->
     <string name="RegistrationLockV2Dialog_turn_on_registration_lock">روشن کردن قفل ثبت‌نام؟</string>
     <string name="RegistrationLockV2Dialog_turn_off_registration_lock">خاموش کردن قفل ثبت‌نام؟</string>
-    <string name="RegistrationLockV2Dialog_if_you_forget_your_signal_pin_when_registering_again">اگر شما پین سیگنال خود را هنگام ثبت‌نام دوباره فراموش کنید، حساب کاربری شما به مدت ۷ روز قفل خواهد شد و قادر به استفاده از آن نخواهید بود.</string>
+    <string name="RegistrationLockV2Dialog_if_you_forget_your_pirtch_pin_when_registering_again">اگر شما پین سیگنال خود را هنگام ثبت‌نام دوباره فراموش کنید، حساب کاربری شما به مدت ۷ روز قفل خواهد شد و قادر به استفاده از آن نخواهید بود.</string>
     <string name="RegistrationLockV2Dialog_turn_on">روشن</string>
     <string name="RegistrationLockV2Dialog_turn_off">خاموش</string>
     <string name="preferences__advanced_pin_settings">تنظیمات پیشرفتهٔ پین</string>
@@ -12,20 +12,20 @@
     <string name="RegistrationLockFragment__switch_keyboard">تغییر صفحه‌کلید</string>
     <string name="preferences_chats__transfer_account">انتقال حساب کاربری</string>
     <string name="preferences_chats__transfer_account_to_a_new_android_device">انتقال حساب کاربری به یک دستگاه اندروید‌ی جدید</string>
-    <string name="preferences_app_protection__signal_pin">پین سیگنال</string>
+    <string name="preferences_app_protection__pirtch_pin">پین سیگنال</string>
     <string name="preferences_app_protection__create_a_pin">یک پین جدید ایجاد کنید</string>
     <string name="preferences_app_protection__change_your_pin">پین خود را تغییر دهید</string>
     <string name="preferences_app_protection__pin_reminders">یاد‌آورهای پین</string>
     <string name="preferences_app_protection__turn_off">خاموش</string>
     <string name="preferences_app_protection__confirm_pin">پین را تأیید کنید</string>
-    <string name="preferences_app_protection__confirm_your_signal_pin">پین سیگنال خود را تأیید کنید</string>
+    <string name="preferences_app_protection__confirm_your_pirtch_pin">پین سیگنال خود را تأیید کنید</string>
     <string name="preferences_app_protection__make_sure_you_memorize_or_securely_store_your_pin">مطمئن شوید که پین خود را بخاطر سپرده یا آن را به صورت امن نگهداری می‌کنید، چون قابل بازیابی نیست. اگر پین‌ خود را فراموش کردید، ممکن است در زمان ثبت‌نام دوبارهٔ حساب کاربری سیگنال خود اطلاعاتی را از دست بدهید.</string>
     <string name="preferences_app_protection__incorrect_pin_try_again">پین اشتباه است. دوباره امتحان کنید.</string>
     <string name="preferences_app_protection__registration_lock">قفل ثبت‌نام</string>
     <!-- Option in settings that will take use to re-register if they are no longer registered -->
     <string name="preferences_account_reregister">ثبت دوبارۀ حساب</string>
     <!-- Option in settings that will take user to our website or playstore to update their expired build -->
-    <string name="preferences_account_update_signal">به‌روزرسانی سیگنال</string>
+    <string name="preferences_account_update_pirtch">به‌روزرسانی سیگنال</string>
     <!-- Option in settings shown when user is no longer registered or expired client that will WIPE ALL THEIR DATA -->
     <string name="preferences_account_delete_all_data">پاک کردن همه اطلاعات</string>
     <!-- Title for confirmation dialog confirming user wants to delete all their data -->
@@ -40,16 +40,16 @@
     <!-- AccountSettingsFragment -->
     <string name="AccountSettingsFragment__account">حساب کاربری</string>
     <string name="AccountSettingsFragment__youll_be_asked_less_frequently">به مرور زمان از شما کمتر پرسیده خواهد شد</string>
-    <string name="AccountSettingsFragment__require_your_signal_pin">درخواست پین سیگنال شما برای ثبت‌نام دوباره با شماره تلفن شما در سیگنال</string>
+    <string name="AccountSettingsFragment__require_your_pirtch_pin">درخواست پین سیگنال شما برای ثبت‌نام دوباره با شماره تلفن شما در سیگنال</string>
     <string name="AccountSettingsFragment__change_phone_number">تغییر شماره تلفن</string>
-    <!-- Account setting that allows user to request and export their signal account data -->
+    <!-- Account setting that allows user to request and export their pirtch account data -->
     <string name="AccountSettingsFragment__request_account_data">اطلاعات حساب شما</string>
-    <!-- Section header for the Signal Login section of account settings -->
-    <string name="AccountSettingsFragment__signal_login">Signal Login</string>
-    <!-- Title of the card that opens the user\'s Signal Login account and recovery keys -->
+    <!-- Section header for the Pirtch Login section of account settings -->
+    <string name="AccountSettingsFragment__pirtch_login">Pirtch Login</string>
+    <!-- Title of the card that opens the user\'s Pirtch Login account and recovery keys -->
     <string name="AccountSettingsFragment__account_and_recovery">حساب و بازیابی</string>
-    <!-- Description of what a Signal Login is, shown below the Signal Login card -->
-    <string name="AccountSettingsFragment__your_signal_login_is_used_to_recover">Signal Login شما برای بازیابی حسابتان استفاده می‌شود. این رمزها را به‌طور امن در یک برنامه مدیر رمز عبور که به آن اعتماد دارید ذخیره کنید.</string>
+    <!-- Description of what a Pirtch Login is, shown below the Pirtch Login card -->
+    <string name="AccountSettingsFragment__your_pirtch_login_is_used_to_recover">Pirtch Login شما برای بازیابی حسابتان استفاده می‌شود. این رمزها را به‌طور امن در یک برنامه مدیر رمز عبور که به آن اعتماد دارید ذخیره کنید.</string>
     <!-- Section header for the two-factor authentication section of account settings -->
     <string name="AccountSettingsFragment__two_factor_authentication">احراز هویت دومرحله‌ای</string>
     <!-- Row that opens the menu of second factors the user can add -->
@@ -64,7 +64,7 @@
     <string name="AccountSettingsFragment__use_your_fingerprint_face_or_screen_lock">از اثر انگشت، چهره یا قفل صفحه استفاده کنید</string>
     <!-- Default name given to a passkey before the user chooses one -->
     <string name="AccountSettingsRepository__passkey">کلید عبور</string>
-    <!-- Name given to a second factor added by a newer version of Signal that this one doesn\'t recognize -->
+    <!-- Name given to a second factor added by a newer version of Pirtch that this one doesn\'t recognize -->
     <string name="AccountSettingsFragment__two_factor_method">روش دومرحله‌ای</string>
     <!-- Subtitle of a second factor saying what kind it is and when it was added. First placeholder is the kind, second is a date or time. -->
     <string name="AccountSettingsFragment__s_added_s">%1$s · افزوده‌ شد در %2$s</string>
@@ -84,9 +84,9 @@
     <string name="AccountSettingsFragment__remove_passkey">کلید عبور حذف شود؟</string>
     <!-- Body of the dialog confirming removal of a passkey -->
     <string name="AccountSettingsFragment__you_wont_be_able_to_use_this_passkey">هنگام ورود به سیستم، نمی‌توانید از این کلید عبور استفاده کنید.</string>
-    <!-- Title of the dialog confirming removal of a second factor this version of Signal doesn\'t recognize -->
+    <!-- Title of the dialog confirming removal of a second factor this version of Pirtch doesn\'t recognize -->
     <string name="AccountSettingsFragment__remove_two_factor_method">روش دومرحله‌ای حذف شود؟</string>
-    <!-- Body of the dialog confirming removal of a second factor this version of Signal doesn\'t recognize -->
+    <!-- Body of the dialog confirming removal of a second factor this version of Pirtch doesn\'t recognize -->
     <string name="AccountSettingsFragment__you_wont_be_able_to_use_this_method">هنگام ورود به سیستم، نمی‌توانید از این روش استفاده کنید.</string>
     <!-- Toast shown after a second factor has been removed from the account -->
     <string name="AccountSettingsFragment__two_factor_method_removed">روش دومرحله‌ای حذف شد</string>
@@ -108,10 +108,10 @@
     <string name="AccountSettingsFragment__unlock_to_remove_two_factor_method">برای حذف روش دو مرحله‌ای، قفل را باز کنید</string>
     <!-- Title of the sheet explaining that the device screen lock is needed before a two-factor authentication method can be removed -->
     <string name="AccountSettingsFragment__to_remove_this_method_confirm_its_you">برای حذف این روش، هویت خود را تأیید کنید</string>
-    <!-- Title of the device screen lock prompt shown before the Signal Login details can be viewed -->
-    <string name="AccountSettingsFragment__unlock_to_view_signal_login">برای مشاهده Signal Login، قفل‌گشایی کنید</string>
-    <!-- Title of the sheet explaining that the device screen lock is needed before the Signal Login details can be viewed -->
-    <string name="AccountSettingsFragment__to_view_your_signal_login_confirm_its_you">برای مشاهده Signal Login، هویت خود را تأیید کنید</string>
+    <!-- Title of the device screen lock prompt shown before the Pirtch Login details can be viewed -->
+    <string name="AccountSettingsFragment__unlock_to_view_pirtch_login">برای مشاهده Pirtch Login، قفل‌گشایی کنید</string>
+    <!-- Title of the sheet explaining that the device screen lock is needed before the Pirtch Login details can be viewed -->
+    <string name="AccountSettingsFragment__to_view_your_pirtch_login_confirm_its_you">برای مشاهده Pirtch Login، هویت خود را تأیید کنید</string>
     <!-- Title of the device screen lock prompt shown before the delete account flow can be opened -->
     <string name="AccountSettingsFragment__unlock_to_confirm_its_you">برای تأیید هویت، قفل را باز کنید</string>
     <!-- Title of the sheet explaining that the device screen lock is needed before the delete account flow can be opened -->
@@ -131,7 +131,7 @@
     <!-- Toast shown when an authenticator app couldn\'t be removed -->
     <string name="AccountSettingsFragment__couldnt_remove_authenticator_app">برنامه احراز هویت حذف نشد. اتصال خود را بررسی و دوباره تلاش کنید.</string>
     <!-- Description of two-factor authentication, shown below the two-factor authentication list -->
-    <string name="AccountSettingsFragment__use_a_second_form_of_authentication">هنگام استفاده از Signal Login در دستگاه جدید، از یک روش احراز هویت ثانویه برای محافظت از حساب خود استفاده کنید.</string>
+    <string name="AccountSettingsFragment__use_a_second_form_of_authentication">هنگام استفاده از Pirtch Login در دستگاه جدید، از یک روش احراز هویت ثانویه برای محافظت از حساب خود استفاده کنید.</string>
     <!-- Clickable text that takes the user to a support article -->
     <string name="AccountSettingsFragment__learn_more">اطلاعات بیشتر</string>
 
@@ -205,7 +205,7 @@
     <!-- Dialog message shown when the account already has as many authenticator apps as it\'s allowed -->
     <string name="TotpSetupScreen__you_cant_add_more_than_d">نمی‌توانید بیش از %1$d برنامه احراز هویت اضافه کنید. ابتدا یکی را حذف کنید.</string>
     <!-- Dialog message shown when we couldn\'t reach the service to start setting up an authenticator app -->
-    <string name="TotpSetupScreen__couldnt_reach_signal">اتصال به سیگنال برقرار نشد. اتصال خود را بررسی و دوباره تلاش کنید.</string>
+    <string name="TotpSetupScreen__couldnt_reach_pirtch">اتصال به سیگنال برقرار نشد. اتصال خود را بررسی و دوباره تلاش کنید.</string>
     <!-- Header of the third step of authenticator app setup -->
     <string name="TotpSetupScreen__step_3">مرحله ۳</string>
     <!-- Body of the third step of authenticator app setup -->
@@ -243,7 +243,7 @@
     <!-- Error shown under the code field when the code the user entered was rejected -->
     <string name="TotpCodeEntryScreen__incorrect_code">کد نادرست است. اکنون کد نمایش‌داده‌شده در برنامه احراز هویت خود را وارد کنید.</string>
     <!-- Error shown under the code field when we couldn\'t reach the service to check the code -->
-    <string name="TotpCodeEntryScreen__couldnt_reach_signal">اتصال به سیگنال برقرار نشد. اتصال خود را بررسی و دوباره تلاش کنید.</string>
+    <string name="TotpCodeEntryScreen__couldnt_reach_pirtch">اتصال به سیگنال برقرار نشد. اتصال خود را بررسی و دوباره تلاش کنید.</string>
 
     <!-- Default name given to an authenticator app the moment it\'s set up, before the user chooses their own name for it -->
     <string name="TotpRepository__authenticator">احراز هویت</string>
@@ -255,9 +255,9 @@
     <string name="TwoFactorNameEntryScreen__choose_a_unique_name">یک نام منحصربه‌فرد برای این برنامه احراز هویت انتخاب کنید.</string>
     <!-- Instructions shown above the name field when naming a newly configured authenticator app -->
     <string name="TwoFactorNameEntryScreen__choose_a_unique_name_to_help_you_identify_it">یک نام منحصربه‌فرد برای این برنامه احراز هویت انتخاب کنید تا بعداً بتوانید آن را شناسایی کنید.</string>
-    <!-- Instructions shown above the name field when renaming a second factor this version of Signal doesn\'t recognize -->
+    <!-- Instructions shown above the name field when renaming a second factor this version of Pirtch doesn\'t recognize -->
     <string name="TwoFactorNameEntryScreen__choose_a_unique_name_for_this_method">یک نام منحصربه‌فرد برای این روش دومرحله‌ای انتخاب کنید.</string>
-    <!-- Instructions shown above the name field when naming a second factor this version of Signal doesn\'t recognize -->
+    <!-- Instructions shown above the name field when naming a second factor this version of Pirtch doesn\'t recognize -->
     <string name="TwoFactorNameEntryScreen__choose_a_unique_name_for_this_method_to_help_you_identify_it">یک نام منحصربه‌فرد برای این روش دومرحله‌ای انتخاب کنید تا بعداً بتوانید آن را شناسایی کنید.</string>
     <!-- Instructions shown above the name field when renaming a passkey -->
     <string name="TwoFactorNameEntryScreen__choose_a_unique_name_for_this_passkey">یک نام منحصربه‌فرد برای این کلید عبور انتخاب کنید.</string>
@@ -275,9 +275,9 @@
     <string name="TwoFactorNameEntryScreen__passkey_set_up">کلید عبور راه‌اندازی شد</string>
     <!-- Toast shown after a passkey has been renamed -->
     <string name="TwoFactorNameEntryScreen__passkey_renamed">کلید عبور تغییر نام داد</string>
-    <!-- Toast shown after a second factor this version of Signal doesn\'t recognize has been set up -->
+    <!-- Toast shown after a second factor this version of Pirtch doesn\'t recognize has been set up -->
     <string name="TwoFactorNameEntryScreen__two_factor_method_set_up">روش دومرحله‌ای راه‌اندازی شد</string>
-    <!-- Toast shown after a second factor this version of Signal doesn\'t recognize has been renamed -->
+    <!-- Toast shown after a second factor this version of Pirtch doesn\'t recognize has been renamed -->
     <string name="TwoFactorNameEntryScreen__two_factor_method_renamed">نام روش دومرحله‌ای تغییر کرد</string>
     <!-- Toast shown when we couldn\'t reach the service to save the name -->
     <string name="TwoFactorNameEntryScreen__couldnt_save_name">نام ذخیره نشد. اتصال خود را بررسی و دوباره تلاش کنید.</string>
@@ -294,7 +294,7 @@
     <string name="DeleteAccountFragment__no_number">هیچ شماره‌ای وارد نشده است</string>
     <string name="DeleteAccountFragment__the_phone_number">شماره تلفنی که وارد کردید با حساب کاربری شما همخوانی ندارد.</string>
     <string name="DeleteAccountFragment__are_you_sure">آیا از پاک کردن حساب کاربری خود اطمینان دارید؟</string>
-    <string name="DeleteAccountFragment__this_will_delete_your_signal_account">این گزینه، حساب کاربری سیگنال شما را پاک کرده و برنامه را بازنشانی می‌کند. برنامه پس از تکمیل فرایند بسته خواهد شد.</string>
+    <string name="DeleteAccountFragment__this_will_delete_your_pirtch_account">این گزینه، حساب کاربری سیگنال شما را پاک کرده و برنامه را بازنشانی می‌کند. برنامه پس از تکمیل فرایند بسته خواهد شد.</string>
     <string name="DeleteAccountFragment__failed_to_delete_local_data">پاک کردن داده‌های محلی موفق نبود. شما می‌توانید آن را به صورت دستی در بخش تنظیمات برنامهٔ سیستم پاک کنید.</string>
     <string name="DeleteAccountFragment__launch_app_settings">باز کردن تنظیمات برنامه</string>
     <!-- Title of progress dialog shown when a user deletes their account and the process is leaving all groups -->
@@ -322,12 +322,12 @@
     <!-- Bullet point on the delete account screen warning the user that the deletion is permanent -->
     <string name="DeleteAccountScreen__this_action_can_not_be_undone">این اقدام بازگشت‌پذیر نیست</string>
     <!-- Message of the deletion confirmation dialog, shown when the account has a username. Placeholder is the username. -->
-    <string name="DeleteAccountScreen__this_will_delete_your_signal_account_with_username_s">این گزینه، حساب سیگنال شما با نام کاربری «%1$s» را حذف و برنامه را بازنشانی می‌کند. برنامه پس از تکمیل فرایند بسته خواهد شد.</string>
+    <string name="DeleteAccountScreen__this_will_delete_your_pirtch_account_with_username_s">این گزینه، حساب سیگنال شما با نام کاربری «%1$s» را حذف و برنامه را بازنشانی می‌کند. برنامه پس از تکمیل فرایند بسته خواهد شد.</string>
     <!-- Label of the checkbox the user has to tick in the confirmation dialog before they can delete their account -->
     <string name="DeleteAccountScreen__yes_delete_my_account">بله، حسابم را حذف کن</string>
 
     <!-- InviteScreen -->
-    <!-- Title of the screen where the user invites friends to join Signal -->
+    <!-- Title of the screen where the user invites friends to join Pirtch -->
     <string name="InviteScreen__invite_friends">دعوت دوستان</string>
     <!-- Share button on invite screen to open the system share sheet -->
     <string name="InviteScreen__share">اشتراک‌گذاری</string>
@@ -452,7 +452,7 @@
     <string name="preferences_language_change_download_failed_message">بسته زبانی بارگیری نشد (خطای %1$d). اتصال خود را بررسی و دوباره تلاش کنید.</string>
     <!-- Dialog message shown when downloading a language pack fails because the device is out of storage. -->
     <string name="preferences_language_change_download_failed_storage_message">بسته زبانی بارگیری نشد. فضا در دستگاهتان آزاد کنید و دوباره امتحان کنید.</string>
-    <!-- Dialog message shown when a language pack can\'t be downloaded because the Google Play Store or Google Play services app is missing, or Google Play didn\'t install this copy of Signal. Directs the user to download a universal build with full language support from signal.org. "Google Play" is a product name and "signal.org" is a web address; do not translate either. -->
+    <!-- Dialog message shown when a language pack can\'t be downloaded because the Google Play Store or Google Play services app is missing, or Google Play didn\'t install this copy of Pirtch. Directs the user to download a universal build with full language support from signal.org. "Google Play" is a product name and "signal.org" is a web address; do not translate either. -->
     <string name="preferences_language_change_download_failed_play_unavailable_message">Google Play نمی‌تواند بسته‌های زبانی را برای این نسخه از سیگنال بارگیری کند. برای استفاده از تمام زبان‌های پشتیبانی‌شده، فایل APK را از سایت signal.org دریافت کنید.</string>
     <!-- Dialog message shown when a language pack can\'t be downloaded because the user turned off the Google Play Store app in system settings. "Google Play" is a product name; do not translate it. -->
     <string name="preferences_language_change_download_failed_play_disabled_message">بسته‌های زبانی از طریق Google Play بارگیری می‌شوند، اما این گزینه در دستگاه شما غیرفعال است. برای بارگیری این زبان، آن را در بخش تنظیمات فعال کنید.</string>
@@ -518,7 +518,7 @@
     <!-- Disclaimer shown under the media auto-download settings. Placeholder is a formatted size like "100 KB". -->
     <string name="DataAndStorageSettingsFragment__voice_messages_and_stickers_under_size_are_always_auto_downloaded">پیام‌های صوتی و استیکرها (کمتر از %1$s) همیشه به‌صورت خودکار دانلود می‌شوند.</string>
     <string name="DataAndStorageSettingsFragment__calls">تماس‌ها</string>
-    <!-- Title of a toggle that keeps Signal connected in the background via a persistent foreground service instead of using FCM push messages -->
+    <!-- Title of a toggle that keeps Pirtch connected in the background via a persistent foreground service instead of using FCM push messages -->
     <string name="DataAndStorageSettingsFragment__stay_connected_in_background">در پس‌زمینه متصل بمانید</string>
     <!-- Body of a confirmation dialog shown when a user tries to enable the "Stay connected in background" setting -->
     <string name="DataAndStorageSettingsFragment__staying_connected_while_in_the_background_will_likely_result_in_increased_battery_usage">متصل ماندن در پس‌زمینه احتمالاً باعث افزایش مصرف باتری خواهد شد. برای بیشتر دستگاه‌ها این کار ضروری نیست. فقط در صورتی این گزینه را فعال کنید که با مشکل دریافت اعلان‌ها مواجه شده‌اید.</string>
@@ -548,9 +548,9 @@
     <!-- Option text explaining that screen lock should start at a custom time set by the user -->
     <string name="ScreenLockSettingsFragment__custom_time">زمان دلخواه</string>
     <!-- Title on biometrics prompt explaining that biometrics are needed to turn on screen lock -->
-    <string name="ScreenLockSettingsFragment__use_signal_screen_lock">استفاده از قفل صفحه سیگنال</string>
+    <string name="ScreenLockSettingsFragment__use_pirtch_screen_lock">استفاده از قفل صفحه سیگنال</string>
     <!-- Title on biometrics prompt explaining that biometrics are needed to turn off screen lock -->
-    <string name="ScreenLockSettingsFragment__turn_off_signal_lock">خاموش کردن قفل صفحه سیگنال</string>
+    <string name="ScreenLockSettingsFragment__turn_off_pirtch_lock">خاموش کردن قفل صفحه سیگنال</string>
 
     <!-- HelpSettingsFragment -->
     <string name="preferences__help">راهنمایی</string>
@@ -560,13 +560,13 @@
     <!-- Displayed when copying help screen text to the clipboard -->
     <string name="HelpSettingsFragment__copied_to_clipboard">در کلیپ‌بورد کپی شد</string>
     <string name="HelpSettingsFragment__debug_log">گزارش عیب‌یابی</string>
-    <!--    Header for the screen that displays the licenses of the open-source software dependencies of the Signal app-->
+    <!--    Header for the screen that displays the licenses of the open-source software dependencies of the Pirtch app-->
     <string name="HelpSettingsFragment__licenses">گواهینامه‌ها</string>
     <string name="HelpSettingsFragment__terms_amp_privacy_policy">شرایط و خط مشی حریم خصوصی</string>
-    <string name="HelpFragment__copyright_signal_messenger">حق تکثیر پیام‌رسان سیگنال</string>
+    <string name="HelpFragment__copyright_pirtch_messenger">حق تکثیر پیام‌رسان سیگنال</string>
     <string name="HelpFragment__licenced_under_the_agplv3">دارای مجوز GNU AGPLv3</string>
-    <!-- Non-English translations should use "Signal is a nonprofit." instead, dropping the 501c3 reference. -->
-    <string name="HelpSettingsFragment__signal_is_a_501c3">سیگنال یک شرکت غیرانتفاعی است</string>
+    <!-- Non-English translations should use "Pirtch is a nonprofit." instead, dropping the 501c3 reference. -->
+    <string name="HelpSettingsFragment__pirtch_is_a_501c3">سیگنال یک شرکت غیرانتفاعی است</string>
 
     <!-- AppIconTutorialScreen -->
     <!-- Visible warning label for the limitations of changing the app icon. -->
@@ -577,13 +577,13 @@
     <string name="preferences__graphic_illustrating_where_the_replacement_app_icon_will_be_visible">تصویری که نشان می‌دهد نماد جایگزین برنامه در کجا قابل مشاهده خواهد بود.</string>
 
     <!-- AppIconSelectionScreen -->
-    <!-- Alternate label for the Signal Application in the device\'s home screen launcher, as in a weather/climate application. -->
+    <!-- Alternate label for the Pirtch Application in the device\'s home screen launcher, as in a weather/climate application. -->
     <string name="app_icon_label_weather">آب‌وهوا</string>
-    <!-- Alternate label for the Signal Application in the device\'s home screen launcher, as in a note-taking application.-->
+    <!-- Alternate label for the Pirtch Application in the device\'s home screen launcher, as in a note-taking application.-->
     <string name="app_icon_label_notes">یادداشت‌ها</string>
-    <!-- Alternate label for the Signal Application in the device\'s home screen launcher, as in a news/journalism application. -->
+    <!-- Alternate label for the Pirtch Application in the device\'s home screen launcher, as in a news/journalism application. -->
     <string name="app_icon_label_news">اخبار</string>
-    <!-- Alternate label for the Signal Application in the device\'s home screen launcher, as in waves of the ocean. -->
+    <!-- Alternate label for the Pirtch Application in the device\'s home screen launcher, as in waves of the ocean. -->
     <string name="app_icon_label_waves">امواج</string>
     <!-- Approval for changing the app icon. -->
     <string name="preferences__app_icon_dialog_ok">تأیید</string>
@@ -624,7 +624,7 @@
     <string name="ApplicationPreferenceActivity_you_havent_set_a_passphrase_yet">شما هنوز گذرواژه‌ای تنظیم نکرده‌اید!</string>
     <string name="ApplicationPreferencesActivity_disable">غیرفعال کردن</string>
     <string name="ApplicationPreferencesActivity_disable_passphrase">غیرفعال کردن گذرواژه؟</string>
-    <string name="ApplicationPreferencesActivity_this_will_permanently_unlock_signal_and_message_notifications">این گزینه باعث باز شدن دائمی قفل سیگنال و اعلان‌ها‌ی پیام خواهد شد.</string>
+    <string name="ApplicationPreferencesActivity_this_will_permanently_unlock_pirtch_and_message_notifications">این گزینه باعث باز شدن دائمی قفل سیگنال و اعلان‌ها‌ی پیام خواهد شد.</string>
     <string name="PrivacySettingsFragment__app_security">امنیت برنامه</string>
     <!-- This refers to the multi-tasking overview (recent apps) from the Android operating system.-->
     <string name="PrivacySettingsFragment__block_screenshots_in_the_recents_list_and_inside_the_app">مسدود کردن عکس از صفحه در فهرست موارد اخیر و در برنامه</string>
@@ -645,10 +645,10 @@
     <!-- Description for the payment lock toggle in privacy settings -->
     <string name="PrivacySettingsFragment__payment_lock_require_lock">برای انتقال پول، قفل صفحه اندروید یا اثر انگشت را الزامی کنید</string>
     <string name="PrivacySettingsFragment__set_a_default_disappearing_message_timer_for_all_new_chats_started_by_you">یک زمان‌سنج پیام ناپدید شونده پیش‌فرض برای همهٔ گفتگوهایی که شما آغاز می‌کنید تنظیم کنید.</string>
-    <string name="PrivacySettingsFragment__signal_message_and_calls">پیام‌ها و تماس‌های سیگنال، عبور همیشگی تماس‌ها از سرور‌های سیگنال، و فرستندهٔ ناشناس</string>
+    <string name="PrivacySettingsFragment__pirtch_message_and_calls">پیام‌ها و تماس‌های سیگنال، عبور همیشگی تماس‌ها از سرور‌های سیگنال، و فرستندهٔ ناشناس</string>
     <!-- Text shown when screen lock is not enabled -->
     <string name="ScreenLockSettingsFragment__off">خاموش</string>
-    <string name="preferences__auto_lock_signal_after_a_specified_time_interval_of_inactivity">قفل کردن خودکار سیگنال بعد از یک بازهٔ زمانی تعیین شدهٔ عدم فعالیت</string>
+    <string name="preferences__auto_lock_pirtch_after_a_specified_time_interval_of_inactivity">قفل کردن خودکار سیگنال بعد از یک بازهٔ زمانی تعیین شدهٔ عدم فعالیت</string>
     <string name="preferences__change_passphrase">تغییر گذرواژه</string>
     <string name="preferences__change_your_passphrase">گذرواژهٔ خود را تغییر دهید</string>
     <!-- Legacy preference menu item to enable a passphrase screen lock that is only available to those who have previously had a passphrase -->
@@ -661,7 +661,7 @@
     <string name="preferences__inactivity_timeout_passphrase">گذرواژهٔ پایان مهلت عدم فعالیت</string>
     <string name="preferences__incognito_keyboard">صفحه‌کلید ناشناس</string>
   <!-- Removed by excludeNonTranslatables <string name="preferences__incognito_keyboard_learn_more" translatable="false">https://support.signal.org/hc/articles/360055276112</string> -->
-    <string name="preferences__lock_signal_and_message_notifications_with_a_passphrase">صفحه و اعلان‌ها را با یک گذرواژه قفل کنید</string>
+    <string name="preferences__lock_pirtch_and_message_notifications_with_a_passphrase">صفحه و اعلان‌ها را با یک گذرواژه قفل کنید</string>
     <!-- Privacy settings payments section description -->
     <string name="preferences__payment_lock">قفل پرداخت</string>
     <string name="preferences__read_receipts">رسیدهای خوانده شدن</string>
@@ -686,7 +686,7 @@
     <!-- Dismiss button on the dialog explaining payment lock needs a device screen lock -->
     <string name="PrivacySettingsScreen__not_now">حالا نه</string>
     <!-- Title of the authentication prompt shown when turning off payment lock -->
-    <string name="PrivacySettingsScreen__signal">سیگنال</string>
+    <string name="PrivacySettingsScreen__pirtch">سیگنال</string>
     <!-- Link after the incognito keyboard disclaimer that opens a support article -->
     <string name="PrivacySettingsScreen__learn_more">اطلاعات بیشتر</string>
     <!-- Section header in privacy settings above the rows for hidden and blocked contacts -->
@@ -740,10 +740,10 @@
     <string name="AppSettingsFragment__copied_donor_subscriber_id_to_clipboard">شناسه اشتراک اهداکننده در کلیپ‌بورد کپی شد</string>
     <!-- String alerting user that backup failed -->
     <string name="AppSettingsFragment__couldnt_complete_backup">پشتیبان‌گیری انجام نشد</string>
-    <!-- String displayed telling user to invite their friends to Signal -->
+    <!-- String displayed telling user to invite their friends to Pirtch -->
     <string name="AppSettingsFragment__invite_your_friends">دوستان خود را دعوت کنید</string>
     <!-- String alerting user that something is wrong with their backups subscription -->
-    <string name="AppSettingsFragment__renew_your_signal_backups_subscription">اشتراک پشتیبان‌های امن سیگنال خود را تمدید کنید</string>
+    <string name="AppSettingsFragment__renew_your_pirtch_backups_subscription">اشتراک پشتیبان‌های امن سیگنال خود را تمدید کنید</string>
     <!-- App settings row that opens privacy settings -->
     <string name="preferences__privacy">حریم خصوصی</string>
     <!-- Title of the top level app settings screen -->
@@ -753,7 +753,7 @@
     <!-- Warning row in app settings shown when the user\'s backups subscription was already redeemed -->
     <string name="AppSettingsScreen__couldnt_redeem_your_backups_subscription">اشتراک نسخه‌های پشتیبان شما آزادسازی نشد</string>
     <!-- App settings row that opens donations -->
-    <string name="AppSettingsScreen__donate_to_signal">اهدای کمک مالی به سیگنال</string>
+    <string name="AppSettingsScreen__donate_to_pirtch">اهدای کمک مالی به سیگنال</string>
     <!-- App settings row that opens internal-only preferences -->
     <string name="AppSettingsScreen__internal_preferences">ترجیحات داخلی</string>
     <!-- App settings row that opens linked devices -->
@@ -813,7 +813,7 @@
     <!-- Error shown under the code field when the service rejected the code -->
     <string name="TwoFactorVerifyScreen__incorrect_code">کد نادرست است. اکنون کد نمایش‌داده‌شده در برنامه احراز هویت خود را وارد کنید.</string>
     <!-- Error shown when the service could not be reached -->
-    <string name="TwoFactorVerifyScreen__couldnt_reach_signal">اتصال به سیگنال برقرار نشد. اتصال خود را بررسی و دوباره تلاش کنید.</string>
+    <string name="TwoFactorVerifyScreen__couldnt_reach_pirtch">اتصال به سیگنال برقرار نشد. اتصال خود را بررسی و دوباره تلاش کنید.</string>
     <!-- Dialog shown when verifying with a passkey failed -->
     <string name="TwoFactorVerifyScreen__something_went_wrong_with_your_passkey">مشکلی در خصوص کلید عبور شما پیش آمد. لطفاً دوباره امتحان کنید یا روش دیگری را انتخاب کنید.</string>
 
@@ -939,12 +939,12 @@
 
     <!-- EditProfileScreen -->
     <!-- Explanation below the name, about and badges rows on the profile screen, saying who can see your profile -->
-    <string name="CreateProfileActivity_signal_profiles_are_end_to_end_encrypted">نمایه شما و تغییرات آن برای افراد، مخاطبان و گروه‌هایی که به آن‌ها پیام می‌فرستید قابل مشاهده خواهد بود.</string>
-    <!-- The title of a dialog prompting user to update to the latest version of Signal. -->
+    <string name="CreateProfileActivity_pirtch_profiles_are_end_to_end_encrypted">نمایه شما و تغییرات آن برای افراد، مخاطبان و گروه‌هایی که به آن‌ها پیام می‌فرستید قابل مشاهده خواهد بود.</string>
+    <!-- The title of a dialog prompting user to update to the latest version of Pirtch. -->
     <string name="EditProfileFragment_deprecated_dialog_title">به‌روزرسانی سیگنال</string>
-    <!-- The body of a dialog prompting user to update to the latest version of Signal. -->
+    <!-- The body of a dialog prompting user to update to the latest version of Pirtch. -->
     <string name="EditProfileFragment_deprecated_dialog_body">این نسخه سیگنال منقضی شده است. برای ادامه استفاده از سیگنال، همین حالا به‌روزرسانی کنید.</string>
-    <!-- The button on a dialog prompting user to update to the latest version of Signal. When clicked, the user will be taken to the store to update their app. -->
+    <!-- The button on a dialog prompting user to update to the latest version of Pirtch. When clicked, the user will be taken to the store to update their app. -->
     <string name="EditProfileFragment_deprecated_dialog_update_button">به‌روزرسانی</string>
     <!-- The title of a dialog informing the user that they cannot use this app feature when they are unregistered. -->
     <string name="EditProfileFragment_unregistered_dialog_title">دستگاه ثبت نشده است</string>
@@ -1001,7 +1001,7 @@
     <!-- Title of the sheet shown when someone without badges taps Badges on their profile -->
     <string name="BecomeASustainerFragment__get_badges">با حمایت از سیگنال، نشان‌هایی برای نمایه‌تان دریافت کنید.</string>
     <!-- Explanation in the sheet shown when someone without badges taps Badges on their profile -->
-    <string name="BecomeASustainerFragment__signal_is_a_non_profit">سیگنال یک سازمان غیرانتفاعی بدون تبلیغ‌کنندگان و سرمایه‌گذاران است که از سوی افرادی مانند شما حمایت می‌شود.</string>
+    <string name="BecomeASustainerFragment__pirtch_is_a_non_profit">سیگنال یک سازمان غیرانتفاعی بدون تبلیغ‌کنندگان و سرمایه‌گذاران است که از سوی افرادی مانند شما حمایت می‌شود.</string>
     <!-- Button in the sheet shown when someone without badges taps Badges on their profile, which opens monthly donations -->
     <string name="EditProfileScreen__become_a_sustainer">به یک حامی تبدیل شوید</string>
 
@@ -1075,7 +1075,7 @@
     <!-- Dialog title shown when scanning an image from the gallery for a username QR code and there is no qr code in the image. -->
     <string name="UsernameLinkSettings_qr_code_not_found">کد QR پیدا نشد</string>
     <!-- Dialog message shown when scanning an image from the gallery for a username QR code and there is no qr code in the image. -->
-    <string name="UsernameLinkSettings_try_scanning_another_image_containing_a_signal_qr_code">تصویر دیگری حاوی یک کد QR سیگنال را اسکن کنید.</string>
+    <string name="UsernameLinkSettings_try_scanning_another_image_containing_a_pirtch_qr_code">تصویر دیگری حاوی یک کد QR سیگنال را اسکن کنید.</string>
     <!-- Body of a dialog that is displayed when the username we looked up could not be found. -->
     <string name="UsernameLinkSettings_qr_result_not_found">کاربری با نام کاربری %1$s پیدا نشد.</string>
     <!-- Description text shown underneath the username QR code scanner -->
@@ -1118,11 +1118,11 @@
     <string name="preferences_storage__delete_all_now">پاک کردن همه، اکنون</string>
     <!-- Dialog message for paid tier pending dialog -->
     <string name="ManageStorageSettingsFragment__storage_optimization_can_only_be_used">بهینه‌سازی فضای ذخیره‌سازی فقط با نسخه پولی پشتیبان‌‌های امن سیگنال امکان‌پذیر است. اشتراک نسخه پشتیبان شما هنوز در حال پردازش است و فعال نیست. لطفاً بعداً دوباره امتحان کنید.</string>
-    <!-- Title of a dialog shown when turning on "Optimize Signal storage" while on-device backups are enabled -->
+    <!-- Title of a dialog shown when turning on "Optimize Pirtch storage" while on-device backups are enabled -->
     <string name="ManageStorageSettingsFragment__media_will_be_removed_from_your_on_device_backup">فایل‌های رسانه از نسخه پشتیبان روی دستگاهتان حذف خواهند شد</string>
-    <!-- Body of a dialog shown when turning on "Optimize Signal storage" while on-device backups are enabled -->
-    <string name="ManageStorageSettingsFragment__turning_on_optimize_signal_storage_will_offload">روشن کردن «بهینه‌سازی فضای ذخیره‌سازی سیگنال» باعث می‌شود فایل‌های رسانه قدیمی از دستگاهتان آفلود شوند. می‌توانید هر زمان که خواستید دوباره آن‌ها را دانلود کنید. همچنین فایل‌های رسانه قدیمی از نسخه پشتیبان روی دستگاهتان نیز حذف می‌شوند.</string>
-    <!-- Dialog action to confirm turning on "Optimize Signal storage" -->
+    <!-- Body of a dialog shown when turning on "Optimize Pirtch storage" while on-device backups are enabled -->
+    <string name="ManageStorageSettingsFragment__turning_on_optimize_pirtch_storage_will_offload">روشن کردن «بهینه‌سازی فضای ذخیره‌سازی سیگنال» باعث می‌شود فایل‌های رسانه قدیمی از دستگاهتان آفلود شوند. می‌توانید هر زمان که خواستید دوباره آن‌ها را دانلود کنید. همچنین فایل‌های رسانه قدیمی از نسخه پشتیبان روی دستگاهتان نیز حذف می‌شوند.</string>
+    <!-- Dialog action to confirm turning on "Optimize Pirtch storage" -->
     <string name="ManageStorageSettingsFragment__turn_on">روشن کن</string>
 
     <!-- MutedNotificationsScreen -->
@@ -1155,10 +1155,10 @@
     <!-- Banner action when notification permission is disabled -->
     <string name="NotificationSettingsFragment__turn_on">روشن کن</string>
     <string name="NotificationsSettingsFragment__calls">تماس‌ها</string>
-    <string name="NotificationsSettingsFragment__contact_joins_signal">مخاطب به سیگنال می‌پیوندد</string>
+    <string name="NotificationsSettingsFragment__contact_joins_pirtch">مخاطب به سیگنال می‌پیوندد</string>
     <!-- Notification preference summary text -->
     <string name="NotificationsSettingsFragment__create_a_profile_to_receive_notifications_only_from_people_and_groups_you_choose">یک پروفایل برای دریافت اعلان‌ها فقط از افراد و گروه‌هایی که انتخاب می‌کنید بسازید.</string>
-    <!-- Notification body to get notified when someone joins Signal -->
+    <!-- Notification body to get notified when someone joins Pirtch -->
     <string name="NotificationsSettingsFragment__notify_contact">نمایش اعلان هنگام پیوستن مخاطبان تلفن به سیگنال</string>
     <!-- Option to reset their notification settings -->
     <string name="NotificationsSettingsFragment__reset">بازنشانی تنظیمات اعلان</string>
@@ -1225,7 +1225,7 @@
     <string name="preferences_notifications__notify_reaction">نمایش اعلان برای واکنش‌ها به پیام‌هایی که ارسال می‌کنید</string>
     <!-- Body option to turn on unread reminders -->
     <string name="preferences_notifications__notify_unread">وقتی پیام‌های خوانده‌نشده در گفتگوهای بی‌صداشده وجود دارد، هرازگاهی اعلان دریافت شود</string>
-    <!-- Option in settings that will provide a shortcut to notification system settings to control the priority of Signal notifications -->
+    <!-- Option in settings that will provide a shortcut to notification system settings to control the priority of Pirtch notifications -->
     <string name="preferences_notifications__priority">اولویت</string>
     <!-- Option in settings to turn on reaction notifications -->
     <string name="preferences_notifications__reaction">اعلان‌های واکنش</string>
@@ -1245,17 +1245,17 @@
     <!-- AdvancedPrivacySettingsScreen -->
     <string name="preferences__advanced">پیشرفته</string>
     <string name="preferences_advanced__always_relay_calls">عبور همیشگی تماس‌ها</string>
-    <string name="preferences_advanced__relay_all_calls_through_the_signal_server_to_avoid_revealing_your_ip_address">گذراندن تمامی تماس‌ها از سرور سیگنال به منظور جلوگیری از آشکار شدن نشانی اینترنتی شما برای مخاطبین‌تان. فعال‌سازی این گزینه باعث کاهش کیفیت تماس می‌گردد.</string>
+    <string name="preferences_advanced__relay_all_calls_through_the_pirtch_server_to_avoid_revealing_your_ip_address">گذراندن تمامی تماس‌ها از سرور سیگنال به منظور جلوگیری از آشکار شدن نشانی اینترنتی شما برای مخاطبین‌تان. فعال‌سازی این گزینه باعث کاهش کیفیت تماس می‌گردد.</string>
     <!-- Heading for the \'censorship circumvention\' section of privacy preferences -->
     <string name="preferences_communication__category_censorship_circumvention">عبور از فیلترینگ</string>
     <!-- Title of the \'censorship circumvention\' toggle switch -->
     <string name="preferences_communication__censorship_circumvention">عبور از فیلترینگ</string>
-    <string name="preferences_communication__censorship_circumvention_if_enabled_signal_will_attempt_to_circumvent_censorship">اگر فعال شود، سیگنال اقدام به دور زدن فیلترینگ خواهد کرد. تنها در صورتی این قابلیت را فعال کنید که سیگنال در محل شما مسدود شده است.</string>
+    <string name="preferences_communication__censorship_circumvention_if_enabled_pirtch_will_attempt_to_circumvent_censorship">اگر فعال شود، سیگنال اقدام به دور زدن فیلترینگ خواهد کرد. تنها در صورتی این قابلیت را فعال کنید که سیگنال در محل شما مسدود شده است.</string>
     <!-- Summary text for \'censorship circumvention\' toggle. Indicates that we automatically enabled it because we believe you\'re in a censored country -->
     <string name="preferences_communication__censorship_circumvention_has_been_activated_based_on_your_accounts_phone_number">عبور از فیلترینگ بر اساس شماره تلفن شما فعال شد.</string>
     <!-- Summary text for \'censorship circumvention\' toggle. Indicates that you disabled it even though we believe you\'re in a censored country -->
     <string name="preferences_communication__censorship_circumvention_you_have_manually_disabled">شما عبور از فیلترینگ را به صورت دستی غیرفعال کردید.</string>
-    <!-- Summary text for \'censorship circumvention\' toggle. Indicates that you cannot use it because you\'re already connected to the Signal service -->
+    <!-- Summary text for \'censorship circumvention\' toggle. Indicates that you cannot use it because you\'re already connected to the Pirtch service -->
     <string name="preferences_communication__censorship_circumvention_is_not_necessary_you_are_already_connected">نیازی به دورزدن سانسور نیست؛ شما به سرویس سیگنال دسترسی مستقیم دارید.</string>
     <!-- Summary text for \'censorship circumvention\' toggle. Indicates that you cannot use it because you\'re not connected to the internet -->
     <string name="preferences_communication__censorship_circumvention_can_only_be_activated_when_connected_to_the_internet">عبور از فیلترینگ تنها زمانی می‌تواند فعال شود که اینترنت متصل باشد.</string>
@@ -1297,7 +1297,7 @@
     <!-- Title of toolbar for the advanced pin settings screen -->
     <string name="preferences__advanced_pin_settings_title">تنظیمات پیشرفتهٔ پین</string>
     <string name="preferences__enable_pin">فعال کردن پین</string>
-    <string name="preferences__pins_keep_information_stored_with_signal_encrypted_so_only_you_can_access_it">پین‌ها اطلاعات ذخیره شدهٔ سمت سیگنال را رمزگذاری شده نگاه می‌دارند تا فقط شما بتوانید به آن‌ها دسترسی داشته باشید. پروفایل شما، تنظیمات و مخاطبین هنگام نصب مجدد بازیابی خواهند شد. برای باز کردن برنامه به پین احتیاج نخواهید داشت.</string>
+    <string name="preferences__pins_keep_information_stored_with_pirtch_encrypted_so_only_you_can_access_it">پین‌ها اطلاعات ذخیره شدهٔ سمت سیگنال را رمزگذاری شده نگاه می‌دارند تا فقط شما بتوانید به آن‌ها دسترسی داشته باشید. پروفایل شما، تنظیمات و مخاطبین هنگام نصب مجدد بازیابی خواهند شد. برای باز کردن برنامه به پین احتیاج نخواهید داشت.</string>
     <string name="preferences__disable_pin">غیرفعال کردن پین</string>
     <string name="preferences__if_you_disable_the_pin_you_will_lose_all_data">اگر پین را غیرفعال کنید، هنگامی که دوباره در سیگنال ثبت‌نام می‌کنید، تمامی داده‌ها را از دست خواهید داد، مگر اینکه به صورت دستی پشتیبان‌گیری و بازیابی کنید. هنگامی که پین غیرفعال است نمی‌توانید قفل ثبت‌نام را روشن کنید.</string>
     <string name="ApplicationPreferencesActivity_pins_are_required_for_registration_lock">پین‌ها برای قفل ثبت‌نام لازم هستند. برای غیرفعال کردن پین‌ها، لطفاً ابتدا قفل ثبت‌نام را غیرفعال کنید.</string>

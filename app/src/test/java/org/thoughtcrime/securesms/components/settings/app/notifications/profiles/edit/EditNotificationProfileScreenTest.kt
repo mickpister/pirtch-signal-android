@@ -29,9 +29,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
+import org.pirtch.emoji.EmojiDependenciesRule
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.emoji.EmojiDependenciesRule
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)

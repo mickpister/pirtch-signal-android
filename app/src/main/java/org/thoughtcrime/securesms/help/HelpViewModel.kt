@@ -15,9 +15,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.navigateBack
-import org.signal.core.util.ResourceUtil
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.core.util.ResourceUtil
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.logsubmit.SubmitDebugLogRepository
 import org.thoughtcrime.securesms.util.SupportEmailUtil
@@ -124,10 +124,10 @@ class HelpViewModel(
       }
     }
 
-    val subject = context.getString(R.string.HelpFragment__signal_android_support_request)
+    val subject = context.getString(R.string.HelpFragment__pirtch_android_support_request)
     val body = SupportEmailUtil.generateSupportEmailBody(
       context,
-      R.string.HelpFragment__signal_android_support_request,
+      R.string.HelpFragment__pirtch_android_support_request,
       " - $categoryLabel",
       "${state.problemText}\n\n",
       suffix

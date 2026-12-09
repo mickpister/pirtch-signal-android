@@ -15,9 +15,9 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.models.recipients.RecipientId
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.database.model.DistributionListId
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord
 import org.thoughtcrime.securesms.database.model.ParentStoryId
@@ -47,13 +47,13 @@ class MessageTableTest_stories {
 
   @Before
   fun setUp() {
-    mms = SignalDatabase.messages
+    mms = PirtchDatabase.messages
 
-    myStory = Recipient.resolved(SignalDatabase.recipients.getOrInsertFromDistributionListId(DistributionListId.MY_STORY))
+    myStory = Recipient.resolved(PirtchDatabase.recipients.getOrInsertFromDistributionListId(DistributionListId.MY_STORY))
     others = (0 until 5).map { recipients.createRecipient("Other $it") }
-    releaseChannelRecipient = Recipient.resolved(SignalDatabase.recipients.insertReleaseChannelRecipient())
+    releaseChannelRecipient = Recipient.resolved(PirtchDatabase.recipients.insertReleaseChannelRecipient())
 
-    every { recipients.signalStore.releaseChannel.releaseChannelRecipientId } returns releaseChannelRecipient.id
+    every { recipients.pirtchStore.releaseChannel.releaseChannelRecipientId } returns releaseChannelRecipient.id
   }
 
   @Test
@@ -68,7 +68,7 @@ class MessageTableTest_stories {
   @Test
   fun givenOneOutgoingAndOneIncomingStory_whenIGetOrderedStoryRecipientsAndIds_thenIExpectIncomingThenOutgoing() {
     // GIVEN
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(myStory)
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(myStory)
     val sender = others[0]
 
     insertOutgoingStory(recipient = myStory, sentTimeMillis = 1, threadId = threadId)
@@ -121,7 +121,7 @@ class MessageTableTest_stories {
 
   @Test
   fun given15Stories_whenIGetOrderedStoryRecipientsAndIds_thenIExpectUnviewedThenInterspersedViewedAndSelfSendsAllDescending() {
-    val myStoryThread = SignalDatabase.threads.getOrCreateThreadIdFor(myStory)
+    val myStoryThread = PirtchDatabase.threads.getOrCreateThreadIdFor(myStory)
 
     val unviewedIds: List<Long> = (0 until 5).map {
       Thread.sleep(5)
@@ -208,7 +208,7 @@ class MessageTableTest_stories {
     // GIVEN
     val group = recipients.createGroup(others[0])
     val groupRecipient = Recipient.resolved(group.recipientId)
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(groupRecipient)
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(groupRecipient)
 
     insertOutgoingStory(recipient = groupRecipient, sentTimeMillis = 100L, threadId = threadId, storyType = StoryType.TEXT_STORY_WITH_REPLIES)
     insertOutgoingStory(recipient = groupRecipient, sentTimeMillis = 200L, threadId = threadId, storyType = StoryType.STORY_WITH_REPLIES)
@@ -331,7 +331,7 @@ class MessageTableTest_stories {
     // GIVEN
     val groupStoryId = insertOutgoingStory(recipient = myStory, sentTimeMillis = 200)
 
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(myStory, ThreadTable.DistributionTypes.DEFAULT)
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(myStory, ThreadTable.DistributionTypes.DEFAULT)
     mms.insertMessageInbox(
       IncomingMessage(
         type = MessageType.NORMAL,
@@ -354,7 +354,7 @@ class MessageTableTest_stories {
   @Test
   fun givenNotViewedOnboardingAndOnlyStoryIsOnboardingAndAdded2DaysAgo_whenIGetOldestStoryTimestamp_thenIExpectNull() {
     // GIVEN
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(releaseChannelRecipient)
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(releaseChannelRecipient)
     insertOutgoingStory(
       recipient = releaseChannelRecipient,
       sentTimeMillis = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(2),
@@ -372,7 +372,7 @@ class MessageTableTest_stories {
   fun givenViewedOnboardingAndOnlyStoryIsOnboardingAndAdded2DaysAgo_whenIGetOldestStoryTimestamp_thenIExpectNotNull() {
     // GIVEN
     val expected = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(2)
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(releaseChannelRecipient)
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(releaseChannelRecipient)
     insertOutgoingStory(recipient = releaseChannelRecipient, sentTimeMillis = expected, threadId = threadId)
 
     // WHEN
@@ -417,7 +417,7 @@ class MessageTableTest_stories {
     // GIVEN
     val sender = others[0]
     val storyId = insertIncomingStory(from = sender, sentTimeMillis = 100L).get().messageId
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(sender), ThreadTable.DistributionTypes.DEFAULT)
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(sender), ThreadTable.DistributionTypes.DEFAULT)
     val replyId = insertIncomingGroupReply(from = sender, sentTimeMillis = 101L, parentStoryId = storyId, threadId = threadId)
 
     // WHEN
@@ -432,7 +432,7 @@ class MessageTableTest_stories {
     // GIVEN
     val sender = others[0]
     val storyId = insertIncomingStory(from = sender, sentTimeMillis = 100L).get().messageId
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(sender), ThreadTable.DistributionTypes.DEFAULT)
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(sender), ThreadTable.DistributionTypes.DEFAULT)
     val replyId = insertIncomingDirectReply(from = sender, sentTimeMillis = 101L, parentStoryId = storyId, threadId = threadId)
 
     // WHEN
@@ -448,7 +448,7 @@ class MessageTableTest_stories {
     // GIVEN
     val sender = others[0]
     val storyId = insertIncomingStory(from = sender, sentTimeMillis = 200L).get().messageId
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(sender), ThreadTable.DistributionTypes.DEFAULT)
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(sender), ThreadTable.DistributionTypes.DEFAULT)
     val groupReplyId = insertIncomingGroupReply(from = sender, sentTimeMillis = 201L, parentStoryId = storyId, threadId = threadId)
     val directReplyId = insertIncomingDirectReply(from = sender, sentTimeMillis = 202L, parentStoryId = storyId, threadId = threadId)
 
@@ -500,7 +500,7 @@ class MessageTableTest_stories {
     // GIVEN
     val sender = others[0]
     val storyId = insertIncomingStory(from = sender, sentTimeMillis = 100L).get().messageId
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(sender), ThreadTable.DistributionTypes.DEFAULT)
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(sender), ThreadTable.DistributionTypes.DEFAULT)
     val replyId = insertIncomingGroupReply(from = sender, sentTimeMillis = 101L, parentStoryId = storyId, threadId = threadId)
 
     // WHEN
@@ -515,7 +515,7 @@ class MessageTableTest_stories {
     // GIVEN
     val sender = others[0]
     val storyId = insertIncomingStory(from = sender, sentTimeMillis = 100L).get().messageId
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(sender), ThreadTable.DistributionTypes.DEFAULT)
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(sender), ThreadTable.DistributionTypes.DEFAULT)
     val replyId = insertIncomingDirectReply(from = sender, sentTimeMillis = 101L, parentStoryId = storyId, threadId = threadId)
 
     // WHEN
@@ -543,7 +543,7 @@ class MessageTableTest_stories {
   private fun insertOutgoingStory(
     recipient: Recipient,
     sentTimeMillis: Long,
-    threadId: Long = SignalDatabase.threads.getOrCreateThreadIdFor(recipient),
+    threadId: Long = PirtchDatabase.threads.getOrCreateThreadIdFor(recipient),
     storyType: StoryType = StoryType.STORY_WITH_REPLIES
   ): Long {
     val message = OutgoingMessage(
@@ -561,7 +561,7 @@ class MessageTableTest_stories {
     sentTimeMillis: Long,
     parentStoryId: ParentStoryId,
     isStoryReaction: Boolean = false,
-    threadId: Long = SignalDatabase.threads.getOrCreateThreadIdFor(recipient)
+    threadId: Long = PirtchDatabase.threads.getOrCreateThreadIdFor(recipient)
   ): Long {
     val message = OutgoingMessage(
       recipient = recipient,

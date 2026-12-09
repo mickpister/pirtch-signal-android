@@ -28,8 +28,8 @@
     <issue id="UnspecifiedImmutableFlag" severity="error" />
 
     <!-- Custom lints -->
-    <issue id="LogNotSignal" severity="error" />
-    <issue id="LogNotAppSignal" severity="error" />
+    <issue id="LogNotPirtch" severity="error" />
+    <issue id="LogNotAppPirtch" severity="error" />
     <issue id="LogTagInlined" severity="error" />
 
     <issue id="AlertDialogBuilderUsage" severity="warning" />

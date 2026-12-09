@@ -4,39 +4,39 @@ import androidx.annotation.WorkerThread
 import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.schedulers.Schedulers
 import kotlinx.coroutines.withContext
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.util.Base64
-import org.signal.core.util.Result
-import org.signal.core.util.Result.Companion.failure
-import org.signal.core.util.Result.Companion.success
-import org.signal.core.util.UuidUtil
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.logging.Log
-import org.signal.core.util.toByteArray
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.Result
+import org.pirtch.core.util.Result.Companion.failure
+import org.pirtch.core.util.Result.Companion.success
+import org.pirtch.core.util.UuidUtil
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.toByteArray
+import org.pirtch.network.NetworkResult
+import org.pirtch.network.service.UsernameService.ConfirmUsernameError
+import org.pirtch.network.service.UsernameService.ReserveUsernameError
 import org.signal.libsignal.net.RequestResult
 import org.signal.libsignal.usernames.BaseUsernameException
 import org.signal.libsignal.usernames.Username
 import org.signal.libsignal.usernames.UsernameLinkInvalidEntropyDataLength
 import org.signal.libsignal.usernames.UsernameLinkInvalidLinkData
-import org.signal.network.NetworkResult
-import org.signal.network.service.UsernameService.ConfirmUsernameError
-import org.signal.network.service.UsernameService.ReserveUsernameError
 import org.thoughtcrime.securesms.components.settings.app.usernamelinks.main.UsernameLinkResetResult
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.MultiDeviceUsernameChangeSyncJob
 import org.thoughtcrime.securesms.keyvalue.AccountValues
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.profiles.manage.UsernameRepository.confirmUsernameAndCreateNewLink
 import org.thoughtcrime.securesms.profiles.manage.UsernameRepository.reserveUsername
 import org.thoughtcrime.securesms.profiles.manage.UsernameRepository.updateUsernameDisplayForCurrentLink
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
 import org.thoughtcrime.securesms.util.NetworkUtil
-import org.whispersystems.signalservice.api.SignalServiceAccountManager
-import org.whispersystems.signalservice.api.getCause
-import org.whispersystems.signalservice.api.push.UsernameLinkComponents
+import org.whispersystems.pirtchservice.api.PirtchServiceAccountManager
+import org.whispersystems.pirtchservice.api.getCause
+import org.whispersystems.pirtchservice.api.push.UsernameLinkComponents
 import java.util.UUID
 
 /**
@@ -93,13 +93,13 @@ object UsernameRepository {
   private const val BASE_URL = "https://signal.me/#eu/"
   private const val USERNAME_SYNC_ERROR_THRESHOLD = 3
 
-  private val accountManager: SignalServiceAccountManager get() = AppDependencies.signalServiceAccountManager
+  private val accountManager: PirtchServiceAccountManager get() = AppDependencies.pirtchServiceAccountManager
 
   /**
    * Given a nickname, this will temporarily reserve a matching discriminator that can later be confirmed via [confirmUsernameAndCreateNewLink].
    */
   suspend fun reserveUsername(nickname: String, discriminator: String?): Result<UsernameState.Reserved, UsernameSetResult> {
-    return withContext(SignalDispatchers.IO) { reserveUsernameInternal(nickname, discriminator) }
+    return withContext(PirtchDispatchers.IO) { reserveUsernameInternal(nickname, discriminator) }
   }
 
   /**
@@ -108,7 +108,7 @@ object UsernameRepository {
    * since usernames are case-insensitive.
    */
   suspend fun updateUsernameDisplayForCurrentLink(updatedUsername: Username): UsernameSetResult {
-    return withContext(SignalDispatchers.IO) { updateUsernameDisplayForCurrentLinkInternal(updatedUsername) }
+    return withContext(PirtchDispatchers.IO) { updateUsernameDisplayForCurrentLinkInternal(updatedUsername) }
   }
 
   /**
@@ -117,29 +117,29 @@ object UsernameRepository {
    * casing, and you want to keep the link the same.
    */
   suspend fun confirmUsernameAndCreateNewLink(username: Username): UsernameSetResult {
-    return withContext(SignalDispatchers.IO) { confirmUsernameAndCreateNewLinkInternal(username) }
+    return withContext(PirtchDispatchers.IO) { confirmUsernameAndCreateNewLinkInternal(username) }
   }
 
   /**
    * Attempts to reclaim the username that is currently stored on disk if necessary.
    * This is intended to be used after registration.
    *
-   * This method call may result in mutating [SignalStore] state.
+   * This method call may result in mutating [PirtchStore] state.
    */
   @WorkerThread
   @JvmStatic
   fun reclaimUsernameIfNecessary(): UsernameReclaimResult {
-    if (!SignalStore.misc.needsUsernameRestore) {
+    if (!PirtchStore.misc.needsUsernameRestore) {
       Log.d(TAG, "[reclaimUsernameIfNecessary] No need to restore username. Skipping.")
       return UsernameReclaimResult.SUCCESS
     }
 
-    val username = SignalStore.account.username
-    val link = SignalStore.account.usernameLink
+    val username = PirtchStore.account.username
+    val link = PirtchStore.account.usernameLink
 
     if (username == null || link == null) {
       Log.d(TAG, "[reclaimUsernameIfNecessary] No username or link to restore. Skipping.")
-      SignalStore.misc.needsUsernameRestore = false
+      PirtchStore.misc.needsUsernameRestore = false
       return UsernameReclaimResult.SUCCESS
     }
 
@@ -148,13 +148,13 @@ object UsernameRepository {
     when (result) {
       UsernameReclaimResult.SUCCESS -> {
         Log.i(TAG, "[reclaimUsernameIfNecessary] Successfully reclaimed username and link.")
-        SignalStore.misc.needsUsernameRestore = false
+        PirtchStore.misc.needsUsernameRestore = false
       }
 
       UsernameReclaimResult.PERMANENT_ERROR -> {
         Log.w(TAG, "[reclaimUsernameIfNecessary] Permanently failed to reclaim username and link. User will see an error.")
-        SignalStore.account.usernameSyncState = AccountValues.UsernameSyncState.USERNAME_AND_LINK_CORRUPTED
-        SignalStore.misc.needsUsernameRestore = false
+        PirtchStore.account.usernameSyncState = AccountValues.UsernameSyncState.USERNAME_AND_LINK_CORRUPTED
+        PirtchStore.misc.needsUsernameRestore = false
       }
 
       UsernameReclaimResult.NETWORK_ERROR -> {
@@ -169,7 +169,7 @@ object UsernameRepository {
    * Deletes the username from the local user's account
    */
   suspend fun deleteUsernameAndLink(): UsernameDeleteResult {
-    return withContext(SignalDispatchers.IO) { deleteUsernameInternal() }
+    return withContext(PirtchDispatchers.IO) { deleteUsernameInternal() }
   }
 
   /**
@@ -181,7 +181,7 @@ object UsernameRepository {
       return Single.just(UsernameLinkResetResult.NetworkUnavailable)
     }
 
-    val usernameString = SignalStore.account.username
+    val usernameString = PirtchStore.account.username
     if (usernameString.isNullOrBlank()) {
       Log.w(TAG, "[createOrResetUsernameLink] No username set! Cannot rotate the link!")
       return Single.just(UsernameLinkResetResult.UnexpectedError)
@@ -196,21 +196,21 @@ object UsernameRepository {
 
     return Single
       .fromCallable {
-        SignalStore.account.usernameLink = null
+        PirtchStore.account.usernameLink = null
 
         Log.d(TAG, "[createOrResetUsernameLink] Creating username link...")
 
         val usernameLink = username.generateLink()
-        when (val result = SignalNetwork.accountApi.createUsernameLink(usernameLink)) {
+        when (val result = PirtchNetwork.accountApi.createUsernameLink(usernameLink)) {
           is RequestResult.Success -> {
-            SignalStore.account.usernameLink = result.result
+            PirtchStore.account.usernameLink = result.result
 
-            if (SignalStore.account.usernameSyncState == AccountValues.UsernameSyncState.LINK_CORRUPTED) {
-              SignalStore.account.usernameSyncState = AccountValues.UsernameSyncState.IN_SYNC
-              SignalStore.account.usernameSyncErrorCount = 0
+            if (PirtchStore.account.usernameSyncState == AccountValues.UsernameSyncState.LINK_CORRUPTED) {
+              PirtchStore.account.usernameSyncState = AccountValues.UsernameSyncState.IN_SYNC
+              PirtchStore.account.usernameSyncErrorCount = 0
             }
 
-            SignalDatabase.recipients.markNeedsSync(Recipient.self().id)
+            PirtchDatabase.recipients.markNeedsSync(Recipient.self().id)
             StorageSyncHelper.scheduleSyncForDataChange()
             Log.d(TAG, "[createOrResetUsernameLink] Username link created.")
 
@@ -234,7 +234,7 @@ object UsernameRepository {
 
     return Single
       .fromCallable {
-        val username = when (val result = SignalNetwork.usernameApi.getDecryptedUsernameFromLinkServerIdAndEntropy(components.serverId, components.entropy)) {
+        val username = when (val result = PirtchNetwork.usernameApi.getDecryptedUsernameFromLinkServerIdAndEntropy(components.serverId, components.entropy)) {
           is RequestResult.Success ->
             result.result ?: return@fromCallable UsernameLinkConversionResult.NotFound(null)
           is RequestResult.NonSuccess -> {
@@ -254,7 +254,7 @@ object UsernameRepository {
           }
         }
 
-        when (val result = SignalNetwork.usernameApi.getAciByUsername(username)) {
+        when (val result = PirtchNetwork.usernameApi.getAciByUsername(username)) {
           is RequestResult.Success -> {
             result.result?.let {
               UsernameLinkConversionResult.Success(username, it)
@@ -281,7 +281,7 @@ object UsernameRepository {
       return UsernameAciFetchResult.NotFound
     }
 
-    return when (val result = SignalNetwork.usernameApi.getAciByUsername(username)) {
+    return when (val result = PirtchNetwork.usernameApi.getAciByUsername(username)) {
       is RequestResult.Success -> {
         result.result?.let {
           UsernameAciFetchResult.Success(it)
@@ -334,39 +334,39 @@ object UsernameRepository {
 
   @JvmStatic
   fun onUsernameConsistencyValidated() {
-    SignalStore.account.usernameSyncState = AccountValues.UsernameSyncState.IN_SYNC
+    PirtchStore.account.usernameSyncState = AccountValues.UsernameSyncState.IN_SYNC
 
-    if (SignalStore.account.usernameSyncErrorCount > 0) {
-      Log.i(TAG, "Username consistency validated. There were previously ${SignalStore.account.usernameSyncErrorCount} error(s).")
-      SignalStore.account.usernameSyncErrorCount = 0
+    if (PirtchStore.account.usernameSyncErrorCount > 0) {
+      Log.i(TAG, "Username consistency validated. There were previously ${PirtchStore.account.usernameSyncErrorCount} error(s).")
+      PirtchStore.account.usernameSyncErrorCount = 0
     }
   }
 
   @JvmStatic
   fun onUsernameMismatchDetected() {
-    SignalStore.account.usernameSyncErrorCount++
+    PirtchStore.account.usernameSyncErrorCount++
 
-    if (SignalStore.account.usernameSyncErrorCount >= USERNAME_SYNC_ERROR_THRESHOLD) {
-      Log.w(TAG, "We've now seen ${SignalStore.account.usernameSyncErrorCount} mismatches in a row. Marking username and link as corrupted.")
-      SignalStore.account.usernameSyncState = AccountValues.UsernameSyncState.USERNAME_AND_LINK_CORRUPTED
-      SignalStore.account.usernameSyncErrorCount = 0
+    if (PirtchStore.account.usernameSyncErrorCount >= USERNAME_SYNC_ERROR_THRESHOLD) {
+      Log.w(TAG, "We've now seen ${PirtchStore.account.usernameSyncErrorCount} mismatches in a row. Marking username and link as corrupted.")
+      PirtchStore.account.usernameSyncState = AccountValues.UsernameSyncState.USERNAME_AND_LINK_CORRUPTED
+      PirtchStore.account.usernameSyncErrorCount = 0
     } else {
-      Log.w(TAG, "Username mismatch reported. At ${SignalStore.account.usernameSyncErrorCount} / $USERNAME_SYNC_ERROR_THRESHOLD tries.")
+      Log.w(TAG, "Username mismatch reported. At ${PirtchStore.account.usernameSyncErrorCount} / $USERNAME_SYNC_ERROR_THRESHOLD tries.")
     }
   }
 
   @JvmStatic
   fun onUsernameLinkMismatchDetected() {
-    SignalStore.account.usernameSyncErrorCount++
+    PirtchStore.account.usernameSyncErrorCount++
 
-    if (SignalStore.account.usernameSyncErrorCount >= USERNAME_SYNC_ERROR_THRESHOLD) {
-      Log.w(TAG, "We've now seen ${SignalStore.account.usernameSyncErrorCount} mismatches in a row. Marking link as corrupted.")
-      SignalStore.account.usernameSyncState = AccountValues.UsernameSyncState.LINK_CORRUPTED
-      SignalStore.account.usernameLink = null
-      SignalStore.account.usernameSyncErrorCount = 0
+    if (PirtchStore.account.usernameSyncErrorCount >= USERNAME_SYNC_ERROR_THRESHOLD) {
+      Log.w(TAG, "We've now seen ${PirtchStore.account.usernameSyncErrorCount} mismatches in a row. Marking link as corrupted.")
+      PirtchStore.account.usernameSyncState = AccountValues.UsernameSyncState.LINK_CORRUPTED
+      PirtchStore.account.usernameLink = null
+      PirtchStore.account.usernameSyncErrorCount = 0
       StorageSyncHelper.scheduleSyncForDataChange()
     } else {
-      Log.w(TAG, "Link mismatch reported. At ${SignalStore.account.usernameSyncErrorCount} / $USERNAME_SYNC_ERROR_THRESHOLD tries.")
+      Log.w(TAG, "Link mismatch reported. At ${PirtchStore.account.usernameSyncErrorCount} / $USERNAME_SYNC_ERROR_THRESHOLD tries.")
     }
   }
 
@@ -376,23 +376,23 @@ object UsernameRepository {
    */
   @WorkerThread
   fun persistUsernameAndLink(username: String, link: UsernameLinkComponents) {
-    SignalStore.account.username = username
-    SignalStore.account.usernameLink = link
-    SignalDatabase.recipients.setUsername(Recipient.self().id, username)
+    PirtchStore.account.username = username
+    PirtchStore.account.usernameLink = link
+    PirtchDatabase.recipients.setUsername(Recipient.self().id, username)
 
-    SignalStore.account.usernameSyncState = AccountValues.UsernameSyncState.IN_SYNC
-    SignalStore.account.usernameSyncErrorCount = 0
-    SignalStore.misc.needsUsernameRestore = false
+    PirtchStore.account.usernameSyncState = AccountValues.UsernameSyncState.IN_SYNC
+    PirtchStore.account.usernameSyncErrorCount = 0
+    PirtchStore.misc.needsUsernameRestore = false
 
     if (Recipient.self().usernameSyncMessagesCapability.isSupported) {
       MultiDeviceUsernameChangeSyncJob.enqueueUsernameChangeSync()
     }
-    SignalDatabase.recipients.markNeedsSync(Recipient.self().id)
+    PirtchDatabase.recipients.markNeedsSync(Recipient.self().id)
     StorageSyncHelper.scheduleSyncForDataChange()
   }
 
   private suspend fun reserveUsernameInternal(nickname: String, discriminator: String?): Result<UsernameState.Reserved, UsernameSetResult> {
-    return when (val result = SignalNetwork.usernameService.reserveUsername(nickname, discriminator)) {
+    return when (val result = PirtchNetwork.usernameService.reserveUsername(nickname, discriminator)) {
       is RequestResult.Success -> success(UsernameState.Reserved(result.result))
       is RequestResult.NonSuccess -> when (result.error) {
         is ReserveUsernameError.NicknameInvalid -> failure(UsernameSetResult.CANDIDATE_GENERATION_ERROR)
@@ -416,10 +416,10 @@ object UsernameRepository {
       return UsernameSetResult.NETWORK_ERROR
     }
 
-    val oldUsernameLink = SignalStore.account.usernameLink ?: return UsernameSetResult.USERNAME_INVALID
+    val oldUsernameLink = PirtchStore.account.usernameLink ?: return UsernameSetResult.USERNAME_INVALID
     val newUsernameLink = updatedUsername.generateLink(oldUsernameLink.entropy)
 
-    return when (val result = SignalNetwork.accountApi.updateUsernameLink(newUsernameLink)) {
+    return when (val result = PirtchNetwork.accountApi.updateUsernameLink(newUsernameLink)) {
       is RequestResult.Success -> {
         persistUsernameAndLink(updatedUsername.username, result.result)
         Log.i(TAG, "[updateUsernameDisplayForCurrentLink] Successfully updated username.")
@@ -441,7 +441,7 @@ object UsernameRepository {
       return UsernameSetResult.NETWORK_ERROR
     }
 
-    return when (val result = SignalNetwork.usernameService.confirmUsername(username)) {
+    return when (val result = PirtchNetwork.usernameService.confirmUsername(username)) {
       is RequestResult.Success -> {
         persistUsernameAndLink(result.result.username.username, result.result.link)
         Log.i(TAG, "[confirmUsernameAndCreateNewLink] Successfully confirmed username.")
@@ -473,19 +473,19 @@ object UsernameRepository {
       return UsernameDeleteResult.NETWORK_ERROR
     }
 
-    return when (val result = SignalNetwork.accountApi.deleteUsernameHash()) {
+    return when (val result = PirtchNetwork.accountApi.deleteUsernameHash()) {
       is RequestResult.Success -> {
-        SignalDatabase.recipients.setUsername(Recipient.self().id, null)
-        SignalStore.account.username = null
-        SignalStore.account.usernameLink = null
-        SignalStore.account.usernameSyncState = AccountValues.UsernameSyncState.IN_SYNC
-        SignalStore.account.usernameSyncErrorCount = 0
-        SignalStore.misc.needsUsernameRestore = false
+        PirtchDatabase.recipients.setUsername(Recipient.self().id, null)
+        PirtchStore.account.username = null
+        PirtchStore.account.usernameLink = null
+        PirtchStore.account.usernameSyncState = AccountValues.UsernameSyncState.IN_SYNC
+        PirtchStore.account.usernameSyncErrorCount = 0
+        PirtchStore.misc.needsUsernameRestore = false
 
         if (Recipient.self().usernameSyncMessagesCapability.isSupported) {
           MultiDeviceUsernameChangeSyncJob.enqueueUsernameChangeSync()
         }
-        SignalDatabase.recipients.markNeedsSync(Recipient.self().id)
+        PirtchDatabase.recipients.markNeedsSync(Recipient.self().id)
         StorageSyncHelper.scheduleSyncForDataChange()
         Log.i(TAG, "[deleteUsername] Successfully deleted the username.")
         UsernameDeleteResult.SUCCESS
@@ -507,10 +507,10 @@ object UsernameRepository {
   private fun reclaimUsernameIfNecessaryInternal(username: Username, usernameLinkComponents: UsernameLinkComponents): UsernameReclaimResult {
     val link = username.generateLink(usernameLinkComponents.entropy)
 
-    return when (val result = SignalNetwork.accountApi.confirmUsername(username, link)) {
+    return when (val result = PirtchNetwork.accountApi.confirmUsername(username, link)) {
       is NetworkResult.Success -> {
-        SignalStore.account.usernameLink = UsernameLinkComponents(usernameLinkComponents.entropy, result.result)
-        SignalDatabase.recipients.markNeedsSync(Recipient.self().id)
+        PirtchStore.account.usernameLink = UsernameLinkComponents(usernameLinkComponents.entropy, result.result)
+        PirtchDatabase.recipients.markNeedsSync(Recipient.self().id)
         StorageSyncHelper.scheduleSyncForDataChange()
         UsernameReclaimResult.SUCCESS
       }

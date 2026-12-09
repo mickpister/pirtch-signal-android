@@ -1,10 +1,10 @@
 package org.thoughtcrime.securesms.migrations
 
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.RecipientTable
-import org.thoughtcrime.securesms.database.SignalDatabase
 import org.thoughtcrime.securesms.jobmanager.Job
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 
 /**
@@ -25,12 +25,12 @@ internal class SelfRegisteredStateMigrationJob(
   override fun isUiBlocking(): Boolean = false
 
   override fun performMigration() {
-    if (SignalStore.account.isRegistered && SignalStore.account.aci != null) {
-      val record = SignalDatabase.recipients.getRecord(Recipient.self().id)
+    if (PirtchStore.account.isRegistered && PirtchStore.account.aci != null) {
+      val record = PirtchDatabase.recipients.getRecord(Recipient.self().id)
 
       if (record.registered != RecipientTable.RegisteredState.REGISTERED) {
         Log.w(TAG, "Inconsistent registered state! Fixing...")
-        SignalDatabase.recipients.markRegistered(Recipient.self().id, SignalStore.account.aci!!)
+        PirtchDatabase.recipients.markRegistered(Recipient.self().id, PirtchStore.account.aci!!)
       } else {
         Log.d(TAG, "Local user is already registered.")
       }

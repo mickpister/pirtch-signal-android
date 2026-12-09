@@ -64,7 +64,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import org.signal.core.ui.compose.navigationBarsCompat
+import org.pirtch.core.ui.compose.navigationBarsCompat
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.conversation.ConversationItem
 import org.thoughtcrime.securesms.conversation.ReactionOverlayPlacement
@@ -73,7 +73,7 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.seconds
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 const val REACTION_EMOJI_COUNT = 7
 
@@ -344,7 +344,7 @@ fun ChatReactionOverlay(
         .height(with(density) { barHeightPx.toDp() })
         .graphicsLayer { alpha = stripReveal.value }
         .background(
-          color = colorResource(CoreUiR.color.signal_colorSurface2),
+          color = colorResource(CoreUiR.color.pirtch_colorSurface2),
           shape = RoundedCornerShape(STRIP_CORNER_RADIUS)
         )
         .onGloballyPositioned { coordinates ->
@@ -477,7 +477,7 @@ private fun ReactionEmoji(
           .requiredSize(SELECTION_INDICATOR_SIZE)
           .graphicsLayer { alpha = indicatorAlpha }
           .background(
-            color = colorResource(CoreUiR.color.signal_colorSurfaceVariant_16_no_alpha),
+            color = colorResource(CoreUiR.color.pirtch_colorSurfaceVariant_16_no_alpha),
             shape = CircleShape
           )
       )

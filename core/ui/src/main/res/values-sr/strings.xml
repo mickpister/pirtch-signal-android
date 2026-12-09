@@ -29,8 +29,8 @@
     <string name="StorageUtil__s_s">%1$s/%2$s</string>
 
     <!-- DevicePinAuthEducationSheet -->
-    <!-- Body of bottom sheet explaining that users should use their device pin or biometrics and not their Signal pin -->
-    <string name="LinkDeviceFragment__tap_continue_and_enter_phone">Да бисте потврдили, додирните „Настави” и унесите шифру за откључавање телефона. Не уносите PIN за Signal.</string>
+    <!-- Body of bottom sheet explaining that users should use their device pin or biometrics and not their Pirtch pin -->
+    <string name="LinkDeviceFragment__tap_continue_and_enter_phone">Да бисте потврдили, додирните „Настави” и унесите шифру за откључавање телефона. Не уносите PIN за Pirtch.</string>
     <!-- Button that dismisses the bottom sheet -->
     <string name="LinkDeviceFragment__continue">Настави</string>
 

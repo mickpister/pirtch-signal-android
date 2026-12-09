@@ -19,10 +19,10 @@ import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
 
-import org.signal.core.ui.BottomSheetUtil;
-import org.signal.core.ui.WindowExtensionsKt;
-import org.signal.core.ui.util.ThemeUtil;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.ui.BottomSheetUtil;
+import org.pirtch.core.ui.WindowExtensionsKt;
+import org.pirtch.core.ui.util.ThemeUtil;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.components.qr.QrView;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
@@ -148,7 +148,7 @@ public class GroupLinkShareQrDialogFragment extends DialogFragment {
       return AppDependencies.getBlobs()
                             .forData(bytes)
                             .withMimeType("image/png")
-                            .withFileName("SignalGroupQr.png")
+                            .withFileName("PirtchGroupQr.png")
                             .createForSingleSessionInMemory();
     } finally {
       qrBitmap.recycle();

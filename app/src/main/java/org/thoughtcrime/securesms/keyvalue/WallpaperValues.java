@@ -5,9 +5,9 @@ import android.net.Uri;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.logging.Log;
-import org.signal.storage.keyvalue.KeyValueStore;
-import org.signal.storage.keyvalue.SignalStoreValues;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.storage.keyvalue.KeyValueStore;
+import org.pirtch.storage.keyvalue.PirtchStoreValues;
 import org.thoughtcrime.securesms.database.model.databaseprotos.Wallpaper;
 import org.thoughtcrime.securesms.wallpaper.ChatWallpaper;
 import org.thoughtcrime.securesms.wallpaper.ChatWallpaperFactory;
@@ -17,7 +17,7 @@ import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
 
-public final class WallpaperValues extends SignalStoreValues {
+public final class WallpaperValues extends PirtchStoreValues {
 
   private static final String TAG = Log.tag(WallpaperValues.class);
 

@@ -35,17 +35,17 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.util.mebiBytes
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.util.mebiBytes
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.backup.RestoreState
 import org.thoughtcrime.securesms.backup.v2.ArchiveRestoreProgressState
 import org.thoughtcrime.securesms.backup.v2.ArchiveRestoreProgressState.RestoreStatus
 import org.thoughtcrime.securesms.backup.v2.ui.BackupsIconColors
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 private const val NONE = -1
 
@@ -71,7 +71,7 @@ fun ArchiveRestoreStatusBanner(
     modifier = Modifier
       .padding(contentPadding)
       .background(
-        color = colorResource(CoreUiR.color.signal_colorSurface2),
+        color = colorResource(CoreUiR.color.pirtch_colorSurface2),
         shape = RoundedCornerShape(24.dp)
       )
       .fillMaxWidth()
@@ -143,7 +143,7 @@ fun ArchiveRestoreStatusBanner(
       val interactionSource = remember { MutableInteractionSource() }
 
       Icon(
-        painter = SignalIcons.X.painter,
+        painter = PirtchIcons.X.painter,
         contentDescription = stringResource(CoreUiR.string.CloseButton__content_description),
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier

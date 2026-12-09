@@ -9,9 +9,9 @@ import android.view.View
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import org.signal.core.ui.compose.AllDevicePreviews
-import org.signal.core.ui.compose.Dividers
-import org.signal.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.AllDevicePreviews
+import org.pirtch.core.ui.compose.Dividers
+import org.pirtch.core.ui.compose.Previews
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.conversation.shared.CallBar
 import org.thoughtcrime.securesms.components.settings.conversation.shared.CallBarState

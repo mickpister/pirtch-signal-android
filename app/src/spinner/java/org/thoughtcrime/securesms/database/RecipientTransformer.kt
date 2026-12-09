@@ -1,8 +1,8 @@
 package org.thoughtcrime.securesms.database
 
 import android.database.Cursor
-import org.signal.core.util.requireInt
-import org.signal.spinner.ColumnTransformer
+import org.pirtch.core.util.requireInt
+import org.pirtch.spinner.ColumnTransformer
 
 object RecipientTransformer : ColumnTransformer {
   override fun matches(tableName: String?, columnName: String): Boolean {

@@ -1,22 +1,22 @@
 package org.thoughtcrime.securesms.jobs
 
 import com.fasterxml.jackson.annotation.JsonProperty
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.JsonUtils
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.JsonUtils
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.database.MessageTable.SyncMessageId
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.RecipientTable.RegisteredState
-import org.thoughtcrime.securesms.database.SignalDatabase
 import org.thoughtcrime.securesms.jobmanager.CoroutineJob
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.JsonJobData
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.jobmanager.impl.SealedSenderConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.OutgoingContent
-import org.whispersystems.signalservice.internal.push.SyncMessage
+import org.whispersystems.pirtchservice.internal.push.SyncMessage
 import kotlin.time.Duration.Companion.days
 
 class MultiDeviceViewOnceOpenJob private constructor(parameters: Parameters, syncMessageId: SyncMessageId) : CoroutineJob(parameters) {
@@ -53,12 +53,12 @@ class MultiDeviceViewOnceOpenJob private constructor(parameters: Parameters, syn
       return Result.failure()
     }
 
-    if (!SignalStore.account.isMultiDevice) {
+    if (!PirtchStore.account.isMultiDevice) {
       Log.i(TAG, "Not multi device...")
       return Result.success()
     }
 
-    val recipient = SignalDatabase.recipients.getRecord(RecipientId.from(messageId.recipientId))
+    val recipient = PirtchDatabase.recipients.getRecord(RecipientId.from(messageId.recipientId))
     val serviceId = recipient.serviceId
 
     if (recipient.registered == RegisteredState.NOT_REGISTERED || serviceId == null) {
@@ -66,7 +66,7 @@ class MultiDeviceViewOnceOpenJob private constructor(parameters: Parameters, syn
       return Result.failure()
     }
 
-    val result = SignalNetwork.messageService.sendSyncMessage(
+    val result = PirtchNetwork.messageService.sendSyncMessage(
       timestamp = System.currentTimeMillis(),
       envelopeContent = OutgoingContent.syncViewOnceOpen(SyncMessage.ViewOnceOpen(senderAciBinary = serviceId.toByteString(), timestamp = messageId.timestamp)),
       urgent = false,

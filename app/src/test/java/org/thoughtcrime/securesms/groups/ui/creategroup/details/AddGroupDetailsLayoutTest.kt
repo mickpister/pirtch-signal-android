@@ -9,11 +9,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalInspectionMode
 import org.junit.Test
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.SignalLayoutStressTest
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.PirtchLayoutStressTest
 import org.thoughtcrime.securesms.recipients.Recipient
 
-class AddGroupDetailsLayoutTest : SignalLayoutStressTest() {
+class AddGroupDetailsLayoutTest : PirtchLayoutStressTest() {
 
   private val members = listOf(
     AddGroupDetailsPreviewData.previewRecipient(1, "Maximilian Alexander", "Featherstonehaugh-Worthington"),

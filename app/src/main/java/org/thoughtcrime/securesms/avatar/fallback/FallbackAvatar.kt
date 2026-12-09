@@ -9,11 +9,11 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.Px
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.signal.core.util.DimensionUnit
+import org.pirtch.core.util.DimensionUnit
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.conversation.colors.AvatarColor
 import org.thoughtcrime.securesms.util.NameUtil
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Specifies what kind of avatar should be generated for a given recipient.

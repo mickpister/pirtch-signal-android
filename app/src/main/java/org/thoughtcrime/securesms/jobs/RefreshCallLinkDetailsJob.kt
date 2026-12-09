@@ -5,15 +5,15 @@
 
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.util.concurrent.safeBlockingGet
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.concurrent.safeBlockingGet
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.service.webrtc.links.CallLinkCredentials
+import org.thoughtcrime.securesms.service.webrtc.links.PirtchCallLinkManager
 import org.thoughtcrime.securesms.service.webrtc.links.ReadCallLinkResult
-import org.thoughtcrime.securesms.service.webrtc.links.SignalCallLinkManager
-import org.whispersystems.signalservice.internal.push.SyncMessage.CallLinkUpdate
+import org.whispersystems.pirtchservice.internal.push.SyncMessage.CallLinkUpdate
 import java.util.concurrent.TimeUnit
 
 /**
@@ -45,7 +45,7 @@ class RefreshCallLinkDetailsJob private constructor(
   override fun onFailure() = Unit
 
   override fun onRun() {
-    val manager: SignalCallLinkManager = AppDependencies.signalCallManager.callLinkManager
+    val manager: PirtchCallLinkManager = AppDependencies.pirtchCallManager.callLinkManager
     val credentials = CallLinkCredentials(
       linkKeyBytes = callLinkUpdate.rootKey!!.toByteArray(),
       adminPassBytes = callLinkUpdate.adminPasskey?.toByteArray()
@@ -53,7 +53,7 @@ class RefreshCallLinkDetailsJob private constructor(
 
     when (val result = manager.readCallLink(credentials).safeBlockingGet()) {
       is ReadCallLinkResult.Success -> {
-        SignalDatabase.callLinks.updateCallLinkState(credentials.roomId, result.callLinkState)
+        PirtchDatabase.callLinks.updateCallLinkState(credentials.roomId, result.callLinkState)
       }
       else -> Unit
     }

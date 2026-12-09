@@ -3,13 +3,13 @@ package org.thoughtcrime.securesms.conversation.colors
 import android.content.Context
 import androidx.annotation.ColorInt
 import androidx.core.content.ContextCompat
-import org.signal.core.models.ServiceId
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.util.ThemeUtil
-import org.signal.core.util.orNull
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.util.ThemeUtil
+import org.pirtch.core.util.orNull
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.recipients.Recipient
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Provides conversation bubble and sender name colors.
@@ -35,45 +35,45 @@ interface Colorizer {
   @ColorInt
   fun getIncomingBodyTextColor(context: Context, hasWallpaper: Boolean): Int {
     return if (hasWallpaper) {
-      ContextCompat.getColor(context, CoreUiR.color.signal_colorNeutralInverse)
+      ContextCompat.getColor(context, CoreUiR.color.pirtch_colorNeutralInverse)
     } else {
-      ContextCompat.getColor(context, CoreUiR.color.signal_colorOnSurface)
+      ContextCompat.getColor(context, CoreUiR.color.pirtch_colorOnSurface)
     }
   }
 
   @ColorInt
   fun getIncomingFooterTextColor(context: Context, hasWallpaper: Boolean): Int {
     return if (hasWallpaper) {
-      ContextCompat.getColor(context, CoreUiR.color.signal_colorNeutralVariantInverse)
+      ContextCompat.getColor(context, CoreUiR.color.pirtch_colorNeutralVariantInverse)
     } else {
-      ContextCompat.getColor(context, CoreUiR.color.signal_colorOnSurfaceVariant)
+      ContextCompat.getColor(context, CoreUiR.color.pirtch_colorOnSurfaceVariant)
     }
   }
 
   @ColorInt
   fun getIncomingFooterIconColor(context: Context, hasWallpaper: Boolean): Int {
     return if (hasWallpaper) {
-      ContextCompat.getColor(context, CoreUiR.color.signal_colorNeutralVariantInverse)
+      ContextCompat.getColor(context, CoreUiR.color.pirtch_colorNeutralVariantInverse)
     } else {
-      ContextCompat.getColor(context, CoreUiR.color.signal_colorOnSurfaceVariant)
+      ContextCompat.getColor(context, CoreUiR.color.pirtch_colorOnSurfaceVariant)
     }
   }
 
   @ColorInt
   fun getOutgoingDeleteTextColor(context: Context): Int {
     return if (ThemeUtil.isDarkTheme(context)) {
-      ContextCompat.getColor(context, CoreUiR.color.signal_colorNeutralVariantInverse)
+      ContextCompat.getColor(context, CoreUiR.color.pirtch_colorNeutralVariantInverse)
     } else {
-      ContextCompat.getColor(context, CoreUiR.color.signal_colorNeutralVariant)
+      ContextCompat.getColor(context, CoreUiR.color.pirtch_colorNeutralVariant)
     }
   }
 
   @ColorInt
   fun getOutgoingDeleteNameColor(context: Context): Int {
     return if (ThemeUtil.isDarkTheme(context)) {
-      ContextCompat.getColor(context, CoreUiR.color.signal_colorNeutralInverse)
+      ContextCompat.getColor(context, CoreUiR.color.pirtch_colorNeutralInverse)
     } else {
-      ContextCompat.getColor(context, CoreUiR.color.signal_colorNeutral)
+      ContextCompat.getColor(context, CoreUiR.color.pirtch_colorNeutral)
     }
   }
 

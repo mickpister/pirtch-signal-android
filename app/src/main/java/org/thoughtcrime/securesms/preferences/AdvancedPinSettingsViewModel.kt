@@ -12,20 +12,20 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
-import org.signal.appsettings.advancedpin.AdvancedPinSettingsAction
-import org.signal.appsettings.advancedpin.AdvancedPinSettingsEvent
-import org.signal.appsettings.advancedpin.AdvancedPinSettingsState
-import org.signal.appsettings.advancedpin.AdvancedPinSettingsState.Dialog
-import org.signal.appsettings.advancedpin.AdvancedPinSettingsState.Snackbar
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.appsettings.routes.navigateBack
-import org.signal.appsettings.routes.navigateTo
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.logging.Log
+import org.pirtch.appsettings.advancedpin.AdvancedPinSettingsAction
+import org.pirtch.appsettings.advancedpin.AdvancedPinSettingsEvent
+import org.pirtch.appsettings.advancedpin.AdvancedPinSettingsState
+import org.pirtch.appsettings.advancedpin.AdvancedPinSettingsState.Dialog
+import org.pirtch.appsettings.advancedpin.AdvancedPinSettingsState.Snackbar
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.appsettings.routes.navigateTo
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.logging.Log
 
 /**
- * Drives [org.signal.appsettings.advancedpin.AdvancedPinSettingsScreen].
+ * Drives [org.pirtch.appsettings.advancedpin.AdvancedPinSettingsScreen].
  */
 class AdvancedPinSettingsViewModel(
   private val parentEventEmitter: (AppSettingsNavigationEvent) -> Unit

@@ -4,12 +4,12 @@ import androidx.annotation.NonNull;
 import androidx.annotation.VisibleForTesting;
 
 import org.jetbrains.annotations.NotNull;
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.concurrent.SignalExecutors;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
 import org.thoughtcrime.securesms.database.model.MessageId;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.service.webrtc.links.CallLinkRoomId;
-import org.signal.core.util.concurrent.SerialExecutor;
+import org.pirtch.core.util.concurrent.SerialExecutor;
 
 import java.util.Collection;
 import java.util.HashMap;
@@ -77,7 +77,7 @@ public class DatabaseObserver {
   private final Set<Observer>                      blockedUsersObservers;
 
   public DatabaseObserver() {
-    this.executor                     = new SerialExecutor(SignalExecutors.BOUNDED);
+    this.executor                     = new SerialExecutor(PirtchExecutors.BOUNDED);
     this.conversationListObservers    = new HashSet<>();
     this.conversationObservers        = new HashMap<>();
     this.verboseConversationObservers = new HashMap<>();
@@ -372,7 +372,7 @@ public class DatabaseObserver {
   }
 
   public void notifyRecipientChanged(@NonNull RecipientId recipientId) {
-    SignalDatabase.runPostSuccessfulTransaction(KEY_RECIPIENT + recipientId.serialize(), () -> {
+    PirtchDatabase.runPostSuccessfulTransaction(KEY_RECIPIENT + recipientId.serialize(), () -> {
       Recipient.live(recipientId).refresh();
     });
   }
@@ -424,7 +424,7 @@ public class DatabaseObserver {
   }
 
   private void runPostSuccessfulTransaction(@NonNull String dedupeKey, @NonNull Runnable runnable) {
-    SignalDatabase.runPostSuccessfulTransaction(dedupeKey, () -> {
+    PirtchDatabase.runPostSuccessfulTransaction(dedupeKey, () -> {
       executor.execute(runnable);
     });
   }

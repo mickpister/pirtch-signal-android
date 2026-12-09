@@ -5,15 +5,15 @@ import android.app.Application
 import android.content.ContentValues
 import net.zetetic.database.sqlcipher.SQLiteDatabase
 import net.zetetic.database.sqlcipher.SQLiteOpenHelper
-import org.signal.core.database.SqlUtil
-import org.signal.core.util.CursorUtil
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToList
-import org.signal.storage.database.DatabaseSecret
-import org.signal.storage.database.DatabaseSecretProvider
-import org.signal.storage.database.SignalDatabaseOpenHelper
-import org.signal.storage.database.SqlCipherDatabaseHook
-import org.signal.storage.database.SqlCipherLibraryLoader
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.util.CursorUtil
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToList
+import org.pirtch.storage.database.DatabaseSecret
+import org.pirtch.storage.database.DatabaseSecretProvider
+import org.pirtch.storage.database.PirtchDatabaseOpenHelper
+import org.pirtch.storage.database.SqlCipherDatabaseHook
+import org.pirtch.storage.database.SqlCipherLibraryLoader
 import org.thoughtcrime.securesms.database.model.LocalMetricsEvent
 import java.util.concurrent.TimeUnit
 
@@ -42,7 +42,7 @@ class LocalMetricsDatabase private constructor(
     SqlCipherDatabaseHook(),
     true
   ),
-  SignalDatabaseOpenHelper {
+  PirtchDatabaseOpenHelper {
 
   companion object {
     private val TAG = Log.tag(LocalMetricsDatabase::class.java)
@@ -50,7 +50,7 @@ class LocalMetricsDatabase private constructor(
     private val MAX_AGE = TimeUnit.DAYS.toMillis(7)
 
     private const val DATABASE_VERSION = 1
-    private const val DATABASE_NAME = "signal-local-metrics.db"
+    private const val DATABASE_NAME = "pirtch-local-metrics.db"
 
     private const val TABLE_NAME = "events"
     private const val ID = "_id"

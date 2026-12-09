@@ -3,7 +3,7 @@ package org.thoughtcrime.securesms.testutil;
 import java.util.stream.Collectors;
 import com.google.common.collect.Sets;
 
-import org.signal.core.util.Conversions;
+import org.pirtch.core.util.Conversions;
 import org.signal.libsignal.protocol.util.ByteUtil;
 
 import java.nio.ByteBuffer;

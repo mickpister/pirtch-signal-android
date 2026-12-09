@@ -12,10 +12,10 @@ import android.content.pm.PackageManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import org.signal.core.util.PendingIntentFlags
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.PendingIntentFlags
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.R
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.registration.ui.RegistrationIntents
 
 /**
@@ -31,7 +31,7 @@ object UnregisteredNotifier {
       return
     }
 
-    val registrationIntent = if (SignalStore.account.isLinkedDevice) {
+    val registrationIntent = if (PirtchStore.account.isLinkedDevice) {
       RegistrationIntents.newIntentForReLinkDevice(context)
     } else {
       RegistrationIntents.newIntentForReRegistration(context)
@@ -45,7 +45,7 @@ object UnregisteredNotifier {
     )
 
     val notification = NotificationCompat.Builder(context, NotificationChannels.getInstance().FAILURES)
-      .setSmallIcon(R.drawable.ic_signal_logo_large)
+      .setSmallIcon(R.drawable.ic_pirtch_logo_large)
       .setContentText(context.getString(R.string.LoggedOutNotification_you_have_been_logged_out))
       .setContentIntent(reRegistrationIntent)
       .setOnlyAlertOnce(true)

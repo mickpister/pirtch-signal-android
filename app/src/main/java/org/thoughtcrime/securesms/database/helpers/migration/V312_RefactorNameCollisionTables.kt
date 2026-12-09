@@ -15,7 +15,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * a hash, and a new name_collision_thread table links threads to collisions with per-thread
  * dismissed state.
  */
-object V312_RefactorNameCollisionTables : SignalDatabaseMigration {
+object V312_RefactorNameCollisionTables : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     // Step 1: Create the new thread linking table
     db.execSQL(

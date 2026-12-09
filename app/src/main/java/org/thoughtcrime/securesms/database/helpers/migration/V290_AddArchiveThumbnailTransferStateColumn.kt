@@ -12,7 +12,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * We need to keep track of a transfer state for thumbnails too.
  */
 @Suppress("ClassName")
-object V290_AddArchiveThumbnailTransferStateColumn : SignalDatabaseMigration {
+object V290_AddArchiveThumbnailTransferStateColumn : PirtchDatabaseMigration {
 
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("ALTER TABLE attachment ADD COLUMN archive_thumbnail_transfer_state INTEGER DEFAULT 0;")

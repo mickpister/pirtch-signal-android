@@ -13,7 +13,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * without attachments without reading their rows.
  */
 @Suppress("ClassName")
-object V339_WidenMessageThreadDateIndex : SignalDatabaseMigration {
+object V339_WidenMessageThreadDateIndex : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("DROP INDEX IF EXISTS message_thread_story_parent_story_scheduled_date_latest_revision_id_index")
     db.execSQL("CREATE INDEX IF NOT EXISTS message_thread_story_parent_story_scheduled_date_latest_revision_id_index ON message (thread_id, date_received, story_type, parent_story_id, scheduled_date, latest_revision_id, view_once, from_recipient_id)")

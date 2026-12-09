@@ -22,71 +22,71 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import okio.ByteString
 import okio.ByteString.Companion.toByteString
-import org.signal.archive.proto.BackupDebugInfo
-import org.signal.archive.proto.BackupInfo
-import org.signal.archive.proto.Frame
-import org.signal.archive.stream.BackupExportWriter
-import org.signal.archive.stream.BackupImportReader
-import org.signal.archive.stream.EncryptedBackupReader
-import org.signal.archive.stream.EncryptedBackupWriter
-import org.signal.archive.stream.PlainTextBackupReader
-import org.signal.archive.stream.PlainTextBackupWriter
-import org.signal.core.database.forceForeignKeyConstraintsEnabled
-import org.signal.core.database.fullWalCheckpoint
-import org.signal.core.database.getAllIndexDefinitions
-import org.signal.core.database.getAllTableDefinitions
-import org.signal.core.database.getAllTriggerDefinitions
-import org.signal.core.database.getForeignKeyViolations
-import org.signal.core.database.withinTransaction
-import org.signal.core.models.AccountEntropyPool
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.ServiceId.PNI
-import org.signal.core.models.backup.BackupId
-import org.signal.core.models.backup.MediaId
-import org.signal.core.models.backup.MediaName
-import org.signal.core.models.backup.MediaRootBackupKey
-import org.signal.core.models.backup.MessageBackupKey
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Base64.decodeBase64OrThrow
-import org.signal.core.util.CursorUtil
-import org.signal.core.util.DiskUtil
-import org.signal.core.util.EventTimer
-import org.signal.core.util.PendingIntentFlags.cancelCurrent
-import org.signal.core.util.ServiceUtil
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.bytes
-import org.signal.core.util.concurrent.LimitedWorker
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.crypto.AttachmentSecretProvider
-import org.signal.core.util.decodeOrNull
-import org.signal.core.util.eventbus.EventBus
-import org.signal.core.util.logging.Log
-import org.signal.core.util.logging.logW
-import org.signal.core.util.money.FiatMoney
-import org.signal.core.util.requireBoolean
-import org.signal.core.util.requireIntOrNull
-import org.signal.core.util.requireNonNullString
-import org.signal.core.util.requireString
-import org.signal.core.util.stream.NonClosingOutputStream
-import org.signal.core.util.toMillis
+import org.pirtch.archive.proto.BackupDebugInfo
+import org.pirtch.archive.proto.BackupInfo
+import org.pirtch.archive.proto.Frame
+import org.pirtch.archive.stream.BackupExportWriter
+import org.pirtch.archive.stream.BackupImportReader
+import org.pirtch.archive.stream.EncryptedBackupReader
+import org.pirtch.archive.stream.EncryptedBackupWriter
+import org.pirtch.archive.stream.PlainTextBackupReader
+import org.pirtch.archive.stream.PlainTextBackupWriter
+import org.pirtch.core.database.forceForeignKeyConstraintsEnabled
+import org.pirtch.core.database.fullWalCheckpoint
+import org.pirtch.core.database.getAllIndexDefinitions
+import org.pirtch.core.database.getAllTableDefinitions
+import org.pirtch.core.database.getAllTriggerDefinitions
+import org.pirtch.core.database.getForeignKeyViolations
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.models.AccountEntropyPool
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.ServiceId.PNI
+import org.pirtch.core.models.backup.BackupId
+import org.pirtch.core.models.backup.MediaId
+import org.pirtch.core.models.backup.MediaName
+import org.pirtch.core.models.backup.MediaRootBackupKey
+import org.pirtch.core.models.backup.MessageBackupKey
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Base64.decodeBase64OrThrow
+import org.pirtch.core.util.CursorUtil
+import org.pirtch.core.util.DiskUtil
+import org.pirtch.core.util.EventTimer
+import org.pirtch.core.util.PendingIntentFlags.cancelCurrent
+import org.pirtch.core.util.ServiceUtil
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.bytes
+import org.pirtch.core.util.concurrent.LimitedWorker
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.crypto.AttachmentSecretProvider
+import org.pirtch.core.util.decodeOrNull
+import org.pirtch.core.util.eventbus.EventBus
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.logging.logW
+import org.pirtch.core.util.money.FiatMoney
+import org.pirtch.core.util.requireBoolean
+import org.pirtch.core.util.requireIntOrNull
+import org.pirtch.core.util.requireNonNullString
+import org.pirtch.core.util.requireString
+import org.pirtch.core.util.stream.NonClosingOutputStream
+import org.pirtch.core.util.toMillis
+import org.pirtch.network.NetworkResult
+import org.pirtch.network.api.ArchiveApiV2
+import org.pirtch.network.api.SvrBApi
+import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException
+import org.pirtch.network.service.ArchiveError
+import org.pirtch.network.service.ArchiveService
+import org.pirtch.network.service.toArchiveResult
+import org.pirtch.remoteconfig.RemoteConfig
+import org.pirtch.storage.database.DatabaseSecretProvider
+import org.pirtch.storage.keyvalue.KeyValueDatabase
+import org.pirtch.storage.keyvalue.KeyValueStore
 import org.signal.libsignal.messagebackup.BackupForwardSecrecyToken
 import org.signal.libsignal.net.DeleteBackupMediaItem
 import org.signal.libsignal.net.RequestResult
 import org.signal.libsignal.zkgroup.backups.BackupLevel
 import org.signal.libsignal.zkgroup.profiles.ProfileKey
-import org.signal.network.NetworkResult
-import org.signal.network.api.ArchiveApiV2
-import org.signal.network.api.SvrBApi
-import org.signal.network.exceptions.NonSuccessfulResponseCodeException
-import org.signal.network.service.ArchiveError
-import org.signal.network.service.ArchiveService
-import org.signal.network.service.toArchiveResult
-import org.signal.remoteconfig.RemoteConfig
-import org.signal.storage.database.DatabaseSecretProvider
-import org.signal.storage.keyvalue.KeyValueDatabase
-import org.signal.storage.keyvalue.KeyValueStore
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.attachments.Cdn
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment
@@ -113,9 +113,9 @@ import org.thoughtcrime.securesms.database.AttachmentTable
 import org.thoughtcrime.securesms.database.BackupMediaSnapshotTable.ArchiveMediaItem
 import org.thoughtcrime.securesms.database.KyberPreKeyTable
 import org.thoughtcrime.securesms.database.OneTimePreKeyTable
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.SearchTable
 import org.thoughtcrime.securesms.database.SessionTable
-import org.thoughtcrime.securesms.database.SignalDatabase
 import org.thoughtcrime.securesms.database.SignedPreKeyTable
 import org.thoughtcrime.securesms.database.StickerTables
 import org.thoughtcrime.securesms.database.ThreadTable
@@ -142,10 +142,10 @@ import org.thoughtcrime.securesms.jobs.StorageForcePushJob
 import org.thoughtcrime.securesms.jobs.Svr2MirrorJob
 import org.thoughtcrime.securesms.jobs.UploadAttachmentToArchiveJob
 import org.thoughtcrime.securesms.keyvalue.BackupValues
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.keyvalue.protos.ArchiveUploadProgressState
 import org.thoughtcrime.securesms.logsubmit.SubmitDebugLogRepository
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.notifications.NotificationChannels
 import org.thoughtcrime.securesms.notifications.NotificationIds
 import org.thoughtcrime.securesms.recipients.Recipient
@@ -153,11 +153,11 @@ import org.thoughtcrime.securesms.recipients.RecipientIds
 import org.thoughtcrime.securesms.service.BackupMediaRestoreService
 import org.thoughtcrime.securesms.service.BackupProgressService
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
-import org.whispersystems.signalservice.api.link.TransferArchiveResponse
-import org.whispersystems.signalservice.api.messages.AttachmentTransferProgress
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachment.ProgressListener
-import org.whispersystems.signalservice.internal.push.AttachmentUploadForm
-import org.whispersystems.signalservice.internal.push.SubscriptionsConfiguration
+import org.whispersystems.pirtchservice.api.link.TransferArchiveResponse
+import org.whispersystems.pirtchservice.api.messages.AttachmentTransferProgress
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachment.ProgressListener
+import org.whispersystems.pirtchservice.internal.push.AttachmentUploadForm
+import org.whispersystems.pirtchservice.internal.push.SubscriptionsConfiguration
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -176,21 +176,21 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
-import org.signal.registration.R as RegistrationR
+import org.pirtch.registration.R as RegistrationR
 
 object BackupRepository {
 
   private val TAG = Log.tag(BackupRepository::class.java)
   const val VERSION = 1L
-  private const val REMOTE_MAIN_DB_SNAPSHOT_NAME = "remote-signal-snapshot"
-  private const val REMOTE_KEYVALUE_DB_SNAPSHOT_NAME = "remote-signal-key-value-snapshot"
-  private const val LOCAL_MAIN_DB_SNAPSHOT_NAME = "local-signal-snapshot"
-  private const val LOCAL_KEYVALUE_DB_SNAPSHOT_NAME = "local-signal-key-value-snapshot"
+  private const val REMOTE_MAIN_DB_SNAPSHOT_NAME = "remote-pirtch-snapshot"
+  private const val REMOTE_KEYVALUE_DB_SNAPSHOT_NAME = "remote-pirtch-key-value-snapshot"
+  private const val LOCAL_MAIN_DB_SNAPSHOT_NAME = "local-pirtch-snapshot"
+  private const val LOCAL_KEYVALUE_DB_SNAPSHOT_NAME = "local-pirtch-key-value-snapshot"
   private const val RECENT_RECIPIENTS_MAX = 50
   private val MANUAL_BACKUP_NOTIFICATION_THRESHOLD = 30.days
 
   private val archiveService: ArchiveService
-    get() = SignalNetwork.archiveService
+    get() = PirtchNetwork.archiveService
 
   /**
    * Generates a new AEP that the user can choose to confirm.
@@ -207,7 +207,7 @@ object BackupRepository {
    * Whether the user has any key rotation permits left. If the limit can't be fetched, we assume they do.
    */
   suspend fun canRotateBackupKey(): Boolean {
-    return withContext(SignalDispatchers.IO) {
+    return withContext(PirtchDispatchers.IO) {
       archiveService
         .getKeyRotationLimit()
         .fold(
@@ -225,7 +225,7 @@ object BackupRepository {
    * rotate their AEP.
    */
   fun turnOffOptimizedStorageAndDownloadMedia() {
-    SignalStore.backup.optimizeStorage = false
+    PirtchStore.backup.optimizeStorage = false
     RestoreOptimizedMediaJob.enqueue()
   }
 
@@ -235,8 +235,8 @@ object BackupRepository {
   suspend fun commitAEPKeyRotation(stagedKeyRotations: StagedBackupKeyRotations) {
     haltAllJobs()
     resetInitializedStateAndAuthCredentials()
-    SignalStore.account.rotateAccountEntropyPool(stagedKeyRotations.aep)
-    SignalStore.backup.mediaRootBackupKey = stagedKeyRotations.mediaRootBackupKey
+    PirtchStore.account.rotateAccountEntropyPool(stagedKeyRotations.aep)
+    PirtchStore.backup.mediaRootBackupKey = stagedKeyRotations.mediaRootBackupKey
     resetSvrBChain()
 
     refreshMasterKeyDependents()
@@ -249,7 +249,7 @@ object BackupRepository {
   fun refreshMasterKeyDependents() {
     val jobs = buildList {
       add(Svr2MirrorJob())
-      if (SignalStore.account.isMultiDevice) {
+      if (PirtchStore.account.isMultiDevice) {
         add(MultiDeviceKeysUpdateJob())
       }
       add(StorageForcePushJob())
@@ -263,8 +263,8 @@ object BackupRepository {
    */
   fun resetSvrBChain() {
     Log.i(TAG, "Resetting SVRB chain.", true)
-    SignalStore.backup.nextBackupSecretData = null
-    SignalStore.backup.backupSecretRestoreRequired = false
+    PirtchStore.backup.nextBackupSecretData = null
+    PirtchStore.backup.backupSecretRestoreRequired = false
   }
 
   @JvmStatic
@@ -273,16 +273,16 @@ object BackupRepository {
 
     ArchiveUploadProgress.cancel()
 
-    SignalStore.backup.messageCredentials.clearAll()
-    SignalStore.backup.mediaCredentials.clearAll()
+    PirtchStore.backup.messageCredentials.clearAll()
+    PirtchStore.backup.mediaCredentials.clearAll()
   }
 
   fun resetInitializedStateAndAuthCredentials() {
-    SignalStore.backup.messageBackupInitialized = false
-    SignalStore.backup.mediaBackupInitialized = false
-    SignalStore.backup.messageCredentials.clearAll()
-    SignalStore.backup.mediaCredentials.clearAll()
-    SignalStore.backup.cachedMediaCdnPath = null
+    PirtchStore.backup.messageBackupInitialized = false
+    PirtchStore.backup.mediaBackupInitialized = false
+    PirtchStore.backup.messageCredentials.clearAll()
+    PirtchStore.backup.mediaCredentials.clearAll()
+    PirtchStore.backup.cachedMediaCdnPath = null
   }
 
   private suspend fun haltAllJobs() {
@@ -301,11 +301,11 @@ object BackupRepository {
    */
   fun checkForOutOfStorageError(tag: String): Boolean {
     val availableSpace = DiskUtil.getAvailableSpace(AppDependencies.application)
-    val remainingAttachmentSize = SignalDatabase.attachments.getRemainingRestorableAttachmentSize().bytes
+    val remainingAttachmentSize = PirtchDatabase.attachments.getRemainingRestorableAttachmentSize().bytes
 
     return if (availableSpace < remainingAttachmentSize) {
       Log.w(tag, "Possibly out of space. ${availableSpace.toUnitString()} available.", true)
-      SignalStore.backup.spaceAvailableOnDiskBytes = availableSpace.bytes
+      PirtchStore.backup.spaceAvailableOnDiskBytes = availableSpace.bytes
       true
     } else {
       false
@@ -314,7 +314,7 @@ object BackupRepository {
 
   @JvmStatic
   fun resumeMediaRestore() {
-    SignalStore.backup.userManuallySkippedMediaRestore = false
+    PirtchStore.backup.userManuallySkippedMediaRestore = false
     RestoreOptimizedMediaJob.enqueue()
   }
 
@@ -327,10 +327,10 @@ object BackupRepository {
   }
 
   fun markBackupCreationFailed(error: BackupValues.BackupCreationError) {
-    SignalStore.backup.markBackupCreationFailed(error)
+    PirtchStore.backup.markBackupCreationFailed(error)
     ArchiveUploadProgress.onMainBackupFileUploadFailure()
 
-    if (!SignalStore.backup.hasBackupBeenUploaded) {
+    if (!PirtchStore.backup.hasBackupBeenUploaded) {
       Log.w(TAG, "Failure of initial backup. Displaying notification.")
       displayInitialBackupFailureNotification()
     }
@@ -353,16 +353,16 @@ object BackupRepository {
   }
 
   fun clearBackupFailure() {
-    SignalStore.backup.backupCreationError = null
+    PirtchStore.backup.backupCreationError = null
     ServiceUtil.getNotificationManager(AppDependencies.application).cancel(NotificationIds.INITIAL_BACKUP_FAILED)
   }
 
   fun markOutOfRemoteStorageSpaceError() {
-    if (SignalStore.backup.isNotEnoughRemoteStorageSpace) {
+    if (PirtchStore.backup.isNotEnoughRemoteStorageSpace) {
       return
     }
 
-    SignalStore.backup.markNotEnoughRemoteStorageSpace()
+    PirtchStore.backup.markNotEnoughRemoteStorageSpace()
 
     val context = AppDependencies.application
 
@@ -379,7 +379,7 @@ object BackupRepository {
   }
 
   fun clearOutOfRemoteStorageSpaceError() {
-    SignalStore.backup.clearNotEnoughRemoteStorageSpace()
+    PirtchStore.backup.clearNotEnoughRemoteStorageSpace()
     ServiceUtil.getNotificationManager(AppDependencies.application).cancel(NotificationIds.OUT_OF_REMOTE_STORAGE)
   }
 
@@ -388,7 +388,7 @@ object BackupRepository {
       return false
     }
 
-    return SignalStore.backup.isNotEnoughRemoteStorageSpace
+    return PirtchStore.backup.isNotEnoughRemoteStorageSpace
   }
 
   fun shouldDisplayOutOfRemoteStorageSpaceSheet(): Boolean {
@@ -396,11 +396,11 @@ object BackupRepository {
       return false
     }
 
-    return SignalStore.backup.shouldDisplayNotEnoughRemoteStorageSpaceSheet
+    return PirtchStore.backup.shouldDisplayNotEnoughRemoteStorageSpaceSheet
   }
 
   fun dismissOutOfRemoteStorageSpaceSheet() {
-    SignalStore.backup.dismissNotEnoughRemoteStorageSpaceSheet()
+    PirtchStore.backup.dismissNotEnoughRemoteStorageSpaceSheet()
   }
 
   /**
@@ -408,19 +408,19 @@ object BackupRepository {
    */
   @JvmStatic
   fun shouldDisplayBackupFailedIndicator(): Boolean {
-    if (shouldNotDisplayBackupFailedMessaging() || !SignalStore.backup.hasBackupCreationError) {
+    if (shouldNotDisplayBackupFailedMessaging() || !PirtchStore.backup.hasBackupCreationError) {
       return false
     }
 
     val now = System.currentTimeMillis().milliseconds
-    val alertAfter = SignalStore.backup.nextBackupFailureSnoozeTime
+    val alertAfter = PirtchStore.backup.nextBackupFailureSnoozeTime
 
     return alertAfter <= now
   }
 
   @JvmStatic
   fun shouldDisplayBackupAlreadyRedeemedIndicator(): Boolean {
-    return !(shouldNotDisplayBackupFailedMessaging() || !SignalStore.backup.hasBackupAlreadyRedeemedError)
+    return !(shouldNotDisplayBackupFailedMessaging() || !PirtchStore.backup.hasBackupAlreadyRedeemedError)
   }
 
   /**
@@ -432,11 +432,11 @@ object BackupRepository {
       return false
     }
 
-    return SignalStore.backup.backupExpiredAndDowngraded
+    return PirtchStore.backup.backupExpiredAndDowngraded
   }
 
   fun markBackupAlreadyRedeemedIndicatorClicked() {
-    SignalStore.backup.hasBackupAlreadyRedeemedError = false
+    PirtchStore.backup.hasBackupAlreadyRedeemedError = false
   }
 
   /**
@@ -444,21 +444,21 @@ object BackupRepository {
    */
   @JvmStatic
   fun markBackupFailedIndicatorClicked() {
-    SignalStore.backup.updateMessageBackupFailureWatermark()
+    PirtchStore.backup.updateMessageBackupFailureWatermark()
   }
 
   /**
    * Updates the watermark for the sheet display.
    */
   fun markBackupFailedSheetDismissed() {
-    SignalStore.backup.updateMessageBackupFailureSheetWatermark()
+    PirtchStore.backup.updateMessageBackupFailureSheetWatermark()
   }
 
   /**
    * User closed backup expiration alert sheet
    */
   fun markBackupExpiredAndDowngradedSheetDismissed() {
-    SignalStore.backup.backupExpiredAndDowngraded = false
+    PirtchStore.backup.backupExpiredAndDowngraded = false
   }
 
   /**
@@ -471,7 +471,7 @@ object BackupRepository {
       return false
     }
 
-    return SignalStore.backup.hasBackupCreationError && SignalStore.backup.backupCreationError != BackupValues.BackupCreationError.TRANSIENT && System.currentTimeMillis().milliseconds > SignalStore.backup.nextBackupFailureSheetSnoozeTime
+    return PirtchStore.backup.hasBackupCreationError && PirtchStore.backup.backupCreationError != BackupValues.BackupCreationError.TRANSIENT && System.currentTimeMillis().milliseconds > PirtchStore.backup.nextBackupFailureSheetSnoozeTime
   }
 
   /**
@@ -488,25 +488,25 @@ object BackupRepository {
       return false
     }
 
-    val isRegistered = SignalStore.account.isRegistered && !SignalStore.account.isUnauthorizedReceived
+    val isRegistered = PirtchStore.account.isRegistered && !PirtchStore.account.isUnauthorizedReceived
     if (!isRegistered) {
       Log.d(TAG, "[shouldDisplayCouldNotCompleteBackupSheet] Not displaying sheet for unregistered user.")
       return false
     }
 
-    if (SignalStore.backup.lastBackupTime <= 0) {
+    if (PirtchStore.backup.lastBackupTime <= 0) {
       Log.d(TAG, "[shouldDisplayCouldNotCompleteBackupSheet] Not displaying sheet as the last backup time is unset.")
       return false
     }
 
-    if (!SignalStore.backup.hasBackupBeenUploaded) {
+    if (!PirtchStore.backup.hasBackupBeenUploaded) {
       Log.d(TAG, "[shouldDisplayCouldNotCompleteBackupSheet] Not displaying sheet as a backup has never been uploaded.")
       return false
     }
 
     val now = System.currentTimeMillis().milliseconds
-    val lastBackupTime = SignalStore.backup.lastBackupTime.milliseconds
-    val nextSnoozeTime = SignalStore.backup.nextBackupFailureSnoozeTime
+    val lastBackupTime = PirtchStore.backup.lastBackupTime.milliseconds
+    val nextSnoozeTime = PirtchStore.backup.nextBackupFailureSnoozeTime
 
     val isLastBackupTimeAtLeastAWeekAgo = now - 7.days > lastBackupTime
     if (!isLastBackupTimeAtLeastAWeekAgo) {
@@ -524,47 +524,47 @@ object BackupRepository {
   }
 
   fun snoozeDownloadYourBackupData() {
-    SignalStore.backup.snoozeDownloadNotifier()
+    PirtchStore.backup.snoozeDownloadNotifier()
   }
 
   @JvmStatic
   fun maybeFixAnyDanglingUploadProgress() {
-    if (SignalStore.account.isLinkedDevice) {
+    if (PirtchStore.account.isLinkedDevice) {
       return
     }
 
-    if (SignalStore.backup.archiveUploadState?.backupPhase == ArchiveUploadProgressState.BackupPhase.Message && AppDependencies.jobManager.find { it.factoryKey == BackupMessagesJob.KEY }.isEmpty()) {
+    if (PirtchStore.backup.archiveUploadState?.backupPhase == ArchiveUploadProgressState.BackupPhase.Message && AppDependencies.jobManager.find { it.factoryKey == BackupMessagesJob.KEY }.isEmpty()) {
       Log.w(TAG, "Found a situation where message backup was in progress, but there's no active BackupMessageJob! Re-enqueueing.")
-      SignalStore.backup.archiveUploadState = null
+      PirtchStore.backup.archiveUploadState = null
       BackupMessagesJob.enqueue()
       return
     }
 
-    if (!SignalStore.backup.backsUpMedia) {
+    if (!PirtchStore.backup.backsUpMedia) {
       return
     }
 
     if (!AppDependencies.jobManager.areQueuesEmpty(UploadAttachmentToArchiveJob.QUEUES)) {
-      if (SignalStore.backup.archiveUploadState?.state == ArchiveUploadProgressState.State.None) {
+      if (PirtchStore.backup.archiveUploadState?.state == ArchiveUploadProgressState.State.None) {
         Log.w(TAG, "Found a situation where attachment uploads are in progress, but the progress state was None! Fixing.")
-        ArchiveUploadProgress.onAttachmentSectionStarted(SignalDatabase.attachments.getPendingArchiveUploadBytes())
+        ArchiveUploadProgress.onAttachmentSectionStarted(PirtchDatabase.attachments.getPendingArchiveUploadBytes())
       }
       return
     }
 
-    if (AppDependencies.jobManager.areQueuesEmpty(ArchiveThumbnailUploadJob.QUEUES) && SignalDatabase.attachments.areAnyThumbnailsPendingUpload()) {
+    if (AppDependencies.jobManager.areQueuesEmpty(ArchiveThumbnailUploadJob.QUEUES) && PirtchDatabase.attachments.areAnyThumbnailsPendingUpload()) {
       Log.w(TAG, "Found a situation where there's no thumbnail jobs in progress, but thumbnails are in the pending upload state! Clearing the pending state and re-enqueueing.")
-      SignalDatabase.attachments.clearArchiveThumbnailTransferStateForInProgressItems()
+      PirtchDatabase.attachments.clearArchiveThumbnailTransferStateForInProgressItems()
       AppDependencies.jobManager.add(ArchiveThumbnailBackfillJob())
     }
 
-    if (!SignalDatabase.attachments.areAnyAttachmentsPendingArchiveUpload()) {
+    if (!PirtchDatabase.attachments.areAnyAttachmentsPendingArchiveUpload()) {
       return
     }
 
-    val pendingBytes = SignalDatabase.attachments.getPendingArchiveUploadBytes()
+    val pendingBytes = PirtchDatabase.attachments.getPendingArchiveUploadBytes()
     Log.w(TAG, "There are ${pendingBytes.bytes.toUnitString(maxPlaces = 2)} of attachments that need to be uploaded to the archive, but no jobs for them! Attempting to fix.")
-    val resetCount = SignalDatabase.attachments.clearArchiveTransferStateForInProgressItems()
+    val resetCount = PirtchDatabase.attachments.clearArchiveTransferStateForInProgressItems()
     Log.w(TAG, "Cleared the archive transfer state of $resetCount attachments.")
     AppDependencies.jobManager.add(ArchiveAttachmentBackfillJob())
   }
@@ -577,15 +577,15 @@ object BackupRepository {
       return null
     }
 
-    val state = SignalStore.backup.backupDownloadNotifierState ?: return null
+    val state = PirtchStore.backup.backupDownloadNotifierState ?: return null
     val nextSheetDisplayTime = state.lastSheetDisplaySeconds.seconds + state.intervalSeconds.seconds
 
-    val remainingAttachmentSize = withContext(SignalDispatchers.Default) {
-      SignalDatabase.attachments.getRemainingRestorableAttachmentSize()
+    val remainingAttachmentSize = withContext(PirtchDispatchers.Default) {
+      PirtchDatabase.attachments.getRemainingRestorableAttachmentSize()
     }
 
     if (remainingAttachmentSize <= 0L) {
-      SignalStore.backup.clearDownloadNotifierState()
+      PirtchStore.backup.clearDownloadNotifierState()
       return null
     }
 
@@ -605,7 +605,7 @@ object BackupRepository {
   }
 
   fun shouldNotDisplayBackupFailedMessaging(): Boolean {
-    return !SignalStore.account.isRegistered || !SignalStore.backup.areBackupsEnabled
+    return !PirtchStore.account.isRegistered || !PirtchStore.backup.areBackupsEnabled
   }
 
   /**
@@ -613,8 +613,8 @@ object BackupRepository {
    */
   suspend fun turnOffAndDisableBackups() {
     ArchiveUploadProgress.cancelAndBlock()
-    SignalStore.backup.userManuallySkippedMediaRestore = false
-    SignalStore.backup.deletionState = DeletionState.CLEAR_LOCAL_STATE
+    PirtchStore.backup.userManuallySkippedMediaRestore = false
+    PirtchStore.backup.deletionState = DeletionState.CLEAR_LOCAL_STATE
     AppDependencies.jobManager.add(BackupDeleteJob())
   }
 
@@ -626,17 +626,17 @@ object BackupRepository {
   }
 
   @WorkerThread
-  private fun createSignalDatabaseSnapshot(baseName: String): SignalDatabase {
+  private fun createPirtchDatabaseSnapshot(baseName: String): PirtchDatabase {
     // Need to do a WAL checkpoint to ensure that the database file we're copying has all pending writes
-    if (!SignalDatabase.rawDatabase.fullWalCheckpoint()) {
+    if (!PirtchDatabase.rawDatabase.fullWalCheckpoint()) {
       Log.w(TAG, "Failed to checkpoint WAL for main database! Not guaranteed to be using the most recent data.")
     }
 
     // We make a copy of the database within a transaction to ensure that no writes occur while we're copying the file
-    return SignalDatabase.writableDatabase.withinTransaction {
+    return PirtchDatabase.writableDatabase.withinTransaction {
       val context = AppDependencies.application
 
-      val existingDbFile = context.getDatabasePath(SignalDatabase.DATABASE_NAME)
+      val existingDbFile = context.getDatabasePath(PirtchDatabase.DATABASE_NAME)
       val targetFile = File(existingDbFile.parentFile, "$baseName.db")
 
       existingDbFile.parentFile?.deleteAllFilesWithPrefix(baseName)
@@ -648,7 +648,7 @@ object BackupRepository {
         throw IllegalStateException("Failed to copy database file!", e)
       }
 
-      SignalDatabase(
+      PirtchDatabase(
         context = context,
         databaseSecret = DatabaseSecretProvider.getOrCreateDatabaseSecret(context),
         attachmentSecret = AttachmentSecretProvider.getInstance(context, AppAttachmentSecretStore).getOrCreateAttachmentSecret(),
@@ -658,10 +658,10 @@ object BackupRepository {
   }
 
   @WorkerThread
-  private fun createSignalStoreSnapshot(baseName: String): SignalStore {
+  private fun createPirtchStoreSnapshot(baseName: String): PirtchStore {
     val context = AppDependencies.application
 
-    SignalStore.blockUntilAllWritesFinished()
+    PirtchStore.blockUntilAllWritesFinished()
 
     // Need to do a WAL checkpoint to ensure that the database file we're copying has all pending writes
     if (!KeyValueDatabase.getInstance(context).writableDatabase.fullWalCheckpoint()) {
@@ -683,7 +683,7 @@ object BackupRepository {
       }
 
       val db = KeyValueDatabase.createWithName(context, "$baseName.db")
-      SignalStore(context, KeyValueStore(db))
+      PirtchStore(context, KeyValueStore(db))
     }
   }
 
@@ -702,11 +702,11 @@ object BackupRepository {
     archiveAttachment: (AttachmentTable.LocalArchivableAttachment, () -> InputStream?) -> Unit
   ) {
     val writer = EncryptedBackupWriter.createForLocalOrLinking(
-      key = SignalStore.backup.messageBackupKey,
-      aci = SignalStore.account.aci!!,
+      key = PirtchStore.backup.messageBackupKey,
+      aci = PirtchStore.account.aci!!,
       outputStream = NonClosingOutputStream(main),
       append = { main.write(it) },
-      estimatedTotalUncompressedSize = SignalStore.backup.lastLocalBackupUncompressedSize
+      estimatedTotalUncompressedSize = PirtchStore.backup.lastLocalBackupUncompressedSize
     )
 
     export(
@@ -728,7 +728,7 @@ object BackupRepository {
 
       val progress = AtomicLong(0)
 
-      LimitedWorker.execute(SignalExecutors.BOUNDED_IO, 4, localArchivableAttachments.values) { attachment ->
+      LimitedWorker.execute(PirtchExecutors.BOUNDED_IO, 4, localArchivableAttachments.values) { attachment ->
         try {
           archiveAttachment(attachment) { dbSnapshot.attachmentTable.getAttachmentStream(attachment) }
         } catch (e: IOException) {
@@ -741,7 +741,7 @@ object BackupRepository {
     }
 
     if (!cancellationSignal()) {
-      SignalStore.backup.lastLocalBackupUncompressedSize = writer.uncompressedBytes
+      PirtchStore.backup.lastLocalBackupUncompressedSize = writer.uncompressedBytes
     }
   }
 
@@ -776,7 +776,7 @@ object BackupRepository {
   /**
    * Export a backup that will be uploaded to the archive CDN.
    */
-  fun exportForSignalBackup(
+  fun exportForPirtchBackup(
     outputStream: OutputStream,
     append: (ByteArray) -> Unit,
     messageBackupKey: MessageBackupKey,
@@ -788,14 +788,14 @@ object BackupRepository {
     cancellationSignal: () -> Boolean = { false },
     extraFrameOperation: ((Frame) -> Unit)?
   ) {
-    val writer = EncryptedBackupWriter.createForSignalBackup(
+    val writer = EncryptedBackupWriter.createForPirtchBackup(
       key = messageBackupKey,
-      aci = SignalStore.account.aci!!,
+      aci = PirtchStore.account.aci!!,
       outputStream = outputStream,
       forwardSecrecyToken = forwardSecrecyToken,
       forwardSecrecyMetadata = forwardSecrecyMetadata,
       append = append,
-      estimatedTotalUncompressedSize = SignalStore.backup.lastBackupUncompressedSize
+      estimatedTotalUncompressedSize = PirtchStore.backup.lastBackupUncompressedSize
     )
 
     export(
@@ -811,7 +811,7 @@ object BackupRepository {
     )
 
     if (!cancellationSignal()) {
-      SignalStore.backup.lastBackupUncompressedSize = writer.uncompressedBytes
+      PirtchStore.backup.lastBackupUncompressedSize = writer.uncompressedBytes
     }
   }
 
@@ -828,7 +828,7 @@ object BackupRepository {
   ) {
     val writer = EncryptedBackupWriter.createForLocalOrLinking(
       key = messageBackupKey,
-      aci = SignalStore.account.aci!!,
+      aci = PirtchStore.account.aci!!,
       outputStream = outputStream,
       append = append
     )
@@ -851,7 +851,7 @@ object BackupRepository {
   fun exportForDebugging(
     outputStream: OutputStream,
     append: (ByteArray) -> Unit,
-    messageBackupKey: MessageBackupKey = SignalStore.backup.messageBackupKey,
+    messageBackupKey: MessageBackupKey = PirtchStore.backup.messageBackupKey,
     plaintext: Boolean = false,
     currentTime: Long = System.currentTimeMillis(),
     progressEmitter: ExportProgressListener? = null,
@@ -862,7 +862,7 @@ object BackupRepository {
     } else {
       EncryptedBackupWriter.createForLocalOrLinking(
         key = messageBackupKey,
-        aci = SignalStore.account.aci!!,
+        aci = PirtchStore.account.aci!!,
         outputStream = outputStream,
         append = append
       )
@@ -901,20 +901,20 @@ object BackupRepository {
     progressEmitter: ExportProgressListener?,
     cancellationSignal: () -> Boolean,
     extraFrameOperation: ((Frame) -> Unit)?,
-    endingExportOperation: ((SignalDatabase) -> Unit)?
+    endingExportOperation: ((PirtchDatabase) -> Unit)?
   ) {
     val eventTimer = EventTimer()
     val mainDbName = if (isLocal) LOCAL_MAIN_DB_SNAPSHOT_NAME else REMOTE_MAIN_DB_SNAPSHOT_NAME
     val keyValueDbName = if (isLocal) LOCAL_KEYVALUE_DB_SNAPSHOT_NAME else REMOTE_KEYVALUE_DB_SNAPSHOT_NAME
 
     try {
-      val dbSnapshot: SignalDatabase = createSignalDatabaseSnapshot(mainDbName)
+      val dbSnapshot: PirtchDatabase = createPirtchDatabaseSnapshot(mainDbName)
       eventTimer.emit("main-db-snapshot")
 
-      val signalStoreSnapshot: SignalStore = createSignalStoreSnapshot(keyValueDbName)
+      val pirtchStoreSnapshot: PirtchStore = createPirtchStoreSnapshot(keyValueDbName)
       eventTimer.emit("store-db-snapshot")
 
-      val selfAci = signalStoreSnapshot.accountValues.aci!!
+      val selfAci = pirtchStoreSnapshot.accountValues.aci!!
       val selfRecipientId = dbSnapshot.recipientTable.getByAci(selfAci).get().toLong().let { RecipientId.from(it) }
       val exportState = ExportState(backupTime = currentTime, backupMode = backupMode, selfRecipientId = selfRecipientId)
 
@@ -928,8 +928,8 @@ object BackupRepository {
           BackupInfo(
             version = VERSION,
             backupTimeMs = exportState.backupTime,
-            mediaRootBackupKey = SignalStore.backup.mediaRootBackupKey.value.toByteString(),
-            firstAppVersion = SignalStore.backup.firstAppVersion,
+            mediaRootBackupKey = PirtchStore.backup.mediaRootBackupKey.value.toByteString(),
+            firstAppVersion = PirtchStore.backup.firstAppVersion,
             debugInfo = debugInfo
           )
         )
@@ -937,9 +937,9 @@ object BackupRepository {
         eventTimer.emit("header")
 
         // We're using a snapshot, so the transaction is more for perf than correctness
-        dbSnapshot.signalWritableDatabase.withinTransaction {
+        dbSnapshot.pirtchWritableDatabase.withinTransaction {
           progressEmitter?.onAccount()
-          AccountDataArchiveProcessor.export(dbSnapshot, signalStoreSnapshot, exportState) { frame ->
+          AccountDataArchiveProcessor.export(dbSnapshot, pirtchStoreSnapshot, exportState) { frame ->
             writer.write(frame)
             extraFrameOperation?.invoke(frame)
             eventTimer.emit("account")
@@ -951,7 +951,7 @@ object BackupRepository {
           }
 
           progressEmitter?.onRecipient()
-          RecipientArchiveProcessor.export(dbSnapshot, signalStoreSnapshot, exportState, selfAci) {
+          RecipientArchiveProcessor.export(dbSnapshot, pirtchStoreSnapshot, exportState, selfAci) {
             writer.write(it)
             extraFrameOperation?.invoke(it)
             eventTimer.emit("recipient")
@@ -1103,7 +1103,7 @@ object BackupRepository {
    *
    * @param backupKey  The key used to encrypt the backup. If `null`, we assume that the file is plaintext.
    */
-  fun importSignalBackup(
+  fun importPirtchBackup(
     length: Long,
     inputStreamFactory: () -> InputStream,
     selfData: SelfData,
@@ -1115,7 +1115,7 @@ object BackupRepository {
       val frameReader = if (backupKey == null) {
         PlainTextBackupReader(inputStreamFactory(), length)
       } else {
-        EncryptedBackupReader.createForSignalBackup(
+        EncryptedBackupReader.createForPirtchBackup(
           key = backupKey,
           aci = selfData.aci,
           forwardSecrecyToken = forwardSecrecyToken,
@@ -1128,7 +1128,7 @@ object BackupRepository {
         import(reader, selfData, backupMode = BackupMode.REMOTE, cancellationSignal = cancellationSignal)
       }
     } catch (e: IOException) {
-      Log.w(TAG, "Unable to restore signal backup", e)
+      Log.w(TAG, "Unable to restore pirtch backup", e)
       return ImportResult.Failure
     }
   }
@@ -1138,7 +1138,7 @@ object BackupRepository {
    *
    * @param backupKey  The key used to encrypt the backup. If `null`, we assume that the file is plaintext.
    */
-  fun importLinkAndSyncSignalBackup(
+  fun importLinkAndSyncPirtchBackup(
     length: Long,
     inputStreamFactory: () -> InputStream,
     selfData: SelfData,
@@ -1211,14 +1211,14 @@ object BackupRepository {
     val header = frameReader.getHeader()
     if (header == null) {
       Log.e(TAG, "[import] Backup is missing header!")
-      SignalStore.backup.hasInvalidBackupVersion = false
+      PirtchStore.backup.hasInvalidBackupVersion = false
       return ImportResult.Failure
     } else if (header.version > VERSION) {
       Log.e(TAG, "[import] Backup version is newer than we understand: ${header.version}")
-      SignalStore.backup.hasInvalidBackupVersion = true
+      PirtchStore.backup.hasInvalidBackupVersion = true
       return ImportResult.Failure
     }
-    SignalStore.backup.hasInvalidBackupVersion = false
+    PirtchStore.backup.hasInvalidBackupVersion = false
     val selfId: RecipientId
 
     var transactionSuccessful = false
@@ -1227,19 +1227,19 @@ object BackupRepository {
       // SQLite optimizes deletes if there's no foreign keys, triggers, or WHERE clause, so that's the environment we're gonna create.
 
       Log.d(TAG, "[import] Disabling foreign keys...")
-      SignalDatabase.writableDatabase.forceForeignKeyConstraintsEnabled(false)
+      PirtchDatabase.writableDatabase.forceForeignKeyConstraintsEnabled(false)
 
       Log.d(TAG, "[import] Acquiring transaction...")
-      SignalDatabase.writableDatabase.beginTransaction()
+      PirtchDatabase.writableDatabase.beginTransaction()
 
       Log.d(TAG, "[import] Inside transaction.")
       stopwatch.split("get-transaction")
 
       Log.d(TAG, "[import] --- Dropping all indices ---")
-      val indexMetadata = SignalDatabase.writableDatabase.getAllIndexDefinitions()
+      val indexMetadata = PirtchDatabase.writableDatabase.getAllIndexDefinitions()
       for (index in indexMetadata) {
         Log.d(TAG, "[import] Dropping index ${index.name}...")
-        SignalDatabase.writableDatabase.execSQL("DROP INDEX IF EXISTS ${index.name}")
+        PirtchDatabase.writableDatabase.execSQL("DROP INDEX IF EXISTS ${index.name}")
       }
       stopwatch.split("drop-indices")
 
@@ -1248,10 +1248,10 @@ object BackupRepository {
       }
 
       Log.d(TAG, "[import] --- Dropping all triggers ---")
-      val triggerMetadata = SignalDatabase.writableDatabase.getAllTriggerDefinitions()
+      val triggerMetadata = PirtchDatabase.writableDatabase.getAllTriggerDefinitions()
       for (trigger in triggerMetadata) {
         Log.d(TAG, "[import] Dropping trigger ${trigger.name}...")
-        SignalDatabase.writableDatabase.execSQL("DROP TRIGGER IF EXISTS ${trigger.name}")
+        PirtchDatabase.writableDatabase.execSQL("DROP TRIGGER IF EXISTS ${trigger.name}")
       }
       stopwatch.split("drop-triggers")
 
@@ -1270,7 +1270,7 @@ object BackupRepository {
           add(SessionTable.TABLE_NAME)
         }
       }
-      val tableMetadata = SignalDatabase.writableDatabase.getAllTableDefinitions().filter { !it.name.startsWith(SearchTable.FTS_TABLE_NAME + "_") }
+      val tableMetadata = PirtchDatabase.writableDatabase.getAllTableDefinitions().filter { !it.name.startsWith(SearchTable.FTS_TABLE_NAME + "_") }
       for (table in tableMetadata) {
         if (skipTables.contains(table.name)) {
           Log.d(TAG, "[import] Skipping drop/create of table ${table.name}")
@@ -1278,17 +1278,17 @@ object BackupRepository {
         }
 
         Log.d(TAG, "[import] Dropping table ${table.name}...")
-        SignalDatabase.writableDatabase.execSQL("DROP TABLE IF EXISTS ${table.name}")
+        PirtchDatabase.writableDatabase.execSQL("DROP TABLE IF EXISTS ${table.name}")
 
         Log.d(TAG, "[import] Creating table ${table.name}...")
-        SignalDatabase.writableDatabase.execSQL(table.statement)
+        PirtchDatabase.writableDatabase.execSQL(table.statement)
       }
 
       RecipientIds.clearCache()
-      SignalDatabase.remappedRecords.clearCache()
+      PirtchDatabase.remappedRecords.clearCache()
       AppDependencies.recipientCache.clear()
       AppDependencies.recipientCache.clearSelf()
-      SignalDatabase.threads.clearCache()
+      PirtchDatabase.threads.clearCache()
 
       stopwatch.split("drop-data")
 
@@ -1297,12 +1297,12 @@ object BackupRepository {
       }
 
       val mediaRootBackupKey = MediaRootBackupKey(header.mediaRootBackupKey.toByteArray())
-      SignalStore.backup.mediaRootBackupKey = mediaRootBackupKey
+      PirtchStore.backup.mediaRootBackupKey = mediaRootBackupKey
 
       // Add back self after clearing data
-      selfId = SignalDatabase.recipients.getAndPossiblyMerge(selfData.aci, selfData.pni, selfData.e164, pniVerified = true, changeSelf = true)
-      SignalDatabase.recipients.setProfileKey(selfId, selfData.profileKey)
-      SignalDatabase.recipients.setProfileSharing(selfId, true)
+      selfId = PirtchDatabase.recipients.getAndPossiblyMerge(selfData.aci, selfData.pni, selfData.e164, pniVerified = true, changeSelf = true)
+      PirtchDatabase.recipients.setProfileKey(selfId, selfData.profileKey)
+      PirtchDatabase.recipients.setProfileSharing(selfId, true)
 
       val importState = ImportState(mediaRootBackupKey, backupMode)
       val chatItemInserter: ChatItemArchiveImporter = ChatItemArchiveProcessor.beginImport(importState)
@@ -1403,70 +1403,70 @@ object BackupRepository {
 
       if (!importState.importedChatFolders) {
         // Add back default All Chats chat folder after clearing data if missing
-        SignalDatabase.chatFolders.insertAllChatFolder()
+        PirtchDatabase.chatFolders.insertAllChatFolder()
       }
 
       stopwatch.split("frames")
 
       Log.d(TAG, "[import] Remove duplicate messages...")
-      SignalDatabase.messages.removeDuplicatesPostBackupRestore()
+      PirtchDatabase.messages.removeDuplicatesPostBackupRestore()
 
       Log.d(TAG, "[import] Rebuilding FTS index...")
-      SignalDatabase.messageSearch.rebuildIndex()
+      PirtchDatabase.messageSearch.rebuildIndex()
 
       Log.d(TAG, "[import] --- Recreating indices ---")
       for (index in indexMetadata) {
         Log.d(TAG, "[import] Creating index ${index.name}...")
-        SignalDatabase.writableDatabase.execSQL(index.statement)
+        PirtchDatabase.writableDatabase.execSQL(index.statement)
       }
       stopwatch.split("recreate-indices")
 
       Log.d(TAG, "[import] --- Recreating triggers ---")
       for (trigger in triggerMetadata) {
         Log.d(TAG, "[import] Creating trigger ${trigger.name}...")
-        SignalDatabase.writableDatabase.execSQL(trigger.statement)
+        PirtchDatabase.writableDatabase.execSQL(trigger.statement)
       }
       stopwatch.split("recreate-triggers")
 
       Log.d(TAG, "[import] Updating threads...")
       importState.chatIdToLocalThreadId.values.forEach {
-        SignalDatabase.threads.update(it, unarchive = false, allowDeletion = false)
+        PirtchDatabase.threads.update(it, unarchive = false, allowDeletion = false)
       }
       stopwatch.split("thread-updates")
 
-      val foreignKeyViolations = SignalDatabase.writableDatabase.getForeignKeyViolations()
+      val foreignKeyViolations = PirtchDatabase.writableDatabase.getForeignKeyViolations()
       if (foreignKeyViolations.isNotEmpty()) {
         throw IllegalStateException("Foreign key check failed! Violations: $foreignKeyViolations")
       }
       stopwatch.split("fk-check")
 
-      SignalDatabase.writableDatabase.setTransactionSuccessful()
+      PirtchDatabase.writableDatabase.setTransactionSuccessful()
       transactionSuccessful = true
     } finally {
-      if (SignalDatabase.writableDatabase.inTransaction()) {
-        SignalDatabase.writableDatabase.endTransaction()
+      if (PirtchDatabase.writableDatabase.inTransaction()) {
+        PirtchDatabase.writableDatabase.endTransaction()
       }
 
       if (!transactionSuccessful) {
         Log.w(TAG, "[import] Transaction failed, clearing release channel recipient ID from key-value store.")
-        SignalStore.releaseChannel.clearReleaseChannelRecipientId()
+        PirtchStore.releaseChannel.clearReleaseChannelRecipientId()
       }
 
       Log.d(TAG, "[import] Re-enabling foreign keys...")
-      SignalDatabase.writableDatabase.forceForeignKeyConstraintsEnabled(true)
+      PirtchDatabase.writableDatabase.forceForeignKeyConstraintsEnabled(true)
     }
 
-    SignalDatabase.remappedRecords.clearCache()
-    SignalDatabase.remappedRecords.trimStaleMappings()
+    PirtchDatabase.remappedRecords.clearCache()
+    PirtchDatabase.remappedRecords.trimStaleMappings()
     AppDependencies.recipientCache.clear()
     AppDependencies.recipientCache.warmUp()
-    SignalDatabase.threads.clearCache()
+    PirtchDatabase.threads.clearCache()
 
-    if (SignalStore.svr.pin?.isNotBlank() == true) {
+    if (PirtchStore.svr.pin?.isNotBlank() == true) {
       AppDependencies.jobManager.add(ResetSvrGuessCountJob())
     }
 
-    val installedStickerJobs = SignalDatabase.stickers.getAllStickerPacks().use { cursor ->
+    val installedStickerJobs = PirtchDatabase.stickers.getAllStickerPacks().use { cursor ->
       val reader = StickerTables.StickerPackRecordReader(cursor)
       reader
         .filter { it.isInstalled }
@@ -1475,14 +1475,14 @@ object BackupRepository {
         }
     }
 
-    val favoriteStickerJobs = SignalDatabase.stickers.getFavoritesFromUninstalledPacks().use { cursor ->
+    val favoriteStickerJobs = PirtchDatabase.stickers.getFavoritesFromUninstalledPacks().use { cursor ->
       StickerTables.StickerRecordReader(cursor).map { StickerPackDownloadJob.forFavoriteSticker(it.packId, it.packKey, it.stickerId) }
     }
     AppDependencies.jobManager.addAll(installedStickerJobs + favoriteStickerJobs)
 
     stopwatch.split("sticker-jobs")
 
-    val recipientIds = SignalDatabase.threads.getRecentConversationList(
+    val recipientIds = PirtchDatabase.threads.getRecentConversationList(
       limit = RECENT_RECIPIENTS_MAX,
       includeInactiveGroups = false,
       individualsOnly = true,
@@ -1508,8 +1508,8 @@ object BackupRepository {
 
     AppDependencies.jobManager.add(BackfillCollapsedMessageJob())
 
-    SignalStore.backup.firstAppVersion = header.firstAppVersion
-    SignalStore.internal.importedBackupDebugInfo = header.debugInfo.let { BackupDebugInfo.ADAPTER.decodeOrNull(it.toByteArray()) }
+    PirtchStore.backup.firstAppVersion = header.firstAppVersion
+    PirtchStore.internal.importedBackupDebugInfo = header.debugInfo.let { BackupDebugInfo.ADAPTER.decodeOrNull(it.toByteArray()) }
 
     Log.d(TAG, "[import] Finished! ${eventTimer.stop().summary}")
     stopwatch.stop(TAG)
@@ -1522,7 +1522,7 @@ object BackupRepository {
    * on a 403 error. Ensures we can check without rolling the user back during the BackupSubscriptionCheckJob.
    */
   fun getBackupTierWithoutDowngrade(): Either<ArchiveError.CredentialError, MessageBackupTier> {
-    if (!SignalStore.backup.areBackupsEnabled) {
+    if (!PirtchStore.backup.areBackupsEnabled) {
       return ArchiveError.CredentialError.NotFound(NonSuccessfulResponseCodeException(404)).left()
     }
 
@@ -1536,7 +1536,7 @@ object BackupRepository {
    * Note that this will set the user's backup tier to FREE if they are not on PAID, so avoid this method if you don't intend that to be the case.
    */
   fun getBackupTier(): Either<ArchiveError.CredentialError, MessageBackupTier> {
-    if (!SignalStore.backup.areBackupsEnabled) {
+    if (!PirtchStore.backup.areBackupsEnabled) {
       return ArchiveError.CredentialError.NotFound(NonSuccessfulResponseCodeException(404)).left()
     }
 
@@ -1545,12 +1545,12 @@ object BackupRepository {
 
   fun enablePaidBackupTier() {
     Log.i(TAG, "Setting backup tier to PAID", true)
-    val previousTier = SignalStore.backup.backupTier
+    val previousTier = PirtchStore.backup.backupTier
     resetInitializedStateAndAuthCredentials()
-    SignalStore.backup.backupTier = MessageBackupTier.PAID
-    SignalStore.backup.lastCheckInMillis = System.currentTimeMillis()
-    SignalStore.backup.lastCheckInSnoozeMillis = 0
-    SignalStore.backup.clearDownloadNotifierState()
+    PirtchStore.backup.backupTier = MessageBackupTier.PAID
+    PirtchStore.backup.lastCheckInMillis = System.currentTimeMillis()
+    PirtchStore.backup.lastCheckInSnoozeMillis = 0
+    PirtchStore.backup.clearDownloadNotifierState()
 
     if (previousTier != MessageBackupTier.PAID) {
       scheduleSyncForAccountChange()
@@ -1563,7 +1563,7 @@ object BackupRepository {
     return runBlocking { archiveService.getMessageBackupFileLocation() }
       .flatMap { location ->
         NetworkResult.fromFetch {
-          AppDependencies.signalServiceMessageReceiver.retrieveBackup(location.cdn, location.cdnCredentials, location.path, destination, listener)
+          AppDependencies.pirtchServiceMessageReceiver.retrieveBackup(location.cdn, location.cdnCredentials, location.path, destination, listener)
         }.toArchiveResult()
       }
   }
@@ -1578,12 +1578,12 @@ object BackupRepository {
    */
   fun refreshBackupFileTimestamp(): Either<ArchiveError.BackupFileError, ZonedDateTime> {
     return getBackupFileLastModified()
-      .onRight { SignalStore.backup.lastBackupTime = it.toMillis() }
+      .onRight { PirtchStore.backup.lastBackupTime = it.toMillis() }
       .onLeft { error ->
         when (error) {
           is ArchiveError.CredentialError.NotFound,
           is ArchiveError.CredentialError.Unauthorized -> {
-            SignalStore.backup.lastBackupTime = 0L
+            PirtchStore.backup.lastBackupTime = 0L
           }
           is ArchiveError.EntitlementError.NotEntitled,
           is ArchiveError.CredentialError.InvalidRequest,
@@ -1604,20 +1604,20 @@ object BackupRepository {
    */
   @JvmStatic
   fun shouldCopyAttachmentToArchive(attachmentId: AttachmentId, messageId: Long): Boolean {
-    if (!SignalStore.backup.backsUpMedia) {
+    if (!PirtchStore.backup.backsUpMedia) {
       return false
     }
 
-    val attachment = SignalDatabase.attachments.getAttachment(attachmentId)
+    val attachment = PirtchDatabase.attachments.getAttachment(attachmentId)
 
     return when {
       attachment == null -> false
       attachment.archiveTransferState == AttachmentTable.ArchiveTransferState.FINISHED -> false
       !DatabaseAttachmentArchiveUtil.hadIntegrityCheckPerformed(attachment) -> false
       messageId == AttachmentTable.PREUPLOAD_MESSAGE_ID -> false
-      SignalDatabase.messages.isStory(messageId) -> false
-      SignalDatabase.messages.isViewOnce(messageId) -> false
-      SignalDatabase.messages.willMessageExpireBeforeCutoff(messageId) -> false
+      PirtchDatabase.messages.isStory(messageId) -> false
+      PirtchDatabase.messages.isViewOnce(messageId) -> false
+      PirtchDatabase.messages.willMessageExpireBeforeCutoff(messageId) -> false
       else -> true
     }
   }
@@ -1632,7 +1632,7 @@ object BackupRepository {
       plaintextSize = attachment.size,
       mediaName = attachment.requireMediaName()
     )
-      .map { archiveCdn -> SignalDatabase.attachments.setArchiveCdn(attachmentId = attachment.attachmentId, archiveCdn = archiveCdn) }
+      .map { archiveCdn -> PirtchDatabase.attachments.setArchiveCdn(attachmentId = attachment.attachmentId, archiveCdn = archiveCdn) }
       .also { Log.i(TAG, "archiveMediaResult: ${it.describe()}") }
   }
 
@@ -1646,7 +1646,7 @@ object BackupRepository {
             .map { ArchivedMediaObject(mediaId = it.mediaId, cdn = it.cdn).toDeleteBackupMediaItem() }
         )
       }
-      .map { SignalDatabase.attachments.clearAllArchiveData() }
+      .map { PirtchDatabase.attachments.clearAllArchiveData() }
       .also { Log.i(TAG, "debugDeleteAllArchivedMediaResult: ${it.describe()}") }
   }
 
@@ -1655,14 +1655,14 @@ object BackupRepository {
 
     when (result) {
       is RestoreTimestampResult.Success -> {
-        SignalStore.backup.lastBackupTime = result.timestamp
-        SignalStore.backup.isBackupTimestampRestored = true
-        SignalStore.uiHints.markHasEverEnabledRemoteBackups()
+        PirtchStore.backup.lastBackupTime = result.timestamp
+        PirtchStore.backup.isBackupTimestampRestored = true
+        PirtchStore.uiHints.markHasEverEnabledRemoteBackups()
       }
 
       RestoreTimestampResult.NotFound, RestoreTimestampResult.BackupsNotEnabled -> {
-        SignalStore.backup.lastBackupTime = 0L
-        SignalStore.backup.isBackupTimestampRestored = true
+        PirtchStore.backup.lastBackupTime = 0L
+        PirtchStore.backup.isBackupTimestampRestored = true
       }
 
       else -> Unit
@@ -1681,10 +1681,10 @@ object BackupRepository {
 
     Log.w(TAG, "Resetting backup id reservation due to zk verification failure")
 
-    return when (val triggerResult = runBlocking { SignalNetwork.archiveApiV2.triggerBackupIdReservation(aep.deriveMessageBackupKey(), null, aci) }) {
+    return when (val triggerResult = runBlocking { PirtchNetwork.archiveApiV2.triggerBackupIdReservation(aep.deriveMessageBackupKey(), null, aci) }) {
       is RequestResult.Success -> {
         Log.i(TAG, "Reset successful, retrying aep verification")
-        SignalStore.backup.messageCredentials.clearAll()
+        PirtchStore.backup.messageCredentials.clearAll()
         getBackupTimestampToVerifyAepAssociatedWithAccountAndHasBackup(aci, aep)
       }
 
@@ -1740,7 +1740,7 @@ object BackupRepository {
 
   @WorkerThread
   fun getBackupLevelConfiguration(): NetworkResult<SubscriptionsConfiguration.BackupLevelConfiguration> {
-    return SignalNetwork.donationsService
+    return PirtchNetwork.donationsService
       .getDonationsConfiguration(Locale.getDefault())
       .toNetworkResult()
       .then {
@@ -1755,7 +1755,7 @@ object BackupRepository {
 
   @WorkerThread
   fun getFreeType(): NetworkResult<MessageBackupsType.Free> {
-    return SignalNetwork.donationsService
+    return PirtchNetwork.donationsService
       .getDonationsConfiguration(Locale.getDefault())
       .toNetworkResult()
       .map {
@@ -1766,16 +1766,16 @@ object BackupRepository {
   }
 
   suspend fun getPaidType(): NetworkResult<MessageBackupsType.Paid> {
-    val productPrice: FiatMoney? = if (SignalStore.backup.backupTierInternalOverride == MessageBackupTier.PAID) {
+    val productPrice: FiatMoney? = if (PirtchStore.backup.backupTierInternalOverride == MessageBackupTier.PAID) {
       Log.d(TAG, "Accessing price via mock subscription.")
       RecurringInAppPaymentRepository.getActiveSubscriptionSync(InAppPaymentSubscriberRecord.Type.BACKUP).successOrNull()?.activeSubscription?.let {
-        FiatMoney.fromSignalNetworkAmount(it.amount, Currency.getInstance(it.currency))
+        FiatMoney.fromPirtchNetworkAmount(it.amount, Currency.getInstance(it.currency))
       }
     } else if (AppDependencies.billingApi.getApiAvailability().isSuccess) {
       Log.d(TAG, "Accessing price via billing api.")
       AppDependencies.billingApi.queryProduct()?.price
     } else {
-      FiatMoney(BigDecimal.ZERO, SignalStore.inAppPayments.getRecurringDonationCurrency())
+      FiatMoney(BigDecimal.ZERO, PirtchStore.inAppPayments.getRecurringDonationCurrency())
     }
 
     if (productPrice == null) {
@@ -1794,7 +1794,7 @@ object BackupRepository {
   }
 
   internal fun scheduleSyncForAccountChange() {
-    SignalDatabase.recipients.markNeedsSync(Recipient.self().id)
+    PirtchDatabase.recipients.markNeedsSync(Recipient.self().id)
     StorageSyncHelper.scheduleSyncForDataChange()
   }
 
@@ -1874,7 +1874,7 @@ object BackupRepository {
       return RemoteRestoreResult.Failure
     }
 
-    val messageBackupKey = SignalStore.backup.messageBackupKey
+    val messageBackupKey = PirtchStore.backup.messageBackupKey
 
     Log.i(TAG, "[remoteRestore] Fetching SVRB data")
     val svrBAuth = when (val result = archiveService.getSvrBAuth()) {
@@ -1885,9 +1885,9 @@ object BackupRepository {
       }
     }
 
-    val forwardSecrecyToken = when (val result = SignalNetwork.svrBApi.restore(svrBAuth, messageBackupKey, forwardSecrecyMetadata)) {
+    val forwardSecrecyToken = when (val result = PirtchNetwork.svrBApi.restore(svrBAuth, messageBackupKey, forwardSecrecyMetadata)) {
       is SvrBApi.RestoreResult.Success -> {
-        SignalStore.backup.nextBackupSecretData = result.data.nextBackupSecretData
+        PirtchStore.backup.nextBackupSecretData = result.data.nextBackupSecretData
         result.data.forwardSecrecyToken
       }
 
@@ -1917,11 +1917,11 @@ object BackupRepository {
     val self = Recipient.self()
     val selfData = SelfData(self.aci.get(), self.pni.orElse(null), self.e164.orElse(null), ProfileKey(self.profileKey))
     Log.i(TAG, "[remoteRestore] Importing backup")
-    val result = importSignalBackup(
+    val result = importPirtchBackup(
       length = tempBackupFile.length(),
       inputStreamFactory = tempBackupFile::inputStream,
       selfData = selfData,
-      backupKey = SignalStore.backup.messageBackupKey,
+      backupKey = PirtchStore.backup.messageBackupKey,
       forwardSecrecyToken = forwardSecrecyToken,
       cancellationSignal = cancellationSignal
     )
@@ -1989,7 +1989,7 @@ object BackupRepository {
 
     Log.i(TAG, "[restoreLinkAndSyncBackup] Downloading backup")
     val tempBackupFile = AppDependencies.blobs.forNonAutoEncryptingSingleSessionOnDisk(AppDependencies.application)
-    when (val result = AppDependencies.signalServiceMessageReceiver.retrieveLinkAndSyncBackup(cdn, key, tempBackupFile, progressListener)) {
+    when (val result = AppDependencies.pirtchServiceMessageReceiver.retrieveLinkAndSyncBackup(cdn, key, tempBackupFile, progressListener)) {
       is NetworkResult.Success -> Log.i(TAG, "[restoreLinkAndSyncBackup] Download successful")
       else -> {
         Log.w(TAG, "[restoreLinkAndSyncBackup] Failed to download backup file", result.getCause())
@@ -2010,7 +2010,7 @@ object BackupRepository {
     val self = Recipient.self()
     val selfData = SelfData(self.aci.get(), self.pni.orElse(null), self.e164.orElse(null), ProfileKey(self.profileKey))
     Log.i(TAG, "[restoreLinkAndSyncBackup] Importing backup")
-    val result = importLinkAndSyncSignalBackup(
+    val result = importLinkAndSyncPirtchBackup(
       length = tempBackupFile.length(),
       inputStreamFactory = tempBackupFile::inputStream,
       selfData = selfData,
@@ -2040,7 +2040,7 @@ object BackupRepository {
 
     var debuglogUrl: String? = null
 
-    if (SignalStore.internal.includeDebuglogInBackup) {
+    if (PirtchStore.internal.includeDebuglogInBackup) {
       Log.i(TAG, "User has debuglog inclusion enabled. Generating a debuglog.")
       val latch = CountDownLatch(1)
       SubmitDebugLogRepository().buildAndSubmitLog { url ->
@@ -2060,8 +2060,8 @@ object BackupRepository {
 
     return BackupDebugInfo(
       debuglogUrl = debuglogUrl ?: "",
-      attachmentDetails = SignalDatabase.attachments.debugAttachmentStatsForBackupProto(),
-      usingPaidTier = SignalStore.backup.backupTier == MessageBackupTier.PAID
+      attachmentDetails = PirtchDatabase.attachments.debugAttachmentStatsForBackupProto(),
+      usingPaidTier = PirtchStore.backup.backupTier == MessageBackupTier.PAID
     ).encodeByteString()
   }
 
@@ -2078,7 +2078,7 @@ object BackupRepository {
           this["range"] = "bytes=0-${EncryptedBackupReader.BACKUP_SECRET_METADATA_UPPERBOUND - 1}"
         }
 
-        AppDependencies.signalServiceMessageReceiver
+        AppDependencies.pirtchServiceMessageReceiver
           .retrieveBackupForwardSecretMetadataBytes(location.cdn, headers, location.path, EncryptedBackupReader.BACKUP_SECRET_METADATA_UPPERBOUND)
           .toArchiveResult()
           .onLeft { Log.w(TAG, "[getRemoteBackupForwardSecrecyMetadata] Got a backup file location on cdn ${location.cdn}, but failed to read the header: ${it::class.simpleName}", it.cause, true) }
@@ -2092,7 +2092,7 @@ object BackupRepository {
 
   private fun ArchiveService.BackupFileLocation.getLastModified(): Either<ArchiveError.BackupFileError, ZonedDateTime> {
     return NetworkResult
-      .fromFetch { AppDependencies.signalServiceMessageReceiver.getCdnLastModifiedTime(cdn, cdnCredentials, path) }
+      .fromFetch { AppDependencies.pirtchServiceMessageReceiver.getCdnLastModifiedTime(cdn, cdnCredentials, path) }
       .toArchiveResult()
   }
 
@@ -2293,8 +2293,8 @@ class ArchiveMediaItemIterator(private val cursor: Cursor) : Iterator<ArchiveMed
     val quote = cursor.requireBoolean(AttachmentTable.QUOTE)
     val contentType = cursor.requireString(AttachmentTable.CONTENT_TYPE)
 
-    val mediaId = MediaName.fromPlaintextHashAndRemoteKey(plaintextHash, remoteKey).toMediaId(SignalStore.backup.mediaRootBackupKey).encode()
-    val thumbnailMediaId = MediaName.fromPlaintextHashAndRemoteKeyForThumbnail(plaintextHash, remoteKey).toMediaId(SignalStore.backup.mediaRootBackupKey).encode()
+    val mediaId = MediaName.fromPlaintextHashAndRemoteKey(plaintextHash, remoteKey).toMediaId(PirtchStore.backup.mediaRootBackupKey).encode()
+    val thumbnailMediaId = MediaName.fromPlaintextHashAndRemoteKeyForThumbnail(plaintextHash, remoteKey).toMediaId(PirtchStore.backup.mediaRootBackupKey).encode()
 
     cursor.moveToNext()
 

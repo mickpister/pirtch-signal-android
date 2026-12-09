@@ -1,16 +1,16 @@
 package org.thoughtcrime.securesms.notifications.profiles
 
 import android.content.Context
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.logging.Log
-import org.signal.core.util.toLocalDateTime
-import org.signal.core.util.toLocalTime
-import org.signal.core.util.toMillis
-import org.signal.core.util.toOffset
-import org.signal.storage.keyvalue.NotificationProfileValues
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.toLocalDateTime
+import org.pirtch.core.util.toLocalTime
+import org.pirtch.core.util.toMillis
+import org.pirtch.core.util.toOffset
+import org.pirtch.storage.keyvalue.NotificationProfileValues
 import org.thoughtcrime.securesms.R
-import org.thoughtcrime.securesms.database.SignalDatabase
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
 import org.thoughtcrime.securesms.util.formatHours
@@ -29,7 +29,7 @@ object NotificationProfiles {
   @JvmStatic
   @JvmOverloads
   fun getActiveProfile(profiles: List<NotificationProfile>, now: Long = System.currentTimeMillis(), zoneId: ZoneId = ZoneId.systemDefault(), shouldSync: Boolean = false): NotificationProfile? {
-    val storeValues: NotificationProfileValues = SignalStore.notificationProfile
+    val storeValues: NotificationProfileValues = PirtchStore.notificationProfile
     val localNow: LocalDateTime = now.toLocalDateTime(zoneId)
 
     val manualProfile: NotificationProfile? = if (now < storeValues.manuallyEnabledUntil) {
@@ -43,8 +43,8 @@ object NotificationProfiles {
     }
 
     if (shouldSync && shouldClearManualOverride(manualProfile, scheduledProfile)) {
-      SignalExecutors.UNBOUNDED.execute {
-        SignalDatabase.recipients.markNeedsSync(Recipient.self().id)
+      PirtchExecutors.UNBOUNDED.execute {
+        PirtchDatabase.recipients.markNeedsSync(Recipient.self().id)
         StorageSyncHelper.scheduleSyncForDataChange()
       }
     }
@@ -57,7 +57,7 @@ object NotificationProfiles {
   }
 
   private fun shouldClearManualOverride(manualProfile: NotificationProfile?, scheduledProfile: NotificationProfile?): Boolean {
-    val storeValues: NotificationProfileValues = SignalStore.notificationProfile
+    val storeValues: NotificationProfileValues = PirtchStore.notificationProfile
     var shouldScheduleSync = false
 
     if (manualProfile == null && storeValues.manuallyEnabledProfile != 0L) {
@@ -80,7 +80,7 @@ object NotificationProfiles {
    * How long [profile], which must be the active profile, stays on: indefinitely after being turned on by hand, or until a time.
    */
   fun getActiveStatus(profile: NotificationProfile, now: Long = System.currentTimeMillis()): ActiveStatus {
-    val storeValues: NotificationProfileValues = SignalStore.notificationProfile
+    val storeValues: NotificationProfileValues = PirtchStore.notificationProfile
 
     if (profile.id == storeValues.manuallyEnabledProfile) {
       if (storeValues.manuallyEnabledUntil.isForever()) {

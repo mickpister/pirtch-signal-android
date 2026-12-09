@@ -17,15 +17,15 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
-import org.signal.appsettings.phonenumberprivacy.PhoneNumberPrivacySettingsAction
-import org.signal.appsettings.phonenumberprivacy.PhoneNumberPrivacySettingsEvent
-import org.signal.appsettings.phonenumberprivacy.PhoneNumberPrivacySettingsState
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.logging.Log
+import org.pirtch.appsettings.phonenumberprivacy.PhoneNumberPrivacySettingsAction
+import org.pirtch.appsettings.phonenumberprivacy.PhoneNumberPrivacySettingsEvent
+import org.pirtch.appsettings.phonenumberprivacy.PhoneNumberPrivacySettingsState
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.logging.Log
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * Drives [org.signal.appsettings.phonenumberprivacy.PhoneNumberPrivacySettingsScreen].
+ * Drives [org.pirtch.appsettings.phonenumberprivacy.PhoneNumberPrivacySettingsScreen].
  */
 class PhoneNumberPrivacySettingsViewModel(
   refreshTicks: Flow<Unit> = defaultRefreshTicks()

@@ -15,7 +15,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * This is the second attempt (see [V239_MessageFullTextSearchEmojiSupport]). The first attempt saw weird vtable issues.
  */
 @Suppress("ClassName")
-object V242_MessageFullTextSearchEmojiSupportV2 : SignalDatabaseMigration {
+object V242_MessageFullTextSearchEmojiSupportV2 : PirtchDatabaseMigration {
 
   private const val FTS_TABLE_NAME = "message_fts"
 

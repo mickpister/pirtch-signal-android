@@ -9,11 +9,11 @@ import android.os.Bundle
 import android.os.ResultReceiver
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.ThrottledDebouncer
-import org.signal.core.util.concurrent.SerialExecutor
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.ThrottledDebouncer
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.concurrent.SerialExecutor
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.service.webrtc.ActiveCallData
 import org.thoughtcrime.securesms.service.webrtc.links.CallLinkRoomId
@@ -32,7 +32,7 @@ class CallLogPeekHelper : DefaultLifecycleObserver {
     private const val PEEK_SIZE = 10
   }
 
-  private val executor: Executor = SerialExecutor(SignalExecutors.BOUNDED_IO)
+  private val executor: Executor = SerialExecutor(PirtchExecutors.BOUNDED_IO)
   private val debouncer = ThrottledDebouncer(30.seconds.inWholeMilliseconds)
   private val dataSet = mutableSetOf<PeekEntry>()
   private val peekQueue = mutableSetOf<PeekEntry>()
@@ -156,7 +156,7 @@ class CallLogPeekHelper : DefaultLifecycleObserver {
 
       Log.d(TAG, "Checking if user is in a call locally.")
 
-      AppDependencies.signalCallManager.isCallActive(object : ResultReceiver(null) {
+      AppDependencies.pirtchCallManager.isCallActive(object : ResultReceiver(null) {
         override fun onReceiveResult(resultCode: Int, resultData: Bundle?) {
           if (resultCode == 1 && resultData != null) {
             val activeCallData = ActiveCallData.fromBundle(resultData)
@@ -177,8 +177,8 @@ class CallLogPeekHelper : DefaultLifecycleObserver {
 
       items.forEach {
         when (it.identifier.peekEntryType) {
-          PeekEntryType.CALL_LINK -> AppDependencies.signalCallManager.peekCallLinkCall(it.recipientId)
-          PeekEntryType.GROUP_CALL -> AppDependencies.signalCallManager.peekGroupCall(it.recipientId)
+          PeekEntryType.CALL_LINK -> AppDependencies.pirtchCallManager.peekCallLinkCall(it.recipientId)
+          PeekEntryType.GROUP_CALL -> AppDependencies.pirtchCallManager.peekGroupCall(it.recipientId)
         }
       }
 

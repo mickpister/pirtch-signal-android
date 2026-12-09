@@ -6,13 +6,13 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.logging.Log;
 import org.signal.libsignal.protocol.NoSessionException;
 import org.thoughtcrime.securesms.database.GroupTable;
 import org.thoughtcrime.securesms.database.NoSuchMessageException;
 import org.thoughtcrime.securesms.database.ReactionTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.model.MessageId;
 import org.thoughtcrime.securesms.database.model.MessageRecord;
 import org.thoughtcrime.securesms.database.model.ReactionRecord;
@@ -22,7 +22,7 @@ import org.thoughtcrime.securesms.jobmanager.Job;
 import org.thoughtcrime.securesms.jobmanager.JsonJobData;
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint;
 import org.thoughtcrime.securesms.jobmanager.impl.SealedSenderConstraint;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.messages.GroupSendUtil;
 import org.thoughtcrime.securesms.net.NotPushRegisteredException;
 import org.thoughtcrime.securesms.recipients.Recipient;
@@ -30,11 +30,11 @@ import org.thoughtcrime.securesms.recipients.RecipientUtil;
 import org.thoughtcrime.securesms.transport.RetryLaterException;
 import org.thoughtcrime.securesms.transport.UndeliverableMessageException;
 import org.thoughtcrime.securesms.util.GroupUtil;
-import org.whispersystems.signalservice.api.crypto.ContentHint;
-import org.whispersystems.signalservice.api.crypto.UntrustedIdentityException;
-import org.whispersystems.signalservice.api.messages.SendMessageResult;
-import org.whispersystems.signalservice.api.messages.SignalServiceDataMessage;
-import org.whispersystems.signalservice.api.push.exceptions.ServerRejectedException;
+import org.whispersystems.pirtchservice.api.crypto.ContentHint;
+import org.whispersystems.pirtchservice.api.crypto.UntrustedIdentityException;
+import org.whispersystems.pirtchservice.api.messages.SendMessageResult;
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceDataMessage;
+import org.whispersystems.pirtchservice.api.push.exceptions.ServerRejectedException;
 
 import java.io.IOException;
 import java.util.Collections;
@@ -71,17 +71,17 @@ public class ReactionSendJob extends BaseJob {
                                                 boolean remove)
       throws NoSuchMessageException
   {
-    MessageRecord message = SignalDatabase.messages().getMessageRecord(messageId.getId());
+    MessageRecord message = PirtchDatabase.messages().getMessageRecord(messageId.getId());
 
-    RecipientId conversationRecipientId = SignalDatabase.threads().getRecipientIdForThreadId(message.getThreadId());
+    RecipientId conversationRecipientId = PirtchDatabase.threads().getRecipientIdForThreadId(message.getThreadId());
 
     if (conversationRecipientId == null) {
       throw new AssertionError("We have a message, but couldn't find the thread!");
     }
 
-    RecipientRecord conversationRecipient = SignalDatabase.recipients().getRecord(conversationRecipientId);
+    RecipientRecord conversationRecipient = PirtchDatabase.recipients().getRecord(conversationRecipientId);
 
-    List<RecipientId> recipients = conversationRecipient.getGroupId() != null ? RecipientUtil.getEligibleForSending(Recipient.resolvedList(SignalDatabase.groups().getGroupMemberIds(conversationRecipient.getGroupId(), GroupTable.MemberSet.FULL_MEMBERS_EXCLUDING_SELF)))
+    List<RecipientId> recipients = conversationRecipient.getGroupId() != null ? RecipientUtil.getEligibleForSending(Recipient.resolvedList(PirtchDatabase.groups().getGroupMemberIds(conversationRecipient.getGroupId(), GroupTable.MemberSet.FULL_MEMBERS_EXCLUDING_SELF)))
                                                                                             .stream()
                                                                                             .map(Recipient::getId)
                                                                                             .collect(Collectors.toList())
@@ -141,13 +141,13 @@ public class ReactionSendJob extends BaseJob {
       throw new NotPushRegisteredException();
     }
 
-    ReactionTable reactionTable = SignalDatabase.reactions();
-    MessageRecord message       = SignalDatabase.messages().getMessageRecord(messageId.getId());
+    ReactionTable reactionTable = PirtchDatabase.reactions();
+    MessageRecord message       = PirtchDatabase.messages().getMessageRecord(messageId.getId());
 
     Recipient targetAuthor        = message.getFromRecipient();
     long      targetSentTimestamp = message.getDateSent();
 
-    if (targetAuthor.getId().equals(SignalStore.releaseChannel().getReleaseChannelRecipientId())) {
+    if (targetAuthor.getId().equals(PirtchStore.releaseChannel().getReleaseChannelRecipientId())) {
       return;
     }
 
@@ -161,20 +161,20 @@ public class ReactionSendJob extends BaseJob {
       return;
     }
 
-    RecipientId conversationRecipientId = SignalDatabase.threads().getRecipientIdForThreadId(message.getThreadId());
+    RecipientId conversationRecipientId = PirtchDatabase.threads().getRecipientIdForThreadId(message.getThreadId());
 
     if (conversationRecipientId == null) {
       throw new AssertionError("We have a message, but couldn't find the thread!");
     }
 
-    RecipientRecord conversationRecipient = SignalDatabase.recipients().getRecord(conversationRecipientId);
+    RecipientRecord conversationRecipient = PirtchDatabase.recipients().getRecord(conversationRecipientId);
 
     if (conversationRecipient.getGroupId() != null && (conversationRecipient.getGroupId().isV1() || conversationRecipient.getGroupId().isMms())) {
       Log.w(TAG, "Cannot send reactions to legacy groups.");
       return;
     }
 
-    if (conversationRecipient.getGroupId() != null && conversationRecipient.getGroupId().isV2() && !SignalDatabase.groups().isActive(conversationRecipient.getGroupId())) {
+    if (conversationRecipient.getGroupId() != null && conversationRecipient.getGroupId().isV2() && !PirtchDatabase.groups().isActive(conversationRecipient.getGroupId())) {
       Log.w(TAG, "Cannot send reactions to terminated or inactive groups.");
       return;
     }
@@ -217,7 +217,7 @@ public class ReactionSendJob extends BaseJob {
 
     Log.w(TAG, "Failed to send the reaction to all recipients!");
 
-    ReactionTable reactionTable = SignalDatabase.reactions();
+    ReactionTable reactionTable = PirtchDatabase.reactions();
 
     if (remove && !reactionTable.hasReaction(messageId, reaction)) {
       Log.w(TAG, "Reaction removal failed, so adding the reaction back.");
@@ -233,7 +233,7 @@ public class ReactionSendJob extends BaseJob {
   private @NonNull List<Recipient> deliver(@NonNull RecipientRecord conversationRecipient, @NonNull List<Recipient> destinations, @NonNull Recipient targetAuthor, long targetSentTimestamp)
       throws IOException, UntrustedIdentityException, NoSessionException, UndeliverableMessageException
   {
-    SignalServiceDataMessage.Builder dataMessageBuilder = SignalServiceDataMessage.newBuilder()
+    PirtchServiceDataMessage.Builder dataMessageBuilder = PirtchServiceDataMessage.newBuilder()
                                                                                   .withTimestamp(System.currentTimeMillis())
                                                                                   .withReaction(buildReaction(reaction, remove, targetAuthor, targetSentTimestamp));
 
@@ -241,7 +241,7 @@ public class ReactionSendJob extends BaseJob {
       GroupUtil.setDataMessageGroupContext(context, dataMessageBuilder, conversationRecipient.getGroupId().requirePush());
     }
 
-    SignalServiceDataMessage dataMessage         = dataMessageBuilder.build();
+    PirtchServiceDataMessage dataMessage         = dataMessageBuilder.build();
     List<Recipient>          nonSelfDestinations = destinations.stream().filter(r -> !r.isSelf()).collect(Collectors.toList());
     boolean                  includesSelf        = nonSelfDestinations.size() != destinations.size();
     List<SendMessageResult>  results             = GroupSendUtil.sendResendableDataMessage(context,
@@ -258,24 +258,24 @@ public class ReactionSendJob extends BaseJob {
                                                                                            null);
 
     if (includesSelf) {
-      results.add(AppDependencies.getSignalServiceMessageSender().sendSyncMessage(dataMessage));
+      results.add(AppDependencies.getPirtchServiceMessageSender().sendSyncMessage(dataMessage));
     }
 
     GroupSendJobHelper.SendResult groupResult = GroupSendJobHelper.getCompletedSends(destinations, results);
 
     for (RecipientId unregistered : groupResult.unregistered) {
-      SignalDatabase.recipients().markUnregistered(unregistered);
+      PirtchDatabase.recipients().markUnregistered(unregistered);
     }
 
     return groupResult.completed;
   }
 
-  private static SignalServiceDataMessage.Reaction buildReaction(@NonNull ReactionRecord reaction,
+  private static PirtchServiceDataMessage.Reaction buildReaction(@NonNull ReactionRecord reaction,
                                                                  boolean remove,
                                                                  @NonNull Recipient targetAuthor,
                                                                  long targetSentTimestamp)
   {
-    return new SignalServiceDataMessage.Reaction(reaction.getEmoji(),
+    return new PirtchServiceDataMessage.Reaction(reaction.getEmoji(),
                                                  remove,
                                                  targetAuthor.requireServiceId(),
                                                  targetSentTimestamp);

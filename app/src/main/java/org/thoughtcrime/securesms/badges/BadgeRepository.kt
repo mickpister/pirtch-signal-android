@@ -3,17 +3,17 @@ package org.thoughtcrime.securesms.badges
 import androidx.annotation.WorkerThread
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
-import org.signal.core.models.badges.Badge
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.logging.Log
-import org.signal.network.NetworkResult
+import org.pirtch.core.models.badges.Badge
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.NetworkResult
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.RecipientTable
-import org.thoughtcrime.securesms.database.SignalDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.MultiDeviceProfileContentUpdateJob
 import org.thoughtcrime.securesms.jobs.RefreshOwnProfileJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
 import org.thoughtcrime.securesms.util.ProfileUtil
@@ -36,12 +36,12 @@ object BadgeRepository {
   ): NetworkResult<List<Badge>> {
     Log.d(TAG, "[setVisibilityForAllBadgesSync] Setting badge visibility...", true)
 
-    val recipientTable: RecipientTable = SignalDatabase.recipients
+    val recipientTable: RecipientTable = PirtchDatabase.recipients
     val badges = selfBadges.map { it.copy(visible = displayBadgesOnProfile) }
 
     Log.d(TAG, "[setVisibilityForAllBadgesSync] Uploading profile...", true)
     return uploadProfile(badges).map {
-      SignalStore.inAppPayments.setDisplayBadgesOnProfile(displayBadgesOnProfile)
+      PirtchStore.inAppPayments.setDisplayBadgesOnProfile(displayBadgesOnProfile)
       recipientTable.markNeedsSync(Recipient.self().id)
 
       Log.d(TAG, "[setVisibilityForAllBadgesSync] Requesting data change sync...", true)
@@ -54,7 +54,7 @@ object BadgeRepository {
   suspend fun setVisibilityForAllBadges(
     displayBadgesOnProfile: Boolean,
     selfBadges: List<Badge> = Recipient.self().badges
-  ): NetworkResult<Unit> = withContext(SignalDispatchers.IO) {
+  ): NetworkResult<Unit> = withContext(PirtchDispatchers.IO) {
     setVisibilityForAllBadgesSync(displayBadgesOnProfile, selfBadges).map {
       Log.d(TAG, "[setVisibilityForAllBadges] Enqueueing profile refresh...", true)
       AppDependencies.jobManager
@@ -64,7 +64,7 @@ object BadgeRepository {
     }
   }
 
-  suspend fun setFeaturedBadge(featuredBadge: Badge): NetworkResult<Unit> = withContext(SignalDispatchers.IO) {
+  suspend fun setFeaturedBadge(featuredBadge: Badge): NetworkResult<Unit> = withContext(PirtchDispatchers.IO) {
     val badges = Recipient.self().badges
     val reOrderedBadges = listOf(featuredBadge.copy(visible = true)) + (badges.filterNot { it.id == featuredBadge.id })
 
@@ -82,7 +82,7 @@ object BadgeRepository {
    * Applies the badge toggle shown after a donation. Runs outside of any UI scope so that it completes after the sheet is gone.
    */
   fun commitDonationBadgeToggle(toggle: DonationBadgeToggle, badge: Badge, isChecked: Boolean) {
-    SignalExecutors.UNBOUNDED.execute {
+    PirtchExecutors.UNBOUNDED.execute {
       when (toggle) {
         DonationBadgeToggle.DISPLAY_ON_PROFILE -> {
           val result = runBlocking { setVisibilityForAllBadges(isChecked) }

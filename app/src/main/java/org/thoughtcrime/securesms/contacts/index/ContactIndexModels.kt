@@ -5,19 +5,19 @@
 
 package org.thoughtcrime.securesms.contacts.index
 
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 
 /**
  * Which sources a row came from, which is what decides the badges and actions the row offers.
  */
 enum class ContactIndexType(val id: Int) {
-  /** In the address book, not a registered Signal user. Can be invited. */
+  /** In the address book, not a registered Pirtch user. Can be invited. */
   SYSTEM_ONLY(0),
 
-  /** A Signal recipient with no address book entry. Has no contact detail to share beyond a name. */
-  SIGNAL_ONLY(1),
+  /** A Pirtch recipient with no address book entry. Has no contact detail to share beyond a name. */
+  PIRTCH_ONLY(1),
 
-  /** In the address book and on Signal. */
+  /** In the address book and on Pirtch. */
   BOTH(2);
 
   companion object {
@@ -63,8 +63,8 @@ data class ContactIndexRecord(
   /** Not stored in the index. Filled in per page, since profile photos change independently of it. */
   val hasProfilePhoto: Boolean = false
 ) {
-  val isOnSignal: Boolean
-    get() = type == ContactIndexType.SIGNAL_ONLY || type == ContactIndexType.BOTH
+  val isOnPirtch: Boolean
+    get() = type == ContactIndexType.PIRTCH_ONLY || type == ContactIndexType.BOTH
 
   val isInAddressBook: Boolean
     get() = type == ContactIndexType.SYSTEM_ONLY || type == ContactIndexType.BOTH
@@ -81,10 +81,10 @@ sealed interface ContactIndexBuildResult {
   data class Success(val count: Int) : ContactIndexBuildResult
 
   /**
-   * Built from Signal recipients alone. Not a failure, since the design shows Signal connections
+   * Built from Pirtch recipients alone. Not a failure, since the design shows Pirtch connections
    * whether or not we can read the address book.
    */
-  data class SignalOnly(val count: Int) : ContactIndexBuildResult
+  data class PirtchOnly(val count: Int) : ContactIndexBuildResult
 
   /** Not enough free space to hold the index, so there is nothing to show. */
   data object OutOfSpace : ContactIndexBuildResult

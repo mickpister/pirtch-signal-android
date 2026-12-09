@@ -16,15 +16,15 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import org.signal.core.ui.util.SpanUtil
-import org.signal.core.util.logging.Log
+import org.pirtch.core.ui.util.SpanUtil
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.R
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.messagerequests.MessageRequestState
 import org.thoughtcrime.securesms.messagerequests.MessageRequestsBottomView
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.visible
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * A one-stop-view for all your conversation input disabled needs.
@@ -53,7 +53,7 @@ class DisabledInputView @JvmOverloads constructor(
   private var terminatedGroup: View? = null
   private var requestingGroup: View? = null
   private var announcementGroupOnly: TextView? = null
-  private var inviteToSignal: View? = null
+  private var inviteToPirtch: View? = null
   private var incognitoView: View? = null
 
   private var currentView: View? = null
@@ -72,20 +72,20 @@ class DisabledInputView @JvmOverloads constructor(
 
         when {
           clientExpired -> {
-            message.setText(R.string.ExpiredBuildReminder_this_version_of_signal_has_expired)
+            message.setText(R.string.ExpiredBuildReminder_this_version_of_pirtch_has_expired)
             actionButton.setText(R.string.ConversationFragment__update_build)
             actionButton.setOnClickListener { listener?.onUpdateAppClicked() }
           }
 
-          unauthorized && SignalStore.account.isLinkedDevice -> {
+          unauthorized && PirtchStore.account.isLinkedDevice -> {
             message.setText(R.string.UnauthorizedReminder_this_device_is_no_longer_linked_relink_to_continue_messaging)
-            actionButton.setText(R.string.ConversationFragment__relink_signal)
+            actionButton.setText(R.string.ConversationFragment__relink_pirtch)
             actionButton.setOnClickListener { listener?.onReLinkDeviceClicked() }
           }
 
           else -> {
-            message.setText(R.string.UnauthorizedReminder_this_is_likely_because_you_registered_your_phone_number_with_Signal_on_a_different_device)
-            actionButton.setText(R.string.ConversationFragment__reregister_signal)
+            message.setText(R.string.UnauthorizedReminder_this_is_likely_because_you_registered_your_phone_number_with_Pirtch_on_a_different_device)
+            actionButton.setText(R.string.ConversationFragment__reregister_pirtch)
             actionButton.setOnClickListener { listener?.onReRegisterClicked() }
           }
         }
@@ -111,11 +111,11 @@ class DisabledInputView @JvmOverloads constructor(
         setAcceptOnClickListener {
           Log.i(TAG, "[message-request] Accept tapped. isIndividual: ${messageRequestState.isIndividual}, isGroupV2Add: ${messageRequestState.isGroupV2Add}, listener present: ${listener != null}")
           if (messageRequestState.isIndividual) {
-            val signalWillNever = context.getString(R.string.MessageRequestBottomView_signal_will_never)
-            val body = context.getString(R.string.MessageRequestBottomView_accept_request_body, signalWillNever)
+            val pirtchWillNever = context.getString(R.string.MessageRequestBottomView_pirtch_will_never)
+            val body = context.getString(R.string.MessageRequestBottomView_accept_request_body, pirtchWillNever)
             MaterialAlertDialogBuilder(context)
               .setTitle(R.string.MessageRequestBottomView_accept_request)
-              .setMessage(SpanUtil.boldSubstring(body, signalWillNever))
+              .setMessage(SpanUtil.boldSubstring(body, pirtchWillNever))
               .setCancelable(false)
               .setPositiveButton(R.string.MessageRequestBottomView_accept) { _, _ ->
                 Log.i(TAG, "[message-request] Individual request confirmed. listener present: ${listener != null}")
@@ -201,24 +201,24 @@ class DisabledInputView @JvmOverloads constructor(
     )
   }
 
-  fun showAsInviteToSignal(context: Context, recipient: Recipient, threadContainsSms: Boolean) {
-    inviteToSignal = show(
-      existingView = inviteToSignal,
+  fun showAsInviteToPirtch(context: Context, recipient: Recipient, threadContainsSms: Boolean) {
+    inviteToPirtch = show(
+      existingView = inviteToPirtch,
       create = { inflater.inflate(R.layout.conversation_activity_sms_export_stub, this, false) },
       bind = {
         findViewById<TextView>(R.id.export_sms_message).text = if (recipient.isMmsGroup) {
           context.getString(R.string.ConversationActivity__sms_messaging_is_no_longer_supported)
         } else if (threadContainsSms) {
-          context.getString(R.string.ConversationActivity__sms_messaging_is_no_longer_supported_in_signal_invite_s_to_to_signal_to_keep_the_conversation_here, recipient.getDisplayName(context))
+          context.getString(R.string.ConversationActivity__sms_messaging_is_no_longer_supported_in_pirtch_invite_s_to_to_pirtch_to_keep_the_conversation_here, recipient.getDisplayName(context))
         } else if (recipient.hasAci) {
-          context.getString(R.string.ConversationActivity__this_person_is_no_longer_using_signal)
+          context.getString(R.string.ConversationActivity__this_person_is_no_longer_using_pirtch)
         } else {
-          context.getString(R.string.ConversationActivity__this_person_is_not_using_signal)
+          context.getString(R.string.ConversationActivity__this_person_is_not_using_pirtch)
         }
 
         findViewById<MaterialButton>(R.id.export_sms_button).apply {
-          setText(R.string.ConversationActivity__invite_to_signal)
-          setOnClickListener { listener?.onInviteToSignal(recipient) }
+          setText(R.string.ConversationActivity__invite_to_pirtch)
+          setOnClickListener { listener?.onInviteToPirtch(recipient) }
           visible = !recipient.isMmsGroup
         }
       }
@@ -226,7 +226,7 @@ class DisabledInputView @JvmOverloads constructor(
   }
 
   fun setWallpaperEnabled(wallpaperEnabled: Boolean) {
-    color = ContextCompat.getColor(context, if (wallpaperEnabled) R.color.wallpaper_bubble_color else CoreUiR.color.signal_colorBackground)
+    color = ContextCompat.getColor(context, if (wallpaperEnabled) R.color.wallpaper_bubble_color else CoreUiR.color.pirtch_colorBackground)
     setBackgroundColor(color)
   }
 
@@ -295,7 +295,7 @@ class DisabledInputView @JvmOverloads constructor(
     fun onDeleteClicked()
     fun onBlockClicked()
     fun onUnblockClicked()
-    fun onInviteToSignal(recipient: Recipient)
+    fun onInviteToPirtch(recipient: Recipient)
     fun onReportSpamClicked()
   }
 }

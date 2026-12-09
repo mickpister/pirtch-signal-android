@@ -12,7 +12,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Removes the UNIQUE constraint from kyber_prekey_id field
  */
 @Suppress("ClassName")
-object V294_RemoveLastResortKeyTupleColumnConstraintMigration : SignalDatabaseMigration {
+object V294_RemoveLastResortKeyTupleColumnConstraintMigration : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("DROP TABLE IF EXISTS last_resort_key_tuple")
 

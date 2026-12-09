@@ -12,8 +12,8 @@
         android:alpha="1"
         android:gravity="center"
         android:maxLines="1"
-        android:textAppearance="@style/TextAppearance.Signal.Body2"
-        android:textColor="@color/signal_text_secondary"
+        android:textAppearance="@style/TextAppearance.Pirtch.Body2"
+        android:textColor="@color/pirtch_text_secondary"
         tools:text="Media" />
 
     <TextView
@@ -24,8 +24,8 @@
         android:fontFamily="sans-serif-medium"
         android:gravity="center"
         android:maxLines="1"
-        android:textAppearance="@style/TextAppearance.Signal.Body2"
-        android:textColor="@color/signal_text_primary"
+        android:textAppearance="@style/TextAppearance.Pirtch.Body2"
+        android:textColor="@color/pirtch_text_primary"
         tools:text="Media" />
 
 </org.thoughtcrime.securesms.components.BoldSelectionTabItem>

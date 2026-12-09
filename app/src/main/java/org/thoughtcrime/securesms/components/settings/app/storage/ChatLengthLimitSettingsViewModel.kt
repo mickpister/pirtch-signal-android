@@ -9,16 +9,16 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import org.signal.appsettings.managestorage.ChatLengthLimitSettingsEvent
-import org.signal.appsettings.managestorage.ChatLengthLimitSettingsState
-import org.signal.appsettings.managestorage.ChatLengthLimitSettingsState.Dialog
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.navigateBack
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.logging.Log
+import org.pirtch.appsettings.managestorage.ChatLengthLimitSettingsEvent
+import org.pirtch.appsettings.managestorage.ChatLengthLimitSettingsState
+import org.pirtch.appsettings.managestorage.ChatLengthLimitSettingsState.Dialog
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.logging.Log
 
 /**
- * Drives [org.signal.appsettings.managestorage.ChatLengthLimitSettingsScreen].
+ * Drives [org.pirtch.appsettings.managestorage.ChatLengthLimitSettingsScreen].
  */
 class ChatLengthLimitSettingsViewModel(
   private val parentEventEmitter: (AppSettingsNavigationEvent) -> Unit,

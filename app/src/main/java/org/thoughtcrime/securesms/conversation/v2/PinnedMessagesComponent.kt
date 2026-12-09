@@ -45,12 +45,12 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import org.signal.core.ui.compose.DropdownMenus
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.ui.fonts.SignalSymbols
-import org.signal.core.ui.fonts.SignalSymbols.getSpannedString
-import org.signal.glide.compose.GlideImage
-import org.signal.glide.decryptableuri.DecryptableUri
+import org.pirtch.core.ui.compose.DropdownMenus
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.ui.fonts.PirtchSymbols
+import org.pirtch.core.ui.fonts.PirtchSymbols.getSpannedString
+import org.pirtch.glide.compose.GlideImage
+import org.pirtch.glide.decryptableuri.DecryptableUri
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.emoji.EmojiTextView
 import org.thoughtcrime.securesms.contactshare.ContactUtil
@@ -66,7 +66,7 @@ import org.thoughtcrime.securesms.util.hasSharedContact
 import org.thoughtcrime.securesms.util.hasSticker
 import org.thoughtcrime.securesms.util.isPoll
 import org.thoughtcrime.securesms.util.isViewOnceMessage
-import org.whispersystems.signalservice.api.payments.FormatterOptions
+import org.whispersystems.pirtchservice.api.payments.FormatterOptions
 import kotlin.jvm.optionals.getOrDefault
 
 /**
@@ -100,7 +100,7 @@ fun PinnedMessagesBanner(
       verticalAlignment = Alignment.CenterVertically,
       modifier = Modifier
         .fillMaxWidth()
-        .background(if (hasWallpaper) colorResource(R.color.conversation_toolbar_color_wallpaper_scrolled) else SignalTheme.colors.colorSurface2)
+        .background(if (hasWallpaper) colorResource(R.color.conversation_toolbar_color_wallpaper_scrolled) else PirtchTheme.colors.colorSurface2)
         .clickable {
           index = (index + 1) % messages.size
           onGoToMessage(message.id)
@@ -131,7 +131,7 @@ fun PinnedMessagesBanner(
               },
               indication = null,
               interactionSource = remember { MutableInteractionSource() },
-              onClickLabel = stringResource(R.string.SignalCheckbox_accessibility_on_click_label),
+              onClickLabel = stringResource(R.string.PirtchCheckbox_accessibility_on_click_label),
               enabled = true
             )
             .padding(vertical = 7.dp)
@@ -167,7 +167,7 @@ fun PinnedMessagesBanner(
 
             val displayBody = if (glyph != null) {
               SpannableStringBuilder()
-                .append(getSpannedString(LocalContext.current, SignalSymbols.Weight.REGULAR, glyph, -1))
+                .append(getSpannedString(LocalContext.current, PirtchSymbols.Weight.REGULAR, glyph, -1))
                 .append(" ")
                 .append(body)
             } else {
@@ -237,7 +237,7 @@ fun Heading(selectedIndex: Int, size: Int) {
               } else if (DynamicTheme.isDarkTheme(LocalContext.current)) {
                 MaterialTheme.colorScheme.secondaryContainer
               } else {
-                SignalTheme.colors.colorTransparentInverse2
+                PirtchTheme.colors.colorTransparentInverse2
               },
               shape = RoundedCornerShape(16.dp)
             )
@@ -251,26 +251,26 @@ fun Heading(selectedIndex: Int, size: Int) {
  * Given the type of message, returns the associated glyph, body, and whether or not a thumbnail should be rendered with it
  */
 @Composable
-fun getMessageMetadata(conversationMessage: ConversationMessage): Triple<SignalSymbols.Glyph?, SpannableString, Boolean> {
+fun getMessageMetadata(conversationMessage: ConversationMessage): Triple<PirtchSymbols.Glyph?, SpannableString, Boolean> {
   val context = LocalContext.current
   val message = conversationMessage.messageRecord as MmsMessageRecord
   val slide = message.slideDeck.firstSlide
   return if (slide is StickerSlide) {
-    Triple(SignalSymbols.Glyph.STICKER, SpannableString(stringResource(R.string.PinnedMessage__sticker)), false)
+    Triple(PirtchSymbols.Glyph.STICKER, SpannableString(stringResource(R.string.PinnedMessage__sticker)), false)
   } else if (slide is AudioSlide) {
-    Triple(SignalSymbols.Glyph.AUDIO, SpannableString(stringResource(R.string.PinnedMessage__voice)), false)
+    Triple(PirtchSymbols.Glyph.AUDIO, SpannableString(stringResource(R.string.PinnedMessage__voice)), false)
   } else if (slide is DocumentSlide) {
-    Triple(SignalSymbols.Glyph.FILE, SpannableString(slide.fileName.getOrDefault(stringResource(R.string.DocumentView_unnamed_file))), false)
+    Triple(PirtchSymbols.Glyph.FILE, SpannableString(slide.fileName.getOrDefault(stringResource(R.string.DocumentView_unnamed_file))), false)
   } else if (message.isViewOnceMessage()) {
-    Triple(SignalSymbols.Glyph.VIEW_ONCE, SpannableString(stringResource(R.string.PinnedMessage__view_once)), false)
+    Triple(PirtchSymbols.Glyph.VIEW_ONCE, SpannableString(stringResource(R.string.PinnedMessage__view_once)), false)
   } else if (message.isPoll()) {
-    Triple(SignalSymbols.Glyph.POLL, SpannableString(stringResource(R.string.Poll__poll_question, message.body)), false)
+    Triple(PirtchSymbols.Glyph.POLL, SpannableString(stringResource(R.string.Poll__poll_question, message.body)), false)
   } else if (message.hasSharedContact()) {
-    Triple(SignalSymbols.Glyph.PERSON_CIRCLE, SpannableString(ContactUtil.getDisplayName(message.sharedContacts.first())), false)
+    Triple(PirtchSymbols.Glyph.PERSON_CIRCLE, SpannableString(ContactUtil.getDisplayName(message.sharedContacts.first())), false)
   } else if (message.isPaymentNotification && message.payment != null) {
-    Triple(SignalSymbols.Glyph.CREDIT_CARD, SpannableString(message.payment!!.amount.toString(FormatterOptions.defaults())), false)
+    Triple(PirtchSymbols.Glyph.CREDIT_CARD, SpannableString(message.payment!!.amount.toString(FormatterOptions.defaults())), false)
   } else if (slide?.isVideoGif == true) {
-    Triple(SignalSymbols.Glyph.GIF_RECTANGLE, SpannableString(stringResource(R.string.PinnedMessage__gif)), false)
+    Triple(PirtchSymbols.Glyph.GIF_RECTANGLE, SpannableString(stringResource(R.string.PinnedMessage__gif)), false)
   } else if (slide is ImageSlide && message.body.isEmpty()) {
     Triple(null, SpannableString(stringResource(R.string.PinnedMessage__photo)), true)
   } else if (slide is VideoSlide && message.body.isEmpty()) {

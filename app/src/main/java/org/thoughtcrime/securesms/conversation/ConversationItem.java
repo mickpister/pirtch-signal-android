@@ -68,19 +68,19 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.common.collect.Sets;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.ui.fonts.SignalSymbols;
-import org.signal.core.ui.util.ThemeUtil;
-import org.signal.core.ui.view.Stub;
-import org.signal.core.util.BidiUtil;
-import org.signal.core.util.DimensionUnit;
-import org.signal.core.util.StringUtil;
-import org.signal.core.util.Util;
-import org.signal.core.util.eventbus.EventBus;
-import org.signal.core.util.eventbus.RestartableSubscription;
-import org.signal.core.util.eventbus.ThreadMode;
-import org.signal.core.util.logging.Log;
-import org.signal.remoteconfig.RemoteConfig;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.ui.fonts.PirtchSymbols;
+import org.pirtch.core.ui.util.ThemeUtil;
+import org.pirtch.core.ui.view.Stub;
+import org.pirtch.core.util.BidiUtil;
+import org.pirtch.core.util.DimensionUnit;
+import org.pirtch.core.util.StringUtil;
+import org.pirtch.core.util.Util;
+import org.pirtch.core.util.eventbus.EventBus;
+import org.pirtch.core.util.eventbus.RestartableSubscription;
+import org.pirtch.core.util.eventbus.ThreadMode;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.remoteconfig.RemoteConfig;
 import org.signal.ringrtc.CallLinkRootKey;
 import org.thoughtcrime.securesms.BindableConversationItem;
 import org.thoughtcrime.securesms.R;
@@ -125,7 +125,7 @@ import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.events.PartProgressEvent;
 import org.thoughtcrime.securesms.giph.mp4.GiphyMp4PlaybackPolicy;
 import org.thoughtcrime.securesms.jobs.AttachmentDownloadJob;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.linkpreview.LinkPreview;
 import org.thoughtcrime.securesms.mediapreview.MediaIntentFactory;
 import org.thoughtcrime.securesms.mediapreview.MediaPreviewCache;
@@ -153,10 +153,10 @@ import org.thoughtcrime.securesms.util.PlaceholderURLSpan;
 import org.thoughtcrime.securesms.util.Projection;
 import org.thoughtcrime.securesms.util.ProjectionList;
 import org.thoughtcrime.securesms.util.SearchUtil;
-import org.signal.core.ui.util.SpanUtil;
+import org.pirtch.core.ui.util.SpanUtil;
 import org.thoughtcrime.securesms.util.UrlClickHandler;
 import org.thoughtcrime.securesms.util.VibrateUtil;
-import org.signal.core.ui.util.ViewUtil;
+import org.pirtch.core.ui.util.ViewUtil;
 import org.thoughtcrime.securesms.util.views.CachedStubInflater;
 import org.thoughtcrime.securesms.util.views.NullableStub;
 import org.thoughtcrime.securesms.video.inline.InlineVideoCell;
@@ -986,14 +986,14 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
         footer.setRevealDotColor(colorizer.getOutgoingFooterIconColor(context));
       } else if (hasWallpaper) {
         bodyBubble.getBackground().setColorFilter(getDefaultBubbleColor(true), PorterDuff.Mode.SRC_IN);
-        footer.setTextColor(ContextCompat.getColor(context, R.color.signal_text_secondary));
-        footer.setIconColor(ContextCompat.getColor(context, org.signal.core.ui.R.color.signal_colorNeutralVariantInverse));
-        footer.setRevealDotColor(ContextCompat.getColor(context, org.signal.core.ui.R.color.signal_colorNeutralVariantInverse));
+        footer.setTextColor(ContextCompat.getColor(context, R.color.pirtch_text_secondary));
+        footer.setIconColor(ContextCompat.getColor(context, org.pirtch.core.ui.R.color.pirtch_colorNeutralVariantInverse));
+        footer.setRevealDotColor(ContextCompat.getColor(context, org.pirtch.core.ui.R.color.pirtch_colorNeutralVariantInverse));
       } else {
-        bodyBubble.getBackground().setColorFilter(ContextCompat.getColor(context, R.color.signal_background_primary), PorterDuff.Mode.MULTIPLY);
-        footer.setTextColor(ContextCompat.getColor(context, R.color.signal_text_secondary));
-        footer.setIconColor(ContextCompat.getColor(context, R.color.signal_icon_tint_secondary));
-        footer.setRevealDotColor(ContextCompat.getColor(context, R.color.signal_icon_tint_secondary));
+        bodyBubble.getBackground().setColorFilter(ContextCompat.getColor(context, R.color.pirtch_background_primary), PorterDuff.Mode.MULTIPLY);
+        footer.setTextColor(ContextCompat.getColor(context, R.color.pirtch_text_secondary));
+        footer.setIconColor(ContextCompat.getColor(context, R.color.pirtch_icon_tint_secondary));
+        footer.setRevealDotColor(ContextCompat.getColor(context, R.color.pirtch_icon_tint_secondary));
       }
       footer.setOnlyShowSendingStatus(messageRecord.isRemoteDelete(), messageRecord);
     } else {
@@ -1013,9 +1013,9 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
       footer.setOnlyShowSendingStatus(false, messageRecord);
     }
 
-    outliner.setColor(ContextCompat.getColor(context, R.color.signal_text_secondary));
+    outliner.setColor(ContextCompat.getColor(context, R.color.pirtch_text_secondary));
 
-    pulseOutliner.setColor(ContextCompat.getColor(getContext(), R.color.signal_inverse_transparent));
+    pulseOutliner.setColor(ContextCompat.getColor(getContext(), R.color.pirtch_inverse_transparent));
     pulseOutliner.setStrokeWidth(ViewUtil.dpToPx(4));
 
     outliners.clear();
@@ -1049,7 +1049,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
         }
       } else {
         audioViewStub.get().setTint(getContext().getResources().getColor(R.color.conversation_item_outgoing_audio_foreground_tint));
-        audioViewStub.get().setProgressAndPlayBackgroundTint(getContext().getResources().getColor(org.signal.core.ui.R.color.signal_colorTransparent2));
+        audioViewStub.get().setProgressAndPlayBackgroundTint(getContext().getResources().getColor(org.pirtch.core.ui.R.color.pirtch_colorTransparent2));
       }
     }
   }
@@ -1194,7 +1194,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
   {
     boolean isMessageDetails = displayMode == ConversationItemDisplayMode.Detailed.INSTANCE;
 
-    bodyText.setTextSize(TypedValue.COMPLEX_UNIT_SP, SignalStore.settings().getMessageFontSize());
+    bodyText.setTextSize(TypedValue.COMPLEX_UNIT_SP, PirtchStore.settings().getMessageFontSize());
 
     bodyText.setTextIsSelectable(isMessageDetails);
     if (isMessageDetails) {
@@ -1222,7 +1222,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
       SpannableString italics        = new SpannableString(deletedMessage);
       italics.setSpan(new StyleSpan(android.graphics.Typeface.ITALIC), 0, deletedMessage.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
       int textColor = messageRecord.isOutgoing() && hasWallpaper ? colorizer.getOutgoingDeleteTextColor(context)
-                                                                 : ContextCompat.getColor(context, R.color.signal_text_primary);
+                                                                 : ContextCompat.getColor(context, R.color.pirtch_text_primary);
       italics.setSpan(new ForegroundColorSpan(textColor),
                       0,
                       deletedMessage.length(),
@@ -1255,7 +1255,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
       if (messageRecord.isOutgoing()) {
         bodyText.setMentionBackgroundTint(ContextCompat.getColor(context, R.color.transparent_black_25));
       } else {
-        bodyText.setMentionBackgroundTint(ContextCompat.getColor(context, ThemeUtil.isDarkTheme(context) ? org.signal.core.ui.R.color.core_grey_60 : org.signal.core.ui.R.color.core_grey_20));
+        bodyText.setMentionBackgroundTint(ContextCompat.getColor(context, ThemeUtil.isDarkTheme(context) ? org.pirtch.core.ui.R.color.core_grey_60 : org.pirtch.core.ui.R.color.core_grey_20));
       }
 
       if (isContentCondensed()) {
@@ -1286,7 +1286,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
     boolean isAdminDelete = !message.getDeletedByRecipient().equals(message.getMessageRecord().getFromRecipient());
     boolean useOutgoing   = message.getMessageRecord().isOutgoing() && hasWallpaper;
     int     textColor     = useOutgoing ? colorizer.getOutgoingDeleteTextColor(context)
-                                        : ContextCompat.getColor(context, org.signal.core.ui.R.color.signal_colorOnSurfaceVariant);
+                                        : ContextCompat.getColor(context, org.pirtch.core.ui.R.color.pirtch_colorOnSurfaceVariant);
     int     nameColor     = useOutgoing ? colorizer.getOutgoingDeleteNameColor(context)
                                         : colorizer.getIncomingGroupSenderColor(getContext(), message.getDeletedByRecipient());
     CharSequence body;
@@ -1312,7 +1312,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
     }
 
     return new SpannableStringBuilder()
-              .append(SpanUtil.color(textColor, SignalSymbols.getSpannedString(getContext(), SignalSymbols.Weight.REGULAR, SignalSymbols.Glyph.X_CIRCLE, -1)))
+              .append(SpanUtil.color(textColor, PirtchSymbols.getSpannedString(getContext(), PirtchSymbols.Weight.REGULAR, PirtchSymbols.Glyph.X_CIRCLE, -1)))
               .append(" ")
               .append(body);
   }
@@ -1714,8 +1714,8 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
 
     linkPreviewActionStub.setVisibility(View.VISIBLE);
     button.setText(label);
-    button.setTextColor(ContextCompat.getColor(context, messageRecord.isOutgoing() ? org.signal.core.ui.R.color.signal_light_colorOnPrimary : org.signal.core.ui.R.color.signal_colorOnPrimaryContainer));
-    button.setBackgroundColor(ContextCompat.getColor(context, messageRecord.isOutgoing() ? org.signal.core.ui.R.color.signal_light_colorTransparent2 : org.signal.core.ui.R.color.signal_colorOnPrimary));
+    button.setTextColor(ContextCompat.getColor(context, messageRecord.isOutgoing() ? org.pirtch.core.ui.R.color.pirtch_light_colorOnPrimary : org.pirtch.core.ui.R.color.pirtch_colorOnPrimaryContainer));
+    button.setBackgroundColor(ContextCompat.getColor(context, messageRecord.isOutgoing() ? org.pirtch.core.ui.R.color.pirtch_light_colorTransparent2 : org.pirtch.core.ui.R.color.pirtch_colorOnPrimary));
     button.setOnClickListener(onClickListener);
   }
 
@@ -1842,7 +1842,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
         int end   = messageBody.getSpanEnd(placeholder);
         URLSpan span = new InterceptableLongClickCopyLinkSpan(placeholder.getValue(),
                                                               urlClickListener,
-                                                              ContextCompat.getColor(getContext(), isReleaseNotes ? R.color.release_notes_bubble_text : org.signal.core.ui.R.color.signal_accent_primary),
+                                                              ContextCompat.getColor(getContext(), isReleaseNotes ? R.color.release_notes_bubble_text : org.pirtch.core.ui.R.color.pirtch_accent_primary),
                                                               isReleaseNotes);
 
         messageBody.setSpan(span, start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -1927,7 +1927,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
 
       quoteView.setWallpaperEnabled(hasWallpaper);
       quoteView.setVisibility(View.VISIBLE);
-      quoteView.setTextSize(TypedValue.COMPLEX_UNIT_SP, SignalStore.settings().getMessageQuoteFontSize(context));
+      quoteView.setTextSize(TypedValue.COMPLEX_UNIT_SP, PirtchStore.settings().getMessageQuoteFontSize(context));
       quoteView.getLayoutParams().width = ViewGroup.LayoutParams.WRAP_CONTENT;
 
       quoteView.setOnClickListener(view -> {
@@ -2061,9 +2061,9 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
         }
       } else if (hasNoBubble(messageRecord)) {
         activeFooter.disableBubbleBackground();
-        activeFooter.setTextColor(ContextCompat.getColor(context, R.color.signal_text_secondary));
-        activeFooter.setIconColor(ContextCompat.getColor(context, R.color.signal_icon_tint_secondary));
-        activeFooter.setRevealDotColor(ContextCompat.getColor(context, R.color.signal_icon_tint_secondary));
+        activeFooter.setTextColor(ContextCompat.getColor(context, R.color.pirtch_text_secondary));
+        activeFooter.setIconColor(ContextCompat.getColor(context, R.color.pirtch_icon_tint_secondary));
+        activeFooter.setRevealDotColor(ContextCompat.getColor(context, R.color.pirtch_icon_tint_secondary));
       } else {
         activeFooter.disableBubbleBackground();
       }
@@ -2073,7 +2073,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
   private void setStoryReactionLabel(@NonNull MessageRecord record) {
     if (isStoryReaction(record) && !record.isRemoteDelete()) {
       storyReactionLabelWrapper.setVisibility(View.VISIBLE);
-      storyReactionLabel.setTextColor(record.isOutgoing() ? colorizer.getOutgoingBodyTextColor(context) : ContextCompat.getColor(context, R.color.signal_text_primary));
+      storyReactionLabel.setTextColor(record.isOutgoing() ? colorizer.getOutgoingBodyTextColor(context) : ContextCompat.getColor(context, R.color.pirtch_text_primary));
       storyReactionLabel.setText(getStoryReactionLabelText(messageRecord));
     } else if (storyReactionLabelWrapper != null) {
       storyReactionLabelWrapper.setVisibility(View.GONE);
@@ -2157,7 +2157,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
   private boolean shouldInterceptClicks(MessageRecord messageRecord) {
     return batchSelected.isEmpty() &&
            ((messageRecord.isFailed() && !messageRecord.isMmsNotification()) ||
-            (messageRecord.isRateLimited() && SignalStore.rateLimit().needsRecaptcha()) ||
+            (messageRecord.isRateLimited() && PirtchStore.rateLimit().needsRecaptcha()) ||
             messageRecord.isBundleKeyExchange());
   }
 
@@ -2990,7 +2990,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
           Log.w(TAG, "No activity existed to view the media.");
           Toast.makeText(context, R.string.ConversationItem_unable_to_open_media, Toast.LENGTH_LONG).show();
         }
-      } else if (slide.asAttachment().isMediaNoLongerAvailableForDownload() && !SignalStore.backup().backsUpMedia()) {
+      } else if (slide.asAttachment().isMediaNoLongerAvailableForDownload() && !PirtchStore.backup().backsUpMedia()) {
         Log.i(TAG, "Clicked unavailable media, attempting to display sheet.");
         if (eventListener != null) {
           eventListener.onDisplayMediaNoLongerAvailableSheet();
@@ -3102,7 +3102,7 @@ public final class ConversationItem extends RelativeLayout implements BindableCo
         if (eventListener != null) {
           eventListener.onMessageWithErrorClicked(messageRecord);
         }
-      } else if (messageRecord.isRateLimited() && SignalStore.rateLimit().needsRecaptcha()) {
+      } else if (messageRecord.isRateLimited() && PirtchStore.rateLimit().needsRecaptcha()) {
         if (eventListener != null) {
           eventListener.onMessageWithRecaptchaNeededClicked(messageRecord);
         }

@@ -16,21 +16,21 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.remoteconfig.RemoteConfig
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
-import org.signal.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.database.MessageType
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.mms.IncomingMessage
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
-import org.whispersystems.signalservice.api.crypto.EnvelopeMetadata
-import org.whispersystems.signalservice.internal.push.AttachmentPointer
-import org.whispersystems.signalservice.internal.push.Content
-import org.whispersystems.signalservice.internal.push.DataMessage
-import org.whispersystems.signalservice.internal.push.EditMessage
-import org.whispersystems.signalservice.internal.push.Envelope
+import org.whispersystems.pirtchservice.api.crypto.EnvelopeMetadata
+import org.whispersystems.pirtchservice.internal.push.AttachmentPointer
+import org.whispersystems.pirtchservice.internal.push.Content
+import org.whispersystems.pirtchservice.internal.push.DataMessage
+import org.whispersystems.pirtchservice.internal.push.EditMessage
+import org.whispersystems.pirtchservice.internal.push.Envelope
 
 /**
  * View-once messages can't be edited, so an edit must never be able to turn a regular message into one.
@@ -62,7 +62,7 @@ class EditMessageProcessorTest_viewOnce {
       receivedTimeMillis = System.currentTimeMillis(),
       body = "original message"
     )
-    SignalDatabase.messages.insertMessageInbox(message).get()
+    PirtchDatabase.messages.insertMessageInbox(message).get()
 
     EditMessageProcessor.process(
       context = ApplicationProvider.getApplicationContext(),
@@ -93,7 +93,7 @@ class EditMessageProcessorTest_viewOnce {
       batchCache = OneTimeBatchCache()
     )
 
-    val revision = SignalDatabase.messages.getMessageFor(2000, senderId)
+    val revision = PirtchDatabase.messages.getMessageFor(2000, senderId)
     assertThat(revision).isNotNull()
     assertThat(revision!!.body).isEqualTo("edited message")
     assertThat(revision.isViewOnce).isFalse()

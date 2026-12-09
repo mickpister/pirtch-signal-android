@@ -16,9 +16,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import org.signal.core.ui.compose.IconButtons
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.SignalIcons
+import org.pirtch.core.ui.compose.IconButtons
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
 import org.thoughtcrime.securesms.R
 
 /**
@@ -39,7 +39,7 @@ fun ActionModeTopBar(
     navigationIcon = {
       IconButtons.IconButton(onClick = onCloseClick) {
         Icon(
-          imageVector = SignalIcons.X.imageVector,
+          imageVector = PirtchIcons.X.imageVector,
           contentDescription = stringResource(R.string.CallScreenTopBar__go_back)
         )
       }

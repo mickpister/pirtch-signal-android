@@ -16,7 +16,7 @@
             android:layout_height="2dp"
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="16dp"
-            android:background="@color/signal_icon_tint_tab_unselected" />
+            android:background="@color/pirtch_icon_tint_tab_unselected" />
 
         <ImageView
             android:layout_width="wrap_content"
@@ -26,7 +26,7 @@
             android:src="@drawable/schedule_message_large" />
 
         <TextView
-            style="@style/Signal.Text.TitleLarge"
+            style="@style/Pirtch.Text.TitleLarge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
@@ -35,7 +35,7 @@
             android:text="@string/ScheduleMessageFTUXBottomSheet__title" />
 
         <TextView
-            style="@style/Signal.Text.BodyMedium"
+            style="@style/Pirtch.Text.BodyMedium"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
@@ -59,7 +59,7 @@
                 android:layout_marginTop="24dp"
                 android:gravity="center"
                 android:text="@string/ReenableScheduleMessagesDialogFragment_reenable_title"
-                android:textAppearance="@style/Signal.Text.TitleMedium"
+                android:textAppearance="@style/Pirtch.Text.TitleMedium"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
@@ -76,14 +76,14 @@
                     android:layout_marginStart="32dp"
                     android:layout_marginTop="24dp"
                     android:background="@drawable/circle_tintable"
-                    android:backgroundTint="@color/signal_colorSurface3"
+                    android:backgroundTint="@color/pirtch_colorSurface3"
                     android:gravity="center"
                     android:minWidth="28dp"
                     android:minHeight="28dp"
                     android:padding="4dp"
                     android:text="@string/ChooseANewDefaultSmsAppFragment__bullet_1"
-                    android:textAppearance="@style/Signal.Text.BodyMedium"
-                    android:textColor="@color/signal_colorOnSurfaceVariant"
+                    android:textAppearance="@style/Pirtch.Text.BodyMedium"
+                    android:textColor="@color/pirtch_colorOnSurfaceVariant"
                     android:textStyle="bold"
                     app:layout_constraintDimensionRatio="1:1"
                     app:layout_constraintStart_toStartOf="parent"
@@ -102,8 +102,8 @@
                     android:padding="4dp"
                     android:text="@string/BackupSchedulePermissionMegaphone__tap_the_go_to_settings_button_below"
                     android:textAlignment="viewStart"
-                    android:textAppearance="@style/Signal.Text.BodyLarge"
-                    android:textColor="@color/signal_colorOnSurfaceVariant"
+                    android:textAppearance="@style/Pirtch.Text.BodyLarge"
+                    android:textColor="@color/pirtch_colorOnSurfaceVariant"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toEndOf="@+id/bullet_1"
                     app:layout_constraintTop_toBottomOf="@id/headline"
@@ -122,14 +122,14 @@
                     android:layout_marginStart="32dp"
                     android:layout_marginTop="24dp"
                     android:background="@drawable/circle_tintable"
-                    android:backgroundTint="@color/signal_colorSurface3"
+                    android:backgroundTint="@color/pirtch_colorSurface3"
                     android:gravity="center"
                     android:minWidth="28dp"
                     android:minHeight="28dp"
                     android:padding="4dp"
                     android:text="@string/ChooseANewDefaultSmsAppFragment__bullet_2"
-                    android:textAppearance="@style/Signal.Text.BodyMedium"
-                    android:textColor="@color/signal_colorOnSurfaceVariant"
+                    android:textAppearance="@style/Pirtch.Text.BodyMedium"
+                    android:textColor="@color/pirtch_colorOnSurfaceVariant"
                     android:textStyle="bold"
                     app:layout_constraintDimensionRatio="1:1"
                     app:layout_constraintStart_toStartOf="parent"
@@ -149,8 +149,8 @@
                     android:padding="4dp"
                     android:text="@string/BackupSchedulePermissionMegaphone__turn_on_allow_settings_alarms_and_reminders"
                     android:textAlignment="viewStart"
-                    android:textAppearance="@style/Signal.Text.BodyLarge"
-                    android:textColor="@color/signal_colorOnSurfaceVariant"
+                    android:textAppearance="@style/Pirtch.Text.BodyLarge"
+                    android:textColor="@color/pirtch_colorOnSurfaceVariant"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toEndOf="@+id/bullet_2"
                     app:layout_constraintTop_toBottomOf="@id/bullet_1_barrier"
@@ -170,7 +170,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/enable_scheduled_messages_go_to_settings"
-                style="@style/Signal.Widget.Button.Large.Tonal"
+                style="@style/Pirtch.Widget.Button.Large.Tonal"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="24dp"
@@ -186,7 +186,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/okay"
-            style="@style/Signal.Widget.Button.Medium.Tonal"
+            style="@style/Pirtch.Widget.Button.Medium.Tonal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"

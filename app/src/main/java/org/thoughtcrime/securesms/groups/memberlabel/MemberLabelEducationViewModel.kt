@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.signal.core.util.concurrent.SignalDispatchers
+import org.pirtch.core.util.concurrent.PirtchDispatchers
 import org.thoughtcrime.securesms.groups.GroupId
 import org.thoughtcrime.securesms.recipients.Recipient
 
@@ -30,7 +30,7 @@ class MemberLabelEducationViewModel(
   val uiState: StateFlow<UiState> = _uiState.asStateFlow()
 
   init {
-    viewModelScope.launch(SignalDispatchers.Default) {
+    viewModelScope.launch(PirtchDispatchers.Default) {
       val self = Recipient.self()
       val selfMemberLabel = repository.getLabel(groupId, self.id)
       val selfCanSetLabel = repository.canSetLabel(groupId, self)

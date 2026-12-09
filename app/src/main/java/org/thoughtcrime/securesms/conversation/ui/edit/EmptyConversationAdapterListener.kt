@@ -8,7 +8,7 @@ package org.thoughtcrime.securesms.conversation.ui.edit
 import android.net.Uri
 import android.view.View
 import androidx.lifecycle.Observer
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.signal.ringrtc.CallLinkRootKey
 import org.thoughtcrime.securesms.components.voice.VoiceNotePlaybackState
 import org.thoughtcrime.securesms.contactshare.Contact
@@ -72,7 +72,7 @@ object EmptyConversationAdapterListener : ConversationAdapter.ItemClickListener 
   override fun onDonateClicked() = Unit
   override fun onBlockJoinRequest(recipient: Recipient) = Unit
   override fun onRecipientNameClicked(target: RecipientId) = Unit
-  override fun onInviteToSignalClicked() = Unit
+  override fun onInviteToPirtchClicked() = Unit
   override fun onActivatePaymentsClicked() = Unit
   override fun onSendPaymentClicked(recipientId: RecipientId) = Unit
   override fun onScheduledIndicatorClicked(view: View, conversationMessage: ConversationMessage) = Unit
@@ -91,7 +91,7 @@ object EmptyConversationAdapterListener : ConversationAdapter.ItemClickListener 
   override fun onPaymentTombstoneClicked() = Unit
   override fun onDisplayMediaNoLongerAvailableSheet() = Unit
   override fun onShowUnverifiedProfileSheet(forGroup: Boolean) = Unit
-  override fun onUpdateSignalClicked() = Unit
+  override fun onUpdatePirtchClicked() = Unit
   override fun onViewResultsClicked(pollId: Long) = Unit
   override fun onViewPollClicked(messageId: Long) = Unit
   override fun onToggleVote(poll: PollRecord, pollOption: PollOption, isChecked: Boolean?) = Unit

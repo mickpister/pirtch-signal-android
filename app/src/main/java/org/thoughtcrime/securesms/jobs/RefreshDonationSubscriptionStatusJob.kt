@@ -1,15 +1,15 @@
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.util.logging.Log
-import org.signal.network.exceptions.PushNetworkException
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.exceptions.PushNetworkException
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.net.NotPushRegisteredException
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.recipients.Recipient
 
 /**
@@ -56,7 +56,7 @@ class RefreshDonationSubscriptionStatusJob private constructor(parameters: Param
       throw NotPushRegisteredException()
     }
 
-    if (!SignalStore.account.isLinkedDevice) {
+    if (!PirtchStore.account.isLinkedDevice) {
       Log.i(TAG, "Not a linked device, skipping.")
       return
     }
@@ -67,13 +67,13 @@ class RefreshDonationSubscriptionStatusJob private constructor(parameters: Param
       return
     }
 
-    val activeSubscription = SignalNetwork.donationsService.getSubscription(subscriber.subscriberId).resultOrThrow
+    val activeSubscription = PirtchNetwork.donationsService.getSubscription(subscriber.subscriberId).resultOrThrow
 
     if (activeSubscription.isActive) {
       val endOfCurrentPeriod = activeSubscription.activeSubscription!!.endOfCurrentPeriod
-      if (endOfCurrentPeriod > SignalStore.inAppPayments.getLastEndOfPeriod()) {
+      if (endOfCurrentPeriod > PirtchStore.inAppPayments.getLastEndOfPeriod()) {
         Log.i(TAG, "Server reports active subscription with newer end-of-period. Updating local state.")
-        SignalStore.inAppPayments.setLastEndOfPeriod(endOfCurrentPeriod)
+        PirtchStore.inAppPayments.setLastEndOfPeriod(endOfCurrentPeriod)
       } else {
         Log.i(TAG, "Server reports active subscription but local end-of-period is already current.")
       }

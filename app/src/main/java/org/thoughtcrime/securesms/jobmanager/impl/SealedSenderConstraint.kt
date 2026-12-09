@@ -1,13 +1,13 @@
 package org.thoughtcrime.securesms.jobmanager.impl
 
 import android.app.job.JobInfo
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.signal.libsignal.metadata.certificate.SenderCertificate
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Constraint
 import org.thoughtcrime.securesms.jobmanager.ConstraintObserver
 import org.thoughtcrime.securesms.jobs.RotateCertificateJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import java.util.concurrent.TimeUnit
 
 /**
@@ -54,18 +54,18 @@ object SealedSenderConstraint : Constraint {
 
   private fun computeExpiresAt(): Long {
     return try {
-      val requiredTypes = SignalStore.phoneNumberPrivacy.requiredCertificateTypes
+      val requiredTypes = PirtchStore.phoneNumberPrivacy.requiredCertificateTypes
       var earliest = Long.MAX_VALUE
 
       for (certificateType in requiredTypes) {
-        val certificateBytes = SignalStore.certificate.getUnidentifiedAccessCertificate(certificateType) ?: return 0
+        val certificateBytes = PirtchStore.certificate.getUnidentifiedAccessCertificate(certificateType) ?: return 0
         earliest = minOf(earliest, SenderCertificate(certificateBytes).expiration)
       }
 
       if (requiredTypes.isEmpty()) {
         Long.MAX_VALUE
       } else {
-        earliest + SignalStore.misc.lastKnownServerTimeOffset
+        earliest + PirtchStore.misc.lastKnownServerTimeOffset
       }
     } catch (e: Exception) {
       Log.w(TAG, "Error reading certificate validity.", e)

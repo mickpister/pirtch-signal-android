@@ -8,8 +8,8 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.dp
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.dp
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.badges.Badges
 import org.thoughtcrime.securesms.badges.models.BadgeDisplay112
@@ -20,7 +20,7 @@ import org.thoughtcrime.securesms.components.settings.DSLSettingsText
 import org.thoughtcrime.securesms.components.settings.app.subscription.donate.gateway.GatewaySelectorBottomSheet.Companion.presentTitleAndSubtitle
 import org.thoughtcrime.securesms.components.settings.configure
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 
 /**
  * Bottom sheet for final order confirmation from PayPal
@@ -39,8 +39,8 @@ class PayPalCompleteOrderBottomSheet : DSLSettingsBottomSheetFragment() {
     PayPalCompleteOrderPaymentItem.register(adapter)
 
     lifecycleScope.launch {
-      val inAppPayment = withContext(SignalDispatchers.Default) {
-        SignalDatabase.inAppPayments.getById(args.inAppPaymentId)!!
+      val inAppPayment = withContext(PirtchDispatchers.Default) {
+        PirtchDatabase.inAppPayments.getById(args.inAppPaymentId)!!
       }
 
       adapter.submitList(getConfiguration(inAppPayment).toMappingModelList())

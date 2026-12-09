@@ -4,17 +4,17 @@ import android.content.Context;
 
 import androidx.annotation.NonNull;
 
-import org.signal.core.util.Util;
-import org.signal.core.util.logging.Log;
-import org.signal.storage.keyvalue.PlainTextKeyValueStore;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.pirtch.core.util.Util;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.storage.keyvalue.PlainTextKeyValueStore;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.jobmanager.JobManager;
 import org.thoughtcrime.securesms.jobs.DeleteAbandonedAttachmentsJob;
 import org.thoughtcrime.securesms.jobs.EmojiSearchIndexDownloadJob;
 import org.thoughtcrime.securesms.jobs.QuoteThumbnailBackfillJob;
 import org.thoughtcrime.securesms.jobs.StickerPackDownloadJob;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.migrations.ApplicationMigrations;
 import org.thoughtcrime.securesms.migrations.QuoteThumbnailBackfillMigrationJob;
 import org.thoughtcrime.securesms.notifications.NotificationChannels;
@@ -36,14 +36,14 @@ public final class AppInitialization {
     Log.i(TAG, "onFirstEverAppLaunch()");
 
     PlainTextKeyValueStore.setAppMigrationVersion(ApplicationMigrations.CURRENT_VERSION);
-    SignalStore.misc().setJobManagerVersion(JobManager.CURRENT_VERSION);
+    PirtchStore.misc().setJobManagerVersion(JobManager.CURRENT_VERSION);
     PlainTextKeyValueStore.setLastVersionCode(BuildConfig.VERSION_CODE);
-    SignalStore.tooltips().markStickerIntroTooltipSeen();
-    SignalStore.settings().setPassphraseDisabled(true);
-    SignalStore.settings().setReadReceiptsEnabled(true);
-    SignalStore.settings().setTypingIndicatorsEnabled(true);
+    PirtchStore.tooltips().markStickerIntroTooltipSeen();
+    PirtchStore.settings().setPassphraseDisabled(true);
+    PirtchStore.settings().setReadReceiptsEnabled(true);
+    PirtchStore.settings().setTypingIndicatorsEnabled(true);
     AppDependencies.getMegaphoneRepository().onFirstEverAppLaunch();
-    SignalStore.onFirstEverAppLaunch();
+    PirtchStore.onFirstEverAppLaunch();
     AppDependencies.getJobManager().addAll(BlessedPacks.getFirstInstallJobs());
   }
 
@@ -51,26 +51,26 @@ public final class AppInitialization {
     Log.i(TAG, "onPostBackupRestore()");
 
     AppDependencies.getMegaphoneRepository().onFirstEverAppLaunch();
-    SignalStore.onPostBackupRestore();
-    SignalStore.onFirstEverAppLaunch();
-    SignalStore.onboarding().clearAll();
-    SignalStore.settings().setPassphraseDisabled(true);
-    SignalStore.notificationProfile().setHasSeenTooltip(true);
+    PirtchStore.onPostBackupRestore();
+    PirtchStore.onFirstEverAppLaunch();
+    PirtchStore.onboarding().clearAll();
+    PirtchStore.settings().setPassphraseDisabled(true);
+    PirtchStore.notificationProfile().setHasSeenTooltip(true);
     if (NotificationChannels.supported()) {
-      NotificationChannels.getInstance().updateMessageVibrate(SignalStore.settings().isMessageVibrateEnabled());
+      NotificationChannels.getInstance().updateMessageVibrate(PirtchStore.settings().isMessageVibrateEnabled());
     }
-    SignalStore.settings().setPassphraseDisabled(true);
+    PirtchStore.settings().setPassphraseDisabled(true);
     AppDependencies.getJobManager().addAll(BlessedPacks.getFirstInstallJobs());
     EmojiSearchIndexDownloadJob.scheduleImmediately();
     DeleteAbandonedAttachmentsJob.enqueue();
 
     RecipientIds.clearCache();
-    SignalDatabase.remappedRecords().clearCache();
-    SignalDatabase.threads().clearCache();
+    PirtchDatabase.remappedRecords().clearCache();
+    PirtchDatabase.threads().clearCache();
     AppDependencies.getRecipientCache().clear();
     AppDependencies.getRecipientCache().clearSelf();
 
-    if (SignalStore.misc().startedQuoteThumbnailMigration()) {
+    if (PirtchStore.misc().startedQuoteThumbnailMigration()) {
       AppDependencies.getJobManager().add(new QuoteThumbnailBackfillJob());
     } else {
       AppDependencies.getJobManager().add(new QuoteThumbnailBackfillMigrationJob());
@@ -84,12 +84,12 @@ public final class AppInitialization {
     Log.w(TAG, "onRepairFirstEverAppLaunch()");
 
     PlainTextKeyValueStore.setAppMigrationVersion(ApplicationMigrations.CURRENT_VERSION);
-    SignalStore.misc().setJobManagerVersion(JobManager.CURRENT_VERSION);
+    PirtchStore.misc().setJobManagerVersion(JobManager.CURRENT_VERSION);
     PlainTextKeyValueStore.setLastVersionCode(BuildConfig.VERSION_CODE);
-    SignalStore.tooltips().markStickerIntroTooltipSeen();
-    SignalStore.settings().setPassphraseDisabled(true);
+    PirtchStore.tooltips().markStickerIntroTooltipSeen();
+    PirtchStore.settings().setPassphraseDisabled(true);
     AppDependencies.getMegaphoneRepository().onFirstEverAppLaunch();
-    SignalStore.onFirstEverAppLaunch();
+    PirtchStore.onFirstEverAppLaunch();
     AppDependencies.getJobManager().addAll(BlessedPacks.getFirstInstallJobs());
   }
 }

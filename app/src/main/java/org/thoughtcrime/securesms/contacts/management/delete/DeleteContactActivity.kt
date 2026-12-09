@@ -14,13 +14,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.signal.contactmanagement.delete.DeleteContactAction
-import org.signal.contactmanagement.delete.DeleteContactScreen
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.CollectActions
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.ui.viewModel
-import org.signal.core.util.getParcelableExtraCompat
+import org.pirtch.contactmanagement.delete.DeleteContactAction
+import org.pirtch.contactmanagement.delete.DeleteContactScreen
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.CollectActions
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.ui.viewModel
+import org.pirtch.core.util.getParcelableExtraCompat
 import org.thoughtcrime.securesms.PassphraseRequiredActivity
 import org.thoughtcrime.securesms.avatar.AvatarImage
 import org.thoughtcrime.securesms.contacts.management.ContactsManagementRepository
@@ -50,7 +50,7 @@ class DeleteContactActivity : PassphraseRequiredActivity() {
 
       CollectActions(viewModel.actions) { action -> handleAction(action) }
 
-      SignalTheme {
+      PirtchTheme {
         DeleteContactScreen(
           state = state,
           onEvent = viewModel::onEvent,

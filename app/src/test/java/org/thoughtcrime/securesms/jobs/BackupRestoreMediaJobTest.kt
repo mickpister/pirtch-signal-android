@@ -22,15 +22,15 @@ import org.junit.BeforeClass
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.database.select
+import org.pirtch.core.database.update
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.readToSingleInt
+import org.pirtch.core.util.requireLong
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.database.select
-import org.signal.core.database.update
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToList
-import org.signal.core.util.readToSingleInt
-import org.signal.core.util.requireLong
 import org.thoughtcrime.securesms.attachments.ArchivedAttachment
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.backup.RestoreState
@@ -38,7 +38,7 @@ import org.thoughtcrime.securesms.backup.v2.ArchiveRestoreProgress
 import org.thoughtcrime.securesms.database.AttachmentTable
 import org.thoughtcrime.securesms.database.MessageTable
 import org.thoughtcrime.securesms.database.MessageType
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.mms.IncomingMessage
@@ -71,11 +71,11 @@ class BackupRestoreMediaJobTest {
 
   @Before
   fun setUp() {
-    every { recipients.signalStore.backup.optimizeStorage } returns true
+    every { recipients.pirtchStore.backup.optimizeStorage } returns true
 
     // ArchiveRestoreProgress reads these while initializing, and BackupValues is a strict mock, so they have to exist before the object is touched at all.
-    every { recipients.signalStore.backup.restoreState } returns RestoreState.NONE
-    every { recipients.signalStore.backup.totalRestorableAttachmentSize } returns 0L
+    every { recipients.pirtchStore.backup.restoreState } returns RestoreState.NONE
+    every { recipients.pirtchStore.backup.totalRestorableAttachmentSize } returns 0L
     mockkObject(ArchiveRestoreProgress)
     every { ArchiveRestoreProgress.onProcessStart() } just Runs
 
@@ -207,7 +207,7 @@ class BackupRestoreMediaJobTest {
    */
   private fun givenRestorableAttachment(contentType: String): AttachmentId {
     val from = recipients.createRecipient("Contact ${UUID.randomUUID()}")
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(from))
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(from))
 
     val message = IncomingMessage(
       type = MessageType.NORMAL,
@@ -219,16 +219,16 @@ class BackupRestoreMediaJobTest {
       attachments = listOf(createAttachment(contentType))
     )
 
-    val messageId = SignalDatabase.messages.insertMessageInbox(message, threadId).get().messageId
-    val attachmentId = SignalDatabase.attachments.getAttachmentsForMessage(messageId).first().attachmentId
+    val messageId = PirtchDatabase.messages.insertMessageInbox(message, threadId).get().messageId
+    val attachmentId = PirtchDatabase.attachments.getAttachmentsForMessage(messageId).first().attachmentId
 
-    SignalDatabase.messages.writableDatabase
+    PirtchDatabase.messages.writableDatabase
       .update(MessageTable.TABLE_NAME)
       .values(MessageTable.DATE_RECEIVED to System.currentTimeMillis() - 60.days.inWholeMilliseconds)
       .where("${MessageTable.ID} = ?", messageId)
       .run()
 
-    SignalDatabase.attachments.writableDatabase
+    PirtchDatabase.attachments.writableDatabase
       .update(AttachmentTable.TABLE_NAME)
       .values(AttachmentTable.TRANSFER_STATE to AttachmentTable.TRANSFER_NEEDS_RESTORE)
       .where("${AttachmentTable.ID} = ?", attachmentId.id)
@@ -238,7 +238,7 @@ class BackupRestoreMediaJobTest {
   }
 
   private fun markAsSticker(attachmentId: AttachmentId) {
-    SignalDatabase.attachments.writableDatabase
+    PirtchDatabase.attachments.writableDatabase
       .update(AttachmentTable.TABLE_NAME)
       .values(AttachmentTable.STICKER_ID to 0)
       .where("${AttachmentTable.ID} = ?", attachmentId.id)
@@ -246,7 +246,7 @@ class BackupRestoreMediaJobTest {
   }
 
   private fun markAsQuote(attachmentId: AttachmentId) {
-    SignalDatabase.attachments.writableDatabase
+    PirtchDatabase.attachments.writableDatabase
       .update(AttachmentTable.TABLE_NAME)
       .values(AttachmentTable.QUOTE to 1)
       .where("${AttachmentTable.ID} = ?", attachmentId.id)
@@ -254,7 +254,7 @@ class BackupRestoreMediaJobTest {
   }
 
   private fun transferStateOf(attachmentId: AttachmentId): Int {
-    return SignalDatabase.attachments.readableDatabase
+    return PirtchDatabase.attachments.readableDatabase
       .select(AttachmentTable.TRANSFER_STATE)
       .from(AttachmentTable.TABLE_NAME)
       .where("${AttachmentTable.ID} = ?", attachmentId.id)
@@ -263,7 +263,7 @@ class BackupRestoreMediaJobTest {
   }
 
   private fun needsRestoreCount(): Int {
-    return SignalDatabase.attachments.readableDatabase
+    return PirtchDatabase.attachments.readableDatabase
       .select(AttachmentTable.ID)
       .from(AttachmentTable.TABLE_NAME)
       .where("${AttachmentTable.TRANSFER_STATE} = ?", AttachmentTable.TRANSFER_NEEDS_RESTORE)

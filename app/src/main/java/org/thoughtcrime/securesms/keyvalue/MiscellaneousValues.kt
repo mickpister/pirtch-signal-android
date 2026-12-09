@@ -1,23 +1,23 @@
 package org.thoughtcrime.securesms.keyvalue
 
 import android.content.Context
-import org.signal.appsettings.usernamelinks.UsernameQrCodeColorScheme
-import org.signal.core.util.logging.Log
-import org.signal.storage.keyvalue.KeyValueStore
-import org.signal.storage.keyvalue.LegacySharedPrefs
-import org.signal.storage.keyvalue.SignalStoreValues
-import org.signal.storage.keyvalue.booleanValue
-import org.signal.storage.keyvalue.integerValue
-import org.signal.storage.keyvalue.longValue
-import org.signal.storage.keyvalue.nullableBlobValue
-import org.signal.storage.keyvalue.protoValue
+import org.pirtch.appsettings.usernamelinks.UsernameQrCodeColorScheme
+import org.pirtch.core.util.logging.Log
+import org.pirtch.storage.keyvalue.KeyValueStore
+import org.pirtch.storage.keyvalue.LegacySharedPrefs
+import org.pirtch.storage.keyvalue.PirtchStoreValues
+import org.pirtch.storage.keyvalue.booleanValue
+import org.pirtch.storage.keyvalue.integerValue
+import org.pirtch.storage.keyvalue.longValue
+import org.pirtch.storage.keyvalue.nullableBlobValue
+import org.pirtch.storage.keyvalue.protoValue
 import org.thoughtcrime.securesms.database.model.databaseprotos.PendingChangeNumberMetadata
 import org.thoughtcrime.securesms.jobmanager.impl.ChangeNumberConstraintObserver
 import org.thoughtcrime.securesms.jobmanager.impl.SealedSenderConstraint
 import org.thoughtcrime.securesms.jobs.DeprecatedNotificationJob
 import org.thoughtcrime.securesms.keyvalue.protos.LeastActiveLinkedDevice
 
-class MiscellaneousValues internal constructor(store: KeyValueStore, context: Context) : SignalStoreValues(store) {
+class MiscellaneousValues internal constructor(store: KeyValueStore, context: Context) : PirtchStoreValues(store) {
   companion object {
     private val TAG = Log.tag(MiscellaneousValues::class)
 
@@ -326,7 +326,7 @@ class MiscellaneousValues internal constructor(store: KeyValueStore, context: Co
   /**
    * The last-known offset between our local clock and the server. To get an estimate of the server time, take your current time and subtract this offset. e.g.
    *
-   * estimatedServerTime = System.currentTimeMillis() - SignalStore.misc.getLastKnownServerTimeOffset()
+   * estimatedServerTime = System.currentTimeMillis() - PirtchStore.misc.getLastKnownServerTimeOffset()
    */
   val lastKnownServerTimeOffset by longValue(SERVER_TIME_OFFSET, 0)
 

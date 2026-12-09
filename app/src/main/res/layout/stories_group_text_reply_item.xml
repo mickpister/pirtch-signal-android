@@ -69,7 +69,7 @@
         android:layout_marginStart="12dp"
         android:layout_marginTop="7dp"
         android:layout_marginEnd="12dp"
-        android:textAppearance="@style/TextAppearance.Signal.Subtitle.Bold"
+        android:textAppearance="@style/TextAppearance.Pirtch.Subtitle.Bold"
         app:layout_constrainedWidth="true"
         app:layout_constraintEnd_toEndOf="@+id/message_content_end_barrier"
         app:layout_constraintHorizontal_bias="0"
@@ -84,7 +84,7 @@
         android:layout_marginStart="12dp"
         android:layout_marginTop="1dp"
         android:layout_marginBottom="1dp"
-        android:textAppearance="@style/Signal.Text.Body"
+        android:textAppearance="@style/Pirtch.Text.Body"
         app:emoji_renderSpoilers="true"
         app:layout_constraintBottom_toTopOf="@id/viewed_at_below"
         app:layout_constraintEnd_toStartOf="@+id/viewed_at"
@@ -104,7 +104,7 @@
         android:layout_marginStart="6dp"
         android:layout_marginEnd="12dp"
         android:layout_marginBottom="5dp"
-        android:textAppearance="@style/Signal.Text.Caption"
+        android:textAppearance="@style/Pirtch.Text.Caption"
         android:textColor="@color/transparent_white_60"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -112,7 +112,7 @@
         app:layout_constraintHorizontal_bias="1"
         app:layout_constraintStart_toEndOf="@id/body"
         tools:text="15m"
-        tools:textColor="@color/signal_text_secondary"
+        tools:textColor="@color/pirtch_text_secondary"
         tools:visibility="visible" />
 
     <TextView
@@ -122,7 +122,7 @@
         android:layout_marginStart="12dp"
         android:layout_marginEnd="12dp"
         android:layout_marginBottom="5dp"
-        android:textAppearance="@style/Signal.Text.Caption"
+        android:textAppearance="@style/Pirtch.Text.Caption"
         android:textColor="@color/transparent_white_60"
         android:visibility="gone"
         app:layout_constrainedWidth="true"
@@ -131,7 +131,7 @@
         app:layout_constraintHorizontal_bias="1"
         app:layout_constraintStart_toStartOf="@+id/bubble"
         tools:text="Not sent, tap for details"
-        tools:textColor="@color/signal_text_secondary" />
+        tools:textColor="@color/pirtch_text_secondary" />
 
     <org.thoughtcrime.securesms.components.DeliveryStatusView
         android:id="@+id/delivery_status"

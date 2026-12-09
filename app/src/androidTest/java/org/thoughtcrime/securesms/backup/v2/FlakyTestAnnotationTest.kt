@@ -10,20 +10,20 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.thoughtcrime.securesms.testing.SignalFlakyTest
-import org.thoughtcrime.securesms.testing.SignalFlakyTestRule
+import org.thoughtcrime.securesms.testing.PirtchFlakyTest
+import org.thoughtcrime.securesms.testing.PirtchFlakyTestRule
 
 @RunWith(AndroidJUnit4::class)
 class FlakyTestAnnotationTest {
 
   @get:Rule
-  val flakyTestRule = SignalFlakyTestRule()
+  val flakyTestRule = PirtchFlakyTestRule()
 
   companion object {
     private var count = 0
   }
 
-  @SignalFlakyTest
+  @PirtchFlakyTest
   @Test
   fun purposelyFlaky() {
     count++

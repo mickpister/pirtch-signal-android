@@ -4,12 +4,12 @@ import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.core.Single
 import io.reactivex.rxjava3.schedulers.Schedulers
-import org.signal.core.database.withinTransaction
-import org.signal.core.util.concurrent.SignalExecutors
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.util.concurrent.PirtchExecutors
 import org.thoughtcrime.securesms.calls.links.UpdateCallLinkRepository
 import org.thoughtcrime.securesms.database.CallLinkTable
 import org.thoughtcrime.securesms.database.DatabaseObserver
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.CallLogEventSendJob
 import org.thoughtcrime.securesms.service.webrtc.links.CallLinkRoomId
@@ -52,19 +52,19 @@ class CallLogRepository(
   override fun getCallLinksCount(query: String?, filter: CallLogFilter): Int {
     return when (filter) {
       CallLogFilter.MISSED -> 0
-      CallLogFilter.ALL, CallLogFilter.AD_HOC -> SignalDatabase.callLinks.getCallLinksCount(query)
+      CallLogFilter.ALL, CallLogFilter.AD_HOC -> PirtchDatabase.callLinks.getCallLinksCount(query)
     }
   }
 
   override fun getCallLinks(query: String?, filter: CallLogFilter, start: Int, length: Int): List<CallLogRow> {
     return when (filter) {
       CallLogFilter.MISSED -> emptyList()
-      CallLogFilter.ALL, CallLogFilter.AD_HOC -> SignalDatabase.callLinks.getCallLinks(query, start, length)
+      CallLogFilter.ALL, CallLogFilter.AD_HOC -> PirtchDatabase.callLinks.getCallLinks(query, start, length)
     }
   }
 
   override fun onCallTabPageLoaded(pageData: List<CallLogRow>) {
-    SignalExecutors.BOUNDED_IO.execute {
+    PirtchExecutors.BOUNDED_IO.execute {
       callLogPeekHelper.onPageLoaded(pageData)
     }
   }
@@ -74,9 +74,9 @@ class CallLogRepository(
   }
 
   fun markAllCallEventsRead() {
-    SignalExecutors.BOUNDED_IO.execute {
-      val latestCall = SignalDatabase.calls.getLatestCall() ?: return@execute
-      SignalDatabase.calls.markAllCallEventsRead()
+    PirtchExecutors.BOUNDED_IO.execute {
+      val latestCall = PirtchDatabase.calls.getLatestCall() ?: return@execute
+      PirtchDatabase.calls.markAllCallEventsRead()
       AppDependencies.jobManager.add(CallLogEventSendJob.forMarkedAsRead(latestCall))
     }
   }
@@ -85,7 +85,7 @@ class CallLogRepository(
     selectedCallRowIds: Set<Long>
   ): Completable {
     return Completable.fromAction {
-      SignalDatabase.calls.deleteNonAdHocCallEvents(selectedCallRowIds)
+      PirtchDatabase.calls.deleteNonAdHocCallEvents(selectedCallRowIds)
     }.subscribeOn(Schedulers.io())
   }
 
@@ -94,7 +94,7 @@ class CallLogRepository(
     missedOnly: Boolean
   ): Completable {
     return Completable.fromAction {
-      SignalDatabase.calls.deleteAllNonAdHocCallEventsExcept(selectedCallRowIds, missedOnly)
+      PirtchDatabase.calls.deleteAllNonAdHocCallEventsExcept(selectedCallRowIds, missedOnly)
     }.subscribeOn(Schedulers.io())
   }
 
@@ -108,14 +108,14 @@ class CallLogRepository(
    */
   fun deleteAllCallLogsOnOrBeforeNow(): Single<Int> {
     return Single.fromCallable {
-      SignalDatabase.writableDatabase.withinTransaction {
-        val latestCall = SignalDatabase.calls.getLatestCall() ?: return@withinTransaction
-        SignalDatabase.calls.deleteNonAdHocCallEventsOnOrBefore(latestCall.timestamp)
-        SignalDatabase.callLinks.deleteNonAdminCallLinksOnOrBefore(latestCall.timestamp)
+      PirtchDatabase.writableDatabase.withinTransaction {
+        val latestCall = PirtchDatabase.calls.getLatestCall() ?: return@withinTransaction
+        PirtchDatabase.calls.deleteNonAdHocCallEventsOnOrBefore(latestCall.timestamp)
+        PirtchDatabase.callLinks.deleteNonAdminCallLinksOnOrBefore(latestCall.timestamp)
         AppDependencies.jobManager.add(CallLogEventSendJob.forClearHistory(latestCall))
       }
 
-      SignalDatabase.callLinks.getAllAdminCallLinksExcept(emptySet())
+      PirtchDatabase.callLinks.getAllAdminCallLinksExcept(emptySet())
     }.flatMap(this::deleteAndCollectResults).map { 0 }.subscribeOn(Schedulers.io())
   }
 
@@ -129,9 +129,9 @@ class CallLogRepository(
     selectedRoomIds: Set<CallLinkRoomId>
   ): Single<Int> {
     return Single.fromCallable {
-      val allCallLinkIds = SignalDatabase.calls.getCallLinkRoomIdsFromCallRowIds(selectedCallRowIds) + selectedRoomIds
-      SignalDatabase.callLinks.deleteNonAdminCallLinks(allCallLinkIds)
-      SignalDatabase.callLinks.getAdminCallLinks(allCallLinkIds)
+      val allCallLinkIds = PirtchDatabase.calls.getCallLinkRoomIdsFromCallRowIds(selectedCallRowIds) + selectedRoomIds
+      PirtchDatabase.callLinks.deleteNonAdminCallLinks(allCallLinkIds)
+      PirtchDatabase.callLinks.getAdminCallLinks(allCallLinkIds)
     }.flatMap(this::deleteAndCollectResults).subscribeOn(Schedulers.io())
   }
 
@@ -145,9 +145,9 @@ class CallLogRepository(
     selectedRoomIds: Set<CallLinkRoomId>
   ): Single<Int> {
     return Single.fromCallable {
-      val allCallLinkIds = SignalDatabase.calls.getCallLinkRoomIdsFromCallRowIds(selectedCallRowIds) + selectedRoomIds
-      SignalDatabase.callLinks.deleteAllNonAdminCallLinksExcept(allCallLinkIds)
-      SignalDatabase.callLinks.getAllAdminCallLinksExcept(allCallLinkIds)
+      val allCallLinkIds = PirtchDatabase.calls.getCallLinkRoomIdsFromCallRowIds(selectedCallRowIds) + selectedRoomIds
+      PirtchDatabase.callLinks.deleteAllNonAdminCallLinksExcept(allCallLinkIds)
+      PirtchDatabase.callLinks.getAllAdminCallLinksExcept(allCallLinkIds)
     }.flatMap(this::deleteAndCollectResults).subscribeOn(Schedulers.io())
   }
 
@@ -159,9 +159,9 @@ class CallLogRepository(
     ).reduce(0) { acc, current ->
       acc + (if (current is UpdateCallLinkResult.Delete) 0 else 1)
     }.doOnTerminate {
-      SignalDatabase.calls.updateAdHocCallEventDeletionTimestamps()
+      PirtchDatabase.calls.updateAdHocCallEventDeletionTimestamps()
     }.doOnDispose {
-      SignalDatabase.calls.updateAdHocCallEventDeletionTimestamps()
+      PirtchDatabase.calls.updateAdHocCallEventDeletionTimestamps()
     }
   }
 }

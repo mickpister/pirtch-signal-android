@@ -11,7 +11,7 @@
         android:id="@+id/media_selection_image"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.Signal.MediaSelection" />
+        app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.Pirtch.MediaSelection" />
 
     <ImageView
         android:id="@+id/media_selection_play_overlay"

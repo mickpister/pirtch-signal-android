@@ -6,7 +6,7 @@
 package org.thoughtcrime.securesms.components.settings.app.storage
 
 import androidx.compose.runtime.Composable
-import org.signal.core.ui.compose.ComposeFragment
+import org.pirtch.core.ui.compose.ComposeFragment
 import org.thoughtcrime.securesms.components.settings.app.appSettingsRouter
 
 /**

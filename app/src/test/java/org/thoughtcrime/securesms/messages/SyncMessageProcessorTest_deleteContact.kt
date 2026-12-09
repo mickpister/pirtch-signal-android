@@ -24,24 +24,24 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.ServiceId.PNI
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.remoteconfig.RemoteConfig
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.database.withinTransaction
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.ServiceId.PNI
-import org.signal.core.models.recipients.RecipientId
-import org.signal.remoteconfig.RemoteConfig
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobs.ContactDeleteJob
 import org.thoughtcrime.securesms.jobs.MultiDeviceDeleteContactSyncJob
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
-import org.whispersystems.signalservice.api.crypto.EnvelopeMetadata
-import org.whispersystems.signalservice.internal.push.Content
-import org.whispersystems.signalservice.internal.push.Envelope
-import org.whispersystems.signalservice.internal.push.SyncMessage
+import org.whispersystems.pirtchservice.api.crypto.EnvelopeMetadata
+import org.whispersystems.pirtchservice.internal.push.Content
+import org.whispersystems.pirtchservice.internal.push.Envelope
+import org.whispersystems.pirtchservice.internal.push.SyncMessage
 import java.util.UUID
 
 @Suppress("ClassName")
@@ -63,10 +63,10 @@ class SyncMessageProcessorTest_deleteContact {
     every { RemoteConfig.contactDelete } returns true
 
     every { AppDependencies.jobManager.add(capture(addedJobs)) } just Runs
-    every { recipients.signalStore.account.isMultiDevice } returns true
+    every { recipients.pirtchStore.account.isMultiDevice } returns true
 
     target = recipients.createRecipient("Target Person")
-    targetAci = SignalDatabase.recipients.getRecord(target).aci!!
+    targetAci = PirtchDatabase.recipients.getRecord(target).aci!!
   }
 
   @After
@@ -80,33 +80,33 @@ class SyncMessageProcessorTest_deleteContact {
 
     process(SyncMessage.DeleteContact(serviceId = targetAci.toByteString()))
 
-    assertThat(SignalDatabase.recipients.getByAci(targetAci).isPresent).isTrue()
-    assertThat(SignalDatabase.recipients.isClearedContact(target)).isFalse()
+    assertThat(PirtchDatabase.recipients.getByAci(targetAci).isPresent).isTrue()
+    assertThat(PirtchDatabase.recipients.isClearedContact(target)).isFalse()
     assertThat(deleteJobRecipients()).isEmpty()
   }
 
   @Test
   fun `a contact matched by aci is deleted`() {
     recipients.insertIncomingMessage(target)
-    val threadId = SignalDatabase.threads.getThreadIdFor(target)!!
+    val threadId = PirtchDatabase.threads.getThreadIdFor(target)!!
 
     process(SyncMessage.DeleteContact(serviceId = targetAci.toByteString()))
 
-    assertThat(SignalDatabase.recipients.getByAci(targetAci).isPresent).isFalse()
-    assertThat(SignalDatabase.recipients.isClearedContact(target)).isTrue()
-    assertThat(SignalDatabase.threads.getThreadRecord(threadId)).isNotNull()
+    assertThat(PirtchDatabase.recipients.getByAci(targetAci).isPresent).isFalse()
+    assertThat(PirtchDatabase.recipients.isClearedContact(target)).isTrue()
+    assertThat(PirtchDatabase.threads.getThreadRecord(threadId)).isNotNull()
     assertThat(deleteJobRecipients()).containsExactlyInAnyOrder(target)
   }
 
   @Test
   fun `a contact matched by pni is deleted`() {
     val pni = PNI.from(UUID.randomUUID())
-    val pniOnly = SignalDatabase.recipients.getOrInsertFromServiceId(pni)
+    val pniOnly = PirtchDatabase.recipients.getOrInsertFromServiceId(pni)
 
     process(SyncMessage.DeleteContact(serviceId = pni.toByteString()))
 
-    assertThat(SignalDatabase.recipients.isClearedContact(pniOnly)).isTrue()
-    assertThat(SignalDatabase.recipients.isClearedContact(target)).isFalse()
+    assertThat(PirtchDatabase.recipients.isClearedContact(pniOnly)).isTrue()
+    assertThat(PirtchDatabase.recipients.isClearedContact(target)).isFalse()
     assertThat(deleteJobRecipients()).containsExactlyInAnyOrder(pniOnly)
   }
 
@@ -116,8 +116,8 @@ class SyncMessageProcessorTest_deleteContact {
 
     process(SyncMessage.DeleteContact(serviceId = unknownAci.toByteString()))
 
-    assertThat(SignalDatabase.recipients.getByAci(unknownAci).isPresent).isFalse()
-    assertThat(SignalDatabase.recipients.isClearedContact(target)).isFalse()
+    assertThat(PirtchDatabase.recipients.getByAci(unknownAci).isPresent).isFalse()
+    assertThat(PirtchDatabase.recipients.isClearedContact(target)).isFalse()
     assertThat(deleteJobRecipients()).isEmpty()
   }
 
@@ -125,7 +125,7 @@ class SyncMessageProcessorTest_deleteContact {
   fun `a message with no service id changes nothing`() {
     process(SyncMessage.DeleteContact())
 
-    assertThat(SignalDatabase.recipients.isClearedContact(target)).isFalse()
+    assertThat(PirtchDatabase.recipients.isClearedContact(target)).isFalse()
     assertThat(deleteJobRecipients()).isEmpty()
   }
 
@@ -133,7 +133,7 @@ class SyncMessageProcessorTest_deleteContact {
   fun `a message with a malformed service id changes nothing`() {
     process(SyncMessage.DeleteContact(serviceId = ByteString.of(1, 2, 3)))
 
-    assertThat(SignalDatabase.recipients.isClearedContact(target)).isFalse()
+    assertThat(PirtchDatabase.recipients.isClearedContact(target)).isFalse()
     assertThat(deleteJobRecipients()).isEmpty()
   }
 
@@ -143,8 +143,8 @@ class SyncMessageProcessorTest_deleteContact {
 
     process(SyncMessage.DeleteContact(serviceId = targetAci.toByteString()))
 
-    assertThat(SignalDatabase.recipients.getByAci(targetAci).isPresent).isFalse()
-    assertThat(SignalDatabase.recipients.isClearedContact(target)).isTrue()
+    assertThat(PirtchDatabase.recipients.getByAci(targetAci).isPresent).isFalse()
+    assertThat(PirtchDatabase.recipients.isClearedContact(target)).isTrue()
     assertThat(deleteJobRecipients()).containsExactlyInAnyOrder(target)
   }
 
@@ -152,7 +152,7 @@ class SyncMessageProcessorTest_deleteContact {
   fun `our own identifiers delete nothing`() {
     process(SyncMessage.DeleteContact(serviceId = recipients.selfAci.toByteString()))
 
-    assertThat(SignalDatabase.recipients.getByAci(recipients.selfAci).isPresent).isTrue()
+    assertThat(PirtchDatabase.recipients.getByAci(recipients.selfAci).isPresent).isTrue()
     assertThat(deleteJobRecipients()).isEmpty()
   }
 
@@ -170,7 +170,7 @@ class SyncMessageProcessorTest_deleteContact {
   private fun process(deleteContact: SyncMessage.DeleteContact) {
     val self = Recipient.resolved(recipients.self)
 
-    SignalDatabase.writableDatabase.withinTransaction {
+    PirtchDatabase.writableDatabase.withinTransaction {
       SyncMessageProcessor.process(
         context = ApplicationProvider.getApplicationContext(),
         senderRecipient = self,

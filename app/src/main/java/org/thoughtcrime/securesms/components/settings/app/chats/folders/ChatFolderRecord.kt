@@ -3,7 +3,7 @@ package org.thoughtcrime.securesms.components.settings.app.chats.folders
 import android.os.Parcelable
 import kotlinx.parcelize.IgnoredOnParcel
 import kotlinx.parcelize.Parcelize
-import org.whispersystems.signalservice.api.storage.StorageId
+import org.whispersystems.pirtchservice.api.storage.StorageId
 
 /**
  * Represents an entry in the [org.thoughtcrime.securesms.database.ChatFolderTables].

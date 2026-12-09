@@ -19,19 +19,19 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.models.AccountEntropyPool
+import org.pirtch.core.models.ServiceId
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.AccountEntropyPool
-import org.signal.core.models.ServiceId
 import org.thoughtcrime.securesms.backup.v2.BackupRepository
 import org.thoughtcrime.securesms.keyvalue.BackupValues
 import org.thoughtcrime.securesms.testing.CoroutineDispatcherRule
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
-import org.thoughtcrime.securesms.testutil.MockSignalStoreRule
+import org.thoughtcrime.securesms.testutil.MockPirtchStoreRule
 import java.util.UUID
 
 /**
- * Covers the stage machine, and in particular how it forks for accounts that already have a Signal Login and therefore
+ * Covers the stage machine, and in particular how it forks for accounts that already have a Pirtch Login and therefore
  * already know their recovery key.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -47,17 +47,17 @@ class MessageBackupsFlowViewModelTest {
   val appDependencies = MockAppDependenciesRule()
 
   @get:Rule
-  val signalStore = MockSignalStoreRule(relaxed = setOf(BackupValues::class))
+  val pirtchStore = MockPirtchStoreRule(relaxed = setOf(BackupValues::class))
 
   @get:Rule
   val dispatcherRule = CoroutineDispatcherRule(StandardTestDispatcher())
 
   @Before
   fun setUp() {
-    every { signalStore.backup.backupTier } returns null
-    every { signalStore.backup.deletionStateFlow } returns emptyFlow()
-    every { signalStore.account.accountEntropyPool } returns AEP
-    every { signalStore.account.requireAci() } returns ACI
+    every { pirtchStore.backup.backupTier } returns null
+    every { pirtchStore.backup.deletionStateFlow } returns emptyFlow()
+    every { pirtchStore.account.accountEntropyPool } returns AEP
+    every { pirtchStore.account.requireAci() } returns ACI
 
     mockkObject(BackupRepository)
     coEvery { BackupRepository.getBackupTypes(any()) } returns emptyList()
@@ -69,7 +69,7 @@ class MessageBackupsFlowViewModelTest {
   }
 
   @Test
-  fun `an account with a Signal Login confirms its existing key instead of recording a new one`() {
+  fun `an account with a Pirtch Login confirms its existing key instead of recording a new one`() {
     val viewModel = createViewModel(isPhoneNumberless = true)
 
     viewModel.goToNextStage()
@@ -124,8 +124,8 @@ class MessageBackupsFlowViewModelTest {
     val viewModel = createViewModel(isPhoneNumberless = true)
     viewModel.goToNextStage()
 
-    viewModel.goToSignalLoginViewDetails()
-    assertThat(viewModel.stateFlow.value.stage).isEqualTo(MessageBackupsStage.SIGNAL_LOGIN_VIEW_DETAILS)
+    viewModel.goToPirtchLoginViewDetails()
+    assertThat(viewModel.stateFlow.value.stage).isEqualTo(MessageBackupsStage.PIRTCH_LOGIN_VIEW_DETAILS)
 
     viewModel.goToPreviousStage()
     assertThat(viewModel.stateFlow.value.stage).isEqualTo(MessageBackupsStage.CONFIRM_RECOVERY_KEY)

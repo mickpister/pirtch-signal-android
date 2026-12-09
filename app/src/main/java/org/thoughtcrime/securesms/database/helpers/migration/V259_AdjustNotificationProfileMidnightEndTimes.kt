@@ -8,7 +8,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * stored as 24xx and will now use the same as start with 00xx.
  */
 @Suppress("ClassName")
-object V259_AdjustNotificationProfileMidnightEndTimes : SignalDatabaseMigration {
+object V259_AdjustNotificationProfileMidnightEndTimes : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL(
       """

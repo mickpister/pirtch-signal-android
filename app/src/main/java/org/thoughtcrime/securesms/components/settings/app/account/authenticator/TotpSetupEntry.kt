@@ -13,13 +13,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.totpsetup.TotpSetupAction
-import org.signal.appsettings.totpsetup.TotpSetupEvent
-import org.signal.appsettings.totpsetup.TotpSetupScreen
-import org.signal.core.ui.compose.CollectActions
-import org.signal.core.util.Util
-import org.signal.core.util.logging.Log
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.totpsetup.TotpSetupAction
+import org.pirtch.appsettings.totpsetup.TotpSetupEvent
+import org.pirtch.appsettings.totpsetup.TotpSetupScreen
+import org.pirtch.core.ui.compose.CollectActions
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.logging.Log
 
 private const val TAG = "TotpSetupEntry"
 

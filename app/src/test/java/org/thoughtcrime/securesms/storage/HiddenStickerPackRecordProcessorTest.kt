@@ -11,11 +11,11 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.BeforeClass
 import org.junit.Test
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.testutil.EmptyLogger
-import org.whispersystems.signalservice.api.storage.SignalHiddenStickerPackRecord
-import org.whispersystems.signalservice.api.storage.StorageId
-import org.whispersystems.signalservice.internal.storage.protos.HiddenStickerPackRecord
+import org.whispersystems.pirtchservice.api.storage.PirtchHiddenStickerPackRecord
+import org.whispersystems.pirtchservice.api.storage.StorageId
+import org.whispersystems.pirtchservice.internal.storage.protos.HiddenStickerPackRecord
 
 /**
  * Tests for [HiddenStickerPackRecordProcessor]
@@ -79,7 +79,7 @@ class HiddenStickerPackRecordProcessorTest {
       packId = PACK_ID.toByteString()
       packKey = ByteArray(31).toByteString()
     }.build()
-    val record = SignalHiddenStickerPackRecord(STORAGE_ID, proto)
+    val record = PirtchHiddenStickerPackRecord(STORAGE_ID, proto)
 
     // WHEN
     val result = testSubject.isInvalid(record)
@@ -94,7 +94,7 @@ class HiddenStickerPackRecordProcessorTest {
     val proto = HiddenStickerPackRecord.Builder().apply {
       packId = PACK_ID.toByteString()
     }.build()
-    val record = SignalHiddenStickerPackRecord(STORAGE_ID, proto)
+    val record = PirtchHiddenStickerPackRecord(STORAGE_ID, proto)
 
     // WHEN
     val result = testSubject.isInvalid(record)
@@ -154,7 +154,7 @@ class HiddenStickerPackRecordProcessorTest {
     assertTrue(testSubject.compare(first, other) != 0)
   }
 
-  private fun buildRecord(packId: ByteArray = PACK_ID, unhiddenAtTimestamp: Long = 0L): SignalHiddenStickerPackRecord {
+  private fun buildRecord(packId: ByteArray = PACK_ID, unhiddenAtTimestamp: Long = 0L): PirtchHiddenStickerPackRecord {
     val proto = HiddenStickerPackRecord.Builder().apply {
       this.packId = packId.toByteString()
 
@@ -165,6 +165,6 @@ class HiddenStickerPackRecordProcessorTest {
       }
     }.build()
 
-    return SignalHiddenStickerPackRecord(STORAGE_ID, proto)
+    return PirtchHiddenStickerPackRecord(STORAGE_ID, proto)
   }
 }

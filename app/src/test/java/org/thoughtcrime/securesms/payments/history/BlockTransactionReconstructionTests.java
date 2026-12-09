@@ -6,9 +6,9 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
 import org.thoughtcrime.securesms.payments.Direction;
-import org.whispersystems.signalservice.api.payments.Formatter;
-import org.whispersystems.signalservice.api.payments.FormatterOptions;
-import org.whispersystems.signalservice.api.payments.Money;
+import org.whispersystems.pirtchservice.api.payments.Formatter;
+import org.whispersystems.pirtchservice.api.payments.FormatterOptions;
+import org.whispersystems.pirtchservice.api.payments.Money;
 
 import java.math.BigDecimal;
 import java.util.Arrays;

@@ -7,16 +7,16 @@ package org.thoughtcrime.securesms.notifications
 
 import android.text.TextUtils
 import androidx.annotation.WorkerThread
-import org.signal.core.util.DeviceProperties
-import org.signal.core.util.JsonUtils
-import org.signal.core.util.logging.Log
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.util.DeviceProperties
+import org.pirtch.core.util.JsonUtils
+import org.pirtch.core.util.logging.Log
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.database.LocalMetricsDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.util.LocaleRemoteConfig
+import org.thoughtcrime.securesms.util.PirtchLocalMetrics
 import org.thoughtcrime.securesms.util.PowerManagerCompat
-import org.thoughtcrime.securesms.util.SignalLocalMetrics
 import java.util.concurrent.TimeUnit
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
@@ -63,10 +63,10 @@ object SlowNotificationHeuristics {
 
   @JvmStatic
   fun shouldPromptUserForDelayedNotificationLogs(): Boolean {
-    if (!LocaleRemoteConfig.isDelayedNotificationPromptEnabled() || SignalStore.uiHints.hasDeclinedToShareNotificationLogs()) {
+    if (!LocaleRemoteConfig.isDelayedNotificationPromptEnabled() || PirtchStore.uiHints.hasDeclinedToShareNotificationLogs()) {
       return false
     }
-    if (System.currentTimeMillis() - SignalStore.uiHints.lastNotificationLogsPrompt < TimeUnit.DAYS.toMillis(7)) {
+    if (System.currentTimeMillis() - PirtchStore.uiHints.lastNotificationLogsPrompt < TimeUnit.DAYS.toMillis(7)) {
       return false
     }
 
@@ -76,11 +76,11 @@ object SlowNotificationHeuristics {
   @JvmStatic
   fun shouldPromptBatterySaver(): Boolean {
     val remoteEnabled = LocaleRemoteConfig.isBatterySaverPromptEnabled() || LocaleRemoteConfig.isDelayedNotificationPromptEnabled()
-    if (!remoteEnabled || SignalStore.uiHints.hasDismissedBatterySaverPrompt()) {
+    if (!remoteEnabled || PirtchStore.uiHints.hasDismissedBatterySaverPrompt()) {
       return false
     }
 
-    if (System.currentTimeMillis() - SignalStore.uiHints.lastBatterySaverPrompt < TimeUnit.DAYS.toMillis(7)) {
+    if (System.currentTimeMillis() - PirtchStore.uiHints.lastBatterySaverPrompt < TimeUnit.DAYS.toMillis(7)) {
       return false
     }
 
@@ -90,11 +90,11 @@ object SlowNotificationHeuristics {
   @WorkerThread
   @JvmStatic
   fun isHavingDelayedNotifications(): Boolean {
-    if (SignalStore.account.isLinkedDevice) {
+    if (PirtchStore.account.isLinkedDevice) {
       // Linked devices are expected to be off for long stretches, so the heuristic produces spurious warnings
       return false
     }
-    if (!SignalStore.settings.isMessageNotificationsEnabled ||
+    if (!PirtchStore.settings.isMessageNotificationsEnabled ||
       !NotificationChannels.getInstance().areNotificationsEnabled()
     ) {
       // If user does not have notifications enabled, we shouldn't bother them about delayed notifications
@@ -147,17 +147,17 @@ object SlowNotificationHeuristics {
   }
 
   fun shouldShowDeviceSpecificDialog(): Boolean {
-    return LocaleRemoteConfig.isDeviceSpecificNotificationEnabled() && SignalStore.uiHints.lastSupportVersionSeen < DeviceSpecificNotificationConfig.currentConfig.version
+    return LocaleRemoteConfig.isDeviceSpecificNotificationEnabled() && PirtchStore.uiHints.lastSupportVersionSeen < DeviceSpecificNotificationConfig.currentConfig.version
   }
 
   private fun hasRepeatedFailedServiceStarts(metrics: List<LocalMetricsDatabase.EventMetrics>, minimumEventAgeMs: Long, minimumEventCount: Int, failurePercentage: Float): Boolean {
-    if (!haveEnoughData(SignalLocalMetrics.FcmServiceStartSuccess.NAME, minimumEventAgeMs) && !haveEnoughData(SignalLocalMetrics.FcmServiceStartFailure.NAME, minimumEventAgeMs)) {
+    if (!haveEnoughData(PirtchLocalMetrics.FcmServiceStartSuccess.NAME, minimumEventAgeMs) && !haveEnoughData(PirtchLocalMetrics.FcmServiceStartFailure.NAME, minimumEventAgeMs)) {
       Log.d(TAG, "insufficient data for service starts")
       return false
     }
 
-    val successes = metrics.filter { it.name == SignalLocalMetrics.FcmServiceStartSuccess.NAME }
-    val failures = metrics.filter { it.name == SignalLocalMetrics.FcmServiceStartFailure.NAME }
+    val successes = metrics.filter { it.name == PirtchLocalMetrics.FcmServiceStartSuccess.NAME }
+    val failures = metrics.filter { it.name == PirtchLocalMetrics.FcmServiceStartFailure.NAME }
 
     if ((successes.size + failures.size) < minimumEventCount) {
       Log.d(TAG, "insufficient service start events")
@@ -172,11 +172,11 @@ object SlowNotificationHeuristics {
   }
 
   private fun isFailingToDrainQueue(metrics: List<LocalMetricsDatabase.EventMetrics>, minimumEventAgeMs: Long, failureThreshold: Int): Boolean {
-    if (!haveEnoughData(SignalLocalMetrics.PushWebsocketFetch.SUCCESS_EVENT, minimumEventAgeMs) && !haveEnoughData(SignalLocalMetrics.PushWebsocketFetch.TIMEOUT_EVENT, minimumEventAgeMs)) {
+    if (!haveEnoughData(PirtchLocalMetrics.PushWebsocketFetch.SUCCESS_EVENT, minimumEventAgeMs) && !haveEnoughData(PirtchLocalMetrics.PushWebsocketFetch.TIMEOUT_EVENT, minimumEventAgeMs)) {
       Log.d(TAG, "insufficient data for failed queue drains")
       return false
     }
-    val failures = metrics.filter { it.name == SignalLocalMetrics.PushWebsocketFetch.TIMEOUT_EVENT }
+    val failures = metrics.filter { it.name == PirtchLocalMetrics.PushWebsocketFetch.TIMEOUT_EVENT }
     if (failures.size < failureThreshold) {
       return false
     }
@@ -185,18 +185,18 @@ object SlowNotificationHeuristics {
   }
 
   private fun hasLongMessageLatency(metrics: List<LocalMetricsDatabase.EventMetrics>, minimumEventAgeMs: Long, messageThreshold: Int, percentiles: Map<Int, Long>): Boolean {
-    if (!haveEnoughData(SignalLocalMetrics.MessageLatency.NAME_HIGH, minimumEventAgeMs)) {
+    if (!haveEnoughData(PirtchLocalMetrics.MessageLatency.NAME_HIGH, minimumEventAgeMs)) {
       Log.d(TAG, "insufficient data for message latency")
       return false
     }
-    val eventCount = metrics.find { it.name == SignalLocalMetrics.MessageLatency.NAME_HIGH }?.count ?: 0
+    val eventCount = metrics.find { it.name == PirtchLocalMetrics.MessageLatency.NAME_HIGH }?.count ?: 0
     if (eventCount < messageThreshold) {
       Log.d(TAG, "not enough messages for message latency")
       return false
     }
     val db = LocalMetricsDatabase.getInstance(AppDependencies.application)
     for ((percentage, threshold) in percentiles.entries) {
-      val averageLatency = db.eventPercent(SignalLocalMetrics.MessageLatency.NAME_HIGH, percentage.coerceAtMost(100).coerceAtLeast(0))
+      val averageLatency = db.eventPercent(PirtchLocalMetrics.MessageLatency.NAME_HIGH, percentage.coerceAtMost(100).coerceAtLeast(0))
 
       if (averageLatency > threshold) {
         Log.w(TAG, "User has high average message latency of $averageLatency ms over $eventCount events over threshold of $threshold ms")

@@ -21,12 +21,12 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.signal.core.database.deleteAll
+import org.pirtch.core.database.deleteAll
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppDonations
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.testing.InAppPaymentsRule
-import org.thoughtcrime.securesms.testing.SignalActivityRule
+import org.thoughtcrime.securesms.testing.PirtchActivityRule
 import org.thoughtcrime.securesms.util.VersionTracker
 
 /**
@@ -38,15 +38,15 @@ import org.thoughtcrime.securesms.util.VersionTracker
 class DonationMegaphoneGatingTest {
 
   @get:Rule
-  val harness = SignalActivityRule()
+  val harness = PirtchActivityRule()
 
   @get:Rule
   val iapRule = InAppPaymentsRule()
 
   @Before
   fun setUp() {
-    SignalDatabase.inAppPayments.writableDatabase.deleteAll(InAppPaymentTable.TABLE_NAME)
-    SignalDatabase.remoteMegaphones.debugRemoveAll()
+    PirtchDatabase.inAppPayments.writableDatabase.deleteAll(InAppPaymentTable.TABLE_NAME)
+    PirtchDatabase.remoteMegaphones.debugRemoveAll()
     setSelfBadges(emptyList())
 
     // Freshly-installed test APKs report 0 days installed and no configured payment methods, both of
@@ -67,7 +67,7 @@ class DonationMegaphoneGatingTest {
   @Test
   fun nonDonor_showsStandardDonateMegaphone() {
     val record = donateMegaphoneRecord(conditionalId = "standard_donate")
-    SignalDatabase.remoteMegaphones.insert(record)
+    PirtchDatabase.remoteMegaphones.insert(record)
 
     assertThat(RemoteMegaphoneRepository.getRemoteMegaphoneToShow()?.uuid).isEqualTo(record.uuid)
     assertThat(RemoteMegaphoneRepository.hasRemoteMegaphoneToShow(canShowLocalDonate = true)).isTrue()
@@ -75,7 +75,7 @@ class DonationMegaphoneGatingTest {
 
   @Test
   fun sustainer_donorBadge_suppressesStandardDonateMegaphone() {
-    SignalDatabase.remoteMegaphones.insert(donateMegaphoneRecord(conditionalId = "standard_donate"))
+    PirtchDatabase.remoteMegaphones.insert(donateMegaphoneRecord(conditionalId = "standard_donate"))
     setSelfBadges(listOf(donorBadge()))
 
     assertThat(RemoteMegaphoneRepository.getRemoteMegaphoneToShow()).isNull()

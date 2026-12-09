@@ -3,13 +3,13 @@ package org.thoughtcrime.securesms.jobs;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.logging.Log;
 import org.signal.libsignal.protocol.SignalProtocolAddress;
 import org.signal.libsignal.protocol.message.SenderKeyDistributionMessage;
-import org.signal.network.crypto.SealedSenderAccess;
+import org.pirtch.network.crypto.SealedSenderAccess;
 import org.thoughtcrime.securesms.crypto.SealedSenderAccessUtil;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.model.DistributionListRecord;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.groups.GroupId;
@@ -19,10 +19,10 @@ import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint;
 import org.thoughtcrime.securesms.jobmanager.impl.SealedSenderConstraint;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.recipients.RecipientUtil;
-import org.whispersystems.signalservice.api.SignalServiceMessageSender;
-import org.whispersystems.signalservice.api.messages.SendMessageResult;
-import org.whispersystems.signalservice.api.push.DistributionId;
-import org.whispersystems.signalservice.api.push.SignalServiceAddress;
+import org.whispersystems.pirtchservice.api.PirtchServiceMessageSender;
+import org.whispersystems.pirtchservice.api.messages.SendMessageResult;
+import org.whispersystems.pirtchservice.api.push.DistributionId;
+import org.whispersystems.pirtchservice.api.push.PirtchServiceAddress;
 
 import java.util.Collections;
 import java.util.List;
@@ -93,11 +93,11 @@ public final class SenderKeyDistributionSendJob extends BaseJob {
 
     if (threadRecipient.isPushV2Group()) {
       groupId                  = threadRecipient.requireGroupId().requireV2();
-      distributionId           = SignalDatabase.groups().getOrCreateDistributionId(groupId);
-      createGroupSendFullToken = () -> SignalDatabase.groups().getGroupSendFullToken(groupId, targetRecipientId);
+      distributionId           = PirtchDatabase.groups().getOrCreateDistributionId(groupId);
+      createGroupSendFullToken = () -> PirtchDatabase.groups().getGroupSendFullToken(groupId, targetRecipientId);
     } else if (threadRecipient.isDistributionList()) {
       groupId        = null;
-      distributionId = SignalDatabase.distributionLists().getDistributionId(threadRecipientId);
+      distributionId = PirtchDatabase.distributionLists().getDistributionId(threadRecipientId);
     } else {
       warn(TAG, "Recipient is not a group or distribution list! Skipping.");
       return;
@@ -108,11 +108,11 @@ public final class SenderKeyDistributionSendJob extends BaseJob {
       return;
     }
 
-    if (groupId != null && !SignalDatabase.groups().isCurrentMember(groupId, targetRecipientId)) {
+    if (groupId != null && !PirtchDatabase.groups().isCurrentMember(groupId, targetRecipientId)) {
       Log.w(TAG, targetRecipientId + " is no longer a member of " + groupId + "! Not sending.");
       return;
     } else if (groupId == null) {
-      DistributionListRecord listRecord = SignalDatabase.distributionLists().getList(threadRecipientId);
+      DistributionListRecord listRecord = PirtchDatabase.distributionLists().getList(threadRecipientId);
 
       if (listRecord == null || !listRecord.getMembers().contains(targetRecipientId)) {
         Log.w(TAG, targetRecipientId + " is no longer a member of the distribution list! Not sending.");
@@ -120,8 +120,8 @@ public final class SenderKeyDistributionSendJob extends BaseJob {
       }
     }
 
-    SignalServiceMessageSender   messageSender = AppDependencies.getSignalServiceMessageSender();
-    List<SignalServiceAddress>   address       = Collections.singletonList(RecipientUtil.toSignalServiceAddress(context, targetRecipient));
+    PirtchServiceMessageSender   messageSender = AppDependencies.getPirtchServiceMessageSender();
+    List<PirtchServiceAddress>   address       = Collections.singletonList(RecipientUtil.toPirtchServiceAddress(context, targetRecipient));
     SenderKeyDistributionMessage message       = messageSender.getOrCreateNewGroupSession(distributionId);
     List<SealedSenderAccess>     access        = Collections.singletonList(SealedSenderAccessUtil.getSealedSenderAccessFor(targetRecipient, createGroupSendFullToken));
 

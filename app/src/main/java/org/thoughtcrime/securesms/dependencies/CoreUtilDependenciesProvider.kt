@@ -5,13 +5,13 @@
 
 package org.thoughtcrime.securesms.dependencies
 
-import org.signal.core.util.CoreUtilDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.pirtch.core.util.CoreUtilDependencies
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.util.RemoteDeprecation
 
 object CoreUtilDependenciesProvider : CoreUtilDependencies.Provider {
   override fun provideIsClientDeprecated(): Boolean {
-    return SignalStore.misc.isClientDeprecated
+    return PirtchStore.misc.isClientDeprecated
   }
 
   override fun provideTimeUntilRemoteDeprecation(currentTime: Long): Long {

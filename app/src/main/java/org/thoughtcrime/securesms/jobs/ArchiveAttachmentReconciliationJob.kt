@@ -14,32 +14,32 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import arrow.core.Either
-import org.signal.core.models.backup.MediaId
-import org.signal.core.util.Base64.decodeBase64
-import org.signal.core.util.EventTimer
-import org.signal.core.util.PendingIntentFlags
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.forEach
-import org.signal.core.util.logging.Log
-import org.signal.core.util.nullIfBlank
-import org.signal.network.api.ArchiveApiV2
-import org.signal.network.service.ArchiveError
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.models.backup.MediaId
+import org.pirtch.core.util.Base64.decodeBase64
+import org.pirtch.core.util.EventTimer
+import org.pirtch.core.util.PendingIntentFlags
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.forEach
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.nullIfBlank
+import org.pirtch.network.api.ArchiveApiV2
+import org.pirtch.network.service.ArchiveError
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.backup.v2.ArchivedMediaObject
 import org.thoughtcrime.securesms.database.AttachmentTable
 import org.thoughtcrime.securesms.database.AttachmentTable.ArchiveTransferStateResetResult
 import org.thoughtcrime.securesms.database.AttachmentTable.MediaNameParts
 import org.thoughtcrime.securesms.database.BackupMediaSnapshotTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.CoroutineJob
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.jobs.protos.ArchiveAttachmentReconciliationJobData
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.logsubmit.SubmitDebugLogActivity
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.notifications.NotificationChannels
 import org.thoughtcrime.securesms.notifications.NotificationIds
 import org.thoughtcrime.securesms.wallpaper.WallpaperStorage
@@ -81,8 +81,8 @@ class ArchiveAttachmentReconciliationJob private constructor(
      * @param forced If true, forces the job run to bypass any sync interval constraints.
      */
     fun enqueueIfRetryAllowed(forced: Boolean) {
-      if (SignalStore.backup.archiveAttachmentReconciliationAttempts < 3) {
-        SignalStore.backup.archiveAttachmentReconciliationAttempts++
+      if (PirtchStore.backup.archiveAttachmentReconciliationAttempts < 3) {
+        PirtchStore.backup.archiveAttachmentReconciliationAttempts++
         AppDependencies.jobManager.add(ArchiveAttachmentReconciliationJob(forced = forced))
       } else {
         Log.i(TAG, "Skip enqueueing reconciliation job: attempt limit exceeded.")
@@ -93,7 +93,7 @@ class ArchiveAttachmentReconciliationJob private constructor(
      * Rate-limited because the caller runs after every backup.
      */
     fun enqueueToVerifyMediaBeforeOffloading(minTimeBetweenAttempts: Duration) {
-      val sinceLastAttempt = (System.currentTimeMillis() - SignalStore.backup.lastForcedReconciliationAttemptTime).milliseconds
+      val sinceLastAttempt = (System.currentTimeMillis() - PirtchStore.backup.lastForcedReconciliationAttemptTime).milliseconds
 
       if (sinceLastAttempt > Duration.ZERO && sinceLastAttempt < minTimeBetweenAttempts) {
         Log.i(TAG, "Already forced a reconciliation $sinceLastAttempt ago. Waiting before forcing another.")
@@ -110,7 +110,7 @@ class ArchiveAttachmentReconciliationJob private constructor(
      * then clears the flag and re-triggers the backfill for whatever genuinely still needs uploading.
      */
     fun enqueueReconcileFirstForLocalRestore() {
-      SignalStore.backup.localRestoreReconcilePending = true
+      PirtchStore.backup.localRestoreReconcilePending = true
       AppDependencies.jobManager
         .startChain(BackupMessagesJob())
         .then(ArchiveAttachmentReconciliationJob(forced = true))
@@ -140,23 +140,23 @@ class ArchiveAttachmentReconciliationJob private constructor(
   override fun getFactoryKey(): String = KEY
 
   override suspend fun doRun(): Result {
-    if (!SignalStore.backup.hasBackupBeenUploaded) {
+    if (!PirtchStore.backup.hasBackupBeenUploaded) {
       Log.w(TAG, "No backup has been uploaded yet! Skipping.")
       return Result.success()
     }
 
-    if (!SignalStore.backup.backsUpMedia) {
+    if (!PirtchStore.backup.backsUpMedia) {
       Log.w(TAG, "This user doesn't back up media! Skipping.")
       return Result.success()
     }
 
-    if (!forced && SignalStore.backup.lastAttachmentReconciliationTime < 0) {
+    if (!forced && PirtchStore.backup.lastAttachmentReconciliationTime < 0) {
       Log.w(TAG, "First ever time we're attempting a reconciliation. Setting the last sync time to now, so we'll run at the proper interval. Skipping this iteration.", true)
-      SignalStore.backup.lastAttachmentReconciliationTime = System.currentTimeMillis()
+      PirtchStore.backup.lastAttachmentReconciliationTime = System.currentTimeMillis()
       return Result.success()
     }
 
-    val timeSinceLastSync = System.currentTimeMillis() - SignalStore.backup.lastAttachmentReconciliationTime
+    val timeSinceLastSync = System.currentTimeMillis() - PirtchStore.backup.lastAttachmentReconciliationTime
     val syncThreshold = if (RemoteConfig.internalUser) 12.hours.inWholeMilliseconds else RemoteConfig.archiveReconciliationSyncInterval.inWholeMilliseconds
     if (!forced && serverCursor == null && timeSinceLastSync > 0 && timeSinceLastSync < syncThreshold) {
       Log.d(TAG, "No need to do a remote sync yet. Time since last sync: $timeSinceLastSync ms")
@@ -170,12 +170,12 @@ class ArchiveAttachmentReconciliationJob private constructor(
 
     // It's possible a new backup could be started while this job is running. If we don't keep a consistent view of the snapshot version, the logic
     // we use to determine which attachments need to be re-uploaded will possibly result in us unnecessarily re-uploading attachments.
-    snapshotVersion = snapshotVersion ?: SignalDatabase.backupMediaSnapshots.getCurrentSnapshotVersion()
+    snapshotVersion = snapshotVersion ?: PirtchDatabase.backupMediaSnapshots.getCurrentSnapshotVersion()
 
     // Only spend the forced-attempt budget on a crawl that could actually open the offload gate. Without a snapshot it can't, and the rate limit would then keep
     // us from retrying once a backup has built one.
     if (forced && snapshotVersion!! > 0) {
-      SignalStore.backup.lastForcedReconciliationAttemptTime = System.currentTimeMillis()
+      PirtchStore.backup.lastForcedReconciliationAttemptTime = System.currentTimeMillis()
     }
 
     syncDataFromCdn(snapshotVersion!!)?.let { return it }
@@ -189,9 +189,9 @@ class ArchiveAttachmentReconciliationJob private constructor(
    * during a local restore can proceed for whatever genuinely still needs uploading.
    */
   private fun clearPendingLocalRestoreReconcile() {
-    if (SignalStore.backup.localRestoreReconcilePending) {
+    if (PirtchStore.backup.localRestoreReconcilePending) {
       Log.i(TAG, "Local restore reconciliation complete. Clearing the pending flag and enqueueing a backup to track and upload any remaining media.", true)
-      SignalStore.backup.localRestoreReconcilePending = false
+      PirtchStore.backup.localRestoreReconcilePending = false
       BackupMessagesJob.enqueue()
     }
   }
@@ -250,10 +250,10 @@ class ArchiveAttachmentReconciliationJob private constructor(
 
     Log.d(TAG, eventTimer.stop().summary)
 
-    Log.d(TAG, "BEFORE:\n" + SignalDatabase.attachments.debugGetAttachmentStats().shortPrettyString(), true)
+    Log.d(TAG, "BEFORE:\n" + PirtchDatabase.attachments.debugGetAttachmentStats().shortPrettyString(), true)
     stopwatch.split("stats-before")
 
-    val mediaObjectsThatMayNeedReUpload = SignalDatabase.backupMediaSnapshots.getMediaObjectsLastSeenOnCdnBeforeSnapshotVersion(snapshotVersion)
+    val mediaObjectsThatMayNeedReUpload = PirtchDatabase.backupMediaSnapshots.getMediaObjectsLastSeenOnCdnBeforeSnapshotVersion(snapshotVersion)
     val mayNeedReUploadCount = mediaObjectsThatMayNeedReUpload.count
     stopwatch.split("last-seen")
 
@@ -301,18 +301,18 @@ class ArchiveAttachmentReconciliationJob private constructor(
         Log.i(TAG, "Did not need to reset ${tally.notNeededCount}/$mayNeedReUploadCount of the CDN mismatches, because they either no longer exist or an upload is already in-progress.", true)
       }
 
-      Log.d(TAG, "AFTER:\n" + SignalDatabase.attachments.debugGetAttachmentStats().shortPrettyString(), true)
+      Log.d(TAG, "AFTER:\n" + PirtchDatabase.attachments.debugGetAttachmentStats().shortPrettyString(), true)
       stopwatch.split("stats-after")
 
       if (internalUser && mediaIdsThatNeedUpload.isNotEmpty()) {
         Log.w(TAG, "Starting internal-only lookup of matching attachments. Looking up (showing ${mediaIdsThatNeedUpload.size.coerceAtMost(250)}/${mediaIdsThatNeedUpload.size}): ${mediaIdsThatNeedUpload.take(250).joinToString()}", true)
 
-        val matchingAttachments = SignalDatabase.attachments.getAttachmentDataForMediaIds(mediaIdsThatNeedUpload)
+        val matchingAttachments = PirtchDatabase.attachments.getAttachmentDataForMediaIds(mediaIdsThatNeedUpload)
         Log.w(TAG, "Found ${matchingAttachments.size} out of the ${mediaIdsThatNeedUpload.size} attachments we looked up (limiting log input to the first 250).", true)
 
         matchingAttachments.take(250).forEach { match ->
           if (match.isThumbnail) {
-            val thumbnailTransferState = SignalDatabase.attachments.getArchiveThumbnailTransferState(match.attachment.attachmentId)
+            val thumbnailTransferState = PirtchDatabase.attachments.getArchiveThumbnailTransferState(match.attachment.attachmentId)
             Log.w(TAG, "[Thumbnail] Needed Upload: $match, archiveThumbnailTransferState: $thumbnailTransferState", true)
           } else {
             Log.w(TAG, "[Fullsize] Needed Upload: $match", true)
@@ -336,7 +336,7 @@ class ArchiveAttachmentReconciliationJob private constructor(
     }
 
     if (snapshotVersion > 0) {
-      val prunedCount = SignalDatabase.backupMediaSnapshots.deleteOldMediaObjectsNeverSeenOnCdn(snapshotVersion)
+      val prunedCount = PirtchDatabase.backupMediaSnapshots.deleteOldMediaObjectsNeverSeenOnCdn(snapshotVersion)
       if (prunedCount > 0) {
         Log.i(TAG, "Pruned $prunedCount snapshot entries that left the latest snapshot and have never been seen on the CDN.", true)
       }
@@ -345,13 +345,13 @@ class ArchiveAttachmentReconciliationJob private constructor(
 
     val completionTime = System.currentTimeMillis()
 
-    SignalStore.backup.remoteStorageGarbageCollectionPending = false
-    SignalStore.backup.lastAttachmentReconciliationTime = completionTime
+    PirtchStore.backup.remoteStorageGarbageCollectionPending = false
+    PirtchStore.backup.lastAttachmentReconciliationTime = completionTime
 
     // A crawl with no snapshot to compare against verified nothing, so it must not satisfy the gate that lets us delete local copies of media.
     if (snapshotVersion > 0) {
-      SignalStore.backup.lastCompletedReconciliationSnapshotVersion = snapshotVersion
-      SignalStore.backup.lastCompletedReconciliationTime = completionTime
+      PirtchStore.backup.lastCompletedReconciliationSnapshotVersion = snapshotVersion
+      PirtchStore.backup.lastCompletedReconciliationTime = completionTime
     }
 
     stopwatch.stop(TAG)
@@ -377,24 +377,24 @@ class ArchiveAttachmentReconciliationJob private constructor(
       )
     }
 
-    SignalDatabase.backupMediaSnapshots.markSeenOnRemote(
+    PirtchDatabase.backupMediaSnapshots.markSeenOnRemote(
       mediaIdBatch = mediaObjects.map { it.mediaId },
       snapshotVersion = currentSnapshotVersion
     )
 
-    val mediaOnRemoteButNotLocal = SignalDatabase.backupMediaSnapshots.getMediaObjectsThatCantBeFound(mediaObjects)
+    val mediaOnRemoteButNotLocal = PirtchDatabase.backupMediaSnapshots.getMediaObjectsThatCantBeFound(mediaObjects)
     val mediaObjectsOnBothRemoteAndLocal = mediaObjects - mediaOnRemoteButNotLocal
 
-    val cdnMismatches = SignalDatabase.backupMediaSnapshots.getMediaObjectsWithNonMatchingCdn(mediaObjectsOnBothRemoteAndLocal)
+    val cdnMismatches = PirtchDatabase.backupMediaSnapshots.getMediaObjectsWithNonMatchingCdn(mediaObjectsOnBothRemoteAndLocal)
     if (cdnMismatches.isNotEmpty()) {
       Log.w(TAG, "Found ${cdnMismatches.size} items with CDNs that differ from what we have locally. Updating our local store.", true)
       for (mismatch in cdnMismatches) {
-        SignalDatabase.attachments.setArchiveCdnByPlaintextHashAndRemoteKey(mismatch.plaintextHash, mismatch.remoteKey, mismatch.cdn)
+        PirtchDatabase.attachments.setArchiveCdnByPlaintextHashAndRemoteKey(mismatch.plaintextHash, mismatch.remoteKey, mismatch.cdn)
       }
     }
 
-    if (SignalStore.backup.localRestoreReconcilePending) {
-      val markedFinished = SignalDatabase.attachments.setArchiveFinishedForMatchingMediaObjects(mediaObjectsOnBothRemoteAndLocal.toSet())
+    if (PirtchStore.backup.localRestoreReconcilePending) {
+      val markedFinished = PirtchDatabase.attachments.setArchiveFinishedForMatchingMediaObjects(mediaObjectsOnBothRemoteAndLocal.toSet())
       if (markedFinished > 0) {
         Log.i(TAG, "Marked $markedFinished media object group(s) as finished after confirming they are present on the CDN.", true)
       }
@@ -402,7 +402,7 @@ class ArchiveAttachmentReconciliationJob private constructor(
 
     // TODO [cody] Fix perf problems of calling setArchiveThumbnailFinishedForMatchingMediaObjects
     // Takes the whole listing, since a restored device has no thumbnail snapshot rows yet
-//    val thumbnailsMarkedFinished = SignalDatabase.attachments.setArchiveThumbnailFinishedForMatchingMediaObjects(mediaObjects.toSet())
+//    val thumbnailsMarkedFinished = PirtchDatabase.attachments.setArchiveThumbnailFinishedForMatchingMediaObjects(mediaObjects.toSet())
 //    if (thumbnailsMarkedFinished > 0) {
 //      Log.i(TAG, "Marked $thumbnailsMarkedFinished thumbnail group(s) as finished after finding them on the CDN.", true)
 //    }
@@ -417,7 +417,7 @@ class ArchiveAttachmentReconciliationJob private constructor(
    * @return The [ArchiveApiV2.MediaItemsPage] if successful, or null with a [Result] indicating the failure reason.
    */
   private suspend fun getRemoteArchiveItemPage(cursor: String?): Pair<ArchiveApiV2.MediaItemsPage?, Result?> {
-    return when (val result = SignalNetwork.archiveService.listRemoteMediaObjects(CDN_FETCH_LIMIT, cursor)) {
+    return when (val result = PirtchNetwork.archiveService.listRemoteMediaObjects(CDN_FETCH_LIMIT, cursor)) {
       is Either.Right -> result.value to null
       is Either.Left -> when (val error = result.value) {
         is ArchiveError.NetworkError -> null to Result.retry(defaultBackoff())
@@ -460,7 +460,7 @@ class ArchiveAttachmentReconciliationJob private constructor(
     }
 
     val stopwatch = Stopwatch("remote-delete")
-    val validatedDeletes: MutableSet<ArchivedMediaObject> = SignalDatabase.attachments.getMediaObjectsThatCantBeFound(deletes, SignalStore.backup.lastUsedMessageCutoffTime).toMutableSet()
+    val validatedDeletes: MutableSet<ArchivedMediaObject> = PirtchDatabase.attachments.getMediaObjectsThatCantBeFound(deletes, PirtchStore.backup.lastUsedMessageCutoffTime).toMutableSet()
     Log.d(TAG, "Found that ${validatedDeletes.size}/${deletes.size} requested remote deletes are no longer referenced by any attachment, and are therefore safe to delete.", true)
     stopwatch.split("validate")
 
@@ -470,9 +470,9 @@ class ArchiveAttachmentReconciliationJob private constructor(
 
     if (foundLocally.isNotEmpty()) {
       Log.w(TAG, "Starting lookup of attachments that we thought we could delete remotely, but still had record of locally. It may be that we can actually delete them.", true)
-      val matches = SignalDatabase.attachments.getAttachmentDataForMediaIds(foundLocally.map { MediaId(it.mediaId) })
+      val matches = PirtchDatabase.attachments.getAttachmentDataForMediaIds(foundLocally.map { MediaId(it.mediaId) })
       for (match in matches) {
-        if (match.messageRecord?.fromRecipient != null && match.messageRecord.fromRecipient.id == SignalStore.releaseChannel.releaseChannelRecipientId) {
+        if (match.messageRecord?.fromRecipient != null && match.messageRecord.fromRecipient.id == PirtchStore.releaseChannel.releaseChannelRecipientId) {
           Log.i(TAG, "[${match.attachment.attachmentId}] Attachment is from the release channel. We can delete it remotely.")
           val stringMediaId = match.mediaId.encode()
           validatedDeletes += foundLocally.first { it.mediaId == stringMediaId }
@@ -484,7 +484,7 @@ class ArchiveAttachmentReconciliationJob private constructor(
           Log.i(TAG, "[${match.attachment.attachmentId}] Attachment is an unused wallpaper. We can delete it remotely. We'll also delete it locally.")
           val stringMediaId = match.mediaId.encode()
           validatedDeletes += foundLocally.first { it.mediaId == stringMediaId }
-          SignalDatabase.attachments.deleteAttachment(match.attachment.attachmentId)
+          PirtchDatabase.attachments.deleteAttachment(match.attachment.attachmentId)
         } else if (RemoteConfig.internalUser) {
           Log.w(TAG, "[PreventedDelete] $match")
         }
@@ -494,7 +494,7 @@ class ArchiveAttachmentReconciliationJob private constructor(
 
     val updatedFoundLocally = deletes - validatedDeletes
     if (updatedFoundLocally.isNotEmpty()) {
-      val fixedCount = SignalDatabase.attachments.setArchiveFinishedForMatchingMediaObjects(updatedFoundLocally)
+      val fixedCount = PirtchDatabase.attachments.setArchiveFinishedForMatchingMediaObjects(updatedFoundLocally)
       if (fixedCount > 0) {
         Log.i(TAG, "Fixed archive transfer state for $fixedCount attachment groups that were found on CDN but had incorrect local state.", true)
       }
@@ -513,7 +513,7 @@ class ArchiveAttachmentReconciliationJob private constructor(
     stopwatch.split("network")
 
     // Any snapshot row left behind here would keep claiming an object we just removed, and reviving that row would present it as still CDN-confirmed.
-    SignalDatabase.backupMediaSnapshots.deleteOldMediaObjects(validatedDeletes.map { it.mediaId })
+    PirtchDatabase.backupMediaSnapshots.deleteOldMediaObjects(validatedDeletes.map { it.mediaId })
 
     stopwatch.stop(TAG)
 
@@ -533,9 +533,9 @@ class ArchiveAttachmentReconciliationJob private constructor(
       val mediaNames = entries.map { MediaNameParts.fromBytes(plaintextHash = it.plaintextHash, remoteKey = it.remoteKey) }
 
       val results = if (isThumbnail) {
-        SignalDatabase.attachments.resetArchiveThumbnailTransferStateByPlaintextHashAndRemoteKeyIfNecessary(mediaNames)
+        PirtchDatabase.attachments.resetArchiveThumbnailTransferStateByPlaintextHashAndRemoteKeyIfNecessary(mediaNames)
       } else {
-        SignalDatabase.attachments.resetArchiveTransferStateByPlaintextHashAndRemoteKeyIfNecessary(mediaNames)
+        PirtchDatabase.attachments.resetArchiveTransferStateByPlaintextHashAndRemoteKeyIfNecessary(mediaNames)
       }
 
       for ((entry, result) in entries.zip(results)) {

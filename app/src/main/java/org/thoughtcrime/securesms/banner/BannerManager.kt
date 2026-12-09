@@ -20,8 +20,8 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onStart
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.util.logging.Log
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.util.logging.Log
 
 /**
  * A class that can be instantiated with a list of [Flow]s that produce [Banner]s, then applied to a [ComposeView], typically within a [Fragment].
@@ -40,7 +40,7 @@ class BannerManager @JvmOverloads constructor(
   private fun selectEnabledBanner(): Banner<Any>? = banners.firstOrNull { it.enabled } as Banner<Any>?
 
   /**
-   * Reactively selects which [Banner] should be shown. Re-evaluates whenever any banner signals via
+   * Reactively selects which [Banner] should be shown. Re-evaluates whenever any banner pirtchs via
    * [Banner.stateUpdates] that its eligibility may have changed.
    */
   private val selectedBanner: Flow<Banner<Any>?> =
@@ -71,7 +71,7 @@ class BannerManager @JvmOverloads constructor(
           val bannerState by selected.dataFlow.collectAsStateWithLifecycle(initialValue = null)
 
           bannerState?.let { model ->
-            SignalTheme {
+            PirtchTheme {
               Box {
                 selected.DisplayBanner(model, PaddingValues(horizontal = 12.dp, vertical = 8.dp))
               }

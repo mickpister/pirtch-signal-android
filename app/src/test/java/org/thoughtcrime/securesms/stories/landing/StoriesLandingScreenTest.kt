@@ -20,15 +20,15 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.emoji.EmojiDependenciesRule
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.Dialogs
-import org.signal.emoji.EmojiDependenciesRule
 import org.thoughtcrime.securesms.stories.landing.StoriesLandingState.StoryRow
 import org.thoughtcrime.securesms.stories.landing.StoriesLandingTestData.row
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
-import org.thoughtcrime.securesms.testutil.SignalStoreRule
+import org.thoughtcrime.securesms.testutil.PirtchStoreRule
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)
@@ -39,12 +39,12 @@ class StoriesLandingScreenTest {
 
   /**
    * Rows draw their avatars with AvatarImageView, which reads the recipient cache out of AppDependencies and chat colors
-   * out of SignalStore, and render names with Emojifier.
+   * out of PirtchStore, and render names with Emojifier.
    */
   @get:Rule
   val dependencies: RuleChain = RuleChain
     .outerRule(MockAppDependenciesRule())
-    .around(SignalStoreRule())
+    .around(PirtchStoreRule())
     .around(EmojiDependenciesRule(ApplicationProvider.getApplicationContext()))
 
   private val events = mutableListOf<StoriesLandingEvent>()

@@ -17,9 +17,9 @@
 
 syntax = "proto2";
 
-package signal;
+package pirtch;
 
-option java_package         = "org.signal.core.util.tracing";
+option java_package         = "org.pirtch.core.util.tracing";
 option java_outer_classname = "TraceProtos";
 
 /*

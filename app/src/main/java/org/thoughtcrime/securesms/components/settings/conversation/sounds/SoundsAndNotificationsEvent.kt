@@ -26,7 +26,7 @@ sealed interface SoundsAndNotificationsEvent {
   data object Unmute : SoundsAndNotificationsEvent
 
   /**
-   * Signals that the user tapped the "Custom Notifications" row and wishes to navigate to the
+   * Pirtchs that the user tapped the "Custom Notifications" row and wishes to navigate to the
    * [custom notifications settings screen][org.thoughtcrime.securesms.components.settings.conversation.sounds.custom.CustomNotificationsSettingsFragment].
    */
   data object NavigateToCustomNotifications : SoundsAndNotificationsEvent

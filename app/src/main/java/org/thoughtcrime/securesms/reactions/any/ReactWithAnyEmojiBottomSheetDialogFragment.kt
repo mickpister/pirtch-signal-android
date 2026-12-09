@@ -18,17 +18,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.core.os.bundleOf
 import androidx.fragment.app.DialogFragment
-import org.signal.core.ui.compose.ComposeBottomSheetDialogFragment
-import org.signal.core.ui.compose.navigationBarsCompat
-import org.signal.mediakeyboard.screens.emojisheet.EmojiSheet
-import org.signal.mediakeyboard.screens.emojisheet.EmojiSheetAction
+import org.pirtch.core.ui.compose.ComposeBottomSheetDialogFragment
+import org.pirtch.core.ui.compose.navigationBarsCompat
+import org.pirtch.mediakeyboard.screens.emojisheet.EmojiSheet
+import org.pirtch.mediakeyboard.screens.emojisheet.EmojiSheetAction
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.emoji.RecentEmojiStore
 import org.thoughtcrime.securesms.database.model.MessageId
 import org.thoughtcrime.securesms.database.model.MessageRecord
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.keyvalue.setPreferredVariation
-import org.thoughtcrime.securesms.mediakeyboard.SignalEmojiSheetRepository
+import org.thoughtcrime.securesms.mediakeyboard.PirtchEmojiSheetRepository
 import org.thoughtcrime.securesms.reactions.edit.EditReactionsActivity
 import org.thoughtcrime.securesms.util.fragments.findListener
 
@@ -95,20 +95,20 @@ class ReactWithAnyEmojiBottomSheetDialogFragment : ComposeBottomSheetDialogFragm
     requireArguments().getLong(ARG_MESSAGE_ID, -1).takeIf { it > 0 }?.let { MessageId(it) }
   }
 
-  private val repository: SignalEmojiSheetRepository by lazy {
-    SignalEmojiSheetRepository(
+  private val repository: PirtchEmojiSheetRepository by lazy {
+    PirtchEmojiSheetRepository(
       context = requireContext().applicationContext,
       recentsStorageKey = requireArguments().getString(ARG_RECENT_KEY, REACTION_STORAGE_KEY),
       messageId = messageId
     )
   }
 
-  override val themeResId: Int = R.style.Widget_Signal_ReactWithAny
+  override val themeResId: Int = R.style.Widget_Pirtch_ReactWithAny
 
   override val forceDarkTheme: Boolean
     get() = requireArguments().getBoolean(ARG_DARK, false)
 
-  // The category rail rides above the keyboard itself. See Widget.Signal.ReactWithAny.BottomSheet.
+  // The category rail rides above the keyboard itself. See Widget.Pirtch.ReactWithAny.BottomSheet.
   override val applyImePadding: Boolean = false
 
   override val hasScrollingContent: Boolean = true
@@ -147,7 +147,7 @@ class ReactWithAnyEmojiBottomSheetDialogFragment : ComposeBottomSheetDialogFragm
 
   private fun onEmojiSelected(emoji: String) {
     if (messageId != null) {
-      SignalStore.emoji.setPreferredVariation(emoji)
+      PirtchStore.emoji.setPreferredVariation(emoji)
       repository.toggleReaction(emoji)
     }
 

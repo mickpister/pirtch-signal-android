@@ -331,7 +331,7 @@ data class OutgoingMessage(
     }
 
     /**
-     * Type of message sent when sending a payment to another Signal contact.
+     * Type of message sent when sending a payment to another Pirtch contact.
      */
     @JvmStatic
     fun paymentNotificationMessage(threadRecipient: Recipient, paymentUuid: String, sentTimeMillis: Long, expiresIn: Long): OutgoingMessage {

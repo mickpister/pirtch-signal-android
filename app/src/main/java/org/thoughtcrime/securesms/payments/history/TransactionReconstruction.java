@@ -3,7 +3,7 @@ package org.thoughtcrime.securesms.payments.history;
 import androidx.annotation.NonNull;
 
 import org.thoughtcrime.securesms.payments.Direction;
-import org.whispersystems.signalservice.api.payments.Money;
+import org.whispersystems.pirtchservice.api.payments.Money;
 
 import java.util.ArrayList;
 import java.util.Collections;

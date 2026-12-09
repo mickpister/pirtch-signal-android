@@ -7,20 +7,20 @@ package org.thoughtcrime.securesms.backup.v2
 
 import android.text.TextUtils
 import kotlinx.coroutines.runBlocking
-import org.signal.core.models.backup.MediaName
-import org.signal.core.util.Base64
-import org.signal.core.util.Base64.decodeBase64
-import org.signal.core.util.Base64.decodeBase64OrThrow
-import org.signal.core.util.Util
-import org.signal.network.service.successOrThrow
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.models.backup.MediaName
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.Base64.decodeBase64
+import org.pirtch.core.util.Base64.decodeBase64OrThrow
+import org.pirtch.core.util.Util
+import org.pirtch.network.service.successOrThrow
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment
 import org.thoughtcrime.securesms.attachments.InvalidAttachmentException
 import org.thoughtcrime.securesms.database.AttachmentTable
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachmentPointer
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachmentRemoteId
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachmentPointer
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachmentRemoteId
 import java.io.IOException
 import java.util.Optional
 
@@ -98,12 +98,12 @@ fun DatabaseAttachment.hadIntegrityCheckPerformed(): Boolean {
 }
 
 /**
- * Creates a [SignalServiceAttachmentPointer] for the archived attachment of the given [DatabaseAttachment].
+ * Creates a [PirtchServiceAttachmentPointer] for the archived attachment of the given [DatabaseAttachment].
  *
  * @param archiveCdnOverride The archive CDN to point at instead of the one we have stored, for retrying a download whose stored CDN looks wrong.
  */
 @Throws(InvalidAttachmentException::class)
-fun DatabaseAttachment.createArchiveAttachmentPointer(useArchiveCdn: Boolean, archiveCdnOverride: Int? = null): SignalServiceAttachmentPointer {
+fun DatabaseAttachment.createArchiveAttachmentPointer(useArchiveCdn: Boolean, archiveCdnOverride: Int? = null): PirtchServiceAttachmentPointer {
   if (remoteKey.isNullOrBlank()) {
     throw InvalidAttachmentException("empty encrypted key")
   }
@@ -114,10 +114,10 @@ fun DatabaseAttachment.createArchiveAttachmentPointer(useArchiveCdn: Boolean, ar
 
   return try {
     val (remoteId, cdnNumber) = if (useArchiveCdn) {
-      val mediaRootBackupKey = SignalStore.backup.mediaRootBackupKey
-      val mediaCdnPath = runBlocking { SignalNetwork.archiveService.getArchivedMediaCdnPath() }.successOrThrow()
+      val mediaRootBackupKey = PirtchStore.backup.mediaRootBackupKey
+      val mediaCdnPath = runBlocking { PirtchNetwork.archiveService.getArchivedMediaCdnPath() }.successOrThrow()
 
-      val id = SignalServiceAttachmentRemoteId.Backup(
+      val id = PirtchServiceAttachmentRemoteId.Backup(
         mediaCdnPath = mediaCdnPath,
         mediaId = this.requireMediaName().toMediaId(mediaRootBackupKey).encode()
       )
@@ -128,12 +128,12 @@ fun DatabaseAttachment.createArchiveAttachmentPointer(useArchiveCdn: Boolean, ar
         throw InvalidAttachmentException("empty content id")
       }
 
-      SignalServiceAttachmentRemoteId.from(remoteLocation, cdn.cdnNumber) to cdn.cdnNumber
+      PirtchServiceAttachmentRemoteId.from(remoteLocation, cdn.cdnNumber) to cdn.cdnNumber
     }
 
     val key = Base64.decode(remoteKey)
 
-    SignalServiceAttachmentPointer(
+    PirtchServiceAttachmentPointer(
       cdnNumber = cdnNumber,
       remoteId = remoteId,
       contentType = null,
@@ -162,22 +162,22 @@ fun DatabaseAttachment.createArchiveAttachmentPointer(useArchiveCdn: Boolean, ar
 }
 
 /**
- * Creates a [SignalServiceAttachmentPointer] for an archived thumbnail of the given [DatabaseAttachment].
+ * Creates a [PirtchServiceAttachmentPointer] for an archived thumbnail of the given [DatabaseAttachment].
  */
 @Throws(InvalidAttachmentException::class)
-fun DatabaseAttachment.createArchiveThumbnailPointer(): SignalServiceAttachmentPointer {
+fun DatabaseAttachment.createArchiveThumbnailPointer(): PirtchServiceAttachmentPointer {
   if (TextUtils.isEmpty(remoteKey)) {
     throw InvalidAttachmentException("empty encrypted key")
   }
 
-  val mediaRootBackupKey = SignalStore.backup.mediaRootBackupKey
-  val mediaCdnPath = runBlocking { SignalNetwork.archiveService.getArchivedMediaCdnPath() }.successOrThrow()
+  val mediaRootBackupKey = PirtchStore.backup.mediaRootBackupKey
+  val mediaCdnPath = runBlocking { PirtchNetwork.archiveService.getArchivedMediaCdnPath() }.successOrThrow()
   return try {
     val key = mediaRootBackupKey.deriveThumbnailTransitKey(requireThumbnailMediaName())
     val mediaId = mediaRootBackupKey.deriveMediaId(requireThumbnailMediaName()).encode()
-    SignalServiceAttachmentPointer(
+    PirtchServiceAttachmentPointer(
       cdnNumber = archiveCdn ?: RemoteConfig.backupFallbackArchiveCdn,
-      remoteId = SignalServiceAttachmentRemoteId.Backup(
+      remoteId = PirtchServiceAttachmentRemoteId.Backup(
         mediaCdnPath = mediaCdnPath,
         mediaId = mediaId
       ),

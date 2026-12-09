@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.conversation.v2
 
-import org.signal.paging.ObservablePagedData
+import org.pirtch.paging.ObservablePagedData
 import org.thoughtcrime.securesms.conversation.ConversationData
 import org.thoughtcrime.securesms.conversation.v2.data.ConversationElementKey
 import org.thoughtcrime.securesms.conversation.v2.data.SharedContactMessages

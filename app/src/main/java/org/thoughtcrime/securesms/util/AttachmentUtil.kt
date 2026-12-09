@@ -3,26 +3,26 @@ package org.thoughtcrime.securesms.util
 import android.content.Context
 import androidx.annotation.MainThread
 import androidx.annotation.WorkerThread
-import org.signal.core.util.ByteSize
-import org.signal.core.util.bytes
-import org.signal.core.util.kibiBytes
-import org.signal.core.util.logging.Log
-import org.signal.core.util.mebiBytes
+import org.pirtch.core.util.ByteSize
+import org.pirtch.core.util.bytes
+import org.pirtch.core.util.kibiBytes
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.mebiBytes
 import org.thoughtcrime.securesms.attachments.Attachment
 import org.thoughtcrime.securesms.attachments.Cdn
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment
 import org.thoughtcrime.securesms.database.MediaTable
 import org.thoughtcrime.securesms.database.NoSuchMessageException
-import org.thoughtcrime.securesms.database.SignalDatabase.Companion.attachments
-import org.thoughtcrime.securesms.database.SignalDatabase.Companion.messages
-import org.thoughtcrime.securesms.database.SignalDatabase.Companion.threads
+import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.attachments
+import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.messages
+import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.threads
 import org.thoughtcrime.securesms.database.model.MessageRecord
 import org.thoughtcrime.securesms.jobmanager.impl.NotInCallConstraint
 import org.thoughtcrime.securesms.jobs.MultiDeviceDeleteSyncJob.Companion.enqueueAttachmentDelete
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
-import org.whispersystems.signalservice.api.crypto.AttachmentCipherStreamUtil
-import org.whispersystems.signalservice.internal.crypto.PaddingInputStream
+import org.whispersystems.pirtchservice.api.crypto.AttachmentCipherStreamUtil
+import org.whispersystems.pirtchservice.internal.crypto.PaddingInputStream
 
 object AttachmentUtil {
   private val TAG = Log.tag(AttachmentUtil::class.java)
@@ -168,9 +168,9 @@ object AttachmentUtil {
 
   private fun getAllowedAutoDownloadTypes(context: Context): Set<String> {
     return when {
-      NetworkUtil.isConnectedWifi(context) -> SignalStore.settings.wifiMediaDownloadAllowed
-      NetworkUtil.isConnectedRoaming(context) -> SignalStore.settings.roamingMediaDownloadAllowed
-      NetworkUtil.isConnectedMobile(context) -> SignalStore.settings.mobileMediaDownloadAllowed
+      NetworkUtil.isConnectedWifi(context) -> PirtchStore.settings.wifiMediaDownloadAllowed
+      NetworkUtil.isConnectedRoaming(context) -> PirtchStore.settings.roamingMediaDownloadAllowed
+      NetworkUtil.isConnectedMobile(context) -> PirtchStore.settings.mobileMediaDownloadAllowed
       else -> emptySet()
     }
   }

@@ -32,7 +32,7 @@
         android:layout_marginStart="@dimen/dsl_settings_gutter"
         android:gravity="center_vertical"
         android:text="@string/GiftFlowConfirmationFragment__one_time_donation"
-        android:textAppearance="@style/Signal.Text.Body"
+        android:textAppearance="@style/Pirtch.Text.Body"
         app:layout_constraintBottom_toTopOf="@id/continue_button"
         app:layout_constraintEnd_toStartOf="@id/amount"
         app:layout_constraintStart_toStartOf="parent" />
@@ -54,7 +54,7 @@
         android:layout_height="48sp"
         android:layout_marginEnd="@dimen/dsl_settings_gutter"
         android:gravity="center_vertical"
-        android:textAppearance="@style/Signal.Text.Title"
+        android:textAppearance="@style/Pirtch.Text.Title"
         app:layout_constraintBottom_toTopOf="@id/continue_button"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/description"
@@ -62,14 +62,14 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/continue_button"
-        style="@style/Signal.Widget.Button.Large.Primary"
+        style="@style/Pirtch.Widget.Button.Large.Primary"
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:layout_marginHorizontal="@dimen/dsl_settings_gutter"
         android:layout_marginBottom="16dp"
         android:insetTop="2dp"
         android:insetBottom="2dp"
-        android:text="@string/DonateToSignalFragment__continue"
+        android:text="@string/DonateToPirtchFragment__continue"
         app:layout_constraintBottom_toBottomOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

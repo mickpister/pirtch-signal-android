@@ -1,30 +1,30 @@
 package org.thoughtcrime.securesms.storage
 
 import okio.ByteString
-import org.signal.core.util.isNotEmpty
-import org.signal.core.util.logging.Log
-import org.signal.core.util.nullIfEmpty
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.pirtch.core.util.isNotEmpty
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.nullIfEmpty
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.storage.StorageSyncHelper.applyAccountStorageSyncUpdates
-import org.whispersystems.signalservice.api.storage.IAPSubscriptionId
-import org.whispersystems.signalservice.api.storage.SignalAccountRecord
-import org.whispersystems.signalservice.api.storage.StorageId
-import org.whispersystems.signalservice.api.storage.safeSetBackupsSubscriber
-import org.whispersystems.signalservice.api.storage.safeSetPayments
-import org.whispersystems.signalservice.api.storage.safeSetSubscriber
-import org.whispersystems.signalservice.api.storage.toSignalAccountRecord
+import org.whispersystems.pirtchservice.api.storage.IAPSubscriptionId
+import org.whispersystems.pirtchservice.api.storage.PirtchAccountRecord
+import org.whispersystems.pirtchservice.api.storage.StorageId
+import org.whispersystems.pirtchservice.api.storage.safeSetBackupsSubscriber
+import org.whispersystems.pirtchservice.api.storage.safeSetPayments
+import org.whispersystems.pirtchservice.api.storage.safeSetSubscriber
+import org.whispersystems.pirtchservice.api.storage.toPirtchAccountRecord
 import java.util.Optional
 
 /**
- * Processes [SignalAccountRecord]s. Unlike some other [StorageRecordProcessor]s, this
+ * Processes [PirtchAccountRecord]s. Unlike some other [StorageRecordProcessor]s, this
  * one has some statefulness in order to reject all but one account record (since we should have
  * exactly one account record).
  */
 class AccountRecordProcessor(
   private val self: Recipient,
-  private val localAccountRecord: SignalAccountRecord
-) : DefaultStorageRecordProcessor<SignalAccountRecord>() {
+  private val localAccountRecord: PirtchAccountRecord
+) : DefaultStorageRecordProcessor<PirtchAccountRecord>() {
 
   companion object {
     private val TAG = Log.tag(AccountRecordProcessor::class.java)
@@ -34,14 +34,14 @@ class AccountRecordProcessor(
 
   constructor(self: Recipient) : this(
     self = self,
-    localAccountRecord = StorageSyncHelper.buildAccountRecord(self).let { it.proto.account!!.toSignalAccountRecord(it.id) }
+    localAccountRecord = StorageSyncHelper.buildAccountRecord(self).let { it.proto.account!!.toPirtchAccountRecord(it.id) }
   )
 
   /**
    * We want to catch:
    * - Multiple account records
    */
-  override fun isInvalid(remote: SignalAccountRecord): Boolean {
+  override fun isInvalid(remote: PirtchAccountRecord): Boolean {
     if (foundAccountRecord) {
       Log.w(TAG, "Found an additional account record! Considering it invalid.")
       return true
@@ -51,11 +51,11 @@ class AccountRecordProcessor(
     return false
   }
 
-  override fun getMatching(remote: SignalAccountRecord, keyGenerator: StorageKeyGenerator): Optional<SignalAccountRecord> {
+  override fun getMatching(remote: PirtchAccountRecord, keyGenerator: StorageKeyGenerator): Optional<PirtchAccountRecord> {
     return Optional.of(localAccountRecord)
   }
 
-  override fun merge(remote: SignalAccountRecord, local: SignalAccountRecord, keyGenerator: StorageKeyGenerator): SignalAccountRecord {
+  override fun merge(remote: PirtchAccountRecord, local: PirtchAccountRecord, keyGenerator: StorageKeyGenerator): PirtchAccountRecord {
     val mergedGivenName: String
     val mergedFamilyName: String
 
@@ -100,10 +100,10 @@ class AccountRecordProcessor(
 
     val unknownFields = remote.serializedUnknowns
 
-    val unpublishedRotation = SignalStore.account.notSyncedRotatedSelfProfileKey
+    val unpublishedRotation = PirtchStore.account.notSyncedRotatedSelfProfileKey
     val keepLocalProfileKey = unpublishedRotation != null && local.proto.profileKey.toByteArray().contentEquals(unpublishedRotation)
 
-    val merged = SignalAccountRecord.newBuilder(unknownFields).apply {
+    val merged = PirtchAccountRecord.newBuilder(unknownFields).apply {
       givenName = mergedGivenName
       familyName = mergedFamilyName
       avatarUrlPath = if (keepLocalProfileKey) local.proto.avatarUrlPath else remote.proto.avatarUrlPath.nullIfEmpty() ?: local.proto.avatarUrlPath
@@ -134,8 +134,8 @@ class AccountRecordProcessor(
       usernameLink = remote.proto.usernameLink
       notificationProfileManualOverride = remote.proto.notificationProfileManualOverride
       notificationProfileSyncDisabled = remote.proto.notificationProfileSyncDisabled
-      backupTier = if (SignalStore.account.isPrimaryDevice) local.proto.backupTier ?: remote.proto.backupTier else remote.proto.backupTier
-      avatarColor = if (SignalStore.account.isPrimaryDevice) local.proto.avatarColor else remote.proto.avatarColor
+      backupTier = if (PirtchStore.account.isPrimaryDevice) local.proto.backupTier ?: remote.proto.backupTier else remote.proto.backupTier
+      avatarColor = if (PirtchStore.account.isPrimaryDevice) local.proto.avatarColor else remote.proto.avatarColor
       automaticKeyVerificationDisabled = remote.proto.automaticKeyVerificationDisabled
       hasSeenAdminDeleteEducationDialog = remote.proto.hasSeenAdminDeleteEducationDialog
       releaseNotesChatArchived = remote.proto.releaseNotesChatArchived ?: local.proto.releaseNotesChatArchived
@@ -155,7 +155,7 @@ class AccountRecordProcessor(
       safeSetPayments(payments?.enabled == true, payments?.entropy?.toByteArray())
       safeSetSubscriber(donationSubscriberId, donationSubscriberCurrencyCode)
       safeSetBackupsSubscriber(backupsSubscriberId, backupsPurchaseToken)
-    }.toSignalAccountRecord(StorageId.forAccount(keyGenerator.generate()))
+    }.toPirtchAccountRecord(StorageId.forAccount(keyGenerator.generate()))
 
     return if (doParamsMatch(remote, merged)) {
       remote
@@ -166,15 +166,15 @@ class AccountRecordProcessor(
     }
   }
 
-  override fun insertLocal(record: SignalAccountRecord) {
+  override fun insertLocal(record: PirtchAccountRecord) {
     throw UnsupportedOperationException("We should always have a local AccountRecord, so we should never been inserting a new one.")
   }
 
-  override fun updateLocal(update: StorageRecordUpdate<SignalAccountRecord>) {
+  override fun updateLocal(update: StorageRecordUpdate<PirtchAccountRecord>) {
     applyAccountStorageSyncUpdates(self, update, true)
   }
 
-  override fun compare(lhs: SignalAccountRecord, rhs: SignalAccountRecord): Int {
+  override fun compare(lhs: PirtchAccountRecord, rhs: PirtchAccountRecord): Int {
     return 0
   }
 }

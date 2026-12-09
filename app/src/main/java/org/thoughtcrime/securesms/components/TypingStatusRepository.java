@@ -9,9 +9,9 @@ import androidx.lifecycle.MutableLiveData;
 
 import java.util.stream.Collectors;
 
-import org.signal.core.util.ThreadUtil;
-import org.signal.core.util.Util;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.ThreadUtil;
+import org.pirtch.core.util.Util;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.recipients.Recipient;
 
 import java.util.ArrayList;

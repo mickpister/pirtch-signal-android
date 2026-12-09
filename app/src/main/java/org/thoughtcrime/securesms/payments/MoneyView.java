@@ -15,9 +15,9 @@ import androidx.core.content.ContextCompat;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.util.DateUtils;
-import org.whispersystems.signalservice.api.payments.Currency;
-import org.whispersystems.signalservice.api.payments.FormatterOptions;
-import org.whispersystems.signalservice.api.payments.Money;
+import org.whispersystems.pirtchservice.api.payments.Currency;
+import org.whispersystems.pirtchservice.api.payments.FormatterOptions;
+import org.whispersystems.pirtchservice.api.payments.Money;
 
 import java.text.DecimalFormatSymbols;
 import java.text.NumberFormat;

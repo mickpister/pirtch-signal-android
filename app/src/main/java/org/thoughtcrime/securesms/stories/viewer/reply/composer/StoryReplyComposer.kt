@@ -16,13 +16,13 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.transition.AutoTransition
 import androidx.transition.TransitionManager
-import org.signal.core.ui.util.ViewUtil
-import org.signal.core.util.ByteLimitInputFilter
-import org.signal.core.util.dp
-import org.signal.emoji.Emoji
-import org.signal.emoji.EmojiEventListener
-import org.signal.emoji.EmojiPageModel
-import org.signal.emoji.EmojiSource
+import org.pirtch.core.ui.util.ViewUtil
+import org.pirtch.core.util.ByteLimitInputFilter
+import org.pirtch.core.util.dp
+import org.pirtch.emoji.Emoji
+import org.pirtch.emoji.EmojiEventListener
+import org.pirtch.emoji.EmojiPageModel
+import org.pirtch.emoji.EmojiSource
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.ComposeText
 import org.thoughtcrime.securesms.components.InputAwareLayout
@@ -34,7 +34,7 @@ import org.thoughtcrime.securesms.components.emoji.RecentEmojiStore
 import org.thoughtcrime.securesms.database.model.Mention
 import org.thoughtcrime.securesms.database.model.databaseprotos.BodyRangeList
 import org.thoughtcrime.securesms.keyboard.emoji.toMappingModels
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.keyvalue.reactions
 import org.thoughtcrime.securesms.reactions.any.ReactWithAnyEmojiBottomSheetDialogFragment
 import org.thoughtcrime.securesms.recipients.Recipient
@@ -180,7 +180,7 @@ class StoryReplyComposer @JvmOverloads constructor(
   }
 
   private fun getReactionEmojis(): List<MappingModel<*>> {
-    val reactionDisplayEmoji: List<Emoji> = SignalStore.emoji.reactions.map { Emoji(it) }
+    val reactionDisplayEmoji: List<Emoji> = PirtchStore.emoji.reactions.map { Emoji(it) }
     val canonicalReactionEmoji: List<String> = reactionDisplayEmoji.map { EmojiSource.latest.variationsToCanonical[it.value] ?: it.value }
     val canonicalRecentReactionEmoji: Set<String> = LinkedHashSet(RecentEmojiStore(context, ReactWithAnyEmojiBottomSheetDialogFragment.REACTION_STORAGE_KEY).emoji) - canonicalReactionEmoji.toSet()
 

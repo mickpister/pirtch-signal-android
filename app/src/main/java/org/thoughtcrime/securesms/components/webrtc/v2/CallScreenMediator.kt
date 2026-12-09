@@ -12,7 +12,7 @@ import org.thoughtcrime.securesms.components.webrtc.WebRtcControls
 import org.thoughtcrime.securesms.events.WebRtcViewModel
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.webrtc.CallParticipantsViewState
-import org.whispersystems.signalservice.api.messages.calls.HangupMessage
+import org.whispersystems.pirtchservice.api.messages.calls.HangupMessage
 
 /**
  * Mediates between the activity and the call screen to allow for a consistent API

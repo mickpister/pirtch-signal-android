@@ -12,15 +12,15 @@ import androidx.lifecycle.LifecycleOwner;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import org.signal.core.util.ThreadUtil;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.ThreadUtil;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.R;
 
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * @deprecated  Replaced by {@link org.thoughtcrime.securesms.components.SignalProgressDialog}
+ * @deprecated  Replaced by {@link org.thoughtcrime.securesms.components.PirtchProgressDialog}
  */
 @Deprecated
 public final class SimpleProgressDialog {

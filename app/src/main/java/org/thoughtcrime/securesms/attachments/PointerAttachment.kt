@@ -3,16 +3,16 @@ package org.thoughtcrime.securesms.attachments
 import android.net.Uri
 import android.os.Parcel
 import androidx.annotation.VisibleForTesting
-import org.signal.blurhash.BlurHash
-import org.signal.core.util.Base64
-import org.signal.core.util.logging.Log
+import org.pirtch.blurhash.BlurHash
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.audio.AudioHash
 import org.thoughtcrime.securesms.database.AttachmentTable
 import org.thoughtcrime.securesms.stickers.StickerLocator
-import org.whispersystems.signalservice.api.InvalidMessageStructureException
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachment
-import org.whispersystems.signalservice.api.util.AttachmentPointerUtil
-import org.whispersystems.signalservice.internal.push.DataMessage
+import org.whispersystems.pirtchservice.api.InvalidMessageStructureException
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachment
+import org.whispersystems.pirtchservice.api.util.AttachmentPointerUtil
+import org.whispersystems.pirtchservice.internal.push.DataMessage
 import java.util.Optional
 import java.util.UUID
 
@@ -82,7 +82,7 @@ class PointerAttachment : Attachment {
     private val TAG = Log.tag(PointerAttachment::class)
 
     @JvmStatic
-    fun forPointers(pointers: Optional<List<SignalServiceAttachment>>): List<Attachment> {
+    fun forPointers(pointers: Optional<List<PirtchServiceAttachment>>): List<Attachment> {
       if (!pointers.isPresent) {
         return emptyList()
       }
@@ -96,7 +96,7 @@ class PointerAttachment : Attachment {
     @JvmStatic
     @JvmOverloads
     fun forPointer(
-      pointer: Optional<SignalServiceAttachment>,
+      pointer: Optional<PirtchServiceAttachment>,
       stickerLocator: StickerLocator? = null,
       fastPreflightId: String? = null,
       transferState: Int = AttachmentTable.TRANSFER_PROGRESS_PENDING,
@@ -148,9 +148,9 @@ class PointerAttachment : Attachment {
     }
 
     fun forPointer(quotedAttachment: DataMessage.Quote.QuotedAttachment): Optional<Attachment> {
-      val thumbnail: SignalServiceAttachment? = try {
+      val thumbnail: PirtchServiceAttachment? = try {
         if (quotedAttachment.thumbnail != null) {
-          AttachmentPointerUtil.createSignalAttachmentPointer(quotedAttachment.thumbnail)
+          AttachmentPointerUtil.createPirtchAttachmentPointer(quotedAttachment.thumbnail)
         } else {
           null
         }

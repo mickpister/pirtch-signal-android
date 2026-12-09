@@ -6,7 +6,7 @@ import android.graphics.drawable.Drawable
 import android.view.View
 import androidx.appcompat.widget.AppCompatTextView
 import androidx.recyclerview.widget.RecyclerView
-import org.signal.core.ui.util.ViewUtil
+import org.pirtch.core.ui.util.ViewUtil
 import org.thoughtcrime.securesms.components.emoji.EmojiPageViewGridAdapter.EmojiModel
 import org.thoughtcrime.securesms.util.InsetItemDecoration
 

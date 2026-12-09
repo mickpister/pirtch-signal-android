@@ -20,7 +20,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.payments.MoneyView;
-import org.signal.core.ui.util.SpanUtil;
+import org.pirtch.core.ui.util.SpanUtil;
 import org.thoughtcrime.securesms.util.SystemWindowInsetsSetter;
 import org.thoughtcrime.securesms.util.navigation.SafeNavigation;
 import org.thoughtcrime.securesms.util.views.LearnMoreTextView;
@@ -68,7 +68,7 @@ public class DeactivateWalletFragment extends Fragment {
                      .setTitle(R.string.DeactivateWalletFragment__deactivate_without_transferring_question)
                      .setMessage(R.string.DeactivateWalletFragment__your_balance_will_remain)
                      .setNegativeButton(android.R.string.cancel, (dialog, which) -> dialog.dismiss())
-                     .setPositiveButton(SpanUtil.color(ContextCompat.getColor(requireContext(), R.color.signal_alert_primary),
+                     .setPositiveButton(SpanUtil.color(ContextCompat.getColor(requireContext(), R.color.pirtch_alert_primary),
                                                        getString(R.string.DeactivateWalletFragment__deactivate)),
                                         (dialog, which) -> {
                                           viewModel.deactivateWallet();

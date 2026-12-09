@@ -30,17 +30,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.AllDevicePreviews
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.util.getParcelableArrayListExtraCompat
-import org.signal.core.util.getParcelableExtraCompat
-import org.signal.core.util.nullIfBlank
-import org.signal.remoteconfig.SelectionLimits
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.AllDevicePreviews
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.util.getParcelableArrayListExtraCompat
+import org.pirtch.core.util.getParcelableExtraCompat
+import org.pirtch.core.util.nullIfBlank
+import org.pirtch.remoteconfig.SelectionLimits
 import org.thoughtcrime.securesms.PassphraseRequiredActivity
 import org.thoughtcrime.securesms.PushContactSelectionActivity
 import org.thoughtcrime.securesms.R
@@ -58,7 +58,7 @@ import org.thoughtcrime.securesms.recipients.ui.findby.FindByMode
 import java.text.NumberFormat
 
 /**
- * Allows members to be added to an existing Signal group by selecting from a list of recipients.
+ * Allows members to be added to an existing Pirtch group by selecting from a list of recipients.
  */
 class AddMembersActivity : PassphraseRequiredActivity() {
   companion object {
@@ -82,7 +82,7 @@ class AddMembersActivity : PassphraseRequiredActivity() {
     super.onCreate(savedInstanceState, ready)
 
     setContent {
-      SignalTheme {
+      PirtchTheme {
         AddMembersScreen(
           viewModel = viewModel {
             AddMembersViewModel(

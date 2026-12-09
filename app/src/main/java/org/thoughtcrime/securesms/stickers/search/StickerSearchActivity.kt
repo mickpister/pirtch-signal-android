@@ -11,7 +11,7 @@ import android.os.Bundle
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import org.signal.core.ui.compose.theme.SignalTheme
+import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.thoughtcrime.securesms.PassphraseRequiredActivity
 import org.thoughtcrime.securesms.scribbles.StickerSelectResult
 
@@ -33,7 +33,7 @@ class StickerSearchActivity : PassphraseRequiredActivity() {
     )
 
     setContent {
-      SignalTheme(isDarkMode = true) {
+      PirtchTheme(isDarkMode = true) {
         ImageEditorStickerSearch(onResult = ::finishWithResult)
       }
     }

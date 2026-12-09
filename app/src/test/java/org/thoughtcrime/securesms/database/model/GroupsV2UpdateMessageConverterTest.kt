@@ -2,13 +2,13 @@ package org.thoughtcrime.securesms.database.model
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import org.signal.archive.proto.GroupChangeChatUpdate
-import org.signal.archive.proto.GroupMemberRemovedUpdate
-import org.signal.archive.proto.GroupTerminateChangeUpdate
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.ServiceId.PNI
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroupChange
-import org.whispersystems.signalservice.api.push.ServiceIds
+import org.pirtch.archive.proto.GroupChangeChatUpdate
+import org.pirtch.archive.proto.GroupMemberRemovedUpdate
+import org.pirtch.archive.proto.GroupTerminateChangeUpdate
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.ServiceId.PNI
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroupChange
+import org.whispersystems.pirtchservice.api.push.ServiceIds
 import java.util.UUID
 
 class GroupsV2UpdateMessageConverterTest {

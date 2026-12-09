@@ -18,22 +18,22 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.signal.appsettings.managestorage.ManageStorageSettingsAction
-import org.signal.appsettings.managestorage.ManageStorageSettingsEvent
-import org.signal.appsettings.managestorage.ManageStorageSettingsState
-import org.signal.appsettings.managestorage.ManageStorageSettingsState.Dialog
-import org.signal.appsettings.managestorage.ManageStorageSettingsState.OnDeviceStorageOptimizationState
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.appsettings.routes.navigateBack
-import org.signal.appsettings.routes.navigateTo
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.logging.Log
+import org.pirtch.appsettings.managestorage.ManageStorageSettingsAction
+import org.pirtch.appsettings.managestorage.ManageStorageSettingsEvent
+import org.pirtch.appsettings.managestorage.ManageStorageSettingsState
+import org.pirtch.appsettings.managestorage.ManageStorageSettingsState.Dialog
+import org.pirtch.appsettings.managestorage.ManageStorageSettingsState.OnDeviceStorageOptimizationState
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.appsettings.routes.navigateTo
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.backup.v2.MessageBackupTier
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 /**
- * Drives [org.signal.appsettings.managestorage.ManageStorageSettingsScreen].
+ * Drives [org.pirtch.appsettings.managestorage.ManageStorageSettingsScreen].
  */
 class ManageStorageSettingsViewModel(
   private val parentEventEmitter: (AppSettingsNavigationEvent) -> Unit,
@@ -47,11 +47,11 @@ class ManageStorageSettingsViewModel(
 
   private val _state = MutableStateFlow(
     ManageStorageSettingsState(
-      keepMessagesDuration = SignalStore.settings.keepMessagesDuration,
+      keepMessagesDuration = PirtchStore.settings.keepMessagesDuration,
       lengthLimit = repository.getLengthLimit(),
-      syncTrimDeletes = SignalStore.settings.syncThreadTrimDeletes,
-      isPrimaryDevice = SignalStore.account.isPrimaryDevice,
-      isMultiDevice = SignalStore.account.isMultiDevice
+      syncTrimDeletes = PirtchStore.settings.syncThreadTrimDeletes,
+      isPrimaryDevice = PirtchStore.account.isPrimaryDevice,
+      isMultiDevice = PirtchStore.account.isMultiDevice
     )
   )
   private val _actions = Channel<ManageStorageSettingsAction>(Channel.BUFFERED)
@@ -60,7 +60,7 @@ class ManageStorageSettingsViewModel(
   val actions: Flow<ManageStorageSettingsAction> = _actions.receiveAsFlow()
 
   /** What optimized storage was when the screen opened, so we only kick off an offload or restore if it changed. */
-  private val initialOptimizeStorage = SignalStore.backup.optimizeStorage
+  private val initialOptimizeStorage = PirtchStore.backup.optimizeStorage
 
   /** One-time check on Play Billing to determine whether Optimize Storage can be offered. */
   private var optimizeStorageAvailable = false
@@ -109,9 +109,9 @@ class ManageStorageSettingsViewModel(
     storageUsageRepository.refresh()
     _state.update {
       it.copy(
-        keepMessagesDuration = SignalStore.settings.keepMessagesDuration,
+        keepMessagesDuration = PirtchStore.settings.keepMessagesDuration,
         lengthLimit = repository.getLengthLimit(),
-        isMultiDevice = SignalStore.account.isMultiDevice,
+        isMultiDevice = PirtchStore.account.isMultiDevice,
         onDeviceStorageOptimizationState = getOnDeviceStorageOptimizationState()
       )
     }
@@ -120,8 +120,8 @@ class ManageStorageSettingsViewModel(
   private fun getOnDeviceStorageOptimizationState(): OnDeviceStorageOptimizationState {
     return when {
       !optimizeStorageAvailable -> OnDeviceStorageOptimizationState.FEATURE_NOT_AVAILABLE
-      SignalStore.backup.backupTier != MessageBackupTier.PAID -> OnDeviceStorageOptimizationState.REQUIRES_PAID_TIER
-      SignalStore.backup.optimizeStorage -> OnDeviceStorageOptimizationState.ENABLED
+      PirtchStore.backup.backupTier != MessageBackupTier.PAID -> OnDeviceStorageOptimizationState.REQUIRES_PAID_TIER
+      PirtchStore.backup.optimizeStorage -> OnDeviceStorageOptimizationState.ENABLED
       else -> OnDeviceStorageOptimizationState.DISABLED
     }
   }
@@ -130,7 +130,7 @@ class ManageStorageSettingsViewModel(
     when {
       isPaidTierPending.value -> _state.update { it.copy(dialog = Dialog.PaidTierPending) }
       _state.value.onDeviceStorageOptimizationState == OnDeviceStorageOptimizationState.REQUIRES_PAID_TIER -> _actions.send(ManageStorageSettingsAction.ShowUpgradeToEnableOptimizedStorage)
-      enabled && SignalStore.backup.newLocalBackupsEnabled -> _state.update { it.copy(dialog = Dialog.ConfirmOptimizeStorageWithLocalBackup) }
+      enabled && PirtchStore.backup.newLocalBackupsEnabled -> _state.update { it.copy(dialog = Dialog.ConfirmOptimizeStorageWithLocalBackup) }
       else -> setOptimizeStorage(enabled)
     }
   }
@@ -147,12 +147,12 @@ class ManageStorageSettingsViewModel(
       return
     }
 
-    SignalStore.backup.optimizeStorage = enabled
+    PirtchStore.backup.optimizeStorage = enabled
     _state.update { it.copy(onDeviceStorageOptimizationState = if (enabled) OnDeviceStorageOptimizationState.ENABLED else OnDeviceStorageOptimizationState.DISABLED) }
   }
 
   private fun setSyncTrimDeletes(enabled: Boolean) {
-    SignalStore.settings.syncThreadTrimDeletes = enabled
+    PirtchStore.settings.syncThreadTrimDeletes = enabled
     _state.update { it.copy(syncTrimDeletes = enabled) }
   }
 

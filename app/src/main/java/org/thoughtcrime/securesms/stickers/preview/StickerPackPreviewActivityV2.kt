@@ -63,25 +63,25 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bumptech.glide.load.Key
 import kotlinx.coroutines.launch
-import org.signal.core.ui.compose.BottomSheets
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.CollectActions
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.DropdownMenus
-import org.signal.core.ui.compose.IconButtons.IconButton
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Rows
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.Snackbars
-import org.signal.core.ui.compose.dismissWithAnimation
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.ui.viewModel
-import org.signal.core.util.orNull
-import org.signal.core.util.toOptional
-import org.signal.glide.compose.GlideImage
-import org.signal.glide.decryptableuri.DecryptableUri
+import org.pirtch.core.ui.compose.BottomSheets
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.CollectActions
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.DropdownMenus
+import org.pirtch.core.ui.compose.IconButtons.IconButton
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.Snackbars
+import org.pirtch.core.ui.compose.dismissWithAnimation
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.ui.viewModel
+import org.pirtch.core.util.orNull
+import org.pirtch.core.util.toOptional
+import org.pirtch.glide.compose.GlideImage
+import org.pirtch.glide.decryptableuri.DecryptableUri
 import org.thoughtcrime.securesms.PassphraseRequiredActivity
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.conversation.mutiselect.forward.MultiselectForwardFragment
@@ -101,7 +101,7 @@ import org.thoughtcrime.securesms.stickers.preview.StickerPackPreviewUiState.Use
 import org.thoughtcrime.securesms.util.MediaUtil
 import java.text.NumberFormat
 import kotlin.jvm.optionals.getOrElse
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Shows the contents of a pack and allows the user to install it (if not installed) or remove it
@@ -144,7 +144,7 @@ class StickerPackPreviewActivityV2 : PassphraseRequiredActivity() {
         }
       }
 
-      SignalTheme {
+      PirtchTheme {
         StickerPackPreviewScreen(
           uiState = uiState,
           onEvent = viewModel::onEvent,
@@ -243,7 +243,7 @@ private fun StickerPackPreviewScreen(
   Scaffolds.Settings(
     title = stickerManifest?.let { it.title.orNull() ?: untitledPackTitle } ?: "",
     onNavigationClick = onNavigationClick,
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = PirtchIcons.ArrowStart.imageVector,
     navigationContentDescription = stringResource(CoreUiR.string.DefaultTopAppBar__navigate_up_content_description),
     snackbarHost = { Snackbars.Host(snackbarHostState) },
     titleContent = { _, toolbarTitle ->
@@ -274,14 +274,14 @@ private fun StickerPackPreviewScreen(
         ) {
           DropdownMenus.ItemWithIcon(
             menuController = menuController,
-            imageVector = SignalIcons.Forward.imageVector,
+            imageVector = PirtchIcons.Forward.imageVector,
             stringResId = R.string.StickerManagement_menu_send_pack,
             onClick = { onEvent(StickerPackPreviewEvent.SendPackClicked) }
           )
 
           DropdownMenus.ItemWithIcon(
             menuController = menuController,
-            imageVector = SignalIcons.Link.imageVector,
+            imageVector = PirtchIcons.Link.imageVector,
             stringResId = R.string.StickerManagement_menu_link_pack,
             onClick = { onEvent(StickerPackPreviewEvent.LinkPackClicked) }
           )
@@ -289,7 +289,7 @@ private fun StickerPackPreviewScreen(
           if (loadedState.isPackInstalled) {
             DropdownMenus.ItemWithIcon(
               menuController = menuController,
-              imageVector = SignalIcons.MinusCircle.imageVector,
+              imageVector = PirtchIcons.MinusCircle.imageVector,
               stringResId = R.string.StickerManagement_menu_remove_pack,
               onClick = { onEvent(StickerPackPreviewEvent.UninstallClicked) }
             )
@@ -565,7 +565,7 @@ private fun StickerOptions(
   Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
     Buttons.ActionButton(
       onClick = { onEvent(StickerPackPreviewEvent.SendPackClicked) },
-      imageVector = SignalIcons.Forward.imageVector,
+      imageVector = PirtchIcons.Forward.imageVector,
       label = stringResource(R.string.StickerManagement_menu_send_pack)
     )
 
@@ -573,7 +573,7 @@ private fun StickerOptions(
 
     Buttons.ActionButton(
       onClick = { onEvent(StickerPackPreviewEvent.LinkPackClicked) },
-      imageVector = SignalIcons.Link.imageVector,
+      imageVector = PirtchIcons.Link.imageVector,
       label = stringResource(R.string.StickerManagement_menu_link_pack)
     )
 
@@ -582,7 +582,7 @@ private fun StickerOptions(
 
       Buttons.ActionButton(
         onClick = { onEvent(StickerPackPreviewEvent.UninstallClicked) },
-        imageVector = SignalIcons.MinusCircle.imageVector,
+        imageVector = PirtchIcons.MinusCircle.imageVector,
         label = stringResource(R.string.StickerManagement_menu_remove_pack)
       )
     }
@@ -705,20 +705,20 @@ private fun StickerPackShareSheetContent(
     }
 
     Rows.TextRow(
-      text = stringResource(R.string.StickerManagement_menu_send_signal_pack),
-      icon = SignalIcons.Forward.imageVector,
+      text = stringResource(R.string.StickerManagement_menu_send_pirtch_pack),
+      icon = PirtchIcons.Forward.imageVector,
       onClick = onForwardClick
     )
 
     Rows.TextRow(
       text = stringResource(R.string.StickerManagement_menu_copy_pack),
-      icon = SignalIcons.Copy.imageVector,
+      icon = PirtchIcons.Copy.imageVector,
       onClick = onCopyClick
     )
 
     Rows.TextRow(
       text = stringResource(R.string.StickerManagement_menu_share_pack),
-      icon = SignalIcons.Share.imageVector,
+      icon = PirtchIcons.Share.imageVector,
       onClick = onShareExternallyClick
     )
   }

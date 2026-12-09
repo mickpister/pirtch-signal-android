@@ -40,21 +40,21 @@ import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
-import org.signal.appsettings.AppSettingsLazyColumn
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Dividers
-import org.signal.core.ui.compose.Rows
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.SignalPreviewWrapper
-import org.signal.core.ui.compose.Texts
-import org.signal.core.util.money.FiatMoney
+import org.pirtch.appsettings.AppSettingsLazyColumn
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Dividers
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.PirtchPreviewWrapper
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.Texts
+import org.pirtch.core.util.money.FiatMoney
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.backup.DeletionState
 import org.thoughtcrime.securesms.backup.v2.MessageBackupTier
 import org.thoughtcrime.securesms.backup.v2.ui.subscription.MessageBackupsType
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.payments.FiatMoneyUtil
 import org.thoughtcrime.securesms.util.DateUtils
 import java.math.BigDecimal
@@ -64,7 +64,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Top-level backups settings, showing the state of the user's remote backups and the way into on-device backups.
@@ -95,7 +95,7 @@ private fun BackupsSettingsContent(
 ) {
   Scaffolds.Settings(
     title = stringResource(R.string.preferences_chats__backups),
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = PirtchIcons.ArrowStart.imageVector,
     navigationContentDescription = stringResource(CoreUiR.string.CloseButton__content_description),
     onNavigationClick = onNavigationClick,
     expandableTitle = true
@@ -245,7 +245,7 @@ private fun NeverEnabledBackupsRow(
           .align(Alignment.Top)
       ) {
         Icon(
-          painter = SignalIcons.Backup.painter,
+          painter = PirtchIcons.Backup.painter,
           contentDescription = null
         )
       }
@@ -253,12 +253,12 @@ private fun NeverEnabledBackupsRow(
     text = {
       Column {
         Text(
-          text = stringResource(R.string.RemoteBackupsSettingsFragment__signal_backups),
+          text = stringResource(R.string.RemoteBackupsSettingsFragment__pirtch_backups),
           style = MaterialTheme.typography.bodyLarge
         )
 
         Text(
-          text = stringResource(R.string.BackupsSettingsFragment_automatic_backups_with_signals),
+          text = stringResource(R.string.BackupsSettingsFragment_automatic_backups_with_pirtchs),
           color = MaterialTheme.colorScheme.onSurfaceVariant,
           style = MaterialTheme.typography.bodyMedium
         )
@@ -299,7 +299,7 @@ private fun BackupsOffLinkedDeviceRow(
           .align(Alignment.Top)
       ) {
         Icon(
-          painter = SignalIcons.Backup.painter,
+          painter = PirtchIcons.Backup.painter,
           contentDescription = null
         )
       }
@@ -307,7 +307,7 @@ private fun BackupsOffLinkedDeviceRow(
     text = {
       Column {
         Text(
-          text = stringResource(R.string.RemoteBackupsSettingsFragment__signal_backups),
+          text = stringResource(R.string.RemoteBackupsSettingsFragment__pirtch_backups),
           style = MaterialTheme.typography.bodyLarge
         )
 
@@ -344,7 +344,7 @@ private fun InactiveBackupsRow(
     text = {
       Column {
         Text(
-          text = stringResource(R.string.RemoteBackupsSettingsFragment__signal_backups),
+          text = stringResource(R.string.RemoteBackupsSettingsFragment__pirtch_backups),
           style = MaterialTheme.typography.bodyLarge
         )
 
@@ -358,7 +358,7 @@ private fun InactiveBackupsRow(
     },
     icon = {
       Icon(
-        imageVector = SignalIcons.Backup.imageVector,
+        imageVector = PirtchIcons.Backup.imageVector,
         contentDescription = stringResource(R.string.preferences_chats__backups),
         tint = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier
@@ -382,7 +382,7 @@ private fun NotFoundBackupRow(
           .align(Alignment.Top)
       ) {
         Icon(
-          painter = SignalIcons.Backup.painter,
+          painter = PirtchIcons.Backup.painter,
           contentDescription = null
         )
       }
@@ -390,7 +390,7 @@ private fun NotFoundBackupRow(
     text = {
       Column {
         Text(
-          text = stringResource(R.string.RemoteBackupsSettingsFragment__signal_backups),
+          text = stringResource(R.string.RemoteBackupsSettingsFragment__pirtch_backups),
           style = MaterialTheme.typography.bodyLarge
         )
 
@@ -425,7 +425,7 @@ private fun PendingBackupRow(
     text = {
       Column {
         Text(
-          text = stringResource(R.string.RemoteBackupsSettingsFragment__signal_backups),
+          text = stringResource(R.string.RemoteBackupsSettingsFragment__pirtch_backups),
           style = MaterialTheme.typography.bodyLarge
         )
 
@@ -468,7 +468,7 @@ private fun LocalStoreBackupRow(
           .align(Alignment.Top)
       ) {
         Icon(
-          painter = SignalIcons.Backup.painter,
+          painter = PirtchIcons.Backup.painter,
           contentDescription = null
         )
       }
@@ -476,7 +476,7 @@ private fun LocalStoreBackupRow(
     text = {
       Column {
         Text(
-          text = stringResource(R.string.RemoteBackupsSettingsFragment__signal_backups),
+          text = stringResource(R.string.RemoteBackupsSettingsFragment__pirtch_backups),
           style = MaterialTheme.typography.bodyLarge
         )
 
@@ -513,7 +513,7 @@ private fun ActiveBackupsRow(
           .align(Alignment.Top)
       ) {
         Icon(
-          painter = SignalIcons.Backup.painter,
+          painter = PirtchIcons.Backup.painter,
           contentDescription = null
         )
       }
@@ -521,7 +521,7 @@ private fun ActiveBackupsRow(
     text = {
       Column {
         Text(
-          text = stringResource(R.string.RemoteBackupsSettingsFragment__signal_backups),
+          text = stringResource(R.string.RemoteBackupsSettingsFragment__pirtch_backups),
           style = MaterialTheme.typography.bodyLarge
         )
 
@@ -632,7 +632,7 @@ private fun InternalBackupOverrideRow(
     )
   }
 
-  val deletionState by SignalStore.backup.deletionStateFlow.collectAsStateWithLifecycle(SignalStore.backup.deletionState)
+  val deletionState by PirtchStore.backup.deletionStateFlow.collectAsStateWithLifecycle(PirtchStore.backup.deletionState)
 
   Row(verticalAlignment = Alignment.CenterVertically) {
     options.forEach { option ->
@@ -647,7 +647,7 @@ private fun InternalBackupOverrideRow(
 }
 
 @DayNightPreviews
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @Composable
 private fun BackupsSettingsContentPreview() {
   BackupsSettingsContent(
@@ -668,7 +668,7 @@ private fun BackupsSettingsContentPreview() {
 }
 
 @DayNightPreviews
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @Composable
 private fun BackupsSettingsContentLinkedDevicePreview() {
   BackupsSettingsContent(
@@ -689,35 +689,35 @@ private fun BackupsSettingsContentLinkedDevicePreview() {
 }
 
 @DayNightPreviews
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @Composable
 private fun WaitingForNetworkRowPreview() {
   WaitingForNetworkRow()
 }
 
 @DayNightPreviews
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @Composable
 private fun InactiveBackupsRowPreview() {
   InactiveBackupsRow()
 }
 
 @DayNightPreviews
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @Composable
 private fun NotFoundBackupRowPreview() {
   NotFoundBackupRow()
 }
 
 @DayNightPreviews
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @Composable
 private fun PendingBackupRowPreview() {
   PendingBackupRow()
 }
 
 @DayNightPreviews
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @Composable
 private fun ActivePaidBackupsRowPreview() {
   ActiveBackupsRow(
@@ -735,7 +735,7 @@ private fun ActivePaidBackupsRowPreview() {
 }
 
 @DayNightPreviews
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @Composable
 private fun ActivePaidBackupsRowNoPricePreview() {
   ActiveBackupsRow(
@@ -753,7 +753,7 @@ private fun ActivePaidBackupsRowNoPricePreview() {
 }
 
 @DayNightPreviews
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @Composable
 private fun ActiveFreeBackupsRowPreview() {
   ActiveBackupsRow(
@@ -768,14 +768,14 @@ private fun ActiveFreeBackupsRowPreview() {
 }
 
 @DayNightPreviews
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @Composable
 private fun NeverEnabledBackupsRowPreview() {
   NeverEnabledBackupsRow()
 }
 
 @DayNightPreviews
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @Composable
 private fun BackupsOffLinkedDeviceRowPreview() {
   BackupsOffLinkedDeviceRow()

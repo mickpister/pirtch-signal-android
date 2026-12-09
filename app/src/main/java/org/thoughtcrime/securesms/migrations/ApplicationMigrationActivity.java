@@ -21,7 +21,7 @@ import android.os.Bundle;
 
 import androidx.core.view.WindowInsetsCompat;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.BaseActivity;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.util.SystemWindowInsetsSetter;

@@ -23,12 +23,12 @@ import androidx.fragment.app.Fragment;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.R;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.service.LocalBackupListener;
 import org.thoughtcrime.securesms.util.BackupUtil;
-import org.signal.core.util.Util;
+import org.pirtch.core.util.Util;
 import org.thoughtcrime.securesms.util.text.AfterTextChanged;
 
 public class BackupDialog {
@@ -66,14 +66,14 @@ public class BackupDialog {
             int takeFlags          = Intent.FLAG_GRANT_READ_URI_PERMISSION |
                                      Intent.FLAG_GRANT_WRITE_URI_PERMISSION;
 
-            SignalStore.settings().setSignalBackupDirectory(backupDirectoryUri);
+            PirtchStore.settings().setPirtchBackupDirectory(backupDirectoryUri);
             context.getContentResolver()
                    .takePersistableUriPermission(backupDirectoryUri, takeFlags);
           }
 
-          SignalStore.backup().setV1BackupPassphrase(Util.join(password, " "));
-          SignalStore.settings().setLocalBackupNextTime(0);
-          SignalStore.settings().setBackupEnabled(true);
+          PirtchStore.backup().setV1BackupPassphrase(Util.join(password, " "));
+          PirtchStore.settings().setLocalBackupNextTime(0);
+          PirtchStore.settings().setBackupEnabled(true);
           LocalBackupListener.schedule(context);
 
           onBackupsEnabled.run();
@@ -119,7 +119,7 @@ public class BackupDialog {
                      Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
 
                      if (Build.VERSION.SDK_INT >= 26) {
-                       intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI, SignalStore.settings().getLatestSignalBackupDirectory());
+                       intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI, PirtchStore.settings().getLatestPirtchBackupDirectory());
                      }
 
                      intent.addFlags(Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION |
@@ -176,7 +176,7 @@ public class BackupDialog {
 
     positiveButton.setOnClickListener(v -> {
                                         String passphrase = prompt.getText().toString();
-                                        if (passphrase.equals(SignalStore.backup().getV1BackupPassphrase())) {
+                                        if (passphrase.equals(PirtchStore.backup().getV1BackupPassphrase())) {
                                           Toast.makeText(context, R.string.BackupDialog_you_successfully_entered_your_backup_passphrase, Toast.LENGTH_SHORT).show();
                                           dialog.dismiss();
                                         } else {

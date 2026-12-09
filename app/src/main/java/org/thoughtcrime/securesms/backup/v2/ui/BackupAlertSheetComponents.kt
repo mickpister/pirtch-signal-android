@@ -29,13 +29,13 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.compose.BottomSheets
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.SignalIcons
+import org.pirtch.core.ui.compose.BottomSheets
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
 import org.thoughtcrime.securesms.R
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Container for a backup alert sheet.
@@ -112,14 +112,14 @@ fun BackupAlertIcon(
 fun BackupAlertImage() {
   Box {
     Image(
-      imageVector = ImageVector.vectorResource(id = R.drawable.image_signal_backups),
+      imageVector = ImageVector.vectorResource(id = R.drawable.image_pirtch_backups),
       contentDescription = null,
       modifier = Modifier
         .size(80.dp)
         .padding(2.dp)
     )
     Icon(
-      imageVector = SignalIcons.ErrorCircle.imageVector,
+      imageVector = PirtchIcons.ErrorCircle.imageVector,
       contentDescription = null,
       tint = MaterialTheme.colorScheme.error,
       modifier = Modifier.align(Alignment.TopEnd)

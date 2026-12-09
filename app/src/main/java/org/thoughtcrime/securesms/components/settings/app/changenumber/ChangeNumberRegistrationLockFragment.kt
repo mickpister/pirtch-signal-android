@@ -16,16 +16,16 @@ import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import org.signal.core.ui.logging.LoggingFragment
-import org.signal.core.ui.util.ViewUtil
-import org.signal.core.util.PinHashUtil
-import org.signal.core.util.logging.Log
+import org.pirtch.core.ui.logging.LoggingFragment
+import org.pirtch.core.ui.util.ViewUtil
+import org.pirtch.core.util.PinHashUtil
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.ViewBinderDelegate
 import org.thoughtcrime.securesms.components.settings.app.changenumber.ChangeNumberUtil.changeNumberSuccess
 import org.thoughtcrime.securesms.components.settings.insetForSafeAreaWithKeyboard
 import org.thoughtcrime.securesms.databinding.FragmentRegistrationLockBinding
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.lock.v2.SvrConstants
 import org.thoughtcrime.securesms.registration.data.network.VerificationCodeRequestResult
 import org.thoughtcrime.securesms.registration.fragments.RegistrationViewDelegate
@@ -280,7 +280,7 @@ class ChangeNumberRegistrationLockFragment : LoggingFragment(R.layout.fragment_c
   }
 
   private fun handleSuccessfulPinEntry(pin: String) {
-    val pinsDiffer: Boolean = SignalStore.svr.localPinHash?.let { !PinHashUtil.verifyLocalPinHash(it, pin) } ?: false
+    val pinsDiffer: Boolean = PirtchStore.svr.localPinHash?.let { !PinHashUtil.verifyLocalPinHash(it, pin) } ?: false
 
     binding.kbsLockPinConfirm.cancelSpinning()
 
@@ -292,7 +292,7 @@ class ChangeNumberRegistrationLockFragment : LoggingFragment(R.layout.fragment_c
   }
 
   private fun sendEmailToSupport() {
-    val subject = R.string.ChangeNumberRegistrationLockFragment__signal_change_number_need_help_with_pin_for_android_v2_pin
+    val subject = R.string.ChangeNumberRegistrationLockFragment__pirtch_change_number_need_help_with_pin_for_android_v2_pin
 
     val body: String = SupportEmailUtil.generateSupportEmailBody(requireContext(), subject, null, null)
 
@@ -300,7 +300,7 @@ class ChangeNumberRegistrationLockFragment : LoggingFragment(R.layout.fragment_c
   }
 
   private fun navigateUp() {
-    if (SignalStore.misc.isChangeNumberLocked) {
+    if (PirtchStore.misc.isChangeNumberLocked) {
       startActivity(ChangeNumberLockActivity.createIntent(requireContext()))
     } else {
       findNavController().navigateUp()

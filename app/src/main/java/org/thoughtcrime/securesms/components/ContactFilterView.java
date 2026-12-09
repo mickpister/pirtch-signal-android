@@ -20,10 +20,10 @@ import androidx.annotation.StringRes;
 import androidx.core.widget.TextViewCompat;
 
 import org.thoughtcrime.securesms.R;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.util.EditTextExtensionsKt;
-import org.signal.core.util.ServiceUtil;
-import org.signal.core.ui.util.ViewUtil;
+import org.pirtch.core.util.ServiceUtil;
+import org.pirtch.core.ui.util.ViewUtil;
 
 /**
  * A search input field for finding recipients.
@@ -60,7 +60,7 @@ public final class ContactFilterView extends FrameLayout {
     this.clearToggle     = findViewById(R.id.search_clear);
     this.toggleContainer = findViewById(R.id.toggle_container);
 
-    EditTextExtensionsKt.setIncognitoKeyboardEnabled(searchText, SignalStore.settings().isIncognitoKeyboardEnabled());
+    EditTextExtensionsKt.setIncognitoKeyboardEnabled(searchText, PirtchStore.settings().isIncognitoKeyboardEnabled());
 
     this.keyboardToggle.setOnClickListener(new View.OnClickListener() {
       @Override

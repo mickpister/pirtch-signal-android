@@ -16,7 +16,7 @@
         android:cropToPadding="true"
         android:padding="6dp"
         android:src="@drawable/circle_tintable"
-        tools:tint="@color/signal_accent_primary" />
+        tools:tint="@color/pirtch_accent_primary" />
 
     <TextView
         android:id="@+id/auto"
@@ -25,7 +25,7 @@
         android:layout_gravity="center"
         android:gravity="center"
         android:text="@string/ChatColorSelectionFragment__auto"
-        android:textAppearance="@style/TextAppearance.Signal.Subtitle.Bold"
+        android:textAppearance="@style/TextAppearance.Pirtch.Subtitle.Bold"
         android:textColor="@color/core_white" />
 
     <androidx.appcompat.widget.AppCompatImageView

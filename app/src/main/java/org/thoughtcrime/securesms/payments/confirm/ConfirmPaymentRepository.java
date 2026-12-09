@@ -6,9 +6,9 @@ import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
 import androidx.core.util.Consumer;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.jobs.PaymentSendJob;
 import org.thoughtcrime.securesms.payments.Balance;
 import org.thoughtcrime.securesms.payments.MobileCoinPublicAddress;
@@ -17,8 +17,8 @@ import org.thoughtcrime.securesms.payments.PaymentsAddressException;
 import org.thoughtcrime.securesms.payments.Wallet;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.util.ProfileUtil;
-import org.signal.core.util.Util;
-import org.whispersystems.signalservice.api.payments.Money;
+import org.pirtch.core.util.Util;
+import org.whispersystems.pirtchservice.api.payments.Money;
 
 import java.io.IOException;
 import java.util.UUID;
@@ -36,7 +36,7 @@ final class ConfirmPaymentRepository {
   @AnyThread
   void confirmPayment(@NonNull ConfirmPaymentState state, @NonNull Consumer<ConfirmPaymentResult> consumer) {
     Log.i(TAG, "confirmPayment");
-    SignalExecutors.BOUNDED.execute(() -> {
+    PirtchExecutors.BOUNDED.execute(() -> {
       Balance balance = wallet.getCachedBalance();
 
       if (state.getTotal().requireMobileCoin().greaterThan(balance.getFullAmount().requireMobileCoin())) {

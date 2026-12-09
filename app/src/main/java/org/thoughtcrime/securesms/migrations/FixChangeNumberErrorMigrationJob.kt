@@ -1,20 +1,20 @@
 package org.thoughtcrime.securesms.migrations
 
 import kotlinx.coroutines.runBlocking
-import org.signal.core.models.ServiceId
-import org.signal.core.util.Base64
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.NetworkResult
 import org.signal.libsignal.protocol.IdentityKey
 import org.signal.libsignal.protocol.IdentityKeyPair
-import org.signal.network.NetworkResult
 import org.thoughtcrime.securesms.components.settings.app.changenumber.ChangeNumberRepository
 import org.thoughtcrime.securesms.database.model.databaseprotos.PendingChangeNumberMetadata
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobs.AccountConsistencyWorkerJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
-import org.whispersystems.signalservice.internal.push.WhoAmIResponse
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
+import org.whispersystems.pirtchservice.internal.push.WhoAmIResponse
 import java.io.IOException
 
 /**
@@ -36,24 +36,24 @@ internal class FixChangeNumberErrorMigrationJob(
   override fun isUiBlocking(): Boolean = false
 
   override fun performMigration() {
-    if (!SignalStore.account.isRegistered) {
+    if (!PirtchStore.account.isRegistered) {
       Log.i(TAG, "Not registered, skipping.")
       return
     }
 
-    val pendingChangeNumberMetadata = SignalStore.misc.pendingChangeNumberMetadata
+    val pendingChangeNumberMetadata = PirtchStore.misc.pendingChangeNumberMetadata
 
     if (pendingChangeNumberMetadata == null) {
       Log.i(TAG, "No pending change number metadata, skipping.")
       return
     }
 
-    if (pendingChangeNumberMetadata.previousPni != SignalStore.account.pni?.toByteString()) {
+    if (pendingChangeNumberMetadata.previousPni != PirtchStore.account.pni?.toByteString()) {
       Log.i(TAG, "Pending change number operation isn't for our current PNI, skipping.")
       return
     }
 
-    when (val result = SignalNetwork.accountApi.whoAmI()) {
+    when (val result = PirtchNetwork.accountApi.whoAmI()) {
       is NetworkResult.Success<WhoAmIResponse> -> {
         val serverPni = result.result.pni?.let { ServiceId.PNI.parseOrNull(it) } ?: return
         val serverE164 = result.result.number
@@ -63,7 +63,7 @@ internal class FixChangeNumberErrorMigrationJob(
           return
         }
 
-        if (serverE164 == SignalStore.account.e164 && serverPni == SignalStore.account.pni) {
+        if (serverE164 == PirtchStore.account.e164 && serverPni == PirtchStore.account.pni) {
           Log.i(TAG, "No number or PNI mismatch detected.")
           return
         }
@@ -94,7 +94,7 @@ internal class FixChangeNumberErrorMigrationJob(
       return false
     }
 
-    val serverIdentityKey: IdentityKey = when (val profileResult = runBlocking { SignalNetwork.profileApi.getUnversionedProfile(pni, null) }) {
+    val serverIdentityKey: IdentityKey = when (val profileResult = runBlocking { PirtchNetwork.profileApi.getUnversionedProfile(pni, null) }) {
       is NetworkResult.Success -> {
         val identityKey = profileResult.result.identityKey
         if (identityKey == null) {

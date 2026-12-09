@@ -7,9 +7,9 @@ import android.content.Intent
 import android.os.IBinder
 import android.os.PowerManager
 import androidx.core.app.NotificationCompat
-import org.signal.core.util.ForegroundServiceUtil
-import org.signal.core.util.PendingIntentFlags
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.ForegroundServiceUtil
+import org.pirtch.core.util.PendingIntentFlags
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.MainActivity
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.notifications.NotificationChannels
@@ -146,7 +146,7 @@ class FcmFetchForegroundService : Service() {
     startForeground(
       NotificationIds.FCM_FETCH,
       NotificationCompat.Builder(this, NotificationChannels.getInstance().OTHER)
-        .setSmallIcon(R.drawable.ic_signal_refresh)
+        .setSmallIcon(R.drawable.ic_pirtch_refresh)
         .setContentTitle(getString(R.string.BackgroundMessageRetriever_checking_for_messages))
         .setCategory(NotificationCompat.CATEGORY_SERVICE)
         .setProgress(0, 0, true)

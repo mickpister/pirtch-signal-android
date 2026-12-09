@@ -3,12 +3,12 @@ package org.thoughtcrime.securesms.migrations;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.logging.Log;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.pirtch.core.util.logging.Log;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.jobmanager.Job;
 import org.thoughtcrime.securesms.jobs.StorageSyncJob;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.recipients.Recipient;
 
 /**
@@ -41,12 +41,12 @@ public class AccountRecordMigrationJob extends MigrationJob {
 
   @Override
   public void performMigration() {
-    if (!SignalStore.account().isRegistered() || SignalStore.account().getAci() == null) {
+    if (!PirtchStore.account().isRegistered() || PirtchStore.account().getAci() == null) {
       Log.w(TAG, "Not registered!");
       return;
     }
 
-    SignalDatabase.recipients().markNeedsSync(Recipient.self().getId());
+    PirtchDatabase.recipients().markNeedsSync(Recipient.self().getId());
     AppDependencies.getJobManager().add(StorageSyncJob.forLocalChange());
   }
 

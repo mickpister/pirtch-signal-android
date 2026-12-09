@@ -26,14 +26,14 @@
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
         android:text="@string/SubscribeThanksForYourSupportBottomSheetDialogFragment__display_on_profile"
-        android:textAppearance="@style/TextAppearance.Signal.Body1"
+        android:textAppearance="@style/TextAppearance.Pirtch.Body1"
         app:layout_constraintEnd_toStartOf="@id/outlined_switch_switch"
         app:layout_constraintHorizontal_chainStyle="spread"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
     <com.google.android.material.materialswitch.MaterialSwitch
-        style="@style/Widget.Signal.CompoundButton.MaterialSwitch"
+        style="@style/Widget.Pirtch.CompoundButton.MaterialSwitch"
         android:id="@+id/outlined_switch_switch"
         android:layout_width="wrap_content"
         android:layout_height="48sp"

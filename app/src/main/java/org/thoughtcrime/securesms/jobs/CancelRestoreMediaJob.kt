@@ -5,11 +5,11 @@
 
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.backup.v2.ArchiveRestoreProgress
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 class CancelRestoreMediaJob private constructor(parameters: Parameters) : Job(parameters) {
 
@@ -29,7 +29,7 @@ class CancelRestoreMediaJob private constructor(parameters: Parameters) : Job(pa
   override fun getFactoryKey(): String = KEY
 
   override fun run(): Result {
-    SignalStore.backup.userManuallySkippedMediaRestore = true
+    PirtchStore.backup.userManuallySkippedMediaRestore = true
 
     ArchiveRestoreProgress.onCancelMediaRestore()
 

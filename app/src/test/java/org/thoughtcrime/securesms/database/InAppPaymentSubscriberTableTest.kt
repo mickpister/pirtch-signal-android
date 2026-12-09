@@ -10,19 +10,19 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.database.count
+import org.pirtch.core.database.deleteAll
+import org.pirtch.core.util.readToSingleInt
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.database.count
-import org.signal.core.database.deleteAll
-import org.signal.core.util.readToSingleInt
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
-import org.thoughtcrime.securesms.testutil.MockSignalStoreRule
-import org.thoughtcrime.securesms.testutil.SignalDatabaseRule
-import org.whispersystems.signalservice.api.storage.IAPSubscriptionId
-import org.whispersystems.signalservice.api.subscriptions.SubscriberId
+import org.thoughtcrime.securesms.testutil.MockPirtchStoreRule
+import org.thoughtcrime.securesms.testutil.PirtchDatabaseRule
+import org.whispersystems.pirtchservice.api.storage.IAPSubscriptionId
+import org.whispersystems.pirtchservice.api.subscriptions.SubscriberId
 import java.util.Currency
 
 @RunWith(RobolectricTestRunner::class)
@@ -30,17 +30,17 @@ import java.util.Currency
 class InAppPaymentSubscriberTableTest {
 
   @get:Rule
-  val signalStore = MockSignalStoreRule()
+  val pirtchStore = MockPirtchStoreRule()
 
   @get:Rule
   val appDependencies = MockAppDependenciesRule()
 
   @get:Rule
-  val signalDatabaseRule = SignalDatabaseRule()
+  val pirtchDatabaseRule = PirtchDatabaseRule()
 
   @Before
   fun setUp() {
-    SignalDatabase.inAppPaymentSubscribers.writableDatabase.deleteAll(InAppPaymentTable.TABLE_NAME)
+    PirtchDatabase.inAppPaymentSubscribers.writableDatabase.deleteAll(InAppPaymentTable.TABLE_NAME)
   }
 
   @Test(expected = SQLiteConstraintException::class)
@@ -54,7 +54,7 @@ class InAppPaymentSubscriberTableTest {
       iapSubscriptionId = IAPSubscriptionId.GooglePlayBillingPurchaseToken("testToken")
     )
 
-    SignalDatabase.inAppPaymentSubscribers.insertOrReplace(subscriber)
+    PirtchDatabase.inAppPaymentSubscribers.insertOrReplace(subscriber)
 
     fail("Expected a thrown exception.")
   }
@@ -70,7 +70,7 @@ class InAppPaymentSubscriberTableTest {
       iapSubscriptionId = IAPSubscriptionId.GooglePlayBillingPurchaseToken("testToken")
     )
 
-    SignalDatabase.inAppPaymentSubscribers.insertOrReplace(subscriber)
+    PirtchDatabase.inAppPaymentSubscribers.insertOrReplace(subscriber)
 
     fail("Expected a thrown exception.")
   }
@@ -86,7 +86,7 @@ class InAppPaymentSubscriberTableTest {
       iapSubscriptionId = IAPSubscriptionId.AppleIAPOriginalTransactionId(1000L)
     )
 
-    SignalDatabase.inAppPaymentSubscribers.insertOrReplace(subscriber)
+    PirtchDatabase.inAppPaymentSubscribers.insertOrReplace(subscriber)
 
     fail("Expected a thrown exception.")
   }
@@ -102,7 +102,7 @@ class InAppPaymentSubscriberTableTest {
       iapSubscriptionId = null
     )
 
-    SignalDatabase.inAppPaymentSubscribers.insertOrReplace(subscriber)
+    PirtchDatabase.inAppPaymentSubscribers.insertOrReplace(subscriber)
 
     fail("Expected a thrown exception.")
   }
@@ -118,7 +118,7 @@ class InAppPaymentSubscriberTableTest {
       iapSubscriptionId = null
     )
 
-    SignalDatabase.inAppPaymentSubscribers.insertOrReplace(subscriber)
+    PirtchDatabase.inAppPaymentSubscribers.insertOrReplace(subscriber)
   }
 
   @Test(expected = SQLiteConstraintException::class)
@@ -132,7 +132,7 @@ class InAppPaymentSubscriberTableTest {
       iapSubscriptionId = null
     )
 
-    SignalDatabase.inAppPaymentSubscribers.insertOrReplace(subscriber)
+    PirtchDatabase.inAppPaymentSubscribers.insertOrReplace(subscriber)
 
     fail("Expected a thrown exception.")
   }
@@ -148,7 +148,7 @@ class InAppPaymentSubscriberTableTest {
       iapSubscriptionId = null
     )
 
-    SignalDatabase.inAppPaymentSubscribers.insertOrReplace(subscriber)
+    PirtchDatabase.inAppPaymentSubscribers.insertOrReplace(subscriber)
   }
 
   @Test
@@ -162,7 +162,7 @@ class InAppPaymentSubscriberTableTest {
       iapSubscriptionId = IAPSubscriptionId.GooglePlayBillingPurchaseToken("testToken")
     )
 
-    SignalDatabase.inAppPaymentSubscribers.insertOrReplace(subscriber)
+    PirtchDatabase.inAppPaymentSubscribers.insertOrReplace(subscriber)
   }
 
   @Test
@@ -176,7 +176,7 @@ class InAppPaymentSubscriberTableTest {
       iapSubscriptionId = IAPSubscriptionId.AppleIAPOriginalTransactionId(1000L)
     )
 
-    SignalDatabase.inAppPaymentSubscribers.insertOrReplace(subscriber)
+    PirtchDatabase.inAppPaymentSubscribers.insertOrReplace(subscriber)
   }
 
   @Test
@@ -190,7 +190,7 @@ class InAppPaymentSubscriberTableTest {
       iapSubscriptionId = IAPSubscriptionId.AppleIAPOriginalTransactionId(1000L)
     )
 
-    SignalDatabase.inAppPaymentSubscribers.insertOrReplace(appleSubscriber)
+    PirtchDatabase.inAppPaymentSubscribers.insertOrReplace(appleSubscriber)
 
     val googleSubscriber = InAppPaymentSubscriberRecord(
       subscriberId = SubscriberId.generate(),
@@ -201,9 +201,9 @@ class InAppPaymentSubscriberTableTest {
       iapSubscriptionId = IAPSubscriptionId.GooglePlayBillingPurchaseToken("testToken")
     )
 
-    SignalDatabase.inAppPaymentSubscribers.insertOrReplace(googleSubscriber)
+    PirtchDatabase.inAppPaymentSubscribers.insertOrReplace(googleSubscriber)
 
-    val subscriberCount = SignalDatabase.inAppPaymentSubscribers.readableDatabase.count()
+    val subscriberCount = PirtchDatabase.inAppPaymentSubscribers.readableDatabase.count()
       .from(InAppPaymentSubscriberTable.TABLE_NAME)
       .run()
       .readToSingleInt()

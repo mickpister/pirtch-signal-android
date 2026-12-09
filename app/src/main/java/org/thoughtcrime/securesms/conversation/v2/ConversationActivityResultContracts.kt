@@ -16,13 +16,13 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.core.content.IntentCompat
 import androidx.fragment.app.Fragment
-import org.signal.core.models.media.Media
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.permissions.Permissions
-import org.signal.core.util.logging.Log
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.models.media.Media
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.permissions.Permissions
+import org.pirtch.core.util.logging.Log
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.R
-import org.thoughtcrime.securesms.components.location.SignalPlace
+import org.thoughtcrime.securesms.components.location.PirtchPlace
 import org.thoughtcrime.securesms.contactshare.Contact
 import org.thoughtcrime.securesms.contactshare.ContactShareActivity
 import org.thoughtcrime.securesms.contactshare.SharedContactSource
@@ -67,7 +67,7 @@ class ConversationActivityResultContracts(private val fragment: Fragment, privat
 
   fun launchSelectContact(recipientId: RecipientId) {
     if (RemoteConfig.contactSharingV2) {
-      // No permission gate on purpose. The new picker shows Signal connections without contacts
+      // No permission gate on purpose. The new picker shows Pirtch connections without contacts
       // permission and prompts for it inline, so asking in front of it would block a screen that
       // works without it.
       selectContactLauncher.launch(recipientId)
@@ -76,7 +76,7 @@ class ConversationActivityResultContracts(private val fragment: Fragment, privat
         .with(fragment)
         .request(Manifest.permission.READ_CONTACTS)
         .ifNecessary()
-        .withPermanentDenialDialog(fragment.getString(R.string.AttachmentManager_signal_requires_contacts_permission_in_order_to_attach_contact_information))
+        .withPermanentDenialDialog(fragment.getString(R.string.AttachmentManager_pirtch_requires_contacts_permission_in_order_to_attach_contact_information))
         .onAllGranted { systemSelectContactLauncher.launch(Unit) }
         .execute()
     }
@@ -106,9 +106,9 @@ class ConversationActivityResultContracts(private val fragment: Fragment, privat
       Permissions.with(fragment)
         .request(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
         .ifNecessary()
-        .withRationaleDialog(fragment.getString(R.string.AttachmentManager_signal_allow_access_location), fragment.getString(R.string.AttachmentManager_signal_allow_signal_access_location), R.drawable.symbol_location_white_24)
-        .withPermanentDenialDialog(fragment.getString(R.string.AttachmentManager_signal_requires_location_information_in_order_to_attach_a_location), null, R.string.AttachmentManager_signal_allow_access_location, R.string.AttachmentManager_signal_to_send_location, fragment.parentFragmentManager)
-        .onAnyDenied { Toast.makeText(fragment.requireContext(), R.string.AttachmentManager_signal_needs_location_access, Toast.LENGTH_LONG).show() }
+        .withRationaleDialog(fragment.getString(R.string.AttachmentManager_pirtch_allow_access_location), fragment.getString(R.string.AttachmentManager_pirtch_allow_pirtch_access_location), R.drawable.symbol_location_white_24)
+        .withPermanentDenialDialog(fragment.getString(R.string.AttachmentManager_pirtch_requires_location_information_in_order_to_attach_a_location), null, R.string.AttachmentManager_pirtch_allow_access_location, R.string.AttachmentManager_pirtch_to_send_location, fragment.parentFragmentManager)
+        .onAnyDenied { Toast.makeText(fragment.requireContext(), R.string.AttachmentManager_pirtch_needs_location_access, Toast.LENGTH_LONG).show() }
         .onSomeGranted { selectLocationLauncher.launch(chatColors) }
         .execute()
     }
@@ -167,7 +167,7 @@ class ConversationActivityResultContracts(private val fragment: Fragment, privat
 
   /**
    * Always the new editor, whichever picker fed it. While [RemoteConfig.contactSharingV2] is off it
-   * leaves the Signal identity off new cards, so the old picker cannot share an ACI.
+   * leaves the Pirtch identity off new cards, so the old picker cannot share an ACI.
    */
   private object ContactShareEditor : ActivityResultContract<Pair<SharedContactSource, RecipientId>, List<Contact>>() {
     override fun createIntent(context: Context, input: Pair<SharedContactSource, RecipientId>): Intent {
@@ -213,7 +213,7 @@ class ConversationActivityResultContracts(private val fragment: Fragment, privat
     override fun createIntent(context: Context, input: GifSearchInput): Intent {
       return Intent(context, GiphyActivity::class.java).apply {
         putExtra(GiphyActivity.EXTRA_RECIPIENT_ID, input.recipientId)
-        putExtra(GiphyActivity.EXTRA_TRANSPORT, MessageSendType.SignalMessageSendType)
+        putExtra(GiphyActivity.EXTRA_TRANSPORT, MessageSendType.PirtchMessageSendType)
         putExtra(GiphyActivity.EXTRA_TEXT, input.text)
       }
     }
@@ -235,7 +235,7 @@ class ConversationActivityResultContracts(private val fragment: Fragment, privat
 
     override fun parseResult(resultCode: Int, intent: Intent?): SelectLocationOutput? {
       return if (resultCode == Activity.RESULT_OK) {
-        intent?.data?.let { uri -> SelectLocationOutput(SignalPlace(PlacePickerActivity.addressFromData(intent)), uri) }
+        intent?.data?.let { uri -> SelectLocationOutput(PirtchPlace(PlacePickerActivity.addressFromData(intent)), uri) }
       } else {
         null
       }
@@ -272,13 +272,13 @@ class ConversationActivityResultContracts(private val fragment: Fragment, privat
 
   private data class GifSearchInput(val recipientId: RecipientId, val text: CharSequence?)
 
-  private data class SelectLocationOutput(val place: SignalPlace, val uri: Uri)
+  private data class SelectLocationOutput(val place: PirtchPlace, val uri: Uri)
 
   interface Callbacks {
     fun onSendContacts(contacts: List<Contact>)
     fun onMediaSend(result: MediaSendActivityResult?)
     fun onContactSelect(source: SharedContactSource?)
-    fun onLocationSelected(place: SignalPlace?, uri: Uri?)
+    fun onLocationSelected(place: PirtchPlace?, uri: Uri?)
     fun onFileSelected(uri: Uri?)
   }
 }

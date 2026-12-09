@@ -11,28 +11,28 @@ import android.database.Cursor
 import androidx.sqlite.db.SupportSQLiteDatabase
 import net.zetetic.database.sqlcipher.SQLiteDatabase
 import net.zetetic.database.sqlcipher.SQLiteOpenHelper
-import org.signal.core.database.SqlUtil
-import org.signal.core.database.getTableRowCount
-import org.signal.core.database.withinTransaction
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Util
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToList
-import org.signal.core.util.requireBoolean
-import org.signal.core.util.requireInt
-import org.signal.core.util.requireLong
-import org.signal.core.util.requireLongOrNull
-import org.signal.core.util.requireNonNullString
-import org.signal.core.util.requireString
-import org.signal.core.util.toInt
-import org.signal.storage.database.DatabaseSecret
-import org.signal.storage.database.SqlCipherDatabaseHook
-import org.signal.storage.database.SqlCipherLibraryLoader
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.database.getTableRowCount
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.requireBoolean
+import org.pirtch.core.util.requireInt
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.requireLongOrNull
+import org.pirtch.core.util.requireNonNullString
+import org.pirtch.core.util.requireString
+import org.pirtch.core.util.toInt
+import org.pirtch.storage.database.DatabaseSecret
+import org.pirtch.storage.database.SqlCipherDatabaseHook
+import org.pirtch.storage.database.SqlCipherLibraryLoader
 import org.thoughtcrime.securesms.database.SqlCipherDeletingErrorHandler
 import java.util.concurrent.atomic.AtomicLong
 
 /**
- * A disposable index of the merged contact list: the system address book and the Signal recipients
+ * A disposable index of the merged contact list: the system address book and the Pirtch recipients
  * that are not in it, in one table, in one sort order.
  *
  * Three properties are worth understanding before changing anything here.
@@ -73,7 +73,7 @@ class ContactIndexDatabase private constructor(
   companion object {
     private val TAG = Log.tag(ContactIndexDatabase::class.java)
 
-    private const val FILE_PREFIX = "signal-contact-index-"
+    private const val FILE_PREFIX = "pirtch-contact-index-"
     private const val FILE_SUFFIX = ".db"
     private const val DATABASE_VERSION = 1
 

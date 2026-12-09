@@ -1,15 +1,15 @@
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.BuildConfig
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.stories.Stories
-import org.whispersystems.signalservice.api.websocket.WebSocketConnectionState
-import org.whispersystems.signalservice.internal.util.StaticCredentialsProvider
-import org.whispersystems.signalservice.internal.websocket.OkHttpWebSocketConnection
+import org.whispersystems.pirtchservice.api.websocket.WebSocketConnectionState
+import org.whispersystems.pirtchservice.internal.util.StaticCredentialsProvider
+import org.whispersystems.pirtchservice.internal.websocket.OkHttpWebSocketConnection
 import java.util.Optional
 import java.util.concurrent.TimeUnit
 
@@ -33,9 +33,9 @@ class CheckServiceReachabilityJob private constructor(params: Parameters) : Base
 
     @JvmStatic
     fun enqueueIfNecessary() {
-      val isCensored = AppDependencies.signalServiceNetworkAccess.isCensored()
-      val timeSinceLastCheck = System.currentTimeMillis() - SignalStore.misc.lastCensorshipServiceReachabilityCheckTime
-      if (SignalStore.account.isRegistered && !SignalStore.account.isUnauthorizedReceived && isCensored && timeSinceLastCheck > TimeUnit.DAYS.toMillis(1)) {
+      val isCensored = AppDependencies.pirtchServiceNetworkAccess.isCensored()
+      val timeSinceLastCheck = System.currentTimeMillis() - PirtchStore.misc.lastCensorshipServiceReachabilityCheckTime
+      if (PirtchStore.account.isRegistered && !PirtchStore.account.isUnauthorizedReceived && isCensored && timeSinceLastCheck > TimeUnit.DAYS.toMillis(1)) {
         AppDependencies.jobManager.add(CheckServiceReachabilityJob())
       }
     }
@@ -50,39 +50,39 @@ class CheckServiceReachabilityJob private constructor(params: Parameters) : Base
   }
 
   override fun onRun() {
-    if (!SignalStore.account.isRegistered) {
+    if (!PirtchStore.account.isRegistered) {
       Log.w(TAG, "Not registered, skipping.")
-      SignalStore.misc.lastCensorshipServiceReachabilityCheckTime = System.currentTimeMillis()
+      PirtchStore.misc.lastCensorshipServiceReachabilityCheckTime = System.currentTimeMillis()
       return
     }
 
-    if (SignalStore.account.isUnauthorizedReceived) {
+    if (PirtchStore.account.isUnauthorizedReceived) {
       Log.w(TAG, "Unauthorized received, skipping.")
-      SignalStore.misc.lastCensorshipServiceReachabilityCheckTime = System.currentTimeMillis()
+      PirtchStore.misc.lastCensorshipServiceReachabilityCheckTime = System.currentTimeMillis()
       return
     }
 
-    if (!AppDependencies.signalServiceNetworkAccess.isCensored()) {
+    if (!AppDependencies.pirtchServiceNetworkAccess.isCensored()) {
       Log.w(TAG, "Not currently censored, skipping.")
-      SignalStore.misc.lastCensorshipServiceReachabilityCheckTime = System.currentTimeMillis()
+      PirtchStore.misc.lastCensorshipServiceReachabilityCheckTime = System.currentTimeMillis()
       return
     }
 
-    SignalStore.misc.lastCensorshipServiceReachabilityCheckTime = System.currentTimeMillis()
+    PirtchStore.misc.lastCensorshipServiceReachabilityCheckTime = System.currentTimeMillis()
 
     val uncensoredWebsocket = OkHttpWebSocketConnection(
       "uncensored-test",
-      AppDependencies.signalServiceNetworkAccess.uncensoredConfiguration,
+      AppDependencies.pirtchServiceNetworkAccess.uncensoredConfiguration,
       Optional.of(
         StaticCredentialsProvider(
-          SignalStore.account.aci,
-          SignalStore.account.pni,
-          SignalStore.account.e164,
-          SignalStore.account.deviceId,
-          SignalStore.account.servicePassword
+          PirtchStore.account.aci,
+          PirtchStore.account.pni,
+          PirtchStore.account.e164,
+          PirtchStore.account.deviceId,
+          PirtchStore.account.servicePassword
         )
       ),
-      BuildConfig.SIGNAL_AGENT,
+      BuildConfig.PIRTCH_AGENT,
       null,
       "",
       Stories.isFeatureEnabled()
@@ -98,14 +98,14 @@ class CheckServiceReachabilityJob private constructor(params: Parameters) : Base
 
       if (state == WebSocketConnectionState.CONNECTED) {
         Log.i(TAG, "Established connection in ${System.currentTimeMillis() - startTime} ms! Service is reachable!")
-        SignalStore.misc.isServiceReachableWithoutCircumvention = true
+        PirtchStore.misc.isServiceReachableWithoutCircumvention = true
       } else {
         Log.w(TAG, "Failed to establish a connection in ${System.currentTimeMillis() - startTime} ms.")
-        SignalStore.misc.isServiceReachableWithoutCircumvention = false
+        PirtchStore.misc.isServiceReachableWithoutCircumvention = false
       }
     } catch (exception: Exception) {
       Log.w(TAG, "Failed to connect to the websocket.", exception)
-      SignalStore.misc.isServiceReachableWithoutCircumvention = false
+      PirtchStore.misc.isServiceReachableWithoutCircumvention = false
     } finally {
       uncensoredWebsocket.disconnect()
     }

@@ -9,22 +9,22 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.signal.appsettings.home.AppSettingsAction
-import org.signal.appsettings.home.AppSettingsEvent
-import org.signal.appsettings.home.AppSettingsState
-import org.signal.appsettings.home.AppSettingsState.Snackbar
-import org.signal.appsettings.home.BackupFailureState
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.appsettings.routes.close
-import org.signal.appsettings.routes.openSection
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.logging.Log
+import org.pirtch.appsettings.home.AppSettingsAction
+import org.pirtch.appsettings.home.AppSettingsEvent
+import org.pirtch.appsettings.home.AppSettingsState
+import org.pirtch.appsettings.home.AppSettingsState.Snackbar
+import org.pirtch.appsettings.home.BackupFailureState
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.appsettings.routes.close
+import org.pirtch.appsettings.routes.openSection
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 
 /**
- * Drives [org.signal.appsettings.home.AppSettingsScreen]. Navigation goes straight to [parentEventEmitter].
+ * Drives [org.pirtch.appsettings.home.AppSettingsScreen]. Navigation goes straight to [parentEventEmitter].
  */
 class AppSettingsViewModel(
   private val parentEventEmitter: (AppSettingsNavigationEvent) -> Unit

@@ -2,8 +2,8 @@ package org.thoughtcrime.securesms.database
 
 import android.content.ContentValues
 import androidx.sqlite.db.SupportSQLiteDatabase
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.orNull
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.orNull
 import org.thoughtcrime.securesms.groups.GroupId
 import org.thoughtcrime.securesms.mms.IncomingMessage
 import java.util.Optional

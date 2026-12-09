@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.groups.ui.incommon
 
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 
 sealed interface GroupsInCommonEvent {
 

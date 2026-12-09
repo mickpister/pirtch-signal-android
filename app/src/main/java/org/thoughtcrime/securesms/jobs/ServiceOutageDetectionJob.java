@@ -3,11 +3,11 @@ package org.thoughtcrime.securesms.jobs;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.BuildConfig;
 import org.thoughtcrime.securesms.jobmanager.Job;
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.transport.RetryLaterException;
 
 import java.net.InetAddress;
@@ -50,28 +50,28 @@ public class ServiceOutageDetectionJob extends BaseJob {
   public void onRun() throws RetryLaterException {
     Log.i(TAG, "onRun()");
 
-    long timeSinceLastCheck = System.currentTimeMillis() - SignalStore.misc().getLastOutageCheckTime();
+    long timeSinceLastCheck = System.currentTimeMillis() - PirtchStore.misc().getLastOutageCheckTime();
     if (timeSinceLastCheck < CHECK_TIME) {
       Log.w(TAG, "Skipping service outage check. Too soon.");
       return;
     }
 
     try {
-      InetAddress address = InetAddress.getByName(BuildConfig.SIGNAL_SERVICE_STATUS_URL);
+      InetAddress address = InetAddress.getByName(BuildConfig.PIRTCH_SERVICE_STATUS_URL);
       Log.i(TAG, "Received outage check address: " + address.getHostAddress());
 
       if (IP_SUCCESS.equals(address.getHostAddress())) {
         Log.i(TAG, "Service is available.");
-        SignalStore.misc().setServiceOutage(false);
+        PirtchStore.misc().setServiceOutage(false);
       } else if (IP_FAILURE.equals(address.getHostAddress())) {
         Log.w(TAG, "Service is down.");
-        SignalStore.misc().setServiceOutage(true);
+        PirtchStore.misc().setServiceOutage(true);
       } else {
         Log.w(TAG, "Service status check returned an unrecognized IP address. Could be a weird network state. Prompting retry.");
         throw new RetryLaterException(new Exception("Unrecognized service outage IP address."));
       }
 
-      SignalStore.misc().setLastOutageCheckTime(System.currentTimeMillis());
+      PirtchStore.misc().setLastOutageCheckTime(System.currentTimeMillis());
     } catch (UnknownHostException e) {
       throw new RetryLaterException(e);
     }
@@ -85,8 +85,8 @@ public class ServiceOutageDetectionJob extends BaseJob {
   @Override
   public void onFailure() {
     Log.i(TAG, "Service status check could not complete. Assuming success to avoid false positives due to bad network.");
-    SignalStore.misc().setServiceOutage(false);
-    SignalStore.misc().setLastOutageCheckTime(System.currentTimeMillis());
+    PirtchStore.misc().setServiceOutage(false);
+    PirtchStore.misc().setLastOutageCheckTime(System.currentTimeMillis());
   }
 
   public static final class Factory implements Job.Factory<ServiceOutageDetectionJob> {

@@ -25,12 +25,12 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.appsettings.exportaccountdata.ExportAccountDataFormat
+import org.pirtch.core.util.serialization.PirtchJson
+import org.pirtch.network.api.AccountApiV2
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.appsettings.exportaccountdata.ExportAccountDataFormat
-import org.signal.core.util.serialization.SignalJson
 import org.signal.libsignal.net.RequestResult
-import org.signal.network.api.AccountApiV2
 import org.thoughtcrime.securesms.components.settings.app.account.export.ExportAccountDataRepository.GenerateReportResult
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.testing.CoroutineDispatcherRule
@@ -83,7 +83,7 @@ class ExportAccountDataRepositoryTest {
     every { AppDependencies.blobs.forData(capture(writtenReport)) } returns mockk(relaxed = true)
   }
 
-  private fun writtenJson(): JsonObject = SignalJson.json.parseToJsonElement(String(writtenReport.captured)).jsonObject
+  private fun writtenJson(): JsonObject = PirtchJson.json.parseToJsonElement(String(writtenReport.captured)).jsonObject
 
   @Test
   fun `a TXT export is just the text rendering`() = runTest(testDispatcher) {

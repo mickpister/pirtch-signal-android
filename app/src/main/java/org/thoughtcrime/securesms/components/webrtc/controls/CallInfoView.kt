@@ -50,13 +50,13 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.reactivex.rxjava3.core.BackpressureStrategy
 import io.reactivex.rxjava3.core.Observable
 import kotlinx.coroutines.flow.map
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.Dividers
-import org.signal.core.ui.compose.NightPreview
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Rows
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.theme.SignalTheme
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.Dividers
+import org.pirtch.core.ui.compose.NightPreview
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Rows
+import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.avatar.fallback.FallbackAvatar
 import org.thoughtcrime.securesms.avatar.fallback.FallbackAvatarImage
@@ -186,7 +186,7 @@ private fun CallInfo(
       val text = if (controlAndInfoState.callLink == null) {
         stringResource(id = R.string.CallLinkInfoSheet__call_info)
       } else controlAndInfoState.callLink.state.name.ifEmpty {
-        stringResource(id = R.string.Recipient_signal_call)
+        stringResource(id = R.string.Recipient_pirtch_call)
       }
 
       Text(
@@ -200,7 +200,7 @@ private fun CallInfo(
       item {
         Rows.TextRow(
           text = stringResource(id = R.string.CallLinkDetailsFragment__share_link),
-          icon = SignalIcons.Link.painter,
+          icon = PirtchIcons.Link.painter,
           iconModifier = Modifier
             .background(
               color = MaterialTheme.colorScheme.surfaceVariant,
@@ -364,12 +364,12 @@ private fun getCallSheetLabel(state: ParticipantsState): String {
   } else if (state.isGroupCall()) {
     val groupSize = state.groupMembers.size
     if (state.ringGroup) {
-      pluralStringResource(id = R.plurals.CallParticipantsListDialog__signal_will_ring, count = groupSize, groupSize)
+      pluralStringResource(id = R.plurals.CallParticipantsListDialog__pirtch_will_ring, count = groupSize, groupSize)
     } else {
-      pluralStringResource(id = R.plurals.CallParticipantsListDialog__signal_will_notify, count = groupSize, groupSize)
+      pluralStringResource(id = R.plurals.CallParticipantsListDialog__pirtch_will_notify, count = groupSize, groupSize)
     }
   } else {
-    pluralStringResource(id = R.plurals.CallParticipantsListDialog__signal_will_ring, count = 1, 1)
+    pluralStringResource(id = R.plurals.CallParticipantsListDialog__pirtch_will_ring, count = 1, 1)
   }
 }
 
@@ -540,7 +540,7 @@ private fun CallParticipantRow(
       }
 
       Icon(
-        painter = SignalIcons.MinusCircle.painter,
+        painter = PirtchIcons.MinusCircle.painter,
         contentDescription = null,
         modifier = Modifier
           .clickable(onClick = onBlockClicked)
@@ -555,7 +555,7 @@ private fun showLowerHandDialog(context: Context) {
     .setTitle(R.string.CallOverflowPopupWindow__lower_your_hand)
     .setPositiveButton(
       R.string.CallOverflowPopupWindow__lower_hand
-    ) { _, _ -> AppDependencies.signalCallManager.raiseHand(false) }
+    ) { _, _ -> AppDependencies.pirtchCallManager.raiseHand(false) }
     .setNegativeButton(R.string.CallOverflowPopupWindow__cancel, null)
     .show()
 }
@@ -615,7 +615,7 @@ private fun UnknownMembersRow(
     var displayDialog by remember { mutableStateOf(false) }
 
     Icon(
-      painter = SignalIcons.Info.painter,
+      painter = PirtchIcons.Info.painter,
       contentDescription = stringResource(id = R.string.CallInfoView__more_information),
       modifier = Modifier.clickable(onClick = {
         displayDialog = true
@@ -655,7 +655,7 @@ private fun TwoUnknownAvatars() {
       modifier = Modifier
         .size(38.dp)
         .align(Alignment.CenterEnd)
-        .border(width = 2.dp, color = SignalTheme.colors.colorSurface1, shape = CircleShape)
+        .border(width = 2.dp, color = PirtchTheme.colors.colorSurface1, shape = CircleShape)
     )
   }
 }
@@ -675,7 +675,7 @@ private fun ThreeUnknownAvatars() {
       modifier = Modifier
         .size(31.dp)
         .align(Alignment.Center)
-        .border(width = 2.dp, color = SignalTheme.colors.colorSurface1, shape = CircleShape)
+        .border(width = 2.dp, color = PirtchTheme.colors.colorSurface1, shape = CircleShape)
     )
 
     FallbackAvatarImage(
@@ -683,7 +683,7 @@ private fun ThreeUnknownAvatars() {
       modifier = Modifier
         .size(31.dp)
         .align(Alignment.CenterEnd)
-        .border(width = 2.dp, color = SignalTheme.colors.colorSurface1, shape = CircleShape)
+        .border(width = 2.dp, color = PirtchTheme.colors.colorSurface1, shape = CircleShape)
     )
   }
 }

@@ -6,8 +6,8 @@ import android.os.Looper;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.logging.Log;
 
 import java.util.Objects;
 
@@ -90,7 +90,7 @@ public abstract class DelayedNotificationController implements AutoCloseable {
     }
 
     private void start() {
-      SignalExecutors.BOUNDED.execute(this::showNowInner);
+      PirtchExecutors.BOUNDED.execute(this::showNowInner);
     }
 
     public synchronized @NonNull NotificationController showNow() {

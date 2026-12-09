@@ -11,8 +11,8 @@ import android.util.AttributeSet
 import android.view.View
 import androidx.annotation.ColorInt
 import androidx.core.animation.doOnEnd
-import org.signal.core.ui.util.ViewUtil
-import org.signal.imageeditor.core.Bounds
+import org.pirtch.core.ui.util.ViewUtil
+import org.pirtch.imageeditor.core.Bounds
 import org.thoughtcrime.securesms.mediasend.v2.MediaAnimations
 import org.thoughtcrime.securesms.util.visible
 

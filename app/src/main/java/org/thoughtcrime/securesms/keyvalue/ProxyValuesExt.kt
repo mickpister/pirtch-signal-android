@@ -5,13 +5,13 @@
 
 package org.thoughtcrime.securesms.keyvalue
 
-import org.signal.network.config.SignalProxy
-import org.signal.storage.keyvalue.ProxyValues
+import org.pirtch.network.config.PirtchProxy
+import org.pirtch.storage.keyvalue.ProxyValues
 
 /** The last-chosen proxy, whether or not it's currently enabled. */
-val ProxyValues.proxy: SignalProxy?
-  get() = proxyHost?.let { SignalProxy(it, proxyPort) }
+val ProxyValues.proxy: PirtchProxy?
+  get() = proxyHost?.let { PirtchProxy(it, proxyPort) }
 
-fun ProxyValues.enableProxy(proxy: SignalProxy) {
+fun ProxyValues.enableProxy(proxy: PirtchProxy) {
   enableProxy(proxy.host, proxy.port)
 }

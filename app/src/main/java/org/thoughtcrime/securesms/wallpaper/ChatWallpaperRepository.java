@@ -5,14 +5,14 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.util.Consumer;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.concurrent.SignalExecutors;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
 import org.thoughtcrime.securesms.conversation.colors.ChatColors;
 import org.thoughtcrime.securesms.conversation.colors.ChatColorsPalette;
-import org.thoughtcrime.securesms.database.SignalDatabase;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.recipients.Recipient;
-import org.signal.core.util.concurrent.SerialExecutor;
+import org.pirtch.core.util.concurrent.SerialExecutor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
 
 final class ChatWallpaperRepository {
 
-  private static final Executor EXECUTOR = new SerialExecutor(SignalExecutors.BOUNDED);
+  private static final Executor EXECUTOR = new SerialExecutor(PirtchExecutors.BOUNDED);
 
   private ChatWallpaperRepository() {}
 
@@ -31,7 +31,7 @@ final class ChatWallpaperRepository {
     if (recipientId != null) {
       return Recipient.live(recipientId).get().getWallpaper();
     } else {
-      return SignalStore.wallpaper().getWallpaper();
+      return PirtchStore.wallpaper().getWallpaper();
     }
   }
 
@@ -39,10 +39,10 @@ final class ChatWallpaperRepository {
   static @NonNull ChatColors getCurrentChatColors(@Nullable RecipientId recipientId) {
     if (recipientId != null) {
       return Recipient.live(recipientId).get().getChatColors();
-    } else if (SignalStore.chatColors().hasChatColors()) {
-      return Objects.requireNonNull(SignalStore.chatColors().getChatColors());
-    } else if (SignalStore.wallpaper().hasWallpaperSet()) {
-      return Objects.requireNonNull(SignalStore.wallpaper().getWallpaper()).getAutoChatColors();
+    } else if (PirtchStore.chatColors().hasChatColors()) {
+      return Objects.requireNonNull(PirtchStore.chatColors().getChatColors());
+    } else if (PirtchStore.wallpaper().hasWallpaperSet()) {
+      return Objects.requireNonNull(PirtchStore.wallpaper().getWallpaper()).getAutoChatColors();
     } else {
       return ChatColorsPalette.Bubbles.getDefault().withId(ChatColors.Id.Auto.INSTANCE);
     }
@@ -64,10 +64,10 @@ final class ChatWallpaperRepository {
     EXECUTOR.execute(() -> {
       if (recipientId != null) {
         //noinspection CodeBlock2Expr
-        SignalDatabase.recipients().setWallpaper(recipientId, chatWallpaper, true);
+        PirtchDatabase.recipients().setWallpaper(recipientId, chatWallpaper, true);
         onWallpaperSaved.run();
       } else {
-        SignalStore.wallpaper().setWallpaper(chatWallpaper);
+        PirtchStore.wallpaper().setWallpaper(chatWallpaper);
         onWallpaperSaved.run();
       }
     });
@@ -75,16 +75,16 @@ final class ChatWallpaperRepository {
 
   static void resetAllWallpaper(@NonNull Runnable onWallpaperReset) {
     EXECUTOR.execute(() -> {
-      SignalStore.wallpaper().setWallpaper(null);
-      SignalDatabase.recipients().resetAllWallpaper();
+      PirtchStore.wallpaper().setWallpaper(null);
+      PirtchDatabase.recipients().resetAllWallpaper();
       onWallpaperReset.run();
     });
   }
 
   static void resetAllChatColors(@NonNull Runnable onColorsReset) {
-    SignalStore.chatColors().setChatColors(null);
+    PirtchStore.chatColors().setChatColors(null);
     EXECUTOR.execute(() -> {
-      SignalDatabase.recipients().clearAllColors();
+      PirtchDatabase.recipients().clearAllColors();
       onColorsReset.run();
     });
   }
@@ -94,9 +94,9 @@ final class ChatWallpaperRepository {
       EXECUTOR.execute(() -> {
         Recipient recipient = Recipient.resolved(recipientId);
         if (recipient.getHasOwnWallpaper()) {
-          SignalDatabase.recipients().setDimWallpaperInDarkTheme(recipientId, dimInDarkTheme);
+          PirtchDatabase.recipients().setDimWallpaperInDarkTheme(recipientId, dimInDarkTheme);
         } else if (recipient.getHasWallpaper()) {
-          SignalDatabase.recipients()
+          PirtchDatabase.recipients()
                        .setWallpaper(recipientId,
                                      ChatWallpaperFactory.updateWithDimming(recipient.getWallpaper(),
                                                                             dimInDarkTheme ? ChatWallpaper.FIXED_DIM_LEVEL_FOR_DARK_THEME
@@ -107,17 +107,17 @@ final class ChatWallpaperRepository {
         }
       });
     } else {
-      SignalStore.wallpaper().setDimInDarkTheme(dimInDarkTheme);
+      PirtchStore.wallpaper().setDimInDarkTheme(dimInDarkTheme);
     }
   }
 
   public static void clearChatColor(@Nullable RecipientId recipientId, @NonNull Runnable onChatColorCleared) {
     if (recipientId == null) {
-      SignalStore.chatColors().setChatColors(null);
+      PirtchStore.chatColors().setChatColors(null);
       onChatColorCleared.run();
     } else {
       EXECUTOR.execute(() -> {
-        SignalDatabase.recipients().clearColor(recipientId);
+        PirtchDatabase.recipients().clearColor(recipientId);
         onChatColorCleared.run();
       });
     }

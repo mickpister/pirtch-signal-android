@@ -17,7 +17,7 @@
             android:layout_height="wrap_content"
             android:gravity="center_horizontal"
             android:text="@string/RegistrationLockFragment__enter_your_pin"
-            android:textAppearance="@style/Signal.Text.HeadlineMedium"
+            android:textAppearance="@style/Pirtch.Text.HeadlineMedium"
             app:layout_constraintBottom_toTopOf="@id/kbs_lock_keyboard_toggle"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintVertical_bias="0.20" />
@@ -32,8 +32,8 @@
             android:gravity="center_horizontal"
             android:minHeight="66dp"
             android:text="@string/RegistrationLockFragment__enter_the_pin_you_created"
-            android:textAppearance="@style/Signal.Text.BodyLarge"
-            android:textColor="@color/signal_text_secondary"
+            android:textAppearance="@style/Pirtch.Text.BodyLarge"
+            android:textColor="@color/pirtch_text_secondary"
             app:layout_constraintTop_toBottomOf="@id/kbs_lock_pin_title" />
 
         <org.thoughtcrime.securesms.components.NoAutofillEditText
@@ -45,7 +45,7 @@
             android:gravity="center_horizontal"
             android:inputType="numberPassword"
             android:minWidth="210dp"
-            android:textColor="@color/signal_colorOnSurface"
+            android:textColor="@color/pirtch_colorOnSurface"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/kbs_lock_pin_description" />
@@ -56,7 +56,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:gravity="center_horizontal"
-            android:textAppearance="@style/Signal.Text.BodyMedium"
+            android:textAppearance="@style/Pirtch.Text.BodyMedium"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/kbs_lock_pin_input"
@@ -64,7 +64,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/kbs_lock_forgot_pin"
-            style="@style/Signal.Widget.Button.Large.Secondary"
+            style="@style/Pirtch.Widget.Button.Large.Secondary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="32dp"
@@ -76,7 +76,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/kbs_lock_keyboard_toggle"
-            style="@style/Signal.Widget.Button.Large.Secondary"
+            style="@style/Pirtch.Widget.Button.Large.Secondary"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/RegistrationLockFragment__switch_keyboard"
@@ -90,7 +90,7 @@
 
         <org.thoughtcrime.securesms.util.views.CircularProgressMaterialButton
             android:id="@+id/kbs_lock_pin_confirm"
-            style="@style/Signal.Widget.Button.Large.Tonal"
+            style="@style/Pirtch.Widget.Button.Large.Tonal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="32dp"
@@ -101,7 +101,7 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="1.0"
             app:layout_constraintStart_toStartOf="parent"
-            app:materialThemeOverlay="@style/ThemeOverlay.Signal.CircularProgressIndicator.Tonal" />
+            app:materialThemeOverlay="@style/ThemeOverlay.Pirtch.CircularProgressIndicator.Tonal" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </ScrollView>

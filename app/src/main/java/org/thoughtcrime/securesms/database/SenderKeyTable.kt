@@ -3,20 +3,20 @@ package org.thoughtcrime.securesms.database
 import android.content.Context
 import android.database.Cursor
 import androidx.core.content.contentValuesOf
-import org.signal.core.database.delete
-import org.signal.core.database.deleteAll
-import org.signal.core.database.select
-import org.signal.core.database.update
-import org.signal.core.database.withinTransaction
-import org.signal.core.util.CursorUtil
-import org.signal.core.util.firstOrNull
-import org.signal.core.util.logging.Log
-import org.signal.core.util.requireLong
+import org.pirtch.core.database.delete
+import org.pirtch.core.database.deleteAll
+import org.pirtch.core.database.select
+import org.pirtch.core.database.update
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.util.CursorUtil
+import org.pirtch.core.util.firstOrNull
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.requireLong
 import org.signal.libsignal.protocol.InvalidMessageException
 import org.signal.libsignal.protocol.SignalProtocolAddress
 import org.signal.libsignal.protocol.groups.state.SenderKeyRecord
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.whispersystems.signalservice.api.push.DistributionId
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.whispersystems.pirtchservice.api.push.DistributionId
 
 /**
  * Stores all of the sender keys -- both the ones we create, and the ones we're told about.
@@ -24,7 +24,7 @@ import org.whispersystems.signalservice.api.push.DistributionId
  * When working with SenderKeys, keep this in mind: they're not *really* keys. They're sessions.
  * The name is largely historical, and there's too much momentum to change it.
  */
-class SenderKeyTable internal constructor(context: Context?, databaseHelper: SignalDatabase?) : DatabaseTable(context, databaseHelper) {
+class SenderKeyTable internal constructor(context: Context?, databaseHelper: PirtchDatabase?) : DatabaseTable(context, databaseHelper) {
   companion object {
     private val TAG = Log.tag(SenderKeyTable::class.java)
     const val TABLE_NAME = "sender_keys"
@@ -135,7 +135,7 @@ class SenderKeyTable internal constructor(context: Context?, databaseHelper: Sig
     return readableDatabase
       .select(ID, DISTRIBUTION_ID, CREATED_AT)
       .from(TABLE_NAME)
-      .where("$ADDRESS = ?", SignalStore.account.requireAci())
+      .where("$ADDRESS = ?", PirtchStore.account.requireAci())
       .orderBy("$CREATED_AT DESC")
       .run()
   }

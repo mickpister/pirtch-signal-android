@@ -47,7 +47,7 @@ case "$BUILD_KIND" in
     case "$TYPE" in
       play)
         BUILD_TYPE="bundlePlayProdRelease"
-        BUNDLE_FILE=app/build/outputs/bundle/playProdRelease/Signal-Android-play-prod-release.aab
+        BUNDLE_FILE=app/build/outputs/bundle/playProdRelease/Pirtch-Android-play-prod-release.aab
         MAPPING_FILE=app/build/outputs/mapping/playProdRelease/mapping.txt
         ;;
       website)
@@ -62,7 +62,7 @@ case "$BUILD_KIND" in
         ;;
       nightly)
         BUILD_TYPE="bundleNightlyProdRelease"
-        BUNDLE_FILE=app/build/outputs/bundle/nightlyProdRelease/Signal-Android-nightly-prod-release.aab
+        BUNDLE_FILE=app/build/outputs/bundle/nightlyProdRelease/Pirtch-Android-nightly-prod-release.aab
         MAPPING_FILE=app/build/outputs/mapping/nightlyProdRelease/mapping.txt
         ;;
       nightlyStaging)
@@ -106,20 +106,20 @@ case "$BUILD_KIND" in
     $GRADLE assemblePlayProdDebug assemblePlayProdDebugAndroidTest
     echo "::endgroup::"
 
-    cp app/build/outputs/apk/playProd/debug/Signal-Android-play-prod-universal-debug-*.apk "$OUT/app.apk"
-    cp app/build/outputs/apk/androidTest/playProd/debug/Signal-Android-play-prod-debug-androidTest.apk "$OUT/test.apk"
+    cp app/build/outputs/apk/playProd/debug/Pirtch-Android-play-prod-universal-debug-*.apk "$OUT/app.apk"
+    cp app/build/outputs/apk/androidTest/playProd/debug/Pirtch-Android-play-prod-debug-androidTest.apk "$OUT/test.apk"
     ;;
 
   benchmark)
     echo "::group::Benchmark app APK"
-    $GRADLE :Signal-Android:assemblePlayProdBenchmark
+    $GRADLE :Pirtch-Android:assemblePlayProdBenchmark
     echo "::endgroup::"
 
     echo "::group::Benchmark (test) APK"
     $GRADLE :benchmark:assembleBenchmark
     echo "::endgroup::"
 
-    cp app/build/outputs/apk/playProd/benchmark/Signal-Android-play-prod-universal-benchmark-*.apk "$OUT/app.apk"
+    cp app/build/outputs/apk/playProd/benchmark/Pirtch-Android-play-prod-universal-benchmark-*.apk "$OUT/app.apk"
     cp benchmark/build/outputs/apk/benchmark/benchmark-benchmark.apk "$OUT/benchmark.apk"
     ;;
 
@@ -130,7 +130,7 @@ case "$BUILD_KIND" in
     $GRADLE clean assembleWebsiteProdRelease --no-configuration-cache
     echo "::endgroup::"
 
-    cp app/build/outputs/apk/websiteProd/release/Signal-Android-website-prod-universal-*.apk "$OUT/website-$INDEX.apk"
+    cp app/build/outputs/apk/websiteProd/release/Pirtch-Android-website-prod-universal-*.apk "$OUT/website-$INDEX.apk"
     ;;
 
   *)

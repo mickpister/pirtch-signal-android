@@ -5,24 +5,24 @@ import com.fasterxml.jackson.annotation.JsonProperty
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import okio.withLock
-import org.signal.core.models.backup.MediaRootBackupKey
-import org.signal.core.models.backup.MessageBackupKey
-import org.signal.core.util.LongSerializer
-import org.signal.core.util.crypto.KeyStoreHelper
-import org.signal.core.util.logging.Log
-import org.signal.network.util.JsonUtil
-import org.signal.storage.keyvalue.KeyValueStore
-import org.signal.storage.keyvalue.LegacySharedPrefs
-import org.signal.storage.keyvalue.SignalStoreValues
-import org.signal.storage.keyvalue.booleanValue
-import org.signal.storage.keyvalue.durationValue
-import org.signal.storage.keyvalue.enumValue
-import org.signal.storage.keyvalue.longValue
-import org.signal.storage.keyvalue.nullableBlobValue
-import org.signal.storage.keyvalue.nullableLongValue
-import org.signal.storage.keyvalue.protoValue
-import org.signal.storage.keyvalue.stringValue
-import org.signal.storage.keyvalue.withPrecondition
+import org.pirtch.core.models.backup.MediaRootBackupKey
+import org.pirtch.core.models.backup.MessageBackupKey
+import org.pirtch.core.util.LongSerializer
+import org.pirtch.core.util.crypto.KeyStoreHelper
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.util.JsonUtil
+import org.pirtch.storage.keyvalue.KeyValueStore
+import org.pirtch.storage.keyvalue.LegacySharedPrefs
+import org.pirtch.storage.keyvalue.PirtchStoreValues
+import org.pirtch.storage.keyvalue.booleanValue
+import org.pirtch.storage.keyvalue.durationValue
+import org.pirtch.storage.keyvalue.enumValue
+import org.pirtch.storage.keyvalue.longValue
+import org.pirtch.storage.keyvalue.nullableBlobValue
+import org.pirtch.storage.keyvalue.nullableLongValue
+import org.pirtch.storage.keyvalue.protoValue
+import org.pirtch.storage.keyvalue.stringValue
+import org.pirtch.storage.keyvalue.withPrecondition
 import org.thoughtcrime.securesms.backup.DeletionState
 import org.thoughtcrime.securesms.backup.RestoreState
 import org.thoughtcrime.securesms.backup.v2.MessageBackupTier
@@ -35,8 +35,8 @@ import org.thoughtcrime.securesms.keyvalue.protos.ArchiveUploadProgressState
 import org.thoughtcrime.securesms.keyvalue.protos.BackupDownloadNotifierState
 import org.thoughtcrime.securesms.service.ArchiveCredentialRefreshListener
 import org.thoughtcrime.securesms.util.Environment
-import org.whispersystems.signalservice.api.archive.ArchiveServiceCredential
-import org.whispersystems.signalservice.api.archive.GetArchiveCdnCredentialsResponse
+import org.whispersystems.pirtchservice.api.archive.ArchiveServiceCredential
+import org.whispersystems.pirtchservice.api.archive.GetArchiveCdnCredentialsResponse
 import java.io.IOException
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.time.Duration
@@ -44,7 +44,7 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 
-class BackupValues(store: KeyValueStore, context: Context) : SignalStoreValues(store) {
+class BackupValues(store: KeyValueStore, context: Context) : PirtchStoreValues(store) {
   companion object {
     val TAG = Log.tag(BackupValues::class.java)
     private const val KEY_MESSAGE_CREDENTIALS = "backup.messageCredentials"
@@ -329,7 +329,7 @@ class BackupValues(store: KeyValueStore, context: Context) : SignalStoreValues(s
    * Key used to backup messages.
    */
   val messageBackupKey: MessageBackupKey
-    get() = SignalStore.account.accountEntropyPool.deriveMessageBackupKey()
+    get() = PirtchStore.account.accountEntropyPool.deriveMessageBackupKey()
 
   /**
    * Key used to backup media. Purely random and separate from the message backup key.
@@ -429,7 +429,7 @@ class BackupValues(store: KeyValueStore, context: Context) : SignalStoreValues(s
   var backupTierInternalOverride: MessageBackupTier? by enumValue(KEY_BACKUP_TIER_INTERNAL_OVERRIDE, null, MessageBackupTier.Serializer).withPrecondition { Environment.IS_STAGING }
 
   /**
-   * Denotes if there was a mismatch detected between the user's Signal subscription, on-device Google Play subscription,
+   * Denotes if there was a mismatch detected between the user's Pirtch subscription, on-device Google Play subscription,
    * and what zk authorization we think we have.
    */
   val subscriptionStateMismatchDetectedValue = booleanValue(KEY_SUBSCRIPTION_STATE_MISMATCH, false).withPrecondition { backupTierInternalOverride == null }

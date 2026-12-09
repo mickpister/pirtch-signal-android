@@ -3,10 +3,10 @@ package org.thoughtcrime.securesms.service;
 
 import android.content.Context;
 
-import org.signal.remoteconfig.RemoteConfig;
+import org.pirtch.remoteconfig.RemoteConfig;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.jobs.DirectoryRefreshJob;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 
 import java.util.concurrent.TimeUnit;
 
@@ -14,26 +14,26 @@ public class DirectoryRefreshListener extends PersistentAlarmManagerListener {
 
   @Override
   protected long getNextScheduledExecutionTime(Context context) {
-    return SignalStore.misc().getDirectoryRefreshTime();
+    return PirtchStore.misc().getDirectoryRefreshTime();
   }
 
   @Override
   protected long onAlarm(Context context, long scheduledTime) {
-    if (scheduledTime != 0 && SignalStore.account().isRegistered()) {
+    if (scheduledTime != 0 && PirtchStore.account().isRegistered()) {
       AppDependencies.getJobManager().add(new DirectoryRefreshJob(true));
     }
 
     long newTime;
 
-    if (SignalStore.misc().isCdsBlocked()) {
+    if (PirtchStore.misc().isCdsBlocked()) {
       newTime = Math.min(System.currentTimeMillis() + TimeUnit.HOURS.toMillis(6),
-                         SignalStore.misc().getCdsBlockedUtil());
+                         PirtchStore.misc().getCdsBlockedUtil());
     } else {
       newTime = System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(RemoteConfig.cdsRefreshIntervalSeconds());
-      SignalStore.misc().setDirectoryRefreshTime(newTime);
+      PirtchStore.misc().setDirectoryRefreshTime(newTime);
     }
 
-    SignalStore.misc().setDirectoryRefreshTime(newTime);
+    PirtchStore.misc().setDirectoryRefreshTime(newTime);
 
     return newTime;
   }

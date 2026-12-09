@@ -3,13 +3,13 @@ package org.thoughtcrime.securesms.jobs;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.signal.libsignal.protocol.state.SignalProtocolStore;
 import org.thoughtcrime.securesms.crypto.PreKeyUtil;
 import org.thoughtcrime.securesms.crypto.storage.PreKeyMetadataStore;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.jobmanager.Job;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 
 /**
  * Deprecated. Only exists for previously-enqueued jobs. 
@@ -38,8 +38,8 @@ public class CleanPreKeysJob extends BaseJob {
 
   @Override
   public void onRun() {
-    PreKeyUtil.cleanSignedPreKeys(AppDependencies.getProtocolStore().aci(), SignalStore.account().aciPreKeys());
-    PreKeyUtil.cleanSignedPreKeys(AppDependencies.getProtocolStore().pni(), SignalStore.account().pniPreKeys());
+    PreKeyUtil.cleanSignedPreKeys(AppDependencies.getProtocolStore().aci(), PirtchStore.account().aciPreKeys());
+    PreKeyUtil.cleanSignedPreKeys(AppDependencies.getProtocolStore().pni(), PirtchStore.account().pniPreKeys());
   }
 
   @Override

@@ -7,11 +7,11 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.navigation.fragment.NavHostFragment;
 
-import org.signal.core.util.eventbus.EventBus;
-import org.signal.core.util.eventbus.RestartableSubscription;
-import org.signal.core.util.eventbus.ThreadMode;
-import org.signal.devicetransfer.DeviceToDeviceTransferService;
-import org.signal.devicetransfer.TransferStatus;
+import org.pirtch.core.util.eventbus.EventBus;
+import org.pirtch.core.util.eventbus.RestartableSubscription;
+import org.pirtch.core.util.eventbus.ThreadMode;
+import org.pirtch.devicetransfer.DeviceToDeviceTransferService;
+import org.pirtch.devicetransfer.TransferStatus;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.devicetransfer.DeviceTransferFragment;
 import org.thoughtcrime.securesms.util.navigation.SafeNavigation;

@@ -19,7 +19,7 @@ import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.util.SystemWindowInsetsSetter;
 import org.thoughtcrime.securesms.util.navigation.SafeNavigation;
 import org.thoughtcrime.securesms.util.text.AfterTextChanged;
-import org.whispersystems.signalservice.api.payments.PaymentsConstants;
+import org.whispersystems.pirtchservice.api.payments.PaymentsConstants;
 
 public class PaymentsRecoveryPasteFragment extends Fragment {
 

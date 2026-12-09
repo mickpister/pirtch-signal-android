@@ -3,29 +3,29 @@ package org.thoughtcrime.securesms.database
 import android.content.ContentValues
 import android.content.Context
 import androidx.core.content.contentValuesOf
-import org.signal.core.database.SqlUtil
-import org.signal.core.database.delete
-import org.signal.core.database.exists
-import org.signal.core.database.insertInto
-import org.signal.core.database.select
-import org.signal.core.database.update
-import org.signal.core.database.withinTransaction
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.forEach
-import org.signal.core.util.groupBy
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToList
-import org.signal.core.util.readToMap
-import org.signal.core.util.readToSingleBoolean
-import org.signal.core.util.readToSingleInt
-import org.signal.core.util.readToSingleLong
-import org.signal.core.util.readToSingleLongOrNull
-import org.signal.core.util.readToSingleObject
-import org.signal.core.util.requireBoolean
-import org.signal.core.util.requireInt
-import org.signal.core.util.requireLong
-import org.signal.core.util.requireNonNullString
-import org.signal.core.util.requireString
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.database.delete
+import org.pirtch.core.database.exists
+import org.pirtch.core.database.insertInto
+import org.pirtch.core.database.select
+import org.pirtch.core.database.update
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.forEach
+import org.pirtch.core.util.groupBy
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.readToMap
+import org.pirtch.core.util.readToSingleBoolean
+import org.pirtch.core.util.readToSingleInt
+import org.pirtch.core.util.readToSingleLong
+import org.pirtch.core.util.readToSingleLongOrNull
+import org.pirtch.core.util.readToSingleObject
+import org.pirtch.core.util.requireBoolean
+import org.pirtch.core.util.requireInt
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.requireNonNullString
+import org.pirtch.core.util.requireString
 import org.thoughtcrime.securesms.database.model.MessageId
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.polls.Poll
@@ -56,7 +56,7 @@ import org.thoughtcrime.securesms.recipients.Recipient
  * UI:         Alice votes for Option A     -> Pending Spinner on Option A    -> Option A is checked/Option B is removed if single-vote poll.
  * BTS:                   PollVoteJob runs (PENDING_ADD)         PollVoteJob finishes (ADDED)
  */
-class PollTables(context: Context?, databaseHelper: SignalDatabase?) : DatabaseTable(context, databaseHelper), RecipientIdDatabaseReference {
+class PollTables(context: Context?, databaseHelper: PirtchDatabase?) : DatabaseTable(context, databaseHelper), RecipientIdDatabaseReference {
 
   companion object {
     private val TAG = Log.tag(PollTables::class.java)
@@ -289,7 +289,7 @@ class PollTables(context: Context?, databaseHelper: SignalDatabase?) : DatabaseT
    * If the poll only allows one vote, it also clears out any old votes.
    */
   fun markPendingAsAdded(pollId: Long, voterId: Long, voteCount: Int, messageId: Long, optionId: Long) {
-    val poll = SignalDatabase.polls.getPollFromId(pollId)
+    val poll = PirtchDatabase.polls.getPollFromId(pollId)
     if (poll == null) {
       Log.w(TAG, "Cannot find poll anymore $pollId")
       return
@@ -515,7 +515,7 @@ class PollTables(context: Context?, databaseHelper: SignalDatabase?) : DatabaseT
     }
 
     AppDependencies.databaseObserver.notifyMessageUpdateObservers(messageId)
-    SignalDatabase.messages.updateVotesUnread(writableDatabase, messageId.id, hasVotes(pollId), pollOptionIds.isEmpty())
+    PirtchDatabase.messages.updateVotesUnread(writableDatabase, messageId.id, hasVotes(pollId), pollOptionIds.isEmpty())
   }
 
   private fun hasVotes(pollId: Long): Boolean {

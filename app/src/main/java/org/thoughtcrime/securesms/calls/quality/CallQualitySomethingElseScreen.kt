@@ -25,11 +25,11 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.TextFields
-import org.signal.core.ui.compose.horizontalGutters
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.TextFields
+import org.pirtch.core.ui.compose.horizontalGutters
 import org.thoughtcrime.securesms.R
 
 @Composable
@@ -40,7 +40,7 @@ fun CallQualitySomethingElseScreen(
 ) {
   Scaffolds.Settings(
     title = stringResource(R.string.CallQualitySomethingElseScreen__title),
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = PirtchIcons.ArrowStart.imageVector,
     onNavigationClick = onCancelClick,
     navigationContentDescription = stringResource(R.string.CallQualitySomethingElseScreen__back),
     modifier = Modifier.imePadding()

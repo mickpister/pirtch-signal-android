@@ -9,10 +9,10 @@ import android.os.Bundle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.navigation.fragment.findNavController
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.core.ui.compose.ComposeFragment
-import org.signal.core.ui.navigation.LocalResultEventBus
-import org.signal.core.ui.navigation.ResultEventBus
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.core.ui.compose.ComposeFragment
+import org.pirtch.core.ui.navigation.LocalResultEventBus
+import org.pirtch.core.ui.navigation.ResultEventBus
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.app.appSettingsRouter
 import org.thoughtcrime.securesms.registration.ui.countrycode.Country

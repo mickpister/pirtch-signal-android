@@ -7,8 +7,8 @@ import android.os.Build
 import android.os.PowerManager
 import android.os.Process
 import android.os.SystemClock
-import org.signal.core.util.DeviceProperties
-import org.signal.core.util.bytes
+import org.pirtch.core.util.DeviceProperties
+import org.pirtch.core.util.bytes
 import org.thoughtcrime.securesms.util.BucketInfo
 import org.thoughtcrime.securesms.util.WakeLockUtil
 import java.util.Locale

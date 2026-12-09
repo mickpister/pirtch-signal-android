@@ -5,11 +5,11 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.ConcatAdapter
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.appsettings.routes.navigateTo
-import org.signal.core.ui.BottomSheetUtil
-import org.signal.core.util.concurrent.LifecycleDisposable
-import org.signal.core.util.dp
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.appsettings.routes.navigateTo
+import org.pirtch.core.ui.BottomSheetUtil
+import org.pirtch.core.util.concurrent.LifecycleDisposable
+import org.pirtch.core.util.dp
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.DialogFragmentDisplayManager
 import org.thoughtcrime.securesms.components.ProgressCardDialogFragment
@@ -24,7 +24,7 @@ import org.thoughtcrime.securesms.contacts.paged.ContactSearchModels
 import org.thoughtcrime.securesms.contacts.paged.ContactSearchPagedDataSourceRepository
 import org.thoughtcrime.securesms.database.model.DistributionListId
 import org.thoughtcrime.securesms.groups.GroupId
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.mediasend.v2.stories.ChooseGroupStoryBottomSheet
 import org.thoughtcrime.securesms.mediasend.v2.stories.ChooseStoryTypeBottomSheet
 import org.thoughtcrime.securesms.stories.GroupStoryEducationSheet
@@ -35,7 +35,7 @@ import org.thoughtcrime.securesms.stories.settings.create.CreateStoryWithViewers
 import org.thoughtcrime.securesms.util.adapter.mapping.MappingAdapter
 import org.thoughtcrime.securesms.util.adapter.mapping.PagingMappingAdapter
 import org.thoughtcrime.securesms.util.navigation.safeNavigate
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Allows the user to view their stories they can send to and modify settings.
@@ -127,8 +127,8 @@ class StoriesPrivacySettingsFragment :
         noPadTextPref(
           title = DSLSettingsText.from(
             R.string.StoriesPrivacySettingsFragment__story_updates_automatically_disappear,
-            DSLSettingsText.TextAppearanceModifier(CoreUiR.style.Signal_Text_BodyMedium),
-            DSLSettingsText.ColorModifier(ContextCompat.getColor(requireContext(), CoreUiR.color.signal_colorOnSurfaceVariant))
+            DSLSettingsText.TextAppearanceModifier(CoreUiR.style.Pirtch_Text_BodyMedium),
+            DSLSettingsText.ColorModifier(ContextCompat.getColor(requireContext(), CoreUiR.color.pirtch_colorOnSurfaceVariant))
           )
         )
 
@@ -183,7 +183,7 @@ class StoriesPrivacySettingsFragment :
           }
         )
 
-        if (SignalStore.labs.storyArchive) {
+        if (PirtchStore.labs.storyArchive) {
           dividerPref()
 
           sectionHeaderPref(R.string.StoryArchive__archive)
@@ -225,8 +225,8 @@ class StoriesPrivacySettingsFragment :
           title = DSLSettingsText.from(R.string.StoriesPrivacySettingsFragment__turn_off_stories),
           summary = DSLSettingsText.from(
             R.string.StoriesPrivacySettingsFragment__if_you_opt_out,
-            DSLSettingsText.TextAppearanceModifier(CoreUiR.style.Signal_Text_BodyMedium),
-            DSLSettingsText.ColorModifier(ContextCompat.getColor(requireContext(), CoreUiR.color.signal_colorOnSurfaceVariant))
+            DSLSettingsText.TextAppearanceModifier(CoreUiR.style.Pirtch_Text_BodyMedium),
+            DSLSettingsText.ColorModifier(ContextCompat.getColor(requireContext(), CoreUiR.color.pirtch_colorOnSurfaceVariant))
           ),
           onClick = {
             StoryDialogs.disableStories(requireContext(), viewModel.userHasActiveStories) {
@@ -241,7 +241,7 @@ class StoriesPrivacySettingsFragment :
   }
 
   override fun onGroupStoryClicked() {
-    if (SignalStore.story.userHasSeenGroupStoryEducationSheet) {
+    if (PirtchStore.story.userHasSeenGroupStoryEducationSheet) {
       onGroupStoryEducationSheetNext()
     } else {
       GroupStoryEducationSheet().show(childFragmentManager, GroupStoryEducationSheet.KEY)

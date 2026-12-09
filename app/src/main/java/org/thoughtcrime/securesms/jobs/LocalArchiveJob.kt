@@ -6,9 +6,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.UnableToStartException
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.UnableToStartException
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.backup.BackupFileIOError
 import org.thoughtcrime.securesms.backup.FullBackupExporter.BackupCanceledException
@@ -16,17 +16,17 @@ import org.thoughtcrime.securesms.backup.LocalExportProgress
 import org.thoughtcrime.securesms.backup.v2.local.ArchiveFileSystem
 import org.thoughtcrime.securesms.backup.v2.local.LocalArchiver
 import org.thoughtcrime.securesms.backup.v2.local.SnapshotFileSystem
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.keyvalue.protos.LocalBackupCreationProgress
 import org.thoughtcrime.securesms.notifications.NotificationChannels
 import org.thoughtcrime.securesms.service.GenericForegroundService
 import org.thoughtcrime.securesms.service.NotificationController
 import java.io.IOException
-import org.signal.appsettings.R as AppSettingsR
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.appsettings.R as AppSettingsR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Local backup job for installs using new backupv2 folder format.
@@ -58,9 +58,9 @@ class LocalArchiveJob internal constructor(parameters: Parameters) : Job(paramet
     try {
       notification = GenericForegroundService.startForegroundTask(
         context,
-        context.getString(R.string.LocalBackupJob_creating_signal_backup),
+        context.getString(R.string.LocalBackupJob_creating_pirtch_backup),
         NotificationChannels.getInstance().BACKUPS,
-        CoreUiR.drawable.ic_signal_backup
+        CoreUiR.drawable.ic_pirtch_backup
       )
     } catch (e: UnableToStartException) {
       Log.w(TAG, "Unable to start foreground backup service, continuing without service")
@@ -72,7 +72,7 @@ class LocalArchiveJob internal constructor(parameters: Parameters) : Job(paramet
 
       val stopwatch = Stopwatch("archive-export")
 
-      val backupDirectoryUri = SignalStore.backup.newLocalBackupsDirectory?.let { Uri.parse(it) }
+      val backupDirectoryUri = PirtchStore.backup.newLocalBackupsDirectory?.let { Uri.parse(it) }
       if (backupDirectoryUri == null || backupDirectoryUri.path == null) {
         throw IOException("Backup Directory has not been selected!")
       }
@@ -92,8 +92,8 @@ class LocalArchiveJob internal constructor(parameters: Parameters) : Job(paramet
       stopwatch.split("create-snapshot")
 
       try {
-        SignalDatabase.attachments.createRemoteKeyForAttachmentsThatNeedArchiveUpload()
-        SignalDatabase.attachmentMetadata.insertNewKeysForExistingAttachments()
+        PirtchDatabase.attachments.createRemoteKeyForAttachmentsThatNeedArchiveUpload()
+        PirtchDatabase.attachmentMetadata.insertNewKeysForExistingAttachments()
 
         val progressScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         progressScope.launch {
@@ -105,7 +105,7 @@ class LocalArchiveJob internal constructor(parameters: Parameters) : Job(paramet
         try {
           val result = LocalArchiver.export(snapshotFileSystem, archiveFileSystem.filesFileSystem, stopwatch, cancellationSignal = { isCanceled })
           Log.i(TAG, "Archive finished with result: $result")
-          if (result !is org.signal.core.util.Result.Success) {
+          if (result !is org.pirtch.core.util.Result.Success) {
             return Result.failure()
           }
         } catch (e: Exception) {
@@ -151,7 +151,7 @@ class LocalArchiveJob internal constructor(parameters: Parameters) : Job(paramet
       stopwatch.stop(TAG)
 
       setProgress(LocalBackupCreationProgress(idle = LocalBackupCreationProgress.Idle()), notification)
-      SignalStore.backup.newLocalBackupsLastBackupTime = System.currentTimeMillis()
+      PirtchStore.backup.newLocalBackupsLastBackupTime = System.currentTimeMillis()
     } finally {
       notification?.close()
     }

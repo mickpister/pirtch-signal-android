@@ -26,8 +26,8 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.signal.glide.compose.GlideImage
-import org.signal.glide.compose.GlideImageScaleType
+import org.pirtch.glide.compose.GlideImage
+import org.pirtch.glide.compose.GlideImageScaleType
 import org.thoughtcrime.securesms.avatar.fallback.FallbackAvatar
 import org.thoughtcrime.securesms.avatar.fallback.FallbackAvatarImage
 import org.thoughtcrime.securesms.contacts.avatars.ProfileContactPhoto

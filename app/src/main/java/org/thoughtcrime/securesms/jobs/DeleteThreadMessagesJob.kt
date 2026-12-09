@@ -7,9 +7,9 @@ package org.thoughtcrime.securesms.jobs
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobs.protos.DeleteThreadMessagesJobData
@@ -42,8 +42,8 @@ class DeleteThreadMessagesJob private constructor(
 
     @JvmStatic
     fun enqueuePending() {
-      CoroutineScope(SignalDispatchers.Default).launch {
-        val threadIds = SignalDatabase.threads.getThreadIdsWithPendingMessageDeletes()
+      CoroutineScope(PirtchDispatchers.Default).launch {
+        val threadIds = PirtchDatabase.threads.getThreadIdsWithPendingMessageDeletes()
         if (threadIds.isNotEmpty()) {
           Log.i(TAG, "Enqueuing pending message deletes for ${threadIds.size} threads")
           threadIds.forEach { enqueue(it) }
@@ -57,16 +57,16 @@ class DeleteThreadMessagesJob private constructor(
   override fun getFactoryKey(): String = KEY
 
   override fun run(): Result {
-    val beforeDateReceived = SignalDatabase.threads.getPendingMessageDelete(threadId)
+    val beforeDateReceived = PirtchDatabase.threads.getPendingMessageDelete(threadId)
     if (beforeDateReceived <= 0) {
       Log.i(TAG, "No pending message delete for thread $threadId")
       return Result.success()
     }
 
     Log.i(TAG, "Deleting messages in thread $threadId before $beforeDateReceived")
-    SignalDatabase.threads.trimThread(threadId = threadId, syncThreadTrimDeletes = false, trimBeforeDate = beforeDateReceived, inclusive = false)
+    PirtchDatabase.threads.trimThread(threadId = threadId, syncThreadTrimDeletes = false, trimBeforeDate = beforeDateReceived, inclusive = false)
 
-    if (!SignalDatabase.threads.clearPendingMessageDelete(threadId, beforeDateReceived)) {
+    if (!PirtchDatabase.threads.clearPendingMessageDelete(threadId, beforeDateReceived)) {
       Log.i(TAG, "Pending message delete for thread $threadId moved forward, leaving it for the next run")
     }
 

@@ -26,13 +26,13 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.core.os.bundleOf
 import androidx.fragment.app.FragmentManager
-import org.signal.core.ui.BottomSheetUtil
-import org.signal.core.ui.compose.BottomSheets
-import org.signal.core.ui.compose.ComposeBottomSheetDialogFragment
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.horizontalGutters
-import org.signal.core.ui.compose.theme.SignalTheme
+import org.pirtch.core.ui.BottomSheetUtil
+import org.pirtch.core.ui.compose.BottomSheets
+import org.pirtch.core.ui.compose.ComposeBottomSheetDialogFragment
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.horizontalGutters
+import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.thoughtcrime.securesms.R
 
 /**
@@ -80,24 +80,24 @@ private fun ProfileNameSheet(forGroup: Boolean = false) {
         Triple(
           R.drawable.symbol_group_questionmark_bold_40,
           stringResource(R.string.ConversationFragment_group_names),
-          stringResource(id = R.string.ProfileNameBottomSheet__group_names_on_signal, stringResource(R.string.ConversationFragment_group_names))
+          stringResource(id = R.string.ProfileNameBottomSheet__group_names_on_pirtch, stringResource(R.string.ConversationFragment_group_names))
         )
       } else {
         Triple(
           R.drawable.symbol_person_questionmark_bold_40,
           stringResource(R.string.ConversationFragment_profile_names),
-          stringResource(id = R.string.ProfileNameBottomSheet__profile_names_on_signal, stringResource(R.string.ConversationFragment_profile_names))
+          stringResource(id = R.string.ProfileNameBottomSheet__profile_names_on_pirtch, stringResource(R.string.ConversationFragment_profile_names))
         )
       }
 
     Icon(
       imageVector = ImageVector.vectorResource(imageVector),
       contentDescription = null,
-      tint = SignalTheme.colors.colorOnWarning,
+      tint = PirtchTheme.colors.colorOnWarning,
       modifier = Modifier
         .padding(top = 30.dp, bottom = 20.dp)
         .clip(RoundedCornerShape(50))
-        .background(SignalTheme.colors.colorWarning)
+        .background(PirtchTheme.colors.colorWarning)
         .padding(horizontal = 18.dp, vertical = 8.dp)
         .size(32.dp)
     )
@@ -118,8 +118,8 @@ private fun ProfileNameSheet(forGroup: Boolean = false) {
       modifier = Modifier.padding(bottom = 20.dp)
     )
 
-    BulletRow(stringResource(R.string.ProfileNameBottomSheet__signal_cant_verify))
-    BulletRow(stringResource(R.string.ProfileNameBottomSheet__signal_will_never_contact))
+    BulletRow(stringResource(R.string.ProfileNameBottomSheet__pirtch_cant_verify))
+    BulletRow(stringResource(R.string.ProfileNameBottomSheet__pirtch_will_never_contact))
 
     if (forGroup) {
       BulletRow(stringResource(R.string.ProfileNameBottomSheet__be_cautious_of_groups))

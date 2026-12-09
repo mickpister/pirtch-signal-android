@@ -3,9 +3,9 @@ package org.thoughtcrime.securesms.notifications
 import android.os.Build
 import androidx.annotation.VisibleForTesting
 import com.fasterxml.jackson.annotation.JsonProperty
-import org.signal.core.util.JsonUtils
-import org.signal.core.util.logging.Log
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.util.JsonUtils
+import org.pirtch.core.util.logging.Log
+import org.pirtch.remoteconfig.RemoteConfig
 import java.io.IOException
 
 /**
@@ -23,7 +23,7 @@ object DeviceSpecificNotificationConfig {
    * Maps a device model to specific modifications set in order to support better notification
    * @param model either exact device model name or model name that ends with a wildcard
    * @param showConditionCode outlines under which conditions to show the prompt, still dependent on localePercent
-   * @param link represents the Signal support url that corresponds to this device model
+   * @param link represents the Pirtch support url that corresponds to this device model
    * @param localePercent represents the percent of people who will get this change per country
    * @param version represents the version of the link being shown and should be incremented if the link or link content changes
    */

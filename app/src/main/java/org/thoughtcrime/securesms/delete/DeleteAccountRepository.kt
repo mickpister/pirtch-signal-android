@@ -8,24 +8,24 @@ package org.thoughtcrime.securesms.delete
 import com.google.i18n.phonenumbers.PhoneNumberUtil
 import com.google.i18n.phonenumbers.Phonenumber
 import kotlinx.coroutines.withContext
-import org.signal.core.util.E164Util
-import org.signal.core.util.ServiceUtil
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.groups.GroupChangeBusyException
-import org.signal.core.util.groups.GroupChangeFailedException
-import org.signal.core.util.logging.Log
-import org.signal.network.exceptions.NonSuccessfulResponseCodeException
+import org.pirtch.core.util.E164Util
+import org.pirtch.core.util.ServiceUtil
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.groups.GroupChangeBusyException
+import org.pirtch.core.util.groups.GroupChangeFailedException
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.groups.GroupId
 import org.thoughtcrime.securesms.groups.GroupManager
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.recipients.Recipient
-import org.whispersystems.signalservice.api.NetworkResultUtil
-import org.whispersystems.signalservice.api.payments.FormatterOptions
+import org.whispersystems.pirtchservice.api.NetworkResultUtil
+import org.whispersystems.pirtchservice.api.payments.FormatterOptions
 import java.io.IOException
 
 /**
@@ -48,14 +48,14 @@ class DeleteAccountRepository {
   fun getRegionCountryCode(region: String): Int = PhoneNumberUtil.getInstance().getCountryCodeForRegion(region)
 
   /** Whether this account has no phone number, which changes how the user confirms the deletion. */
-  fun isPhoneNumberless(): Boolean = SignalStore.account.isPhoneNumberless
+  fun isPhoneNumberless(): Boolean = PirtchStore.account.isPhoneNumberless
 
   /** The user's username, or null if they haven't set one. */
-  fun getUsername(): String? = SignalStore.account.username
+  fun getUsername(): String? = PirtchStore.account.username
 
   /** The user's payments balance, formatted for display, or null if there's nothing in there worth mentioning. */
   fun getFormattedWalletBalance(): String? {
-    val amount = SignalStore.payments.mobileCoinLatestBalance().fullAmount
+    val amount = PirtchStore.payments.mobileCoinLatestBalance().fullAmount
     return if (amount.isPositive) amount.toString(FormatterOptions.defaults()) else null
   }
 
@@ -76,7 +76,7 @@ class DeleteAccountRepository {
    * Cancels any donation subscription, leaves every group, deletes the account from the service, and finally wipes
    * this device. [onProgress] is called from a background thread as each part of that gets underway.
    */
-  suspend fun deleteAccount(onProgress: (Progress) -> Unit): DeletionResult = withContext(SignalDispatchers.IO) {
+  suspend fun deleteAccount(onProgress: (Progress) -> Unit): DeletionResult = withContext(PirtchDispatchers.IO) {
     cancelSubscription(onProgress)?.let { return@withContext it }
     leaveGroups(onProgress)?.let { return@withContext it }
     deleteAccountFromServer()?.let { return@withContext it }
@@ -132,7 +132,7 @@ class DeleteAccountRepository {
     var groupsFailed = 0
 
     try {
-      SignalDatabase.groups.getGroups().use { groups ->
+      PirtchDatabase.groups.getGroups().use { groups ->
         onProgress(Progress.LeavingGroups(totalCount = groups.getCount(), leaveCount = 0))
         Log.i(TAG, "deleteAccount: found ${groups.getCount()} groups to leave.")
 
@@ -186,12 +186,12 @@ class DeleteAccountRepository {
     Log.i(TAG, "deleteAccount: attempting to delete account from server...")
 
     try {
-      NetworkResultUtil.toBasicLegacy(SignalNetwork.accountApi.deleteAccount())
+      NetworkResultUtil.toBasicLegacy(PirtchNetwork.accountApi.deleteAccount())
     } catch (e: IOException) {
       if (e is NonSuccessfulResponseCodeException && (e.code == ACCOUNT_DELETED_WEBSOCKET_CLOSE_CODE || e.code == ACCOUNT_CONNECTED_ELSEWHERE_WEBSOCKET_CLOSE_CODE)) {
         Log.i(TAG, "deleteAccount: WebSocket closed with expected status (${e.code}) after delete account, moving forward as delete was successful")
       } else {
-        Log.w(TAG, "deleteAccount: failed to delete account from signal service, bail", e)
+        Log.w(TAG, "deleteAccount: failed to delete account from pirtch service, bail", e)
         return DeletionResult.ServerDeletionFailed
       }
     }

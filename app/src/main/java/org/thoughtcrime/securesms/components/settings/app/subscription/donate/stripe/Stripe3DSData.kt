@@ -7,9 +7,9 @@ package org.thoughtcrime.securesms.components.settings.app.subscription.donate.s
 import android.os.Parcelable
 import kotlinx.parcelize.IgnoredOnParcel
 import kotlinx.parcelize.Parcelize
-import org.signal.donations.InAppPaymentType
-import org.signal.donations.PaymentSourceType
-import org.signal.donations.StripeIntentAccessor
+import org.pirtch.donations.InAppPaymentType
+import org.pirtch.donations.PaymentSourceType
+import org.pirtch.donations.StripeIntentAccessor
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository.toPaymentMethodType
 import org.thoughtcrime.securesms.database.InAppPaymentTable
 import org.thoughtcrime.securesms.database.model.databaseprotos.ExternalLaunchTransactionState

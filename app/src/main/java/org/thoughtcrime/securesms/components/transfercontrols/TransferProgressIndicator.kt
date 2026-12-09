@@ -35,11 +35,11 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.clickableContainer
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.clickableContainer
 import org.thoughtcrime.securesms.R
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * A button that can be used to start, cancel, show progress, and show completion of a data transfer.
@@ -315,7 +315,7 @@ private fun PreviewBackdrop(content: @Composable () -> Unit) {
   Box(
     modifier = Modifier
       .size(96.dp)
-      .background(colorResource(CoreUiR.color.signal_colorTransparent2))
+      .background(colorResource(CoreUiR.color.pirtch_colorTransparent2))
   ) {
     content()
   }

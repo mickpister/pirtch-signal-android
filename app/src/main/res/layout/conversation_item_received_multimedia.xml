@@ -30,7 +30,7 @@
             android:layout_height="@dimen/conversation_item_reply_size"
             android:layout_gravity="center"
             android:padding="9dp"
-            android:tint="@color/signal_icon_tint_secondary"
+            android:tint="@color/pirtch_icon_tint_secondary"
             app:srcCompat="@drawable/symbol_reply_24" />
 
     </FrameLayout>
@@ -88,7 +88,7 @@
         android:clipToPadding="false"
         android:orientation="vertical"
         tools:background="@drawable/message_bubble_background_received_alone"
-        tools:backgroundTint="@color/signal_colorSurfaceVariant">
+        tools:backgroundTint="@color/pirtch_colorSurfaceVariant">
 
         <FrameLayout
             android:id="@+id/group_sender_holder"
@@ -122,13 +122,13 @@
 
             <org.thoughtcrime.securesms.components.emoji.EmojiTextView
                 android:id="@+id/story_reacted_label"
-                style="@style/TextAppearance.Signal.Subtitle"
+                style="@style/TextAppearance.Pirtch.Subtitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="4sp"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="@color/signal_text_secondary"
+                android:textColor="@color/pirtch_text_secondary"
                 tools:text="Reacted to your story" />
 
         </LinearLayout>
@@ -218,15 +218,15 @@
 
         <org.thoughtcrime.securesms.components.emoji.EmojiTextView
             android:id="@+id/conversation_item_body"
-            style="@style/Signal.Text.Body"
+            style="@style/Pirtch.Text.Body"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/message_bubble_horizontal_padding"
             android:layout_marginTop="@dimen/message_bubble_top_padding"
             android:layout_marginEnd="@dimen/message_bubble_horizontal_padding"
             android:layout_marginBottom="@dimen/message_bubble_bottom_padding"
-            android:textColor="@color/signal_text_primary"
-            android:textColorLink="@color/signal_text_primary"
+            android:textColor="@color/pirtch_text_primary"
+            android:textColorLink="@color/pirtch_text_primary"
             app:emoji_maxLength="1000"
             app:emoji_renderSpoilers="true"
             app:measureLastLine="true"
@@ -288,10 +288,10 @@
             android:paddingEnd="@dimen/message_bubble_horizontal_padding"
             android:paddingBottom="3dp"
             android:visibility="gone"
-            app:footer_icon_color="@color/signal_icon_tint_secondary"
+            app:footer_icon_color="@color/pirtch_icon_tint_secondary"
             app:footer_mode="incoming"
-            app:footer_reveal_dot_color="@color/signal_icon_tint_secondary"
-            app:footer_text_color="@color/signal_text_secondary" />
+            app:footer_reveal_dot_color="@color/pirtch_icon_tint_secondary"
+            app:footer_text_color="@color/pirtch_text_secondary" />
 
     </org.thoughtcrime.securesms.conversation.ConversationItemBodyBubble>
 
@@ -316,10 +316,10 @@
             android:layout_height="32dp"
             android:layout_gravity="center_vertical"
             android:background="@drawable/circle_tintable"
-            android:backgroundTint="@color/signal_colorSurfaceVariant"
+            android:backgroundTint="@color/pirtch_colorSurfaceVariant"
             android:padding="6dp"
             android:layout_marginEnd="-12dp"
-            android:tint="@color/signal_colorOnSurfaceVariant"
+            android:tint="@color/pirtch_colorOnSurfaceVariant"
             app:srcCompat="@drawable/ic_replies_outline_20" />
 
         <androidx.appcompat.widget.AppCompatImageView
@@ -328,10 +328,10 @@
             android:layout_height="32dp"
             android:layout_gravity="center_vertical"
             android:background="@drawable/circle_tintable"
-            android:backgroundTint="@color/signal_colorSurfaceVariant"
+            android:backgroundTint="@color/pirtch_colorSurfaceVariant"
             android:padding="6dp"
             android:layout_marginEnd="-12dp"
-            android:tint="@color/signal_colorOnSurfaceVariant"
+            android:tint="@color/pirtch_colorOnSurfaceVariant"
             android:visibility="gone"
             app:srcCompat="@drawable/symbol_chat_arrow_24" />
 

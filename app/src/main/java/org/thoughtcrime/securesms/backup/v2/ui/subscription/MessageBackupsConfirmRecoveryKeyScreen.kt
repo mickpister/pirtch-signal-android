@@ -37,21 +37,21 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
-import org.signal.core.models.AccountEntropyPool
-import org.signal.core.models.ServiceId
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.Scaffolds
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.passwordmanager.SignalCredentialManager
-import org.signal.signallogin.card.SignalLoginCard
+import org.pirtch.core.models.AccountEntropyPool
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Scaffolds
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.passwordmanager.PirtchCredentialManager
+import org.pirtch.pirtchlogin.card.PirtchLoginCard
 import org.thoughtcrime.securesms.R
 import java.util.UUID
-import org.signal.core.ui.R as CoreUiR
-import org.signal.signallogin.R as SignalLoginR
+import org.pirtch.core.ui.R as CoreUiR
+import org.pirtch.pirtchlogin.R as PirtchLoginR
 
 object MessageBackupsConfirmRecoveryKeyTestTags {
   const val CONFIRM_BUTTON = "confirm-recovery-key-screen-confirm-button"
@@ -59,7 +59,7 @@ object MessageBackupsConfirmRecoveryKeyTestTags {
 }
 
 /**
- * Asks a user who already has a Signal Login to confirm the recovery key that came with it, by pulling the credential
+ * Asks a user who already has a Pirtch Login to confirm the recovery key that came with it, by pulling the credential
  * back out of their password manager. Shown in place of the record-and-verify screens, since the key already exists and
  * was already presented to them during registration.
  */
@@ -86,7 +86,7 @@ fun MessageBackupsConfirmRecoveryKeyScreen(
 
   Scaffolds.Settings(
     title = "",
-    navigationIcon = SignalIcons.ArrowStart.imageVector,
+    navigationIcon = PirtchIcons.ArrowStart.imageVector,
     onNavigationClick = onNavigationClick
   ) { paddingValues ->
     Column(
@@ -103,7 +103,7 @@ fun MessageBackupsConfirmRecoveryKeyScreen(
           .verticalScroll(rememberScrollState())
       ) {
         Image(
-          painter = painterResource(SignalLoginR.drawable.image_signal_login_keys),
+          painter = painterResource(PirtchLoginR.drawable.image_pirtch_login_keys),
           contentDescription = null,
           modifier = Modifier
             .padding(top = 12.dp)
@@ -125,7 +125,7 @@ fun MessageBackupsConfirmRecoveryKeyScreen(
           modifier = Modifier.padding(top = 12.dp)
         )
 
-        SignalLoginCard(
+        PirtchLoginCard(
           aci = aci,
           aep = aep,
           onViewDetailsClicked = onViewDetailsClick,
@@ -166,7 +166,7 @@ fun MessageBackupsConfirmRecoveryKeyScreen(
       Buttons.LargeTonal(
         onClick = onEnterManuallyClick,
         colors = ButtonDefaults.filledTonalButtonColors(
-          containerColor = SignalTheme.colors.colorSurface2,
+          containerColor = PirtchTheme.colors.colorSurface2,
           contentColor = MaterialTheme.colorScheme.onPrimaryContainer
         ),
         modifier = Modifier
@@ -196,13 +196,13 @@ private fun ConfirmationFailureDialog(
 }
 
 /**
- * The password manager stores the Signal Login under the account key, so that is the credential id we ask for.
+ * The password manager stores the Pirtch Login under the account key, so that is the credential id we ask for.
  */
 private suspend fun getKeyFromCredentialManager(
   @UiContext activityContext: Context,
   aci: ServiceId.ACI
 ): String? {
-  return SignalCredentialManager.getCredential(activityContext, aci.toString().uppercase())?.password
+  return PirtchCredentialManager.getCredential(activityContext, aci.toString().uppercase())?.password
 }
 
 @DayNightPreviews

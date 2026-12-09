@@ -25,15 +25,15 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.signal.core.util.ContentTypeUtil
-import org.signal.core.util.getParcelableArrayListCompat
-import org.signal.core.util.logging.Log
-import org.signal.mediasend.EditorState
-import org.signal.mediasend.MediaRecipientId
-import org.signal.mediasend.MediaSendFlowActivityContract
-import org.signal.mediasend.MediaSendFlowState
-import org.signal.mediasend.MediaSendFlowViewModel
-import org.signal.mediasend.MediaSendRecipient
+import org.pirtch.core.util.ContentTypeUtil
+import org.pirtch.core.util.getParcelableArrayListCompat
+import org.pirtch.core.util.logging.Log
+import org.pirtch.mediasend.EditorState
+import org.pirtch.mediasend.MediaRecipientId
+import org.pirtch.mediasend.MediaSendFlowActivityContract
+import org.pirtch.mediasend.MediaSendFlowState
+import org.pirtch.mediasend.MediaSendFlowViewModel
+import org.pirtch.mediasend.MediaSendRecipient
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.contacts.paged.ArbitraryRepository
 import org.thoughtcrime.securesms.contacts.paged.ContactSearchConfiguration
@@ -49,7 +49,7 @@ import org.thoughtcrime.securesms.stories.Stories
 import org.thoughtcrime.securesms.util.adapter.mapping.MappingModel
 import org.thoughtcrime.securesms.util.adapter.mapping.compose.MappingEntryProvider
 import org.thoughtcrime.securesms.util.adapter.mapping.compose.rememberMappingEntryProvider
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Hosts [MultiselectForwardFragment], implementing its callback interface and using the shared
@@ -132,7 +132,7 @@ class MediaSendV3ForwardFragment : Fragment(R.layout.multiselect_forward_activit
   }
 
   override fun getDialogBackgroundColor(): Int {
-    return ContextCompat.getColor(requireContext(), CoreUiR.color.signal_colorBackground)
+    return ContextCompat.getColor(requireContext(), CoreUiR.color.pirtch_colorBackground)
   }
 
   override fun getStorySendRequirements(): Stories.MediaTransform.SendRequirements? {

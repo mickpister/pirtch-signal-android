@@ -6,11 +6,11 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.signal.core.models.MasterKey
-import org.signal.core.util.PinHashUtil
-import org.signal.core.util.StreamUtil
+import org.pirtch.core.models.MasterKey
+import org.pirtch.core.util.PinHashUtil
+import org.pirtch.core.util.StreamUtil
+import org.pirtch.network.util.JsonUtil
 import org.signal.libsignal.svr2.PinHash
-import org.signal.network.util.JsonUtil
 import org.thoughtcrime.securesms.registration.v2.testdata.KbsTestVector
 import org.thoughtcrime.securesms.testutil.SecureRandomTestUtil
 

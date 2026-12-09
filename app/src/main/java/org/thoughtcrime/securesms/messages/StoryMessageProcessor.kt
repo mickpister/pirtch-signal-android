@@ -1,13 +1,13 @@
 package org.thoughtcrime.securesms.messages
 
 import android.graphics.Color
-import org.signal.core.util.Base64
-import org.signal.core.util.UuidUtil
-import org.signal.core.util.orNull
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.UuidUtil
+import org.pirtch.core.util.orNull
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.database.MessageTable.InsertResult
 import org.thoughtcrime.securesms.database.MessageType
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.StoryType
 import org.thoughtcrime.securesms.database.model.databaseprotos.ChatColor
 import org.thoughtcrime.securesms.database.model.databaseprotos.StoryTextPost
@@ -15,18 +15,18 @@ import org.thoughtcrime.securesms.database.model.toBodyRangeList
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.messages.MessageContentProcessor.Companion.log
 import org.thoughtcrime.securesms.messages.MessageContentProcessor.Companion.warn
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.groupId
-import org.thoughtcrime.securesms.messages.SignalServiceProtoUtil.toPointer
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.groupId
+import org.thoughtcrime.securesms.messages.PirtchServiceProtoUtil.toPointer
 import org.thoughtcrime.securesms.mms.IncomingMessage
 import org.thoughtcrime.securesms.mms.MmsException
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.stories.Stories
-import org.whispersystems.signalservice.api.crypto.EnvelopeMetadata
-import org.whispersystems.signalservice.internal.push.Content
-import org.whispersystems.signalservice.internal.push.Envelope
-import org.whispersystems.signalservice.internal.push.StoryMessage
-import org.whispersystems.signalservice.internal.push.TextAttachment
-import org.whispersystems.signalservice.internal.util.Util
+import org.whispersystems.pirtchservice.api.crypto.EnvelopeMetadata
+import org.whispersystems.pirtchservice.internal.push.Content
+import org.whispersystems.pirtchservice.internal.push.Envelope
+import org.whispersystems.pirtchservice.internal.push.StoryMessage
+import org.whispersystems.pirtchservice.internal.push.TextAttachment
+import org.whispersystems.pirtchservice.internal.util.Util
 
 object StoryMessageProcessor {
 
@@ -40,13 +40,13 @@ object StoryMessageProcessor {
       return
     }
 
-    if (threadRecipient.isGroup && !SignalDatabase.groups.isCurrentMember(threadRecipient.requireGroupId().requirePush(), senderRecipient.id)) {
+    if (threadRecipient.isGroup && !PirtchDatabase.groups.isCurrentMember(threadRecipient.requireGroupId().requirePush(), senderRecipient.id)) {
       warn(envelope.clientTimestamp!!, "Dropping a group story from a user who's no longer a member.")
       return
     }
 
     if (threadRecipient.isGroup) {
-      val groupRecord = SignalDatabase.groups.getGroup(threadRecipient.requireGroupId()).orNull()
+      val groupRecord = PirtchDatabase.groups.getGroup(threadRecipient.requireGroupId()).orNull()
       if (groupRecord != null && groupRecord.isAnnouncementGroup && !groupRecord.isAdmin(senderRecipient)) {
         warn(envelope.clientTimestamp!!, "Dropping a group story from a non-admin in an announcement-only group.")
         return
@@ -60,7 +60,7 @@ object StoryMessageProcessor {
 
     val insertResult: InsertResult?
 
-    SignalDatabase.messages.beginTransaction()
+    PirtchDatabase.messages.beginTransaction()
 
     try {
       val storyType: StoryType = if (storyMessage.allowsReplies == true) {
@@ -89,17 +89,17 @@ object StoryMessageProcessor {
         messageRanges = storyMessage.bodyRanges.filter { Util.allAreNull(it.mentionAci, it.mentionAciBinary) }.toBodyRangeList()
       )
 
-      insertResult = SignalDatabase.messages.insertMessageInbox(mediaMessage, -1).orNull()
+      insertResult = PirtchDatabase.messages.insertMessageInbox(mediaMessage, -1).orNull()
 
-      SignalDatabase.messages.setTransactionSuccessful()
+      PirtchDatabase.messages.setTransactionSuccessful()
     } catch (e: MmsException) {
       throw StorageFailedException(e, metadata.sourceServiceId.toString(), metadata.sourceDeviceId)
     } finally {
-      SignalDatabase.messages.endTransaction()
+      PirtchDatabase.messages.endTransaction()
     }
 
     if (insertResult != null) {
-      SignalDatabase.runPostSuccessfulTransaction("story-download-${threadRecipient.id}") {
+      PirtchDatabase.runPostSuccessfulTransaction("story-download-${threadRecipient.id}") {
         Stories.enqueueNextStoriesForDownload(threadRecipient.id, false, RemoteConfig.storiesAutoDownloadMaximum)
         AppDependencies.expireStoriesManager.scheduleIfNecessary()
       }

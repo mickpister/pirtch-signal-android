@@ -5,8 +5,8 @@
 
 package org.thoughtcrime.securesms.components.settings.conversation.group
 
-import org.signal.core.models.recipients.RecipientId
-import org.signal.uicomponents.recentmediarail.RecentMediaRailState
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.uicomponents.recentmediarail.RecentMediaRailState
 import org.thoughtcrime.securesms.components.settings.conversation.shared.CallBarState
 import org.thoughtcrime.securesms.components.settings.conversation.shared.CallEntry
 import org.thoughtcrime.securesms.components.settings.conversation.shared.CollapsibleList

@@ -1,7 +1,7 @@
 package org.thoughtcrime.securesms.groups.v2.processing
 
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroup
-import org.whispersystems.signalservice.api.groupsv2.DecryptedGroupChangeLog
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup
+import org.whispersystems.pirtchservice.api.groupsv2.DecryptedGroupChangeLog
 
 /**
  * Result of applying group state changes to a local group state.

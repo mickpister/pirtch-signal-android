@@ -6,12 +6,12 @@
 package org.thoughtcrime.securesms.calls.quality
 
 import okio.ByteString.Companion.toByteString
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.remoteconfig.RemoteConfig
+import org.pirtch.storage.protos.CallQualitySurveyRequest
+import org.pirtch.storageservice.protos.calls.quality.SubmitCallQualitySurveyRequest
 import org.signal.ringrtc.CallSummary
 import org.signal.ringrtc.GroupCall
-import org.signal.storage.protos.CallQualitySurveyRequest
-import org.signal.storageservice.protos.calls.quality.SubmitCallQualitySurveyRequest
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.util.LocaleRemoteConfig
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.milliseconds
@@ -49,7 +49,7 @@ object CallQuality {
   @JvmStatic
   private fun handleCallSummary(callSummary: CallSummary, callType: CallType) {
     if (isCallQualitySurveyRequired(callSummary)) {
-      SignalStore.callQuality.surveyRequest = CallQualitySurveyRequest.Builder()
+      PirtchStore.callQuality.surveyRequest = CallQualitySurveyRequest.Builder()
         .call_type(callType.code)
         .start_timestamp(callSummary.startTime)
         .end_timestamp(callSummary.endTime)
@@ -69,7 +69,7 @@ object CallQuality {
         .call_telemetry(callSummary.rawStats?.toByteString())
         .build()
     } else {
-      SignalStore.callQuality.surveyRequest = null
+      PirtchStore.callQuality.surveyRequest = null
     }
   }
 
@@ -77,8 +77,8 @@ object CallQuality {
    * Consumes any pending request. We will automatically filter out requests if they're over five minutes old.
    */
   fun consumeQualityRequest(): SubmitCallQualitySurveyRequest? {
-    val request = SignalStore.callQuality.surveyRequest ?: return null
-    SignalStore.callQuality.surveyRequest = null
+    val request = PirtchStore.callQuality.surveyRequest ?: return null
+    PirtchStore.callQuality.surveyRequest = null
 
     val fiveMinutesAgo = System.currentTimeMillis().milliseconds - 5.minutes
     return if (!isFeatureEnabled() || request.end_timestamp.milliseconds < fiveMinutesAgo) {
@@ -95,16 +95,16 @@ object CallQuality {
 
     val isSuccess = isSuccess(callSummary)
     val now = System.currentTimeMillis().milliseconds
-    val lastFailure = SignalStore.callQuality.lastFailureReportTime ?: 0.milliseconds
+    val lastFailure = PirtchStore.callQuality.lastFailureReportTime ?: 0.milliseconds
     val failureDelta = now - lastFailure
 
     if (!isSuccess && (failureDelta < 1.days)) {
-      SignalStore.callQuality.lastFailureReportTime = now
+      PirtchStore.callQuality.lastFailureReportTime = now
       return true
     }
 
     if (isSuccess) {
-      val lastSurveyPromptTime = SignalStore.callQuality.lastSurveyPromptTime ?: 0.milliseconds
+      val lastSurveyPromptTime = PirtchStore.callQuality.lastSurveyPromptTime ?: 0.milliseconds
       val lastSurveyPromptDelta = now - lastSurveyPromptTime
       val lastPromptWasTooRecent = lastSurveyPromptDelta < 1.days
 
@@ -128,7 +128,7 @@ object CallQuality {
   }
 
   private fun isFeatureEnabled(): Boolean {
-    return RemoteConfig.callQualitySurvey && SignalStore.callQuality.isQualitySurveyEnabled
+    return RemoteConfig.callQualitySurvey && PirtchStore.callQuality.isQualitySurveyEnabled
   }
 
   private enum class CallType(val code: String) {

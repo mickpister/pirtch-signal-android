@@ -14,13 +14,13 @@ import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import org.signal.core.ui.logging.LoggingFragment
-import org.signal.core.util.isNotNullOrBlank
-import org.signal.core.util.logging.Log
+import org.pirtch.core.ui.logging.LoggingFragment
+import org.pirtch.core.util.isNotNullOrBlank
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.app.changenumber.ChangeNumberUtil.changeNumberSuccess
 import org.thoughtcrime.securesms.components.settings.insetForSafeAreaWithKeyboard
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.registration.data.RegistrationRepository
 import org.thoughtcrime.securesms.registration.data.network.Challenge
 import org.thoughtcrime.securesms.registration.data.network.VerificationCodeRequestResult
@@ -71,7 +71,7 @@ class ChangeNumberVerifyFragment : LoggingFragment(R.layout.fragment_change_phon
       return
     }
 
-    if (SignalStore.misc.isChangeNumberLocked) {
+    if (PirtchStore.misc.isChangeNumberLocked) {
       Log.d(TAG, "Change number locked, navigateUp")
       startActivity(ChangeNumberLockActivity.createIntent(requireContext()))
     } else {

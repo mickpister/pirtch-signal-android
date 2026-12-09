@@ -22,14 +22,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.transition.platform.MaterialContainerTransformSharedElementCallback
 import kotlinx.coroutines.launch
-import org.signal.core.ui.compose.CollectActions
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.ui.viewModel
-import org.signal.core.util.logging.Log
-import org.signal.mediaoverview.MediaOverviewAction
-import org.signal.mediaoverview.MediaOverviewEvent
-import org.signal.mediaoverview.MediaOverviewScreen
-import org.signal.mediaoverview.MediaOverviewSharedElements
+import org.pirtch.core.ui.compose.CollectActions
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.ui.viewModel
+import org.pirtch.core.util.logging.Log
+import org.pirtch.mediaoverview.MediaOverviewAction
+import org.pirtch.mediaoverview.MediaOverviewEvent
+import org.pirtch.mediaoverview.MediaOverviewScreen
+import org.pirtch.mediaoverview.MediaOverviewSharedElements
 import org.thoughtcrime.securesms.PassphraseRequiredActivity
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.attachments.AttachmentSaver
@@ -45,7 +45,7 @@ import org.thoughtcrime.securesms.mms.PartAuthority
 import org.thoughtcrime.securesms.sharing.v2.ShareActivity
 import org.thoughtcrime.securesms.util.CommunicationActions
 import org.thoughtcrime.securesms.util.SaveAttachmentUtil
-import org.signal.mediaoverview.R as MediaOverviewR
+import org.pirtch.mediaoverview.R as MediaOverviewR
 
 /**
  * Shows every attachment and link in a conversation, or the storage used across all of them.
@@ -86,7 +86,7 @@ class MediaOverviewActivity : PassphraseRequiredActivity() {
     voiceNoteMediaController.voiceNotePlaybackState.observe(this) { onPlaybackStateChanged(it) }
 
     setContent {
-      SignalTheme {
+      PirtchTheme {
         val state by viewModel.state.collectAsStateWithLifecycle()
 
         CollectActions(viewModel.actions) { handleAction(it) }

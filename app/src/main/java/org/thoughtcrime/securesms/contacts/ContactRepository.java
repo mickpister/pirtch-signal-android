@@ -8,13 +8,13 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
 
-import org.signal.core.util.CursorUtil;
+import org.pirtch.core.util.CursorUtil;
 import org.thoughtcrime.securesms.contacts.paged.ContactSearchSortOrder;
 import org.thoughtcrime.securesms.database.RecipientTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.groups.GroupId;
-import org.thoughtcrime.securesms.util.SignalE164Util;
-import org.signal.core.util.Util;
+import org.thoughtcrime.securesms.util.PirtchE164Util;
+import org.pirtch.core.util.Util;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -68,7 +68,7 @@ public class ContactRepository {
       String email = CursorUtil.requireString(cursor, RecipientTable.EMAIL);
 
       if (phone != null) {
-        phone = SignalE164Util.prettyPrint(phone);
+        phone = PirtchE164Util.prettyPrint(phone);
       }
 
       return Util.getFirstNonEmpty(phone, email);
@@ -103,18 +103,18 @@ public class ContactRepository {
 
   public ContactRepository(@NonNull String selfTitle) {
     this.selfTitle      = selfTitle;
-    this.recipientTable = SignalDatabase.recipients();
+    this.recipientTable = PirtchDatabase.recipients();
   }
 
   @WorkerThread
-  public @NonNull Cursor querySignalContacts(@NonNull String query) {
-    return querySignalContacts(new RecipientTable.ContactSearchQuery(query, new RecipientTable.IncludeSelfMode.IncludeWithRemap(selfTitle), ContactSearchSortOrder.NATURAL));
+  public @NonNull Cursor queryPirtchContacts(@NonNull String query) {
+    return queryPirtchContacts(new RecipientTable.ContactSearchQuery(query, new RecipientTable.IncludeSelfMode.IncludeWithRemap(selfTitle), ContactSearchSortOrder.NATURAL));
   }
 
   @WorkerThread
-  public @NonNull Cursor querySignalContacts(@NonNull RecipientTable.ContactSearchQuery contactSearchQuery) {
-    Cursor cursor = TextUtils.isEmpty(contactSearchQuery.getQuery()) ? recipientTable.getSignalContacts(contactSearchQuery.getIncludeSelfMode())
-                                                                     : recipientTable.querySignalContacts(contactSearchQuery);
+  public @NonNull Cursor queryPirtchContacts(@NonNull RecipientTable.ContactSearchQuery contactSearchQuery) {
+    Cursor cursor = TextUtils.isEmpty(contactSearchQuery.getQuery()) ? recipientTable.getPirtchContacts(contactSearchQuery.getIncludeSelfMode())
+                                                                     : recipientTable.queryPirtchContacts(contactSearchQuery);
 
     return new SearchCursorWrapper(cursor, SEARCH_CURSOR_MAPPERS);
   }

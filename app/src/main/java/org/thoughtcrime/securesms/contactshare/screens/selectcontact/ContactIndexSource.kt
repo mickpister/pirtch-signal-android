@@ -7,17 +7,17 @@ package org.thoughtcrime.securesms.contactshare.screens.selectcontact
 
 import android.content.Context
 import kotlinx.coroutines.withContext
-import org.signal.contacts.SystemContactsRepository
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.logging.Log
+import org.pirtch.contacts.SystemContactsRepository
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.contacts.index.ContactIndexBuildResult
 import org.thoughtcrime.securesms.contacts.index.ContactIndexRecord
 import org.thoughtcrime.securesms.contacts.index.ContactIndexRepository
 import org.thoughtcrime.securesms.contactshare.SharedContactSource
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 
 /** Backs the picker with the real contact index, owning the dispatcher hop so the view model does not. */
@@ -25,7 +25,7 @@ class ContactIndexSource(
   private val repository: ContactIndexRepository,
   private val context: Context = AppDependencies.application,
   private val hasProfilePhoto: (RecipientId) -> Boolean = { id -> Recipient.resolved(id).let { it.profileAvatar != null && it.profileAvatarFileDetails.hasFile() } },
-  private val preferSystemContactPhotosSetting: () -> Boolean = { SignalStore.settings.isPreferSystemContactPhotos }
+  private val preferSystemContactPhotosSetting: () -> Boolean = { PirtchStore.settings.isPreferSystemContactPhotos }
 ) {
 
   companion object {
@@ -35,12 +35,12 @@ class ContactIndexSource(
   val preferSystemContactPhotos: Boolean
     get() = preferSystemContactPhotosSetting()
 
-  suspend fun build(): ContactIndexBuildResult = withContext(SignalDispatchers.IO) {
+  suspend fun build(): ContactIndexBuildResult = withContext(PirtchDispatchers.IO) {
     repository.build()
   }
 
   /** A window of rows, filtered by [query] when it is not blank. */
-  suspend fun page(query: String, startPosition: Long, limit: Int): List<ContactIndexRecord> = withContext(SignalDispatchers.IO) {
+  suspend fun page(query: String, startPosition: Long, limit: Int): List<ContactIndexRecord> = withContext(PirtchDispatchers.IO) {
     val rows = repository.search(query, startPosition, limit)
 
     if (preferSystemContactPhotos) {
@@ -51,7 +51,7 @@ class ContactIndexSource(
   }
 
   /** How many rows the unfiltered index holds, which is what lets a page report its true length. */
-  suspend fun count(): Int = withContext(SignalDispatchers.IO) {
+  suspend fun count(): Int = withContext(PirtchDispatchers.IO) {
     repository.count()
   }
 
@@ -60,7 +60,7 @@ class ContactIndexSource(
    * The URI is resolved from the lookup key rather than built from the stored contact id, because the
    * provider may have re-aggregated since the index was built.
    */
-  suspend fun resolve(record: ContactIndexRecord): SharedContactSource? = withContext(SignalDispatchers.IO) {
+  suspend fun resolve(record: ContactIndexRecord): SharedContactSource? = withContext(PirtchDispatchers.IO) {
     if (record.lookupKey != null && record.contactId != null) {
       val uri = try {
         SystemContactsRepository.currentContactUri(context, record.lookupKey, record.contactId)
@@ -76,14 +76,14 @@ class ContactIndexSource(
         return@withContext SharedContactSource.AddressBook(uri, record.recipientId)
       }
 
-      Log.w(TAG, "No readable address book entry. Falling back to the Signal profile if there is one.")
+      Log.w(TAG, "No readable address book entry. Falling back to the Pirtch profile if there is one.")
     }
 
-    record.recipientId?.let { SharedContactSource.SignalContact(it) }
+    record.recipientId?.let { SharedContactSource.PirtchContact(it) }
   }
 
   /** `onCleared()` is on the main thread and nothing reads the index after this, so it is handed off. */
   fun close() {
-    SignalExecutors.BOUNDED_IO.execute { repository.close() }
+    PirtchExecutors.BOUNDED_IO.execute { repository.close() }
   }
 }

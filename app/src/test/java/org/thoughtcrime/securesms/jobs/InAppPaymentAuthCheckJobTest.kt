@@ -21,31 +21,31 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.database.deleteAll
+import org.pirtch.core.util.money.FiatMoney
+import org.pirtch.donations.InAppPaymentType
+import org.pirtch.donations.StripeApi
+import org.pirtch.donations.json.StripeIntentStatus
+import org.pirtch.donations.json.StripePaymentIntent
+import org.pirtch.donations.json.StripeSetupIntent
+import org.pirtch.remoteconfig.RemoteConfig
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.database.deleteAll
-import org.signal.core.util.money.FiatMoney
-import org.signal.donations.InAppPaymentType
-import org.signal.donations.StripeApi
-import org.signal.donations.json.StripeIntentStatus
-import org.signal.donations.json.StripePaymentIntent
-import org.signal.donations.json.StripeSetupIntent
 import org.signal.libsignal.net.RequestResult
-import org.signal.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.components.settings.app.subscription.DonationSerializationHelper.toFiatValue
 import org.thoughtcrime.securesms.components.settings.app.subscription.RecurringInAppPaymentRepository
 import org.thoughtcrime.securesms.database.InAppPaymentSubscriberTable
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
-import org.thoughtcrime.securesms.testutil.MockSignalStoreRule
-import org.thoughtcrime.securesms.testutil.SignalDatabaseRule
-import org.whispersystems.signalservice.api.subscriptions.SubscriberId
-import org.whispersystems.signalservice.internal.EmptyResponse
-import org.whispersystems.signalservice.internal.ServiceResponse
+import org.thoughtcrime.securesms.testutil.MockPirtchStoreRule
+import org.thoughtcrime.securesms.testutil.PirtchDatabaseRule
+import org.whispersystems.pirtchservice.api.subscriptions.SubscriberId
+import org.whispersystems.pirtchservice.internal.EmptyResponse
+import org.whispersystems.pirtchservice.internal.ServiceResponse
 import java.math.BigDecimal
 import java.net.SocketTimeoutException
 import java.util.Currency
@@ -63,16 +63,16 @@ class InAppPaymentAuthCheckJobTest {
   val appDependencies = MockAppDependenciesRule()
 
   @get:Rule
-  val signalDatabaseRule = SignalDatabaseRule()
+  val pirtchDatabaseRule = PirtchDatabaseRule()
 
   @get:Rule
-  val signalStore = MockSignalStoreRule()
+  val pirtchStore = MockPirtchStoreRule()
 
   @Before
   fun setUp() {
-    SignalDatabase.inAppPayments.writableDatabase.deleteAll(InAppPaymentTable.TABLE_NAME)
-    SignalDatabase.inAppPaymentSubscribers.writableDatabase.deleteAll(InAppPaymentSubscriberTable.TABLE_NAME)
-    every { signalStore.inAppPayments.consumePending3DSData() } returns null
+    PirtchDatabase.inAppPayments.writableDatabase.deleteAll(InAppPaymentTable.TABLE_NAME)
+    PirtchDatabase.inAppPaymentSubscribers.writableDatabase.deleteAll(InAppPaymentSubscriberTable.TABLE_NAME)
+    every { pirtchStore.inAppPayments.consumePending3DSData() } returns null
     mockkConstructor(StripeApi::class)
     mockkObject(RemoteConfig)
     every { RemoteConfig.defaultMaxBackoff } returns 60.minutes.inWholeMilliseconds
@@ -94,7 +94,7 @@ class InAppPaymentAuthCheckJobTest {
 
     InAppPaymentAuthCheckJob().run()
 
-    val payment = SignalDatabase.inAppPayments.getById(id)!!
+    val payment = PirtchDatabase.inAppPayments.getById(id)!!
     assertThat(payment.state).isEqualTo(InAppPaymentTable.State.END)
     assertThat(payment.data.error?.type).isEqualTo(InAppPaymentData.Error.Type.PAYMENT_SETUP)
   }
@@ -106,19 +106,19 @@ class InAppPaymentAuthCheckJobTest {
 
     InAppPaymentAuthCheckJob().run()
 
-    assertThat(SignalDatabase.inAppPayments.getById(id)!!.state).isEqualTo(InAppPaymentTable.State.END)
+    assertThat(PirtchDatabase.inAppPayments.getById(id)!!.state).isEqualTo(InAppPaymentTable.State.END)
   }
 
   @Test
   fun givenOldRequiresActionPaymentThatRecentlyEnteredWaiting_whenIRun_thenIExpectRetry() {
     givenStripeStatus(StripeIntentStatus.REQUIRES_ACTION)
     val id = insertWaitingForAuth(checkedVerification = false, age = 2.hours, waitingFor = 4.minutes)
-    val enteredAt = SignalDatabase.inAppPayments.getById(id)!!.data.waitForAuth!!.enteredAt
+    val enteredAt = PirtchDatabase.inAppPayments.getById(id)!!.data.waitForAuth!!.enteredAt
 
     val result = InAppPaymentAuthCheckJob().run()
 
     assertThat(result.isRetry).isTrue()
-    val payment = SignalDatabase.inAppPayments.getById(id)!!
+    val payment = PirtchDatabase.inAppPayments.getById(id)!!
     assertThat(payment.state).isEqualTo(InAppPaymentTable.State.WAITING_FOR_AUTHORIZATION)
     assertThat(payment.data.waitForAuth?.checkedVerification).isEqualTo(true)
     assertThat(payment.data.waitForAuth?.enteredAt).isEqualTo(enteredAt)
@@ -132,7 +132,7 @@ class InAppPaymentAuthCheckJobTest {
     val result = InAppPaymentAuthCheckJob().run()
 
     assertThat(result.isRetry).isTrue()
-    val payment = SignalDatabase.inAppPayments.getById(id)!!
+    val payment = PirtchDatabase.inAppPayments.getById(id)!!
     assertThat(payment.state).isEqualTo(InAppPaymentTable.State.WAITING_FOR_AUTHORIZATION)
     assertThat(payment.data.waitForAuth?.checkedVerification).isEqualTo(true)
   }
@@ -145,7 +145,7 @@ class InAppPaymentAuthCheckJobTest {
     val result = InAppPaymentAuthCheckJob().run()
 
     assertThat(result.isRetry).isTrue()
-    val payment = SignalDatabase.inAppPayments.getById(id)!!
+    val payment = PirtchDatabase.inAppPayments.getById(id)!!
     assertThat(payment.state).isEqualTo(InAppPaymentTable.State.WAITING_FOR_AUTHORIZATION)
     assertThat(payment.data.error).isNull()
   }
@@ -179,7 +179,7 @@ class InAppPaymentAuthCheckJobTest {
         customer = null
       )
     )
-    every { signalStore.inAppPayments.getLevelOperation(any()) } returns null
+    every { pirtchStore.inAppPayments.getLevelOperation(any()) } returns null
     every { AppDependencies.donationsService.setDefaultStripePaymentMethod(any(), any()) } returns ServiceResponse.forResult(EmptyResponse.INSTANCE, 200, "")
     every { AppDependencies.donationsService.updateSubscriptionLevel(any(), any(), any(), any(), any()) } returns ServiceResponse.forResult(EmptyResponse.INSTANCE, 200, "")
 
@@ -193,7 +193,7 @@ class InAppPaymentAuthCheckJobTest {
 
     InAppPaymentAuthCheckJob().run()
 
-    assertThat(SignalDatabase.inAppPayments.getById(id)!!.state).isEqualTo(InAppPaymentTable.State.PENDING)
+    assertThat(PirtchDatabase.inAppPayments.getById(id)!!.state).isEqualTo(InAppPaymentTable.State.PENDING)
     verify { AppDependencies.donationsService.setDefaultStripePaymentMethod(subscriberId, "pm_test") }
     verify { AppDependencies.donationsService.updateSubscriptionLevel(subscriberId, "500", "EUR", any(), any()) }
     verify { RecurringInAppPaymentRepository.onSubscriptionLevelSet(InAppPaymentSubscriberRecord.Type.DONATION) }
@@ -201,7 +201,7 @@ class InAppPaymentAuthCheckJobTest {
 
   @Test
   fun givenPendingSepaPaymentOlderThanLifespan_whenIFail_thenIExpectPaymentToStillBePending() {
-    val id = SignalDatabase.inAppPayments.insert(
+    val id = PirtchDatabase.inAppPayments.insert(
       type = InAppPaymentType.ONE_TIME_DONATION,
       state = InAppPaymentTable.State.PENDING,
       subscriberId = null,
@@ -212,12 +212,12 @@ class InAppPaymentAuthCheckJobTest {
         redemption = InAppPaymentData.RedemptionState(stage = InAppPaymentData.RedemptionState.Stage.INIT)
       )
     )
-    val inserted = SignalDatabase.inAppPayments.getById(id)!!
-    SignalDatabase.inAppPayments.update(inserted.copy(insertedAt = System.currentTimeMillis().milliseconds - 13.days))
+    val inserted = PirtchDatabase.inAppPayments.getById(id)!!
+    PirtchDatabase.inAppPayments.update(inserted.copy(insertedAt = System.currentTimeMillis().milliseconds - 13.days))
 
     InAppPaymentAuthCheckJob().onFailure()
 
-    val payment = SignalDatabase.inAppPayments.getById(id)!!
+    val payment = PirtchDatabase.inAppPayments.getById(id)!!
     assertThat(payment.state).isEqualTo(InAppPaymentTable.State.PENDING)
     assertThat(payment.data.error).isNull()
   }
@@ -231,7 +231,7 @@ class InAppPaymentAuthCheckJobTest {
 
     InAppPaymentAuthCheckJob().run()
 
-    assertThat(SignalDatabase.inAppPayments.getById(id)!!.state).isEqualTo(InAppPaymentTable.State.PENDING)
+    assertThat(PirtchDatabase.inAppPayments.getById(id)!!.state).isEqualTo(InAppPaymentTable.State.PENDING)
   }
 
   @Test
@@ -240,7 +240,7 @@ class InAppPaymentAuthCheckJobTest {
 
     InAppPaymentAuthCheckJob().onFailure()
 
-    val payment = SignalDatabase.inAppPayments.getById(id)!!
+    val payment = PirtchDatabase.inAppPayments.getById(id)!!
     assertThat(payment.state).isEqualTo(InAppPaymentTable.State.END)
     assertThat(payment.data.error?.type).isEqualTo(InAppPaymentData.Error.Type.PAYMENT_SETUP)
   }
@@ -251,7 +251,7 @@ class InAppPaymentAuthCheckJobTest {
 
     InAppPaymentAuthCheckJob().onFailure()
 
-    val payment = SignalDatabase.inAppPayments.getById(id)!!
+    val payment = PirtchDatabase.inAppPayments.getById(id)!!
     assertThat(payment.state).isEqualTo(InAppPaymentTable.State.WAITING_FOR_AUTHORIZATION)
     assertThat(payment.data.error).isNull()
   }
@@ -262,7 +262,7 @@ class InAppPaymentAuthCheckJobTest {
 
     InAppPaymentAuthCheckJob().onFailure()
 
-    val payment = SignalDatabase.inAppPayments.getById(id)!!
+    val payment = PirtchDatabase.inAppPayments.getById(id)!!
     assertThat(payment.state).isEqualTo(InAppPaymentTable.State.WAITING_FOR_AUTHORIZATION)
     assertThat(payment.data.error).isNull()
   }
@@ -279,7 +279,7 @@ class InAppPaymentAuthCheckJobTest {
   }
 
   private fun assertPendingWithRedemptionStarted(case: String, id: InAppPaymentTable.InAppPaymentId) {
-    val payment = SignalDatabase.inAppPayments.getById(id)!!
+    val payment = PirtchDatabase.inAppPayments.getById(id)!!
     assertThat(payment.state, name = "$case: state").isEqualTo(InAppPaymentTable.State.PENDING)
     assertThat(payment.data.error, name = "$case: error").isNull()
     assertThat(payment.data.redemption?.stage, name = "$case: redemption stage").isEqualTo(InAppPaymentData.RedemptionState.Stage.INIT)
@@ -287,8 +287,8 @@ class InAppPaymentAuthCheckJobTest {
 
   private fun insertDonationSubscriber(): SubscriberId {
     val subscriberId = SubscriberId.generate()
-    every { signalStore.inAppPayments.getRecurringDonationCurrency() } returns Currency.getInstance("EUR")
-    SignalDatabase.inAppPaymentSubscribers.insertOrReplace(
+    every { pirtchStore.inAppPayments.getRecurringDonationCurrency() } returns Currency.getInstance("EUR")
+    PirtchDatabase.inAppPaymentSubscribers.insertOrReplace(
       InAppPaymentSubscriberRecord(
         subscriberId = subscriberId,
         currency = Currency.getInstance("EUR"),
@@ -309,7 +309,7 @@ class InAppPaymentAuthCheckJobTest {
     subscriberId: SubscriberId? = null,
     waitingFor: Duration? = null
   ): InAppPaymentTable.InAppPaymentId {
-    val id = SignalDatabase.inAppPayments.insert(
+    val id = PirtchDatabase.inAppPayments.insert(
       type = type,
       state = InAppPaymentTable.State.WAITING_FOR_AUTHORIZATION,
       subscriberId = subscriberId,
@@ -327,8 +327,8 @@ class InAppPaymentAuthCheckJobTest {
       )
     )
 
-    val inserted = SignalDatabase.inAppPayments.getById(id)!!
-    SignalDatabase.inAppPayments.update(inserted.copy(insertedAt = System.currentTimeMillis().milliseconds - age))
+    val inserted = PirtchDatabase.inAppPayments.getById(id)!!
+    PirtchDatabase.inAppPayments.update(inserted.copy(insertedAt = System.currentTimeMillis().milliseconds - age))
 
     return id
   }

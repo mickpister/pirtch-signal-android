@@ -13,26 +13,26 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.rx3.asFlow
 import kotlinx.coroutines.withContext
-import org.signal.appsettings.advancedprivacy.AdvancedPrivacySettingsState
-import org.signal.appsettings.advancedprivacy.CensorshipCircumventionState
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.logging.Log
+import org.pirtch.appsettings.advancedprivacy.AdvancedPrivacySettingsState
+import org.pirtch.appsettings.advancedprivacy.CensorshipCircumventionState
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.logging.Log
 import org.signal.libsignal.net.DeviceDeregisteredException
 import org.signal.libsignal.net.RequestResult
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.jobs.MultiDeviceConfigurationUpdateJob
 import org.thoughtcrime.securesms.jobs.RefreshAttributesJob
 import org.thoughtcrime.securesms.jobs.RefreshOwnProfileJob
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.keyvalue.SettingsValues
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
 import org.thoughtcrime.securesms.util.InternetConnectionObserver
-import org.thoughtcrime.securesms.util.SignalE164Util
-import org.whispersystems.signalservice.api.websocket.WebSocketConnectionState
+import org.thoughtcrime.securesms.util.PirtchE164Util
+import org.whispersystems.pirtchservice.api.websocket.WebSocketConnectionState
 import java.io.IOException
 import java.util.concurrent.ExecutionException
 
@@ -44,13 +44,13 @@ object AdvancedPrivacySettingsRepository {
     val censorshipCircumventionState = getCensorshipCircumventionState()
 
     return AdvancedPrivacySettingsState(
-      alwaysRelayCalls = SignalStore.settings.isTurnOnly,
+      alwaysRelayCalls = PirtchStore.settings.isTurnOnly,
       censorshipCircumventionState = censorshipCircumventionState,
       censorshipCircumventionEnabled = getCensorshipCircumventionEnabled(censorshipCircumventionState),
-      showSealedSenderStatusIcon = SignalStore.settings.isShowUnidentifiedDeliveryIndicatorsEnabled,
-      allowSealedSenderFromAnyone = SignalStore.settings.isUniversalUnidentifiedAccess,
-      allowAutomaticKeyVerification = SignalStore.settings.automaticVerificationEnabled,
-      isPrimaryDevice = SignalStore.account.isPrimaryDevice
+      showSealedSenderStatusIcon = PirtchStore.settings.isShowUnidentifiedDeliveryIndicatorsEnabled,
+      allowSealedSenderFromAnyone = PirtchStore.settings.isUniversalUnidentifiedAccess,
+      allowAutomaticKeyVerification = PirtchStore.settings.automaticVerificationEnabled,
+      isPrimaryDevice = PirtchStore.account.isPrimaryDevice
     )
   }
 
@@ -63,43 +63,43 @@ object AdvancedPrivacySettingsRepository {
   }
 
   fun setAlwaysRelayCalls(enabled: Boolean) {
-    SignalStore.settings.isTurnOnly = enabled
+    PirtchStore.settings.isTurnOnly = enabled
   }
 
   fun setCensorshipCircumventionEnabled(enabled: Boolean) {
-    SignalStore.settings.setCensorshipCircumventionEnabled(enabled)
-    SignalStore.misc.isServiceReachableWithoutCircumvention = false
+    PirtchStore.settings.setCensorshipCircumventionEnabled(enabled)
+    PirtchStore.misc.isServiceReachableWithoutCircumvention = false
     AppDependencies.resetNetwork()
   }
 
   fun setShowSealedSenderStatusIcon(enabled: Boolean) {
-    SignalStore.settings.isShowUnidentifiedDeliveryIndicatorsEnabled = enabled
+    PirtchStore.settings.isShowUnidentifiedDeliveryIndicatorsEnabled = enabled
     syncShowSealedSenderIconState()
   }
 
   fun setAllowSealedSenderFromAnyone(enabled: Boolean) {
-    SignalStore.settings.isUniversalUnidentifiedAccess = enabled
+    PirtchStore.settings.isUniversalUnidentifiedAccess = enabled
     AppDependencies.jobManager.startChain(RefreshAttributesJob()).then(RefreshOwnProfileJob()).enqueue()
   }
 
   fun setAutomaticKeyVerificationEnabled(enabled: Boolean) {
-    SignalStore.settings.automaticVerificationEnabled = enabled
-    SignalStore.misc.hasKeyTransparencyFailure = false
-    SignalStore.misc.hasSeenKeyTransparencyFailure = false
+    PirtchStore.settings.automaticVerificationEnabled = enabled
+    PirtchStore.misc.hasKeyTransparencyFailure = false
+    PirtchStore.misc.hasSeenKeyTransparencyFailure = false
   }
 
   /** Clears key transparency data when automatic verification is turned off, and syncs the change to linked devices. */
   suspend fun syncAutomaticKeyVerification(enabled: Boolean) = withContext(Dispatchers.Default) {
     if (!enabled) {
-      SignalDatabase.recipients.clearAllKeyTransparencyData()
-      SignalStore.account.distinguishedHead = null
+      PirtchDatabase.recipients.clearAllKeyTransparencyData()
+      PirtchStore.account.distinguishedHead = null
     }
-    SignalDatabase.recipients.markNeedsSync(Recipient.self().id)
+    PirtchDatabase.recipients.markNeedsSync(Recipient.self().id)
     StorageSyncHelper.scheduleSyncForDataChange()
   }
 
   suspend fun disablePushMessages(): DisablePushMessagesResult = withContext(Dispatchers.IO) {
-    val clearTokenError: Throwable? = when (val result = SignalNetwork.accountApi.clearFcmToken()) {
+    val clearTokenError: Throwable? = when (val result = PirtchNetwork.accountApi.clearFcmToken()) {
       is RequestResult.Success, is RequestResult.NonSuccess -> null
       is RequestResult.RetryableNetworkError -> result.networkError
       is RequestResult.ApplicationError -> result.cause
@@ -113,7 +113,7 @@ object AdvancedPrivacySettingsRepository {
     }
 
     try {
-      if (SignalStore.account.fcmEnabled) {
+      if (PirtchStore.account.fcmEnabled) {
         Tasks.await(FirebaseInstallations.getInstance().delete())
       }
       DisablePushMessagesResult.SUCCESS
@@ -130,15 +130,15 @@ object AdvancedPrivacySettingsRepository {
   }
 
   private fun syncShowSealedSenderIconState() {
-    SignalExecutors.BOUNDED.execute {
-      SignalDatabase.recipients.markNeedsSync(Recipient.self().id)
+    PirtchExecutors.BOUNDED.execute {
+      PirtchDatabase.recipients.markNeedsSync(Recipient.self().id)
       StorageSyncHelper.scheduleSyncForDataChange()
       AppDependencies.jobManager.add(
         MultiDeviceConfigurationUpdateJob(
-          SignalStore.settings.isReadReceiptsEnabled,
-          SignalStore.settings.isTypingIndicatorsEnabled,
-          SignalStore.settings.isShowUnidentifiedDeliveryIndicatorsEnabled,
-          SignalStore.settings.isLinkPreviewsEnabled
+          PirtchStore.settings.isReadReceiptsEnabled,
+          PirtchStore.settings.isTypingIndicatorsEnabled,
+          PirtchStore.settings.isShowUnidentifiedDeliveryIndicatorsEnabled,
+          PirtchStore.settings.isLinkPreviewsEnabled
         )
       )
     }
@@ -150,14 +150,14 @@ object AdvancedPrivacySettingsRepository {
   }
 
   private fun getCensorshipCircumventionState(): CensorshipCircumventionState {
-    val countryCode: Int = SignalE164Util.getLocalCountryCode()
-    val isCountryCodeCensoredByDefault: Boolean = AppDependencies.signalServiceNetworkAccess.isCountryCodeCensoredByDefault(countryCode)
-    val enabledState: SettingsValues.CensorshipCircumventionEnabled = SignalStore.settings.censorshipCircumventionEnabled
+    val countryCode: Int = PirtchE164Util.getLocalCountryCode()
+    val isCountryCodeCensoredByDefault: Boolean = AppDependencies.pirtchServiceNetworkAccess.isCountryCodeCensoredByDefault(countryCode)
+    val enabledState: SettingsValues.CensorshipCircumventionEnabled = PirtchStore.settings.censorshipCircumventionEnabled
     val hasInternet: Boolean = NetworkConstraint.isMet(AppDependencies.application)
     val websocketConnected: Boolean = AppDependencies.authWebSocket.stateSnapshot == WebSocketConnectionState.CONNECTED
 
     return when {
-      SignalStore.internal.allowChangingCensorshipSetting -> CensorshipCircumventionState.AVAILABLE
+      PirtchStore.internal.allowChangingCensorshipSetting -> CensorshipCircumventionState.AVAILABLE
       isCountryCodeCensoredByDefault && enabledState == SettingsValues.CensorshipCircumventionEnabled.DISABLED -> CensorshipCircumventionState.AVAILABLE_MANUALLY_DISABLED
       isCountryCodeCensoredByDefault -> CensorshipCircumventionState.AVAILABLE_AUTOMATICALLY_ENABLED
       !hasInternet && enabledState != SettingsValues.CensorshipCircumventionEnabled.ENABLED -> CensorshipCircumventionState.UNAVAILABLE_NO_INTERNET
@@ -172,7 +172,7 @@ object AdvancedPrivacySettingsRepository {
       CensorshipCircumventionState.UNAVAILABLE_NO_INTERNET,
       CensorshipCircumventionState.AVAILABLE_MANUALLY_DISABLED -> false
       CensorshipCircumventionState.AVAILABLE_AUTOMATICALLY_ENABLED -> true
-      CensorshipCircumventionState.AVAILABLE -> SignalStore.settings.censorshipCircumventionEnabled == SettingsValues.CensorshipCircumventionEnabled.ENABLED
+      CensorshipCircumventionState.AVAILABLE -> PirtchStore.settings.censorshipCircumventionEnabled == SettingsValues.CensorshipCircumventionEnabled.ENABLED
     }
   }
 

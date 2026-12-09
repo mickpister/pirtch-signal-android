@@ -29,7 +29,7 @@ enum class MessageType {
   /** The chat's expiration timer has been updated */
   EXPIRATION_UPDATE,
 
-  /** A new contact has joined Signal */
+  /** A new contact has joined Pirtch */
   CONTACT_JOINED,
 
   /** Any update to a group */

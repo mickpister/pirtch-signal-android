@@ -10,9 +10,9 @@ import kotlinx.parcelize.Parcelize
 import kotlinx.serialization.Serializable
 import okio.ByteString
 import okio.ByteString.Companion.toByteString
-import org.signal.core.util.Base64
-import org.signal.core.util.Hex
-import org.signal.core.util.Serializer
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.Hex
+import org.pirtch.core.util.Serializer
 import org.signal.ringrtc.CallLinkRootKey
 
 @Serializable

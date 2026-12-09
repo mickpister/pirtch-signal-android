@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.megaphone
 
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import kotlin.time.Duration.Companion.days
 
 /**
@@ -23,39 +23,39 @@ class TwoFactorReminderSchedule : MegaphoneSchedule {
      */
     @JvmStatic
     fun onMethodsObserved(hasMethods: Boolean) {
-      if (hasMethods == SignalStore.account.hasTwoFactorMethods) {
+      if (hasMethods == PirtchStore.account.hasTwoFactorMethods) {
         return
       }
 
-      SignalStore.account.hasTwoFactorMethods = hasMethods
-      SignalStore.uiHints.twoFactorLastVerifiedTime = System.currentTimeMillis()
-      SignalStore.uiHints.setHasVerifiedTwoFactorBefore(false)
-      SignalStore.uiHints.setHasSnoozedTwoFactorReminder(false)
+      PirtchStore.account.hasTwoFactorMethods = hasMethods
+      PirtchStore.uiHints.twoFactorLastVerifiedTime = System.currentTimeMillis()
+      PirtchStore.uiHints.setHasVerifiedTwoFactorBefore(false)
+      PirtchStore.uiHints.setHasSnoozedTwoFactorReminder(false)
     }
 
     /** Records that the user just verified one of their methods through the reminder. */
     @JvmStatic
     fun onVerified() {
-      SignalStore.account.hasTwoFactorMethods = true
-      SignalStore.uiHints.twoFactorLastVerifiedTime = System.currentTimeMillis()
-      SignalStore.uiHints.setHasVerifiedTwoFactorBefore(true)
-      SignalStore.uiHints.setHasSnoozedTwoFactorReminder(false)
+      PirtchStore.account.hasTwoFactorMethods = true
+      PirtchStore.uiHints.twoFactorLastVerifiedTime = System.currentTimeMillis()
+      PirtchStore.uiHints.setHasVerifiedTwoFactorBefore(true)
+      PirtchStore.uiHints.setHasSnoozedTwoFactorReminder(false)
     }
   }
 
   override fun shouldDisplay(seenCount: Int, lastSeen: Long, firstVisible: Long, currentTime: Long): Boolean {
-    if (!SignalStore.account.isPhoneNumberless) {
+    if (!PirtchStore.account.isPhoneNumberless) {
       return false
     }
 
-    if (!SignalStore.account.hasTwoFactorMethods) {
+    if (!PirtchStore.account.hasTwoFactorMethods) {
       return false
     }
 
-    val interval = if (SignalStore.uiHints.hasVerifiedTwoFactorBefore()) 183.days else 14.days
+    val interval = if (PirtchStore.uiHints.hasVerifiedTwoFactorBefore()) 183.days else 14.days
 
-    val intervalHasPassed = currentTime > SignalStore.uiHints.twoFactorLastVerifiedTime + interval.inWholeMilliseconds
-    val snoozeHasExpired = !SignalStore.uiHints.hasSnoozedTwoFactorReminder() || currentTime > lastSeen + 7.days.inWholeMilliseconds
+    val intervalHasPassed = currentTime > PirtchStore.uiHints.twoFactorLastVerifiedTime + interval.inWholeMilliseconds
+    val snoozeHasExpired = !PirtchStore.uiHints.hasSnoozedTwoFactorReminder() || currentTime > lastSeen + 7.days.inWholeMilliseconds
 
     return intervalHasPassed && snoozeHasExpired
   }

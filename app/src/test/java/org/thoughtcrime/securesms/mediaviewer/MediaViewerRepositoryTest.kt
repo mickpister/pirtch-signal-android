@@ -23,15 +23,15 @@ import org.junit.BeforeClass
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.models.database.AttachmentId
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
+import org.pirtch.remoteconfig.RemoteConfig
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.database.AttachmentId
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
-import org.signal.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.database.AttachmentTable
 import org.thoughtcrime.securesms.database.MediaTable.Sorting
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.TestSms
 import org.thoughtcrime.securesms.mediapreview.MediaIntentFactory
 import org.thoughtcrime.securesms.recipients.Recipient
@@ -120,7 +120,7 @@ class MediaViewerRepositoryTest {
 
     val args = createArgs(threadId, contact, Sorting.Newest, leftIsRecent = false)
     for ((name, expectedViewable, attachmentId) in cases) {
-      val inGallery = SignalDatabase.media.getViewableGalleryMediaPositionAndCount(threadId, Sorting.Newest, attachmentId) != null
+      val inGallery = PirtchDatabase.media.getViewableGalleryMediaPositionAndCount(threadId, Sorting.Newest, attachmentId) != null
       val item = repository.getInitialItem(context, AttachmentId(attachmentId), args)
 
       assertThat(inGallery, name = "$name in viewable gallery").isEqualTo(expectedViewable)
@@ -193,11 +193,11 @@ class MediaViewerRepositoryTest {
 
   private fun createThread(): Pair<Long, RecipientId> {
     val contact = recipients.createRecipient("Media Sender")
-    return SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(contact)) to contact
+    return PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(contact)) to contact
   }
 
   private fun insertMessage(threadId: Long): Long {
-    return TestSms.insert(recipients.signalDatabase.writeableDatabase, threadId = threadId, receivedTimestampMillis = nextReceivedTimestamp++)
+    return TestSms.insert(recipients.pirtchDatabase.writeableDatabase, threadId = threadId, receivedTimestampMillis = nextReceivedTimestamp++)
   }
 
   private fun insertAttachment(
@@ -207,7 +207,7 @@ class MediaViewerRepositoryTest {
     thumbnailFile: String? = null,
     thumbnailRestoreState: AttachmentTable.ThumbnailRestoreState = AttachmentTable.ThumbnailRestoreState.NONE
   ): Long {
-    return SignalDatabase.writableDatabase.insert(
+    return PirtchDatabase.writableDatabase.insert(
       AttachmentTable.TABLE_NAME,
       null,
       ContentValues().apply {

@@ -18,9 +18,9 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.signal.core.util.PlayServicesUtil
-import org.signal.core.util.PlayStoreUtil
-import org.signal.locale.LanguageAvailability
+import org.pirtch.core.util.PlayServicesUtil
+import org.pirtch.core.util.PlayStoreUtil
+import org.pirtch.locale.LanguageAvailability
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 
 /**

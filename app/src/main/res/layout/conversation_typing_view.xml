@@ -101,12 +101,12 @@
         android:paddingStart="4dp"
         android:paddingEnd="4dp"
         android:textAppearance="@style/TextAppearance.AppCompat.Body2"
-        android:textColor="@color/signal_text_secondary"
+        android:textColor="@color/pirtch_text_secondary"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="@id/typing_avatar_2"
         app:layout_constraintTop_toTopOf="parent"
-        tools:backgroundTint="@color/signal_background_secondary"
+        tools:backgroundTint="@color/pirtch_background_secondary"
         tools:text="+1000000"
         tools:visibility="visible" />
 
@@ -140,7 +140,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_margin="12dp"
-                app:typingIndicator_tint="@color/signal_inverse_primary" />
+                app:typingIndicator_tint="@color/pirtch_inverse_primary" />
 
         </FrameLayout>
     </org.thoughtcrime.securesms.components.ClippedCardView>

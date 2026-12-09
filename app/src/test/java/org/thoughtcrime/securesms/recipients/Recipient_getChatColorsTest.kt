@@ -13,15 +13,15 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.util.crypto.AttachmentSecretProvider
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.util.crypto.AttachmentSecretProvider
 import org.thoughtcrime.securesms.conversation.colors.ChatColors
 import org.thoughtcrime.securesms.conversation.colors.ChatColorsPalette
 import org.thoughtcrime.securesms.database.RecipientDatabaseTestUtils.createRecipient
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.keyvalue.ChatColorsValues
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.keyvalue.WallpaperValues
 import org.thoughtcrime.securesms.wallpaper.ChatWallpaper
 
@@ -51,9 +51,9 @@ class Recipient_getChatColorsTest {
     every { wallpaperValues.wallpaper } answers { globalWallpaper }
     every { chatColorsValues.chatColors } answers { globalChatColor }
 
-    mockkObject(SignalStore)
-    every { SignalStore.wallpaper } returns wallpaperValues
-    every { SignalStore.chatColors } returns chatColorsValues
+    mockkObject(PirtchStore)
+    every { PirtchStore.wallpaper } returns wallpaperValues
+    every { PirtchStore.chatColors } returns chatColorsValues
   }
 
   @After

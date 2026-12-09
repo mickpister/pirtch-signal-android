@@ -11,7 +11,7 @@ import android.telephony.TelephonyManager;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 
 import java.util.Locale;
 

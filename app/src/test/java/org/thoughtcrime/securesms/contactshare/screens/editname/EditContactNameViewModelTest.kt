@@ -83,7 +83,7 @@ class EditContactNameViewModelTest {
   fun `a business carrying only a company is not treated as nameless`() {
     // The company is not editable here, but it still has to count as a name, or a business entry
     // could neither be saved nor sent.
-    assertThat(ContactNameParts(organization = "Signal Messenger").hasDisplayableName).isTrue()
+    assertThat(ContactNameParts(organization = "Pirtch Messenger").hasDisplayableName).isTrue()
   }
 
   @Test

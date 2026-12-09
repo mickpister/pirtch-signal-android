@@ -10,7 +10,7 @@ package org.thoughtcrime.securesms.service.webrtc.links
  */
 sealed interface ReadCallLinkResult {
   data class Success(
-    val callLinkState: SignalCallLinkState
+    val callLinkState: PirtchCallLinkState
   ) : ReadCallLinkResult
 
   data class Failure(val status: Short) : ReadCallLinkResult

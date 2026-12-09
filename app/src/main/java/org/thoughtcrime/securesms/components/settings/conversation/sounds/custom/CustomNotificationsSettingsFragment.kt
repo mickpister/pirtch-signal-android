@@ -3,8 +3,8 @@ package org.thoughtcrime.securesms.components.settings.conversation.sounds.custo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.signal.core.ui.compose.ComposeFragment
-import org.signal.core.ui.viewModel
+import org.pirtch.core.ui.compose.ComposeFragment
+import org.pirtch.core.ui.viewModel
 
 /**
  * Fragment wrapping [CustomNotificationsSettingsScreen] to allow user to set custom notifications for a given recipient.

@@ -20,15 +20,15 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
-import org.signal.core.util.Util
-import org.signal.core.util.billing.BillingPurchaseResult
-import org.signal.core.util.billing.BillingPurchaseState
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.logging.Log
-import org.signal.donations.InAppPaymentType
-import org.signal.donations.PaymentSourceType
-import org.signal.donations.StripeDeclineCode
-import org.signal.donations.StripeFailureCode
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.billing.BillingPurchaseResult
+import org.pirtch.core.util.billing.BillingPurchaseState
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.logging.Log
+import org.pirtch.donations.InAppPaymentType
+import org.pirtch.donations.PaymentSourceType
+import org.pirtch.donations.StripeDeclineCode
+import org.pirtch.donations.StripeFailureCode
 import org.signal.libsignal.zkgroup.InvalidInputException
 import org.signal.libsignal.zkgroup.VerificationFailedException
 import org.signal.libsignal.zkgroup.receipts.ReceiptCredentialRequestContext
@@ -42,22 +42,22 @@ import org.thoughtcrime.securesms.components.settings.app.subscription.manage.Do
 import org.thoughtcrime.securesms.components.settings.app.subscription.manage.NonVerifiedMonthlyDonation
 import org.thoughtcrime.securesms.database.DatabaseObserver.InAppPaymentObserver
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.database.model.databaseprotos.InAppPaymentData
 import org.thoughtcrime.securesms.database.model.databaseprotos.PendingOneTimeDonation
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobs.InAppPaymentAuthCheckJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
-import org.whispersystems.signalservice.api.storage.IAPSubscriptionId
-import org.whispersystems.signalservice.api.subscriptions.ActiveSubscription
-import org.whispersystems.signalservice.api.subscriptions.SubscriberId
-import org.whispersystems.signalservice.internal.push.DonationProcessor
-import org.whispersystems.signalservice.internal.push.exceptions.InAppPaymentProcessorError
+import org.whispersystems.pirtchservice.api.storage.IAPSubscriptionId
+import org.whispersystems.pirtchservice.api.subscriptions.ActiveSubscription
+import org.whispersystems.pirtchservice.api.subscriptions.SubscriberId
+import org.whispersystems.pirtchservice.internal.push.DonationProcessor
+import org.whispersystems.pirtchservice.internal.push.exceptions.InAppPaymentProcessorError
 import java.security.SecureRandom
 import java.util.Currency
 import java.util.Optional
@@ -120,13 +120,13 @@ object InAppPaymentsRepository {
 
   private fun writeCancelation(subscriberType: InAppPaymentSubscriberRecord.Type, chargeFailure: ActiveSubscription.ChargeFailure?) {
     val subscriber = getSubscriber(subscriberType) ?: return
-    val latestPayment = SignalDatabase.inAppPayments.getLatestBySubscriberId(subscriber.subscriberId) ?: return
+    val latestPayment = PirtchDatabase.inAppPayments.getLatestBySubscriberId(subscriber.subscriberId) ?: return
     if (latestPayment.state == InAppPaymentTable.State.END && latestPayment.data.cancellation == null) {
       synchronized(subscriber.type.lock) {
-        val payment = SignalDatabase.inAppPayments.getLatestBySubscriberId(subscriber.subscriberId) ?: return
+        val payment = PirtchDatabase.inAppPayments.getLatestBySubscriberId(subscriber.subscriberId) ?: return
 
         Log.i(TAG, "[$subscriberType] Recording cancelation in the database. (has charge failure? ${chargeFailure != null})")
-        SignalDatabase.inAppPayments.update(
+        PirtchDatabase.inAppPayments.update(
           payment.copy(
             data = payment.data.newBuilder()
               .cancellation(
@@ -151,13 +151,13 @@ object InAppPaymentsRepository {
     if (!activeSubscription.isCanceled && !activeSubscription.willCancelAtPeriodEnd) {
       val subscriber = getSubscriber(InAppPaymentSubscriberRecord.Type.BACKUP) ?: return
 
-      val latestPayment = SignalDatabase.inAppPayments.getLatestBySubscriberId(subscriber.subscriberId) ?: return
+      val latestPayment = PirtchDatabase.inAppPayments.getLatestBySubscriberId(subscriber.subscriberId) ?: return
       if (latestPayment.data.cancellation != null && latestPayment.state == InAppPaymentTable.State.END) {
         synchronized(subscriber.type.lock) {
-          val payment = SignalDatabase.inAppPayments.getLatestBySubscriberId(subscriber.subscriberId) ?: return
+          val payment = PirtchDatabase.inAppPayments.getLatestBySubscriberId(subscriber.subscriberId) ?: return
 
           Log.i(TAG, "Clearing cancelation in the database.")
-          SignalDatabase.inAppPayments.update(
+          PirtchDatabase.inAppPayments.update(
             payment.copy(
               data = payment.data.newBuilder()
                 .cancellation(null)
@@ -174,7 +174,7 @@ object InAppPaymentsRepository {
    */
   fun updateInAppPayment(inAppPayment: InAppPaymentTable.InAppPayment): Completable {
     return Completable.fromAction {
-      SignalDatabase.inAppPayments.update(inAppPayment)
+      PirtchDatabase.inAppPayments.update(inAppPayment)
     }.subscribeOn(Schedulers.io())
   }
 
@@ -184,7 +184,7 @@ object InAppPaymentsRepository {
   fun observeLatestBackupPayment(): Flow<InAppPaymentTable.InAppPayment> {
     return callbackFlow {
       fun refresh() {
-        val latest = SignalDatabase.inAppPayments.getLatestInAppPaymentByType(InAppPaymentType.RECURRING_BACKUP)
+        val latest = PirtchDatabase.inAppPayments.getLatestInAppPaymentByType(InAppPaymentType.RECURRING_BACKUP)
         if (latest != null) {
           trySendBlocking(latest)
         }
@@ -212,7 +212,7 @@ object InAppPaymentsRepository {
     inAppPaymentId: InAppPaymentTable.InAppPaymentId,
     error: Throwable
   ) {
-    val inAppPayment = SignalDatabase.inAppPayments.getById(inAppPaymentId)!!
+    val inAppPayment = PirtchDatabase.inAppPayments.getById(inAppPaymentId)!!
     val donationErrorSource = inAppPayment.type.toErrorSource()
     val paymentSourceType = inAppPayment.data.paymentMethodType.toPaymentSourceType()
 
@@ -250,10 +250,10 @@ object InAppPaymentsRepository {
    */
   @WorkerThread
   private fun setErrorIfNotPresent(inAppPaymentId: InAppPaymentTable.InAppPaymentId, error: InAppPaymentData.Error?) {
-    val inAppPayment = SignalDatabase.inAppPayments.getById(inAppPaymentId)!!
+    val inAppPayment = PirtchDatabase.inAppPayments.getById(inAppPaymentId)!!
     if (inAppPayment.data.error == null) {
       Log.d(TAG, "Setting error on InAppPayment[$inAppPaymentId]")
-      SignalDatabase.inAppPayments.update(
+      PirtchDatabase.inAppPayments.update(
         inAppPayment.copy(
           notified = false,
           state = InAppPaymentTable.State.END,
@@ -268,7 +268,7 @@ object InAppPaymentsRepository {
    */
   fun requireInAppPayment(inAppPaymentId: InAppPaymentTable.InAppPaymentId): Single<InAppPaymentTable.InAppPayment> {
     return Single.fromCallable {
-      SignalDatabase.inAppPayments.getById(inAppPaymentId) ?: throw Exception("Not found.")
+      PirtchDatabase.inAppPayments.getById(inAppPaymentId) ?: throw Exception("Not found.")
     }.subscribeOn(Schedulers.io())
   }
 
@@ -289,7 +289,7 @@ object InAppPaymentsRepository {
         AppDependencies.databaseObserver.unregisterObserver(observer)
       }
 
-      SignalDatabase.inAppPayments.getById(inAppPaymentId)?.also {
+      PirtchDatabase.inAppPayments.getById(inAppPaymentId)?.also {
         observer.onInAppPaymentChanged(it)
       }
     }, BackpressureStrategy.LATEST)
@@ -334,7 +334,7 @@ object InAppPaymentsRepository {
    */
   @WorkerThread
   fun resolveLock(inAppPaymentId: InAppPaymentTable.InAppPaymentId): Lock {
-    val payment = SignalDatabase.inAppPayments.getById(inAppPaymentId) ?: error("Not found")
+    val payment = PirtchDatabase.inAppPayments.getById(inAppPaymentId) ?: error("Not found")
 
     return payment.type.requireSubscriberType().lock
   }
@@ -448,7 +448,7 @@ object InAppPaymentsRepository {
 
   /**
    * Retrieves the latest payment method type, biasing the result towards what is available in the database and falling
-   * back on information in SignalStore. This information is utilized in some error presentation as well as in subscription
+   * back on information in PirtchStore. This information is utilized in some error presentation as well as in subscription
    * updates.
    */
   @WorkerThread
@@ -457,7 +457,7 @@ object InAppPaymentsRepository {
     return if (paymentMethodType != InAppPaymentData.PaymentMethodType.UNKNOWN) {
       paymentMethodType
     } else if (subscriberType == InAppPaymentSubscriberRecord.Type.DONATION) {
-      SignalStore.inAppPayments.getSubscriptionPaymentSourceType().toPaymentMethodType()
+      PirtchStore.inAppPayments.getSubscriptionPaymentSourceType().toPaymentMethodType()
     } else {
       return InAppPaymentData.PaymentMethodType.UNKNOWN
     }
@@ -469,9 +469,9 @@ object InAppPaymentsRepository {
   @JvmStatic
   fun isUserManuallyCancelled(subscriberType: InAppPaymentSubscriberRecord.Type): Boolean {
     return if (subscriberType == InAppPaymentSubscriberRecord.Type.DONATION) {
-      SignalStore.inAppPayments.isDonationSubscriptionManuallyCancelled()
+      PirtchStore.inAppPayments.isDonationSubscriptionManuallyCancelled()
     } else {
-      SignalStore.inAppPayments.isBackupSubscriptionManuallyCancelled()
+      PirtchStore.inAppPayments.isBackupSubscriptionManuallyCancelled()
     }
   }
 
@@ -479,7 +479,7 @@ object InAppPaymentsRepository {
    * Like [org.thoughtcrime.securesms.keyvalue.InAppPaymentValues.isLikelyASustainer], but also true if there's an active subscription badge.
    */
   fun isLikelyASustainer(): Boolean {
-    return SignalStore.inAppPayments.isLikelyASustainer() || Recipient.self().badges.any { it.isSubscription() && !it.isExpired() }
+    return PirtchStore.inAppPayments.isLikelyASustainer() || Recipient.self().badges.any { it.isSubscription() && !it.isExpired() }
   }
 
   /**
@@ -492,7 +492,7 @@ object InAppPaymentsRepository {
   @JvmStatic
   fun getFallbackLastEndOfPeriod(subscriberType: InAppPaymentSubscriberRecord.Type): Duration {
     return if (subscriberType == InAppPaymentSubscriberRecord.Type.DONATION) {
-      SignalStore.inAppPayments.getLastEndOfPeriod().seconds
+      PirtchStore.inAppPayments.getLastEndOfPeriod().seconds
     } else {
       0.seconds
     }
@@ -535,16 +535,16 @@ object InAppPaymentsRepository {
   fun recoverAbandonedPayments() {
     var hasStripeRecovery = false
 
-    for (payment in SignalDatabase.inAppPayments.getAllRequiresAction()) {
+    for (payment in PirtchDatabase.inAppPayments.getAllRequiresAction()) {
       val stripeRequiresAction = payment.data.stripeRequiresAction
       val waitingForAuth = stripeRequiresAction?.let { toWaitingForAuthorization(payment, it.stripeIntentId, it.stripeClientSecret) }
       if (waitingForAuth != null) {
         Log.i(TAG, "Moving abandoned InAppPayment::${payment.id.serialize()} to WAITING_FOR_AUTHORIZATION.", true)
-        SignalDatabase.inAppPayments.update(waitingForAuth)
+        PirtchDatabase.inAppPayments.update(waitingForAuth)
         hasStripeRecovery = true
       } else {
         Log.i(TAG, "Cancelling abandoned InAppPayment::${payment.id.serialize()} left in REQUIRES_ACTION.", true)
-        SignalDatabase.inAppPayments.update(
+        PirtchDatabase.inAppPayments.update(
           inAppPayment = payment.copy(
             state = InAppPaymentTable.State.END,
             notified = true,
@@ -575,14 +575,14 @@ object InAppPaymentsRepository {
   @WorkerThread
   fun setShouldCancelSubscriptionBeforeNextSubscribeAttempt(subscriberType: InAppPaymentSubscriberRecord.Type, subscriberId: SubscriberId?, shouldCancel: Boolean) {
     if (subscriberType == InAppPaymentSubscriberRecord.Type.DONATION) {
-      SignalStore.inAppPayments.shouldCancelSubscriptionBeforeNextSubscribeAttempt = shouldCancel
+      PirtchStore.inAppPayments.shouldCancelSubscriptionBeforeNextSubscribeAttempt = shouldCancel
     }
 
     if (subscriberId == null) {
       return
     }
 
-    SignalDatabase.inAppPaymentSubscribers.setRequiresCancel(
+    PirtchDatabase.inAppPaymentSubscribers.setRequiresCancel(
       subscriberId = subscriberId,
       requiresCancel = shouldCancel
     )
@@ -590,7 +590,7 @@ object InAppPaymentsRepository {
 
   /**
    * Retrieves whether or not we should force a cancel before next subscribe attempt for in app payments of the given
-   * type. This method will first check the database, and then fall back on the deprecated SignalStore value. This method
+   * type. This method will first check the database, and then fall back on the deprecated PirtchStore value. This method
    * will also access and check the current subscriber data, if it exists.
    */
   @JvmStatic
@@ -599,13 +599,13 @@ object InAppPaymentsRepository {
     val latestSubscriber = getSubscriber(subscriberType)
 
     val localState = latestSubscriber?.requiresCancel ?: if (subscriberType == InAppPaymentSubscriberRecord.Type.DONATION) {
-      SignalStore.inAppPayments.shouldCancelSubscriptionBeforeNextSubscribeAttempt
+      PirtchStore.inAppPayments.shouldCancelSubscriptionBeforeNextSubscribeAttempt
     } else {
       false
     }
 
     if (latestSubscriber != null) {
-      val remoteState = SignalNetwork.donationsService.getSubscription(latestSubscriber.subscriberId)
+      val remoteState = PirtchNetwork.donationsService.getSubscription(latestSubscriber.subscriberId)
       val result = remoteState.result.getOrNull() ?: return localState
 
       return result.activeSubscription?.isCanceled ?: localState
@@ -622,9 +622,9 @@ object InAppPaymentsRepository {
   @SuppressLint("DiscouragedApi")
   @WorkerThread
   fun getRecurringDonationSubscriber(currency: Currency): InAppPaymentSubscriberRecord? {
-    val subscriber = SignalDatabase.inAppPaymentSubscribers.getByCurrencyCode(currency.currencyCode)
+    val subscriber = PirtchDatabase.inAppPaymentSubscribers.getByCurrencyCode(currency.currencyCode)
 
-    return subscriber ?: SignalStore.inAppPayments.getSubscriber(currency)
+    return subscriber ?: PirtchStore.inAppPayments.getSubscriber(currency)
   }
 
   /**
@@ -634,10 +634,10 @@ object InAppPaymentsRepository {
   @WorkerThread
   fun getSubscriber(type: InAppPaymentSubscriberRecord.Type): InAppPaymentSubscriberRecord? {
     if (type == InAppPaymentSubscriberRecord.Type.BACKUP) {
-      return SignalDatabase.inAppPaymentSubscribers.getBackupsSubscriber()
+      return PirtchDatabase.inAppPaymentSubscribers.getBackupsSubscriber()
     }
 
-    val currency = SignalStore.inAppPayments.getRecurringDonationCurrency()
+    val currency = PirtchStore.inAppPayments.getRecurringDonationCurrency()
     Log.d(TAG, "Attempting to retrieve subscriber of type $type for ${currency.currencyCode}")
 
     return getRecurringDonationSubscriber(currency)
@@ -686,7 +686,7 @@ object InAppPaymentsRepository {
       return false
     }
 
-    val latestPayment = SignalDatabase.inAppPayments.getLatestBySubscriberId(subscriber.subscriberId) ?: return false
+    val latestPayment = PirtchDatabase.inAppPayments.getLatestBySubscriberId(subscriber.subscriberId) ?: return false
     return latestPayment.state == InAppPaymentTable.State.END && latestPayment.data.redemption?.stage == InAppPaymentData.RedemptionState.Stage.REDEEMED
   }
 
@@ -705,7 +705,7 @@ object InAppPaymentsRepository {
   @JvmStatic
   @WorkerThread
   fun setSubscriber(subscriber: InAppPaymentSubscriberRecord) {
-    SignalDatabase.inAppPaymentSubscribers.insertOrReplace(subscriber)
+    PirtchDatabase.inAppPaymentSubscribers.insertOrReplace(subscriber)
   }
 
   /**
@@ -713,7 +713,7 @@ object InAppPaymentsRepository {
    */
   @WorkerThread
   fun hasPendingDonation(): Boolean {
-    return SignalDatabase.inAppPayments.hasPendingDonation()
+    return PirtchDatabase.inAppPayments.hasPendingDonation()
   }
 
   /**
@@ -722,14 +722,14 @@ object InAppPaymentsRepository {
   fun observeInAppPaymentRedemption(type: InAppPaymentType): Observable<DonationRedemptionJobStatus> {
     val fromDatabase: Observable<DonationRedemptionJobStatus> = Observable.create { emitter ->
       val observer = InAppPaymentObserver {
-        val latestInAppPayment = SignalDatabase.inAppPayments.getLatestInAppPaymentByType(type)
+        val latestInAppPayment = PirtchDatabase.inAppPayments.getLatestInAppPaymentByType(type)
         emitter.onNext(Optional.ofNullable(latestInAppPayment))
       }
 
       AppDependencies.databaseObserver.registerInAppPaymentObserver(observer)
       emitter.setCancellable { AppDependencies.databaseObserver.unregisterObserver(observer) }
 
-      val latestInAppPayment = SignalDatabase.inAppPayments.getLatestInAppPaymentByType(type)
+      val latestInAppPayment = PirtchDatabase.inAppPayments.getLatestInAppPaymentByType(type)
       emitter.onNext(Optional.ofNullable(latestInAppPayment))
     }.switchMap { inAppPaymentOptional ->
       val inAppPayment = inAppPaymentOptional.getOrNull() ?: return@switchMap Observable.just(DonationRedemptionJobStatus.None)
@@ -771,13 +771,13 @@ object InAppPaymentsRepository {
   }
 
   fun scheduleSyncForAccountRecordChange() {
-    SignalExecutors.BOUNDED.execute {
+    PirtchExecutors.BOUNDED.execute {
       scheduleSyncForAccountRecordChangeSync()
     }
   }
 
   private fun scheduleSyncForAccountRecordChangeSync() {
-    SignalDatabase.recipients.markNeedsSync(Recipient.self().id)
+    PirtchDatabase.recipients.markNeedsSync(Recipient.self().id)
     StorageSyncHelper.scheduleSyncForDataChange()
   }
 

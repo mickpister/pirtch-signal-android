@@ -9,13 +9,13 @@ import android.net.Uri
 import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
 import kotlinx.serialization.Serializable
-import org.signal.core.models.UriSerializer
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.UriSerializer
+import org.pirtch.core.models.recipients.RecipientId
 
 /**
  * Where a card being shared comes from.
  *
- * The picker can offer Signal connections that have no address book entry at all, and those have no
+ * The picker can offer Pirtch connections that have no address book entry at all, and those have no
  * contact URI to identify them by. A shared contact is therefore identified by whichever of the two
  * sources it came from rather than by a URI alone.
  */
@@ -23,9 +23,9 @@ import org.signal.core.models.recipients.RecipientId
 sealed interface SharedContactSource : Parcelable {
 
   /**
-   * An address book entry, whether or not it is also on Signal.
+   * An address book entry, whether or not it is also on Pirtch.
    *
-   * [recipientId] records which Signal account the picker row stood for, since one contact can hold
+   * [recipientId] records which Pirtch account the picker row stood for, since one contact can hold
    * several registered numbers.
    */
   @Parcelize
@@ -37,10 +37,10 @@ sealed interface SharedContactSource : Parcelable {
   @Serializable
   data class SystemPhone(@Serializable(with = UriSerializer::class) val dataUri: Uri) : SharedContactSource
 
-  /** A Signal connection with no address book entry, so there is nothing but a profile to share. */
+  /** A Pirtch connection with no address book entry, so there is nothing but a profile to share. */
   @Parcelize
   @Serializable
-  data class SignalContact(val recipientId: RecipientId) : SharedContactSource
+  data class PirtchContact(val recipientId: RecipientId) : SharedContactSource
 
   /** A .vcf shared into a conversation from outside, which never passes through the picker. */
   @Parcelize

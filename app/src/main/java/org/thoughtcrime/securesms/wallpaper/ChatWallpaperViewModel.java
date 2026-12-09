@@ -8,10 +8,10 @@ import androidx.lifecycle.Transformations;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
-import org.signal.core.models.recipients.RecipientId;
+import org.pirtch.core.models.recipients.RecipientId;
 import org.thoughtcrime.securesms.conversation.colors.AvatarColor;
 import org.thoughtcrime.securesms.conversation.colors.ChatColors;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.recipients.LiveRecipient;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.recipients.RecipientForeverObserver;
@@ -88,7 +88,7 @@ public class ChatWallpaperViewModel extends ViewModel {
       ChatWallpaperRepository.saveWallpaper(recipientId, null, this::refreshChatColors);
 
       if (recipientId != null) {
-        ChatWallpaper globalWallpaper = SignalStore.wallpaper().getWallpaper();
+        ChatWallpaper globalWallpaper = PirtchStore.wallpaper().getWallpaper();
 
         this.wallpaper.setValue(Optional.ofNullable(globalWallpaper));
         this.dimInDarkTheme.setValue(globalWallpaper == null || globalWallpaper.getDimLevelForDarkTheme() > 0);
@@ -146,7 +146,7 @@ public class ChatWallpaperViewModel extends ViewModel {
   }
 
   private boolean hasClearableWallpaper() {
-    return (isGlobal() && SignalStore.wallpaper().hasWallpaperSet()) ||
+    return (isGlobal() && PirtchStore.wallpaper().hasWallpaperSet()) ||
            (recipientId != null && Recipient.live(recipientId).get().getHasOwnWallpaper());
   }
 

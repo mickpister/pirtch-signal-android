@@ -7,7 +7,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import org.thoughtcrime.securesms.payments.preferences.model.PayeeParcelable;
-import org.whispersystems.signalservice.api.payments.Money;
+import org.whispersystems.pirtchservice.api.payments.Money;
 
 public class CreatePaymentDetails implements Parcelable {
   private final PayeeParcelable payee;

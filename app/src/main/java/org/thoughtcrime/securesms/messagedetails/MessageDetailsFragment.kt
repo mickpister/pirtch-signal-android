@@ -14,10 +14,10 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.RequestManager
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.getParcelableCompat
-import org.signal.core.util.logging.Log
-import org.signal.core.util.requireParcelableCompat
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.getParcelableCompat
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.requireParcelableCompat
 import org.signal.ringrtc.CallLinkRootKey
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.WrapperDialogFragment
@@ -320,7 +320,7 @@ class MessageDetailsFragment : Fragment(), MessageDetailsAdapter.Callbacks {
     Log.w(TAG, "Not yet implemented!", Exception())
   }
 
-  override fun onInviteToSignalClicked() {
+  override fun onInviteToPirtchClicked() {
     Log.w(TAG, "Not yet implemented!", Exception())
   }
 
@@ -397,7 +397,7 @@ class MessageDetailsFragment : Fragment(), MessageDetailsAdapter.Callbacks {
     Log.w(TAG, "Not yet implemented!", Exception())
   }
 
-  override fun onUpdateSignalClicked() {
+  override fun onUpdatePirtchClicked() {
     Toast.makeText(requireContext(), "Can't touch this.", Toast.LENGTH_SHORT).show()
   }
 

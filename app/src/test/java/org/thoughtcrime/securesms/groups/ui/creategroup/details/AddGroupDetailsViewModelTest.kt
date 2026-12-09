@@ -33,13 +33,13 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.signal.core.models.media.Media
-import org.signal.core.models.recipients.RecipientId
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.models.media.Media
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.testing.CoroutineDispatcherRule
-import org.thoughtcrime.securesms.testutil.MockSignalStoreRule
+import org.thoughtcrime.securesms.testutil.MockPirtchStoreRule
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AddGroupDetailsViewModelTest {
@@ -62,7 +62,7 @@ class AddGroupDetailsViewModelTest {
   val dispatcherRule = CoroutineDispatcherRule(testDispatcher)
 
   @get:Rule
-  val signalStore = MockSignalStoreRule()
+  val pirtchStore = MockPirtchStoreRule()
 
   private val repository = mockk<AddGroupDetailsRepository>()
 
@@ -70,7 +70,7 @@ class AddGroupDetailsViewModelTest {
   fun setUp() {
     Dispatchers.setMain(testDispatcher)
 
-    every { signalStore.settings.universalExpireTimer } returns 0
+    every { pirtchStore.settings.universalExpireTimer } returns 0
     mockkStatic(RemoteConfig::class)
     every { RemoteConfig.maxGroupNameGraphemeLength } returns 32
     coEvery { repository.resolveMembers(any()) } returns listOf(ALICE, BOB)
@@ -87,7 +87,7 @@ class AddGroupDetailsViewModelTest {
 
   @Test
   fun `initial state resolves members and the default disappearing messages timer`() = runTest(testDispatcher) {
-    every { signalStore.settings.universalExpireTimer } returns 3600
+    every { pirtchStore.settings.universalExpireTimer } returns 3600
 
     val viewModel = createViewModel()
 

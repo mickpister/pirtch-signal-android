@@ -4,7 +4,7 @@ package org.thoughtcrime.securesms.database.model
 
 import org.thoughtcrime.securesms.database.model.databaseprotos.BodyRangeList
 import org.thoughtcrime.securesms.database.model.databaseprotos.PendingOneTimeDonation
-import org.whispersystems.signalservice.internal.push.BodyRange
+import org.whispersystems.pirtchservice.internal.push.BodyRange
 import kotlin.time.Duration.Companion.days
 
 /**

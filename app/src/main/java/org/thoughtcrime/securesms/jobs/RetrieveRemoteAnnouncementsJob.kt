@@ -5,16 +5,16 @@ import com.fasterxml.jackson.annotation.JsonProperty
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.node.ObjectNode
 import org.json.JSONObject
-import org.signal.core.util.Hex
-import org.signal.core.util.ThreadUtil
-import org.signal.core.util.UuidUtil
-import org.signal.core.util.logging.Log
-import org.signal.storage.keyvalue.PlainTextKeyValueStore
+import org.pirtch.core.util.Hex
+import org.pirtch.core.util.ThreadUtil
+import org.pirtch.core.util.UuidUtil
+import org.pirtch.core.util.logging.Log
+import org.pirtch.storage.keyvalue.PlainTextKeyValueStore
 import org.thoughtcrime.securesms.BuildConfig
 import org.thoughtcrime.securesms.conversationlist.model.ConversationFilter
 import org.thoughtcrime.securesms.database.MessageTable
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.RemoteMegaphoneTable
-import org.thoughtcrime.securesms.database.SignalDatabase
 import org.thoughtcrime.securesms.database.model.RemoteMegaphoneRecord
 import org.thoughtcrime.securesms.database.model.addButton
 import org.thoughtcrime.securesms.database.model.addLink
@@ -24,14 +24,14 @@ import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.JsonJobData
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.notifications.v2.ConversationId
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.releasechannel.ReleaseChannel
 import org.thoughtcrime.securesms.s3.S3
 import org.thoughtcrime.securesms.transport.RetryLaterException
 import org.thoughtcrime.securesms.util.LocaleRemoteConfig
-import org.whispersystems.signalservice.internal.ServiceResponse
+import org.whispersystems.pirtchservice.internal.ServiceResponse
 import java.io.IOException
 import java.lang.Integer.max
 import java.security.MessageDigest
@@ -62,12 +62,12 @@ class RetrieveRemoteAnnouncementsJob private constructor(private val force: Bool
     @JvmStatic
     @JvmOverloads
     fun enqueue(force: Boolean = false) {
-      if (!SignalStore.account.isRegistered) {
+      if (!PirtchStore.account.isRegistered) {
         Log.i(TAG, "Not registered, skipping.")
         return
       }
 
-      if (!force && System.currentTimeMillis() < SignalStore.releaseChannel.nextScheduledCheck) {
+      if (!force && System.currentTimeMillis() < PirtchStore.releaseChannel.nextScheduledCheck) {
         Log.i(TAG, "Too soon to check for updated release notes")
         return
       }
@@ -118,12 +118,12 @@ class RetrieveRemoteAnnouncementsJob private constructor(private val force: Bool
   override fun onFailure() = Unit
 
   override fun onRun() {
-    if (!SignalStore.account.isRegistered) {
+    if (!PirtchStore.account.isRegistered) {
       Log.i(TAG, "Not registered, skipping.")
       return
     }
 
-    val values = SignalStore.releaseChannel
+    val values = PirtchStore.releaseChannel
 
     if (values.releaseChannelRecipientId == null) {
       Log.w(TAG, "Release Channel recipient is null, this shouldn't happen, will try to create on next run")
@@ -179,16 +179,16 @@ class RetrieveRemoteAnnouncementsJob private constructor(private val force: Bool
 
   @Suppress("UsePropertyAccessSyntax")
   private fun updateReleaseNotes(announcements: List<ReleaseNote>) {
-    val values = SignalStore.releaseChannel
+    val values = PirtchStore.releaseChannel
 
-    if (SignalDatabase.recipients.getRecord(values.releaseChannelRecipientId!!).isBlocked) {
+    if (PirtchDatabase.recipients.getRecord(values.releaseChannelRecipientId!!).isBlocked) {
       Log.i(TAG, "Release channel is blocked, do not bother with updates")
       values.highestVersionNoteReceived = announcements.mapNotNull { it.androidMinVersion?.toIntOrNull() }.maxOrNull() ?: values.highestVersionNoteReceived
       return
     }
 
     if (!values.hasMetConversationRequirement) {
-      if ((SignalDatabase.threads.getArchivedConversationListCount(ConversationFilter.OFF) + SignalDatabase.threads.getUnarchivedConversationListCount(ConversationFilter.OFF)) < 6) {
+      if ((PirtchDatabase.threads.getArchivedConversationListCount(ConversationFilter.OFF) + PirtchDatabase.threads.getUnarchivedConversationListCount(ConversationFilter.OFF)) < 6) {
         Log.i(TAG, "User does not have enough conversations to show release channel")
         values.nextScheduledCheck = System.currentTimeMillis() + RETRIEVE_FREQUENCY
         return
@@ -217,7 +217,7 @@ class RetrieveRemoteAnnouncementsJob private constructor(private val force: Bool
       throw RetryLaterException()
     }
 
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(values.releaseChannelRecipientId!!))
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(values.releaseChannelRecipientId!!))
     var highestVersion = values.highestVersionNoteReceived
     var addedNewNotes = false
 
@@ -275,7 +275,7 @@ class RetrieveRemoteAnnouncementsJob private constructor(private val force: Bool
 
         if (insertResult != null) {
           addedNewNotes = addedNewNotes || (note.releaseNote.includeBoostMessage ?: true)
-          SignalDatabase.attachments.getAttachmentsForMessage(insertResult.messageId)
+          PirtchDatabase.attachments.getAttachmentsForMessage(insertResult.messageId)
             .forEach { AppDependencies.jobManager.add(AttachmentDownloadJob(insertResult.messageId, it.attachmentId, false)) }
 
           AppDependencies.messageNotifier.updateNotification(context, ConversationId.forConversation(insertResult.threadId))
@@ -287,7 +287,7 @@ class RetrieveRemoteAnnouncementsJob private constructor(private val force: Bool
 
     if (addedNewNotes) {
       ThreadUtil.sleep(5)
-      SignalDatabase.messages.insertBoostRequestMessage(values.releaseChannelRecipientId!!, threadId)
+      PirtchDatabase.messages.insertBoostRequestMessage(values.releaseChannelRecipientId!!, threadId)
     }
 
     values.highestVersionNoteReceived = highestVersion
@@ -306,7 +306,7 @@ class RetrieveRemoteAnnouncementsJob private constructor(private val force: Bool
     }
 
     val manifestMegaphones: MutableSet<String> = mutableSetOf()
-    val existingMegaphones: Map<String, RemoteMegaphoneRecord> = SignalDatabase.remoteMegaphones.getAll().associateBy { it.uuid }
+    val existingMegaphones: Map<String, RemoteMegaphoneRecord> = PirtchDatabase.remoteMegaphones.getAll().associateBy { it.uuid }
 
     resolvedMegaphones
       .filterNotNull()
@@ -314,7 +314,7 @@ class RetrieveRemoteAnnouncementsJob private constructor(private val force: Bool
         val uuid = megaphone.remoteMegaphone.uuid
         manifestMegaphones += uuid
         if (existingMegaphones.contains(uuid)) {
-          SignalDatabase.remoteMegaphones.update(
+          PirtchDatabase.remoteMegaphones.update(
             uuid = uuid,
             priority = megaphone.remoteMegaphone.priority,
             countries = megaphone.remoteMegaphone.countries,
@@ -344,7 +344,7 @@ class RetrieveRemoteAnnouncementsJob private constructor(private val force: Bool
             secondaryActionData = megaphone.remoteMegaphone.secondaryCtaData?.takeIf { it is ObjectNode }?.let { JSONObject(it.toString()) }
           )
 
-          SignalDatabase.remoteMegaphones.insert(record)
+          PirtchDatabase.remoteMegaphones.insert(record)
 
           if (record.imageUrl != null) {
             AppDependencies.jobManager.add(FetchRemoteMegaphoneImageJob(record.uuid, record.imageUrl))
@@ -359,7 +359,7 @@ class RetrieveRemoteAnnouncementsJob private constructor(private val force: Bool
     if (megaphonesToDelete.isNotEmpty()) {
       Log.i(TAG, "Clearing ${megaphonesToDelete.size} stale megaphones ${megaphonesToDelete.keys}")
       for ((uuid, megaphone) in megaphonesToDelete) {
-        SignalDatabase.remoteMegaphones.clear(uuid)
+        PirtchDatabase.remoteMegaphones.clear(uuid)
         if (megaphone.imageUri != null) {
           AppDependencies.blobs.delete(context, megaphone.imageUri)
         }

@@ -29,14 +29,14 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.split.ListDetailEvents
+import org.pirtch.core.ui.compose.split.PaneAnchor
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.split.ListDetailEvents
-import org.signal.core.ui.compose.split.PaneAnchor
 import org.thoughtcrime.securesms.conversation.ConversationArgs
 import org.thoughtcrime.securesms.conversation.ConversationIntents.ConversationScreenType
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.ThreadTable
 import org.thoughtcrime.securesms.database.model.MessageId
 import org.thoughtcrime.securesms.service.webrtc.links.CallLinkRoomId
@@ -68,8 +68,8 @@ class MainNavigationViewModelTest {
 
     // Reached through NotificationProfilesRepository, which the view model builds but this suite never
     // exercises.
-    mockkObject(SignalDatabase.Companion)
-    every { SignalDatabase.notificationProfiles } returns mockk()
+    mockkObject(PirtchDatabase.Companion)
+    every { PirtchDatabase.notificationProfiles } returns mockk()
 
     mockkObject(MainNavigationRepository)
     every { MainNavigationRepository.getNumberOfUnreadMessages() } returns emptyFlow()
@@ -84,7 +84,7 @@ class MainNavigationViewModelTest {
   @After
   fun tearDown() {
     unmockkObject(MainNavigationRepository)
-    unmockkObject(SignalDatabase.Companion)
+    unmockkObject(PirtchDatabase.Companion)
     Dispatchers.resetMain()
   }
 

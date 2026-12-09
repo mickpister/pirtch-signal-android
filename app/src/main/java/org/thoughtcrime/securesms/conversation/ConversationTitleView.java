@@ -17,15 +17,15 @@ import androidx.core.content.ContextCompat;
 
 import com.bumptech.glide.RequestManager;
 
-import org.signal.core.util.ContextUtil;
+import org.pirtch.core.util.ContextUtil;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.avatar.view.AvatarView;
 import org.thoughtcrime.securesms.badges.BadgeImageView;
 import org.thoughtcrime.securesms.database.model.StoryViewState;
 import org.thoughtcrime.securesms.recipients.Recipient;
-import org.signal.core.util.DrawableUtil;
-import org.signal.core.ui.util.ExpirationUtil;
-import org.signal.core.ui.util.ViewUtil;
+import org.pirtch.core.util.DrawableUtil;
+import org.pirtch.core.ui.util.ExpirationUtil;
+import org.pirtch.core.ui.util.ViewUtil;
 
 public class ConversationTitleView extends ConstraintLayout {
 
@@ -129,11 +129,11 @@ public class ConversationTitleView extends ConstraintLayout {
     }
 
     if (startDrawable != null) {
-      startDrawable = DrawableUtil.tint(startDrawable, ContextCompat.getColor(getContext(), R.color.signal_inverse_transparent_80));
+      startDrawable = DrawableUtil.tint(startDrawable, ContextCompat.getColor(getContext(), R.color.pirtch_inverse_transparent_80));
     }
 
     if (endDrawable != null) {
-      endDrawable = DrawableUtil.tint(endDrawable, ContextCompat.getColor(getContext(), R.color.signal_inverse_transparent_80));
+      endDrawable = DrawableUtil.tint(endDrawable, ContextCompat.getColor(getContext(), R.color.pirtch_inverse_transparent_80));
     }
 
     if (recipient != null && recipient.getShowVerified()) {

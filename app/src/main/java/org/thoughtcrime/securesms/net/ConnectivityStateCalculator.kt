@@ -21,7 +21,7 @@ enum class ConnectivityState {
 
   /**
    * We could not get connectivity information from the OS. We fail open and assume we are online until
-   * we get a strong signal otherwise (e.g. [BLOCKED]), rather than sitting idle believing we are offline.
+   * we get a strong pirtch otherwise (e.g. [BLOCKED]), rather than sitting idle believing we are offline.
    */
   MONITORING_UNAVAILABLE;
 

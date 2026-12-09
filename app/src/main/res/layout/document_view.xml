@@ -79,7 +79,7 @@
 
                 <TextView
                     android:id="@+id/document"
-                    style="@style/Signal.Text.Caption"
+                    style="@style/Pirtch.Text.Caption"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
@@ -132,7 +132,7 @@
 
             <TextView
                 android:id="@+id/file_name"
-                style="@style/Signal.Text.Body"
+                style="@style/Pirtch.Text.Body"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:clickable="false"
@@ -141,7 +141,7 @@
 
             <TextView
                 android:id="@+id/file_size"
-                style="@style/Signal.Text.Caption"
+                style="@style/Pirtch.Text.Caption"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:clickable="false"

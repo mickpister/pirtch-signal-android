@@ -34,17 +34,17 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.signal.appsettings.appearance.AppearanceSettingsAction
-import org.signal.appsettings.appearance.AppearanceSettingsEvent
-import org.signal.appsettings.appearance.AppearanceSettingsState
-import org.signal.appsettings.appearance.AppearanceSettingsState.Dialog
-import org.signal.appsettings.appearance.AppearanceSettingsState.LanguageDownloadFailure
-import org.signal.appsettings.appearance.AppearanceSettingsState.Theme
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.core.util.bytes
-import org.signal.locale.LanguageAvailability
-import org.signal.locale.LanguageInstallStatus
+import org.pirtch.appsettings.appearance.AppearanceSettingsAction
+import org.pirtch.appsettings.appearance.AppearanceSettingsEvent
+import org.pirtch.appsettings.appearance.AppearanceSettingsState
+import org.pirtch.appsettings.appearance.AppearanceSettingsState.Dialog
+import org.pirtch.appsettings.appearance.AppearanceSettingsState.LanguageDownloadFailure
+import org.pirtch.appsettings.appearance.AppearanceSettingsState.Theme
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.core.util.bytes
+import org.pirtch.locale.LanguageAvailability
+import org.pirtch.locale.LanguageInstallStatus
 import org.thoughtcrime.securesms.testing.CoroutineDispatcherRule
 
 @OptIn(ExperimentalCoroutinesApi::class)

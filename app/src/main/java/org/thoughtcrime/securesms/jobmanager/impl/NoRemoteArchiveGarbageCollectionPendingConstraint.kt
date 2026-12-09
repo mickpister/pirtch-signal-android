@@ -8,7 +8,7 @@ package org.thoughtcrime.securesms.jobmanager.impl
 import android.app.job.JobInfo
 import org.thoughtcrime.securesms.jobmanager.Constraint
 import org.thoughtcrime.securesms.jobmanager.ConstraintObserver
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 /**
  * A constraint that is met so long as there is no remote storage garbage collection pending.
@@ -24,15 +24,15 @@ class NoRemoteArchiveGarbageCollectionPendingConstraint : Constraint {
   }
 
   override fun isMet(): Boolean {
-    if (!SignalStore.backup.areBackupsEnabled) {
+    if (!PirtchStore.backup.areBackupsEnabled) {
       return true
     }
 
-    if (!SignalStore.backup.backsUpMedia) {
+    if (!PirtchStore.backup.backsUpMedia) {
       return true
     }
 
-    return !SignalStore.backup.remoteStorageGarbageCollectionPending
+    return !PirtchStore.backup.remoteStorageGarbageCollectionPending
   }
 
   override fun getFactoryKey(): String = KEY

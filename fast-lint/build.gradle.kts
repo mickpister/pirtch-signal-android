@@ -25,7 +25,7 @@ dependencies {
 tasks.register<JavaExec>("fastLint") {
   group = "Verification"
   description = "Runs the fast custom AST linter (:fast-lint) over the whole repository. Fails on any finding."
-  mainClass.set("org.signal.fastlint.Lint")
+  mainClass.set("org.pirtch.fastlint.Lint")
   classpath = sourceSets["main"].runtimeClasspath
   maxHeapSize = "2g"
 

@@ -11,32 +11,32 @@ import io.mockk.mockkObject
 import io.mockk.unmockkObject
 import okio.ByteString
 import org.junit.rules.ExternalResource
-import org.signal.core.models.storageservice.StorageKey
-import org.signal.core.util.Util
-import org.signal.network.NetworkResult
-import org.signal.network.exceptions.NonSuccessfulResponseCodeException
-import org.signal.network.service.StorageServiceService
-import org.signal.remoteconfig.RemoteConfig
-import org.signal.storage.keyvalue.PhoneNumberPrivacyValues.PhoneNumberDiscoverabilityMode
-import org.signal.storage.keyvalue.PhoneNumberPrivacyValues.PhoneNumberSharingMode
-import org.signal.storage.protos.StorageSyncLoopState
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
-import org.whispersystems.signalservice.api.storage.RecordIkm
-import org.whispersystems.signalservice.api.storage.SignalStorageManifest
-import org.whispersystems.signalservice.api.storage.SignalStorageRecord
-import org.whispersystems.signalservice.api.storage.StorageServiceApi
-import org.whispersystems.signalservice.internal.storage.protos.ReadOperation
-import org.whispersystems.signalservice.internal.storage.protos.StorageItem
-import org.whispersystems.signalservice.internal.storage.protos.StorageItems
-import org.whispersystems.signalservice.internal.storage.protos.StorageManifest
-import org.whispersystems.signalservice.internal.storage.protos.WriteOperation
+import org.pirtch.core.models.storageservice.StorageKey
+import org.pirtch.core.util.Util
+import org.pirtch.network.NetworkResult
+import org.pirtch.network.exceptions.NonSuccessfulResponseCodeException
+import org.pirtch.network.service.StorageServiceService
+import org.pirtch.remoteconfig.RemoteConfig
+import org.pirtch.storage.keyvalue.PhoneNumberPrivacyValues.PhoneNumberDiscoverabilityMode
+import org.pirtch.storage.keyvalue.PhoneNumberPrivacyValues.PhoneNumberSharingMode
+import org.pirtch.storage.protos.StorageSyncLoopState
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
+import org.whispersystems.pirtchservice.api.storage.PirtchStorageManifest
+import org.whispersystems.pirtchservice.api.storage.PirtchStorageRecord
+import org.whispersystems.pirtchservice.api.storage.RecordIkm
+import org.whispersystems.pirtchservice.api.storage.StorageServiceApi
+import org.whispersystems.pirtchservice.internal.storage.protos.ReadOperation
+import org.whispersystems.pirtchservice.internal.storage.protos.StorageItem
+import org.whispersystems.pirtchservice.internal.storage.protos.StorageItems
+import org.whispersystems.pirtchservice.internal.storage.protos.StorageManifest
+import org.whispersystems.pirtchservice.internal.storage.protos.WriteOperation
 import java.io.IOException
 import java.util.Currency
 import kotlin.time.Duration.Companion.days
 
 /**
- * An in-memory stand-in for the storage service, installed over [SignalNetwork.storageApi].
+ * An in-memory stand-in for the storage service, installed over [PirtchNetwork.storageApi].
  *
  * Records are stored encrypted with [storageKey], exactly as they would be remotely, so tests get a real
  * encrypt/decrypt round-trip. Seed remote state with [setRemoteState], and inspect the results of a sync
@@ -66,7 +66,7 @@ class FakeStorageServiceRule(val storageKey: StorageKey = StorageKey(Util.getSec
   private var seeding: Boolean = false
 
   /** The current remote manifest, decrypted, or null if nothing has ever been written. */
-  val manifest: SignalStorageManifest?
+  val manifest: PirtchStorageManifest?
     get() = storedManifest?.let {
       when (val result = service.getStorageManifest(storageKey)) {
         is StorageServiceService.ManifestResult.Success -> result.manifest
@@ -75,7 +75,7 @@ class FakeStorageServiceRule(val storageKey: StorageKey = StorageKey(Util.getSec
     }
 
   /** The current remote records, decrypted. */
-  val records: List<SignalStorageRecord>
+  val records: List<PirtchStorageRecord>
     get() {
       val manifest = this.manifest ?: return emptyList()
       return when (val result = service.readStorageRecords(storageKey, manifest.recordIkm, manifest.storageIds)) {
@@ -91,26 +91,26 @@ class FakeStorageServiceRule(val storageKey: StorageKey = StorageKey(Util.getSec
     every { api.readStorageItems(any(), any()) } answers { readStorageItems(secondArg()) }
     every { api.writeStorageItems(any(), any()) } answers { writeStorageItems(secondArg()) }
 
-    val signalNetwork = mockk<SignalNetwork>()
-    every { signalNetwork.storageApi } returns api
-    every { signalNetwork.storageService } returns service
+    val pirtchNetwork = mockk<PirtchNetwork>()
+    every { pirtchNetwork.storageApi } returns api
+    every { pirtchNetwork.storageService } returns service
 
-    SignalNetwork.init(signalNetwork)
+    PirtchNetwork.init(pirtchNetwork)
   }
 
   override fun after() {
-    SignalNetwork.init(SignalNetwork())
+    PirtchNetwork.init(PirtchNetwork())
     unmockkObject(RemoteConfig)
   }
 
   /**
-   * Stubs every [SignalStore] and [RemoteConfig] value that a storage service sync touches, with the storage
+   * Stubs every [PirtchStore] and [RemoteConfig] value that a storage service sync touches, with the storage
    * key pointed at this fake and the local manifest backed by real read/write state.
    *
    * Sane defaults for everything -- individual tests can re-stub whatever they're actually exercising.
-   * Must be called after [MockSignalStoreRule] has been applied, i.e. from your test's setup.
+   * Must be called after [MockPirtchStoreRule] has been applied, i.e. from your test's setup.
    */
-  fun stubDefaults(store: MockSignalStoreRule) {
+  fun stubDefaults(store: MockPirtchStoreRule) {
     var localManifestBytes: ByteArray? = null
     var syncLoopState = StorageSyncLoopState()
     var lastBackgroundSyncTime = 0L
@@ -188,12 +188,12 @@ class FakeStorageServiceRule(val storageKey: StorageKey = StorageKey(Util.getSec
    * Replaces all remote state with [records] at the provided manifest [version], as if another device had written it.
    */
   fun setRemoteState(
-    records: List<SignalStorageRecord>,
+    records: List<PirtchStorageRecord>,
     version: Long = 1,
     recordIkm: RecordIkm? = RecordIkm.generate(),
     sourceDeviceId: Int = 2
   ) {
-    val manifest = SignalStorageManifest(
+    val manifest = PirtchStorageManifest(
       version = version,
       sourceDeviceId = sourceDeviceId,
       recordIkm = recordIkm,
@@ -214,10 +214,10 @@ class FakeStorageServiceRule(val storageKey: StorageKey = StorageKey(Util.getSec
   /**
    * Adds [records] to the existing remote state at the next manifest version, as if another device had written them.
    */
-  fun addRemoteRecords(records: List<SignalStorageRecord>) {
+  fun addRemoteRecords(records: List<PirtchStorageRecord>) {
     val current = manifest ?: error("There's no remote manifest yet! Call setRemoteState() first.")
 
-    val updated = SignalStorageManifest(
+    val updated = PirtchStorageManifest(
       version = current.version + 1,
       sourceDeviceId = 2,
       recordIkm = current.recordIkm,

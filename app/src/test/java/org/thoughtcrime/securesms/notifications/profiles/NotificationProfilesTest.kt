@@ -10,9 +10,9 @@ import io.mockk.unmockkAll
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
-import org.signal.core.util.toMillis
-import org.signal.storage.keyvalue.NotificationProfileValues
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.pirtch.core.util.toMillis
+import org.pirtch.storage.keyvalue.NotificationProfileValues
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import java.time.DayOfWeek
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -52,8 +52,8 @@ class NotificationProfilesTest {
     every { notificationProfileValues.manuallyEnabledUntil } returns 0
     every { notificationProfileValues.manuallyDisabledAt } returns 0
 
-    mockkObject(SignalStore)
-    every { SignalStore.notificationProfile } returns notificationProfileValues
+    mockkObject(PirtchStore)
+    every { PirtchStore.notificationProfile } returns notificationProfileValues
   }
 
   @After

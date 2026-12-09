@@ -10,9 +10,9 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.lifecycle.ViewModelProvider;
 
-import org.signal.core.models.media.Media;
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.remoteconfig.RemoteConfig;
+import org.pirtch.core.models.media.Media;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.remoteconfig.RemoteConfig;
 import org.thoughtcrime.securesms.PassphraseRequiredActivity;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.conversation.MessageSendType;

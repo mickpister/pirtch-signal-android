@@ -3,14 +3,14 @@ package org.thoughtcrime.securesms.database
 import android.content.Context
 import android.database.Cursor
 import androidx.core.content.contentValuesOf
-import org.signal.core.database.delete
-import org.signal.core.database.exists
-import org.signal.core.database.select
-import org.signal.core.database.withinTransaction
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToList
-import org.signal.core.util.requireLong
+import org.pirtch.core.database.delete
+import org.pirtch.core.database.exists
+import org.pirtch.core.database.select
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.requireLong
 import org.thoughtcrime.securesms.database.RemappedRecordTables.SharedColumns.ID
 import org.thoughtcrime.securesms.database.RemappedRecordTables.SharedColumns.NEW_ID
 import org.thoughtcrime.securesms.database.RemappedRecordTables.SharedColumns.OLD_ID
@@ -18,7 +18,7 @@ import org.thoughtcrime.securesms.database.RemappedRecordTables.SharedColumns.OL
 /**
  * The backing datastore for [RemappedRecords]. See that class for more details.
  */
-class RemappedRecordTables internal constructor(context: Context?, databaseHelper: SignalDatabase?) : DatabaseTable(context, databaseHelper) {
+class RemappedRecordTables internal constructor(context: Context?, databaseHelper: PirtchDatabase?) : DatabaseTable(context, databaseHelper) {
 
   companion object {
     val TAG = Log.tag(RemappedRecordTables::class.java)
@@ -172,7 +172,7 @@ class RemappedRecordTables internal constructor(context: Context?, databaseHelpe
       OLD_ID to mapping.oldId,
       NEW_ID to mapping.newId
     )
-    databaseHelper.signalWritableDatabase.insert(table, null, values)
+    databaseHelper.pirtchWritableDatabase.insert(table, null, values)
   }
 
   private class Mapping(val oldId: Long, val newId: Long)

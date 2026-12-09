@@ -36,8 +36,8 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
 import org.thoughtcrime.securesms.R
 
 /**
@@ -58,9 +58,9 @@ fun RoundCheckbox(
   checkedColor: Color = MaterialTheme.colorScheme.primary
 ) {
   val contentDescription = if (checked) {
-    stringResource(R.string.SignalCheckbox_accessibility_checked_description)
+    stringResource(R.string.PirtchCheckbox_accessibility_checked_description)
   } else {
-    stringResource(R.string.SignalCheckbox_accessibility_unchecked_description)
+    stringResource(R.string.PirtchCheckbox_accessibility_unchecked_description)
   }
 
   Box(
@@ -80,7 +80,7 @@ fun RoundCheckbox(
         interactionSource = remember { MutableInteractionSource() },
         indication = null,
         onClick = { onCheckedChange(!checked) },
-        onClickLabel = stringResource(R.string.SignalCheckbox_accessibility_on_click_label),
+        onClickLabel = stringResource(R.string.PirtchCheckbox_accessibility_on_click_label),
         enabled = enabled
       )
       .semantics(mergeDescendants = true) {

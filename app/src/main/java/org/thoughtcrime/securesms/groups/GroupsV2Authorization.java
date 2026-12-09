@@ -2,7 +2,7 @@ package org.thoughtcrime.securesms.groups;
 
 import androidx.annotation.NonNull;
 
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.logging.Log;
 import org.signal.libsignal.zkgroup.GenericServerPublicParams;
 import org.signal.libsignal.zkgroup.VerificationFailedException;
 import org.signal.libsignal.zkgroup.auth.AuthCredentialWithPniResponse;
@@ -11,12 +11,12 @@ import org.signal.libsignal.zkgroup.calllinks.CallLinkAuthCredentialPresentation
 import org.signal.libsignal.zkgroup.calllinks.CallLinkAuthCredentialResponse;
 import org.signal.libsignal.zkgroup.calllinks.CallLinkSecretParams;
 import org.signal.libsignal.zkgroup.groups.GroupSecretParams;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.recipients.Recipient;
-import org.whispersystems.signalservice.api.groupsv2.GroupsV2Api;
-import org.whispersystems.signalservice.api.groupsv2.GroupsV2AuthorizationString;
-import org.whispersystems.signalservice.api.groupsv2.NoCredentialForRedemptionTimeException;
-import org.whispersystems.signalservice.api.push.ServiceIds;
+import org.whispersystems.pirtchservice.api.groupsv2.GroupsV2Api;
+import org.whispersystems.pirtchservice.api.groupsv2.GroupsV2AuthorizationString;
+import org.whispersystems.pirtchservice.api.groupsv2.NoCredentialForRedemptionTimeException;
+import org.whispersystems.pirtchservice.api.push.ServiceIds;
 
 import java.io.IOException;
 import java.time.Instant;
@@ -152,7 +152,7 @@ public class GroupsV2Authorization {
       throw new NoCredentialForRedemptionTimeException();
     }
 
-    return groupsV2Api.getGroupsV2AuthorizationString(serviceIds.getAci(), serviceIds.getPni(), SignalStore.account().getAuthCredentialSalt(), todaySeconds, groupSecretParams, authCredentialWithPniResponse);
+    return groupsV2Api.getGroupsV2AuthorizationString(serviceIds.getAci(), serviceIds.getPni(), PirtchStore.account().getAuthCredentialSalt(), todaySeconds, groupSecretParams, authCredentialWithPniResponse);
   }
 
   public interface ValueCache {

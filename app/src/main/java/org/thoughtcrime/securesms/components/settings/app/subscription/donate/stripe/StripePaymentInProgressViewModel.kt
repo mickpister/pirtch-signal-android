@@ -9,14 +9,14 @@ import io.reactivex.rxjava3.disposables.CompositeDisposable
 import io.reactivex.rxjava3.kotlin.plusAssign
 import io.reactivex.rxjava3.kotlin.subscribeBy
 import io.reactivex.rxjava3.schedulers.Schedulers
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.logging.Log
-import org.signal.donations.GooglePayPaymentSource
-import org.signal.donations.InAppPaymentType
-import org.signal.donations.PaymentSource
-import org.signal.donations.PaymentSourceType
-import org.signal.donations.StripeApi
-import org.signal.network.util.Preconditions
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.logging.Log
+import org.pirtch.donations.GooglePayPaymentSource
+import org.pirtch.donations.InAppPaymentType
+import org.pirtch.donations.PaymentSource
+import org.pirtch.donations.PaymentSourceType
+import org.pirtch.donations.StripeApi
+import org.pirtch.network.util.Preconditions
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository.requireSubscriberType
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository.toErrorSource
@@ -27,7 +27,7 @@ import org.thoughtcrime.securesms.components.settings.app.subscription.donate.Re
 import org.thoughtcrime.securesms.components.settings.app.subscription.donate.SharedInAppPaymentPipeline
 import org.thoughtcrime.securesms.components.settings.app.subscription.errors.DonationErrorSource
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InAppPaymentSubscriberRecord
 import org.thoughtcrime.securesms.util.rx.RxStore
 
@@ -84,7 +84,7 @@ class StripePaymentInProgressViewModel : ViewModel() {
       },
       onError = {
         store.update { InAppPaymentProcessorStage.FAILED }
-        SignalExecutors.BOUNDED_IO.execute {
+        PirtchExecutors.BOUNDED_IO.execute {
           InAppPaymentsRepository.handlePipelineError(inAppPaymentId, it)
         }
       }
@@ -175,7 +175,7 @@ class StripePaymentInProgressViewModel : ViewModel() {
         .cancelActiveSubscriptionIfNecessary(inAppPayment.type.requireSubscriberType())
         .andThen(RecurringInAppPaymentRepository.getPaymentSourceTypeOfLatestSubscription(inAppPayment.type.requireSubscriberType()))
         .flatMap { paymentSourceType ->
-          val freshPayment = SignalDatabase.inAppPayments.moveToTransacting(inAppPayment.id)!!
+          val freshPayment = PirtchDatabase.inAppPayments.moveToTransacting(inAppPayment.id)!!
 
           Single.fromCallable {
             RecurringInAppPaymentRepository.setSubscriptionLevelSync(freshPayment)
@@ -191,7 +191,7 @@ class StripePaymentInProgressViewModel : ViewModel() {
         onError = { throwable ->
           Log.w(TAG, "Failed to update subscription", throwable, true)
           store.update { InAppPaymentProcessorStage.FAILED }
-          SignalExecutors.BOUNDED_IO.execute {
+          PirtchExecutors.BOUNDED_IO.execute {
             InAppPaymentsRepository.handlePipelineError(inAppPaymentId, throwable)
           }
         }

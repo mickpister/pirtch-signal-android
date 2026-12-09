@@ -7,9 +7,9 @@ package org.thoughtcrime.securesms.components.settings.conversation
 
 import android.net.Uri
 import androidx.compose.ui.unit.IntRect
-import org.signal.core.models.badges.Badge
-import org.signal.core.models.recipients.RecipientId
-import org.signal.remoteconfig.SelectionLimits
+import org.pirtch.core.models.badges.Badge
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.remoteconfig.SelectionLimits
 import org.thoughtcrime.securesms.database.MediaTable
 import org.thoughtcrime.securesms.database.model.IdentityRecord
 import org.thoughtcrime.securesms.groups.GroupId
@@ -49,10 +49,10 @@ sealed interface ConversationSettingsAction {
   /** Show the group's full description in a dialog, since it was too long to fit in the header. */
   data class ShowGroupDescriptionDialog(val groupId: GroupId, val shouldLinkify: Boolean) : ConversationSettingsAction
 
-  /** Open the support page explaining Signal groups. */
+  /** Open the support page explaining Pirtch groups. */
   data object ShowGroupsLearnMore : ConversationSettingsAction
 
-  /** Open the share sheet for inviting friends to Signal. */
+  /** Open the share sheet for inviting friends to Pirtch. */
   data object ShowInviteFriends : ConversationSettingsAction
 
   /** Open the internal details screen, which only internal users ever see. */
@@ -123,10 +123,10 @@ sealed interface ConversationSettingsAction {
   /** Open the media overview for this chat. */
   data class ShowMediaOverview(val threadId: Long) : ConversationSettingsAction
 
-  /** Open the Signal support center. */
+  /** Open the Pirtch support center. */
   data object OpenSupportCenter : ConversationSettingsAction
 
-  /** Open the flow for contacting Signal support. */
+  /** Open the flow for contacting Pirtch support. */
   data object OpenContactUs : ConversationSettingsAction
 
   /** Open the donation flow. */

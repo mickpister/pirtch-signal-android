@@ -10,7 +10,7 @@ import androidx.annotation.Nullable;
 
 import java.util.stream.Collectors;
 
-import org.signal.core.models.recipients.RecipientId;
+import org.pirtch.core.models.recipients.RecipientId;
 import org.thoughtcrime.securesms.database.model.Mention;
 
 import java.util.Collections;

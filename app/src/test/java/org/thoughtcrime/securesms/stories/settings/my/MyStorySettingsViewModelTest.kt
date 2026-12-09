@@ -55,7 +55,7 @@ class MyStorySettingsViewModelTest {
     every { repository.hasUserPerformedManualSelection() } returns true
     coEvery { repository.getPrivacyState() } returns ALL_EXCEPT_THREE
     coEvery { repository.getRepliesAndReactionsEnabled() } returns true
-    coEvery { repository.getAllSignalConnectionsCount() } returns 42
+    coEvery { repository.getAllPirtchConnectionsCount() } returns 42
   }
 
   @After
@@ -83,7 +83,7 @@ class MyStorySettingsViewModelTest {
       MyStorySettingsState(
         myStoryPrivacyState = ALL_EXCEPT_THREE,
         areRepliesAndReactionsEnabled = true,
-        allSignalConnectionsCount = 42,
+        allPirtchConnectionsCount = 42,
         hasUserPerformedManualSelection = true
       )
     )
@@ -100,14 +100,14 @@ class MyStorySettingsViewModelTest {
   }
 
   @Test
-  fun `AllSignalConnectionsClicked changes the privacy mode and records the selection without navigating`() = runTest(testDispatcher) {
+  fun `AllPirtchConnectionsClicked changes the privacy mode and records the selection without navigating`() = runTest(testDispatcher) {
     every { repository.hasUserPerformedManualSelection() } returns false
     val viewModel = createViewModel()
     viewModel.onEvent(MyStorySettingsEvent.ScreenResumed)
     val actions = collectActions(viewModel.actions)
 
     coEvery { repository.getPrivacyState() } returns MyStoryPrivacyState(privacyMode = DistributionListPrivacyMode.ALL)
-    viewModel.onEvent(MyStorySettingsEvent.AllSignalConnectionsClicked)
+    viewModel.onEvent(MyStorySettingsEvent.AllPirtchConnectionsClicked)
 
     coVerify { repository.setMyStoryPrivacyMode(DistributionListPrivacyMode.ALL) }
     verify { repository.markUserPerformedManualSelection() }
@@ -153,24 +153,24 @@ class MyStorySettingsViewModelTest {
   }
 
   @Test
-  fun `ViewAllSignalConnectionsClicked shows all signal connections`() = runTest(testDispatcher) {
+  fun `ViewAllPirtchConnectionsClicked shows all pirtch connections`() = runTest(testDispatcher) {
     val viewModel = createViewModel()
     val actions = collectActions(viewModel.actions)
 
-    viewModel.onEvent(MyStorySettingsEvent.ViewAllSignalConnectionsClicked)
+    viewModel.onEvent(MyStorySettingsEvent.ViewAllPirtchConnectionsClicked)
 
-    assertThat(actions).containsExactly(MyStorySettingsAction.ShowAllSignalConnections)
+    assertThat(actions).containsExactly(MyStorySettingsAction.ShowAllPirtchConnections)
     coVerify(exactly = 0) { repository.setMyStoryPrivacyMode(any()) }
   }
 
   @Test
-  fun `LearnMoreClicked shows the signal connections education`() = runTest(testDispatcher) {
+  fun `LearnMoreClicked shows the pirtch connections education`() = runTest(testDispatcher) {
     val viewModel = createViewModel()
     val actions = collectActions(viewModel.actions)
 
     viewModel.onEvent(MyStorySettingsEvent.LearnMoreClicked)
 
-    assertThat(actions).containsExactly(MyStorySettingsAction.ShowSignalConnectionsEducation)
+    assertThat(actions).containsExactly(MyStorySettingsAction.ShowPirtchConnectionsEducation)
   }
 
   @Test

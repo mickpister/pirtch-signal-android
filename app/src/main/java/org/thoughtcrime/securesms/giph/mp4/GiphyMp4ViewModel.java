@@ -5,7 +5,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.ViewModel;
 
 import org.thoughtcrime.securesms.giph.model.GiphyImage;
-import org.thoughtcrime.securesms.mediakeyboard.SignalGifKeyboardRepository;
+import org.thoughtcrime.securesms.mediakeyboard.PirtchGifKeyboardRepository;
 import org.thoughtcrime.securesms.util.SingleLiveEvent;
 
 /**
@@ -18,16 +18,16 @@ public final class GiphyMp4ViewModel extends ViewModel {
   private final GiphyMp4Repository                  repository;
   private final SingleLiveEvent<GiphyMp4SaveResult> saveResultEvents;
 
-  private SignalGifKeyboardRepository gifKeyboardRepository;
+  private PirtchGifKeyboardRepository gifKeyboardRepository;
 
   public GiphyMp4ViewModel() {
     this.repository       = new GiphyMp4Repository();
     this.saveResultEvents = new SingleLiveEvent<>();
   }
 
-  public @NonNull SignalGifKeyboardRepository getGifKeyboardRepository() {
+  public @NonNull PirtchGifKeyboardRepository getGifKeyboardRepository() {
     if (gifKeyboardRepository == null) {
-      gifKeyboardRepository = new SignalGifKeyboardRepository();
+      gifKeyboardRepository = new PirtchGifKeyboardRepository();
     }
     return gifKeyboardRepository;
   }

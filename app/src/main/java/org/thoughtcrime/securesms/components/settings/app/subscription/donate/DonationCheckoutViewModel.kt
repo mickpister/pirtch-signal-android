@@ -1,8 +1,8 @@
 package org.thoughtcrime.securesms.components.settings.app.subscription.donate
 
 import androidx.lifecycle.ViewModel
-import org.signal.core.util.logging.Log
-import org.signal.network.util.Preconditions
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.util.Preconditions
 import org.thoughtcrime.securesms.database.InAppPaymentTable
 
 /**

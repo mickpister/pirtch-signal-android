@@ -15,24 +15,24 @@ import assertk.assertions.isTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.database.insertInto
+import org.pirtch.core.database.select
+import org.pirtch.core.util.readToSingleObject
+import org.pirtch.core.util.requireInt
+import org.pirtch.core.util.requireString
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.database.SqlUtil
-import org.signal.core.database.insertInto
-import org.signal.core.database.select
-import org.signal.core.util.readToSingleObject
-import org.signal.core.util.requireInt
-import org.signal.core.util.requireString
-import org.thoughtcrime.securesms.testutil.SignalDatabaseMigrationRule
+import org.thoughtcrime.securesms.testutil.PirtchDatabaseMigrationRule
 
 @Suppress("ClassName")
 @RunWith(RobolectricTestRunner::class)
 @Config(manifest = Config.NONE, application = Application::class)
 class V323_AddStickerPackStorageSyncTest {
 
-  @get:Rule val signalDatabaseRule = SignalDatabaseMigrationRule(322)
+  @get:Rule val pirtchDatabaseRule = PirtchDatabaseMigrationRule(322)
 
-  private val db get() = signalDatabaseRule.database
+  private val db get() = pirtchDatabaseRule.database
 
   @Test
   fun migrate_remapsPackOrderToPositionsForInstalledPacks() {

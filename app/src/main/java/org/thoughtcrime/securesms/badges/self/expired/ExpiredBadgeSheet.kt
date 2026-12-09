@@ -9,10 +9,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
-import org.signal.core.models.badges.Badge
-import org.signal.core.ui.compose.BottomSheets
-import org.signal.core.ui.compose.LocalBottomSheetHostState
-import org.signal.core.ui.compose.theme.SignalTheme
+import org.pirtch.core.models.badges.Badge
+import org.pirtch.core.ui.compose.BottomSheets
+import org.pirtch.core.ui.compose.LocalBottomSheetHostState
+import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.thoughtcrime.securesms.components.settings.app.AppSettingsActivity
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository
 
@@ -28,7 +28,7 @@ fun ExpiredBadgeBottomSheet(
 ) {
   BottomSheets.BottomSheet(
     onDismissRequest = onDismissRequest,
-    containerColor = SignalTheme.colors.colorSurface1
+    containerColor = PirtchTheme.colors.colorSurface1
   ) {
     ExpiredBadgeSheetEntry(badge = badge)
   }

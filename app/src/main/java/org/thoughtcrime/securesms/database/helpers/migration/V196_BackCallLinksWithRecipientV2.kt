@@ -6,15 +6,15 @@
 package org.thoughtcrime.securesms.database.helpers.migration
 
 import android.app.Application
-import org.signal.core.database.SqlUtil
-import org.signal.core.util.logging.Log
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.database.SQLiteDatabase
 
 /**
  * Cleans up the call events table and restricts peer to non-null.
  */
 @Suppress("ClassName")
-object V196_BackCallLinksWithRecipientV2 : SignalDatabaseMigration {
+object V196_BackCallLinksWithRecipientV2 : PirtchDatabaseMigration {
 
   private val TAG = Log.tag(V196_BackCallLinksWithRecipientV2::class.java)
 

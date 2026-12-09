@@ -6,11 +6,11 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
-import org.signal.core.util.ByteSize
-import org.signal.core.util.PendingIntentFlags
-import org.signal.core.util.SafeForegroundService
-import org.signal.core.util.bytes
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.ByteSize
+import org.pirtch.core.util.PendingIntentFlags
+import org.pirtch.core.util.SafeForegroundService
+import org.pirtch.core.util.bytes
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.MainActivity
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.backup.RestoreState

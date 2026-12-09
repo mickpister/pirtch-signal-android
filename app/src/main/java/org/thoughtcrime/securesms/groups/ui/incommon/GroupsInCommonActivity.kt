@@ -11,11 +11,11 @@ import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.CollectActions
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.core.ui.viewModel
-import org.signal.core.util.getParcelableExtraCompat
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.CollectActions
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.core.ui.viewModel
+import org.pirtch.core.util.getParcelableExtraCompat
 import org.thoughtcrime.securesms.PassphraseRequiredActivity
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.dependencies.AppDependencies
@@ -54,7 +54,7 @@ class GroupsInCommonActivity : PassphraseRequiredActivity() {
 
       CollectActions(viewModel.actions) { action -> handleAction(action) }
 
-      SignalTheme {
+      PirtchTheme {
         GroupsInCommonScreen(
           state = state,
           onEvent = viewModel::onEvent

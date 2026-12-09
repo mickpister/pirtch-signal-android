@@ -1,7 +1,7 @@
 package org.thoughtcrime.securesms.migrations
 
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobs.BackfillDigestsForDataFileJob
@@ -23,7 +23,7 @@ internal class BackfillDigestsForDuplicatesMigrationJob(
   override fun isUiBlocking(): Boolean = false
 
   override fun performMigration() {
-    val jobs = SignalDatabase.attachments.getDataFilesWithMultipleValidAttachments()
+    val jobs = PirtchDatabase.attachments.getDataFilesWithMultipleValidAttachments()
       .map { BackfillDigestsForDataFileJob(it) }
 
     AppDependencies.jobManager.addAll(jobs)

@@ -8,7 +8,7 @@ import com.bumptech.glide.load.model.ModelLoaderFactory;
 import com.bumptech.glide.load.model.MultiModelLoaderFactory;
 
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
-import org.whispersystems.signalservice.api.SignalServiceMessageReceiver;
+import org.whispersystems.pirtchservice.api.PirtchServiceMessageReceiver;
 
 import java.io.InputStream;
 
@@ -17,9 +17,9 @@ import java.io.InputStream;
  */
 public final class StickerRemoteUriLoader implements ModelLoader<StickerRemoteUri, InputStream> {
 
-  private final SignalServiceMessageReceiver receiver;
+  private final PirtchServiceMessageReceiver receiver;
 
-  public StickerRemoteUriLoader(@NonNull SignalServiceMessageReceiver receiver) {
+  public StickerRemoteUriLoader(@NonNull PirtchServiceMessageReceiver receiver) {
     this.receiver = receiver;
   }
 
@@ -38,7 +38,7 @@ public final class StickerRemoteUriLoader implements ModelLoader<StickerRemoteUr
 
     @Override
     public @NonNull ModelLoader<StickerRemoteUri, InputStream> build(@NonNull MultiModelLoaderFactory multiFactory) {
-      return new StickerRemoteUriLoader(AppDependencies.getSignalServiceMessageReceiver());
+      return new StickerRemoteUriLoader(AppDependencies.getPirtchServiceMessageReceiver());
     }
 
     @Override

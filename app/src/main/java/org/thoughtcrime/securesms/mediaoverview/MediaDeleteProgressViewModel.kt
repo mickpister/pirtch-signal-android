@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.signal.core.util.concurrent.SignalDispatchers
+import org.pirtch.core.util.concurrent.PirtchDispatchers
 import org.thoughtcrime.securesms.database.MediaTable
 import org.thoughtcrime.securesms.jobs.MultiDeviceDeleteSyncJob
 import org.thoughtcrime.securesms.util.AttachmentUtil
@@ -40,7 +40,7 @@ class MediaDeleteProgressViewModel : ViewModel() {
     val snapshot = records.toList()
     _state.value = State(total = snapshot.size)
 
-    job = viewModelScope.launch(SignalDispatchers.IO) {
+    job = viewModelScope.launch(PirtchDispatchers.IO) {
       val deletedMessageRecords = AttachmentUtil.deleteAttachments(snapshot) { processed ->
         _state.update { it.copy(processed = processed) }
       }

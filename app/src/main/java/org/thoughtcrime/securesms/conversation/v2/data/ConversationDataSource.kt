@@ -6,17 +6,17 @@
 package org.thoughtcrime.securesms.conversation.v2.data
 
 import android.content.Context
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.logging.Log
-import org.signal.core.util.toInt
-import org.signal.paging.PagedDataSource
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.toInt
+import org.pirtch.paging.PagedDataSource
 import org.thoughtcrime.securesms.backup.v2.ArchiveRestoreProgress
 import org.thoughtcrime.securesms.backup.v2.BackupRestoreManager
 import org.thoughtcrime.securesms.conversation.ConversationData
 import org.thoughtcrime.securesms.conversation.ConversationMessage
 import org.thoughtcrime.securesms.conversation.ConversationMessage.ConversationMessageFactory
 import org.thoughtcrime.securesms.database.MessageTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InMemoryMessageRecord.RemovedContactHidden
 import org.thoughtcrime.securesms.database.model.InMemoryMessageRecord.UniversalExpireTimerUpdate
 import org.thoughtcrime.securesms.database.model.MessageRecord
@@ -68,7 +68,7 @@ class ConversationDataSource(
   val sharedContactMessages = SharedContactMessages()
 
   private val threadRecipient: Recipient by lazy {
-    SignalDatabase.threads.getRecipientForThreadId(threadId)!!
+    PirtchDatabase.threads.getRecipientForThreadId(threadId)!!
   }
 
   override fun size(): Int {
@@ -92,14 +92,14 @@ class ConversationDataSource(
       }
     }
 
-    return SignalDatabase.messages.getMessageCountForThread(threadId)
+    return PirtchDatabase.messages.getMessageCountForThread(threadId)
   }
 
   override fun load(start: Int, length: Int, totalSize: Int, cancellationSignal: PagedDataSource.CancellationSignal): List<ConversationElement> {
     val stopwatch = Stopwatch(title = "load($start, $length), thread $threadId", decimalPlaces = 2)
     var records: MutableList<MessageRecord> = ArrayList(length)
 
-    MessageTable.mmsReaderFor(SignalDatabase.messages.getConversation(threadId, start.toLong(), length.toLong(), filterCollapsed = true))
+    MessageTable.mmsReaderFor(PirtchDatabase.messages.getConversation(threadId, start.toLong(), length.toLong(), filterCollapsed = true))
       .use { reader ->
         reader.forEach { record ->
           if (cancellationSignal.isCanceled) {
@@ -173,7 +173,7 @@ class ConversationDataSource(
     }
 
     val stopwatch = Stopwatch(title = "load($key), thread $threadId", decimalPlaces = 2)
-    var record = SignalDatabase.messages.getMessageRecordOrNull(key.id)
+    var record = PirtchDatabase.messages.getMessageRecordOrNull(key.id)
 
     if ((record as? MmsMessageRecord)?.parentStoryId?.isGroupReply() == true) {
       return null

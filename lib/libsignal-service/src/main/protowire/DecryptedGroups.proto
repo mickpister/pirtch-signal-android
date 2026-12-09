@@ -5,9 +5,9 @@
  */
 syntax = "proto3";
 
-package signal;
+package pirtch;
 
-option java_package        = "org.signal.storageservice.storage.protos.groups.local";
+option java_package        = "org.pirtch.storageservice.storage.protos.groups.local";
 option java_multiple_files = true;
 
 import "Groups.proto";

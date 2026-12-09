@@ -35,7 +35,7 @@ class InputReadyState(
   val isAdmin: Boolean? = selfMemberLevel?.equals(GroupTable.MemberLevel.ADMINISTRATOR)
   val isRequestingMember: Boolean? = selfMemberLevel?.equals(GroupTable.MemberLevel.REQUESTING_MEMBER)
 
-  fun shouldShowInviteToSignal(): Boolean {
+  fun shouldShowInviteToPirtch(): Boolean {
     return !conversationRecipient.isPushGroup &&
       !conversationRecipient.isRegistered &&
       !conversationRecipient.isReleaseNotes
@@ -46,7 +46,7 @@ class InputReadyState(
       isRequestingMember == true ||
       (isAnnouncementGroup == true && isAdmin == false) ||
       conversationRecipient.isReleaseNotes ||
-      shouldShowInviteToSignal()
+      shouldShowInviteToPirtch()
   }
 
   override fun equals(other: Any?): Boolean {

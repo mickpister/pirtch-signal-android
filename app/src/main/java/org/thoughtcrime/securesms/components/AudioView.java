@@ -29,10 +29,10 @@ import com.airbnb.lottie.model.KeyPath;
 import com.airbnb.lottie.value.LottieValueCallback;
 import com.pnikosis.materialishprogress.ProgressWheel;
 
-import org.signal.core.util.eventbus.EventBus;
-import org.signal.core.util.eventbus.RestartableSubscription;
-import org.signal.core.util.eventbus.ThreadMode;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.eventbus.EventBus;
+import org.pirtch.core.util.eventbus.RestartableSubscription;
+import org.pirtch.core.util.eventbus.ThreadMode;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.attachments.DatabaseAttachment;
 import org.thoughtcrime.securesms.audio.AudioWaveForms;
@@ -40,7 +40,7 @@ import org.thoughtcrime.securesms.components.voice.VoiceNotePlaybackState;
 import org.thoughtcrime.securesms.database.AttachmentTable;
 import org.thoughtcrime.securesms.events.PartProgressEvent;
 import org.thoughtcrime.securesms.jobs.AttachmentBackfill;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.mms.AudioSlide;
 import org.thoughtcrime.securesms.mms.SlideClickListener;
 
@@ -251,7 +251,7 @@ public final class AudioView extends FrameLayout {
 
     this.audioSlide = audio;
 
-    if (SignalStore.internal().getShowArchiveStateHint() && audioSlide.asAttachment() instanceof DatabaseAttachment) {
+    if (PirtchStore.internal().getShowArchiveStateHint() && audioSlide.asAttachment() instanceof DatabaseAttachment) {
       DatabaseAttachment dbAttachment = (DatabaseAttachment) audioSlide.asAttachment();
       View mediaArchive = findViewById(R.id.thumbnail_media_archive);
       if (mediaArchive != null) {

@@ -7,18 +7,18 @@ import android.text.TextUtils;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.logging.Log;
-import org.signal.remoteconfig.RemoteConfig;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.remoteconfig.RemoteConfig;
 import org.signal.ringrtc.CallException;
 import org.signal.ringrtc.CallId;
 import org.signal.ringrtc.CallManager;
 import org.thoughtcrime.securesms.database.CallTable;
 import org.thoughtcrime.securesms.database.RecipientTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.events.CallParticipant;
 import org.thoughtcrime.securesms.events.WebRtcViewModel;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.notifications.DoNotDisturbUtil;
 import org.thoughtcrime.securesms.notifications.NotificationChannels;
 import org.thoughtcrime.securesms.recipients.Recipient;
@@ -28,9 +28,9 @@ import org.thoughtcrime.securesms.ringrtc.RemotePeer;
 import org.thoughtcrime.securesms.service.webrtc.state.CallSetupState;
 import org.thoughtcrime.securesms.service.webrtc.state.VideoState;
 import org.thoughtcrime.securesms.service.webrtc.state.WebRtcServiceState;
-import org.signal.core.util.AppForegroundObserver;
+import org.pirtch.core.util.AppForegroundObserver;
 import org.thoughtcrime.securesms.util.NetworkUtil;
-import org.thoughtcrime.securesms.webrtc.audio.SignalAudioManager;
+import org.thoughtcrime.securesms.webrtc.audio.PirtchAudioManager;
 import org.thoughtcrime.securesms.webrtc.locks.LockManager;
 import org.webrtc.PeerConnection;
 
@@ -168,7 +168,7 @@ public class IncomingCallActionProcessor extends DeviceAwareActionProcessor {
       webRtcInteractor.activateCall(activePeer.getId(), activePeer.getCallId().longValue(), answerWithVideo);
     }
 
-    boolean waitForBluetooth = currentState.getCallSetupState(activePeer).usesTelecom() && currentState.getLocalDeviceState().getActiveDevice() == SignalAudioManager.AudioDevice.BLUETOOTH;
+    boolean waitForBluetooth = currentState.getCallSetupState(activePeer).usesTelecom() && currentState.getLocalDeviceState().getActiveDevice() == PirtchAudioManager.AudioDevice.BLUETOOTH;
     webRtcInteractor.prepareAudioForAccept(waitForBluetooth);
 
     return currentState;
@@ -337,7 +337,7 @@ public class IncomingCallActionProcessor extends DeviceAwareActionProcessor {
 
     activePeer.localRinging();
 
-    SignalDatabase.calls().insertOneToOneCall(remotePeer.getCallId().longValue(),
+    PirtchDatabase.calls().insertOneToOneCall(remotePeer.getCallId().longValue(),
                                               System.currentTimeMillis(),
                                               remotePeer.getId(),
                                               currentState.getCallSetupState(activePeer).isRemoteVideoOffer() ? CallTable.Type.VIDEO_CALL : CallTable.Type.AUDIO_CALL,
@@ -386,7 +386,7 @@ public class IncomingCallActionProcessor extends DeviceAwareActionProcessor {
                                      .waitForAudio(true)
                                      .build();
 
-          webRtcInteractor.prepareAudioForAccept(currentState.getLocalDeviceState().getActiveDevice() == SignalAudioManager.AudioDevice.BLUETOOTH);
+          webRtcInteractor.prepareAudioForAccept(currentState.getLocalDeviceState().getActiveDevice() == PirtchAudioManager.AudioDevice.BLUETOOTH);
         }
       }
 
@@ -419,13 +419,13 @@ public class IncomingCallActionProcessor extends DeviceAwareActionProcessor {
       AppForegroundObserver.addListener(webRtcInteractor.getForegroundListener());
     }
 
-    boolean isCallNotificationsEnabled = SignalStore.settings().isCallNotificationsEnabled() && NotificationChannels.getInstance().areNotificationsEnabled();
+    boolean isCallNotificationsEnabled = PirtchStore.settings().isCallNotificationsEnabled() && NotificationChannels.getInstance().areNotificationsEnabled();
     if (isCallNotificationsEnabled) {
       Uri                         ringtone     = recipient.resolve().getCallRingtone();
       RecipientTable.VibrateState vibrateState = recipient.resolve().getCallVibrate();
 
       if (ringtone == null) {
-        ringtone = SignalStore.settings().getCallRingtone();
+        ringtone = PirtchStore.settings().getCallRingtone();
       }
 
       if (TextUtils.isEmpty(ringtone.toString())) {
@@ -433,7 +433,7 @@ public class IncomingCallActionProcessor extends DeviceAwareActionProcessor {
         ringtone = null;
       }
 
-      webRtcInteractor.startIncomingRinger(ringtone, vibrateState == RecipientTable.VibrateState.ENABLED || (vibrateState == RecipientTable.VibrateState.DEFAULT && SignalStore.settings().isCallVibrateEnabled()));
+      webRtcInteractor.startIncomingRinger(ringtone, vibrateState == RecipientTable.VibrateState.ENABLED || (vibrateState == RecipientTable.VibrateState.DEFAULT && PirtchStore.settings().isCallVibrateEnabled()));
     }
 
     CallSetupState callSetupState = currentState.getCallSetupState(activePeer);

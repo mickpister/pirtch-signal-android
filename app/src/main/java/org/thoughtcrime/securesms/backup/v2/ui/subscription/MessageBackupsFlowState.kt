@@ -6,17 +6,17 @@
 package org.thoughtcrime.securesms.backup.v2.ui.subscription
 
 import androidx.compose.runtime.Immutable
-import org.signal.core.models.AccountEntropyPool
-import org.signal.core.models.ServiceId
-import org.signal.core.util.billing.BillingResponseCode
+import org.pirtch.core.models.AccountEntropyPool
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.util.billing.BillingResponseCode
 import org.thoughtcrime.securesms.backup.v2.MessageBackupTier
 import org.thoughtcrime.securesms.components.settings.app.backups.remote.BackupKeySaveState
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 @Immutable
 data class MessageBackupsFlowState(
-  val selectedMessageBackupTier: MessageBackupTier? = SignalStore.backup.backupTier,
+  val selectedMessageBackupTier: MessageBackupTier? = PirtchStore.backup.backupTier,
   val currentMessageBackupTier: MessageBackupTier? = null,
   val allBackupTypes: List<MessageBackupsType> = emptyList(),
   val googlePlayApiAvailability: GooglePlayServicesAvailability = GooglePlayServicesAvailability.SUCCESS,
@@ -24,8 +24,8 @@ data class MessageBackupsFlowState(
   val inAppPayment: InAppPaymentTable.InAppPayment? = null,
   val startScreen: MessageBackupsStage,
   val stage: MessageBackupsStage = startScreen,
-  val accountEntropyPool: AccountEntropyPool = SignalStore.account.accountEntropyPool,
-  val aci: ServiceId.ACI = SignalStore.account.requireAci(),
+  val accountEntropyPool: AccountEntropyPool = PirtchStore.account.accountEntropyPool,
+  val aci: ServiceId.ACI = PirtchStore.account.requireAci(),
   val isPhoneNumberless: Boolean = false,
   val failure: Throwable? = null,
   val paymentReadyState: PaymentReadyState = PaymentReadyState.NOT_READY,

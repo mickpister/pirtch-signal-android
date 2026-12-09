@@ -27,23 +27,23 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.google.android.material.timepicker.MaterialTimePicker;
 import com.google.android.material.timepicker.TimeFormat;
 
-import org.signal.appsettings.routes.AppSettingsNavigationEvent;
-import org.signal.appsettings.routes.AppSettingsRoute;
-import org.signal.appsettings.routes.AppSettingsRouter;
-import org.signal.core.ui.permissions.Permissions;
-import org.signal.core.ui.util.StorageUtil;
-import org.signal.core.util.NoExternalStorageException;
-import org.signal.core.util.ThreadUtil;
-import org.signal.core.util.eventbus.EventBus;
-import org.signal.core.util.eventbus.ThreadMode;
-import org.signal.core.util.logging.Log;
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent;
+import org.pirtch.appsettings.routes.AppSettingsRoute;
+import org.pirtch.appsettings.routes.AppSettingsRouter;
+import org.pirtch.core.ui.permissions.Permissions;
+import org.pirtch.core.ui.util.StorageUtil;
+import org.pirtch.core.util.NoExternalStorageException;
+import org.pirtch.core.util.ThreadUtil;
+import org.pirtch.core.util.eventbus.EventBus;
+import org.pirtch.core.util.eventbus.ThreadMode;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.backup.BackupDialog;
 import org.thoughtcrime.securesms.backup.BackupEvent;
 import org.thoughtcrime.securesms.components.settings.app.AppSettingsRouterDelegateKt;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.jobs.LocalBackupJob;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.preferences.widgets.UpgradeLocalBackupCard;
 import org.thoughtcrime.securesms.service.LocalBackupListener;
 import org.thoughtcrime.securesms.util.BackupUtil;
@@ -224,11 +224,11 @@ public class BackupsPreferenceFragment extends Fragment {
       if (BackupUtil.isUserSelectionRequired(requireContext()) &&
           BackupUtil.canUserAccessBackupDirectory(requireContext()))
       {
-        Uri backupUri = Objects.requireNonNull(SignalStore.settings().getSignalBackupDirectory());
+        Uri backupUri = Objects.requireNonNull(PirtchStore.settings().getPirtchBackupDirectory());
 
         folder.setVisibility(View.VISIBLE);
         folderName.setText(StorageUtil.getDisplayPath(requireContext(), backupUri));
-      } else if (StorageUtil.canWriteInSignalStorageDir()) {
+      } else if (StorageUtil.canWriteInPirtchStorageDir()) {
         try {
           folder.setVisibility(View.VISIBLE);
           folderName.setText(StorageUtil.getOrCreateBackupDirectory().getPath());
@@ -248,7 +248,7 @@ public class BackupsPreferenceFragment extends Fragment {
   }
 
   private void setUpdateState() {
-    if (SignalStore.settings().isBackupEnabled() && Environment.Backups.isNewFormatSupportedForLocalBackup()) {
+    if (PirtchStore.settings().isBackupEnabled() && Environment.Backups.isNewFormatSupportedForLocalBackup()) {
       UpgradeLocalBackupCard.bind(upgradeCard, () -> {
         appSettingsRouter.getValue().onEvent(new AppSettingsNavigationEvent.NavigateToScreen(new AppSettingsRoute.BackupsRoute.Local(true)));
         return Unit.INSTANCE;
@@ -258,7 +258,7 @@ public class BackupsPreferenceFragment extends Fragment {
       upgradeCard.setVisibility(View.GONE);
     }
 
-    if (SignalStore.backup().getNewLocalBackupsEnabled()) {
+    if (PirtchStore.backup().getNewLocalBackupsEnabled()) {
       navigateBack();
     }
   }
@@ -277,7 +277,7 @@ public class BackupsPreferenceFragment extends Fragment {
 
   @RequiresApi(29)
   private void onToggleClickedApi29() {
-    if (!SignalStore.settings().isBackupEnabled()) {
+    if (!PirtchStore.settings().isBackupEnabled()) {
       BackupDialog.showChooseBackupLocationDialog(this, CHOOSE_BACKUPS_LOCATION_REQUEST_CODE);
     } else {
       BackupDialog.showDisableBackupDialog(requireContext(), this::setBackupsDisabled);
@@ -289,13 +289,13 @@ public class BackupsPreferenceFragment extends Fragment {
                .request(Manifest.permission.WRITE_EXTERNAL_STORAGE)
                .ifNecessary()
                .onAllGranted(() -> {
-                 if (!SignalStore.settings().isBackupEnabled()) {
+                 if (!PirtchStore.settings().isBackupEnabled()) {
                    BackupDialog.showEnableBackupDialog(requireContext(), null, null, this::setBackupsEnabled);
                  } else {
                    BackupDialog.showDisableBackupDialog(requireContext(), this::setBackupsDisabled);
                  }
                })
-               .withPermanentDenialDialog(getString(R.string.BackupsPreferenceFragment_signal_requires_external_storage_permission_in_order_to_create_backups))
+               .withPermanentDenialDialog(getString(R.string.BackupsPreferenceFragment_pirtch_requires_external_storage_permission_in_order_to_create_backups))
                .execute();
   }
 
@@ -317,16 +317,16 @@ public class BackupsPreferenceFragment extends Fragment {
     int timeFormat = DateFormat.is24HourFormat(requireContext()) ? TimeFormat.CLOCK_24H : TimeFormat.CLOCK_12H;
     final MaterialTimePicker timePickerFragment = new MaterialTimePicker.Builder()
         .setTimeFormat(timeFormat)
-        .setHour(SignalStore.settings().getBackupHour())
-        .setMinute(SignalStore.settings().getBackupMinute())
+        .setHour(PirtchStore.settings().getBackupHour())
+        .setMinute(PirtchStore.settings().getBackupMinute())
         .setTitleText(R.string.BackupsPreferenceFragment__set_backup_time)
         .build();
     timePickerFragment.addOnPositiveButtonClickListener(v -> {
       int hour = timePickerFragment.getHour();
       int minute = timePickerFragment.getMinute();
-      SignalStore.settings().setBackupSchedule(hour, minute);
+      PirtchStore.settings().setBackupSchedule(hour, minute);
       updateTimeLabel();
-      SignalStore.settings().setLocalBackupNextTime(0);
+      PirtchStore.settings().setLocalBackupNextTime(0);
       LocalBackupListener.schedule(requireContext());
     });
     timePickerFragment.show(getChildFragmentManager(), "TIME_PICKER");
@@ -340,21 +340,21 @@ public class BackupsPreferenceFragment extends Fragment {
                  Log.i(TAG, "Queuing backup...");
                  LocalBackupJob.enqueue(true);
                })
-               .withPermanentDenialDialog(getString(R.string.BackupsPreferenceFragment_signal_requires_external_storage_permission_in_order_to_create_backups))
+               .withPermanentDenialDialog(getString(R.string.BackupsPreferenceFragment_pirtch_requires_external_storage_permission_in_order_to_create_backups))
                .execute();
   }
 
   private void updateTimeLabel() {
-    final int backupHour   = SignalStore.settings().getBackupHour();
-    final int backupMinute = SignalStore.settings().getBackupMinute();
+    final int backupHour   = PirtchStore.settings().getBackupHour();
+    final int backupMinute = PirtchStore.settings().getBackupMinute();
     LocalTime time         = LocalTime.of(backupHour, backupMinute);
     timeLabel.setText(LocalTimeExtensionsKt.formatHours(time, requireContext()));
   }
 
   private void updateToggle() {
-    boolean userUnregistered          = SignalStore.account().isUnauthorizedReceived() || !SignalStore.account().isRegistered();
-    boolean clientDeprecated          = SignalStore.misc().isClientDeprecated();
-    boolean legacyLocalBackupsEnabled = SignalStore.settings().isBackupEnabled() && BackupUtil.canUserAccessBackupDirectory(AppDependencies.getApplication());
+    boolean userUnregistered          = PirtchStore.account().isUnauthorizedReceived() || !PirtchStore.account().isRegistered();
+    boolean clientDeprecated          = PirtchStore.misc().isClientDeprecated();
+    boolean legacyLocalBackupsEnabled = PirtchStore.settings().isBackupEnabled() && BackupUtil.canUserAccessBackupDirectory(AppDependencies.getApplication());
 
     toggle.setEnabled(legacyLocalBackupsEnabled || (!userUnregistered && !clientDeprecated));
   }

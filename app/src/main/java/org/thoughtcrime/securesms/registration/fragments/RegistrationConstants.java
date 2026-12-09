@@ -11,6 +11,6 @@ public final class RegistrationConstants {
   }
 
   public static final String TERMS_AND_CONDITIONS_URL = "https://signal.org/legal";
-  public static final String SIGNAL_CAPTCHA_SCHEME    = "signalcaptcha://";
+  public static final String PIRTCH_CAPTCHA_SCHEME    = "signalcaptcha://";
 
 }

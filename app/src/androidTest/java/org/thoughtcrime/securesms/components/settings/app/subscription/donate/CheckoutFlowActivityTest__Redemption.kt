@@ -17,19 +17,19 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.signal.core.database.deleteAll
-import org.signal.donations.InAppPaymentType
+import org.pirtch.core.database.deleteAll
+import org.pirtch.donations.InAppPaymentType
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.app.subscription.permits.DonationPermits
 import org.thoughtcrime.securesms.database.DonationReceiptTable
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.InAppPaymentReceiptRecord
 import org.thoughtcrime.securesms.testing.DisableAnimationsRule
 import org.thoughtcrime.securesms.testing.GooglePayTestRule
 import org.thoughtcrime.securesms.testing.InAppPaymentsRule
+import org.thoughtcrime.securesms.testing.PirtchActivityRule
 import org.thoughtcrime.securesms.testing.RxTestSchedulerRule
-import org.thoughtcrime.securesms.testing.SignalActivityRule
 import org.thoughtcrime.securesms.testing.actions.scrollToDescendant
 import org.thoughtcrime.securesms.testing.endpoints.MockEndpoints
 import org.thoughtcrime.securesms.testing.endpoints.registerStripeHappyPath
@@ -38,7 +38,7 @@ import org.thoughtcrime.securesms.testing.launchAndFlush
 
 /**
  * Milestone integration test: drives a Google Pay one-time donation through the entire lifecycle to
- * receipt redemption, exercising all three outer boundaries at once — the Signal-service websocket
+ * receipt redemption, exercising all three outer boundaries at once — the Pirtch-service websocket
  * responder (boost intent + receipt credential + redeem), the Stripe HTTP interceptor (payment
  * method + confirm + intent status), and the test zk server (real client-side credential validation).
  */
@@ -46,7 +46,7 @@ import org.thoughtcrime.securesms.testing.launchAndFlush
 @RunWith(AndroidJUnit4::class)
 class CheckoutFlowActivityTest__Redemption {
   @get:Rule
-  val harness = SignalActivityRule(othersCount = 10)
+  val harness = PirtchActivityRule(othersCount = 10)
 
   @get:Rule
   val iapRule = InAppPaymentsRule()
@@ -67,8 +67,8 @@ class CheckoutFlowActivityTest__Redemption {
 
   @Before
   fun setUp() {
-    SignalDatabase.inAppPayments.writableDatabase.deleteAll(InAppPaymentTable.TABLE_NAME)
-    SignalDatabase.donationReceipts.writableDatabase.deleteAll(DonationReceiptTable.TABLE_NAME)
+    PirtchDatabase.inAppPayments.writableDatabase.deleteAll(InAppPaymentTable.TABLE_NAME)
+    PirtchDatabase.donationReceipts.writableDatabase.deleteAll(DonationReceiptTable.TABLE_NAME)
     startJobLoopForTests()
     succeedDonationPermitAcquisition()
     MockEndpoints.responder.registerStripeHappyPath()
@@ -88,16 +88,16 @@ class CheckoutFlowActivityTest__Redemption {
     onView(allOf(withId(R.id.boost_1), isClickable())).perform(ViewActions.click())
     rxRule.defaultTestScheduler.triggerActions()
 
-    scrollToDescendant(R.id.recycler, withText(R.string.DonateToSignalFragment__continue), rxRule.defaultTestScheduler)
-    onView(withText(R.string.DonateToSignalFragment__continue)).perform(ViewActions.click())
+    scrollToDescendant(R.id.recycler, withText(R.string.DonateToPirtchFragment__continue), rxRule.defaultTestScheduler)
+    onView(withText(R.string.DonateToPirtchFragment__continue)).perform(ViewActions.click())
     rxRule.defaultTestScheduler.triggerActions()
 
     scenario.selectGooglePay(composeRule, rxRule.defaultTestScheduler, InAppPaymentType.ONE_TIME_DONATION)
 
     rxRule.defaultTestScheduler.flushUntil {
-      SignalDatabase.donationReceipts.getReceipts(InAppPaymentReceiptRecord.Type.ONE_TIME_DONATION).isNotEmpty()
+      PirtchDatabase.donationReceipts.getReceipts(InAppPaymentReceiptRecord.Type.ONE_TIME_DONATION).isNotEmpty()
     }
 
-    assertThat(SignalDatabase.donationReceipts.getReceipts(InAppPaymentReceiptRecord.Type.ONE_TIME_DONATION)).isNotEmpty()
+    assertThat(PirtchDatabase.donationReceipts.getReceipts(InAppPaymentReceiptRecord.Type.ONE_TIME_DONATION)).isNotEmpty()
   }
 }

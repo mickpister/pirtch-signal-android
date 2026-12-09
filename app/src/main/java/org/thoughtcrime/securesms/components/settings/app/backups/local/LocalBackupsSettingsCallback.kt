@@ -13,15 +13,15 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.fragment.app.FragmentActivity
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.appsettings.routes.navigateBack
-import org.signal.appsettings.routes.navigateTo
-import org.signal.core.ui.permissions.Permissions
-import org.signal.core.util.logging.Log
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.appsettings.routes.navigateTo
+import org.pirtch.core.ui.permissions.Permissions
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.jobs.LocalBackupJob.enqueueArchive
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.service.LocalBackupListener
 import org.thoughtcrime.securesms.util.BackupUtil
 import org.thoughtcrime.securesms.util.CommunicationActions
@@ -68,7 +68,7 @@ class DefaultLocalBackupsSettingsCallback(
   override fun onLaunchBackupLocationPickerClick() {
     try {
       Log.d(TAG, "Starting choose backup location dialog")
-      chooseBackupLocationLauncher.launch(SignalStore.settings.latestSignalBackupDirectory)
+      chooseBackupLocationLauncher.launch(PirtchStore.settings.latestPirtchBackupDirectory)
     } catch (_: ActivityNotFoundException) {
       Toast.makeText(activity, R.string.BackupDialog_no_file_picker_available, Toast.LENGTH_LONG).show()
     }
@@ -83,14 +83,14 @@ class DefaultLocalBackupsSettingsCallback(
 
     val picker = MaterialTimePicker.Builder()
       .setTimeFormat(timeFormat)
-      .setHour(SignalStore.settings.backupHour)
-      .setMinute(SignalStore.settings.backupMinute)
+      .setHour(PirtchStore.settings.backupHour)
+      .setMinute(PirtchStore.settings.backupMinute)
       .setTitleText(R.string.BackupsPreferenceFragment__set_backup_time)
       .build()
 
     picker.addOnPositiveButtonClickListener {
-      SignalStore.settings.setBackupSchedule(picker.hour, picker.minute)
-      SignalStore.settings.localBackupNextTime = 0
+      PirtchStore.settings.setBackupSchedule(picker.hour, picker.minute)
+      PirtchStore.settings.localBackupNextTime = 0
       LocalBackupListener.schedule(activity)
       viewModel.refreshSettingsState()
     }
@@ -113,7 +113,7 @@ class DefaultLocalBackupsSettingsCallback(
           enqueueArchive(false)
         }
         .withPermanentDenialDialog(
-          activity.getString(R.string.BackupsPreferenceFragment_signal_requires_external_storage_permission_in_order_to_create_backups)
+          activity.getString(R.string.BackupsPreferenceFragment_pirtch_requires_external_storage_permission_in_order_to_create_backups)
         )
         .execute()
     }
@@ -132,15 +132,15 @@ class DefaultLocalBackupsSettingsCallback(
           onLaunchBackupLocationPickerClick()
         }
         .withPermanentDenialDialog(
-          activity.getString(R.string.BackupsPreferenceFragment_signal_requires_external_storage_permission_in_order_to_create_backups)
+          activity.getString(R.string.BackupsPreferenceFragment_pirtch_requires_external_storage_permission_in_order_to_create_backups)
         )
         .execute()
     }
   }
 
   override fun onViewBackupKeyClick() {
-    if (SignalStore.account.isPhoneNumberless) {
-      parentEventEmitter.navigateTo(AppSettingsRoute.AccountRoute.SignalLoginDetails)
+    if (PirtchStore.account.isPhoneNumberless) {
+      parentEventEmitter.navigateTo(AppSettingsRoute.AccountRoute.PirtchLoginDetails)
     } else {
       parentEventEmitter.navigateTo(AppSettingsRoute.BackupsRoute.DisplayKey())
     }

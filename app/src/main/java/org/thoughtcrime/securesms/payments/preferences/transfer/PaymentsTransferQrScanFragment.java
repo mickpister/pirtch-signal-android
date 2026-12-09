@@ -11,10 +11,10 @@ import androidx.appcompat.widget.Toolbar;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
 
-import org.signal.core.ui.logging.LoggingFragment;
-import org.signal.core.util.concurrent.LifecycleDisposable;
-import org.signal.core.util.logging.Log;
-import org.signal.qr.QrScannerView;
+import org.pirtch.core.ui.logging.LoggingFragment;
+import org.pirtch.core.util.concurrent.LifecycleDisposable;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.qr.QrScannerView;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.payments.MobileCoinPublicAddress;
 import org.thoughtcrime.securesms.util.navigation.SafeNavigation;

@@ -55,19 +55,19 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewWrapper
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.SignalPreviewWrapper
-import org.signal.core.ui.compose.keyboard.LocalKeyboardSheetController
-import org.signal.core.ui.compose.navigationBarsCompat
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.glide.compose.GlideImage
-import org.signal.mediakeyboard.data.KeyboardSticker
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.PirtchPreviewWrapper
+import org.pirtch.core.ui.compose.keyboard.LocalKeyboardSheetController
+import org.pirtch.core.ui.compose.navigationBarsCompat
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.glide.compose.GlideImage
+import org.pirtch.mediakeyboard.data.KeyboardSticker
 import org.thoughtcrime.securesms.R
 import kotlin.coroutines.cancellation.CancellationException
-import org.signal.core.ui.R as CoreUiR
-import org.signal.mediakeyboard.R as MediaKeyboardR
+import org.pirtch.core.ui.R as CoreUiR
+import org.pirtch.mediakeyboard.R as MediaKeyboardR
 
 private const val PANEL_ALPHA = 0.6f
 
@@ -190,7 +190,7 @@ private fun StickerConfirmationPanel(
   Box(
     modifier = modifier
       .clip(PanelShape)
-      .background(SignalTheme.colors.colorSurface3.copy(alpha = if (Build.VERSION.SDK_INT >= 31) PANEL_ALPHA else UNBLURRED_PANEL_ALPHA))
+      .background(PirtchTheme.colors.colorSurface3.copy(alpha = if (Build.VERSION.SDK_INT >= 31) PANEL_ALPHA else UNBLURRED_PANEL_ALPHA))
       // Taken here so a touch on the panel never falls through to the keyboard behind it.
       .pointerInput(Unit) {}
       .windowInsetsPadding(WindowInsets.navigationBarsCompat.only(WindowInsetsSides.Bottom))
@@ -219,7 +219,7 @@ private fun StickerConfirmationPanel(
           .align(Alignment.CenterStart)
       ) {
         Icon(
-          imageVector = SignalIcons.ArrowStart.imageVector,
+          imageVector = PirtchIcons.ArrowStart.imageVector,
           contentDescription = stringResource(R.string.ChatStickerConfirmation__go_back)
         )
       }
@@ -244,7 +244,7 @@ private fun StickerConfirmationPanel(
           .align(Alignment.CenterEnd)
       ) {
         Icon(
-          imageVector = SignalIcons.SendFill.imageVector,
+          imageVector = PirtchIcons.SendFill.imageVector,
           contentDescription = stringResource(R.string.conversation_activity__send)
         )
       }
@@ -305,12 +305,12 @@ private fun StickerActionsPill(
     ) {
       if (sticker.isFavorite) {
         Icon(
-          imageVector = SignalIcons.FavoriteOff.imageVector,
+          imageVector = PirtchIcons.FavoriteOff.imageVector,
           contentDescription = stringResource(CoreUiR.string.StickerFavorites__remove_from_favorites)
         )
       } else {
         Icon(
-          imageVector = SignalIcons.Favorite.imageVector,
+          imageVector = PirtchIcons.Favorite.imageVector,
           contentDescription = stringResource(CoreUiR.string.StickerFavorites__add_to_favorites)
         )
       }
@@ -323,7 +323,7 @@ private fun StickerActionsPill(
         modifier = Modifier.size(ButtonSize)
       ) {
         Icon(
-          imageVector = SignalIcons.Transfer.imageVector,
+          imageVector = PirtchIcons.Transfer.imageVector,
           contentDescription = stringResource(MediaKeyboardR.string.MediaKeyboard__move_to_top)
         )
       }
@@ -335,7 +335,7 @@ private fun StickerActionsPill(
       modifier = Modifier.size(ButtonSize)
     ) {
       Icon(
-        imageVector = SignalIcons.StickerPack.imageVector,
+        imageVector = PirtchIcons.StickerPack.imageVector,
         contentDescription = stringResource(R.string.ChatStickerConfirmation__manage_pack)
       )
     }
@@ -369,7 +369,7 @@ private fun ReplyHeader(
   }
 }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @DayNightPreviews
 @Composable
 private fun StickerConfirmationPanelPreview() {
@@ -386,7 +386,7 @@ private fun StickerConfirmationPanelPreview() {
   )
 }
 
-@PreviewWrapper(SignalPreviewWrapper::class)
+@PreviewWrapper(PirtchPreviewWrapper::class)
 @DayNightPreviews
 @Composable
 private fun StickerConfirmationPanelReplyPreview() {

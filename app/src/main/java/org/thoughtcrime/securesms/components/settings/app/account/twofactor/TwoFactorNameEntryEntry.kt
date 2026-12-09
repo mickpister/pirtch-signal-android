@@ -9,15 +9,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import org.signal.appsettings.account.TwoFactorMethod
-import org.signal.appsettings.account.TwoFactorMethodNamed
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.appsettings.routes.PopUpTo
-import org.signal.appsettings.routes.navigateBack
-import org.signal.appsettings.twofactornameentry.TwoFactorNameEntryAction
-import org.signal.appsettings.twofactornameentry.TwoFactorNameEntryScreen
-import org.signal.core.ui.compose.CollectActions
+import org.pirtch.appsettings.account.TwoFactorMethod
+import org.pirtch.appsettings.account.TwoFactorMethodNamed
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.appsettings.routes.PopUpTo
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.appsettings.twofactornameentry.TwoFactorNameEntryAction
+import org.pirtch.appsettings.twofactornameentry.TwoFactorNameEntryScreen
+import org.pirtch.core.ui.compose.CollectActions
 
 /**
  * Names a second factor, either one that was just added ([methodId], [kind] and [createdAt]) or [renamedMethod]. Once

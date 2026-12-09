@@ -1,22 +1,22 @@
 package org.thoughtcrime.securesms.keyvalue
 
-import org.signal.archive.proto.BackupDebugInfo
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.archive.proto.BackupDebugInfo
+import org.pirtch.remoteconfig.RemoteConfig
+import org.pirtch.storage.keyvalue.KeyValueStore
+import org.pirtch.storage.keyvalue.PirtchStoreValueDelegate
+import org.pirtch.storage.keyvalue.PirtchStoreValues
+import org.pirtch.storage.keyvalue.booleanValue
+import org.pirtch.storage.keyvalue.integerValue
+import org.pirtch.storage.keyvalue.map
+import org.pirtch.storage.keyvalue.protoValue
+import org.pirtch.storage.keyvalue.withPrecondition
 import org.signal.ringrtc.CallManager.DataMode
-import org.signal.storage.keyvalue.KeyValueStore
-import org.signal.storage.keyvalue.SignalStoreValueDelegate
-import org.signal.storage.keyvalue.SignalStoreValues
-import org.signal.storage.keyvalue.booleanValue
-import org.signal.storage.keyvalue.integerValue
-import org.signal.storage.keyvalue.map
-import org.signal.storage.keyvalue.protoValue
-import org.signal.storage.keyvalue.withPrecondition
 import org.thoughtcrime.securesms.BuildConfig
 import org.thoughtcrime.securesms.database.model.IssuePriority
 import org.thoughtcrime.securesms.keyvalue.protos.IssueNotifyTimes
 import org.thoughtcrime.securesms.util.Environment.Calling.defaultSfuUrl
 
-class InternalValues internal constructor(store: KeyValueStore) : SignalStoreValues(store) {
+class InternalValues internal constructor(store: KeyValueStore) : PirtchStoreValues(store) {
   companion object {
     const val GV2_FORCE_INVITES: String = "internal.gv2.force_invites"
     const val GV2_IGNORE_P2P_CHANGES: String = "internal.gv2.ignore_p2p_changes"
@@ -113,16 +113,16 @@ class InternalValues internal constructor(store: KeyValueStore) : SignalStoreVal
    *
    *
    * The user must be an internal user and the setting must be one of the current set of internal servers otherwise
-   * the default SFU will be returned. This ensures that if the [BuildConfig.SIGNAL_SFU_INTERNAL_URLS] list changes,
+   * the default SFU will be returned. This ensures that if the [BuildConfig.PIRTCH_SFU_INTERNAL_URLS] list changes,
    * internal users cannot be left on old servers.
    */
   var groupCallingServer: String
     get() {
       var internalServer = if (RemoteConfig.internalUser) getString(CALLING_SERVER, defaultSfuUrl()) else null
-      if (internalServer != null && !listOf(*BuildConfig.SIGNAL_SFU_INTERNAL_URLS).contains(internalServer)) {
+      if (internalServer != null && !listOf(*BuildConfig.PIRTCH_SFU_INTERNAL_URLS).contains(internalServer)) {
         internalServer = null
       }
-      return internalServer ?: BuildConfig.SIGNAL_SFU_URL
+      return internalServer ?: BuildConfig.PIRTCH_SFU_URL
     }
     set(value) = putString(CALLING_SERVER, value)
 
@@ -251,11 +251,11 @@ class InternalValues internal constructor(store: KeyValueStore) : SignalStoreVal
   /** Enable ANR detector forcing a crash. */
   var anrDetectionCrashes by booleanValue(ANR_DETECTION_CRASH, true).falseForExternalUsers()
 
-  private fun <T> SignalStoreValueDelegate<T>.defaultForExternalUsers(): SignalStoreValueDelegate<T> {
+  private fun <T> PirtchStoreValueDelegate<T>.defaultForExternalUsers(): PirtchStoreValueDelegate<T> {
     return this.withPrecondition { RemoteConfig.internalUser }
   }
 
-  private fun SignalStoreValueDelegate<Boolean>.falseForExternalUsers(): SignalStoreValueDelegate<Boolean> {
+  private fun PirtchStoreValueDelegate<Boolean>.falseForExternalUsers(): PirtchStoreValueDelegate<Boolean> {
     return this.map { actualValue -> RemoteConfig.internalUser && actualValue }
   }
 }

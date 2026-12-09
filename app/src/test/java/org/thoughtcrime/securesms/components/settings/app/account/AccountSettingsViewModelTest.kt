@@ -33,24 +33,24 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.signal.appsettings.account.AccountSettingsAction
-import org.signal.appsettings.account.AccountSettingsEvent
-import org.signal.appsettings.account.AccountSettingsState
-import org.signal.appsettings.account.AccountSettingsState.Dialog
-import org.signal.appsettings.account.AccountSettingsState.LoadState
-import org.signal.appsettings.account.TwoFactorMethod
-import org.signal.appsettings.account.TwoFactorMethodNamed
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.AppSettingsRoute
-import org.signal.core.models.MasterKey
+import org.pirtch.appsettings.account.AccountSettingsAction
+import org.pirtch.appsettings.account.AccountSettingsEvent
+import org.pirtch.appsettings.account.AccountSettingsState
+import org.pirtch.appsettings.account.AccountSettingsState.Dialog
+import org.pirtch.appsettings.account.AccountSettingsState.LoadState
+import org.pirtch.appsettings.account.TwoFactorMethod
+import org.pirtch.appsettings.account.TwoFactorMethodNamed
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.AppSettingsRoute
+import org.pirtch.core.models.MasterKey
+import org.pirtch.network.service.TwoFactorMethodService
 import org.signal.libsignal.net.MfaKeyKind
 import org.signal.libsignal.net.RequestResult
-import org.signal.network.service.TwoFactorMethodService
 import org.thoughtcrime.securesms.lock.v2.PinKeyboardType
 import org.thoughtcrime.securesms.testing.CoroutineDispatcherRule
 import java.io.IOException
 import java.time.Instant
-import org.signal.network.service.TwoFactorMethodService.TwoFactorMethod as ServiceTwoFactorMethod
+import org.pirtch.network.service.TwoFactorMethodService.TwoFactorMethod as ServiceTwoFactorMethod
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AccountSettingsViewModelTest {
@@ -320,25 +320,25 @@ class AccountSettingsViewModelTest {
   }
 
   @Test
-  fun `the Signal Login section is left out when the account has a phone number`() = runTest(testDispatcher) {
+  fun `the Pirtch Login section is left out when the account has a phone number`() = runTest(testDispatcher) {
     val viewModel = createViewModel()
 
     assertThat(viewModel.state.value.isPhoneNumberless).isFalse()
-    assertThat(viewModel.state.value.signalLogin).isNull()
+    assertThat(viewModel.state.value.pirtchLogin).isNull()
   }
 
   @Test
-  fun `the Signal Login section is filled in when the account is phone-numberless`() = runTest(testDispatcher) {
+  fun `the Pirtch Login section is filled in when the account is phone-numberless`() = runTest(testDispatcher) {
     every { repository.isPhoneNumberless() } returns true
     coEvery { twoFactorMethodService.getMethods(any()) } returns methods(TOTP_APP, PASSKEY)
 
     val viewModel = createViewModel()
 
     assertThat(viewModel.state.value.isPhoneNumberless).isTrue()
-    assertThat(viewModel.state.value.signalLogin!!.twoFactorMethods).containsExactly(TOTP_APP, PASSKEY)
-    assertThat(viewModel.state.value.signalLogin?.loadState).isEqualTo(LoadState.LOADED)
-    assertThat(viewModel.state.value.signalLogin?.maxTotpApps).isEqualTo(2)
-    assertThat(viewModel.state.value.signalLogin?.maxTwoFactorMethods).isEqualTo(10)
+    assertThat(viewModel.state.value.pirtchLogin!!.twoFactorMethods).containsExactly(TOTP_APP, PASSKEY)
+    assertThat(viewModel.state.value.pirtchLogin?.loadState).isEqualTo(LoadState.LOADED)
+    assertThat(viewModel.state.value.pirtchLogin?.maxTotpApps).isEqualTo(2)
+    assertThat(viewModel.state.value.pirtchLogin?.maxTwoFactorMethods).isEqualTo(10)
   }
 
   /** An empty list says nothing on its own, so the screen leans on the load state to know we haven't heard back yet. */
@@ -349,8 +349,8 @@ class AccountSettingsViewModelTest {
 
     val viewModel = createViewModel()
 
-    assertThat(viewModel.state.value.signalLogin?.loadState).isEqualTo(LoadState.LOADING)
-    assertThat(viewModel.state.value.signalLogin!!.twoFactorMethods).isEmpty()
+    assertThat(viewModel.state.value.pirtchLogin?.loadState).isEqualTo(LoadState.LOADING)
+    assertThat(viewModel.state.value.pirtchLogin!!.twoFactorMethods).isEmpty()
   }
 
   /** An account we couldn't ask about is not an account with no second factors. */
@@ -361,8 +361,8 @@ class AccountSettingsViewModelTest {
 
     val viewModel = createViewModel()
 
-    assertThat(viewModel.state.value.signalLogin?.loadState).isEqualTo(LoadState.NETWORK_FAILURE)
-    assertThat(viewModel.state.value.signalLogin!!.twoFactorMethods).isEmpty()
+    assertThat(viewModel.state.value.pirtchLogin?.loadState).isEqualTo(LoadState.NETWORK_FAILURE)
+    assertThat(viewModel.state.value.pirtchLogin!!.twoFactorMethods).isEmpty()
   }
 
   @Test
@@ -374,7 +374,7 @@ class AccountSettingsViewModelTest {
     coEvery { twoFactorMethodService.getMethods(any()) } returns methods(TOTP_APP)
     viewModel.onEvent(AccountSettingsEvent.ScreenResumed)
 
-    assertThat(viewModel.state.value.signalLogin!!.twoFactorMethods).containsExactly(TOTP_APP)
+    assertThat(viewModel.state.value.pirtchLogin!!.twoFactorMethods).containsExactly(TOTP_APP)
   }
 
   @Test
@@ -623,7 +623,7 @@ class AccountSettingsViewModelTest {
     coEvery { twoFactorMethodService.getMethods(any()) } returns methods()
     viewModel.onEvent(AccountSettingsEvent.RemoveMethodConfirmed(TOTP_APP))
 
-    assertThat(viewModel.state.value.signalLogin!!.twoFactorMethods).isEmpty()
+    assertThat(viewModel.state.value.pirtchLogin!!.twoFactorMethods).isEmpty()
   }
 
   @Test
@@ -639,7 +639,7 @@ class AccountSettingsViewModelTest {
     viewModel.onEvent(AccountSettingsEvent.RemoveMethodConfirmed(TOTP_APP))
 
     assertThat(viewModel.state.value.snackbar).isEqualTo(AccountSettingsState.Snackbar.MethodRemovalFailed(TwoFactorMethod.Kind.AUTHENTICATOR_APP))
-    assertThat(viewModel.state.value.signalLogin!!.twoFactorMethods).containsExactly(TOTP_APP)
+    assertThat(viewModel.state.value.pirtchLogin!!.twoFactorMethods).containsExactly(TOTP_APP)
   }
 
   @Test
@@ -663,19 +663,19 @@ class AccountSettingsViewModelTest {
 
     viewModel.onEvent(AccountSettingsEvent.AccountAndRecoveryClicked)
 
-    assertThat(actions.last()).isEqualTo(AccountSettingsAction.AuthenticateToViewSignalLoginDetails)
+    assertThat(actions.last()).isEqualTo(AccountSettingsAction.AuthenticateToViewPirtchLoginDetails)
   }
 
   @Test
-  fun `SignalLoginDetailsAuthenticated opens the Signal Login details screen`() = runTest(testDispatcher) {
+  fun `PirtchLoginDetailsAuthenticated opens the Pirtch Login details screen`() = runTest(testDispatcher) {
     every { repository.isPhoneNumberless() } returns true
 
     val viewModel = createViewModel()
     val actions = collectActions(viewModel.actions)
 
-    viewModel.onEvent(AccountSettingsEvent.SignalLoginDetailsAuthenticated)
+    viewModel.onEvent(AccountSettingsEvent.PirtchLoginDetailsAuthenticated)
 
-    assertThat(navigationEvents.last()).isEqualTo(AppSettingsNavigationEvent.NavigateToScreen(AppSettingsRoute.AccountRoute.SignalLoginDetails))
+    assertThat(navigationEvents.last()).isEqualTo(AppSettingsNavigationEvent.NavigateToScreen(AppSettingsRoute.AccountRoute.PirtchLoginDetails))
   }
 
   @Test

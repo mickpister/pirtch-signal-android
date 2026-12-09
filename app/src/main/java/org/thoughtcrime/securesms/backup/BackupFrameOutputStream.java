@@ -7,11 +7,11 @@ package org.thoughtcrime.securesms.backup;
 
 import androidx.annotation.NonNull;
 
-import org.signal.core.util.Conversions;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.Conversions;
+import org.pirtch.core.util.logging.Log;
 import org.signal.libsignal.protocol.kdf.HKDF;
 import org.signal.libsignal.protocol.util.ByteUtil;
-import org.signal.core.models.database.AttachmentId;
+import org.pirtch.core.models.database.AttachmentId;
 import org.thoughtcrime.securesms.backup.proto.Attachment;
 import org.thoughtcrime.securesms.backup.proto.Avatar;
 import org.thoughtcrime.securesms.backup.proto.BackupFrame;
@@ -21,7 +21,7 @@ import org.thoughtcrime.securesms.backup.proto.KeyValue;
 import org.thoughtcrime.securesms.backup.proto.SharedPreference;
 import org.thoughtcrime.securesms.backup.proto.SqlStatement;
 import org.thoughtcrime.securesms.backup.proto.Sticker;
-import org.signal.core.util.Util;
+import org.pirtch.core.util.Util;
 
 import java.io.IOException;
 import java.io.InputStream;

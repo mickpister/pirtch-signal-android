@@ -5,11 +5,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.signal.core.ui.compose.ComposeFragment
-import org.signal.core.ui.viewModel
+import org.pirtch.core.ui.compose.ComposeFragment
+import org.pirtch.core.ui.viewModel
 import org.thoughtcrime.securesms.backup.v2.ui.subscription.MessageBackupsKeyRecordMode
 import org.thoughtcrime.securesms.backup.v2.ui.subscription.MessageBackupsKeyRecordScreen
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 /**
  * Fragment which displays the backup key to the user after users forget it.
@@ -23,7 +23,7 @@ class ForgotBackupKeyFragment : ComposeFragment() {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     MessageBackupsKeyRecordScreen(
-      backupKey = SignalStore.account.accountEntropyPool.displayValue,
+      backupKey = PirtchStore.account.accountEntropyPool.displayValue,
       keySaveState = state.keySaveState,
       backupKeyCredentialManagerHandler = viewModel,
       mode = remember {

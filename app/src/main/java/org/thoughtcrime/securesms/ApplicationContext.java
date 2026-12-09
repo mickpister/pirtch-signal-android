@@ -33,34 +33,34 @@ import com.google.android.play.core.splitcompat.SplitCompat;
 
 import net.zetetic.database.Logger;
 
-import org.conscrypt.ConscryptSignal;
+import org.conscrypt.ConscryptPirtch;
 import org.signal.aesgcmprovider.AesGcmProvider;
-import org.signal.core.models.storage.KeepMessagesDuration;
-import org.signal.core.util.AppForegroundObserver;
-import org.signal.core.util.DeviceProperties;
-import org.signal.core.util.DiskUtil;
-import org.signal.core.util.MemoryTracker;
-import org.signal.core.util.PartAuthorityUris;
-import org.signal.core.util.PlayServicesUtil;
-import org.signal.core.util.Util;
-import org.signal.core.util.concurrent.AnrDetector;
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.crypto.AttachmentSecretProvider;
-import org.signal.core.util.logging.AndroidLogger;
-import org.signal.core.util.logging.Log;
-import org.signal.core.util.logging.Scrubber;
-import org.signal.core.util.tracing.Tracer;
-import org.signal.emoji.EmojiSource;
-import org.signal.emoji.JumboEmoji;
-import org.signal.glide.SignalGlideCodecs;
+import org.pirtch.core.models.storage.KeepMessagesDuration;
+import org.pirtch.core.util.AppForegroundObserver;
+import org.pirtch.core.util.DeviceProperties;
+import org.pirtch.core.util.DiskUtil;
+import org.pirtch.core.util.MemoryTracker;
+import org.pirtch.core.util.PartAuthorityUris;
+import org.pirtch.core.util.PlayServicesUtil;
+import org.pirtch.core.util.Util;
+import org.pirtch.core.util.concurrent.AnrDetector;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.crypto.AttachmentSecretProvider;
+import org.pirtch.core.util.logging.AndroidLogger;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.core.util.logging.Scrubber;
+import org.pirtch.core.util.tracing.Tracer;
+import org.pirtch.emoji.EmojiSource;
+import org.pirtch.emoji.JumboEmoji;
+import org.pirtch.glide.PirtchGlideCodecs;
 import org.signal.libsignal.net.ChatServiceException;
 import org.signal.libsignal.protocol.logging.SignalProtocolLoggerProvider;
-import org.signal.registration.RegistrationDependencies;
-import org.signal.remoteconfig.RemoteConfig;
+import org.pirtch.registration.RegistrationDependencies;
+import org.pirtch.remoteconfig.RemoteConfig;
 import org.signal.ringrtc.CallManager;
-import org.signal.storage.database.DatabaseSecretProvider;
-import org.signal.storage.database.SqlCipherLibraryLoader;
-import org.signal.storage.keyvalue.PlainTextKeyValueStore;
+import org.pirtch.storage.database.DatabaseSecretProvider;
+import org.pirtch.storage.database.SqlCipherLibraryLoader;
+import org.pirtch.storage.keyvalue.PlainTextKeyValueStore;
 import org.thoughtcrime.securesms.apkupdate.ApkUpdateRefreshListener;
 import org.thoughtcrime.securesms.avatar.AvatarPickerStorage;
 import org.thoughtcrime.securesms.backup.v2.BackupRepository;
@@ -71,12 +71,12 @@ import org.thoughtcrime.securesms.contacts.index.ContactIndexRepository;
 import org.thoughtcrime.securesms.conversation.drafts.DraftBlobs;
 import org.thoughtcrime.securesms.crypto.AppAttachmentSecretStore;
 import org.thoughtcrime.securesms.database.LogDatabase;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.dependencies.AppRemoteConfigDependencies;
 import org.thoughtcrime.securesms.dependencies.ApplicationDependencyProvider;
 import org.thoughtcrime.securesms.gcm.FcmFetchManager;
-import org.thoughtcrime.securesms.glide.SignalGlideComponents;
+import org.thoughtcrime.securesms.glide.PirtchGlideComponents;
 import org.thoughtcrime.securesms.jobmanager.impl.SealedSenderConstraint;
 import org.thoughtcrime.securesms.jobs.AccountConsistencyWorkerJob;
 import org.thoughtcrime.securesms.jobs.BackupRefreshJob;
@@ -106,14 +106,14 @@ import org.thoughtcrime.securesms.jobs.RetrieveProfileJob;
 import org.thoughtcrime.securesms.jobs.RetrieveRemoteAnnouncementsJob;
 import org.thoughtcrime.securesms.jobs.StorageSyncJob;
 import org.thoughtcrime.securesms.jobs.StoryOnboardingDownloadJob;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
-import org.thoughtcrime.securesms.logging.CustomSignalProtocolLogger;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
+import org.thoughtcrime.securesms.logging.CustomPirtchProtocolLogger;
 import org.thoughtcrime.securesms.logging.PersistentLogger;
 import org.thoughtcrime.securesms.logsubmit.SubmitDebugLogActivity;
 import org.thoughtcrime.securesms.messageprocessingalarm.RoutineMessageFetchReceiver;
 import org.thoughtcrime.securesms.messages.IncomingMessageObserver;
 import org.thoughtcrime.securesms.migrations.ApplicationMigrations;
-import org.thoughtcrime.securesms.mms.SignalGlideModule;
+import org.thoughtcrime.securesms.mms.PirtchGlideModule;
 import org.thoughtcrime.securesms.preferences.EditProxyActivity;
 import org.thoughtcrime.securesms.ratelimit.RateLimitUtil;
 import org.thoughtcrime.securesms.recipients.Recipient;
@@ -138,12 +138,12 @@ import org.thoughtcrime.securesms.util.BatterySnapshotTracker;
 import org.thoughtcrime.securesms.util.DynamicTheme;
 import org.thoughtcrime.securesms.util.Environment;
 import org.thoughtcrime.securesms.util.ProcessExitReasonTracker;
-import org.thoughtcrime.securesms.util.SignalLocalMetrics;
-import org.thoughtcrime.securesms.util.SignalUncaughtExceptionHandler;
+import org.thoughtcrime.securesms.util.PirtchLocalMetrics;
+import org.thoughtcrime.securesms.util.PirtchUncaughtExceptionHandler;
 import org.thoughtcrime.securesms.util.SqlCipherLogTarget;
 import org.thoughtcrime.securesms.util.VersionTracker;
-import org.signal.locale.AppLocale;
-import org.whispersystems.signalservice.api.websocket.SignalWebSocket;
+import org.pirtch.locale.AppLocale;
+import org.whispersystems.pirtchservice.api.websocket.PirtchWebSocket;
 
 import java.io.InterruptedIOException;
 import java.net.SocketException;
@@ -182,7 +182,7 @@ public class ApplicationContext extends Application implements AppForegroundObse
 
     Tracer.getInstance().start("Application#onCreate()");
     AppStartup.getInstance().onApplicationCreate();
-    SignalLocalMetrics.ColdStart.start();
+    PirtchLocalMetrics.ColdStart.start();
 
     long startTime = System.currentTimeMillis();
 
@@ -190,12 +190,12 @@ public class ApplicationContext extends Application implements AppForegroundObse
 
     AppStartup.getInstance().addBlocking("sqlcipher-init", () -> {
                 SqlCipherLibraryLoader.load();
-                SignalDatabase.init(this,
+                PirtchDatabase.init(this,
                                     DatabaseSecretProvider.getOrCreateDatabaseSecret(this),
                                     AttachmentSecretProvider.getInstance(this, AppAttachmentSecretStore.INSTANCE).getOrCreateAttachmentSecret());
                 Logger.setTarget(SqlCipherLogTarget.INSTANCE);
               })
-              .addBlocking("signal-store", () -> SignalStore.init(this))
+              .addBlocking("pirtch-store", () -> PirtchStore.init(this))
               .addBlocking("logging", () -> {
                 initializeLogging();
                 Log.i(TAG, "onCreate()");
@@ -206,7 +206,7 @@ public class ApplicationContext extends Application implements AppForegroundObse
               .addBlocking("anr-detector", this::startAnrDetector)
               .addBlocking("crash-handling", this::initializeCrashHandling)
               .addBlocking("rx-init", this::initializeRx)
-              .addBlocking("scrubber", () -> Scrubber.setIdentifierHmacKeyProvider(() -> SignalStore.svr().getMasterKey().deriveLoggingKey()))
+              .addBlocking("scrubber", () -> Scrubber.setIdentifierHmacKeyProvider(() -> PirtchStore.svr().getMasterKey().deriveLoggingKey()))
               .addBlocking("first-launch", this::initializeFirstEverAppLaunch)
               .addBlocking("app-migrations", this::initializeApplicationMigrations)
               .addBlocking("lifecycle-observer", () -> AppForegroundObserver.addListener(this))
@@ -218,15 +218,15 @@ public class ApplicationContext extends Application implements AppForegroundObse
               .addBlocking("message-retriever", this::initializeMessageRetrieval)
               .addBlocking("dynamic-theme", () -> DynamicTheme.setDefaultDayNightMode(this))
               .addBlocking("proxy-init", () -> {
-                if (SignalStore.proxy().isProxyEnabled()) {
+                if (PirtchStore.proxy().isProxyEnabled()) {
                   Log.w(TAG, "Proxy detected. Enabling Conscrypt.setUseEngineSocketByDefault()");
-                  ConscryptSignal.setUseEngineSocketByDefault(true);
+                  ConscryptPirtch.setUseEngineSocketByDefault(true);
                 }
               })
               .addBlocking("blob-provider", this::initializeBlobProvider)
               .addBlocking("remote-config", RemoteConfig::init)
               .addBlocking("ring-rtc", this::initializeRingRtc)
-              .addBlocking("glide", () -> SignalGlideModule.setRegisterGlideComponents(new SignalGlideComponents()))
+              .addBlocking("glide", () -> PirtchGlideModule.setRegisterGlideComponents(new PirtchGlideComponents()))
               .addBlocking("tracer", this::initializeTracer)
               .addNonBlocking(() -> OkHttp.INSTANCE.initialize(this))
               .addNonBlocking(() -> RegistrationUtil.maybeMarkRegistrationComplete())
@@ -284,7 +284,7 @@ public class ApplicationContext extends Application implements AppForegroundObse
               .execute();
 
     Log.d(TAG, "onCreate() took " + (System.currentTimeMillis() - startTime) + " ms");
-    SignalLocalMetrics.ColdStart.onApplicationCreateFinished();
+    PirtchLocalMetrics.ColdStart.onApplicationCreateFinished();
     Tracer.getInstance().end("Application#onCreate()");
   }
 
@@ -302,9 +302,9 @@ public class ApplicationContext extends Application implements AppForegroundObse
     FcmFetchManager.onForeground(this);
     startAnrDetector();
 
-    SignalExecutors.BOUNDED.execute(AppDependencies::getSignalCallManager);
+    PirtchExecutors.BOUNDED.execute(AppDependencies::getPirtchCallManager);
 
-    SignalExecutors.BOUNDED.execute(() -> {
+    PirtchExecutors.BOUNDED.execute(() -> {
       SealedSenderConstraint.refreshAndRotateIfNeeded();
       BackupRefreshJob.enqueueIfNecessary();
       InAppPaymentAuthCheckJob.enqueueIfNeeded();
@@ -318,14 +318,14 @@ public class ApplicationContext extends Application implements AppForegroundObse
       MemoryTracker.start();
       BackupSubscriptionCheckJob.enqueueIfAble();
       CheckKeyTransparencyJob.enqueueIfNecessary(true, false);
-      AppDependencies.getAuthWebSocket().registerKeepAliveToken(SignalWebSocket.FOREGROUND_KEEPALIVE);
-      AppDependencies.getUnauthWebSocket().registerKeepAliveToken(SignalWebSocket.FOREGROUND_KEEPALIVE);
+      AppDependencies.getAuthWebSocket().registerKeepAliveToken(PirtchWebSocket.FOREGROUND_KEEPALIVE);
+      AppDependencies.getUnauthWebSocket().registerKeepAliveToken(PirtchWebSocket.FOREGROUND_KEEPALIVE);
 
-      if (SignalStore.storageService().getNeedsSyncOnForeground()) {
+      if (PirtchStore.storageService().getNeedsSyncOnForeground()) {
         AppDependencies.getJobManager().add(StorageSyncJob.forRemoteChange());
       }
 
-      long lastForegroundTime = SignalStore.misc().getLastForegroundTime();
+      long lastForegroundTime = PirtchStore.misc().getLastForegroundTime();
       long currentTime        = System.currentTimeMillis();
       long timeDiff           = currentTime - lastForegroundTime;
 
@@ -333,7 +333,7 @@ public class ApplicationContext extends Application implements AppForegroundObse
         Log.w(TAG, "Time travel! The system clock has moved backwards. (currentTime: " + currentTime + " ms, lastForegroundTime: " + lastForegroundTime + " ms, diff: " + timeDiff + " ms)", true);
       }
 
-      SignalStore.misc().setLastForegroundTime(currentTime);
+      PirtchStore.misc().setLastForegroundTime(currentTime);
     });
 
     Log.d(TAG, "onStart() took " + (System.currentTimeMillis() - startTime) + " ms");
@@ -348,14 +348,14 @@ public class ApplicationContext extends Application implements AppForegroundObse
     AppDependencies.getFrameRateTracker().stop();
     AppDependencies.getShakeToReport().disable();
     AppDependencies.getDeadlockDetector().stop();
-    AppDependencies.getAuthWebSocket().removeKeepAliveToken(SignalWebSocket.FOREGROUND_KEEPALIVE);
-    AppDependencies.getUnauthWebSocket().removeKeepAliveToken(SignalWebSocket.FOREGROUND_KEEPALIVE);
+    AppDependencies.getAuthWebSocket().removeKeepAliveToken(PirtchWebSocket.FOREGROUND_KEEPALIVE);
+    AppDependencies.getUnauthWebSocket().removeKeepAliveToken(PirtchWebSocket.FOREGROUND_KEEPALIVE);
     MemoryTracker.stop();
     AnrDetector.stop();
   }
 
   public void checkBuildExpiration() {
-    if (Util.getTimeUntilBuildExpiry(SignalStore.misc().getEstimatedServerTime()) <= 0 && !SignalStore.misc().isClientDeprecated()) {
+    if (Util.getTimeUntilBuildExpiry(PirtchStore.misc().getEstimatedServerTime()) <= 0 && !PirtchStore.misc().isClientDeprecated()) {
       Log.w(TAG, "Build potentially expired! Enqueing job to check.", true);
       AppDependencies.getJobManager().add(new BuildExpirationConfirmationJob());
     }
@@ -363,7 +363,7 @@ public class ApplicationContext extends Application implements AppForegroundObse
 
   public void checkFreeDiskSpace() {
     long availableBytes = DiskUtil.getAvailableSpace(getApplicationContext()).getBytes();
-    SignalStore.backup().setSpaceAvailableOnDiskBytes(availableBytes);
+    PirtchStore.backup().setSpaceAvailableOnDiskBytes(availableBytes);
   }
 
   /**
@@ -371,7 +371,7 @@ public class ApplicationContext extends Application implements AppForegroundObse
    * This is so we can capture ANR's that happen on boot before the foreground event.
    */
   private void startAnrDetector() {
-    AnrDetector.start(TimeUnit.SECONDS.toMillis(5), () -> RemoteConfig.internalUser() && SignalStore.internal().getAnrDetectionCrashes(), (dumps) -> {
+    AnrDetector.start(TimeUnit.SECONDS.toMillis(5), () -> RemoteConfig.internalUser() && PirtchStore.internal().getAnrDetectionCrashes(), (dumps) -> {
       LogDatabase.getInstance(this).anrs().save(System.currentTimeMillis(), dumps);
       return Unit.INSTANCE;
     });
@@ -386,7 +386,7 @@ public class ApplicationContext extends Application implements AppForegroundObse
       throw new ProviderInitializationException();
     }
 
-    int conscryptPosition = Security.insertProviderAt(ConscryptSignal.newProvider(), 2);
+    int conscryptPosition = Security.insertProviderAt(ConscryptPirtch.newProvider(), 2);
     Log.i(TAG, "Installed Conscrypt provider: " + conscryptPosition);
 
     if (conscryptPosition < 0) {
@@ -398,10 +398,10 @@ public class ApplicationContext extends Application implements AppForegroundObse
   protected void initializeLogging() {
     Log.initialize(RemoteConfig::internalUser, AndroidLogger.INSTANCE, PersistentLogger.getInstance(this));
 
-    SignalProtocolLoggerProvider.setProvider(new CustomSignalProtocolLogger());
+    SignalProtocolLoggerProvider.setProvider(new CustomPirtchProtocolLogger());
     SignalProtocolLoggerProvider.initializeLogging(BuildConfig.LIBSIGNAL_LOG_LEVEL);
 
-    SignalExecutors.UNBOUNDED.execute(() -> {
+    PirtchExecutors.UNBOUNDED.execute(() -> {
       Log.blockUntilAllWritesFinished();
       LogDatabase.getInstance(this).logs().trimToSize();
       LogDatabase.getInstance(this).crashes().trimToSize();
@@ -410,13 +410,13 @@ public class ApplicationContext extends Application implements AppForegroundObse
 
   private void initializeCrashHandling() {
     final Thread.UncaughtExceptionHandler originalHandler = Thread.getDefaultUncaughtExceptionHandler();
-    Thread.setDefaultUncaughtExceptionHandler(new SignalUncaughtExceptionHandler(originalHandler));
+    Thread.setDefaultUncaughtExceptionHandler(new PirtchUncaughtExceptionHandler(originalHandler));
   }
 
   private void initializeRx() {
     RxDogTag.install();
-    RxJavaPlugins.setInitIoSchedulerHandler(schedulerSupplier -> Schedulers.from(SignalExecutors.UNBOUNDED, true, false));
-    RxJavaPlugins.setInitComputationSchedulerHandler(schedulerSupplier -> Schedulers.from(SignalExecutors.BOUNDED, true, false));
+    RxJavaPlugins.setInitIoSchedulerHandler(schedulerSupplier -> Schedulers.from(PirtchExecutors.UNBOUNDED, true, false));
+    RxJavaPlugins.setInitComputationSchedulerHandler(schedulerSupplier -> Schedulers.from(PirtchExecutors.BOUNDED, true, false));
     RxJavaPlugins.setErrorHandler(e -> {
       boolean wasWrapped = false;
       while ((e instanceof UndeliverableException || e instanceof AssertionError || e instanceof OnErrorNotImplementedException) && e.getCause() != null) {
@@ -444,7 +444,7 @@ public class ApplicationContext extends Application implements AppForegroundObse
   }
 
   public void initializeMessageRetrieval() {
-    SignalExecutors.UNBOUNDED.execute(AppDependencies::startNetwork);
+    PirtchExecutors.UNBOUNDED.execute(AppDependencies::startNetwork);
   }
 
   @VisibleForTesting
@@ -488,20 +488,20 @@ public class ApplicationContext extends Application implements AppForegroundObse
   }
 
   private void initializeFirstEverAppLaunch() {
-    if (SignalStore.misc().getFirstInstallVersion() == -1) {
-      if (!SignalDatabase.databaseFileExists(this) || VersionTracker.getDaysSinceFirstInstalled(this) < 365) {
+    if (PirtchStore.misc().getFirstInstallVersion() == -1) {
+      if (!PirtchDatabase.databaseFileExists(this) || VersionTracker.getDaysSinceFirstInstalled(this) < 365) {
         Log.i(TAG, "First ever app launch!");
         AppInitialization.onFirstEverAppLaunch(this);
       }
 
       Log.i(TAG, "Setting first install version to " + BuildConfig.CANONICAL_VERSION_CODE);
-      SignalStore.misc().setFirstInstallVersion(BuildConfig.CANONICAL_VERSION_CODE);
-    } else if (!SignalStore.settings().getPassphraseDisabled() && VersionTracker.getDaysSinceFirstInstalled(this) < 90) {
+      PirtchStore.misc().setFirstInstallVersion(BuildConfig.CANONICAL_VERSION_CODE);
+    } else if (!PirtchStore.settings().getPassphraseDisabled() && VersionTracker.getDaysSinceFirstInstalled(this) < 90) {
       Log.i(TAG, "Detected a new install that doesn't have passphrases disabled -- assuming bad initialization.");
       AppInitialization.onRepairFirstEverAppLaunch(this);
-    } else if (!SignalStore.settings().getPassphraseDisabled() && VersionTracker.getDaysSinceFirstInstalled(this) < 912) {
+    } else if (!PirtchStore.settings().getPassphraseDisabled() && VersionTracker.getDaysSinceFirstInstalled(this) < 912) {
       Log.i(TAG, "Detected a not-recent install that doesn't have passphrases disabled -- disabling now.");
-      SignalStore.settings().setPassphraseDisabled(true);
+      PirtchStore.settings().setPassphraseDisabled(true);
     }
   }
 
@@ -512,33 +512,33 @@ public class ApplicationContext extends Application implements AppForegroundObse
   }
 
   private void initializeFcmCheck() {
-    if (!SignalStore.account().isRegistered()) {
+    if (!PirtchStore.account().isRegistered()) {
       return;
     }
 
     PlayServicesUtil.PlayServicesStatus playServicesStatus = PlayServicesUtil.getPlayServicesStatus(this);
 
-    if (playServicesStatus == PlayServicesUtil.PlayServicesStatus.SUCCESS && !SignalStore.account().isFcmEnabled()) {
+    if (playServicesStatus == PlayServicesUtil.PlayServicesStatus.SUCCESS && !PirtchStore.account().isFcmEnabled()) {
       Log.w(TAG, "Play Services are newly-available. Enabling FCM and updating server.");
-      SignalStore.account().setFcmEnabled(true);
+      PirtchStore.account().setFcmEnabled(true);
       AppDependencies.getJobManager().startChain(new FcmRefreshJob())
                                       .then(new RefreshAttributesJob())
                                       .enqueue();
       AppDependencies.resetNetwork();
       AppDependencies.startNetwork();
       IncomingMessageObserver.stopForegroundService(this);
-    } else if (playServicesStatus == PlayServicesUtil.PlayServicesStatus.MISSING && SignalStore.account().isFcmEnabled()) {
+    } else if (playServicesStatus == PlayServicesUtil.PlayServicesStatus.MISSING && PirtchStore.account().isFcmEnabled()) {
       Log.w(TAG, "Play Services are no longer available. Attempting to get an FCM token anyway.");
       AppDependencies.getJobManager().add(new FcmRefreshJob());
-    } else if (playServicesStatus == PlayServicesUtil.PlayServicesStatus.MISSING && (System.currentTimeMillis() - SignalStore.misc().getLastMissingPlayServicesFcmVerificationTime()) > TimeUnit.DAYS.toMillis(3)) {
+    } else if (playServicesStatus == PlayServicesUtil.PlayServicesStatus.MISSING && (System.currentTimeMillis() - PirtchStore.misc().getLastMissingPlayServicesFcmVerificationTime()) > TimeUnit.DAYS.toMillis(3)) {
       Log.i(TAG, "Play Services are unavailable, but it's been long enough that we should check and see if we can get an FCM token anyway.");
       AppDependencies.getJobManager().add(new FcmRefreshJob());
-    } else if (SignalStore.account().isFcmEnabled()) {
-      long lastSetTime = SignalStore.account().getFcmTokenLastSetTime();
+    } else if (PirtchStore.account().isFcmEnabled()) {
+      long lastSetTime = PirtchStore.account().getFcmTokenLastSetTime();
       long nextSetTime = lastSetTime + TimeUnit.HOURS.toMillis(6);
       long now         = System.currentTimeMillis();
 
-      if (SignalStore.account().getFcmToken() == null || nextSetTime <= now || lastSetTime > now) {
+      if (PirtchStore.account().getFcmToken() == null || nextSetTime <= now || lastSetTime > now) {
         Log.i(TAG, "Time for routine FCM token refresh.");
         AppDependencies.getJobManager().add(new FcmRefreshJob());
       }
@@ -564,7 +564,7 @@ public class ApplicationContext extends Application implements AppForegroundObse
   }
 
   private void initializeTrimThreadsByDateManager() {
-    KeepMessagesDuration keepMessagesDuration = SignalStore.settings().getKeepMessagesDuration();
+    KeepMessagesDuration keepMessagesDuration = PirtchStore.settings().getKeepMessagesDuration();
     if (keepMessagesDuration != KeepMessagesDuration.FOREVER) {
       AppDependencies.getTrimThreadsByDateManager().scheduleIfNecessary();
     }
@@ -609,7 +609,7 @@ public class ApplicationContext extends Application implements AppForegroundObse
 
   @WorkerThread
   private void initializeCircumvention() {
-    if (AppDependencies.getSignalServiceNetworkAccess().isCensored()) {
+    if (AppDependencies.getPirtchServiceNetworkAccess().isCensored()) {
       try {
         ProviderInstaller.installIfNeeded(ApplicationContext.this);
       } catch (Throwable t) {
@@ -619,14 +619,14 @@ public class ApplicationContext extends Application implements AppForegroundObse
   }
 
   private void ensureProfileUploaded() {
-    if (SignalStore.account().isRegistered() && !SignalStore.registration().hasUploadedProfile() && !Recipient.self().getProfileName().isEmpty() && SignalStore.account().isPrimaryDevice()) {
+    if (PirtchStore.account().isRegistered() && !PirtchStore.registration().hasUploadedProfile() && !Recipient.self().getProfileName().isEmpty() && PirtchStore.account().isPrimaryDevice()) {
       Log.w(TAG, "User has a profile, but has not uploaded one. Uploading now.");
       AppDependencies.getJobManager().add(new ProfileUploadJob());
     }
   }
 
   private void executePendingContactSync() {
-    if (SignalStore.misc().getNeedsFullContactSync()) {
+    if (PirtchStore.misc().getNeedsFullContactSync()) {
       AppDependencies.getJobManager().add(new MultiDeviceContactUpdateJob(true));
     }
   }
@@ -649,12 +649,12 @@ public class ApplicationContext extends Application implements AppForegroundObse
   @VisibleForTesting
   @WorkerThread
   protected void initializeCleanup() {
-    int deleted = SignalDatabase.attachments().deleteAbandonedPreuploadedAttachments();
+    int deleted = PirtchDatabase.attachments().deleteAbandonedPreuploadedAttachments();
     Log.i(TAG, "Deleted " + deleted + " abandoned attachments.");
   }
 
   private void initializeGlideCodecs() {
-    SignalGlideCodecs.setLogProvider(new org.signal.glide.Log.Provider() {
+    PirtchGlideCodecs.setLogProvider(new org.pirtch.glide.Log.Provider() {
       @Override
       public void v(@NonNull String tag, @NonNull String message) {
         Log.v(tag, message);

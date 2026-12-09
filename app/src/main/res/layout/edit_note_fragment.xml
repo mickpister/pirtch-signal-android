@@ -10,12 +10,12 @@
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/edit_note_fragment_toolbar"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/signal_m3_toolbar_height"
-        android:minHeight="@dimen/signal_m3_toolbar_height"
+        android:layout_height="@dimen/pirtch_m3_toolbar_height"
+        android:minHeight="@dimen/pirtch_m3_toolbar_height"
         app:layout_constraintTop_toTopOf="parent"
         app:navigationIcon="@drawable/symbol_arrow_start_24"
         app:title="@string/CreatePaymentFragment__add_note"
-        app:titleTextAppearance="@style/Signal.Text.TitleLarge" />
+        app:titleTextAppearance="@style/Pirtch.Text.TitleLarge" />
 
     <org.thoughtcrime.securesms.components.emoji.EmojiEditText
         android:id="@+id/edit_note_fragment_edit_text"
@@ -35,7 +35,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="end"
         android:paddingHorizontal="16dp"
-        android:textColor="@color/signal_text_secondary"
+        android:textColor="@color/pirtch_text_secondary"
         tools:text="40/40"
         tools:visibility="visible" />
 

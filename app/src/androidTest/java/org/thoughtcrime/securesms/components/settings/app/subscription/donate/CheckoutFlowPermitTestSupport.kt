@@ -23,10 +23,10 @@ import androidx.test.espresso.matcher.ViewMatchers.withText
 import io.mockk.every
 import io.mockk.mockkObject
 import io.reactivex.rxjava3.schedulers.TestScheduler
-import org.signal.donations.InAppPaymentType
+import org.pirtch.donations.InAppPaymentType
+import org.pirtch.network.rest.RestStatusCodeError
 import org.signal.libsignal.net.RequestResult
-import org.signal.network.rest.RestStatusCodeError
-import org.thoughtcrime.securesms.SignalInstrumentationApplicationContext
+import org.thoughtcrime.securesms.PirtchInstrumentationApplicationContext
 import org.thoughtcrime.securesms.components.settings.app.subscription.GooglePayComponent
 import org.thoughtcrime.securesms.components.settings.app.subscription.InAppPaymentsRepository
 import org.thoughtcrime.securesms.components.settings.app.subscription.donate.gateway.GatewaySelectorBottomSheet
@@ -77,7 +77,7 @@ fun startJobLoopForTests() {
   )
   AppDependencies.jobManager.flush()
 
-  (AppDependencies.application as SignalInstrumentationApplicationContext).beginJobLoopForTests()
+  (AppDependencies.application as PirtchInstrumentationApplicationContext).beginJobLoopForTests()
 }
 
 /**
@@ -89,7 +89,7 @@ fun startJobLoopForTests() {
  * the checkout, which runs `launchGooglePay` -> `provideGatewayRequestForGooglePay` on [scheduler]; only then
  * does the checkout's subscriber consume a [GooglePayComponent.googlePayResultPublisher] emission
  * (`consumeGatewayRequestForGooglePay` returns null until then, and the publisher is a hot PublishSubject that
- * drops earlier emissions). So we [flushUntil] the sheet has dismissed — a real signal that the click was
+ * drops earlier emissions). So we [flushUntil] the sheet has dismissed — a real pirtch that the click was
  * fully processed — before dispatching the result, rather than pumping a fixed number of times and racing.
  */
 fun ActivityScenario<CheckoutFlowActivity>.selectGooglePay(

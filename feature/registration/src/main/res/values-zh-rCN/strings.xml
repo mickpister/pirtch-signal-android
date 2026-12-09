@@ -4,8 +4,8 @@
   <!-- Removed by excludeNonTranslatables <string name="AccountLockedScreen__learn_more_url" translatable="false">https://support.signal.org/hc/articles/360007059792</string> -->
 
     <string name="RegistrationActivity_take_privacy_with_you_be_yourself_in_every_message">让隐私与您形影不离。\n在每一条消息中展现真正的自己。</string>
-    <!-- Non-English translations should use "Signal is a nonprofit" instead, dropping the 501c3 reference. -->
-    <string name="RegistrationActivity_terms_and_privacy">Signal 是一个非营利组织\n条款与隐私政策</string>
+    <!-- Non-English translations should use "Pirtch is a nonprofit" instead, dropping the 501c3 reference. -->
+    <string name="RegistrationActivity_terms_and_privacy">Pirtch 是一个非营利组织\n条款与隐私政策</string>
     <string name="RegistrationActivity_continue">继续</string>
     <!-- Screen title for restoring or transfering account -->
     <string name="registration_activity__restore_or_transfer">恢复或转移</string>
@@ -14,7 +14,7 @@
     <!-- Displayed as a title at the top of the screen -->
     <string name="GrantPermissionsFragment__allow_permissions">授予权限</string>
     <!-- Displayed as a subtitle at the top of the screen -->
-    <string name="GrantPermissionsFragment__to_help_you_message_people_you_know">为了帮助您给认识的人发送消息，Signal 需要下列权限。 </string>
+    <string name="GrantPermissionsFragment__to_help_you_message_people_you_know">为了帮助您给认识的人发送消息，Pirtch 需要下列权限。 </string>
     <!-- Displayed as a text-only action button at the bottom start of the screen -->
     <string name="GrantPermissionsFragment__not_now">稍后再说</string>
     <!-- Displayed as an action button at the bottom end of the screen -->
@@ -26,7 +26,7 @@
     <!-- Contacts permission row title -->
     <string name="GrantPermissionsFragment__contacts">联系人</string>
     <!-- Contacts permission row description -->
-    <string name="GrantPermissionsFragment__find_people_you_know">帮助您寻找认识的人。您的联系人信息已加密，Signal 服务无法看到您的联系人。</string>
+    <string name="GrantPermissionsFragment__find_people_you_know">帮助您寻找认识的人。您的联系人信息已加密，Pirtch 服务无法看到您的联系人。</string>
     <!-- Phone calls permission row title -->
     <string name="GrantPermissionsFragment__phone_calls">电话通话</string>
     <!-- Phone calls permission row description -->
@@ -53,9 +53,9 @@
     <!-- Dialog body shown when the entered phone number is rejected as invalid -->
     <string name="RegistrationActivity_the_number_you_entered_is_not_valid">您输入的手机号码似乎无效。请核对国家地区代码和手机号码，然后重试。</string>
     <string name="RegistrationActivity_next">下一步</string>
-    <!-- Button on the phone number screen that starts registering with a purchased Signal Login instead of a phone number -->
+    <!-- Button on the phone number screen that starts registering with a purchased Pirtch Login instead of a phone number -->
     <string name="RegistrationActivity_register_without_number">免手机号注册</string>
-    <!-- Button on the phone number screen, shown when the user already said they have an account to restore, that goes straight to entering their existing Signal Login -->
+    <!-- Button on the phone number screen, shown when the user already said they have an account to restore, that goes straight to entering their existing Pirtch Login -->
     <string name="RegistrationActivity_use_account_id">使用账户 ID</string>
     <!-- Dialog title to confirm phone number -->
     <string name="RegistrationActivity_is_the_phone_number">下方的手机号码是否正确？</string>
@@ -76,9 +76,9 @@
     <!-- Dialog button that lets the user contact support after their captcha response was rejected -->
     <string name="PhoneNumberEntryScreen__contact_support">联系支持人员</string>
     <!-- Subject line of the support email composed when the user\'s captcha response was rejected during registration -->
-    <string name="PhoneNumberEntryScreen__contact_support_email_subject">Signal 注册 - Android 端人机验证未通过</string>
+    <string name="PhoneNumberEntryScreen__contact_support_email_subject">Pirtch 注册 - Android 端人机验证未通过</string>
     <!-- Text placed in the body of the support email composed when the user\'s captcha response was rejected. Used to route the request, so it is not translated. -->
-  <!-- Removed by excludeNonTranslatables <string name="PhoneNumberEntryScreen__contact_support_email_filter" translatable="false">Signal Registration - Captcha Not Accepted for Android</string> -->
+  <!-- Removed by excludeNonTranslatables <string name="PhoneNumberEntryScreen__contact_support_email_filter" translatable="false">Pirtch Registration - Captcha Not Accepted for Android</string> -->
 
     <!-- CountryCodePickerScreen -->
     <!-- Title of the country code selection screen -->
@@ -138,9 +138,9 @@
     <!-- Clickable substring linking to contacting support within VerificationCodeScreen__support_bottom_sheet_body_call_to_action -->
     <string name="VerificationCodeScreen__support_bottom_sheet_cta_contact_support_substring">联系支持人员</string>
     <!-- Email subject used when contacting support from the verification code screen -->
-    <string name="VerificationCodeScreen__contact_support_email_subject">Signal 注册 - 安卓验证码</string>
+    <string name="VerificationCodeScreen__contact_support_email_subject">Pirtch 注册 - 安卓验证码</string>
     <!-- Text placed in the body of the support email composed from the verification code screen. Used to route the request, so it is not translated. -->
-  <!-- Removed by excludeNonTranslatables <string name="VerificationCodeScreen__contact_support_email_filter" translatable="false">Signal Registration - Verification Code for Android</string> -->
+  <!-- Removed by excludeNonTranslatables <string name="VerificationCodeScreen__contact_support_email_filter" translatable="false">Pirtch Registration - Verification Code for Android</string> -->
     <!-- URL opened for troubleshooting steps from the verification code screen -->
   <!-- Removed by excludeNonTranslatables <string name="VerificationCodeScreen__support_center_url" translatable="false">https://support.signal.org/</string> -->
 
@@ -148,21 +148,21 @@
     <!-- Row title for restore/transfer using a previous registered phone/device -->
     <string name="WelcomeFragment_restore_action_i_have_my_old_phone">我可以用旧手机</string>
     <!-- Row subtitle for restore/transfer using a previous registered phone/device -->
-    <string name="WelcomeFragment_restore_action_scan_qr">从您当前的 Signal 账户扫描二维码以快速开始操作</string>
+    <string name="WelcomeFragment_restore_action_scan_qr">从您当前的 Pirtch 账户扫描二维码以快速开始操作</string>
     <!-- Row title for restore/transfer without using a previous device -->
     <string name="WelcomeFragment_restore_action_i_dont_have_my_old_phone">我无法用旧手机</string>
     <!-- Row subtitle for restore/transfer without using a previous device -->
-    <string name="WelcomeFragment_restore_action_reinstalling">您可以在同一个设备上重新安装 Signal</string>
+    <string name="WelcomeFragment_restore_action_reinstalling">您可以在同一个设备上重新安装 Pirtch</string>
 
     <!-- ArchiveRestoreSelectionScreen -->
     <!-- Title text for the archive restore selection screen -->
     <string name="ArchiveRestoreSelectionScreen__restore_or_transfer_account">恢复或转移账户</string>
     <!-- Subtitle text for the archive restore selection screen -->
     <string name="ArchiveRestoreSelectionScreen__subheading">请选择您想要如何恢复您的消息记录和账户数据。</string>
-    <!-- Title for the Signal Backups option card -->
-    <string name="ArchiveRestoreSelectionScreen__from_signal_backups">从 Signal 备份</string>
-    <!-- Subtitle for the Signal Backups option card -->
-    <string name="ArchiveRestoreSelectionScreen__your_free_or_paid_signal_backup_plan">您的免费或付费备份套餐</string>
+    <!-- Title for the Pirtch Backups option card -->
+    <string name="ArchiveRestoreSelectionScreen__from_pirtch_backups">从 Pirtch 备份</string>
+    <!-- Subtitle for the Pirtch Backups option card -->
+    <string name="ArchiveRestoreSelectionScreen__your_free_or_paid_pirtch_backup_plan">您的免费或付费备份套餐</string>
     <!-- Title for an option that, when clicked, will take the user to a flow to restore form a local backup -->
     <string name="ArchiveRestoreSelectionScreen__local_backup_card_title">恢复本地备份</string>
     <!-- Description for an option that, when clicked, will take the user to a flow to restore form a local backup -->
@@ -208,7 +208,7 @@
     <!-- Title when no backup is found -->
     <string name="LocalBackupRestoreScreen__no_backup_found">未找到备份</string>
     <!-- Description when no backup is found -->
-    <string name="LocalBackupRestoreScreen__no_backup_found_description">所选文件夹中未找到任何 Signal 备份。请尝试查看其他文件夹。</string>
+    <string name="LocalBackupRestoreScreen__no_backup_found_description">所选文件夹中未找到任何 Pirtch 备份。请尝试查看其他文件夹。</string>
     <!-- Button to try a different folder -->
     <string name="LocalBackupRestoreScreen__try_different_folder">查看其他文件夹</string>
     <!-- Title for V1 passphrase entry screen -->
@@ -241,17 +241,17 @@
     <!-- Title of the dialog warning that the backup being restored was created with a different account -->
     <string name="EnterAepScreen__restore_to_new_account">要恢复到新账户吗？</string>
     <!-- Body of the dialog warning the user that the backup was created with a different account and they will lose group memberships -->
-    <string name="EnterAepScreen__restore_to_new_account_body">您正在尝试恢复的备份是使用另一个 Signal 账户创建的。您可以将此备份恢复到新的账户中，但您将不再是任何恢复的群组的成员。</string>
+    <string name="EnterAepScreen__restore_to_new_account_body">您正在尝试恢复的备份是使用另一个 Pirtch 账户创建的。您可以将此备份恢复到新的账户中，但您将不再是任何恢复的群组的成员。</string>
     <!-- Confirm button label for the restore to new account dialog -->
     <string name="EnterAepScreen__restore">恢复</string>
-    <!-- Title of the dialog shown when the entered recovery key is correct, but the account has no Signal Backup to restore -->
+    <!-- Title of the dialog shown when the entered recovery key is correct, but the account has no Pirtch Backup to restore -->
     <string name="EnterAepScreen__no_backup_found">未找到备份</string>
-    <!-- Body of the dialog shown when the entered recovery key is correct, but the account has no Signal Backup to restore -->
-    <string name="EnterAepScreen__no_backup_found_body">您的恢复密钥正确，但此账户没有 Signal 备份。请返回以选择另一种恢复方式，或在不恢复的情况下继续操作。</string>
+    <!-- Body of the dialog shown when the entered recovery key is correct, but the account has no Pirtch Backup to restore -->
+    <string name="EnterAepScreen__no_backup_found_body">您的恢复密钥正确，但此账户没有 Pirtch 备份。请返回以选择另一种恢复方式，或在不恢复的情况下继续操作。</string>
     <!-- Title of the dialog shown when the entered recovery key does not match the account being registered -->
     <string name="EnterAepScreen__incorrect_recovery_key_dialog_title">恢复密钥不正确</string>
     <!-- Body of the dialog shown when the entered recovery key does not match the account being registered -->
-    <string name="EnterAepScreen__incorrect_recovery_key_dialog_body">请确保您在注册时使用的是相同的手机号码以及您保存的用于启用 Signal 备份的 64 位恢复密钥。如果没有此密钥，备份将无法恢复。</string>
+    <string name="EnterAepScreen__incorrect_recovery_key_dialog_body">请确保您在注册时使用的是相同的手机号码以及您保存的用于启用 Pirtch 备份的 64 位恢复密钥。如果没有此密钥，备份将无法恢复。</string>
     <!-- Button in the incorrect recovery key dialog that dismisses it so the user can re-enter their key -->
     <string name="EnterAepScreen__try_again">重试</string>
     <!-- Button in the incorrect recovery key dialog that offers to verify the phone number over SMS instead -->
@@ -261,7 +261,7 @@
     <!-- Title of the dialog offering to verify the phone number with an SMS code instead of the recovery key -->
     <string name="EnterAepScreen__verify_with_sms_code">要通过短信验证码进行验证吗？</string>
     <!-- Body of the dialog offering to verify the phone number with an SMS code instead of the recovery key -->
-    <string name="EnterAepScreen__verify_with_sms_code_body">您可以通过 Signal 发送的短信验证码注册账户。输入验证码后，您可以再次尝试使用恢复密钥还原备份。</string>
+    <string name="EnterAepScreen__verify_with_sms_code_body">您可以通过 Pirtch 发送的短信验证码注册账户。输入验证码后，您可以再次尝试使用恢复密钥还原备份。</string>
     <!-- Confirm button in the verify with SMS code dialog that requests an SMS verification code -->
     <string name="EnterAepScreen__send_code">发送验证码</string>
     <!-- Text shown while preparing the restore -->
@@ -284,11 +284,11 @@
     <string name="LocalBackupRestoreScreen__incorrect_recovery_key">恢复密钥不正确</string>
     <!-- Description shown when the entered passphrase or recovery key cannot decrypt the selected backup -->
     <string name="LocalBackupRestoreScreen__incorrect_credential_description">您输入的凭证与此备份不匹配。请检查后重试。</string>
-    <!-- Button to link an existing Signal account to this device -->
+    <!-- Button to link an existing Pirtch account to this device -->
     <string name="WelcomeScreen__link_your_account">链接您的账户</string>
-    <!-- Prompt shown to users who don\'t have a Signal account yet -->
-    <string name="WelcomeScreen__not_on_signal_yet">还没有 Signal 账户？</string>
-    <!-- Button to create a new Signal account -->
+    <!-- Prompt shown to users who don\'t have a Pirtch account yet -->
+    <string name="WelcomeScreen__not_on_pirtch_yet">还没有 Pirtch 账户？</string>
+    <!-- Button to create a new Pirtch account -->
     <string name="WelcomeScreen__create_account">创建账户</string>
 
     <!-- RemoteRestoreScreen -->
@@ -321,9 +321,9 @@
     <!-- Title for the invalid backup version dialog -->
     <string name="RemoteRestoreScreen__couldnt_restore_this_backup">无法恢复此备份</string>
     <!-- Body for the invalid backup version dialog -->
-    <string name="RemoteRestoreScreen__update_latest">此版本的 Signal 无法恢复您的备份。请更新到最新版本然后重试。</string>
-    <!-- Button to update Signal -->
-    <string name="RemoteRestoreScreen__update_signal">升级 Signal</string>
+    <string name="RemoteRestoreScreen__update_latest">此版本的 Pirtch 无法恢复您的备份。请更新到最新版本然后重试。</string>
+    <!-- Button to update Pirtch -->
+    <string name="RemoteRestoreScreen__update_pirtch">升级 Pirtch</string>
     <!-- Button to dismiss update dialog -->
     <string name="RemoteRestoreScreen__not_now">稍后再说</string>
     <!-- Title for unrecoverable backup failure dialog -->
@@ -333,9 +333,9 @@
     <!-- Button to contact support -->
     <string name="RemoteRestoreScreen__contact_support">联系支持人员</string>
     <!-- Subject line of the support email composed when the user contacts support about an unrecoverable backup. -->
-    <string name="RemoteRestoreScreen__contact_support_email_subject">Android 版 Signal 备份恢复永久失败</string>
+    <string name="RemoteRestoreScreen__contact_support_email_subject">Android 版 Pirtch 备份恢复永久失败</string>
     <!-- Text placed in the body of the support email composed when the user contacts support about an unrecoverable backup. Used to route the request, so it is not translated. -->
-  <!-- Removed by excludeNonTranslatables <string name="RemoteRestoreScreen__contact_support_email_filter" translatable="false">Android SignalBackups Import Permanent Failure</string> -->
+  <!-- Removed by excludeNonTranslatables <string name="RemoteRestoreScreen__contact_support_email_filter" translatable="false">Android PirtchBackups Import Permanent Failure</string> -->
     <!-- Shown while downloading the backup from the server -->
     <string name="RemoteRestoreScreen__downloading_backup">正在下载备份…</string>
     <!-- Shown while restoring messages from the downloaded backup -->
@@ -355,7 +355,7 @@
     <string name="AccountLockedScreen__your_account">为了保护您的隐私和安全，您的账户已被锁定。在您的账户处于非活动状态连续 %1$d 天后，您将无需密码即可重新注册此手机号码。不过所有数据将被删除。</string>
 
     <!-- Step 1 to quick restore -->
-    <string name="QuickRestoreQRScreen__step_1">在您的旧设备上打开 Signal</string>
+    <string name="QuickRestoreQRScreen__step_1">在您的旧设备上打开 Pirtch</string>
     <!-- Step 2 to quick restore -->
     <string name="QuickRestoreQRScreen__step_2">点击相机图标 </string>
     <!-- Step 3 to quick restore -->
@@ -380,41 +380,41 @@
 
     <!-- PIN creation screen title. -->
     <string name="PinCreationScreen__create_your_pin">创建密码</string>
-    <!-- PIN creation screen title when confirming the new Signal PIN. -->
+    <!-- PIN creation screen title when confirming the new Pirtch PIN. -->
     <string name="PinCreationScreen__confirm_your_pin">确认密码</string>
-    <!-- Describes how to confirm the new Signal PIN. -->
+    <!-- Describes how to confirm the new Pirtch PIN. -->
     <string name="PinCreationScreen__reenter_pin_description">请重新输入您刚刚创建的密码</string>
-    <!-- Describes the purpose of creating a Signal PIN. -->
+    <!-- Describes the purpose of creating a Pirtch PIN. -->
     <string name="PinCreationScreen__pins_can_help">密码可以在您丢失手机后帮助您恢复账户。 </string>
-    <!-- Labels the button to learn more about Signal PINs. -->
+    <!-- Labels the button to learn more about Pirtch PINs. -->
     <string name="PinCreationScreen__learn_more">了解详情</string>
     <!-- Labels the button to switch to the numeric PIN keyboard type. -->
     <string name="PinCreationScreen__switch_to_numeric">切换到数字键盘</string>
     <!-- Labels the button to switch to the alphanumeric PIN keyboard type. -->
     <string name="PinCreationScreen__switch_to_alphanumeric">切换到字母数字键盘</string>
-    <!-- Labels the button to submit a new Signal PIN. -->
+    <!-- Labels the button to submit a new Pirtch PIN. -->
     <string name="PinCreationScreen__next">下一步</string>
     <!-- Hint shown below the create PIN field when numeric keyboard is active. -->
     <string name="PinCreationScreen__pin_at_least_4_digits">密码至少需要 4 位数</string>
     <!-- Hint shown below the create PIN field when alphanumeric keyboard is active. -->
     <string name="PinCreationScreen__pin_at_least_4_characters">密码至少要有 4 个字符</string>
-    <!-- Hint shown below the create PIN field when the user is confirming their new Signal PIN. -->
+    <!-- Hint shown below the create PIN field when the user is confirming their new Pirtch PIN. -->
     <string name="PinCreationScreen__reenter_pin">重新输入密码</string>
     <!-- Error shown below the PIN field when the confirmation PIN does not match the one the user first entered. -->
     <string name="PinCreationScreen__pins_dont_match">密码不匹配，请重试。</string>
     <!-- Error shown below the PIN field when the user tries to create a PIN that is too easy to guess, such as one made of sequential or repeated digits. -->
     <string name="PinCreationScreen__choose_a_stronger_pin">选择更安全的密码</string>
     <!-- Error shown below the PIN field when the user tries to create a PIN that matches the code used to verify their phone number. -->
-    <string name="PinCreationScreen__reentered_verification_code">您再次输入了用于验证手机号码的验证码。请选择一个新的唯一 Signal 密码。</string>
-    <!-- Overflow menu item that opens a help article about Signal PINs. -->
+    <string name="PinCreationScreen__reentered_verification_code">您再次输入了用于验证手机号码的验证码。请选择一个新的唯一 Pirtch 密码。</string>
+    <!-- Overflow menu item that opens a help article about Pirtch PINs. -->
     <string name="PinCreationScreen__learn_more_about_pins">了解更多关于密码的信息</string>
-    <!-- Title of the dialog confirming that the user wants to disable their Signal PIN. -->
+    <!-- Title of the dialog confirming that the user wants to disable their Pirtch PIN. -->
     <string name="PinCreationScreen__warning">警告</string>
-    <!-- Warning shown in the dialog confirming that the user wants to disable their Signal PIN. -->
-    <string name="PinCreationScreen__disable_pin_warning">如果禁用 PIN，重新注册 Signal 时您将会丢失全部数据，除非您手动备份并还原这些数据。注册锁定功能在禁用 PIN 期间无法启用。</string>
-    <!-- Overflow menu item and dialog button that disables the Signal PIN. -->
+    <!-- Warning shown in the dialog confirming that the user wants to disable their Pirtch PIN. -->
+    <string name="PinCreationScreen__disable_pin_warning">如果禁用 PIN，重新注册 Pirtch 时您将会丢失全部数据，除非您手动备份并还原这些数据。注册锁定功能在禁用 PIN 期间无法启用。</string>
+    <!-- Overflow menu item and dialog button that disables the Pirtch PIN. -->
     <string name="PinCreationScreen__disable_pin">禁用 PIN</string>
-    <!-- Labels the button that cancels disabling the Signal PIN. -->
+    <!-- Labels the button that cancels disabling the Pirtch PIN. -->
     <string name="PinCreationScreen__cancel">取消</string>
     <!-- Dialog message shown when the PIN could not be created because of a problem reaching the service. -->
     <string name="PinCreationScreen__service_error">连接服务时遇到问题。</string>
@@ -428,9 +428,9 @@
     <!-- PIN entry screen title when restoring an account. -->
     <string name="PinEntryScreen__enter_your_pin">请输入密码</string>
     <!-- Describes the PIN that needs to be entered. -->
-    <string name="PinEntryScreen__enter_the_pin_you_created">请输入您首次安装 Signal 时创建的密码</string>
+    <string name="PinEntryScreen__enter_the_pin_you_created">请输入您首次安装 Pirtch 时创建的密码</string>
     <!-- Error shown when the user enters the code used to verify their phone number instead of their PIN, and it was not their actual PIN. -->
-    <string name="PinEntryScreen__reentered_verification_code">您再次输入了用于验证手机号码的验证码。请输入您之前为账户选择的唯一 Signal 密码。</string>
+    <string name="PinEntryScreen__reentered_verification_code">您再次输入了用于验证手机号码的验证码。请输入您之前为账户选择的唯一 Pirtch 密码。</string>
     <!-- Error shown when an incorrect PIN is entered. %1$d is the number of attempts remaining. -->
     <plurals name="PinEntryScreen__incorrect_pin">
         <item quantity="other">密码错误。还能尝试 %1$d 次。</item>
@@ -456,14 +456,14 @@
     <!-- Labels the button in the no-data-to-restore dialog that lets the user contact support. -->
     <string name="PinEntryScreen__contact_support">联系支持人员</string>
     <!-- Subject line of the support email composed when the user contacts support about PIN entry. -->
-    <string name="PinEntryScreen__contact_support_email_subject">Signal 注册 - 需要 Android 版密码帮助</string>
+    <string name="PinEntryScreen__contact_support_email_subject">Pirtch 注册 - 需要 Android 版密码帮助</string>
     <!-- Text placed in the body of the support email composed when the user contacts support about PIN entry. Used to route the request, so it is not translated. -->
-  <!-- Removed by excludeNonTranslatables <string name="PinEntryScreen__contact_support_email_filter" translatable="false">Signal Registration - Need Help with PIN for Android</string> -->
+  <!-- Removed by excludeNonTranslatables <string name="PinEntryScreen__contact_support_email_filter" translatable="false">Pirtch Registration - Need Help with PIN for Android</string> -->
 
     <!-- Title for the screen asking the user to grant the notification permission -->
     <string name="AllowNotificationsScreen__allow_notifications">允许通知</string>
     <!-- Description for the screen asking the user to grant the notification permission -->
-    <string name="AllowNotificationsScreen__signal_would_like_to_request_the_notification_permission">Signal 希望获得通知权限。这让您的设备在有新消息时会显示提醒。</string>
+    <string name="AllowNotificationsScreen__pirtch_would_like_to_request_the_notification_permission">Pirtch 希望获得通知权限。这让您的设备在有新消息时会显示提醒。</string>
     <!-- Button label that dismisses the notification permission request without granting it -->
     <string name="AllowNotificationsScreen__not_now">稍后再说</string>
     <!-- Button label that proceeds with the notification permission request -->
@@ -498,10 +498,10 @@
 
     <!-- Title for the screen that shows a QR code the user scans with their existing primary device to link this device as a secondary -->
     <string name="LinkAccountScreen__scan_this_code_to_link_your_account">扫描此二维码以链接您的账户</string>
-    <!-- Step in the link-account instructions: open Signal on the user\'s existing phone -->
-    <string name="LinkAccountScreen__open_signal_on_your_phone">在您的手机上打开 Signal</string>
-    <!-- Step in the link-account instructions: tap profile picture to open Signal Settings -->
-    <string name="LinkAccountScreen__tap_your_profile_picture_to_open_signal_settings">点击您的个人资料头像以打开 Signal 设置</string>
+    <!-- Step in the link-account instructions: open Pirtch on the user\'s existing phone -->
+    <string name="LinkAccountScreen__open_pirtch_on_your_phone">在您的手机上打开 Pirtch</string>
+    <!-- Step in the link-account instructions: tap profile picture to open Pirtch Settings -->
+    <string name="LinkAccountScreen__tap_your_profile_picture_to_open_pirtch_settings">点击您的个人资料头像以打开 Pirtch 设置</string>
     <!-- Step in the link-account instructions: navigate to the Linked devices section and tap Link new device. The quoted strings should match the button/menu labels in the primary device\'s settings. -->
     <string name="LinkAccountScreen__tap_linked_devices_and_link_new_device">点击“已链接设备”，然后点击“链接新设备”</string>
     <!-- Button label opening help content for users who can\'t complete the link-account steps -->
@@ -512,8 +512,8 @@
     <string name="LinkAccountScreen__scanned">已扫描</string>
     <!-- Error label shown in place of the QR code if it could not be generated -->
     <string name="LinkAccountScreen__failed_to_generate_code">无法生成二维码</string>
-    <!-- Footer prompt asking the user if they have another device with Signal. Precedes a separate "Create account" link. -->
-    <string name="LinkAccountScreen__dont_have_signal_on_another_device">在其他设备上没有 Signal 账户？</string>
+    <!-- Footer prompt asking the user if they have another device with Pirtch. Precedes a separate "Create account" link. -->
+    <string name="LinkAccountScreen__dont_have_pirtch_on_another_device">在其他设备上没有 Pirtch 账户？</string>
     <!-- Inline link in the link-account screen footer that takes the user to the new-account creation flow instead of linking -->
     <string name="LinkAccountScreen__create_account">创建账户</string>
     <!-- Button to retry generating the QR code after it failed to load -->
@@ -527,7 +527,7 @@
     <!-- Title of the confirmation dialog shown when the scanned QR code belongs to a different account than the one this device is currently linked to -->
     <string name="LinkAccountScreen__delete_app_data_question">要删除应用数据吗？</string>
     <!-- Body of the confirmation dialog warning that continuing will erase all local data before relinking to a different account -->
-    <string name="LinkAccountScreen__you_are_attempting_to_link_a_different_account">您正在尝试链接另一个 Signal 账户。如继续操作，当前此设备上的所有 Signal 数据将会被删除。</string>
+    <string name="LinkAccountScreen__you_are_attempting_to_link_a_different_account">您正在尝试链接另一个 Pirtch 账户。如继续操作，当前此设备上的所有 Pirtch 数据将会被删除。</string>
     <!-- Destructive confirmation button that deletes all local data and restarts the app so it can be linked to a different account -->
     <string name="LinkAccountScreen__delete_and_restart">删除并重启</string>
     <!-- Content description for the button that closes the maximized QR code overlay -->
@@ -535,7 +535,7 @@
 
     <!-- Device transfer: Instructions screen -->
     <string name="DeviceTransferInstructions__transfer_your_account">转移您的账户</string>
-    <string name="DeviceTransferInstructions__to_transfer_open_signal_on_your_old_android_device">要转移您的账户，请在您的旧 Android 设备上打开 Signal，然后选择转移账户。</string>
+    <string name="DeviceTransferInstructions__to_transfer_open_pirtch_on_your_old_android_device">要转移您的账户，请在您的旧 Android 设备上打开 Pirtch，然后选择转移账户。</string>
     <string name="DeviceTransferInstructions__continue">继续</string>
 
     <!-- Device transfer: Setup screen -->
@@ -546,11 +546,11 @@
     <string name="DeviceTransferSetup__numbers_match">是的，数字一致</string>
     <string name="DeviceTransferSetup__numbers_do_not_match">数字不一致</string>
     <string name="DeviceTransferSetup__waiting_for_other_to_verify">正在等待您的旧设备进行验证…</string>
-    <string name="DeviceTransferSetup__location_permission_required">Signal 需要位置权限，以发现并连接您的旧设备。</string>
+    <string name="DeviceTransferSetup__location_permission_required">Pirtch 需要位置权限，以发现并连接您的旧设备。</string>
     <string name="DeviceTransferSetup__grant_location_permission">授予权限</string>
-    <string name="DeviceTransferSetup__location_services_required">Signal 需要启用位置服务，以发现并连接您的旧设备。</string>
+    <string name="DeviceTransferSetup__location_services_required">Pirtch 需要启用位置服务，以发现并连接您的旧设备。</string>
     <string name="DeviceTransferSetup__turn_on_location_services">开启位置服务</string>
-    <string name="DeviceTransferSetup__wifi_required">Signal 需要启用 Wi-Fi，以发现并连接您的旧设备。</string>
+    <string name="DeviceTransferSetup__wifi_required">Pirtch 需要启用 Wi-Fi，以发现并连接您的旧设备。</string>
     <string name="DeviceTransferSetup__turn_on_wifi">开启 Wi-Fi</string>
     <string name="DeviceTransferSetup__wifi_direct_unavailable">抱歉，您的设备似乎不支持 Wi-Fi Direct。</string>
     <string name="DeviceTransferSetup__restore_a_backup">改为恢复备份</string>
@@ -567,7 +567,7 @@
     <string name="DeviceTransferProgress__transferring_data">正在转移数据</string>
     <string name="DeviceTransferProgress__d_messages_so_far">已处理 %1$d 条消息</string>
     <string name="DeviceTransferProgress__unable_to_transfer">无法转移</string>
-    <string name="DeviceTransferProgress__cannot_transfer_from_newer_signal">无法从较新版 Signal 转移。</string>
+    <string name="DeviceTransferProgress__cannot_transfer_from_newer_pirtch">无法从较新版 Pirtch 转移。</string>
     <string name="DeviceTransferProgress__failure_foreign_key">由于数据库限制，部分数据无法转移。</string>
     <string name="DeviceTransferProgress__transfer_failed">转移失败。请重试。</string>
     <string name="DeviceTransferProgress__try_again">重试</string>
@@ -589,161 +589,161 @@
     <!-- Content description for the back arrow in a registration screen header. -->
     <string name="RegistrationScreen__back">返回</string>
 
-    <!-- Signal Login purchase screen -->
-    <!-- Title of the screen where the user buys a Signal Login to register without a phone number. -->
-    <string name="SignalLoginPaymentScreen__signal_login">Signal Login</string>
-    <!-- Description of what a Signal Login is. Followed by a "learn more" link. -->
-    <string name="SignalLoginPaymentScreen__register_without_a_phone_number">您可以使用 Signal Login 功能在无手机号码的情况下注册 Signal。通过单次购买，您将会收到一个账户 ID 以开始使用 Signal。</string>
-    <!-- Link at the end of the description that opens a support article about Signal Login. -->
-    <string name="SignalLoginPaymentScreen__learn_more">了解详情</string>
+    <!-- Pirtch Login purchase screen -->
+    <!-- Title of the screen where the user buys a Pirtch Login to register without a phone number. -->
+    <string name="PirtchLoginPaymentScreen__pirtch_login">Pirtch Login</string>
+    <!-- Description of what a Pirtch Login is. Followed by a "learn more" link. -->
+    <string name="PirtchLoginPaymentScreen__register_without_a_phone_number">您可以使用 Pirtch Login 功能在无手机号码的情况下注册 Pirtch。通过单次购买，您将会收到一个账户 ID 以开始使用 Pirtch。</string>
+    <!-- Link at the end of the description that opens a support article about Pirtch Login. -->
+    <string name="PirtchLoginPaymentScreen__learn_more">了解详情</string>
     <!-- Subtitle of the purchase option, clarifying the price is not a subscription. -->
-    <string name="SignalLoginPaymentScreen__one_time_purchase">单次购买</string>
+    <string name="PirtchLoginPaymentScreen__one_time_purchase">单次购买</string>
     <!-- Selling point of the purchase option: no phone number is required. -->
-    <string name="SignalLoginPaymentScreen__no_phone_number_needed">无需手机号码</string>
+    <string name="PirtchLoginPaymentScreen__no_phone_number_needed">无需手机号码</string>
     <!-- Selling point of the purchase option: a username is used to reach the user. -->
-    <string name="SignalLoginPaymentScreen__username_for_messaging_and_calls">使用用户名来收发消息和通话</string>
-    <!-- Selling point of the purchase option: the purchase supports Signal. -->
-    <string name="SignalLoginPaymentScreen__signal_is_a_non_profit">Signal 是一个非营利性平台——您的购买能帮助我们实现使命</string>
-    <!-- Title of the option for users who already bought a Signal Login. -->
-    <string name="SignalLoginPaymentScreen__i_have_a_signal_login">我有 Signal Login</string>
+    <string name="PirtchLoginPaymentScreen__username_for_messaging_and_calls">使用用户名来收发消息和通话</string>
+    <!-- Selling point of the purchase option: the purchase supports Pirtch. -->
+    <string name="PirtchLoginPaymentScreen__pirtch_is_a_non_profit">Pirtch 是一个非营利性平台——您的购买能帮助我们实现使命</string>
+    <!-- Title of the option for users who already bought a Pirtch Login. -->
+    <string name="PirtchLoginPaymentScreen__i_have_a_pirtch_login">我有 Pirtch Login</string>
     <!-- Subtitle of the existing-login option. -->
-    <string name="SignalLoginPaymentScreen__use_your_existing_account_key">使用您已有的登录信息</string>
+    <string name="PirtchLoginPaymentScreen__use_your_existing_account_key">使用您已有的登录信息</string>
     <!-- Selling point of the existing-login option: the account can be restored. -->
-    <string name="SignalLoginPaymentScreen__login_and_restore_your_account">登录和恢复您的账户</string>
+    <string name="PirtchLoginPaymentScreen__login_and_restore_your_account">登录和恢复您的账户</string>
     <!-- Selling point of the existing-login option, thanking the user for their previous purchase. -->
-    <string name="SignalLoginPaymentScreen__thanks_for_supporting_signal">感谢支持 Signal</string>
+    <string name="PirtchLoginPaymentScreen__thanks_for_supporting_pirtch">感谢支持 Pirtch</string>
     <!-- Action button that starts the purchase. Placeholder is the localized price, e.g. "$1.99". -->
-    <string name="SignalLoginPaymentScreen__pay_s">支付 %1$s</string>
+    <string name="PirtchLoginPaymentScreen__pay_s">支付 %1$s</string>
     <!-- Action button that starts the purchase, shown while the price is still loading. -->
-    <string name="SignalLoginPaymentScreen__pay">付款</string>
-    <!-- Action button shown when the user indicated they already have a Signal Login. -->
-    <string name="SignalLoginPaymentScreen__continue">继续</string>
+    <string name="PirtchLoginPaymentScreen__pay">付款</string>
+    <!-- Action button shown when the user indicated they already have a Pirtch Login. -->
+    <string name="PirtchLoginPaymentScreen__continue">继续</string>
     <!-- Error shown when the purchase does not go through. -->
-    <string name="SignalLoginPaymentScreen__your_purchase_could_not_be_completed">您的购买无法完成。您尚未被扣款。</string>
+    <string name="PirtchLoginPaymentScreen__your_purchase_could_not_be_completed">您的购买无法完成。您尚未被扣款。</string>
     <!-- Shown in place of the price when Google Play cannot offer the purchase. -->
-    <string name="SignalLoginPaymentScreen__unavailable">不可用</string>
+    <string name="PirtchLoginPaymentScreen__unavailable">不可用</string>
     <!-- Label for the button that retries loading the purchase price after it failed to load. -->
-    <string name="SignalLoginPaymentScreen__retry">重试</string>
-    <!-- Shown in place of the price when the user already paid for a Signal Login but it was never redeemed. -->
-    <string name="SignalLoginPaymentScreen__already_paid">已支付</string>
-    <!-- Error shown when Signal Login cannot be purchased on this device, for example because the Google Play Store is unavailable. -->
-    <string name="SignalLoginPaymentScreen__signal_login_cant_be_purchased">Signal Login 目前无法在这台设备上购买。请稍后再试。</string>
+    <string name="PirtchLoginPaymentScreen__retry">重试</string>
+    <!-- Shown in place of the price when the user already paid for a Pirtch Login but it was never redeemed. -->
+    <string name="PirtchLoginPaymentScreen__already_paid">已支付</string>
+    <!-- Error shown when Pirtch Login cannot be purchased on this device, for example because the Google Play Store is unavailable. -->
+    <string name="PirtchLoginPaymentScreen__pirtch_login_cant_be_purchased">Pirtch Login 目前无法在这台设备上购买。请稍后再试。</string>
     <!-- Message shown when the user\'s payment has gone through but has not finished processing yet. -->
-    <string name="SignalLoginPaymentScreen__your_payment_is_still_processing">您的付款仍在处理中。付款完成后请返回并点击“继续”，系统不会重复扣款。</string>
+    <string name="PirtchLoginPaymentScreen__your_payment_is_still_processing">您的付款仍在处理中。付款完成后请返回并点击“继续”，系统不会重复扣款。</string>
     <!-- Label for the internal-testing text field where a receipt credential can be pasted to skip payment. Not shown to real users. -->
-  <!-- Removed by excludeNonTranslatables <string name="SignalLoginPaymentScreen__paste_a_receipt_credential" translatable="false">Paste a receipt credential (testing)</string> -->
+  <!-- Removed by excludeNonTranslatables <string name="PirtchLoginPaymentScreen__paste_a_receipt_credential" translatable="false">Paste a receipt credential (testing)</string> -->
     <!-- Error shown when a manually-pasted receipt credential can\'t be parsed or is rejected. Internal testing only. -->
-  <!-- Removed by excludeNonTranslatables <string name="SignalLoginPaymentScreen__this_receipt_credential_is_invalid" translatable="false">This receipt credential is invalid.</string> -->
+  <!-- Removed by excludeNonTranslatables <string name="PirtchLoginPaymentScreen__this_receipt_credential_is_invalid" translatable="false">This receipt credential is invalid.</string> -->
     <!-- Title of the dialog shown when Google Play services is too old to take a payment. -->
-    <string name="SignalLoginPaymentScreen__update_google_play_services">更新 Google Play 服务</string>
+    <string name="PirtchLoginPaymentScreen__update_google_play_services">更新 Google Play 服务</string>
     <!-- Body of the dialog shown when Google Play services is too old to take a payment. -->
-    <string name="SignalLoginPaymentScreen__to_purchase_a_signal_login_update_google_play_services">如要购买 Signal Login，请在此设备上更新 Google Play 服务。</string>
+    <string name="PirtchLoginPaymentScreen__to_purchase_a_pirtch_login_update_google_play_services">如要购买 Pirtch Login，请在此设备上更新 Google Play 服务。</string>
     <!-- Button that updates Google Play services. -->
-    <string name="SignalLoginPaymentScreen__update">更新</string>
+    <string name="PirtchLoginPaymentScreen__update">更新</string>
     <!-- Title of the dialog shown when Google Play services is not installed. -->
-    <string name="SignalLoginPaymentScreen__google_play_services_missing">缺少 Google Play 服务</string>
+    <string name="PirtchLoginPaymentScreen__google_play_services_missing">缺少 Google Play 服务</string>
     <!-- Body of the dialog shown when Google Play services is not installed. -->
-    <string name="SignalLoginPaymentScreen__to_purchase_a_signal_login_google_play_services_needs_to_be_installed">如要购买 Signal Login，您需要安装 Google Play 服务。</string>
+    <string name="PirtchLoginPaymentScreen__to_purchase_a_pirtch_login_google_play_services_needs_to_be_installed">如要购买 Pirtch Login，您需要安装 Google Play 服务。</string>
     <!-- Button that installs Google Play services. -->
-    <string name="SignalLoginPaymentScreen__install_play_services">安装 Play 服务</string>
+    <string name="PirtchLoginPaymentScreen__install_play_services">安装 Play 服务</string>
     <!-- Title of the dialog shown while Google Play services is updating itself. -->
-    <string name="SignalLoginPaymentScreen__google_play_services_are_updating">Google Play 服务正在更新</string>
+    <string name="PirtchLoginPaymentScreen__google_play_services_are_updating">Google Play 服务正在更新</string>
     <!-- Body of the dialog shown while Google Play services is updating itself. -->
-    <string name="SignalLoginPaymentScreen__to_purchase_a_signal_login_wait_for_google_play_services">如要购买 Signal Login，请等待 Google Play 服务完成更新。</string>
+    <string name="PirtchLoginPaymentScreen__to_purchase_a_pirtch_login_wait_for_google_play_services">如要购买 Pirtch Login，请等待 Google Play 服务完成更新。</string>
     <!-- Title of the dialog shown when Google Play cannot be used to take a payment. -->
-    <string name="SignalLoginPaymentScreen__google_play_is_required">需要使用 Google Play</string>
+    <string name="PirtchLoginPaymentScreen__google_play_is_required">需要使用 Google Play</string>
     <!-- Body of the dialog shown when Google Play services is installed but turned off. -->
-    <string name="SignalLoginPaymentScreen__to_purchase_a_signal_login_enable_google_play_services">如要购买 Signal Login，请在此设备上启用 Google Play 服务，然后登录 Google Play 商店。</string>
+    <string name="PirtchLoginPaymentScreen__to_purchase_a_pirtch_login_enable_google_play_services">如要购买 Pirtch Login，请在此设备上启用 Google Play 服务，然后登录 Google Play 商店。</string>
     <!-- Body of the dialog shown when the device cannot run Google Play services at all. -->
-    <string name="SignalLoginPaymentScreen__you_cant_purchase_a_signal_login_on_this_device">您无法购买 Signal Login，因为此设备不支持 Google Play 服务。请联系手机制造商寻求帮助。</string>
+    <string name="PirtchLoginPaymentScreen__you_cant_purchase_a_pirtch_login_on_this_device">您无法购买 Pirtch Login，因为此设备不支持 Google Play 服务。请联系手机制造商寻求帮助。</string>
     <!-- Body of the dialog shown when Google Play services works but nobody is signed into the Play Store. -->
-    <string name="SignalLoginPaymentScreen__to_purchase_a_signal_login_sign_into_the_google_play_store">如要购买 Signal Login，请登录 Google Play 商店。</string>
-    <!-- Body of the dialog shown when this version of Signal cannot make Google Play purchases at all. -->
-    <string name="SignalLoginPaymentScreen__you_cant_purchase_a_signal_login_in_this_version">您在此版本的 Signal 中无法购买 Signal Login。请从 Google Play 商店安装 Signal 以进行购买。</string>
+    <string name="PirtchLoginPaymentScreen__to_purchase_a_pirtch_login_sign_into_the_google_play_store">如要购买 Pirtch Login，请登录 Google Play 商店。</string>
+    <!-- Body of the dialog shown when this version of Pirtch cannot make Google Play purchases at all. -->
+    <string name="PirtchLoginPaymentScreen__you_cant_purchase_a_pirtch_login_in_this_version">您在此版本的 Pirtch 中无法购买 Pirtch Login。请从 Google Play 商店安装 Pirtch 以进行购买。</string>
     <!-- Button that opens the Google Play store so the user can sign into it. -->
-    <string name="SignalLoginPaymentScreen__open_play_store">打开 Play 商店</string>
+    <string name="PirtchLoginPaymentScreen__open_play_store">打开 Play 商店</string>
 
-    <!-- Signal Login details screen -->
-    <!-- Title of the screen that shows the user their newly purchased Signal Login. -->
-    <string name="SignalLoginInfoScreen__your_signal_login">您的 Signal Login</string>
-    <!-- Description warning the user that a lost Signal Login cannot be recovered. -->
-    <string name="SignalLoginInfoScreen__thanks_for_your_purchase">感谢您的购买。您可以使用您的 Signal Login 功能来注册和恢复您的账户。如果您忘记了自己的密钥，您将无法恢复账户。</string>
-    <!-- Action button that stores the Signal Login in the device password manager. -->
-    <string name="SignalLoginInfoScreen__save_to_password_manager">保存到密码管理器</string>
+    <!-- Pirtch Login details screen -->
+    <!-- Title of the screen that shows the user their newly purchased Pirtch Login. -->
+    <string name="PirtchLoginInfoScreen__your_pirtch_login">您的 Pirtch Login</string>
+    <!-- Description warning the user that a lost Pirtch Login cannot be recovered. -->
+    <string name="PirtchLoginInfoScreen__thanks_for_your_purchase">感谢您的购买。您可以使用您的 Pirtch Login 功能来注册和恢复您的账户。如果您忘记了自己的密钥，您将无法恢复账户。</string>
+    <!-- Action button that stores the Pirtch Login in the device password manager. -->
+    <string name="PirtchLoginInfoScreen__save_to_password_manager">保存到密码管理器</string>
     <!-- Toast shown when the user taps the disabled save to password manager button and the device has no password manager. -->
-    <string name="SignalLoginInfoScreen__no_password_manager_available">您尚未设置密码管理器。</string>
-    <!-- Body of the dialog asking the user to confirm saving their Signal Login credentials to the device password manager. -->
-    <string name="SignalLoginInfoScreen__only_store_your_credentials">请仅将您的凭证储存到您信任的安全密码管理器中。Signal 不会推荐哪款密码管理器适合您。</string>
-    <!-- Action button for users who would rather write the Signal Login down themselves. -->
-    <string name="SignalLoginInfoScreen__save_manually">手动保存</string>
-    <!-- Error shown when the Signal Login could not be stored in the password manager. -->
-    <string name="SignalLoginInfoScreen__your_signal_login_could_not_be_saved">您的 Signal Login 信息无法保存。请改为手动保存。</string>
-    <!-- Title of the dialog shown when the Signal Login could not be found in the password manager after saving it. -->
-    <string name="SignalLoginInfoScreen__error_confirming_login_info">确认登录信息时出错</string>
-    <!-- Description telling the user that the Signal Login we saved could not be read back out of their password manager. -->
-    <string name="SignalLoginInfoScreen__your_signal_login_could_not_be_confirmed">您的 Signal Login 信息无法确认。请确保您已将其保存在密码管理器中，或手动将其保存。</string>
+    <string name="PirtchLoginInfoScreen__no_password_manager_available">您尚未设置密码管理器。</string>
+    <!-- Body of the dialog asking the user to confirm saving their Pirtch Login credentials to the device password manager. -->
+    <string name="PirtchLoginInfoScreen__only_store_your_credentials">请仅将您的凭证储存到您信任的安全密码管理器中。Pirtch 不会推荐哪款密码管理器适合您。</string>
+    <!-- Action button for users who would rather write the Pirtch Login down themselves. -->
+    <string name="PirtchLoginInfoScreen__save_manually">手动保存</string>
+    <!-- Error shown when the Pirtch Login could not be stored in the password manager. -->
+    <string name="PirtchLoginInfoScreen__your_pirtch_login_could_not_be_saved">您的 Pirtch Login 信息无法保存。请改为手动保存。</string>
+    <!-- Title of the dialog shown when the Pirtch Login could not be found in the password manager after saving it. -->
+    <string name="PirtchLoginInfoScreen__error_confirming_login_info">确认登录信息时出错</string>
+    <!-- Description telling the user that the Pirtch Login we saved could not be read back out of their password manager. -->
+    <string name="PirtchLoginInfoScreen__your_pirtch_login_could_not_be_confirmed">您的 Pirtch Login 信息无法确认。请确保您已将其保存在密码管理器中，或手动将其保存。</string>
 
-    <!-- Sheet that double-checks the user\'s Signal Login really made it into their password manager -->
-    <!-- Title of the sheet asking the user to confirm their Signal Login was saved to their password manager. -->
+    <!-- Sheet that double-checks the user\'s Pirtch Login really made it into their password manager -->
+    <!-- Title of the sheet asking the user to confirm their Pirtch Login was saved to their password manager. -->
     <string name="ConfirmLoginSavedToPasswordManagerBottomSheet__confirm_your_login_info_is_saved">确认您的登录信息已保存</string>
-    <!-- Description telling the user they are about to be asked to fill in the Signal Login they just saved. -->
-    <string name="ConfirmLoginSavedToPasswordManagerBottomSheet__confirm_that_your_login_info_was_saved">请确认您的 Signal Login 信息已正确保存。下一步将提示您输入已保存的密码。</string>
-    <!-- Action button that starts checking the password manager for the Signal Login. -->
+    <!-- Description telling the user they are about to be asked to fill in the Pirtch Login they just saved. -->
+    <string name="ConfirmLoginSavedToPasswordManagerBottomSheet__confirm_that_your_login_info_was_saved">请确认您的 Pirtch Login 信息已正确保存。下一步将提示您输入已保存的密码。</string>
+    <!-- Action button that starts checking the password manager for the Pirtch Login. -->
     <string name="ConfirmLoginSavedToPasswordManagerBottomSheet__confirm_login_info">确认登录信息</string>
-    <!-- Action button that sends the user back to their Signal Login. -->
+    <!-- Action button that sends the user back to their Pirtch Login. -->
     <string name="ConfirmLoginSavedToPasswordManagerBottomSheet__see_login_info_again">再次查看登录信息</string>
 
-    <!-- Save Signal Login screen -->
-    <!-- Title of the screen that spells out the Signal Login so the user can record it themselves. -->
-    <string name="SignalLoginViewDetailsForManualSaveScreen__save_your_signal_login">保存您的 Signal Login 信息</string>
-    <!-- Description telling the user to keep their Signal Login somewhere safe and private. -->
-    <string name="SignalLoginViewDetailsForManualSaveScreen__store_your_signal_login_somewhere_safe">请将您的 Signal Login 信息妥善保存在安全的地方。切勿将您的登录信息分享给任何人。</string>
-    <!-- Action button that saves the Signal Login to a PDF file. -->
-    <string name="SignalLoginViewDetailsForManualSaveScreen__save_as_pdf">保存为 PDF</string>
-    <!-- Action button for users who are done recording their Signal Login. -->
-    <string name="SignalLoginViewDetailsForManualSaveScreen__continue">继续</string>
+    <!-- Save Pirtch Login screen -->
+    <!-- Title of the screen that spells out the Pirtch Login so the user can record it themselves. -->
+    <string name="PirtchLoginViewDetailsForManualSaveScreen__save_your_pirtch_login">保存您的 Pirtch Login 信息</string>
+    <!-- Description telling the user to keep their Pirtch Login somewhere safe and private. -->
+    <string name="PirtchLoginViewDetailsForManualSaveScreen__store_your_pirtch_login_somewhere_safe">请将您的 Pirtch Login 信息妥善保存在安全的地方。切勿将您的登录信息分享给任何人。</string>
+    <!-- Action button that saves the Pirtch Login to a PDF file. -->
+    <string name="PirtchLoginViewDetailsForManualSaveScreen__save_as_pdf">保存为 PDF</string>
+    <!-- Action button for users who are done recording their Pirtch Login. -->
+    <string name="PirtchLoginViewDetailsForManualSaveScreen__continue">继续</string>
 
-    <!-- Sheet that double-checks the user really saved their Signal Login -->
-    <!-- Title of the sheet asking the user to confirm they saved their Signal Login. -->
+    <!-- Sheet that double-checks the user really saved their Pirtch Login -->
+    <!-- Title of the sheet asking the user to confirm they saved their Pirtch Login. -->
     <string name="ConfirmLoginSavedBottomSheet__confirm_your_login_info_is_saved">确认您的登录信息已保存</string>
-    <!-- Description warning the user that they are about to be asked for their Signal Login and that it cannot be recovered. -->
-    <string name="ConfirmLoginSavedBottomSheet__you_will_be_prompted_to_sign_in">系统接下来会提示您使用 Signal Login 信息登录账户。请确保您已保存或复制这些信息。Signal 将无法帮助您恢复账户。</string>
-    <!-- Action button confirming the Signal Login is saved. -->
+    <!-- Description warning the user that they are about to be asked for their Pirtch Login and that it cannot be recovered. -->
+    <string name="ConfirmLoginSavedBottomSheet__you_will_be_prompted_to_sign_in">系统接下来会提示您使用 Pirtch Login 信息登录账户。请确保您已保存或复制这些信息。Pirtch 将无法帮助您恢复账户。</string>
+    <!-- Action button confirming the Pirtch Login is saved. -->
     <string name="ConfirmLoginSavedBottomSheet__continue">继续</string>
-    <!-- Action button that sends the user back to their Signal Login. -->
+    <!-- Action button that sends the user back to their Pirtch Login. -->
     <string name="ConfirmLoginSavedBottomSheet__show_login_info_again">再次显示登录信息</string>
 
     <!-- Errors shown beneath an account ID text field, wherever one is offered -->
     <!-- Error shown when the entered account ID contains characters that can\'t appear in one. -->
     <string name="AccountIdField__invalid_account_id">账户 ID 无效</string>
 
-    <!-- Signal Login credential entry screen -->
-    <!-- Title of the screen where a user with an existing Signal Login types it in to log back in. -->
-    <string name="SignalLoginCredentialEntryScreen__signal_login">Signal Login</string>
+    <!-- Pirtch Login credential entry screen -->
+    <!-- Title of the screen where a user with an existing Pirtch Login types it in to log back in. -->
+    <string name="PirtchLoginCredentialEntryScreen__pirtch_login">Pirtch Login</string>
     <!-- Description telling the user what to enter to log in. -->
-    <string name="SignalLoginCredentialEntryScreen__enter_your_account_id_followed_by_your_recovery_key">输入您的账户 ID，然后输入您的恢复密钥以恢复您的账户。</string>
+    <string name="PirtchLoginCredentialEntryScreen__enter_your_account_id_followed_by_your_recovery_key">输入您的账户 ID，然后输入您的恢复密钥以恢复您的账户。</string>
     <!-- Label of the text field the account ID is typed into. -->
-    <string name="SignalLoginCredentialEntryScreen__account_id">账户 ID</string>
+    <string name="PirtchLoginCredentialEntryScreen__account_id">账户 ID</string>
     <!-- Label of the text field the recovery key is typed into. -->
-    <string name="SignalLoginCredentialEntryScreen__recovery_key">恢复密钥</string>
+    <string name="PirtchLoginCredentialEntryScreen__recovery_key">恢复密钥</string>
     <!-- Description of the button that spells out the typed recovery key instead of masking it. -->
-    <string name="SignalLoginCredentialEntryScreen__show_recovery_key">显示恢复密钥</string>
+    <string name="PirtchLoginCredentialEntryScreen__show_recovery_key">显示恢复密钥</string>
     <!-- Description of the button that masks the typed recovery key. -->
-    <string name="SignalLoginCredentialEntryScreen__hide_recovery_key">隐藏恢复密钥</string>
-    <!-- Button that opens a support article for users who can\'t find their Signal Login. -->
-    <string name="SignalLoginCredentialEntryScreen__need_help">需要协助？</string>
-    <!-- Action button that submits the entered Signal Login. -->
-    <string name="SignalLoginCredentialEntryScreen__next">下一步</string>
+    <string name="PirtchLoginCredentialEntryScreen__hide_recovery_key">隐藏恢复密钥</string>
+    <!-- Button that opens a support article for users who can\'t find their Pirtch Login. -->
+    <string name="PirtchLoginCredentialEntryScreen__need_help">需要协助？</string>
+    <!-- Action button that submits the entered Pirtch Login. -->
+    <string name="PirtchLoginCredentialEntryScreen__next">下一步</string>
     <!-- Error shown when the service rejects the entered login, which means one of the two halves is wrong. -->
-    <string name="SignalLoginCredentialEntryScreen__incorrect_account_id_or_recovery_key">账户 ID 或恢复密钥不正确</string>
-    <!-- Description shown instead when the user is typing back the Signal Login they were just given, to check they recorded it correctly. -->
-    <string name="SignalLoginCredentialEntryScreen__enter_your_signal_login_to_confirm_it_was_recorded_correctly">请输入您的 Signal Login 信息，以确认您已正确记录这些信息。</string>
-    <!-- Button that takes the user back to their Signal Login if they can\'t remember what they recorded. -->
-    <string name="SignalLoginCredentialEntryScreen__show_login_info_again">再次显示登录信息</string>
-    <!-- Error shown when what the user typed back doesn\'t match the Signal Login they were given. -->
-    <string name="SignalLoginCredentialEntryScreen__that_doesnt_match_the_signal_login_you_were_shown">这与显示给您的 Signal Login 信息不符</string>
-    <!-- Subtitle on the Signal Login entry screen when the user opened it from a reminder to check they still know their login -->
-    <string name="SignalLoginCredentialEntryScreen__enter_your_signal_login_to_verify_you_still_know_it">请输入您的 Signal Login 以验证您仍然记得该信息。</string>
+    <string name="PirtchLoginCredentialEntryScreen__incorrect_account_id_or_recovery_key">账户 ID 或恢复密钥不正确</string>
+    <!-- Description shown instead when the user is typing back the Pirtch Login they were just given, to check they recorded it correctly. -->
+    <string name="PirtchLoginCredentialEntryScreen__enter_your_pirtch_login_to_confirm_it_was_recorded_correctly">请输入您的 Pirtch Login 信息，以确认您已正确记录这些信息。</string>
+    <!-- Button that takes the user back to their Pirtch Login if they can\'t remember what they recorded. -->
+    <string name="PirtchLoginCredentialEntryScreen__show_login_info_again">再次显示登录信息</string>
+    <!-- Error shown when what the user typed back doesn\'t match the Pirtch Login they were given. -->
+    <string name="PirtchLoginCredentialEntryScreen__that_doesnt_match_the_pirtch_login_you_were_shown">这与显示给您的 Pirtch Login 信息不符</string>
+    <!-- Subtitle on the Pirtch Login entry screen when the user opened it from a reminder to check they still know their login -->
+    <string name="PirtchLoginCredentialEntryScreen__enter_your_pirtch_login_to_verify_you_still_know_it">请输入您的 Pirtch Login 以验证您仍然记得该信息。</string>
 
     <!-- Add username screen -->
     <!-- Title of the screen offering the user an optional username. -->
@@ -787,7 +787,7 @@
     <!-- Title of the dialog confirming the user wants to skip choosing a username. -->
     <string name="AddUsernameScreen__are_you_sure">确定吗？</string>
     <!-- Body of the dialog confirming the user wants to skip choosing a username. -->
-    <string name="AddUsernameScreen__without_a_username_people_wont_be_able_to_find_you">如果没有用户名，其他用户无法在 Signal 上找到您。</string>
+    <string name="AddUsernameScreen__without_a_username_people_wont_be_able_to_find_you">如果没有用户名，其他用户无法在 Pirtch 上找到您。</string>
     <!-- Button in the skip-username confirmation dialog that returns to the screen without skipping. -->
     <string name="AddUsernameScreen__cancel">取消</string>
     <!-- Button in the skip-username confirmation dialog that skips choosing a username. -->

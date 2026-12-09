@@ -16,19 +16,19 @@ import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.text.buildSpannedString
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.kotlin.subscribeBy
-import org.signal.core.models.media.Media
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Result
-import org.signal.core.util.concurrent.LifecycleDisposable
-import org.signal.core.util.concurrent.addTo
-import org.signal.core.util.getParcelableArrayListCompat
-import org.signal.core.util.getParcelableArrayListExtraCompat
-import org.signal.core.util.getParcelableExtraCompat
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.media.Media
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Result
+import org.pirtch.core.util.concurrent.LifecycleDisposable
+import org.pirtch.core.util.concurrent.addTo
+import org.pirtch.core.util.getParcelableArrayListCompat
+import org.pirtch.core.util.getParcelableArrayListExtraCompat
+import org.pirtch.core.util.getParcelableExtraCompat
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.MainActivity
 import org.thoughtcrime.securesms.PassphraseRequiredActivity
 import org.thoughtcrime.securesms.R
-import org.thoughtcrime.securesms.components.SignalProgressDialog
+import org.thoughtcrime.securesms.components.PirtchProgressDialog
 import org.thoughtcrime.securesms.contacts.paged.ContactSearchKey
 import org.thoughtcrime.securesms.conversation.ConversationIntents
 import org.thoughtcrime.securesms.conversation.mutiselect.forward.MultiselectForwardFragment
@@ -115,7 +115,7 @@ class ShareActivity : PassphraseRequiredActivity(), MultiselectForwardFragment.C
       }
     }
 
-    var dialog: SignalProgressDialog? = null
+    var dialog: PirtchProgressDialog? = null
     viewModel
       .state
       .debounce(500, TimeUnit.MILLISECONDS)
@@ -123,7 +123,7 @@ class ShareActivity : PassphraseRequiredActivity(), MultiselectForwardFragment.C
       .observeOn(AndroidSchedulers.mainThread())
       .subscribeBy { state ->
         if (state.loadState == ShareState.ShareDataLoadState.Init) {
-          dialog = SignalProgressDialog.show(this, indeterminate = true)
+          dialog = PirtchProgressDialog.show(this, indeterminate = true)
         } else {
           dialog?.dismiss()
           dialog = null
@@ -180,7 +180,7 @@ class ShareActivity : PassphraseRequiredActivity(), MultiselectForwardFragment.C
     viewModel.onContactSelectionConfirmed(contactSearchKeys)
   }
 
-  override fun getDialogBackgroundColor(): Int = ContextCompat.getColor(this, R.color.signal_background_primary)
+  override fun getDialogBackgroundColor(): Int = ContextCompat.getColor(this, R.color.pirtch_background_primary)
 
   private fun getUnresolvedShareData(): Result<UnresolvedShareData, IntentError> {
     val isInternalShare = Build.VERSION.SDK_INT >= 34 && getLaunchedFromUid() == Process.myUid()

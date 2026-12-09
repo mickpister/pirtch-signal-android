@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.backup
 
-import org.signal.core.util.LongSerializer
+import org.pirtch.core.util.LongSerializer
 
 enum class RestoreState(private val id: Int, val inProgress: Boolean) {
   NONE(0, false),

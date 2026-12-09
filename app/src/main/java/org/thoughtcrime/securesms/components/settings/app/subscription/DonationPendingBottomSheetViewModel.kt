@@ -12,9 +12,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.signal.core.util.concurrent.SignalDispatchers
+import org.pirtch.core.util.concurrent.PirtchDispatchers
 import org.thoughtcrime.securesms.database.InAppPaymentTable
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 
 class DonationPendingBottomSheetViewModel(
   inAppPaymentId: InAppPaymentTable.InAppPaymentId
@@ -25,8 +25,8 @@ class DonationPendingBottomSheetViewModel(
 
   init {
     viewModelScope.launch {
-      val inAppPayment = withContext(SignalDispatchers.Default) {
-        SignalDatabase.inAppPayments.getById(inAppPaymentId)!!
+      val inAppPayment = withContext(PirtchDispatchers.Default) {
+        PirtchDatabase.inAppPayments.getById(inAppPaymentId)!!
       }
 
       internalInAppPayment.update { inAppPayment }

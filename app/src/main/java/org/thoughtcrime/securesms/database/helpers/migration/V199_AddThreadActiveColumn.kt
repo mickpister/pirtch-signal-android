@@ -17,7 +17,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * to chat with whomever the thread is tied to.
  */
 @Suppress("ClassName")
-object V199_AddThreadActiveColumn : SignalDatabaseMigration {
+object V199_AddThreadActiveColumn : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("ALTER TABLE thread ADD COLUMN active INTEGER DEFAULT 0")
     db.execSQL("UPDATE thread SET active = 1")

@@ -12,9 +12,9 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.appsettings.account.TwoFactorMethod
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.appsettings.account.TwoFactorMethod
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)

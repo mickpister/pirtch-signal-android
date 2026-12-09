@@ -32,17 +32,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.compose.BottomSheets
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Dialogs
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.SignalIcons
-import org.signal.core.ui.compose.Texts
-import org.signal.core.ui.compose.horizontalGutters
-import org.signal.core.ui.fonts.SignalSymbols
-import org.signal.core.ui.fonts.SignalSymbols.SignalSymbol
-import org.signal.core.ui.util.SpanUtil
+import org.pirtch.core.ui.compose.BottomSheets
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.Texts
+import org.pirtch.core.ui.compose.horizontalGutters
+import org.pirtch.core.ui.fonts.PirtchSymbols
+import org.pirtch.core.ui.fonts.PirtchSymbols.PirtchSymbol
+import org.pirtch.core.ui.util.SpanUtil
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.registration.data.QuickRegistrationRepository
 import org.thoughtcrime.securesms.registration.olddevice.QuickTransferOldDeviceActivity
@@ -102,7 +102,7 @@ fun TransferAccountScreen(
 
       Text(
         text = buildAnnotatedString {
-          SignalSymbol(SignalSymbols.Glyph.LOCK)
+          PirtchSymbol(PirtchSymbols.Glyph.LOCK)
           append(" ")
           append(stringResource(id = R.string.TransferAccount_messages_e2e))
         },
@@ -162,7 +162,7 @@ private fun TopAppBarContent(onBackClicked: () -> Unit) {
     navigationIcon = {
       IconButton(onClick = onBackClicked) {
         Icon(
-          painter = SignalIcons.X.painter,
+          painter = PirtchIcons.X.painter,
           tint = MaterialTheme.colorScheme.onSurface,
           contentDescription = null
         )

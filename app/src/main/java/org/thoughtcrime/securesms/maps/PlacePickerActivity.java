@@ -34,11 +34,11 @@ import com.google.android.gms.maps.SupportMapFragment;
 import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.maps.model.MapStyleOptions;
 
-import org.signal.core.util.bitmaps.BitmapUtil;
-import org.signal.core.util.concurrent.ListenableFuture;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.util.bitmaps.BitmapUtil;
+import org.pirtch.core.util.concurrent.ListenableFuture;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.R;
-import org.thoughtcrime.securesms.components.location.SignalMapView;
+import org.thoughtcrime.securesms.components.location.PirtchMapView;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.util.DynamicNoActionBarTheme;
 import org.thoughtcrime.securesms.util.DynamicTheme;
@@ -210,7 +210,7 @@ public final class PlacePickerActivity extends AppCompatActivity {
 
     SimpleProgressDialog.DismissibleDialog dismissibleDialog = SimpleProgressDialog.showDelayed(this);
     MapView mapView = findViewById(R.id.map_view);
-    SignalMapView.snapshot(currentLocation, mapView).addListener(new ListenableFuture.Listener<>() {
+    PirtchMapView.snapshot(currentLocation, mapView).addListener(new ListenableFuture.Listener<>() {
       @Override
       public void onSuccess(Bitmap result) {
         dismissibleDialog.dismiss();

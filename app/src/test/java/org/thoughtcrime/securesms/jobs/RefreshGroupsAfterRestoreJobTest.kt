@@ -17,14 +17,14 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.database.update
+import org.pirtch.storageservice.storage.protos.groups.Member
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedMember
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.database.update
 import org.signal.libsignal.zkgroup.groups.GroupMasterKey
-import org.signal.storageservice.storage.protos.groups.Member
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroup
-import org.signal.storageservice.storage.protos.groups.local.DecryptedMember
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.ThreadTable
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.groups.GroupId
@@ -100,10 +100,10 @@ class RefreshGroupsAfterRestoreJobTest {
 
   @Test
   fun givenALinkedDevice_whenIRun_thenIExpectInactiveGroupsSkipped() {
-    every { recipients.signalStore.account.isLinkedDevice } returns true
+    every { recipients.pirtchStore.account.isLinkedDevice } returns true
     val active = insertGroup(avatarKey = "", threadDate = 2000L)
     val left = insertGroup(avatarKey = "", threadDate = 1000L)
-    SignalDatabase.groups.setMember(left, false)
+    PirtchDatabase.groups.setMember(left, false)
 
     runJob()
 
@@ -124,9 +124,9 @@ class RefreshGroupsAfterRestoreJobTest {
       .revision(0)
       .build()
 
-    val groupId = SignalDatabase.groups.create(GroupMasterKey(Random.nextBytes(GroupMasterKey.SIZE)), decryptedGroup, null)!!
-    val threadId = SignalDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipientIdFor(groupId)))
-    SignalDatabase.threads.writableDatabase
+    val groupId = PirtchDatabase.groups.create(GroupMasterKey(Random.nextBytes(GroupMasterKey.SIZE)), decryptedGroup, null)!!
+    val threadId = PirtchDatabase.threads.getOrCreateThreadIdFor(Recipient.resolved(recipientIdFor(groupId)))
+    PirtchDatabase.threads.writableDatabase
       .update(ThreadTable.TABLE_NAME)
       .values(ThreadTable.DATE to threadDate)
       .where("${ThreadTable.ID} = ?", threadId)
@@ -135,7 +135,7 @@ class RefreshGroupsAfterRestoreJobTest {
     return groupId
   }
 
-  private fun recipientIdFor(groupId: GroupId) = SignalDatabase.recipients.getByGroupId(groupId).get()
+  private fun recipientIdFor(groupId: GroupId) = PirtchDatabase.recipients.getByGroupId(groupId).get()
 
   private fun Job.groupId(): GroupId.V2 {
     return GroupId.parseOrThrow(JsonJobData.deserialize(serialize()).getString("group_id")).requireV2()

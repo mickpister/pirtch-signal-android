@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.service.webrtc
 
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.signal.ringrtc.CallManager
 import org.thoughtcrime.securesms.service.webrtc.state.WebRtcServiceState
 

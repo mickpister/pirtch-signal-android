@@ -16,10 +16,10 @@ import assertk.assertions.containsExactly
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.ui.compose.TabRowTestTags
+import org.pirtch.core.util.money.FiatMoney
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.ui.compose.TabRowTestTags
-import org.signal.core.util.money.FiatMoney
 import org.thoughtcrime.securesms.database.model.InAppPaymentReceiptRecord
 import java.math.BigDecimal
 import java.util.Currency

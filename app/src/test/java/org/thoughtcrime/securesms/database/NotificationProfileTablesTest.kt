@@ -15,12 +15,12 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.database.deleteAll
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.UuidUtil
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.database.deleteAll
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.UuidUtil
 import org.thoughtcrime.securesms.conversation.colors.AvatarColor
 import org.thoughtcrime.securesms.notifications.profiles.NotificationProfile
 import org.thoughtcrime.securesms.notifications.profiles.NotificationProfileId
@@ -28,13 +28,13 @@ import org.thoughtcrime.securesms.notifications.profiles.NotificationProfileSche
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
 import org.thoughtcrime.securesms.testutil.RecipientTestRule
-import org.whispersystems.signalservice.api.storage.SignalNotificationProfileRecord
-import org.whispersystems.signalservice.api.storage.StorageId
+import org.whispersystems.pirtchservice.api.storage.PirtchNotificationProfileRecord
+import org.whispersystems.pirtchservice.api.storage.StorageId
 import java.time.DayOfWeek
 import java.util.UUID
 import java.util.concurrent.TimeUnit
-import org.whispersystems.signalservice.internal.storage.protos.NotificationProfile as RemoteNotificationProfile
-import org.whispersystems.signalservice.internal.storage.protos.Recipient as RemoteRecipient
+import org.whispersystems.pirtchservice.internal.storage.protos.NotificationProfile as RemoteNotificationProfile
+import org.whispersystems.pirtchservice.internal.storage.protos.Recipient as RemoteRecipient
 
 @RunWith(RobolectricTestRunner::class)
 @Config(manifest = Config.NONE, application = Application::class)
@@ -48,7 +48,7 @@ class NotificationProfileTablesTest {
 
   @Before
   fun setUp() {
-    alice = SignalDatabase.recipients.getOrInsertFromServiceId(ACI.from(UUID.randomUUID()))
+    alice = PirtchDatabase.recipients.getOrInsertFromServiceId(ACI.from(UUID.randomUUID()))
 
     profile1 = NotificationProfile(
       id = 1,
@@ -62,14 +62,14 @@ class NotificationProfileTablesTest {
       storageServiceId = StorageId.forNotificationProfile(byteArrayOf(1, 2, 3))
     )
 
-    SignalDatabase.notificationProfiles.writableDatabase.deleteAll(NotificationProfileTables.NotificationProfileTable.TABLE_NAME)
-    SignalDatabase.notificationProfiles.writableDatabase.deleteAll(NotificationProfileTables.NotificationProfileScheduleTable.TABLE_NAME)
-    SignalDatabase.notificationProfiles.writableDatabase.deleteAll(NotificationProfileTables.NotificationProfileAllowedMembersTable.TABLE_NAME)
+    PirtchDatabase.notificationProfiles.writableDatabase.deleteAll(NotificationProfileTables.NotificationProfileTable.TABLE_NAME)
+    PirtchDatabase.notificationProfiles.writableDatabase.deleteAll(NotificationProfileTables.NotificationProfileScheduleTable.TABLE_NAME)
+    PirtchDatabase.notificationProfiles.writableDatabase.deleteAll(NotificationProfileTables.NotificationProfileAllowedMembersTable.TABLE_NAME)
   }
 
   @Test
   fun `addProfile for profile with empty schedule and members`() {
-    val profile: NotificationProfile = SignalDatabase.notificationProfiles.createProfile(
+    val profile: NotificationProfile = PirtchDatabase.notificationProfiles.createProfile(
       name = "Profile",
       emoji = "avatar",
       color = AvatarColor.A210,
@@ -82,7 +82,7 @@ class NotificationProfileTablesTest {
     assertThat(profile.createdAt).isEqualTo(1000L)
     assertThat(profile.schedule.id).isEqualTo(1)
 
-    val profiles = SignalDatabase.notificationProfiles.getProfiles()
+    val profiles = PirtchDatabase.notificationProfiles.getProfiles()
 
     assertThat(profiles)
       .single()
@@ -97,14 +97,14 @@ class NotificationProfileTablesTest {
 
   @Test
   fun `updateProfile changes all updateable fields`() {
-    val profile: NotificationProfile = SignalDatabase.notificationProfiles.createProfile(
+    val profile: NotificationProfile = PirtchDatabase.notificationProfiles.createProfile(
       name = "Profile",
       emoji = "avatar",
       color = AvatarColor.A210,
       createdAt = 1000L
     ).profile
 
-    val updatedProfile = SignalDatabase.notificationProfiles.updateProfile(
+    val updatedProfile = PirtchDatabase.notificationProfiles.updateProfile(
       profile.copy(
         name = "Profile 2",
         emoji = "avatar 2",
@@ -122,7 +122,7 @@ class NotificationProfileTablesTest {
 
   @Test
   fun `when allowed recipients change profile changes`() {
-    val profile: NotificationProfile = SignalDatabase.notificationProfiles.createProfile(
+    val profile: NotificationProfile = PirtchDatabase.notificationProfiles.createProfile(
       name = "Profile",
       emoji = "avatar",
       color = AvatarColor.A210,
@@ -130,22 +130,22 @@ class NotificationProfileTablesTest {
     ).profile
     assertThat(profile.isRecipientAllowed(RecipientId.from(1))).isFalse()
 
-    var updated = SignalDatabase.notificationProfiles.addAllowedRecipient(profile.id, RecipientId.from(1))
+    var updated = PirtchDatabase.notificationProfiles.addAllowedRecipient(profile.id, RecipientId.from(1))
     assertThat(updated.isRecipientAllowed(RecipientId.from(1))).isTrue()
 
-    updated = SignalDatabase.notificationProfiles.removeAllowedRecipient(profile.id, RecipientId.from(1))
+    updated = PirtchDatabase.notificationProfiles.removeAllowedRecipient(profile.id, RecipientId.from(1))
     assertThat(updated.isRecipientAllowed(RecipientId.from(1))).isFalse()
 
-    updated = SignalDatabase.notificationProfiles.updateProfile(updated.copy(allowedMembers = setOf(RecipientId.from(1)))).profile
+    updated = PirtchDatabase.notificationProfiles.updateProfile(updated.copy(allowedMembers = setOf(RecipientId.from(1)))).profile
     assertThat(updated.isRecipientAllowed(RecipientId.from(1))).isTrue()
 
-    updated = SignalDatabase.notificationProfiles.updateProfile(updated.copy(allowedMembers = emptySet())).profile
+    updated = PirtchDatabase.notificationProfiles.updateProfile(updated.copy(allowedMembers = emptySet())).profile
     assertThat(updated.isRecipientAllowed(RecipientId.from(1))).isFalse()
   }
 
   @Test
   fun `when schedule change profile changes`() {
-    val profile: NotificationProfile = SignalDatabase.notificationProfiles.createProfile(
+    val profile: NotificationProfile = PirtchDatabase.notificationProfiles.createProfile(
       name = "Profile",
       emoji = "avatar",
       color = AvatarColor.A210,
@@ -157,7 +157,7 @@ class NotificationProfileTablesTest {
     assertThat(profile.schedule.daysEnabled, "Contains correct default days")
       .containsExactlyInAnyOrder(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY)
 
-    SignalDatabase.notificationProfiles.updateSchedule(
+    PirtchDatabase.notificationProfiles.updateSchedule(
       profile.schedule.copy(
         enabled = true,
         start = 800,
@@ -165,22 +165,22 @@ class NotificationProfileTablesTest {
         daysEnabled = setOf(DayOfWeek.SUNDAY, DayOfWeek.FRIDAY)
       )
     )
-    var updated = SignalDatabase.notificationProfiles.getProfile(profile.id)!!
+    var updated = PirtchDatabase.notificationProfiles.getProfile(profile.id)!!
     assertThat(updated.schedule.enabled).isTrue()
     assertThat(updated.schedule.start).isEqualTo(800)
     assertThat(updated.schedule.end).isEqualTo(1800)
     assertThat(updated.schedule.daysEnabled, "Contains updated days days")
       .containsExactlyInAnyOrder(DayOfWeek.SUNDAY, DayOfWeek.FRIDAY)
 
-    SignalDatabase.notificationProfiles.updateSchedule(profile.schedule)
-    updated = SignalDatabase.notificationProfiles.getProfile(profile.id)!!
+    PirtchDatabase.notificationProfiles.updateSchedule(profile.schedule)
+    updated = PirtchDatabase.notificationProfiles.getProfile(profile.id)!!
     assertThat(updated.schedule.enabled).isFalse()
     assertThat(updated.schedule.start).isEqualTo(900)
     assertThat(updated.schedule.end).isEqualTo(1700)
     assertThat(updated.schedule.daysEnabled, "Contains correct default days")
       .containsExactlyInAnyOrder(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.FRIDAY)
 
-    updated = SignalDatabase.notificationProfiles.updateProfile(
+    updated = PirtchDatabase.notificationProfiles.updateProfile(
       profile.copy(
         schedule = profile.schedule.copy(
           enabled = true,
@@ -196,7 +196,7 @@ class NotificationProfileTablesTest {
     assertThat(updated.schedule.daysEnabled, "Contains updated days days")
       .containsExactlyInAnyOrder(DayOfWeek.SUNDAY, DayOfWeek.FRIDAY)
 
-    updated = SignalDatabase.notificationProfiles.updateProfile(profile).profile
+    updated = PirtchDatabase.notificationProfiles.updateProfile(profile).profile
     assertThat(updated.schedule.enabled).isFalse()
     assertThat(updated.schedule.start).isEqualTo(900)
     assertThat(updated.schedule.end).isEqualTo(1700)
@@ -207,7 +207,7 @@ class NotificationProfileTablesTest {
   @Test
   fun givenARemoteProfile_whenIInsertLocally_thenIExpectAListWithThatProfile() {
     val remoteRecord =
-      SignalNotificationProfileRecord(
+      PirtchNotificationProfileRecord(
         profile1.storageServiceId!!,
         RemoteNotificationProfile(
           id = UuidUtil.toByteArray(profile1.notificationProfileId.uuid).toByteString(),
@@ -226,39 +226,39 @@ class NotificationProfileTablesTest {
         )
       )
 
-    SignalDatabase.notificationProfiles.insertNotificationProfileFromStorageSync(remoteRecord)
-    val actualProfiles = SignalDatabase.notificationProfiles.getProfiles()
+    PirtchDatabase.notificationProfiles.insertNotificationProfileFromStorageSync(remoteRecord)
+    val actualProfiles = PirtchDatabase.notificationProfiles.getProfiles()
 
     assertEquals(listOf(profile1), actualProfiles)
   }
 
   @Test
   fun givenAProfile_whenIDeleteIt_thenIExpectAnEmptyList() {
-    val profile: NotificationProfile = SignalDatabase.notificationProfiles.createProfile(
+    val profile: NotificationProfile = PirtchDatabase.notificationProfiles.createProfile(
       name = "Profile",
       emoji = "avatar",
       color = AvatarColor.A210,
       createdAt = 1000L
     ).profile
 
-    SignalDatabase.notificationProfiles.deleteProfile(profile.id)
+    PirtchDatabase.notificationProfiles.deleteProfile(profile.id)
 
-    assertThat(SignalDatabase.notificationProfiles.getProfiles()).isEmpty()
-    assertThat(SignalDatabase.notificationProfiles.getProfile(profile.id))
+    assertThat(PirtchDatabase.notificationProfiles.getProfiles()).isEmpty()
+    assertThat(PirtchDatabase.notificationProfiles.getProfile(profile.id))
   }
 
   @Test
   fun givenADeletedProfile_whenIGetIt_thenIExpectItToStillHaveASchedule() {
-    val profile: NotificationProfile = SignalDatabase.notificationProfiles.createProfile(
+    val profile: NotificationProfile = PirtchDatabase.notificationProfiles.createProfile(
       name = "Profile",
       emoji = "avatar",
       color = AvatarColor.A210,
       createdAt = 1000L
     ).profile
 
-    SignalDatabase.notificationProfiles.deleteProfile(profile.id)
+    PirtchDatabase.notificationProfiles.deleteProfile(profile.id)
 
-    val deletedProfile = SignalDatabase.notificationProfiles.getProfile(profile.id)!!
+    val deletedProfile = PirtchDatabase.notificationProfiles.getProfile(profile.id)!!
     assertThat(deletedProfile.schedule.enabled).isFalse()
     assertThat(deletedProfile.schedule.start).isEqualTo(900)
     assertThat(deletedProfile.schedule.end).isEqualTo(1700)
@@ -268,24 +268,24 @@ class NotificationProfileTablesTest {
 
   @Test
   fun givenNotificationProfiles_whenIUpdateTheirStorageSyncIds_thenIExpectAnUpdatedList() {
-    SignalDatabase.notificationProfiles.createProfile(
+    PirtchDatabase.notificationProfiles.createProfile(
       name = "Profile1",
       emoji = "avatar",
       color = AvatarColor.A210,
       createdAt = 1000L
     )
-    SignalDatabase.notificationProfiles.createProfile(
+    PirtchDatabase.notificationProfiles.createProfile(
       name = "Profile2",
       emoji = "avatar",
       color = AvatarColor.A210,
       createdAt = 2000L
     )
 
-    val existingMap = SignalDatabase.notificationProfiles.getStorageSyncIdsMap()
+    val existingMap = PirtchDatabase.notificationProfiles.getStorageSyncIdsMap()
     existingMap.forEach { (id, _) ->
-      SignalDatabase.notificationProfiles.applyStorageIdUpdate(id, StorageId.forNotificationProfile(StorageSyncHelper.generateKey()))
+      PirtchDatabase.notificationProfiles.applyStorageIdUpdate(id, StorageId.forNotificationProfile(StorageSyncHelper.generateKey()))
     }
-    val updatedMap = SignalDatabase.notificationProfiles.getStorageSyncIdsMap()
+    val updatedMap = PirtchDatabase.notificationProfiles.getStorageSyncIdsMap()
 
     existingMap.forEach { (id, storageId) ->
       assertNotEquals(storageId, updatedMap[id])
@@ -295,7 +295,7 @@ class NotificationProfileTablesTest {
   @Test
   fun givenAProfileDeletedOver30Days_whenICleanUp_thenIExpectItToNotHaveAStorageId() {
     val remoteRecord =
-      SignalNotificationProfileRecord(
+      PirtchNotificationProfileRecord(
         profile1.storageServiceId!!,
         RemoteNotificationProfile(
           id = UuidUtil.toByteArray(profile1.notificationProfileId.uuid).toByteString(),
@@ -307,9 +307,9 @@ class NotificationProfileTablesTest {
         )
       )
 
-    SignalDatabase.notificationProfiles.insertNotificationProfileFromStorageSync(remoteRecord)
-    SignalDatabase.notificationProfiles.removeStorageIdsFromOldDeletedProfiles(System.currentTimeMillis() - TimeUnit.DAYS.toMillis(45))
-    assertThat(SignalDatabase.notificationProfiles.getStorageSyncIds()).isEmpty()
+    PirtchDatabase.notificationProfiles.insertNotificationProfileFromStorageSync(remoteRecord)
+    PirtchDatabase.notificationProfiles.removeStorageIdsFromOldDeletedProfiles(System.currentTimeMillis() - TimeUnit.DAYS.toMillis(45))
+    assertThat(PirtchDatabase.notificationProfiles.getStorageSyncIds()).isEmpty()
   }
 }
 

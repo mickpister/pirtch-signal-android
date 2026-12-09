@@ -36,14 +36,14 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.emoji.EmojiProvider
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import org.signal.emoji.EmojiProvider
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.mention.MentionAnnotation
-import org.thoughtcrime.securesms.testutil.MockSignalStoreRule
+import org.thoughtcrime.securesms.testutil.MockPirtchStoreRule
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)
@@ -56,13 +56,13 @@ class EmojiTextViewTest {
   }
 
   @get:Rule
-  val signalStore = MockSignalStoreRule()
+  val pirtchStore = MockPirtchStoreRule()
 
   private val context: Application = ApplicationProvider.getApplicationContext()
 
   @Before
   fun setUp() {
-    every { signalStore.settings.isPreferSystemEmoji } returns true
+    every { pirtchStore.settings.isPreferSystemEmoji } returns true
     mockkStatic(EmojiProvider::class)
     every { EmojiProvider.getCandidates(any()) } returns null
   }

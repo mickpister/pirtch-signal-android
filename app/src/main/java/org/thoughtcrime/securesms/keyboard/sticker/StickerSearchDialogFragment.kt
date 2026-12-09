@@ -12,11 +12,11 @@ import android.view.WindowManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.fragment.app.FragmentManager
-import org.signal.core.ui.compose.ComposeFullScreenDialogFragment
-import org.signal.mediakeyboard.MediaKeyboardAction
-import org.signal.mediakeyboard.screens.stickersearch.StickerSearch
+import org.pirtch.core.ui.compose.ComposeFullScreenDialogFragment
+import org.pirtch.mediakeyboard.MediaKeyboardAction
+import org.pirtch.mediakeyboard.screens.stickersearch.StickerSearch
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.mediakeyboard.SignalStickerKeyboardRepository
+import org.thoughtcrime.securesms.mediakeyboard.PirtchStickerKeyboardRepository
 import org.thoughtcrime.securesms.util.fragments.findListener
 
 /**
@@ -35,7 +35,7 @@ class StickerSearchDialogFragment : ComposeFullScreenDialogFragment() {
 
   @Composable
   override fun DialogContent() {
-    val repository = remember { SignalStickerKeyboardRepository(AppDependencies.application) }
+    val repository = remember { PirtchStickerKeyboardRepository(AppDependencies.application) }
 
     StickerSearch(
       repository = repository,

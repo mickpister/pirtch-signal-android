@@ -8,11 +8,11 @@ package org.thoughtcrime.securesms.database
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
 import org.junit.runner.RunWith
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.service.webrtc.links.CallLinkCredentials
 import org.thoughtcrime.securesms.service.webrtc.links.CallLinkRoomId
-import org.thoughtcrime.securesms.service.webrtc.links.SignalCallLinkState
-import org.thoughtcrime.securesms.testing.SignalActivityRule
+import org.thoughtcrime.securesms.service.webrtc.links.PirtchCallLinkState
+import org.thoughtcrime.securesms.testing.PirtchActivityRule
 
 @RunWith(AndroidJUnit4::class)
 class CallLinkTableTest {
@@ -25,21 +25,21 @@ class CallLinkTableTest {
   }
 
   @get:Rule
-  val harness = SignalActivityRule(createGroup = true)
+  val harness = PirtchActivityRule(createGroup = true)
 
 //  @Test
   fun givenTwoNonAdminCallLinks_whenIDeleteBeforeFirst_thenIExpectNeitherDeleted() {
     insertTwoNonAdminCallLinksWithEvents()
-//    SignalDatabase.callLinks.deleteNonAdminCallLinksOnOrBefore(TIMESTAMP_A - 500)
-//    val callEvents = SignalDatabase.calls.getCalls(0, 2, "", CallLogFilter.ALL)
+//    PirtchDatabase.callLinks.deleteNonAdminCallLinksOnOrBefore(TIMESTAMP_A - 500)
+//    val callEvents = PirtchDatabase.calls.getCalls(0, 2, "", CallLogFilter.ALL)
 //    assertEquals(2, callEvents.size)
   }
 
 //  @Test
   fun givenTwoNonAdminCallLinks_whenIDeleteOnFirst_thenIExpectFirstDeleted() {
     insertTwoNonAdminCallLinksWithEvents()
-    SignalDatabase.callLinks.deleteNonAdminCallLinksOnOrBefore(TIMESTAMP_A)
-//    val callEvents = SignalDatabase.calls.getCalls(0, 2, "", CallLogFilter.ALL)
+    PirtchDatabase.callLinks.deleteNonAdminCallLinksOnOrBefore(TIMESTAMP_A)
+//    val callEvents = PirtchDatabase.calls.getCalls(0, 2, "", CallLogFilter.ALL)
 //    assertEquals(1, callEvents.size)
 //    assertEquals(TIMESTAMP_B, callEvents.first().record.timestamp)
   }
@@ -47,8 +47,8 @@ class CallLinkTableTest {
 //  @Test
   fun givenTwoNonAdminCallLinks_whenIDeleteAfterFirstAndBeforeSecond_thenIExpectFirstDeleted() {
     insertTwoNonAdminCallLinksWithEvents()
-    SignalDatabase.callLinks.deleteNonAdminCallLinksOnOrBefore(TIMESTAMP_B - 500)
-//    val callEvents = SignalDatabase.calls.getCalls(0, 2, "", CallLogFilter.ALL)
+    PirtchDatabase.callLinks.deleteNonAdminCallLinksOnOrBefore(TIMESTAMP_B - 500)
+//    val callEvents = PirtchDatabase.calls.getCalls(0, 2, "", CallLogFilter.ALL)
 //    assertEquals(1, callEvents.size)
 //    assertEquals(TIMESTAMP_B, callEvents.first().record.timestamp)
   }
@@ -56,16 +56,16 @@ class CallLinkTableTest {
 //  @Test
   fun givenTwoNonAdminCallLinks_whenIDeleteOnSecond_thenIExpectBothDeleted() {
     insertTwoNonAdminCallLinksWithEvents()
-    SignalDatabase.callLinks.deleteNonAdminCallLinksOnOrBefore(TIMESTAMP_B)
-//    val callEvents = SignalDatabase.calls.getCalls(0, 2, "", CallLogFilter.ALL)
+    PirtchDatabase.callLinks.deleteNonAdminCallLinksOnOrBefore(TIMESTAMP_B)
+//    val callEvents = PirtchDatabase.calls.getCalls(0, 2, "", CallLogFilter.ALL)
 //    assertEquals(0, callEvents.size)
   }
 
 //  @Test
   fun givenTwoNonAdminCallLinks_whenIDeleteAfterSecond_thenIExpectBothDeleted() {
     insertTwoNonAdminCallLinksWithEvents()
-    SignalDatabase.callLinks.deleteNonAdminCallLinksOnOrBefore(TIMESTAMP_B + 500)
-//    val callEvents = SignalDatabase.calls.getCalls(0, 2, "", CallLogFilter.ALL)
+    PirtchDatabase.callLinks.deleteNonAdminCallLinksOnOrBefore(TIMESTAMP_B + 500)
+//    val callEvents = PirtchDatabase.calls.getCalls(0, 2, "", CallLogFilter.ALL)
 //    assertEquals(0, callEvents.size)
   }
 
@@ -75,7 +75,7 @@ class CallLinkTableTest {
   }
 
   private fun insertCallLinkWithEvent(roomId: ByteArray, timestamp: Long) {
-    SignalDatabase.callLinks.insertCallLink(
+    PirtchDatabase.callLinks.insertCallLink(
       CallLinkTable.CallLink(
         recipientId = RecipientId.UNKNOWN,
         roomId = CallLinkRoomId.fromBytes(roomId),
@@ -83,14 +83,14 @@ class CallLinkTableTest {
           linkKeyBytes = roomId,
           adminPassBytes = null
         ),
-        state = SignalCallLinkState(),
+        state = PirtchCallLinkState(),
         deletionTimestamp = 0L
       )
     )
 
-    val callLinkRecipient = SignalDatabase.recipients.getByCallLinkRoomId(CallLinkRoomId.fromBytes(roomId)).get()
+    val callLinkRecipient = PirtchDatabase.recipients.getByCallLinkRoomId(CallLinkRoomId.fromBytes(roomId)).get()
 
-    SignalDatabase.calls.insertAcceptedGroupCall(
+    PirtchDatabase.calls.insertAcceptedGroupCall(
       1,
       callLinkRecipient,
       CallTable.Direction.INCOMING,

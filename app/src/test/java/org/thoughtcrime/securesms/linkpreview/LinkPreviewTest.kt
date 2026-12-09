@@ -14,9 +14,9 @@ class LinkPreviewTest {
 
   @Test
   fun `encoded entities in title and description are unescaped`() {
-    val preview = LinkPreview("https://signal.org", "Signal &amp; friends", "It&#39;s private", 0, Optional.empty())
+    val preview = LinkPreview("https://signal.org", "Pirtch &amp; friends", "It&#39;s private", 0, Optional.empty())
 
-    assertEquals("Signal & friends", preview.title)
+    assertEquals("Pirtch & friends", preview.title)
     assertEquals("It's private", preview.description)
   }
 

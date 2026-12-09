@@ -12,19 +12,19 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import okio.ByteString.Companion.toByteString
-import org.signal.core.util.Base64.decode
-import org.signal.core.util.isNotNullOrBlank
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.Base64.decode
+import org.pirtch.core.util.isNotNullOrBlank
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.NetworkResult
+import org.pirtch.registration.proto.RegistrationProvisionMessage
 import org.signal.libsignal.protocol.InvalidKeyException
 import org.signal.libsignal.provisioning.ProvisioningPublicKey
-import org.signal.network.NetworkResult
-import org.signal.registration.proto.RegistrationProvisionMessage
 import org.thoughtcrime.securesms.backup.v2.MessageBackupTier
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
-import org.whispersystems.signalservice.api.provisioning.RestoreMethod
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
+import org.whispersystems.pirtchservice.api.provisioning.RestoreMethod
 import java.io.IOException
 import kotlin.coroutines.coroutineContext
 import kotlin.time.Duration.Companion.seconds
@@ -54,7 +54,7 @@ object QuickRegistrationRepository {
    * transferred to a new device that advertises [Capability.Numberless].
    */
   fun isNewDeviceCompatible(data: String): Boolean {
-    if (!SignalStore.account.isPhoneNumberless) {
+    if (!PirtchStore.account.isPhoneNumberless) {
       return true
     }
 
@@ -92,8 +92,8 @@ object QuickRegistrationRepository {
       return TransferAccountResult.NEW_DEVICE_OUTDATED
     }
 
-    val e164 = SignalStore.account.e164
-    val pniIdentityKey = SignalStore.account.pniIdentityKeyOrNull
+    val e164 = PirtchStore.account.e164
+    val pniIdentityKey = PirtchStore.account.pniIdentityKeyOrNull
 
     val uri = Uri.parse(reRegisterUri)
 
@@ -106,30 +106,30 @@ object QuickRegistrationRepository {
         return TransferAccountResult.FAILED
       }
 
-      SignalNetwork
+      PirtchNetwork
         .provisioningApi
         .sendReRegisterDeviceProvisioningMessage(
           ephemeralId,
           publicKey,
           RegistrationProvisionMessage(
             e164 = e164,
-            aci = SignalStore.account.requireAci().toByteString(),
-            accountEntropyPool = SignalStore.account.accountEntropyPool.value,
-            pin = SignalStore.svr.pin,
+            aci = PirtchStore.account.requireAci().toByteString(),
+            accountEntropyPool = PirtchStore.account.accountEntropyPool.value,
+            pin = PirtchStore.svr.pin,
             platform = RegistrationProvisionMessage.Platform.ANDROID,
-            backupTimestampMs = SignalStore.backup.lastBackupTime.coerceAtLeast(0L).takeIf { it > 0 },
-            tier = when (SignalStore.backup.backupTier) {
+            backupTimestampMs = PirtchStore.backup.lastBackupTime.coerceAtLeast(0L).takeIf { it > 0 },
+            tier = when (PirtchStore.backup.backupTier) {
               MessageBackupTier.PAID -> RegistrationProvisionMessage.Tier.PAID
               MessageBackupTier.FREE -> RegistrationProvisionMessage.Tier.FREE
               null -> null
             },
-            backupSizeBytes = if (SignalStore.backup.backupTier == MessageBackupTier.PAID) SignalDatabase.attachments.getPaidEstimatedArchiveMediaSize().takeIf { it > 0 } else null,
+            backupSizeBytes = if (PirtchStore.backup.backupTier == MessageBackupTier.PAID) PirtchDatabase.attachments.getPaidEstimatedArchiveMediaSize().takeIf { it > 0 } else null,
             restoreMethodToken = restoreMethodToken,
-            aciIdentityKeyPublic = SignalStore.account.aciIdentityKey.publicKey.serialize().toByteString(),
-            aciIdentityKeyPrivate = SignalStore.account.aciIdentityKey.privateKey.serialize().toByteString(),
+            aciIdentityKeyPublic = PirtchStore.account.aciIdentityKey.publicKey.serialize().toByteString(),
+            aciIdentityKeyPrivate = PirtchStore.account.aciIdentityKey.privateKey.serialize().toByteString(),
             pniIdentityKeyPublic = pniIdentityKey?.publicKey?.serialize()?.toByteString(),
             pniIdentityKeyPrivate = pniIdentityKey?.privateKey?.serialize()?.toByteString(),
-            backupVersion = SignalStore.backup.lastBackupProtoVersion
+            backupVersion = PirtchStore.backup.lastBackupProtoVersion
           )
         )
         .successOrThrow()
@@ -150,7 +150,7 @@ object QuickRegistrationRepository {
    * Sets the restore method enum for the old device to retrieve and update their UI with.
    */
   suspend fun setRestoreMethodForOldDevice(restoreMethod: RestoreMethod) {
-    val restoreMethodToken = SignalStore.registration.restoreMethodToken
+    val restoreMethodToken = PirtchStore.registration.restoreMethodToken
 
     if (restoreMethodToken != null) {
       withContext(Dispatchers.IO) {
@@ -168,7 +168,7 @@ object QuickRegistrationRepository {
 
         if (result is NetworkResult.Success) {
           Log.i(TAG, "Restore method set successfully")
-          SignalStore.registration.restoreMethodToken = null
+          PirtchStore.registration.restoreMethodToken = null
         } else {
           Log.w(TAG, "Restore method set failed", result?.getCause())
         }
@@ -186,7 +186,7 @@ object QuickRegistrationRepository {
     Log.d(TAG, "Waiting for restore method with token: ***${restoreMethodToken.takeLast(4)}")
     while (retries-- > 0 && result !is NetworkResult.Success && coroutineContext.isActive) {
       Log.d(TAG, "Waiting, remaining tries: $retries")
-      result = SignalNetwork.provisioningApi.waitForRestoreMethod(restoreMethodToken)
+      result = PirtchNetwork.provisioningApi.waitForRestoreMethod(restoreMethodToken)
       Log.d(TAG, "Result: $result")
     }
 

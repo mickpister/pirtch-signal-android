@@ -1,12 +1,12 @@
 package org.thoughtcrime.securesms.groups
 
 import androidx.annotation.WorkerThread
-import org.signal.core.util.ThreadUtil
-import org.signal.core.util.groups.GroupChangeBusyException
-import org.signal.core.util.logging.Log
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.util.ThreadUtil
+import org.pirtch.core.util.groups.GroupChangeBusyException
+import org.pirtch.core.util.logging.Log
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.crypto.ReentrantSessionLock
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.messages.IncomingMessageObserver
 import java.io.Closeable
 import java.util.concurrent.ConcurrentHashMap
@@ -163,7 +163,7 @@ object GroupsV2ProcessingLock {
   }
 
   private fun assertNotInTransactionOrSessionLock() {
-    if (SignalDatabase.inTransaction) {
+    if (PirtchDatabase.inTransaction) {
       throw AssertionError("Tried to acquire a groups processing lock inside of a database transaction!")
     }
     if (ReentrantSessionLock.INSTANCE.isHeldByCurrentThread()) {

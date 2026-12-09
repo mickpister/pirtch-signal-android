@@ -13,16 +13,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.util.PlayStoreUtil
-import org.signal.core.util.Util
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.util.PlayStoreUtil
+import org.pirtch.core.util.Util
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.banner.Banner
 import org.thoughtcrime.securesms.banner.ui.compose.Action
 import org.thoughtcrime.securesms.banner.ui.compose.DefaultBanner
 import org.thoughtcrime.securesms.banner.ui.compose.Importance
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
@@ -36,12 +36,12 @@ class OutdatedBuildBanner : Banner<Int>() {
 
   override val enabled: Boolean
     get() {
-      val daysUntilExpiry = Util.getTimeUntilBuildExpiry(SignalStore.misc.estimatedServerTime).milliseconds.inWholeDays.toInt()
+      val daysUntilExpiry = Util.getTimeUntilBuildExpiry(PirtchStore.misc.estimatedServerTime).milliseconds.inWholeDays.toInt()
       return daysUntilExpiry <= MAX_DAYS_UNTIL_EXPIRE
     }
 
   override val dataFlow: Flow<Int>
-    get() = flowOf(Util.getTimeUntilBuildExpiry(SignalStore.misc.estimatedServerTime).milliseconds.inWholeDays.toInt())
+    get() = flowOf(Util.getTimeUntilBuildExpiry(PirtchStore.misc.estimatedServerTime).milliseconds.inWholeDays.toInt())
 
   @Composable
   override fun DisplayBanner(model: Int, contentPadding: PaddingValues) {
@@ -65,9 +65,9 @@ class OutdatedBuildBanner : Banner<Int>() {
 @Composable
 private fun Banner(contentPadding: PaddingValues, daysUntilExpiry: Int, onUpdateClicked: () -> Unit = {}) {
   val bodyText = if (daysUntilExpiry == 0) {
-    stringResource(id = R.string.OutdatedBuildReminder_your_version_of_signal_will_expire_today)
+    stringResource(id = R.string.OutdatedBuildReminder_your_version_of_pirtch_will_expire_today)
   } else {
-    pluralStringResource(id = R.plurals.OutdatedBuildReminder_your_version_of_signal_will_expire_in_n_days, count = daysUntilExpiry, daysUntilExpiry)
+    pluralStringResource(id = R.plurals.OutdatedBuildReminder_your_version_of_pirtch_will_expire_in_n_days, count = daysUntilExpiry, daysUntilExpiry)
   }
 
   DefaultBanner(

@@ -1,12 +1,12 @@
 package org.thoughtcrime.securesms.conversation.colors.ui
 
 import android.content.Context
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.concurrent.SignalExecutors
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.concurrent.PirtchExecutors
 import org.thoughtcrime.securesms.conversation.colors.ChatColors
 import org.thoughtcrime.securesms.conversation.colors.ChatColorsPalette
-import org.thoughtcrime.securesms.database.SignalDatabase
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.wallpaper.ChatWallpaper
 
@@ -19,33 +19,33 @@ sealed class ChatColorSelectionRepository(context: Context) {
   abstract fun save(chatColors: ChatColors, onSaved: () -> Unit)
 
   fun duplicate(chatColors: ChatColors) {
-    SignalExecutors.BOUNDED.execute {
+    PirtchExecutors.BOUNDED.execute {
       val duplicate = chatColors.withId(ChatColors.Id.NotSet)
-      SignalDatabase.chatColors.saveChatColors(duplicate)
+      PirtchDatabase.chatColors.saveChatColors(duplicate)
     }
   }
 
   fun getUsageCount(chatColorsId: ChatColors.Id, consumer: (Int) -> Unit) {
-    SignalExecutors.BOUNDED.execute {
-      consumer(SignalDatabase.recipients.getColorUsageCount(chatColorsId))
+    PirtchExecutors.BOUNDED.execute {
+      consumer(PirtchDatabase.recipients.getColorUsageCount(chatColorsId))
     }
   }
 
   fun delete(chatColors: ChatColors, onDeleted: () -> Unit) {
-    SignalExecutors.BOUNDED.execute {
-      SignalDatabase.chatColors.deleteChatColors(chatColors)
+    PirtchExecutors.BOUNDED.execute {
+      PirtchDatabase.chatColors.deleteChatColors(chatColors)
       onDeleted()
     }
   }
 
   private class Global(context: Context) : ChatColorSelectionRepository(context) {
     override fun getWallpaper(consumer: (ChatWallpaper?) -> Unit) {
-      consumer(SignalStore.wallpaper.wallpaper)
+      consumer(PirtchStore.wallpaper.wallpaper)
     }
 
     override fun getChatColors(consumer: (ChatColors) -> Unit) {
-      if (SignalStore.chatColors.hasChatColors) {
-        consumer(requireNotNull(SignalStore.chatColors.chatColors))
+      if (PirtchStore.chatColors.hasChatColors) {
+        consumer(requireNotNull(PirtchStore.chatColors.chatColors))
       } else {
         getWallpaper { wallpaper ->
           if (wallpaper != null) {
@@ -59,9 +59,9 @@ sealed class ChatColorSelectionRepository(context: Context) {
 
     override fun save(chatColors: ChatColors, onSaved: () -> Unit) {
       if (chatColors.id == ChatColors.Id.Auto) {
-        SignalStore.chatColors.chatColors = null
+        PirtchStore.chatColors.chatColors = null
       } else {
-        SignalStore.chatColors.chatColors = chatColors
+        PirtchStore.chatColors.chatColors = chatColors
       }
       onSaved()
     }
@@ -69,22 +69,22 @@ sealed class ChatColorSelectionRepository(context: Context) {
 
   private class Single(context: Context, private val recipientId: RecipientId) : ChatColorSelectionRepository(context) {
     override fun getWallpaper(consumer: (ChatWallpaper?) -> Unit) {
-      SignalExecutors.BOUNDED.execute {
+      PirtchExecutors.BOUNDED.execute {
         val recipient = Recipient.resolved(recipientId)
         consumer(recipient.wallpaper)
       }
     }
 
     override fun getChatColors(consumer: (ChatColors) -> Unit) {
-      SignalExecutors.BOUNDED.execute {
+      PirtchExecutors.BOUNDED.execute {
         val recipient = Recipient.resolved(recipientId)
         consumer(recipient.chatColors)
       }
     }
 
     override fun save(chatColors: ChatColors, onSaved: () -> Unit) {
-      SignalExecutors.BOUNDED.execute {
-        val recipientDatabase = SignalDatabase.recipients
+      PirtchExecutors.BOUNDED.execute {
+        val recipientDatabase = PirtchDatabase.recipients
         recipientDatabase.setColor(recipientId, chatColors)
         onSaved()
       }

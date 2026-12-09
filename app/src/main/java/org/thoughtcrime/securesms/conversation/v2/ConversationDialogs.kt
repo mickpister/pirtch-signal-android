@@ -6,11 +6,11 @@ import android.widget.TextView
 import androidx.core.app.DialogCompat
 import androidx.fragment.app.Fragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.concurrent.SimpleTask
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.concurrent.SimpleTask
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.app.AppSettingsActivity
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.MessageRecord
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.recipients.Recipient
@@ -87,7 +87,7 @@ object ConversationDialogs {
       )
 
       body.text = fragment.getString(
-        R.string.ConversationFragment_your_safety_number_with_s_changed_likey_because_they_reinstalled_signal,
+        R.string.ConversationFragment_your_safety_number_with_s_changed_likey_because_they_reinstalled_pirtch,
         recipient.getDisplayName(fragment.requireContext())
       )
     }
@@ -100,7 +100,7 @@ object ConversationDialogs {
       .setMessage(R.string.conversation_activity__message_could_not_be_sent)
       .setNegativeButton(android.R.string.cancel, null)
       .setPositiveButton(R.string.conversation_activity__send) { _, _ ->
-        SignalExecutors.BOUNDED.execute {
+        PirtchExecutors.BOUNDED.execute {
           MessageSender.resend(context, messageRecord)
         }
       }
@@ -111,8 +111,8 @@ object ConversationDialogs {
     MaterialAlertDialogBuilder(context)
       .setMessage(R.string.conversation_activity__send_failed_group_ended)
       .setNegativeButton(R.string.ConversationFragment_delete_for_me) { _, _ ->
-        SignalExecutors.BOUNDED.execute {
-          SignalDatabase.messages.deleteMessage(messageRecord.id)
+        PirtchExecutors.BOUNDED.execute {
+          PirtchDatabase.messages.deleteMessage(messageRecord.id)
         }
       }
       .setPositiveButton(android.R.string.ok, null)
@@ -125,7 +125,7 @@ object ConversationDialogs {
         .setMessage(R.string.conversation_activity__message_failed_to_delete_retry)
         .setNegativeButton(android.R.string.cancel, null)
         .setPositiveButton(R.string.conversation_activity__send) { _, _ ->
-          SignalExecutors.BOUNDED.execute {
+          PirtchExecutors.BOUNDED.execute {
             MessageSender.resendAdminDelete(messageRecord, messageRecord.networkFailures.map { it.recipientId })
           }
         }

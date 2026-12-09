@@ -14,12 +14,12 @@ import android.text.TextUtils;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.ContentTypeUtil;
-import org.signal.core.util.concurrent.ListenableFuture;
-import org.signal.core.util.concurrent.SettableFuture;
-import org.signal.core.util.logging.Log;
-import org.signal.mediasend.MediaConstraints;
-import org.signal.core.util.bitmaps.BitmapDecodingException;
+import org.pirtch.core.util.ContentTypeUtil;
+import org.pirtch.core.util.concurrent.ListenableFuture;
+import org.pirtch.core.util.concurrent.SettableFuture;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.mediasend.MediaConstraints;
+import org.pirtch.core.util.bitmaps.BitmapDecodingException;
 import org.thoughtcrime.securesms.util.ImageCompressionUtil;
 
 public class SystemProfileUtil {

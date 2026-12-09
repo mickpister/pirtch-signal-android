@@ -1,4 +1,4 @@
-package org.signal.core.util.logging
+package org.pirtch.core.util.logging
 
 object Log {
   fun tag(clazz: Class<*>?): String {

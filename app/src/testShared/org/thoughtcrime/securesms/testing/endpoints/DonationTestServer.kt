@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.testing.endpoints
 
-import org.signal.core.util.Base64
+import org.pirtch.core.util.Base64
 import org.signal.libsignal.zkgroup.ServerSecretParams
 import org.signal.libsignal.zkgroup.receipts.ClientZkReceiptOperations
 import org.signal.libsignal.zkgroup.receipts.ReceiptCredentialRequest

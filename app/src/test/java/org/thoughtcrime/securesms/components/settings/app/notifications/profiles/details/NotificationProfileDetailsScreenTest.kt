@@ -23,11 +23,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.Dialogs
+import org.pirtch.emoji.EmojiDependenciesRule
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.Dialogs
-import org.signal.emoji.EmojiDependenciesRule
 import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.notifications.profiles.NotificationProfile
 import org.thoughtcrime.securesms.notifications.profiles.NotificationProfileId
@@ -35,7 +35,7 @@ import org.thoughtcrime.securesms.notifications.profiles.NotificationProfileSche
 import org.thoughtcrime.securesms.notifications.profiles.NotificationProfiles
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.testutil.MockAppDependenciesRule
-import org.thoughtcrime.securesms.testutil.SignalStoreRule
+import org.thoughtcrime.securesms.testutil.PirtchStoreRule
 import java.time.DayOfWeek
 import java.util.UUID
 
@@ -48,12 +48,12 @@ class NotificationProfileDetailsScreenTest {
 
   /**
    * Member rows draw their avatars with AvatarImageView, which reads the recipient cache out of AppDependencies and chat
-   * colors out of SignalStore, and render names with Emojifier.
+   * colors out of PirtchStore, and render names with Emojifier.
    */
   @get:Rule
   val dependencies: RuleChain = RuleChain
     .outerRule(MockAppDependenciesRule())
-    .around(SignalStoreRule())
+    .around(PirtchStoreRule())
     .around(EmojiDependenciesRule(ApplicationProvider.getApplicationContext()))
 
   private val events = mutableListOf<NotificationProfileDetailsEvent>()

@@ -5,23 +5,23 @@ import androidx.annotation.VisibleForTesting
 import androidx.sqlite.db.SupportSQLiteDatabase
 import net.zetetic.database.sqlcipher.SQLiteDatabase
 import net.zetetic.database.sqlcipher.SQLiteOpenHelper
-import org.signal.core.database.delete
-import org.signal.core.database.insertInto
-import org.signal.core.database.select
-import org.signal.core.database.update
-import org.signal.core.database.withinTransaction
-import org.signal.core.util.forEach
-import org.signal.core.util.logging.Log
-import org.signal.core.util.requireBoolean
-import org.signal.core.util.requireInt
-import org.signal.core.util.requireLong
-import org.signal.core.util.requireNonNullString
-import org.signal.storage.database.DatabaseSecret
-import org.signal.storage.database.DatabaseSecretProvider
-import org.signal.storage.database.SignalDatabaseOpenHelper
-import org.signal.storage.database.SqlCipherDatabaseHook
-import org.signal.storage.database.SqlCipherErrorHandler
-import org.signal.storage.database.SqlCipherLibraryLoader.load
+import org.pirtch.core.database.delete
+import org.pirtch.core.database.insertInto
+import org.pirtch.core.database.select
+import org.pirtch.core.database.update
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.util.forEach
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.requireBoolean
+import org.pirtch.core.util.requireInt
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.requireNonNullString
+import org.pirtch.storage.database.DatabaseSecret
+import org.pirtch.storage.database.DatabaseSecretProvider
+import org.pirtch.storage.database.PirtchDatabaseOpenHelper
+import org.pirtch.storage.database.SqlCipherDatabaseHook
+import org.pirtch.storage.database.SqlCipherErrorHandler
+import org.pirtch.storage.database.SqlCipherLibraryLoader.load
 import org.thoughtcrime.securesms.database.model.MegaphoneRecord
 import org.thoughtcrime.securesms.megaphone.Megaphones
 import kotlin.concurrent.Volatile
@@ -43,13 +43,13 @@ open class MegaphoneDatabase(
   SqlCipherDatabaseHook(),
   true
 ),
-  SignalDatabaseOpenHelper {
+  PirtchDatabaseOpenHelper {
 
   companion object {
     private val TAG = Log.tag(MegaphoneDatabase::class.java)
 
     private const val DATABASE_VERSION = 2
-    private const val DATABASE_NAME = "signal-megaphone.db"
+    private const val DATABASE_NAME = "pirtch-megaphone.db"
 
     private const val TABLE_NAME = "megaphone"
     private const val ID = "_id"

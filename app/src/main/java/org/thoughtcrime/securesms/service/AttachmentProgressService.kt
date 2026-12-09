@@ -18,10 +18,10 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import org.signal.core.util.PendingIntentFlags
-import org.signal.core.util.SafeForegroundService
-import org.signal.core.util.logging.Log
-import org.signal.core.util.throttleLatest
+import org.pirtch.core.util.PendingIntentFlags
+import org.pirtch.core.util.SafeForegroundService
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.throttleLatest
 import org.thoughtcrime.securesms.MainActivity
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.notifications.NotificationChannels

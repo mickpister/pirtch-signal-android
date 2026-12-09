@@ -14,16 +14,16 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.signal.appsettings.editprofile.EditProfileTestTags
-import org.signal.appsettings.usernameedit.UsernameEditTestTags
+import org.pirtch.appsettings.editprofile.EditProfileTestTags
+import org.pirtch.appsettings.usernameedit.UsernameEditTestTags
 import org.thoughtcrime.securesms.avatar.picker.AvatarPickerTestTags
-import org.thoughtcrime.securesms.testing.SignalActivityRule
+import org.thoughtcrime.securesms.testing.PirtchActivityRule
 
 @RunWith(AndroidJUnit4::class)
 class EditProfileActivityTest {
 
   @get:Rule
-  val harness = SignalActivityRule(othersCount = 0)
+  val harness = PirtchActivityRule(othersCount = 0)
 
   @get:Rule
   val composeTestRule = createEmptyComposeRule()

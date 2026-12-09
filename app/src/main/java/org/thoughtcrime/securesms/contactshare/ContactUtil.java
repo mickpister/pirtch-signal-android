@@ -17,21 +17,21 @@ import com.google.i18n.phonenumbers.NumberParseException;
 import com.google.i18n.phonenumbers.PhoneNumberUtil;
 import com.google.i18n.phonenumbers.Phonenumber.PhoneNumber;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.logging.Log;
-import org.signal.glide.decryptableuri.DecryptableUri;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.glide.decryptableuri.DecryptableUri;
 import org.thoughtcrime.securesms.R;
-import org.signal.emoji.EmojiStrings;
+import org.pirtch.emoji.EmojiStrings;
 import org.thoughtcrime.securesms.contactshare.Contact.Email;
 import org.thoughtcrime.securesms.contactshare.Contact.Phone;
 import org.thoughtcrime.securesms.contactshare.Contact.PostalAddress;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.profiles.ProfileName;
 import org.thoughtcrime.securesms.recipients.Recipient;
-import org.signal.core.util.bitmaps.BitmapDecodingException;
+import org.pirtch.core.util.bitmaps.BitmapDecodingException;
 import org.thoughtcrime.securesms.util.ImageCompressionUtil;
-import org.thoughtcrime.securesms.util.SignalE164Util;
-import org.signal.core.ui.util.SpanUtil;
+import org.thoughtcrime.securesms.util.PirtchE164Util;
+import org.pirtch.core.ui.util.SpanUtil;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -121,7 +121,7 @@ public final class ContactUtil {
   }
 
   public static @Nullable String getNormalizedPhoneNumber(@Nullable String number) {
-    return SignalE164Util.formatAsE164(number != null ? number : "");
+    return PirtchE164Util.formatAsE164(number != null ? number : "");
   }
 
   @MainThread
@@ -150,9 +150,9 @@ public final class ContactUtil {
     return contact
         .getPhoneNumbers()
         .stream()
-        .map(phone -> SignalE164Util.formatAsE164(phone.getNumber()))
+        .map(phone -> PirtchE164Util.formatAsE164(phone.getNumber()))
         .filter(Objects::nonNull)
-        .map(e164 -> SignalDatabase.recipients().getByE164(e164).orElse(null))
+        .map(e164 -> PirtchDatabase.recipients().getByE164(e164).orElse(null))
         .filter(Objects::nonNull)
         .collect(Collectors.toList());
   }

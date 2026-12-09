@@ -1,11 +1,11 @@
 package org.thoughtcrime.securesms.database.model
 
 import android.net.Uri
-import org.signal.core.models.ServiceId
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.ServiceId.PNI
-import org.signal.core.models.badges.Badge
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.ServiceId.PNI
+import org.pirtch.core.models.badges.Badge
+import org.pirtch.core.models.recipients.RecipientId
 import org.signal.libsignal.zkgroup.groups.GroupMasterKey
 import org.signal.libsignal.zkgroup.profiles.ExpiringProfileKeyCredential
 import org.thoughtcrime.securesms.conversation.colors.AvatarColor
@@ -54,9 +54,9 @@ data class RecipientRecord(
   val systemPhoneLabel: String?,
   val systemContactUri: String?,
   @get:JvmName("getProfileName")
-  val signalProfileName: ProfileName,
+  val pirtchProfileName: ProfileName,
   @get:JvmName("getProfileAvatar")
-  val signalProfileAvatar: String?,
+  val pirtchProfileAvatar: String?,
   val profileAvatarFileDetails: ProfileAvatarFileDetails,
   @get:JvmName("isProfileSharing")
   val profileSharing: Boolean,

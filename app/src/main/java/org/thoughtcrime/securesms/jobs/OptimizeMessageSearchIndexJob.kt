@@ -1,11 +1,11 @@
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.database.fullWalCheckpoint
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.database.fullWalCheckpoint
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.transport.RetryLaterException
 import java.lang.Exception
 import java.time.LocalDateTime
@@ -58,13 +58,13 @@ class OptimizeMessageSearchIndexJob private constructor(parameters: Parameters) 
   override fun getNextRunAttemptBackoff(pastAttemptCount: Int, exception: Exception): Long = 30.seconds.inWholeMilliseconds
 
   override fun onRun() {
-    if (!SignalStore.registration.isRegistrationComplete || SignalStore.account.aci == null) {
+    if (!PirtchStore.registration.isRegistrationComplete || PirtchStore.account.aci == null) {
       Log.w(TAG, "Registration not finished yet! Skipping.")
       return
     }
 
-    val success = SignalDatabase.messageSearch.optimizeIndex(5.seconds.inWholeMilliseconds)
-    if (!SignalDatabase.writableDatabase.fullWalCheckpoint()) {
+    val success = PirtchDatabase.messageSearch.optimizeIndex(5.seconds.inWholeMilliseconds)
+    if (!PirtchDatabase.writableDatabase.fullWalCheckpoint()) {
       Log.w(TAG, "Failed to do a full WAL checkpoint after deletion.")
     }
 

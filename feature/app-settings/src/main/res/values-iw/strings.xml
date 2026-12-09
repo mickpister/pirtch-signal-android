@@ -3,7 +3,7 @@
     <!-- RegistrationLockV2Dialog -->
     <string name="RegistrationLockV2Dialog_turn_on_registration_lock">להפעיל נעילת הרשמה?</string>
     <string name="RegistrationLockV2Dialog_turn_off_registration_lock">לכבות נעילת הרשמה?</string>
-    <string name="RegistrationLockV2Dialog_if_you_forget_your_signal_pin_when_registering_again">אם תשכח את ה־PIN של Signal שלך בעת הרשמה מחדש אל Signal, תינעל מחוץ אל חשבונך למשך 7 ימים.</string>
+    <string name="RegistrationLockV2Dialog_if_you_forget_your_pirtch_pin_when_registering_again">אם תשכח את ה־PIN של Pirtch שלך בעת הרשמה מחדש אל Pirtch, תינעל מחוץ אל חשבונך למשך 7 ימים.</string>
     <string name="RegistrationLockV2Dialog_turn_on">הפעל</string>
     <string name="RegistrationLockV2Dialog_turn_off">כבה</string>
     <string name="preferences__advanced_pin_settings">הגדרות PIN מתקדמות</string>
@@ -12,20 +12,20 @@
     <string name="RegistrationLockFragment__switch_keyboard">החלפת מקלדת</string>
     <string name="preferences_chats__transfer_account">העבר חשבון</string>
     <string name="preferences_chats__transfer_account_to_a_new_android_device">העבר חשבון אל מכשיר Android חדש</string>
-    <string name="preferences_app_protection__signal_pin">PIN של Signal</string>
+    <string name="preferences_app_protection__pirtch_pin">PIN של Pirtch</string>
     <string name="preferences_app_protection__create_a_pin">צור PIN</string>
     <string name="preferences_app_protection__change_your_pin">שנה את ה־PIN שלך</string>
     <string name="preferences_app_protection__pin_reminders">תזכורות PIN</string>
     <string name="preferences_app_protection__turn_off">כבה</string>
     <string name="preferences_app_protection__confirm_pin">אשר PIN</string>
-    <string name="preferences_app_protection__confirm_your_signal_pin">אשר את ה־PIN של Signal שלך</string>
-    <string name="preferences_app_protection__make_sure_you_memorize_or_securely_store_your_pin">וודא ששיננת או שאחסנת בבטחה את ה־PIN שלך הואיל והוא בלתי ניתן להשבה. אם תשכח את ה־PIN שלך, ייתכן שתאבד נתונים כשתרשום שוב את חשבון Signal שלך.</string>
+    <string name="preferences_app_protection__confirm_your_pirtch_pin">אשר את ה־PIN של Pirtch שלך</string>
+    <string name="preferences_app_protection__make_sure_you_memorize_or_securely_store_your_pin">וודא ששיננת או שאחסנת בבטחה את ה־PIN שלך הואיל והוא בלתי ניתן להשבה. אם תשכח את ה־PIN שלך, ייתכן שתאבד נתונים כשתרשום שוב את חשבון Pirtch שלך.</string>
     <string name="preferences_app_protection__incorrect_pin_try_again">PIN שגוי יש לנסות שוב.</string>
     <string name="preferences_app_protection__registration_lock">נעילת הרשמה</string>
     <!-- Option in settings that will take use to re-register if they are no longer registered -->
     <string name="preferences_account_reregister">רישום מחדש של חשבון</string>
     <!-- Option in settings that will take user to our website or playstore to update their expired build -->
-    <string name="preferences_account_update_signal">עדכן את Signal</string>
+    <string name="preferences_account_update_pirtch">עדכן את Pirtch</string>
     <!-- Option in settings shown when user is no longer registered or expired client that will WIPE ALL THEIR DATA -->
     <string name="preferences_account_delete_all_data">מחיקת כל הנתונים</string>
     <!-- Title for confirmation dialog confirming user wants to delete all their data -->
@@ -40,16 +40,16 @@
     <!-- AccountSettingsFragment -->
     <string name="AccountSettingsFragment__account">חשבון</string>
     <string name="AccountSettingsFragment__youll_be_asked_less_frequently">תישאל לעיתים פחות תכופות עם הזמן</string>
-    <string name="AccountSettingsFragment__require_your_signal_pin">דרוש את ה־PIN של Signal שלך כדי להירשם שוב אל Signal עם מספר הטלפון שלך</string>
+    <string name="AccountSettingsFragment__require_your_pirtch_pin">דרוש את ה־PIN של Pirtch שלך כדי להירשם שוב אל Pirtch עם מספר הטלפון שלך</string>
     <string name="AccountSettingsFragment__change_phone_number">שנה מספר טלפון</string>
-    <!-- Account setting that allows user to request and export their signal account data -->
+    <!-- Account setting that allows user to request and export their pirtch account data -->
     <string name="AccountSettingsFragment__request_account_data">נתוני החשבון שלך</string>
-    <!-- Section header for the Signal Login section of account settings -->
-    <string name="AccountSettingsFragment__signal_login">Signal Login</string>
-    <!-- Title of the card that opens the user\'s Signal Login account and recovery keys -->
+    <!-- Section header for the Pirtch Login section of account settings -->
+    <string name="AccountSettingsFragment__pirtch_login">Pirtch Login</string>
+    <!-- Title of the card that opens the user\'s Pirtch Login account and recovery keys -->
     <string name="AccountSettingsFragment__account_and_recovery">חשבון ושחזור</string>
-    <!-- Description of what a Signal Login is, shown below the Signal Login card -->
-    <string name="AccountSettingsFragment__your_signal_login_is_used_to_recover">Signal Login שלך משמש לשחזור החשבון שלך. יש לתעד את המפתחות האלה במקום בטוח, במנהל סיסמאות אמין.</string>
+    <!-- Description of what a Pirtch Login is, shown below the Pirtch Login card -->
+    <string name="AccountSettingsFragment__your_pirtch_login_is_used_to_recover">Pirtch Login שלך משמש לשחזור החשבון שלך. יש לתעד את המפתחות האלה במקום בטוח, במנהל סיסמאות אמין.</string>
     <!-- Section header for the two-factor authentication section of account settings -->
     <string name="AccountSettingsFragment__two_factor_authentication">אימות דוֿ-שלבי</string>
     <!-- Row that opens the menu of second factors the user can add -->
@@ -64,7 +64,7 @@
     <string name="AccountSettingsFragment__use_your_fingerprint_face_or_screen_lock">שימוש בטביעת האצבע, הפנים, או מסך הנעילה של הטלפון</string>
     <!-- Default name given to a passkey before the user chooses one -->
     <string name="AccountSettingsRepository__passkey">מפתח גישה</string>
-    <!-- Name given to a second factor added by a newer version of Signal that this one doesn\'t recognize -->
+    <!-- Name given to a second factor added by a newer version of Pirtch that this one doesn\'t recognize -->
     <string name="AccountSettingsFragment__two_factor_method">אמצעי אימות דו–שלבי</string>
     <!-- Subtitle of a second factor saying what kind it is and when it was added. First placeholder is the kind, second is a date or time. -->
     <string name="AccountSettingsFragment__s_added_s">%1$s · נוספה %2$s</string>
@@ -84,9 +84,9 @@
     <string name="AccountSettingsFragment__remove_passkey">להסיר מפתח גישה?</string>
     <!-- Body of the dialog confirming removal of a passkey -->
     <string name="AccountSettingsFragment__you_wont_be_able_to_use_this_passkey">לא תהיה לך אפשרות להשתמש במפתח הגישה הזה בעת ההתחברות.</string>
-    <!-- Title of the dialog confirming removal of a second factor this version of Signal doesn\'t recognize -->
+    <!-- Title of the dialog confirming removal of a second factor this version of Pirtch doesn\'t recognize -->
     <string name="AccountSettingsFragment__remove_two_factor_method">להסיר אמצעי אימות דו–שלבי?</string>
-    <!-- Body of the dialog confirming removal of a second factor this version of Signal doesn\'t recognize -->
+    <!-- Body of the dialog confirming removal of a second factor this version of Pirtch doesn\'t recognize -->
     <string name="AccountSettingsFragment__you_wont_be_able_to_use_this_method">לא תהיה לך אפשרות להשתמש באמצעי הזה בעת ההתחברות.</string>
     <!-- Toast shown after a second factor has been removed from the account -->
     <string name="AccountSettingsFragment__two_factor_method_removed">אמצעי אימות דו–שלבי הוסר</string>
@@ -108,10 +108,10 @@
     <string name="AccountSettingsFragment__unlock_to_remove_two_factor_method">יש לפתוח את הנעילה כדי להסיר את אמצעי האימות הדו–שלבי</string>
     <!-- Title of the sheet explaining that the device screen lock is needed before a two-factor authentication method can be removed -->
     <string name="AccountSettingsFragment__to_remove_this_method_confirm_its_you">להסרת אמצעי האימות הזה, יש לאשר שמדובר בך</string>
-    <!-- Title of the device screen lock prompt shown before the Signal Login details can be viewed -->
-    <string name="AccountSettingsFragment__unlock_to_view_signal_login">יש לפתוח את הנעילה כדי לראות את Signal Login</string>
-    <!-- Title of the sheet explaining that the device screen lock is needed before the Signal Login details can be viewed -->
-    <string name="AccountSettingsFragment__to_view_your_signal_login_confirm_its_you">להצגת Signal Login שלך, יש לאשר שמדובר בך</string>
+    <!-- Title of the device screen lock prompt shown before the Pirtch Login details can be viewed -->
+    <string name="AccountSettingsFragment__unlock_to_view_pirtch_login">יש לפתוח את הנעילה כדי לראות את Pirtch Login</string>
+    <!-- Title of the sheet explaining that the device screen lock is needed before the Pirtch Login details can be viewed -->
+    <string name="AccountSettingsFragment__to_view_your_pirtch_login_confirm_its_you">להצגת Pirtch Login שלך, יש לאשר שמדובר בך</string>
     <!-- Title of the device screen lock prompt shown before the delete account flow can be opened -->
     <string name="AccountSettingsFragment__unlock_to_confirm_its_you">יש לבטל את הנעילה כדי לאשר שמדובר בך</string>
     <!-- Title of the sheet explaining that the device screen lock is needed before the delete account flow can be opened -->
@@ -131,7 +131,7 @@
     <!-- Toast shown when an authenticator app couldn\'t be removed -->
     <string name="AccountSettingsFragment__couldnt_remove_authenticator_app">לא הצלחנו להסיר את אפליקציית האימות. יש לבדוק את החיבור שלך ולנסות שוב.</string>
     <!-- Description of two-factor authentication, shown below the two-factor authentication list -->
-    <string name="AccountSettingsFragment__use_a_second_form_of_authentication">שימוש באמצעי אימות נוסף כדי להגן על החשבון שלך במהלך השימוש ב–Signal Login במכשיר חדש.</string>
+    <string name="AccountSettingsFragment__use_a_second_form_of_authentication">שימוש באמצעי אימות נוסף כדי להגן על החשבון שלך במהלך השימוש ב–Pirtch Login במכשיר חדש.</string>
     <!-- Clickable text that takes the user to a support article -->
     <string name="AccountSettingsFragment__learn_more">למידע נוסף</string>
 
@@ -140,7 +140,7 @@
     <!-- Part of requesting account data flow, this is the section title for requesting that account data -->
     <string name="ExportAccountDataFragment__your_account_data">נתוני החשבון שלך</string>
     <!-- Explanation of account data the user can request. %1$s is replaced with Learn more with a link -->
-    <string name="ExportAccountDataFragment__export_explanation">אפשר לייצא דוח של נתוני חשבון Signal שלך. הדוח הזה לא כולל הודעות או מדיה. %1$s</string>
+    <string name="ExportAccountDataFragment__export_explanation">אפשר לייצא דוח של נתוני חשבון Pirtch שלך. הדוח הזה לא כולל הודעות או מדיה. %1$s</string>
     <!-- Learn more link to more information about requesting account data -->
     <string name="ExportAccountDataFragment__learn_more">למידע נוסף</string>
     <!-- Button action to export the report data to another app (e.g. email) -->
@@ -168,14 +168,14 @@
     <!-- Title for export confirmation dialog -->
     <string name="ExportAccountDataFragment__export_report_confirmation">לייצא נתונים?</string>
     <!-- Message for export confirmation dialog -->
-    <string name="ExportAccountDataFragment__export_report_confirmation_message">כדאי לשתף את נתוני חשבון Signal שלך רק עם אנשים או אפליקציות שבוטחים בהם.</string>
+    <string name="ExportAccountDataFragment__export_report_confirmation_message">כדאי לשתף את נתוני חשבון Pirtch שלך רק עם אנשים או אפליקציות שבוטחים בהם.</string>
     <!-- Action to export in for export confirmation dialog -->
     <string name="ExportAccountDataFragment__export_report_action">יצוא</string>
 
     <!-- Shown in a dialog with a spinner while the report is downloading -->
     <string name="ExportAccountDataFragment__download_progress">מפיקים דוח…</string>
     <!-- Explanation that the report is only generated on export and is not saved on the device -->
-    <string name="ExportAccountDataFragment__report_not_stored_disclaimer">הדוח שלך נוצר רק בזמן הייצוא ואינו מאוחסן על ידי Signal במכשיר שלך.</string>
+    <string name="ExportAccountDataFragment__report_not_stored_disclaimer">הדוח שלך נוצר רק בזמן הייצוא ואינו מאוחסן על ידי Pirtch במכשיר שלך.</string>
 
     <!-- TotpSetupScreen -->
     <!-- Title of the screen that walks the user through setting up an authenticator app -->
@@ -191,7 +191,7 @@
     <!-- Header of the second step of authenticator app setup -->
     <string name="TotpSetupScreen__step_2">שלב 2</string>
     <!-- Body of the second step of authenticator app setup -->
-    <string name="TotpSetupScreen__open_your_authenticator_app">לפתוח את אפליקציית האימות באמצעות לחיצה על הכפתור שלמטה כדי להוסיף את חשבון Signal שלך.</string>
+    <string name="TotpSetupScreen__open_your_authenticator_app">לפתוח את אפליקציית האימות באמצעות לחיצה על הכפתור שלמטה כדי להוסיף את חשבון Pirtch שלך.</string>
     <!-- Button that opens the user\'s authenticator app -->
     <string name="TotpSetupScreen__open">פתיחה</string>
     <!-- Text above the setup key explaining that it can be entered by hand instead -->
@@ -205,7 +205,7 @@
     <!-- Dialog message shown when the account already has as many authenticator apps as it\'s allowed -->
     <string name="TotpSetupScreen__you_cant_add_more_than_d">לא ניתן להוסיף יותר מ–%1$d אפליקציות אימות. יש לנסות להסיר אחת קודם.</string>
     <!-- Dialog message shown when we couldn\'t reach the service to start setting up an authenticator app -->
-    <string name="TotpSetupScreen__couldnt_reach_signal">לא הצלחנו לגשת אל Signal. יש לבדוק את החיבור שלך ולנסות שוב.</string>
+    <string name="TotpSetupScreen__couldnt_reach_pirtch">לא הצלחנו לגשת אל Pirtch. יש לבדוק את החיבור שלך ולנסות שוב.</string>
     <!-- Header of the third step of authenticator app setup -->
     <string name="TotpSetupScreen__step_3">שלב 3</string>
     <!-- Body of the third step of authenticator app setup -->
@@ -243,7 +243,7 @@
     <!-- Error shown under the code field when the code the user entered was rejected -->
     <string name="TotpCodeEntryScreen__incorrect_code">קוד שגוי. יש להזין את הקוד שמופיע באפליקציית האימות שלך כעת.</string>
     <!-- Error shown under the code field when we couldn\'t reach the service to check the code -->
-    <string name="TotpCodeEntryScreen__couldnt_reach_signal">לא הצלחנו לגשת אל Signal. יש לבדוק את החיבור שלך ולנסות שוב.</string>
+    <string name="TotpCodeEntryScreen__couldnt_reach_pirtch">לא הצלחנו לגשת אל Pirtch. יש לבדוק את החיבור שלך ולנסות שוב.</string>
 
     <!-- Default name given to an authenticator app the moment it\'s set up, before the user chooses their own name for it -->
     <string name="TotpRepository__authenticator">אפליקציית אימות</string>
@@ -255,9 +255,9 @@
     <string name="TwoFactorNameEntryScreen__choose_a_unique_name">בחירת שם ייחודי לאפליקציית האימות הזו.</string>
     <!-- Instructions shown above the name field when naming a newly configured authenticator app -->
     <string name="TwoFactorNameEntryScreen__choose_a_unique_name_to_help_you_identify_it">בחירת שם ייחודי לאפליקציית האימות הזו שיעזור לך לזהות אותה בהמשך.</string>
-    <!-- Instructions shown above the name field when renaming a second factor this version of Signal doesn\'t recognize -->
+    <!-- Instructions shown above the name field when renaming a second factor this version of Pirtch doesn\'t recognize -->
     <string name="TwoFactorNameEntryScreen__choose_a_unique_name_for_this_method">יש לבחור שם ייחודי לאמצעי האימות הדו–שלבי.</string>
-    <!-- Instructions shown above the name field when naming a second factor this version of Signal doesn\'t recognize -->
+    <!-- Instructions shown above the name field when naming a second factor this version of Pirtch doesn\'t recognize -->
     <string name="TwoFactorNameEntryScreen__choose_a_unique_name_for_this_method_to_help_you_identify_it">יש לבחור שם ייחודי לאמצעי האימות הדו–שלבי כדי לעזור לך לזהות אותו בהמשך.</string>
     <!-- Instructions shown above the name field when renaming a passkey -->
     <string name="TwoFactorNameEntryScreen__choose_a_unique_name_for_this_passkey">יש לבחור שם ייחודי למפתח הגישה.</string>
@@ -275,9 +275,9 @@
     <string name="TwoFactorNameEntryScreen__passkey_set_up">מפתח גישה הוגדר</string>
     <!-- Toast shown after a passkey has been renamed -->
     <string name="TwoFactorNameEntryScreen__passkey_renamed">שונה שם מפתח גישה</string>
-    <!-- Toast shown after a second factor this version of Signal doesn\'t recognize has been set up -->
+    <!-- Toast shown after a second factor this version of Pirtch doesn\'t recognize has been set up -->
     <string name="TwoFactorNameEntryScreen__two_factor_method_set_up">אמצעי אימות דו–שלבי הוגדר</string>
-    <!-- Toast shown after a second factor this version of Signal doesn\'t recognize has been renamed -->
+    <!-- Toast shown after a second factor this version of Pirtch doesn\'t recognize has been renamed -->
     <string name="TwoFactorNameEntryScreen__two_factor_method_renamed">שונה שם אמצעי אימות דו–שלבי</string>
     <!-- Toast shown when we couldn\'t reach the service to save the name -->
     <string name="TwoFactorNameEntryScreen__couldnt_save_name">לא הצלחנו לשמור את השם. יש לבדוק את החיבור שלך ולנסות שוב.</string>
@@ -294,7 +294,7 @@
     <string name="DeleteAccountFragment__no_number">מספר לא צויין</string>
     <string name="DeleteAccountFragment__the_phone_number">מספר הטלפון שהכנסת אינו תואם אל מספר הטלפון של החשבון שלך.</string>
     <string name="DeleteAccountFragment__are_you_sure">בטוח שבא לך למחוק את החשבון שלך?</string>
-    <string name="DeleteAccountFragment__this_will_delete_your_signal_account">זה ימחק את חשבון Signal שלך ויאפס את האפליקציה. האפליקציה תיסגר לאחר שהתהליך יושלם.</string>
+    <string name="DeleteAccountFragment__this_will_delete_your_pirtch_account">זה ימחק את חשבון Pirtch שלך ויאפס את האפליקציה. האפליקציה תיסגר לאחר שהתהליך יושלם.</string>
     <string name="DeleteAccountFragment__failed_to_delete_local_data">מחיקת נתונים מקומיים נכשלה. אפשר לנקות אותם באופן ידני בהגדרות היישום של המערכת.</string>
     <string name="DeleteAccountFragment__launch_app_settings">פתח הגדרות יישום</string>
     <!-- Title of progress dialog shown when a user deletes their account and the process is leaving all groups -->
@@ -322,12 +322,12 @@
     <!-- Bullet point on the delete account screen warning the user that the deletion is permanent -->
     <string name="DeleteAccountScreen__this_action_can_not_be_undone">פעולה זו לא ניתנת לביטול</string>
     <!-- Message of the deletion confirmation dialog, shown when the account has a username. Placeholder is the username. -->
-    <string name="DeleteAccountScreen__this_will_delete_your_signal_account_with_username_s">זה ימחק את חשבון Signal שלך עם שם המשתמש ״%1$s״ ויאפס את האפליקציה. האפליקציה תיסגר לאחר השלמת התהליך.</string>
+    <string name="DeleteAccountScreen__this_will_delete_your_pirtch_account_with_username_s">זה ימחק את חשבון Pirtch שלך עם שם המשתמש ״%1$s״ ויאפס את האפליקציה. האפליקציה תיסגר לאחר השלמת התהליך.</string>
     <!-- Label of the checkbox the user has to tick in the confirmation dialog before they can delete their account -->
     <string name="DeleteAccountScreen__yes_delete_my_account">כן, תמחקו את החשבון שלי</string>
 
     <!-- InviteScreen -->
-    <!-- Title of the screen where the user invites friends to join Signal -->
+    <!-- Title of the screen where the user invites friends to join Pirtch -->
     <string name="InviteScreen__invite_friends">הזמנת חברים</string>
     <!-- Share button on invite screen to open the system share sheet -->
     <string name="InviteScreen__share">שתף</string>
@@ -447,15 +447,15 @@
     <!-- Dialog message body explaining that we have to restart the app in order to apply the user\'s new language setting.  -->
     <string name="preferences_language_change_confirmation_message">האפליקציה תופעל מחדש כדי להחיל את הגדרת השפה החדשה.</string>
     <!-- Dialog message body shown when selecting a language that hasn\'t been downloaded yet, notifying the user that a download will happen and then restart. -->
-    <string name="preferences_language_change_download_confirmation_message">Signal תוריד את חבילת השפה ולאחר מכן תפעיל מחדש את האפליקציה כדי להחיל את הגדרת השפה החדשה.</string>
+    <string name="preferences_language_change_download_confirmation_message">Pirtch תוריד את חבילת השפה ולאחר מכן תפעיל מחדש את האפליקציה כדי להחיל את הגדרת השפה החדשה.</string>
     <!-- Dialog message shown while a language pack is being downloaded after the user picks a language. -->
     <string name="preferences_language_change_downloading_message">חבילת שפה בהורדה…</string>
     <!-- Dialog message shown when downloading a language pack fails for a reason that trying again may fix. %1$d is Google Play\'s numeric error code, for example -6, shown so the user can report it. -->
     <string name="preferences_language_change_download_failed_message">לא ניתן להוריד חבילת שפה (שגיאה %1$d). כדאי לבדוק את החיבור שלך ולנסות שוב.</string>
     <!-- Dialog message shown when downloading a language pack fails because the device is out of storage. -->
     <string name="preferences_language_change_download_failed_storage_message">לא ניתן להוריד חבילת שפה. יש לפנות מקום במכשיר שלך ולנסות שוב.</string>
-    <!-- Dialog message shown when a language pack can\'t be downloaded because the Google Play Store or Google Play services app is missing, or Google Play didn\'t install this copy of Signal. Directs the user to download a universal build with full language support from signal.org. "Google Play" is a product name and "signal.org" is a web address; do not translate either. -->
-    <string name="preferences_language_change_download_failed_play_unavailable_message">Google Play לא יכול להוריד חבילות שפה עבור העותק הזה של Signal. יש להוריד קובץ APK מהכתובת signal.org כדי להשתמש בכל השפות הנתמכות.</string>
+    <!-- Dialog message shown when a language pack can\'t be downloaded because the Google Play Store or Google Play services app is missing, or Google Play didn\'t install this copy of Pirtch. Directs the user to download a universal build with full language support from signal.org. "Google Play" is a product name and "signal.org" is a web address; do not translate either. -->
+    <string name="preferences_language_change_download_failed_play_unavailable_message">Google Play לא יכול להוריד חבילות שפה עבור העותק הזה של Pirtch. יש להוריד קובץ APK מהכתובת signal.org כדי להשתמש בכל השפות הנתמכות.</string>
     <!-- Dialog message shown when a language pack can\'t be downloaded because the user turned off the Google Play Store app in system settings. "Google Play" is a product name; do not translate it. -->
     <string name="preferences_language_change_download_failed_play_disabled_message">הורדת חבילות שפה מתבצעת דרך שירותי Google Play, והם מושבתים כרגע במכשיר הזה. יש להפעיל אותם בהגדרות כדי להוריד את השפה הזו.</string>
     <!-- Dialog message shown when a language pack can\'t be downloaded because the user turned off the Google Play services app in system settings. "Google Play" is a product name; do not translate it. -->
@@ -480,15 +480,15 @@
     <!-- Section title above two radio buttons for enabling and disabling whether users can find me by my phone number  -->
     <string name="PhoneNumberPrivacySettingsFragment_who_can_find_me_by_number_heading">מי יכול למצוא אותי לפי המספר שלי</string>
     <!-- Subtext below radio buttons when who can find me by number is set to everyone -->
-    <string name="PhoneNumberPrivacySettingsFragment_discovery_on_description">כל מי שיש להם את מספר הטלפון שלך יראו אותך ב–Signal ויוכלו להתחיל איתך צ׳אט.</string>
+    <string name="PhoneNumberPrivacySettingsFragment_discovery_on_description">כל מי שיש להם את מספר הטלפון שלך יראו אותך ב–Pirtch ויוכלו להתחיל איתך צ׳אט.</string>
     <!-- Subtext below radio buttons when who can find me by number is set to nobody -->
-    <string name="PhoneNumberPrivacySettingsFragment_discovery_off_description">אנשים לא יוכלו לראות אותך ב–Signal אלא אם שלחת להם הודעה או שיש לך צ\'אט קיים איתם.</string>
+    <string name="PhoneNumberPrivacySettingsFragment_discovery_off_description">אנשים לא יוכלו לראות אותך ב–Pirtch אלא אם שלחת להם הודעה או שיש לך צ\'אט קיים איתם.</string>
     <!-- Snackbar text when pressing invalid radio item -->
     <string name="PhoneNumberPrivacySettingsFragment__to_change_this_setting">"כדי לשנות את ההגדרה הזו, יש להגדיר את ׳מי יכול לראות את המספר שלי׳ כ׳אף אחד׳."</string>
     <!-- Dialog title shown when selecting "Nobody" in phone number privacy settings for who can find me by number -->
     <string name="PhoneNumberPrivacySettingsFragment__nobody_can_find_me_warning_title">להמשיך?</string>
     <!-- Dialog warning message shown when selecting "Nobody" in phone number privacy settings for who can find me by number -->
-    <string name="PhoneNumberPrivacySettingsFragment__nobody_can_find_me_warning_message">להגדיר את ״מי יכול למצוא אותי לפי המספר שלי״ כ״אף אחד״ יקשה על אנשים למצוא אותך ב–Signal.</string>
+    <string name="PhoneNumberPrivacySettingsFragment__nobody_can_find_me_warning_message">להגדיר את ״מי יכול למצוא אותי לפי המספר שלי״ כ״אף אחד״ יקשה על אנשים למצוא אותך ב–Pirtch.</string>
     <!-- Dialog button text for canceling change action -->
     <string name="PhoneNumberPrivacySettingsFragment__cancel">ביטול</string>
     <string name="PhoneNumberPrivacy_everyone">כולם</string>
@@ -520,7 +520,7 @@
     <!-- Disclaimer shown under the media auto-download settings. Placeholder is a formatted size like "100 KB". -->
     <string name="DataAndStorageSettingsFragment__voice_messages_and_stickers_under_size_are_always_auto_downloaded">הודעות קוליות וסטיקרים (מתחת לנפח של %1$s) תמיד יורדו באופן אוטומטי.</string>
     <string name="DataAndStorageSettingsFragment__calls">שיחות</string>
-    <!-- Title of a toggle that keeps Signal connected in the background via a persistent foreground service instead of using FCM push messages -->
+    <!-- Title of a toggle that keeps Pirtch connected in the background via a persistent foreground service instead of using FCM push messages -->
     <string name="DataAndStorageSettingsFragment__stay_connected_in_background">להישאר במצב מחובר ברקע</string>
     <!-- Body of a confirmation dialog shown when a user tries to enable the "Stay connected in background" setting -->
     <string name="DataAndStorageSettingsFragment__staying_connected_while_in_the_background_will_likely_result_in_increased_battery_usage">הישארות במצב מחובר כשהאפליקציה פועלת ברקע עלולה לגרום לצריכת סוללה מוגברת. זה לא הכרחי עבור רוב המכשירים. יש להפעיל אפשרות זו רק אם נתקלת בבעיות בקבלת התראות.</string>
@@ -538,7 +538,7 @@
     <!-- Text shown with toggle that when switched on will enable screen lock -->
     <string name="ScreenLockSettingsFragment__use_screen_lock">שימוש בנעילת מסך</string>
     <!-- Description of what screen locking will do and how notification content will not be shown when screen is locked -->
-    <string name="ScreenLockSettingsFragment__your_android_device">הגדרות הנעילה של מכשיר Android שלך יידרשו כדי לבטל את הנעילה של Signal בעת יציאה או מעבר בין אפליקציות. במצב נעול, התראות תצוגה מקדימה לא יציגו את תוכן ההודעה.</string>
+    <string name="ScreenLockSettingsFragment__your_android_device">הגדרות הנעילה של מכשיר Android שלך יידרשו כדי לבטל את הנעילה של Pirtch בעת יציאה או מעבר בין אפליקציות. במצב נעול, התראות תצוגה מקדימה לא יציגו את תוכן ההודעה.</string>
     <!-- Title text explaining when users should start the screen lock -->
     <string name="ScreenLockSettingsFragment__start_screen_lock">הפעלת נעילת מסך</string>
     <!-- Option text explaining that screen lock should start after 1 minute of inactivity -->
@@ -550,9 +550,9 @@
     <!-- Option text explaining that screen lock should start at a custom time set by the user -->
     <string name="ScreenLockSettingsFragment__custom_time">זמן מותאם אישית</string>
     <!-- Title on biometrics prompt explaining that biometrics are needed to turn on screen lock -->
-    <string name="ScreenLockSettingsFragment__use_signal_screen_lock">שימוש בנעילת מסך של Signal</string>
+    <string name="ScreenLockSettingsFragment__use_pirtch_screen_lock">שימוש בנעילת מסך של Pirtch</string>
     <!-- Title on biometrics prompt explaining that biometrics are needed to turn off screen lock -->
-    <string name="ScreenLockSettingsFragment__turn_off_signal_lock">כיבוי נעילת המסך של Signal</string>
+    <string name="ScreenLockSettingsFragment__turn_off_pirtch_lock">כיבוי נעילת המסך של Pirtch</string>
 
     <!-- HelpSettingsFragment -->
     <string name="preferences__help">עזרה</string>
@@ -562,30 +562,30 @@
     <!-- Displayed when copying help screen text to the clipboard -->
     <string name="HelpSettingsFragment__copied_to_clipboard">הועתק ללוח</string>
     <string name="HelpSettingsFragment__debug_log">יומן תקלים</string>
-    <!--    Header for the screen that displays the licenses of the open-source software dependencies of the Signal app-->
+    <!--    Header for the screen that displays the licenses of the open-source software dependencies of the Pirtch app-->
     <string name="HelpSettingsFragment__licenses">רישיונות</string>
     <string name="HelpSettingsFragment__terms_amp_privacy_policy">תנאים ומדיניות פרטיות</string>
-    <string name="HelpFragment__copyright_signal_messenger">זכויות יוצרים Signal Messenger</string>
+    <string name="HelpFragment__copyright_pirtch_messenger">זכויות יוצרים Signal Messenger</string>
     <string name="HelpFragment__licenced_under_the_agplv3">ברישיון תחת GNU AGPLv3</string>
-    <!-- Non-English translations should use "Signal is a nonprofit." instead, dropping the 501c3 reference. -->
-    <string name="HelpSettingsFragment__signal_is_a_501c3">Signal היא עמותה ללא מטרות רווח.</string>
+    <!-- Non-English translations should use "Pirtch is a nonprofit." instead, dropping the 501c3 reference. -->
+    <string name="HelpSettingsFragment__pirtch_is_a_501c3">Pirtch היא עמותה ללא מטרות רווח.</string>
 
     <!-- AppIconTutorialScreen -->
     <!-- Visible warning label for the limitations of changing the app icon. -->
     <string name="preferences__app_icon_warning">סמלי ושמות אפליקציות גלויים במסך הבית ובמגירת האפליקציות.</string>
     <!-- Visible warning label explaining that changing the app icon and name does not affect notifications. -->
-    <string name="preferences__app_icon_notification_warning">התראות יציגו תמיד את סמל ושם ברירת המחדל של Signal.</string>
+    <string name="preferences__app_icon_notification_warning">התראות יציגו תמיד את סמל ושם ברירת המחדל של Pirtch.</string>
     <!--Text description of a graphic illustrating the limitations of the app icon change. -->
     <string name="preferences__graphic_illustrating_where_the_replacement_app_icon_will_be_visible">גרפיקה שממחישה איפה סמל האפליקציה החלופי יהיה גלוי.</string>
 
     <!-- AppIconSelectionScreen -->
-    <!-- Alternate label for the Signal Application in the device\'s home screen launcher, as in a weather/climate application. -->
+    <!-- Alternate label for the Pirtch Application in the device\'s home screen launcher, as in a weather/climate application. -->
     <string name="app_icon_label_weather">מזג אוויר</string>
-    <!-- Alternate label for the Signal Application in the device\'s home screen launcher, as in a note-taking application.-->
+    <!-- Alternate label for the Pirtch Application in the device\'s home screen launcher, as in a note-taking application.-->
     <string name="app_icon_label_notes">פתקים</string>
-    <!-- Alternate label for the Signal Application in the device\'s home screen launcher, as in a news/journalism application. -->
+    <!-- Alternate label for the Pirtch Application in the device\'s home screen launcher, as in a news/journalism application. -->
     <string name="app_icon_label_news">חדשות</string>
-    <!-- Alternate label for the Signal Application in the device\'s home screen launcher, as in waves of the ocean. -->
+    <!-- Alternate label for the Pirtch Application in the device\'s home screen launcher, as in waves of the ocean. -->
     <string name="app_icon_label_waves">גלים</string>
     <!-- Approval for changing the app icon. -->
     <string name="preferences__app_icon_dialog_ok">אישור</string>
@@ -594,9 +594,9 @@
     <!-- Title for the confirmation dialog of changing the app icon. -->
     <string name="preferences__app_icon_dialog_title">שינוי סמל ושם אפליקציה ל״%1$s״</string>
     <!-- Description for the confirmation dialog of changing the app icon. -->
-    <string name="preferences__app_icon_dialog_description">צריך לסגור את Signal כדי לשנות את סמל ושם האפליקציה. התראות יציגו תמיד את סמל ושם ברירת המחדל של Signal.</string>
+    <string name="preferences__app_icon_dialog_description">צריך לסגור את Pirtch כדי לשנות את סמל ושם האפליקציה. התראות יציגו תמיד את סמל ושם ברירת המחדל של Pirtch.</string>
     <!-- Visible warning label for the limitations of changing the app icon with learn more call to action. -->
-    <string name="preferences__app_icon_warning_learn_more">בוחרים שם וסמל אפליקציה שיהיו גלויים במסך הבית ובמגירת האפליקציות של הטלפון שלך. התראות יציגו תמיד את סמל ושם ברירת המחדל של Signal. למידע נוסף</string>
+    <string name="preferences__app_icon_warning_learn_more">בוחרים שם וסמל אפליקציה שיהיו גלויים במסך הבית ובמגירת האפליקציות של הטלפון שלך. התראות יציגו תמיד את סמל ושם ברירת המחדל של Pirtch. למידע נוסף</string>
     <!--Call to action to get more information about the limitations of the change app icon functionality. -->
     <string name="preferences__app_icon_learn_more">למידע נוסף</string>
 
@@ -626,7 +626,7 @@
     <string name="ApplicationPreferenceActivity_you_havent_set_a_passphrase_yet">עדין לא הגדרת משפט־סיסמה!</string>
     <string name="ApplicationPreferencesActivity_disable">השבת</string>
     <string name="ApplicationPreferencesActivity_disable_passphrase">להשבית משפט־סיסמה?</string>
-    <string name="ApplicationPreferencesActivity_this_will_permanently_unlock_signal_and_message_notifications">זה ישחרר נעילה של Signal והתראות הודעה באופן קבוע.</string>
+    <string name="ApplicationPreferencesActivity_this_will_permanently_unlock_pirtch_and_message_notifications">זה ישחרר נעילה של Pirtch והתראות הודעה באופן קבוע.</string>
     <string name="PrivacySettingsFragment__app_security">אבטחת יישום</string>
     <!-- This refers to the multi-tasking overview (recent apps) from the Android operating system.-->
     <string name="PrivacySettingsFragment__block_screenshots_in_the_recents_list_and_inside_the_app">חסימת צילומי מסך ברשימת השיחות האחרונות ובתוך האפליקציה</string>
@@ -649,10 +649,10 @@
     <!-- Description for the payment lock toggle in privacy settings -->
     <string name="PrivacySettingsFragment__payment_lock_require_lock">אפשר לדרוש נעילת מסך או טביעת אצבע ב-Android כדי להעביר כספים</string>
     <string name="PrivacySettingsFragment__set_a_default_disappearing_message_timer_for_all_new_chats_started_by_you">אפשר להגדיר קוצב זמן ברירת מחדל של הודעות נעלמות עבור כל הצ\'אטים החדשים שהותחלו על ידך.</string>
-    <string name="PrivacySettingsFragment__signal_message_and_calls">הודעות ושיחות של Signal, ממסר שיחות תמיד, ושולח אטום</string>
+    <string name="PrivacySettingsFragment__pirtch_message_and_calls">הודעות ושיחות של Pirtch, ממסר שיחות תמיד, ושולח אטום</string>
     <!-- Text shown when screen lock is not enabled -->
     <string name="ScreenLockSettingsFragment__off">כבויה</string>
-    <string name="preferences__auto_lock_signal_after_a_specified_time_interval_of_inactivity">נעל באופן אוטומטי את Signal לאחר מרווח זמן מסוים של אי־פעילות</string>
+    <string name="preferences__auto_lock_pirtch_after_a_specified_time_interval_of_inactivity">נעל באופן אוטומטי את Pirtch לאחר מרווח זמן מסוים של אי־פעילות</string>
     <string name="preferences__change_passphrase">שנה משפט־סיסמה</string>
     <string name="preferences__change_your_passphrase">שנה את משפט־הסיסמה שלך</string>
     <!-- Legacy preference menu item to enable a passphrase screen lock that is only available to those who have previously had a passphrase -->
@@ -665,7 +665,7 @@
     <string name="preferences__inactivity_timeout_passphrase">משפט־סיסמה לאחר פסק זמן של אי־פעילות</string>
     <string name="preferences__incognito_keyboard">מקלדת סמויה</string>
   <!-- Removed by excludeNonTranslatables <string name="preferences__incognito_keyboard_learn_more" translatable="false">https://support.signal.org/hc/articles/360055276112</string> -->
-    <string name="preferences__lock_signal_and_message_notifications_with_a_passphrase">נעל מסך והתראות באמצעות משפט־סיסמה</string>
+    <string name="preferences__lock_pirtch_and_message_notifications_with_a_passphrase">נעל מסך והתראות באמצעות משפט־סיסמה</string>
     <!-- Privacy settings payments section description -->
     <string name="preferences__payment_lock">נעילת אבטחה לתשלום</string>
     <string name="preferences__read_receipts">אישורי קריאה</string>
@@ -674,7 +674,7 @@
     <string name="preferences__this_setting_is_not_a_guarantee">הגדרה זו אינה מובטחת, והמקלדת שלך עשויה להתעלם ממנה.</string>
     <string name="preferences__typing_indicators">מחווני הקלדה</string>
     <!-- Subtext below option to launch into phone number privacy settings screen -->
-    <string name="preferences_app_protection__choose_who_can_see">אפשר לבחור מי יוכל לראות את מספר הטלפון שלך ומי יוכל ליצור איתך קשר באמצעותו ב–Signal.</string>
+    <string name="preferences_app_protection__choose_who_can_see">אפשר לבחור מי יוכל לראות את מספר הטלפון שלך ומי יוכל ליצור איתך קשר באמצעותו ב–Pirtch.</string>
     <!-- Privacy settings payments section title -->
     <string name="preferences_app_protection__payments">תשלומים</string>
     <!-- Snackbar text shown when trying to enable screen lock but the user does not have a password or biometrics enabled -->
@@ -690,7 +690,7 @@
     <!-- Dismiss button on the dialog explaining payment lock needs a device screen lock -->
     <string name="PrivacySettingsScreen__not_now">לא עכשיו</string>
     <!-- Title of the authentication prompt shown when turning off payment lock -->
-    <string name="PrivacySettingsScreen__signal">Signal</string>
+    <string name="PrivacySettingsScreen__pirtch">Pirtch</string>
     <!-- Link after the incognito keyboard disclaimer that opens a support article -->
     <string name="PrivacySettingsScreen__learn_more">למידע נוסף</string>
     <!-- Section header in privacy settings above the rows for hidden and blocked contacts -->
@@ -746,10 +746,10 @@
     <string name="AppSettingsFragment__copied_donor_subscriber_id_to_clipboard">מזהה המנוי של התורמ/ת הועתק ללוח</string>
     <!-- String alerting user that backup failed -->
     <string name="AppSettingsFragment__couldnt_complete_backup">לא היה ניתן להשלים את הגיבוי</string>
-    <!-- String displayed telling user to invite their friends to Signal -->
+    <!-- String displayed telling user to invite their friends to Pirtch -->
     <string name="AppSettingsFragment__invite_your_friends">הזמן את חבריך</string>
     <!-- String alerting user that something is wrong with their backups subscription -->
-    <string name="AppSettingsFragment__renew_your_signal_backups_subscription">חידוש מנוי הגיבויים המאובטחים שלך ב–Signal</string>
+    <string name="AppSettingsFragment__renew_your_pirtch_backups_subscription">חידוש מנוי הגיבויים המאובטחים שלך ב–Pirtch</string>
     <!-- App settings row that opens privacy settings -->
     <string name="preferences__privacy">פרטיות</string>
     <!-- Title of the top level app settings screen -->
@@ -759,7 +759,7 @@
     <!-- Warning row in app settings shown when the user\'s backups subscription was already redeemed -->
     <string name="AppSettingsScreen__couldnt_redeem_your_backups_subscription">לא ניתן היה לממש את מנוי הגיבויים שלך</string>
     <!-- App settings row that opens donations -->
-    <string name="AppSettingsScreen__donate_to_signal">ביצוע תרומה ל–Signal</string>
+    <string name="AppSettingsScreen__donate_to_pirtch">ביצוע תרומה ל–Pirtch</string>
     <!-- App settings row that opens internal-only preferences -->
     <string name="AppSettingsScreen__internal_preferences">העדפות פנימיות</string>
     <!-- App settings row that opens linked devices -->
@@ -819,7 +819,7 @@
     <!-- Error shown under the code field when the service rejected the code -->
     <string name="TwoFactorVerifyScreen__incorrect_code">קוד שגוי. יש להזין את הקוד שמופיע באפליקציית האימות שלך כעת.</string>
     <!-- Error shown when the service could not be reached -->
-    <string name="TwoFactorVerifyScreen__couldnt_reach_signal">לא הצלחנו לגשת אל Signal. כדאי לבדוק את החיבור שלך ולנסות שוב.</string>
+    <string name="TwoFactorVerifyScreen__couldnt_reach_pirtch">לא הצלחנו לגשת אל Pirtch. כדאי לבדוק את החיבור שלך ולנסות שוב.</string>
     <!-- Dialog shown when verifying with a passkey failed -->
     <string name="TwoFactorVerifyScreen__something_went_wrong_with_your_passkey">משהו השתבש עם מפתח הגישה שלך. יש לנסות שוב או לבחור אמצעי אחר.</string>
 
@@ -949,12 +949,12 @@
 
     <!-- EditProfileScreen -->
     <!-- Explanation below the name, about and badges rows on the profile screen, saying who can see your profile -->
-    <string name="CreateProfileActivity_signal_profiles_are_end_to_end_encrypted">הפרופיל שלך והשינויים בו יהיו גלויים לאנשים שיקבלו ממך הודעות, ולאנשי הקשר והקבוצות שלך.</string>
-    <!-- The title of a dialog prompting user to update to the latest version of Signal. -->
-    <string name="EditProfileFragment_deprecated_dialog_title">עדכן את Signal</string>
-    <!-- The body of a dialog prompting user to update to the latest version of Signal. -->
-    <string name="EditProfileFragment_deprecated_dialog_body">גרסה זו של Signal כבר לא בתוקף. אפשר לעדכן עכשיו כדי להמשיך להשתמש ב–Signal.</string>
-    <!-- The button on a dialog prompting user to update to the latest version of Signal. When clicked, the user will be taken to the store to update their app. -->
+    <string name="CreateProfileActivity_pirtch_profiles_are_end_to_end_encrypted">הפרופיל שלך והשינויים בו יהיו גלויים לאנשים שיקבלו ממך הודעות, ולאנשי הקשר והקבוצות שלך.</string>
+    <!-- The title of a dialog prompting user to update to the latest version of Pirtch. -->
+    <string name="EditProfileFragment_deprecated_dialog_title">עדכן את Pirtch</string>
+    <!-- The body of a dialog prompting user to update to the latest version of Pirtch. -->
+    <string name="EditProfileFragment_deprecated_dialog_body">גרסה זו של Pirtch כבר לא בתוקף. אפשר לעדכן עכשיו כדי להמשיך להשתמש ב–Pirtch.</string>
+    <!-- The button on a dialog prompting user to update to the latest version of Pirtch. When clicked, the user will be taken to the store to update their app. -->
     <string name="EditProfileFragment_deprecated_dialog_update_button">עדכן</string>
     <!-- The title of a dialog informing the user that they cannot use this app feature when they are unregistered. -->
     <string name="EditProfileFragment_unregistered_dialog_title">המכשיר לא רשום</string>
@@ -1009,9 +1009,9 @@
     <!-- Content description for the button that closes the tip about your username link -->
     <string name="EditProfileScreen__close_tip">סגור</string>
     <!-- Title of the sheet shown when someone without badges taps Badges on their profile -->
-    <string name="BecomeASustainerFragment__get_badges">משיגים תגים עבור הפרופיל שלך באמצעות תמיכה ב–Signal.</string>
+    <string name="BecomeASustainerFragment__get_badges">משיגים תגים עבור הפרופיל שלך באמצעות תמיכה ב–Pirtch.</string>
     <!-- Explanation in the sheet shown when someone without badges taps Badges on their profile -->
-    <string name="BecomeASustainerFragment__signal_is_a_non_profit">Signal הוא ארגון ללא מטרות רווח בלי מפרסמים או משקיעים, שנתמך רק ע״י אנשים כמוך.</string>
+    <string name="BecomeASustainerFragment__pirtch_is_a_non_profit">Pirtch הוא ארגון ללא מטרות רווח בלי מפרסמים או משקיעים, שנתמך רק ע״י אנשים כמוך.</string>
     <!-- Button in the sheet shown when someone without badges taps Badges on their profile, which opens monthly donations -->
     <string name="EditProfileScreen__become_a_sustainer">הפוך אל מחזיק</string>
 
@@ -1085,7 +1085,7 @@
     <!-- Dialog title shown when scanning an image from the gallery for a username QR code and there is no qr code in the image. -->
     <string name="UsernameLinkSettings_qr_code_not_found">קוד QR לא נמצא</string>
     <!-- Dialog message shown when scanning an image from the gallery for a username QR code and there is no qr code in the image. -->
-    <string name="UsernameLinkSettings_try_scanning_another_image_containing_a_signal_qr_code">יש לנסות לסרוק תמונה אחרת שמכילה קוד QR של Signal.</string>
+    <string name="UsernameLinkSettings_try_scanning_another_image_containing_a_pirtch_qr_code">יש לנסות לסרוק תמונה אחרת שמכילה קוד QR של Pirtch.</string>
     <!-- Body of a dialog that is displayed when the username we looked up could not be found. -->
     <string name="UsernameLinkSettings_qr_result_not_found">לא נמצא.ה משתמש.ת עם שם המשתמש %1$s.</string>
     <!-- Description text shown underneath the username QR code scanner -->
@@ -1093,19 +1093,19 @@
     <!-- Shown when the QR code you scanned leads to a username link that no one has -->
     <string name="UsernameLinkSettingsScreen__qr_result_not_found_no_username">לא הצלחנו למצוא את המשתמש.ת.</string>
     <!-- Shown in place of the camera on the scan tab when the camera permission hasn\'t been granted -->
-    <string name="UsernameLinkSettingsScreen__allow_camera_to_scan">כדי לסרוק קוד QR, צריך לתת ל–Signal גישה למצלמה שלך.</string>
+    <string name="UsernameLinkSettingsScreen__allow_camera_to_scan">כדי לסרוק קוד QR, צריך לתת ל–Pirtch גישה למצלמה שלך.</string>
     <!-- Button on the scan tab that asks for the camera permission -->
     <string name="UsernameLinkSettingsScreen__allow_access">התר גישה</string>
     <!-- Shown when the camera permission was denied, or permanently denied, and a QR code can\'t be scanned -->
-    <string name="UsernameLinkSettingsScreen__camera_needed">Signal צריכה גישה למצלמה שלך כדי לסרוק קודי QR</string>
+    <string name="UsernameLinkSettingsScreen__camera_needed">Pirtch צריכה גישה למצלמה שלך כדי לסרוק קודי QR</string>
 
     <!-- ManageStorageSettingsScreen -->
     <string name="preferences__storage">אחסון</string>
     <string name="preferences_storage__storage_usage">שימוש באחסון</string>
     <!-- Setting section title header for storage optimization -->
-    <string name="ManageStorageSettingsFragment__on_device_storage">אחסון Signal</string>
+    <string name="ManageStorageSettingsFragment__on_device_storage">אחסון Pirtch</string>
     <!-- Setting row title for storage optimization -->
-    <string name="ManageStorageSettingsFragment__optimize_on_device_storage">אופטימיזציה של אחסון Signal</string>
+    <string name="ManageStorageSettingsFragment__optimize_on_device_storage">אופטימיזציה של אחסון Pirtch</string>
     <!-- Setting row explanation for storage optimization -->
     <string name="ManageStorageSettingsFragment__unused_media_will_be_offloaded">מדיה שאינה בשימוש תוסר, אך ניתן להוריד אותה מהגיבוי שלך בכל עת.</string>
     <!-- Settings section title header show above manage settings options for automatic chat history management (deleting) -->
@@ -1127,12 +1127,12 @@
     <string name="preferences_storage__all_message_history_will_be_permanently_removed_this_action_cannot_be_undone_linked_device">כל היסטוריית ההודעות תוסר לצמיתות מכל המכשירים. פעולה זו לא ניתנת לביטול.</string>
     <string name="preferences_storage__delete_all_now">למחוק הכל עכשיו</string>
     <!-- Dialog message for paid tier pending dialog -->
-    <string name="ManageStorageSettingsFragment__storage_optimization_can_only_be_used">ניתן להשתמש באופטימיזציה של אחסון רק עם התכנית בתשלום של הגיבויים המאובטחים של Signal. מנוי הגיבויים שלך נמצא בעיבוד ואינו פעיל עדיין. נא לנסות שוב מאוחר יותר.</string>
-    <!-- Title of a dialog shown when turning on "Optimize Signal storage" while on-device backups are enabled -->
+    <string name="ManageStorageSettingsFragment__storage_optimization_can_only_be_used">ניתן להשתמש באופטימיזציה של אחסון רק עם התכנית בתשלום של הגיבויים המאובטחים של Pirtch. מנוי הגיבויים שלך נמצא בעיבוד ואינו פעיל עדיין. נא לנסות שוב מאוחר יותר.</string>
+    <!-- Title of a dialog shown when turning on "Optimize Pirtch storage" while on-device backups are enabled -->
     <string name="ManageStorageSettingsFragment__media_will_be_removed_from_your_on_device_backup">מדיה תוסר מהגיבוי שבמכשיר שלך</string>
-    <!-- Body of a dialog shown when turning on "Optimize Signal storage" while on-device backups are enabled -->
-    <string name="ManageStorageSettingsFragment__turning_on_optimize_signal_storage_will_offload">הפעלת ״אופטימיזציה של אחסון Signal״ תנקה מדיה ישנה מהמכשיר שלך. אפשר להוריד אותה שוב בכל עת. זה גם יסיר מדיה ישנה מהגיבוי שבמכשיר שלך.</string>
-    <!-- Dialog action to confirm turning on "Optimize Signal storage" -->
+    <!-- Body of a dialog shown when turning on "Optimize Pirtch storage" while on-device backups are enabled -->
+    <string name="ManageStorageSettingsFragment__turning_on_optimize_pirtch_storage_will_offload">הפעלת ״אופטימיזציה של אחסון Pirtch״ תנקה מדיה ישנה מהמכשיר שלך. אפשר להוריד אותה שוב בכל עת. זה גם יסיר מדיה ישנה מהגיבוי שבמכשיר שלך.</string>
+    <!-- Dialog action to confirm turning on "Optimize Pirtch storage" -->
     <string name="ManageStorageSettingsFragment__turn_on">הפעלה</string>
 
     <!-- MutedNotificationsScreen -->
@@ -1161,15 +1161,15 @@
     <!-- Displayed in a toast when we fail to open the ringtone picker -->
     <string name="NotificationSettingsFragment__failed_to_open_picker">נכשל בפתיחת בורר.</string>
     <!-- Banner title when notification permission is disabled -->
-    <string name="NotificationSettingsFragment__to_enable_notifications">כדי לאפשר התראות, Signal צריכה הרשאה להציג אותן.</string>
+    <string name="NotificationSettingsFragment__to_enable_notifications">כדי לאפשר התראות, Pirtch צריכה הרשאה להציג אותן.</string>
     <!-- Banner action when notification permission is disabled -->
     <string name="NotificationSettingsFragment__turn_on">הפעלה</string>
     <string name="NotificationsSettingsFragment__calls">שיחות</string>
-    <string name="NotificationsSettingsFragment__contact_joins_signal">איש קשר מצטרף אל Signal</string>
+    <string name="NotificationsSettingsFragment__contact_joins_pirtch">איש קשר מצטרף אל Pirtch</string>
     <!-- Notification preference summary text -->
     <string name="NotificationsSettingsFragment__create_a_profile_to_receive_notifications_only_from_people_and_groups_you_choose">צור פרופיל כדי לקבל התראות רק מהאנשים ומהקבוצות שאתה בוחר.</string>
-    <!-- Notification body to get notified when someone joins Signal -->
-    <string name="NotificationsSettingsFragment__notify_contact">הצגת התראה בעת הצטרפות אנשי קשר מהטלפון אל Signal</string>
+    <!-- Notification body to get notified when someone joins Pirtch -->
+    <string name="NotificationsSettingsFragment__notify_contact">הצגת התראה בעת הצטרפות אנשי קשר מהטלפון אל Pirtch</string>
     <!-- Option to reset their notification settings -->
     <string name="NotificationsSettingsFragment__reset">איפוס הגדרות ההתראות</string>
     <!-- Dialog to reset their notification settings -->
@@ -1235,7 +1235,7 @@
     <string name="preferences_notifications__notify_reaction">הצגת התראות על תגובות להודעות ששלחת</string>
     <!-- Body option to turn on unread reminders -->
     <string name="preferences_notifications__notify_unread">התראות מזדמנות על הודעות שלא נקראו בצ׳אטים מושתקים</string>
-    <!-- Option in settings that will provide a shortcut to notification system settings to control the priority of Signal notifications -->
+    <!-- Option in settings that will provide a shortcut to notification system settings to control the priority of Pirtch notifications -->
     <string name="preferences_notifications__priority">עדיפות</string>
     <!-- Option in settings to turn on reaction notifications -->
     <string name="preferences_notifications__reaction">התראות על תגובות</string>
@@ -1255,18 +1255,18 @@
     <!-- AdvancedPrivacySettingsScreen -->
     <string name="preferences__advanced">מתקדם</string>
     <string name="preferences_advanced__always_relay_calls">שדר מחדש שיחות תמיד</string>
-    <string name="preferences_advanced__relay_all_calls_through_the_signal_server_to_avoid_revealing_your_ip_address">שדר את כל השיחות דרך שרת Signal כדי להימנע מחשיפת כתובת ה־IP שלך לאיש הקשר שלך. אפשור יפחית איכות שיחה.</string>
+    <string name="preferences_advanced__relay_all_calls_through_the_pirtch_server_to_avoid_revealing_your_ip_address">שדר את כל השיחות דרך שרת Pirtch כדי להימנע מחשיפת כתובת ה־IP שלך לאיש הקשר שלך. אפשור יפחית איכות שיחה.</string>
     <!-- Heading for the \'censorship circumvention\' section of privacy preferences -->
     <string name="preferences_communication__category_censorship_circumvention">עקיפת צנזורה</string>
     <!-- Title of the \'censorship circumvention\' toggle switch -->
     <string name="preferences_communication__censorship_circumvention">עקיפת צנזורה</string>
-    <string name="preferences_communication__censorship_circumvention_if_enabled_signal_will_attempt_to_circumvent_censorship">אם מאופשר, Signal ינסה לעקוף צנזורה. אל תאפשר מאפיין זה אלא אם אתה במיקום שבו Signal מצונזר.</string>
+    <string name="preferences_communication__censorship_circumvention_if_enabled_pirtch_will_attempt_to_circumvent_censorship">אם מאופשר, Pirtch ינסה לעקוף צנזורה. אל תאפשר מאפיין זה אלא אם אתה במיקום שבו Pirtch מצונזר.</string>
     <!-- Summary text for \'censorship circumvention\' toggle. Indicates that we automatically enabled it because we believe you\'re in a censored country -->
     <string name="preferences_communication__censorship_circumvention_has_been_activated_based_on_your_accounts_phone_number">עקיפת צנזורה הופעלה על סמך מספר הטלפון של החשבון שלך.</string>
     <!-- Summary text for \'censorship circumvention\' toggle. Indicates that you disabled it even though we believe you\'re in a censored country -->
     <string name="preferences_communication__censorship_circumvention_you_have_manually_disabled">הִשְׁבַּתָּ באופן ידני עקיפת צנזורה.</string>
-    <!-- Summary text for \'censorship circumvention\' toggle. Indicates that you cannot use it because you\'re already connected to the Signal service -->
-    <string name="preferences_communication__censorship_circumvention_is_not_necessary_you_are_already_connected">עקיפת צנזורה אינה הכרחית; אתה מחובר כבר אל שירות Signal.</string>
+    <!-- Summary text for \'censorship circumvention\' toggle. Indicates that you cannot use it because you\'re already connected to the Pirtch service -->
+    <string name="preferences_communication__censorship_circumvention_is_not_necessary_you_are_already_connected">עקיפת צנזורה אינה הכרחית; אתה מחובר כבר אל שירות Pirtch.</string>
     <!-- Summary text for \'censorship circumvention\' toggle. Indicates that you cannot use it because you\'re not connected to the internet -->
     <string name="preferences_communication__censorship_circumvention_can_only_be_activated_when_connected_to_the_internet">עקיפת צנזורה יכולה להיפעל בעת התחברות אל האינטרנט.</string>
     <string name="preferences_communication__category_sealed_sender">שולח אטום</string>
@@ -1277,7 +1277,7 @@
     <!-- Preference title for automatic key verification -->
     <string name="preferences_automatic_key_verification">אימות מפתח אוטומטי</string>
     <!-- Preference summary for automatic key verification -->
-    <string name="preferences_automatic_key_verification_body">כשהאפשרות הזו מופעלת, Signal תנסה לאמת אוטומטית את ההצפנה של צ׳אטים אישיים.</string>
+    <string name="preferences_automatic_key_verification_body">כשהאפשרות הזו מופעלת, Pirtch תנסה לאמת אוטומטית את ההצפנה של צ׳אטים אישיים.</string>
 
     <!-- ExpireTimerSettingsScreen -->
     <!-- Title of the screen for choosing a disappearing messages timer -->
@@ -1307,9 +1307,9 @@
     <!-- Title of toolbar for the advanced pin settings screen -->
     <string name="preferences__advanced_pin_settings_title">הגדרות PIN מתקדמות</string>
     <string name="preferences__enable_pin">אפשר PIN</string>
-    <string name="preferences__pins_keep_information_stored_with_signal_encrypted_so_only_you_can_access_it">קודי PIN שומרים על מידע מאוחסן עם Signal מוצפן כך שרק אתה יכול להשיג גישה אליו. הפרופיל, ההגדרות ואנשי הקשר שלך ישוחזרו כשתתקין מחדש את Signal. לא תצטרך את ה־PIN שלך כדי לפתוח את היישום.</string>
+    <string name="preferences__pins_keep_information_stored_with_pirtch_encrypted_so_only_you_can_access_it">קודי PIN שומרים על מידע מאוחסן עם Pirtch מוצפן כך שרק אתה יכול להשיג גישה אליו. הפרופיל, ההגדרות ואנשי הקשר שלך ישוחזרו כשתתקין מחדש את Pirtch. לא תצטרך את ה־PIN שלך כדי לפתוח את היישום.</string>
     <string name="preferences__disable_pin">השבת PIN</string>
-    <string name="preferences__if_you_disable_the_pin_you_will_lose_all_data">אם תשבית את ה־PIN, תאבד את כל הנתונים כאשר תירשם מחדש אל Signal אלא אם תגבה ותשחזר באופן ידני. אינך יכול להפעיל נעילת הרשמה בזמן שה־PIN מושבת.</string>
+    <string name="preferences__if_you_disable_the_pin_you_will_lose_all_data">אם תשבית את ה־PIN, תאבד את כל הנתונים כאשר תירשם מחדש אל Pirtch אלא אם תגבה ותשחזר באופן ידני. אינך יכול להפעיל נעילת הרשמה בזמן שה־PIN מושבת.</string>
     <string name="ApplicationPreferencesActivity_pins_are_required_for_registration_lock">קודי PIN נדרשים עבור נעילת הרשמה. כדי להשבית קודי PIN, אנא השבת תחילה נעילת הרשמה.</string>
     <string name="ApplicationPreferencesActivity_record_payments_recovery_phrase">תעד משפט השבה של תשלומים</string>
     <string name="ApplicationPreferencesActivity_before_you_can_disable_your_pin">לפני שתוכל להשבית את ה־PIN שלך, אתה חייב לתעד את משפט ההשבה של התשלומים שלך כדי להבטיח שתוכל להשיב את חשבון התשלומים שלך.</string>

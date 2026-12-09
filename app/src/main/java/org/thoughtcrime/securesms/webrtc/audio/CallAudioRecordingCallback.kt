@@ -8,7 +8,7 @@ package org.thoughtcrime.securesms.webrtc.audio
 import android.media.AudioManager
 import android.media.AudioRecordingConfiguration
 import androidx.annotation.RequiresApi
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 
 /**
  * Logs every recording config change and reports when the platform starts or stops silencing our recorder.

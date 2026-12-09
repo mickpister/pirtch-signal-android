@@ -1,19 +1,19 @@
 package org.thoughtcrime.securesms.releasechannel
 
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.attachments.Cdn
 import org.thoughtcrime.securesms.attachments.PointerAttachment
 import org.thoughtcrime.securesms.database.MessageTable
 import org.thoughtcrime.securesms.database.MessageType
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.StoryType
 import org.thoughtcrime.securesms.database.model.databaseprotos.BodyRangeList
 import org.thoughtcrime.securesms.mms.IncomingMessage
 import org.thoughtcrime.securesms.util.MediaUtil
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachment
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachmentPointer
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachmentRemoteId
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachment
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachmentPointer
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachmentRemoteId
 import java.util.Optional
 import java.util.UUID
 
@@ -38,10 +38,10 @@ object ReleaseChannel {
     messageRanges: BodyRangeList? = null,
     storyType: StoryType = StoryType.NONE
   ): MessageTable.InsertResult? {
-    val attachments: Optional<List<SignalServiceAttachment>> = if (media != null) {
-      val attachment = SignalServiceAttachmentPointer(
+    val attachments: Optional<List<PirtchServiceAttachment>> = if (media != null) {
+      val attachment = PirtchServiceAttachmentPointer(
         cdnNumber = Cdn.S3.cdnNumber,
-        remoteId = SignalServiceAttachmentRemoteId.S3,
+        remoteId = PirtchServiceAttachmentRemoteId.S3,
         contentType = mediaType,
         key = null,
         size = Optional.empty(),
@@ -79,6 +79,6 @@ object ReleaseChannel {
       storyType = storyType
     )
 
-    return SignalDatabase.messages.insertMessageInbox(message, threadId).orElse(null)
+    return PirtchDatabase.messages.insertMessageInbox(message, threadId).orElse(null)
   }
 }

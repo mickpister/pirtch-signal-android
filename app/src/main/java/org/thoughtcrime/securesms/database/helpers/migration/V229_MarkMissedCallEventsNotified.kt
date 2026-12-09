@@ -13,7 +13,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * we want to mark every missed call event in the database as notified.
  */
 @Suppress("ClassName")
-object V229_MarkMissedCallEventsNotified : SignalDatabaseMigration {
+object V229_MarkMissedCallEventsNotified : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL(
       """

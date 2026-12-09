@@ -5,18 +5,18 @@
 
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.util.crypto.DeviceName
-import org.signal.core.util.crypto.DeviceNameCipher
-import org.signal.core.util.logging.Log
-import org.signal.core.util.roundedString
+import org.pirtch.core.util.crypto.DeviceName
+import org.pirtch.core.util.crypto.DeviceNameCipher
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.roundedString
 import org.signal.libsignal.net.RequestResult
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.CoroutineJob
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.keyvalue.protos.LeastActiveLinkedDevice
-import org.whispersystems.signalservice.api.push.SignalServiceAddress
+import org.whispersystems.pirtchservice.api.push.PirtchServiceAddress
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.DurationUnit
@@ -45,12 +45,12 @@ class LinkedDeviceInactiveCheckJob private constructor(
 
     @JvmStatic
     fun enqueueIfNecessary() {
-      if (!SignalStore.account.isRegistered) {
+      if (!PirtchStore.account.isRegistered) {
         Log.i(TAG, "Not registered, skipping enqueue.")
         return
       }
 
-      val timeSinceLastCheck = System.currentTimeMillis() - SignalStore.misc.linkedDeviceLastActiveCheckTime
+      val timeSinceLastCheck = System.currentTimeMillis() - PirtchStore.misc.linkedDeviceLastActiveCheckTime
       if (timeSinceLastCheck > 1.days.inWholeMilliseconds || timeSinceLastCheck < 0) {
         AppDependencies.jobManager.add(LinkedDeviceInactiveCheckJob())
       }
@@ -62,18 +62,18 @@ class LinkedDeviceInactiveCheckJob private constructor(
   override fun getFactoryKey(): String = KEY
 
   override suspend fun doRun(): Result {
-    if (!SignalStore.account.isRegistered) {
+    if (!PirtchStore.account.isRegistered) {
       Log.i(TAG, "Not registered, skipping.")
       return Result.success()
     }
 
-    if (SignalStore.account.isLinkedDevice) {
+    if (PirtchStore.account.isLinkedDevice) {
       Log.i(TAG, "Not primary, skipping")
       return Result.success()
     }
 
     val devices = when (val result = AppDependencies.linkDeviceApi.getDevices()) {
-      is RequestResult.Success -> result.result.filter { it.id != SignalServiceAddress.DEFAULT_DEVICE_ID }
+      is RequestResult.Success -> result.result.filter { it.id != PirtchServiceAddress.DEFAULT_DEVICE_ID }
       is RequestResult.RetryableNetworkError -> return Result.retry(defaultBackoff())
       is RequestResult.ApplicationError -> throw result.cause
       is RequestResult.NonSuccess -> error("Code branch is unreachable")
@@ -82,9 +82,9 @@ class LinkedDeviceInactiveCheckJob private constructor(
     if (devices.isEmpty()) {
       Log.i(TAG, "No linked devices found.")
 
-      SignalStore.account.isMultiDevice = false
-      SignalStore.misc.leastActiveLinkedDevice = null
-      SignalStore.misc.linkedDeviceLastActiveCheckTime = System.currentTimeMillis()
+      PirtchStore.account.isMultiDevice = false
+      PirtchStore.misc.leastActiveLinkedDevice = null
+      PirtchStore.misc.linkedDeviceLastActiveCheckTime = System.currentTimeMillis()
 
       return Result.success()
     }
@@ -105,18 +105,18 @@ class LinkedDeviceInactiveCheckJob private constructor(
 
     if (leastActiveDevice == null) {
       Log.w(TAG, "Failed to decrypt linked device name.")
-      SignalStore.account.isMultiDevice = true
-      SignalStore.misc.leastActiveLinkedDevice = null
-      SignalStore.misc.linkedDeviceLastActiveCheckTime = System.currentTimeMillis()
+      PirtchStore.account.isMultiDevice = true
+      PirtchStore.misc.leastActiveLinkedDevice = null
+      PirtchStore.misc.linkedDeviceLastActiveCheckTime = System.currentTimeMillis()
       return Result.success()
     }
 
     val timeSinceActive = System.currentTimeMillis() - leastActiveDevice.lastActiveTimestamp
     Log.i(TAG, "Least active linked device was last active ${timeSinceActive.milliseconds.toDouble(DurationUnit.DAYS).roundedString(2)} days ago ($timeSinceActive ms).")
 
-    SignalStore.account.isMultiDevice = true
-    SignalStore.misc.leastActiveLinkedDevice = leastActiveDevice
-    SignalStore.misc.linkedDeviceLastActiveCheckTime = System.currentTimeMillis()
+    PirtchStore.account.isMultiDevice = true
+    PirtchStore.misc.leastActiveLinkedDevice = leastActiveDevice
+    PirtchStore.misc.linkedDeviceLastActiveCheckTime = System.currentTimeMillis()
 
     return Result.success()
   }

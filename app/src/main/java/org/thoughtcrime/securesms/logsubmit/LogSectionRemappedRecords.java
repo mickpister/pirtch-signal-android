@@ -5,8 +5,8 @@ import android.database.Cursor;
 
 import androidx.annotation.NonNull;
 
-import org.signal.core.util.AsciiArt;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.pirtch.core.util.AsciiArt;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 
 /**
  * Renders data pertaining to sender key. While all private info is obfuscated, this is still only intended to be printed for internal users.
@@ -23,12 +23,12 @@ public class LogSectionRemappedRecords implements LogSection {
     StringBuilder builder = new StringBuilder();
 
     builder.append("--- Recipients").append("\n\n");
-    try (Cursor cursor = SignalDatabase.remappedRecords().getAllRecipients()) {
+    try (Cursor cursor = PirtchDatabase.remappedRecords().getAllRecipients()) {
       builder.append(AsciiArt.tableFor(cursor)).append("\n\n");
     }
 
     builder.append("--- Threads").append("\n\n");
-    try (Cursor cursor = SignalDatabase.remappedRecords().getAllThreads()) {
+    try (Cursor cursor = PirtchDatabase.remappedRecords().getAllThreads()) {
       builder.append(AsciiArt.tableFor(cursor)).append("\n");
     }
 

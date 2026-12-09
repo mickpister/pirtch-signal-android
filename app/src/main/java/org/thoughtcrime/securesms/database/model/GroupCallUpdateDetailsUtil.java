@@ -3,12 +3,12 @@ package org.thoughtcrime.securesms.database.model;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.Base64;
-import org.signal.core.util.logging.Log;
-import org.signal.archive.proto.GroupCall;
+import org.pirtch.core.util.Base64;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.archive.proto.GroupCall;
 import org.thoughtcrime.securesms.database.model.databaseprotos.GroupCallUpdateDetails;
 import org.thoughtcrime.securesms.recipients.Recipient;
-import org.signal.core.models.ServiceId;
+import org.pirtch.core.models.ServiceId;
 
 import java.io.IOException;
 import java.util.List;

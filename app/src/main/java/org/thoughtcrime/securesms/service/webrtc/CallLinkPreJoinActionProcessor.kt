@@ -5,19 +5,19 @@
 
 package org.thoughtcrime.securesms.service.webrtc
 
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
+import org.pirtch.remoteconfig.RemoteConfig
 import org.signal.libsignal.zkgroup.GenericServerPublicParams
 import org.signal.libsignal.zkgroup.InvalidInputException
 import org.signal.libsignal.zkgroup.ServerPublicParams
 import org.signal.libsignal.zkgroup.VerificationFailedException
 import org.signal.libsignal.zkgroup.calllinks.CallLinkSecretParams
-import org.signal.remoteconfig.RemoteConfig
 import org.signal.ringrtc.CallException
 import org.signal.ringrtc.CallLinkRootKey
-import org.thoughtcrime.securesms.database.SignalDatabase.Companion.callLinks
+import org.thoughtcrime.securesms.database.PirtchDatabase.Companion.callLinks
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.events.WebRtcViewModel
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.ringrtc.RemotePeer
 import org.thoughtcrime.securesms.service.webrtc.state.WebRtcServiceState
 import org.thoughtcrime.securesms.util.NetworkUtil
@@ -57,12 +57,12 @@ class CallLinkPreJoinActionProcessor(
       val callLinkRootKey = CallLinkRootKey(callLink.credentials.linkKeyBytes)
       val callLinkSecretParams = CallLinkSecretParams.deriveFromRootKey(callLink.credentials.linkKeyBytes)
       val genericServerPublicParams = GenericServerPublicParams(
-        AppDependencies.signalServiceNetworkAccess
+        AppDependencies.pirtchServiceNetworkAccess
           .getConfiguration()
           .genericServerPublicParams
       )
       val serverPublicParams = ServerPublicParams(
-        AppDependencies.signalServiceNetworkAccess
+        AppDependencies.pirtchServiceNetworkAccess
           .getConfiguration()
           .zkGroupServerPublicParams
       )
@@ -74,7 +74,7 @@ class CallLinkPreJoinActionProcessor(
       val dredDuration: Byte = RemoteConfig.dredDuration.toByte()
 
       webRtcInteractor.callManager.createCallLinkCall(
-        SignalStore.internal.groupCallingServer,
+        PirtchStore.internal.groupCallingServer,
         serverPublicParams.endorsementPublicKey,
         callLinkAuthCredentialPresentation.serialize(),
         callLinkRootKey,
@@ -105,7 +105,7 @@ class CallLinkPreJoinActionProcessor(
       return groupCallFailure(currentState, "Unable to connect to call link", e)
     }
 
-    SignalStore.tooltips.markGroupCallingLobbyEntered()
+    PirtchStore.tooltips.markGroupCallingLobbyEntered()
     return currentState.builder()
       .changeCallSetupState(RemotePeer.GROUP_CALL_ID)
       .setRingGroup(false)

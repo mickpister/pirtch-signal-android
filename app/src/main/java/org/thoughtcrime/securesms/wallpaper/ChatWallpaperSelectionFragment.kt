@@ -19,11 +19,11 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.RecyclerView
 import kotlinx.coroutines.launch
-import org.signal.core.ui.viewModel
+import org.pirtch.core.ui.viewModel
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.util.SystemWindowInsetsSetter
 import org.thoughtcrime.securesms.wallpaper.crop.WallpaperImageSelectionContract
-import org.signal.appsettings.R as AppSettingsR
+import org.pirtch.appsettings.R as AppSettingsR
 
 /**
  * Lets the user pick a wallpaper, delivering the choice as a fragment result under [REQUEST_KEY].

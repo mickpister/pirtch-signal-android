@@ -13,12 +13,12 @@ import androidx.lifecycle.MutableLiveData;
 
 import com.mobilecoin.lib.exceptions.SerializationException;
 
-import org.signal.core.database.SQLiteDatabaseExtensionsKt;
-import org.signal.core.database.SqlUtil;
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.CursorExtensionsKt;
-import org.signal.core.util.CursorUtil;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.database.SQLiteDatabaseExtensionsKt;
+import org.pirtch.core.database.SqlUtil;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.CursorExtensionsKt;
+import org.pirtch.core.util.CursorUtil;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord;
 import org.thoughtcrime.securesms.database.model.MessageId;
 import org.thoughtcrime.securesms.database.model.MessageRecord;
@@ -32,10 +32,10 @@ import org.thoughtcrime.securesms.payments.Payee;
 import org.thoughtcrime.securesms.payments.Payment;
 import org.thoughtcrime.securesms.payments.State;
 import org.thoughtcrime.securesms.payments.proto.PaymentMetaData;
-import org.signal.core.util.Base64;
+import org.pirtch.core.util.Base64;
 import org.thoughtcrime.securesms.util.livedata.LiveDataUtil;
-import org.whispersystems.signalservice.api.payments.Money;
-import org.signal.core.util.UuidUtil;
+import org.whispersystems.pirtchservice.api.payments.Money;
+import org.pirtch.core.util.UuidUtil;
 
 import java.io.IOException;
 import java.util.Arrays;
@@ -97,12 +97,12 @@ public final class PaymentTable extends DatabaseTable implements RecipientIdData
     "CREATE UNIQUE INDEX IF NOT EXISTS receipt_public_key_index ON " + TABLE_NAME + " (" + PUBLIC_KEY + ");"
   };
 
-  private final MutableLiveData<Object> changeSignal;
+  private final MutableLiveData<Object> changePirtch;
 
-  PaymentTable(@NonNull Context context, @NonNull SignalDatabase databaseHelper) {
+  PaymentTable(@NonNull Context context, @NonNull PirtchDatabase databaseHelper) {
     super(context, databaseHelper);
 
-    this.changeSignal = new MutableLiveData<>(new Object());
+    this.changePirtch = new MutableLiveData<>(new Object());
   }
 
   @WorkerThread
@@ -240,7 +240,7 @@ public final class PaymentTable extends DatabaseTable implements RecipientIdData
       throw new AssertionError();
     }
 
-    SQLiteDatabase database = databaseHelper.getSignalWritableDatabase();
+    SQLiteDatabase database = databaseHelper.getPirtchWritableDatabase();
     ContentValues  values   = new ContentValues(15);
 
     values.put(PAYMENT_UUID, uuid.toString());
@@ -290,14 +290,14 @@ public final class PaymentTable extends DatabaseTable implements RecipientIdData
   }
 
   public void deleteAll() {
-    SQLiteDatabase database = databaseHelper.getSignalWritableDatabase();
+    SQLiteDatabase database = databaseHelper.getPirtchWritableDatabase();
     database.delete(TABLE_NAME, null, null);
     Log.i(TAG, "Deleted all records");
   }
 
   @WorkerThread
   public boolean delete(@NonNull UUID uuid) {
-    SQLiteDatabase database = databaseHelper.getSignalWritableDatabase();
+    SQLiteDatabase database = databaseHelper.getPirtchWritableDatabase();
     String         where    = PAYMENT_UUID + " = ?";
     String[]       args     = {uuid.toString()};
     int            deleted;
@@ -324,7 +324,7 @@ public final class PaymentTable extends DatabaseTable implements RecipientIdData
 
   @WorkerThread
   public @NonNull List<PaymentTransaction> getAll() {
-    SQLiteDatabase           database = databaseHelper.getSignalReadableDatabase();
+    SQLiteDatabase           database = databaseHelper.getPirtchReadableDatabase();
     List<PaymentTransaction> result   = new LinkedList<>();
 
     try (Cursor cursor = database.query(TABLE_NAME, null, null, null, null, null, TIMESTAMP + " DESC")) {
@@ -338,7 +338,7 @@ public final class PaymentTable extends DatabaseTable implements RecipientIdData
 
   @WorkerThread
   public void markAllSeen() {
-    SQLiteDatabase database         = databaseHelper.getSignalWritableDatabase();
+    SQLiteDatabase database         = databaseHelper.getPirtchWritableDatabase();
     ContentValues  values           = new ContentValues(1);
     List<UUID>     unseenIds        = new LinkedList<>();
     String[]       unseenProjection = SqlUtil.buildArgs(PAYMENT_UUID);
@@ -377,7 +377,7 @@ public final class PaymentTable extends DatabaseTable implements RecipientIdData
 
   @WorkerThread
   public void markPaymentSeen(@NonNull UUID uuid) {
-    SQLiteDatabase database = databaseHelper.getSignalWritableDatabase();
+    SQLiteDatabase database = databaseHelper.getPirtchWritableDatabase();
     ContentValues  values   = new ContentValues(1);
     String         where    = PAYMENT_UUID + " = ?";
     String[]       args     = {uuid.toString()};
@@ -392,7 +392,7 @@ public final class PaymentTable extends DatabaseTable implements RecipientIdData
 
   @WorkerThread
   public @NonNull List<PaymentTransaction> getUnseenPayments() {
-    SQLiteDatabase           db      = databaseHelper.getSignalReadableDatabase();
+    SQLiteDatabase           db      = databaseHelper.getPirtchReadableDatabase();
     String                   query   = SEEN + " = 0 AND " + STATE + " = " + State.SUCCESSFUL.serialize();
     List<PaymentTransaction> results = new LinkedList<>();
 
@@ -407,7 +407,7 @@ public final class PaymentTable extends DatabaseTable implements RecipientIdData
 
   @WorkerThread
   public @Nullable PaymentTransaction getPayment(@NonNull UUID uuid) {
-    SQLiteDatabase database = databaseHelper.getSignalReadableDatabase();
+    SQLiteDatabase database = databaseHelper.getPirtchReadableDatabase();
     String         select   = PAYMENT_UUID + " = ?";
     String[]       args     = {uuid.toString()};
 
@@ -458,7 +458,7 @@ public final class PaymentTable extends DatabaseTable implements RecipientIdData
 
   @AnyThread
   public @NonNull LiveData<List<PaymentTransaction>> getAllLive() {
-    return LiveDataUtil.mapAsync(changeSignal, change -> getAll());
+    return LiveDataUtil.mapAsync(changePirtch, change -> getAll());
   }
 
   @WorkerThread
@@ -495,7 +495,7 @@ public final class PaymentTable extends DatabaseTable implements RecipientIdData
                                       @NonNull Money fee)
       throws PublicKeyConflictException
   {
-    SQLiteDatabase database  = databaseHelper.getSignalWritableDatabase();
+    SQLiteDatabase database  = databaseHelper.getPirtchWritableDatabase();
     String         where     = PAYMENT_UUID + " = ?";
     String[]       whereArgs = {uuid.toString()};
     int            updated;
@@ -554,7 +554,7 @@ public final class PaymentTable extends DatabaseTable implements RecipientIdData
                               @Nullable FailureReason failureReason,
                               @Nullable Long blockIndex)
   {
-    SQLiteDatabase database  = databaseHelper.getSignalWritableDatabase();
+    SQLiteDatabase database  = databaseHelper.getPirtchWritableDatabase();
     String         where     = PAYMENT_UUID + " = ?";
     String[]       whereArgs = {uuid.toString()};
     int            updated;
@@ -604,7 +604,7 @@ public final class PaymentTable extends DatabaseTable implements RecipientIdData
                                     long blockIndex,
                                     long blockTimestamp)
   {
-    SQLiteDatabase database  = databaseHelper.getSignalWritableDatabase();
+    SQLiteDatabase database  = databaseHelper.getPirtchWritableDatabase();
     String         where     = PAYMENT_UUID + " = ?";
     String[]       whereArgs = {uuid.toString()};
     int            updated;
@@ -691,7 +691,7 @@ public final class PaymentTable extends DatabaseTable implements RecipientIdData
    * Notifies the global payments observer that something changed.
    */
   private void notifyChanged() {
-    changeSignal.postValue(new Object());
+    changePirtch.postValue(new Object());
     AppDependencies.getDatabaseObserver().notifyAllPaymentsListeners();
   }
 
@@ -702,7 +702,7 @@ public final class PaymentTable extends DatabaseTable implements RecipientIdData
   private void notifyUuidChanged(@Nullable UUID uuid) {
     if (uuid != null) {
       AppDependencies.getDatabaseObserver().notifyPaymentListeners(uuid);
-      MessageId messageId = SignalDatabase.messages().getPaymentMessage(uuid);
+      MessageId messageId = PirtchDatabase.messages().getPaymentMessage(uuid);
       if (messageId != null) {
         AppDependencies.getDatabaseObserver().notifyMessageUpdateObservers(messageId);
       }

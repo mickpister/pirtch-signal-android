@@ -6,32 +6,32 @@ import android.database.Cursor
 import androidx.sqlite.db.SupportSQLiteDatabase
 import net.zetetic.database.sqlcipher.SQLiteDatabase
 import net.zetetic.database.sqlcipher.SQLiteOpenHelper
-import org.signal.core.database.SqlUtil
-import org.signal.core.database.delete
-import org.signal.core.database.deleteAll
-import org.signal.core.database.exists
-import org.signal.core.database.getTableRowCount
-import org.signal.core.database.insertInto
-import org.signal.core.database.select
-import org.signal.core.database.update
-import org.signal.core.database.withinTransaction
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.logging.Log
-import org.signal.core.util.mebiBytes
-import org.signal.core.util.readToList
-import org.signal.core.util.readToSingleInt
-import org.signal.core.util.readToSingleLong
-import org.signal.core.util.requireBoolean
-import org.signal.core.util.requireInt
-import org.signal.core.util.requireLong
-import org.signal.core.util.requireLongOrNull
-import org.signal.core.util.requireNonNullString
-import org.signal.core.util.requireString
-import org.signal.storage.database.DatabaseSecret
-import org.signal.storage.database.DatabaseSecretProvider
-import org.signal.storage.database.SignalDatabaseOpenHelper
-import org.signal.storage.database.SqlCipherDatabaseHook
-import org.signal.storage.database.SqlCipherLibraryLoader
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.database.delete
+import org.pirtch.core.database.deleteAll
+import org.pirtch.core.database.exists
+import org.pirtch.core.database.getTableRowCount
+import org.pirtch.core.database.insertInto
+import org.pirtch.core.database.select
+import org.pirtch.core.database.update
+import org.pirtch.core.database.withinTransaction
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.mebiBytes
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.readToSingleInt
+import org.pirtch.core.util.readToSingleLong
+import org.pirtch.core.util.requireBoolean
+import org.pirtch.core.util.requireInt
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.requireLongOrNull
+import org.pirtch.core.util.requireNonNullString
+import org.pirtch.core.util.requireString
+import org.pirtch.storage.database.DatabaseSecret
+import org.pirtch.storage.database.DatabaseSecretProvider
+import org.pirtch.storage.database.PirtchDatabaseOpenHelper
+import org.pirtch.storage.database.SqlCipherDatabaseHook
+import org.pirtch.storage.database.SqlCipherLibraryLoader
 import org.thoughtcrime.securesms.crash.CrashConfig
 import org.thoughtcrime.securesms.database.model.IssueEntry
 import org.thoughtcrime.securesms.database.model.IssuePriority
@@ -63,13 +63,13 @@ class LogDatabase private constructor(
     SqlCipherDatabaseHook(),
     true
   ),
-  SignalDatabaseOpenHelper {
+  PirtchDatabaseOpenHelper {
 
   companion object {
     private val TAG = Log.tag(LogDatabase::class.java)
 
     private const val DATABASE_VERSION = 5
-    private const val DATABASE_NAME = "signal-logs.db"
+    private const val DATABASE_NAME = "pirtch-logs.db"
 
     @SuppressLint("StaticFieldLeak") // We hold an Application context, not a view context
     @Volatile

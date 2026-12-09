@@ -5,22 +5,22 @@ import android.accounts.Account
 import android.content.Context
 import android.content.OperationApplicationException
 import android.os.RemoteException
-import org.signal.contacts.ContactLinkConfiguration
-import org.signal.contacts.SystemContactsRepository
-import org.signal.core.ui.permissions.Permissions
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.logging.Log
+import org.pirtch.contacts.ContactLinkConfiguration
+import org.pirtch.contacts.SystemContactsRepository
+import org.pirtch.core.ui.permissions.Permissions
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.BuildConfig
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.contacts.sync.ContactDiscovery
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
-import org.thoughtcrime.securesms.util.SignalE164Util
+import org.thoughtcrime.securesms.util.PirtchE164Util
 import java.lang.Exception
 
 /**
- * This job makes sure all of the contact "links" are up-to-date. The links are the actions you see when you look at a Signal user in your system contacts
+ * This job makes sure all of the contact "links" are up-to-date. The links are the actions you see when you look at a Pirtch user in your system contacts
  * that let you send a message or start a call.
  */
 class SyncSystemContactLinksJob private constructor(parameters: Parameters) : BaseJob(parameters) {
@@ -46,7 +46,7 @@ class SyncSystemContactLinksJob private constructor(parameters: Parameters) : Ba
 
     val stopwatch = Stopwatch("contact-links")
 
-    val e164sForLinking: Set<String> = SignalDatabase.recipients.getE164sForSystemContactLinks()
+    val e164sForLinking: Set<String> = PirtchDatabase.recipients.getE164sForSystemContactLinks()
 
     if (e164sForLinking.isEmpty()) {
       Log.w(TAG, "No registeredE164s. Skipping.")
@@ -107,9 +107,9 @@ class SyncSystemContactLinksJob private constructor(parameters: Parameters) : Ba
         account = account,
         appName = context.getString(R.string.app_name),
         messagePrompt = { e164 -> context.getString(R.string.ContactsDatabase_message_s, e164) },
-        callPrompt = { e164 -> context.getString(R.string.ContactsDatabase_signal_call_s, e164) },
-        videoCallPrompt = { e164 -> context.getString(R.string.ContactsDatabase_signal_video_call_s, e164) },
-        e164Formatter = { number -> SignalE164Util.formatAsE164(number) },
+        callPrompt = { e164 -> context.getString(R.string.ContactsDatabase_pirtch_call_s, e164) },
+        videoCallPrompt = { e164 -> context.getString(R.string.ContactsDatabase_pirtch_video_call_s, e164) },
+        e164Formatter = { number -> PirtchE164Util.formatAsE164(number) },
         messageMimetype = MESSAGE_MIMETYPE,
         callMimetype = CALL_MIMETYPE,
         videoCallMimetype = VIDEO_CALL_MIMETYPE,

@@ -1,22 +1,22 @@
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.signal.libsignal.protocol.InvalidMessageException
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.JsonJobData
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.net.NotPushRegisteredException
 import org.thoughtcrime.securesms.profiles.AvatarHelper
 import org.thoughtcrime.securesms.recipients.Recipient
-import org.whispersystems.signalservice.api.crypto.AttachmentCipherInputStream.IntegrityCheck
-import org.whispersystems.signalservice.api.messages.SignalServiceAttachmentPointer
-import org.whispersystems.signalservice.api.messages.multidevice.DeviceContact
-import org.whispersystems.signalservice.api.messages.multidevice.DeviceContactsReader
-import org.whispersystems.signalservice.api.push.SignalServiceAddress
-import org.whispersystems.signalservice.api.push.exceptions.MissingConfigurationException
-import org.whispersystems.signalservice.api.util.AttachmentPointerUtil
+import org.whispersystems.pirtchservice.api.crypto.AttachmentCipherInputStream.IntegrityCheck
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceAttachmentPointer
+import org.whispersystems.pirtchservice.api.messages.multidevice.DeviceContact
+import org.whispersystems.pirtchservice.api.messages.multidevice.DeviceContactsReader
+import org.whispersystems.pirtchservice.api.push.PirtchServiceAddress
+import org.whispersystems.pirtchservice.api.push.exceptions.MissingConfigurationException
+import org.whispersystems.pirtchservice.api.util.AttachmentPointerUtil
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -26,7 +26,7 @@ import java.io.InputStream
  */
 class MultiDeviceContactSyncJob(parameters: Parameters, private val attachmentPointer: ByteArray) : BaseJob(parameters) {
 
-  constructor(contactsAttachment: SignalServiceAttachmentPointer) : this(
+  constructor(contactsAttachment: PirtchServiceAttachmentPointer) : this(
     Parameters.Builder()
       .setQueue("MultiDeviceContactSyncJob")
       .build(),
@@ -48,16 +48,16 @@ class MultiDeviceContactSyncJob(parameters: Parameters, private val attachmentPo
       throw NotPushRegisteredException()
     }
 
-    if (SignalStore.account.isPrimaryDevice) {
+    if (PirtchStore.account.isPrimaryDevice) {
       Log.i(TAG, "Not linked device, aborting...")
       return
     }
 
-    val contactAttachment: SignalServiceAttachmentPointer = AttachmentPointerUtil.createSignalAttachmentPointer(attachmentPointer)
+    val contactAttachment: PirtchServiceAttachmentPointer = AttachmentPointerUtil.createPirtchAttachmentPointer(attachmentPointer)
 
     try {
       val contactsFile: File = AppDependencies.blobs.forNonAutoEncryptingSingleSessionOnDisk(context)
-      AppDependencies.signalServiceMessageReceiver
+      AppDependencies.pirtchServiceMessageReceiver
         .retrieveAttachment(contactAttachment, contactsFile, MAX_ATTACHMENT_SIZE, IntegrityCheck.forEncryptedDigest(contactAttachment.digest.get()))
         .use(this::processContactFile)
     } catch (e: MissingConfigurationException) {
@@ -81,7 +81,7 @@ class MultiDeviceContactSyncJob(parameters: Parameters, private val attachmentPo
     val aci = contact.aci
     val e164 = contact.e164
     val recipient: Recipient? = when {
-      aci != null -> Recipient.externalPush(SignalServiceAddress(aci, e164))
+      aci != null -> Recipient.externalPush(PirtchServiceAddress(aci, e164))
       e164 != null -> Recipient.external(e164)
       else -> null
     }
@@ -95,7 +95,7 @@ class MultiDeviceContactSyncJob(parameters: Parameters, private val attachmentPo
       return
     }
 
-    val recipients = SignalDatabase.recipients
+    val recipients = PirtchDatabase.recipients
 
     contact.name?.let { recipients.setSystemContactName(recipient.id, it) }
 

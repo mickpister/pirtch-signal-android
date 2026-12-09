@@ -18,7 +18,7 @@ import kotlinx.coroutines.withContext
 import org.thoughtcrime.securesms.database.LogDatabase
 import org.thoughtcrime.securesms.database.LogDatabase.IssueTable.IssueRecord
 import org.thoughtcrime.securesms.database.model.IssuePriority
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 
 class InternalIssuesViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -43,12 +43,12 @@ class InternalIssuesViewModel(application: Application) : AndroidViewModel(appli
   private fun load() {
     viewModelScope.launch {
       allIssues = withContext(Dispatchers.Default) { issues.getRecent() }
-      _state.update { it.copy(loading = false, notificationPriority = SignalStore.internal.issueNotificationPriority).withVisibleIssues() }
+      _state.update { it.copy(loading = false, notificationPriority = PirtchStore.internal.issueNotificationPriority).withVisibleIssues() }
     }
   }
 
   private fun setNotificationPriority(priority: IssuePriority) {
-    SignalStore.internal.issueNotificationPriority = priority
+    PirtchStore.internal.issueNotificationPriority = priority
     _state.update { it.copy(notificationPriority = priority) }
   }
 

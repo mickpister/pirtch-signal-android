@@ -10,14 +10,14 @@ import com.bumptech.glide.load.DataSource
 import com.bumptech.glide.load.engine.GlideException
 import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.Target
-import org.signal.core.util.DimensionUnit
-import org.signal.glide.decryptableuri.DecryptableUri
+import org.pirtch.core.util.DimensionUnit
+import org.pirtch.glide.decryptableuri.DecryptableUri
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.menu.ActionItem
-import org.thoughtcrime.securesms.components.menu.SignalContextMenu
+import org.thoughtcrime.securesms.components.menu.PirtchContextMenu
 import org.thoughtcrime.securesms.components.settings.PreferenceModel
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.stories.StoryTextPostModel
 import org.thoughtcrime.securesms.util.DateUtils
 import org.thoughtcrime.securesms.util.DebouncedOnClickListener
@@ -26,7 +26,7 @@ import org.thoughtcrime.securesms.util.adapter.mapping.MappingAdapter
 import org.thoughtcrime.securesms.util.adapter.mapping.MappingViewHolder
 import org.thoughtcrime.securesms.util.visible
 import java.util.Locale
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 object MyStoriesItem {
 
@@ -115,7 +115,7 @@ object MyStoriesItem {
       presentDateOrStatus(model)
 
       if (model.distributionStory.messageRecord.isSent) {
-        if (SignalStore.story.viewedReceiptsEnabled) {
+        if (PirtchStore.story.viewedReceiptsEnabled) {
           viewCount.text = context.resources.getQuantityString(
             R.plurals.MyStories__d_views,
             model.distributionStory.views,
@@ -186,8 +186,8 @@ object MyStoriesItem {
     }
 
     private fun showContextMenu(model: Model) {
-      SignalContextMenu.Builder(itemView, itemView.rootView as ViewGroup)
-        .preferredHorizontalPosition(SignalContextMenu.HorizontalPosition.END)
+      PirtchContextMenu.Builder(itemView, itemView.rootView as ViewGroup)
+        .preferredHorizontalPosition(PirtchContextMenu.HorizontalPosition.END)
         .offsetX(DimensionUnit.DP.toPixels(16f).toInt())
         .offsetY(DimensionUnit.DP.toPixels(12f).toInt())
         .show(

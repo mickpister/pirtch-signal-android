@@ -4,11 +4,11 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.logging.Log;
 import org.signal.libsignal.protocol.NoSessionException;
 import org.thoughtcrime.securesms.database.GroupTable;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.model.RecipientRecord;
 import org.thoughtcrime.securesms.jobmanager.Job;
 import org.thoughtcrime.securesms.jobmanager.JsonJobData;
@@ -21,12 +21,12 @@ import org.thoughtcrime.securesms.ratelimit.ProofRequiredExceptionHandler;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.recipients.RecipientUtil;
 import org.thoughtcrime.securesms.transport.RetryLaterException;
-import org.whispersystems.signalservice.api.crypto.ContentHint;
-import org.whispersystems.signalservice.api.crypto.UntrustedIdentityException;
-import org.whispersystems.signalservice.api.messages.SendMessageResult;
-import org.whispersystems.signalservice.api.messages.SignalServiceDataMessage;
-import org.whispersystems.signalservice.api.push.exceptions.ProofRequiredException;
-import org.whispersystems.signalservice.api.push.exceptions.ServerRejectedException;
+import org.whispersystems.pirtchservice.api.crypto.ContentHint;
+import org.whispersystems.pirtchservice.api.crypto.UntrustedIdentityException;
+import org.whispersystems.pirtchservice.api.messages.SendMessageResult;
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceDataMessage;
+import org.whispersystems.pirtchservice.api.push.exceptions.ProofRequiredException;
+import org.whispersystems.pirtchservice.api.push.exceptions.ServerRejectedException;
 
 import java.io.IOException;
 import java.util.List;
@@ -71,7 +71,7 @@ public class ProfileKeySendJob extends BaseJob {
    */
   @WorkerThread
   public static @Nullable ProfileKeySendJob create(@NonNull Recipient recipient, boolean queueLimits) {
-    return create(SignalDatabase.threads().getOrCreateThreadIdFor(recipient), queueLimits);
+    return create(PirtchDatabase.threads().getOrCreateThreadIdFor(recipient), queueLimits);
   }
 
   /**
@@ -84,21 +84,21 @@ public class ProfileKeySendJob extends BaseJob {
    */
   @WorkerThread
   public static @Nullable ProfileKeySendJob create(long threadId, boolean queueLimits) {
-    RecipientId conversationRecipientId = SignalDatabase.threads().getRecipientIdForThreadId(threadId);
+    RecipientId conversationRecipientId = PirtchDatabase.threads().getRecipientIdForThreadId(threadId);
 
     if (conversationRecipientId == null) {
       Log.w(TAG, "Thread no longer valid! Aborting.");
       return null;
     }
 
-    RecipientRecord conversationRecipient = SignalDatabase.recipients().getRecord(conversationRecipientId);
+    RecipientRecord conversationRecipient = PirtchDatabase.recipients().getRecord(conversationRecipientId);
 
     if (conversationRecipient.getGroupId() != null && conversationRecipient.getGroupId().isV2()) {
       throw new AssertionError("Do not send profile keys directly for GV2");
     }
 
     List<RecipientId> recipients = conversationRecipient.getGroupId() != null
-                                   ? RecipientUtil.getEligibleForSending(Recipient.resolvedList(SignalDatabase.groups().getGroupMemberIds(conversationRecipient.getGroupId(), GroupTable.MemberSet.FULL_MEMBERS_INCLUDING_SELF)))
+                                   ? RecipientUtil.getEligibleForSending(Recipient.resolvedList(PirtchDatabase.groups().getGroupMemberIds(conversationRecipient.getGroupId(), GroupTable.MemberSet.FULL_MEMBERS_INCLUDING_SELF)))
                                                   .stream()
                                                   .map(Recipient::getId).collect(Collectors.toList())
                                    : Stream.of(conversationRecipient.getId()).collect(Collectors.toList());
@@ -138,7 +138,7 @@ public class ProfileKeySendJob extends BaseJob {
       throw new NotPushRegisteredException();
     }
 
-    if (threadId > 0 && SignalDatabase.threads().getRecipientIdForThreadId(threadId) == null) {
+    if (threadId > 0 && PirtchDatabase.threads().getRecipientIdForThreadId(threadId) == null) {
       Log.w(TAG, "Thread no longer present");
       return;
     }
@@ -190,7 +190,7 @@ public class ProfileKeySendJob extends BaseJob {
   }
 
   private List<Recipient> deliver(@NonNull List<Recipient> destinations) throws IOException, UntrustedIdentityException, NoSessionException {
-    SignalServiceDataMessage.Builder dataMessage = SignalServiceDataMessage.newBuilder()
+    PirtchServiceDataMessage.Builder dataMessage = PirtchServiceDataMessage.newBuilder()
                                                                            .asProfileKeyUpdate(true)
                                                                            .withTimestamp(System.currentTimeMillis())
                                                                            .withProfileKey(Recipient.self().resolve().getProfileKey());
@@ -201,7 +201,7 @@ public class ProfileKeySendJob extends BaseJob {
     GroupSendJobHelper.SendResult groupResult = GroupSendJobHelper.getCompletedSends(destinations, results);
 
     for (RecipientId unregistered : groupResult.unregistered) {
-      SignalDatabase.recipients().markUnregistered(unregistered);
+      PirtchDatabase.recipients().markUnregistered(unregistered);
     }
 
     if (proofRequired != null) {

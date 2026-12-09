@@ -1,19 +1,19 @@
 package org.thoughtcrime.securesms.jobs
 
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.logging.Log
-import org.signal.network.service.MessageService
-import org.signal.network.service.SendRequest
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.logging.Log
+import org.pirtch.network.service.MessageService
+import org.pirtch.network.service.SendRequest
 import org.thoughtcrime.securesms.crypto.SealedSenderAccessUtil
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.RecipientTable.RegisteredState
-import org.thoughtcrime.securesms.database.SignalDatabase
 import org.thoughtcrime.securesms.jobmanager.CoroutineJob
 import org.thoughtcrime.securesms.jobmanager.Job
 import org.thoughtcrime.securesms.jobmanager.JsonJobData
 import org.thoughtcrime.securesms.jobmanager.impl.NetworkConstraint
 import org.thoughtcrime.securesms.jobmanager.impl.SealedSenderConstraint
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.util.OutgoingContent
 import java.util.concurrent.TimeUnit
 
@@ -70,12 +70,12 @@ class NullMessageSendJob private constructor(
   override fun getFactoryKey(): String = KEY
 
   override suspend fun doRun(): Result {
-    if (!SignalDatabase.recipients.containsId(recipientId)) {
+    if (!PirtchDatabase.recipients.containsId(recipientId)) {
       Log.w(TAG, "Cannot find recipient, likely deleted group.")
       return Result.success()
     }
 
-    val recipient = SignalDatabase.recipients.getRecord(recipientId)
+    val recipient = PirtchDatabase.recipients.getRecord(recipientId)
 
     if (recipient.groupId != null) {
       Log.w(TAG, "Groups are not supported!")
@@ -94,10 +94,10 @@ class NullMessageSendJob private constructor(
     }
 
     val request = SendRequest(OutgoingContent.nullMessage(), timestamp = System.currentTimeMillis(), urgent = false)
-    val result = if (serviceId == SignalStore.account.aci) {
-      SignalNetwork.messageService.sendSyncMessage(request)
+    val result = if (serviceId == PirtchStore.account.aci) {
+      PirtchNetwork.messageService.sendSyncMessage(request)
     } else {
-      SignalNetwork.messageService.sendMessage(
+      PirtchNetwork.messageService.sendMessage(
         serviceId = serviceId,
         sealedSenderAccess = SealedSenderAccessUtil.getSealedSenderAccessFor(recipient),
         request = request
@@ -142,7 +142,7 @@ class NullMessageSendJob private constructor(
   private fun markSessionReset() {
     if (resetDeviceId != null) {
       val now = System.currentTimeMillis()
-      SignalDatabase.recipients.setLastSessionResetTime(recipientId, resetDeviceId, now)
+      PirtchDatabase.recipients.setLastSessionResetTime(recipientId, resetDeviceId, now)
       Log.i(TAG, "Marked last reset time for device $resetDeviceId: $now", true)
     }
   }

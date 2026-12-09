@@ -46,7 +46,7 @@ permissions:
 jobs:
   build:
     name: "Build #${{ matrix.index }}"
-    runs-on: ubuntu-latest-8-cores
+    runs-on: ${{ github.repository == 'signalapp/Signal-Android' && 'ubuntu-latest-8-cores' || 'ubuntu-latest' }}
     timeout-minutes: 50
     strategy:
       fail-fast: false
@@ -95,7 +95,7 @@ jobs:
         uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
         with:
           context: src/reproducible-builds
-          tags: signal-android
+          tags: pirtch-android
           load: true
           cache-from: type=gha
           cache-to: type=gha,mode=max
@@ -116,7 +116,7 @@ jobs:
             -v "$PWD/out:/out" \
             -v "$PWD/.github/scripts:/scripts:ro" \
             -e BUILD_KIND -e TYPE -e INDEX -e NIGHTLY_URL -e OUT=/out \
-            signal-android /scripts/build.sh
+            pirtch-android /scripts/build.sh
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         # gh api repos/actions/upload-artifact/commits/v7 --jq '.sha'

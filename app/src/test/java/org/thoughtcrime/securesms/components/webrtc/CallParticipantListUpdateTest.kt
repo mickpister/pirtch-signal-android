@@ -5,7 +5,7 @@ import assertk.assertions.containsExactlyInAnyOrder
 import assertk.assertions.isFalse
 import assertk.assertions.isTrue
 import org.junit.Test
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.events.CallParticipant
 import org.thoughtcrime.securesms.events.CallParticipant.Companion.createRemote
 import org.thoughtcrime.securesms.events.CallParticipant.DeviceOrdinal

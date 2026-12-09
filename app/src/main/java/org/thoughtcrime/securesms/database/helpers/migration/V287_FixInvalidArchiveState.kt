@@ -12,7 +12,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Ensure archive_transfer_state is clear if an attachment is missing a remote_key.
  */
 @Suppress("ClassName")
-object V287_FixInvalidArchiveState : SignalDatabaseMigration {
+object V287_FixInvalidArchiveState : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("UPDATE attachment SET archive_cdn = null, archive_transfer_state = 0 WHERE remote_key IS NULL AND archive_transfer_state = 3")
   }

@@ -1,6 +1,6 @@
 package org.thoughtcrime.securesms.stories.settings.group
 
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 
 /**
  * Minimum data needed to launch ConversationActivity for a given grou

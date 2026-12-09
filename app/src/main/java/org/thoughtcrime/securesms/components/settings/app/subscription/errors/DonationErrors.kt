@@ -1,9 +1,9 @@
 package org.thoughtcrime.securesms.components.settings.app.subscription.errors
 
 import androidx.annotation.StringRes
-import org.signal.donations.InAppPaymentType
-import org.signal.donations.StripeDeclineCode
-import org.signal.donations.StripeFailureCode
+import org.pirtch.donations.InAppPaymentType
+import org.pirtch.donations.StripeDeclineCode
+import org.pirtch.donations.StripeFailureCode
 import org.thoughtcrime.securesms.R
 
 @StringRes

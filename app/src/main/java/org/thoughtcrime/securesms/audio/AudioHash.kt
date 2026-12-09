@@ -6,11 +6,11 @@ import kotlinx.parcelize.Parceler
 import kotlinx.parcelize.Parcelize
 import kotlinx.parcelize.TypeParceler
 import okio.ByteString.Companion.toByteString
-import org.signal.core.util.Base64
-import org.signal.core.util.ParcelUtil
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.ParcelUtil
 import org.thoughtcrime.securesms.database.model.databaseprotos.AudioWaveFormData
 import org.thoughtcrime.securesms.util.MediaUtil
-import org.whispersystems.signalservice.api.messages.SignalServiceMessageLimits
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceMessageLimits
 import java.io.IOException
 import kotlin.math.roundToLong
 import kotlin.time.Duration.Companion.microseconds
@@ -42,7 +42,7 @@ class AudioHash private constructor(
 
     /**
      * Builds a hash out of the wave form data provided by the sender of an attachment, or null if the attachment isn't audio or the data is absent
-     * or malformed. Durations longer than [SignalServiceMessageLimits.MAX_AUDIO_DURATION_SECONDS] are clamped.
+     * or malformed. Durations longer than [PirtchServiceMessageLimits.MAX_AUDIO_DURATION_SECONDS] are clamped.
      */
     @JvmStatic
     fun fromSenderProvided(contentType: String?, waveForm: ByteArray?, durationSeconds: Float?): AudioHash? {
@@ -50,13 +50,13 @@ class AudioHash private constructor(
         return null
       }
 
-      if (waveForm == null || waveForm.isEmpty() || waveForm.size > SignalServiceMessageLimits.MAX_AUDIO_WAVEFORM_BAR_COUNT) {
+      if (waveForm == null || waveForm.isEmpty() || waveForm.size > PirtchServiceMessageLimits.MAX_AUDIO_WAVEFORM_BAR_COUNT) {
         return null
       }
 
       val durationUs = if (durationSeconds != null && durationSeconds > 0) {
         durationSeconds
-          .coerceAtMost(SignalServiceMessageLimits.MAX_AUDIO_DURATION_SECONDS)
+          .coerceAtMost(PirtchServiceMessageLimits.MAX_AUDIO_DURATION_SECONDS)
           .toDouble()
           .seconds
           .toDouble(DurationUnit.MICROSECONDS)

@@ -15,12 +15,12 @@ import com.bumptech.glide.load.model.ModelLoader
 import com.bumptech.glide.load.model.ModelLoaderFactory
 import com.bumptech.glide.load.model.MultiModelLoaderFactory
 import okhttp3.OkHttpClient
-import org.signal.glide.load.OkHttpStreamFetcher
+import org.pirtch.glide.load.OkHttpStreamFetcher
 import org.signal.libsignal.zkgroup.receipts.ReceiptCredentialPresentation
 import org.thoughtcrime.securesms.components.settings.app.subscription.getBadge
 import org.thoughtcrime.securesms.database.model.databaseprotos.GiftBadge
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import java.io.InputStream
 import java.security.MessageDigest
 import java.util.Locale
@@ -53,7 +53,7 @@ data class GiftBadgeModel(val giftBadge: GiftBadge) : Key {
     override fun loadData(priority: Priority, callback: DataFetcher.DataCallback<in InputStream>) {
       try {
         val receiptCredentialPresentation = ReceiptCredentialPresentation(giftBadge.giftBadge.redemptionToken.toByteArray())
-        val giftBadgeResponse = SignalNetwork.donationsService.getDonationsConfiguration(Locale.getDefault())
+        val giftBadgeResponse = PirtchNetwork.donationsService.getDonationsConfiguration(Locale.getDefault())
         if (giftBadgeResponse.result.isPresent) {
           val badge = giftBadgeResponse.result.get().getBadge(receiptCredentialPresentation.receiptLevel.toInt())
           okHttpStreamFetcher = OkHttpStreamFetcher(client, GlideUrl(badge.imageUrl.toString()))
@@ -98,7 +98,7 @@ data class GiftBadgeModel(val giftBadge: GiftBadge) : Key {
   companion object {
     @JvmStatic
     fun createFactory(): Factory {
-      return Factory(AppDependencies.signalOkHttpClient)
+      return Factory(AppDependencies.pirtchOkHttpClient)
     }
   }
 }

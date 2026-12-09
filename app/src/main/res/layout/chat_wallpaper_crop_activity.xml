@@ -20,11 +20,11 @@
         android:orientation="horizontal"
         tools:layout_constraintGuide_end="48dp" />
 
-    <org.signal.imageeditor.core.ImageEditorView
+    <org.pirtch.imageeditor.core.ImageEditorView
         android:id="@+id/image_editor"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        app:imageEditorView_blackoutColor="@color/signal_colorBackground"
+        app:imageEditorView_blackoutColor="@color/pirtch_colorBackground"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -55,8 +55,8 @@
         android:paddingEnd="10dp"
         android:paddingBottom="4dp"
         android:text="@string/DateUtils_today"
-        android:textAppearance="@style/TextAppearance.Signal.Subtitle"
-        android:textColor="@color/signal_text_secondary"
+        android:textAppearance="@style/TextAppearance.Pirtch.Subtitle"
+        android:textColor="@color/pirtch_text_secondary"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/toolbar" />
@@ -84,15 +84,15 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/WallpaperCropActivity__pinch_to_zoom_drag_to_adjust"
-            android:textAppearance="@style/Signal.Text.Body"
-            android:textColor="@color/signal_text_primary" />
+            android:textAppearance="@style/Pirtch.Text.Body"
+            android:textColor="@color/pirtch_text_primary" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/DateUtils_just_now"
-            android:textAppearance="@style/Signal.Text.Caption"
-            android:textColor="@color/signal_inverse_transparent_80" />
+            android:textAppearance="@style/Pirtch.Text.Caption"
+            android:textColor="@color/pirtch_inverse_transparent_80" />
 
     </LinearLayout>
 
@@ -120,7 +120,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/WallpaperCropActivity__set_wallpaper_for_all_chats"
-            android:textAppearance="@style/Signal.Text.Body"
+            android:textAppearance="@style/Pirtch.Text.Body"
             android:textColor="@color/core_white" />
 
         <androidx.appcompat.widget.AppCompatTextView
@@ -129,7 +129,7 @@
             android:layout_gravity="end"
             android:drawablePadding="4dp"
             android:text="@string/DateUtils_just_now"
-            android:textAppearance="@style/Signal.Text.Caption"
+            android:textAppearance="@style/Pirtch.Text.Caption"
             android:textColor="@color/transparent_white_80"
             app:drawableEndCompat="@drawable/symbol_messagestatus_read_24"
             app:drawableTint="@color/transparent_white_80" />
@@ -155,7 +155,7 @@
         android:paddingEnd="6dp"
         android:paddingBottom="6dp"
         android:text="@string/WallpaperCropActivity__blur_photo"
-        android:textColor="@color/signal_button_primary"
+        android:textColor="@color/pirtch_button_primary"
         app:layout_constraintBottom_toTopOf="@+id/preview_guideline"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -163,7 +163,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/preview_set_wallpaper"
-        style="@style/Signal.Widget.Button.Small.Primary"
+        style="@style/Pirtch.Widget.Button.Small.Primary"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/ChatWallpaperPreviewActivity__set_wallpaper"

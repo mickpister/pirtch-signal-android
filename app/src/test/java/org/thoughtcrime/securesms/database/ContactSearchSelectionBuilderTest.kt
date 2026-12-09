@@ -2,8 +2,8 @@ package org.thoughtcrime.securesms.database
 
 import org.junit.Assert
 import org.junit.Test
-import org.signal.core.database.SqlUtil
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.models.recipients.RecipientId
 
 class ContactSearchSelectionBuilderTest {
   @Test(expected = IllegalStateException::class)
@@ -15,12 +15,12 @@ class ContactSearchSelectionBuilderTest {
   }
 
   @Test
-  fun `Given registered, when I build, then I expect SIGNAL_CONTACT`() {
+  fun `Given registered, when I build, then I expect PIRTCH_CONTACT`() {
     val result = RecipientTable.ContactSearchSelection.Builder()
       .withRegistered(true)
       .build()
 
-    Assert.assertTrue(result.where.contains(RecipientTable.ContactSearchSelection.SIGNAL_CONTACT))
+    Assert.assertTrue(result.where.contains(RecipientTable.ContactSearchSelection.PIRTCH_CONTACT))
     Assert.assertTrue(result.where.contains(RecipientTable.ContactSearchSelection.FILTER_BLOCKED))
     Assert.assertTrue(result.where.contains(RecipientTable.ContactSearchSelection.FILTER_HIDDEN))
     Assert.assertArrayEquals(SqlUtil.buildArgs(RecipientTable.RegisteredState.REGISTERED.id, 1, 0, 0), result.args)
@@ -44,9 +44,9 @@ class ContactSearchSelectionBuilderTest {
       .withGroups(false)
       .build()
 
-    Assert.assertTrue(result.where.contains(RecipientTable.ContactSearchSelection.SIGNAL_CONTACT))
+    Assert.assertTrue(result.where.contains(RecipientTable.ContactSearchSelection.PIRTCH_CONTACT))
     Assert.assertTrue(result.where.contains(") OR ("))
-    Assert.assertTrue(result.where.contains(RecipientTable.ContactSearchSelection.NON_SIGNAL_CONTACT))
+    Assert.assertTrue(result.where.contains(RecipientTable.ContactSearchSelection.NON_PIRTCH_CONTACT))
     Assert.assertTrue(result.where.contains(RecipientTable.ContactSearchSelection.FILTER_GROUPS))
     Assert.assertTrue(result.where.contains(RecipientTable.ContactSearchSelection.FILTER_BLOCKED))
     Assert.assertTrue(result.where.contains(RecipientTable.ContactSearchSelection.FILTER_HIDDEN))
@@ -63,14 +63,14 @@ class ContactSearchSelectionBuilderTest {
   }
 
   @Test
-  fun `Given a query, when I build, then I expect QUERY_SIGNAL_CONTACT`() {
+  fun `Given a query, when I build, then I expect QUERY_PIRTCH_CONTACT`() {
     val result = RecipientTable.ContactSearchSelection.Builder()
       .withRegistered(true)
       .withGroups(false)
       .withSearchQuery("query")
       .build()
 
-    Assert.assertTrue(result.where.contains(RecipientTable.ContactSearchSelection.QUERY_SIGNAL_CONTACT))
+    Assert.assertTrue(result.where.contains(RecipientTable.ContactSearchSelection.QUERY_PIRTCH_CONTACT))
     Assert.assertTrue(result.args.contains("query"))
   }
 }

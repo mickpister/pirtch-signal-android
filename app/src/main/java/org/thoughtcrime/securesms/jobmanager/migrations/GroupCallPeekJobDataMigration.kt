@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.jobmanager.migrations
 
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 import org.thoughtcrime.securesms.jobmanager.JobMigration
 import org.thoughtcrime.securesms.jobmanager.JsonJobData
 import org.thoughtcrime.securesms.jobs.protos.GroupCallPeekJobData

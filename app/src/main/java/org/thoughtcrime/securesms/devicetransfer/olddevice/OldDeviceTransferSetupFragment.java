@@ -10,8 +10,8 @@ import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.navigation.fragment.NavHostFragment;
 
-import org.signal.core.util.PendingIntentFlags;
-import org.signal.devicetransfer.DeviceToDeviceTransferService;
+import org.pirtch.core.util.PendingIntentFlags;
+import org.pirtch.devicetransfer.DeviceToDeviceTransferService;
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.components.settings.app.AppSettingsActivity;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
@@ -58,7 +58,7 @@ public final class OldDeviceTransferSetupFragment extends DeviceTransferSetupFra
     intent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
     PendingIntent pendingIntent = PendingIntent.getActivity(requireContext(), 0, intent, PendingIntentFlags.mutable());
 
-    DeviceToDeviceTransferService.TransferNotificationData notificationData = new DeviceToDeviceTransferService.TransferNotificationData(NotificationIds.DEVICE_TRANSFER, NotificationChannels.getInstance().BACKUPS, org.signal.core.ui.R.drawable.ic_signal_backup);
+    DeviceToDeviceTransferService.TransferNotificationData notificationData = new DeviceToDeviceTransferService.TransferNotificationData(NotificationIds.DEVICE_TRANSFER, NotificationChannels.getInstance().BACKUPS, org.pirtch.core.ui.R.drawable.ic_pirtch_backup);
     DeviceToDeviceTransferService.startClient(requireContext(), new OldDeviceClientTask(), notificationData, pendingIntent);
   }
 
@@ -66,11 +66,11 @@ public final class OldDeviceTransferSetupFragment extends DeviceTransferSetupFra
   protected @StringRes int getErrorTextForStep(@NonNull SetupStep step) {
     switch (step) {
       case PERMISSIONS_DENIED:
-        return R.string.OldDeviceTransferSetup__signal_needs_the_location_permission_to_discover_and_connect_with_your_new_device;
+        return R.string.OldDeviceTransferSetup__pirtch_needs_the_location_permission_to_discover_and_connect_with_your_new_device;
       case LOCATION_DISABLED:
-        return R.string.OldDeviceTransferSetup__signal_needs_location_services_enabled_to_discover_and_connect_with_your_new_device;
+        return R.string.OldDeviceTransferSetup__pirtch_needs_location_services_enabled_to_discover_and_connect_with_your_new_device;
       case WIFI_DISABLED:
-        return R.string.OldDeviceTransferSetup__signal_needs_wifi_on_to_discover_and_connect_with_your_new_device;
+        return R.string.OldDeviceTransferSetup__pirtch_needs_wifi_on_to_discover_and_connect_with_your_new_device;
       case WIFI_DIRECT_UNAVAILABLE:
         return R.string.OldDeviceTransferSetup__sorry_it_appears_your_device_does_not_support_wifi_direct;
       case ERROR:

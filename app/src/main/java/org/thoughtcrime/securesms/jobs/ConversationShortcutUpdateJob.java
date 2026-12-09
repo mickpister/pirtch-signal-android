@@ -3,13 +3,13 @@ package org.thoughtcrime.securesms.jobs;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import org.signal.core.util.logging.Log;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.pirtch.core.util.logging.Log;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.database.ThreadTable;
 import org.thoughtcrime.securesms.database.model.ThreadWithRecipient;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.jobmanager.Job;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.recipients.Recipient;
 import org.thoughtcrime.securesms.transport.RetryLaterException;
 import org.thoughtcrime.securesms.util.ConversationUtil;
@@ -58,18 +58,18 @@ public class ConversationShortcutUpdateJob extends BaseJob {
 
   @Override
   protected void onRun() throws Exception {
-    if (SignalStore.settings().getScreenLockEnabled()) {
+    if (PirtchStore.settings().getScreenLockEnabled()) {
       Log.i(TAG, "Screen lock enabled. Clearing shortcuts.");
       ConversationUtil.clearAllShortcuts(context);
       return;
     }
 
-    if (SignalStore.account().getAci() == null) {
+    if (PirtchStore.account().getAci() == null) {
       Log.i(TAG, "Need ACI for group shortcuts");
       return;
     }
 
-    ThreadTable threadTable  = SignalDatabase.threads();
+    ThreadTable threadTable  = PirtchDatabase.threads();
     int         maxShortcuts = ConversationUtil.getMaxShortcuts(context);
     List<Recipient> ranked         = new ArrayList<>(maxShortcuts);
 

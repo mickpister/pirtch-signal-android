@@ -33,14 +33,14 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
-import org.signal.core.ui.compose.NightPreview
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.TriggerAlignedPopup
-import org.signal.core.ui.compose.TriggerAlignedPopupState
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.emoji.EmojiImage
+import org.pirtch.core.ui.compose.NightPreview
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.TriggerAlignedPopup
+import org.pirtch.core.ui.compose.TriggerAlignedPopupState
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.emoji.EmojiImage
 import org.thoughtcrime.securesms.R
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 data class AdditionalActionsState(
   val triggerAlignedPopupState: TriggerAlignedPopupState,
@@ -123,7 +123,7 @@ private fun CallReactionScrubber(
     horizontalArrangement = spacedBy(12.dp),
     modifier = Modifier
       .fillMaxWidth()
-      .background(SignalTheme.colors.colorSurface2, RoundedCornerShape(percent = 50))
+      .background(PirtchTheme.colors.colorSurface2, RoundedCornerShape(percent = 50))
       .padding(12.dp)
   ) {
     reactions.forEach {
@@ -163,7 +163,7 @@ private fun CallScreenMenu(
   Column(
     modifier = Modifier
       .fillMaxWidth()
-      .background(SignalTheme.colors.colorSurface2, RoundedCornerShape(18.dp))
+      .background(PirtchTheme.colors.colorSurface2, RoundedCornerShape(18.dp))
   ) {
     if (isGroupCall) {
       CallScreenMenuOption(

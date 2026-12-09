@@ -25,7 +25,7 @@ sealed class ResolvedShareData {
   }
 
   data class Media(
-    val media: List<org.signal.core.models.media.Media>,
+    val media: List<org.pirtch.core.models.media.Media>,
     val text: CharSequence?
   ) : ResolvedShareData() {
     override fun toMultiShareArgs(): MultiShareArgs {

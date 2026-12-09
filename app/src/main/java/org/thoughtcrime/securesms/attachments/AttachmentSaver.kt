@@ -16,19 +16,19 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.reactivex.rxjava3.core.Completable
 import kotlinx.coroutines.rx3.rxCompletable
 import kotlinx.coroutines.withContext
-import org.signal.core.ui.permissions.Permissions
-import org.signal.core.ui.util.StorageUtil
-import org.signal.core.ui.view.AlertDialogResult
-import org.signal.core.ui.view.awaitResult
-import org.signal.core.util.concurrent.SignalDispatchers
-import org.signal.core.util.logging.Log
-import org.signal.core.util.orNull
+import org.pirtch.core.ui.permissions.Permissions
+import org.pirtch.core.ui.util.StorageUtil
+import org.pirtch.core.ui.view.AlertDialogResult
+import org.pirtch.core.ui.view.awaitResult
+import org.pirtch.core.util.concurrent.PirtchDispatchers
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.orNull
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.ProgressCardDialogFragment
 import org.thoughtcrime.securesms.components.ProgressCardDialogFragmentArgs
 import org.thoughtcrime.securesms.database.MediaTable
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.util.SaveAttachmentUtil
 import org.thoughtcrime.securesms.util.SaveAttachmentUtil.SaveAttachment
 import org.thoughtcrime.securesms.util.SaveAttachmentUtil.SaveAttachmentsResult
@@ -106,7 +106,7 @@ class AttachmentSaver(private val host: Host) {
   }
 
   private suspend fun checkIsSaveWarningAccepted(attachmentCount: Int): SaveToStorageWarningResult {
-    if (SignalStore.uiHints.hasDismissedSaveStorageWarning()) {
+    if (PirtchStore.uiHints.hasDismissedSaveStorageWarning()) {
       return SaveToStorageWarningResult.ACCEPTED
     }
     return host.showSaveToStorageWarning(attachmentCount)
@@ -144,12 +144,12 @@ class AttachmentSaver(private val host: Host) {
     protected abstract fun permissionsBuilder(): Permissions.PermissionsBuilder
 
     override suspend fun showSaveResult(result: SaveAttachmentsResult) {
-      withContext(SignalDispatchers.Main) {
+      withContext(PirtchDispatchers.Main) {
         Toast.makeText(context, result.getMessage(context), Toast.LENGTH_LONG).show()
       }
     }
 
-    override suspend fun showSaveToStorageWarning(attachmentCount: Int): SaveToStorageWarningResult = withContext(SignalDispatchers.Main) {
+    override suspend fun showSaveToStorageWarning(attachmentCount: Int): SaveToStorageWarningResult = withContext(PirtchDispatchers.Main) {
       val dialog = MaterialAlertDialogBuilder(context)
         .setView(R.layout.dialog_save_attachment)
         .setTitle(R.string.AttachmentSaver__save_to_phone)
@@ -165,19 +165,19 @@ class AttachmentSaver(private val host: Host) {
       if (result == AlertDialogResult.POSITIVE) {
         val dontShowAgainCheckbox = dialog.findViewById<CheckBox>(R.id.checkbox)!!
         if (dontShowAgainCheckbox.isChecked) {
-          SignalStore.uiHints.markDismissedSaveStorageWarning()
+          PirtchStore.uiHints.markDismissedSaveStorageWarning()
         }
         return@withContext SaveToStorageWarningResult.ACCEPTED
       }
       return@withContext SaveToStorageWarningResult.DENIED
     }
 
-    override suspend fun requestWriteExternalStoragePermission(): RequestPermissionResult = withContext(SignalDispatchers.Main) {
+    override suspend fun requestWriteExternalStoragePermission(): RequestPermissionResult = withContext(PirtchDispatchers.Main) {
       suspendCoroutine { continuation ->
         permissionsBuilder()
           .request(Manifest.permission.WRITE_EXTERNAL_STORAGE)
           .ifNecessary()
-          .withPermanentDenialDialog(context.getString(R.string.AttachmentSaver__signal_needs_the_storage_permission_in_order_to_write_to_external_storage_but_it_has_been_permanently_denied))
+          .withPermanentDenialDialog(context.getString(R.string.AttachmentSaver__pirtch_needs_the_storage_permission_in_order_to_write_to_external_storage_but_it_has_been_permanently_denied))
           .onAnyDenied {
             Log.d(TAG, "WRITE_EXTERNAL_STORAGE permission request denied.")
             continuation.resume(RequestPermissionResult.DENIED)
@@ -191,7 +191,7 @@ class AttachmentSaver(private val host: Host) {
     }
 
     override suspend fun showSaveProgress(attachmentCount: Int) {
-      withContext(SignalDispatchers.Main) {
+      withContext(PirtchDispatchers.Main) {
         val progressMessage = context.resources.getQuantityString(R.plurals.ConversationFragment_saving_n_attachments_to_sd_card, attachmentCount, attachmentCount)
 
         val dialog = ProgressCardDialogFragment.create().apply {
@@ -203,7 +203,7 @@ class AttachmentSaver(private val host: Host) {
     }
 
     override suspend fun dismissSaveProgress() {
-      withContext(SignalDispatchers.Main) {
+      withContext(PirtchDispatchers.Main) {
         val dialog = fragmentManager.findFragmentByTag(PROGRESS_DIALOG_TAG) as? ProgressCardDialogFragment
         dialog?.dismissAllowingStateLoss()
       }

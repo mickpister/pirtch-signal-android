@@ -1,11 +1,11 @@
 plugins {
-  id("signal-library")
+  id("pirtch-library")
   alias(libs.plugins.compose.compiler)
   alias(libs.plugins.kotlinx.serialization)
 }
 
 android {
-  namespace = "org.signal.core.ui"
+  namespace = "org.pirtch.core.ui"
 
   buildFeatures {
     compose = true

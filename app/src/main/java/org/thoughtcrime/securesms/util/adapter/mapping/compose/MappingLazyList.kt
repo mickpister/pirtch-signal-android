@@ -33,10 +33,10 @@ import androidx.compose.ui.viewinterop.AndroidView
 import kotlinx.collections.immutable.PersistentMap
 import kotlinx.collections.immutable.toPersistentHashMap
 import kotlinx.coroutines.flow.distinctUntilChanged
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.paging.PagingController
-import org.signal.paging.ProxyPagingController
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.paging.PagingController
+import org.pirtch.paging.ProxyPagingController
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.components.settings.SettingHeader
 import org.thoughtcrime.securesms.util.adapter.mapping.LayoutFactory

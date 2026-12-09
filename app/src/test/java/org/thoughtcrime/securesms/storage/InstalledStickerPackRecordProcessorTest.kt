@@ -6,11 +6,11 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.BeforeClass
 import org.junit.Test
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.testutil.EmptyLogger
-import org.whispersystems.signalservice.api.storage.SignalInstalledStickerPackRecord
-import org.whispersystems.signalservice.api.storage.StorageId
-import org.whispersystems.signalservice.internal.storage.protos.InstalledStickerPackRecord
+import org.whispersystems.pirtchservice.api.storage.PirtchInstalledStickerPackRecord
+import org.whispersystems.pirtchservice.api.storage.StorageId
+import org.whispersystems.pirtchservice.internal.storage.protos.InstalledStickerPackRecord
 
 /**
  * Tests for [InstalledStickerPackRecordProcessor]
@@ -39,7 +39,7 @@ class InstalledStickerPackRecordProcessorTest {
       packKey = PACK_KEY.toByteString()
       position = 1
     }.build()
-    val record = SignalInstalledStickerPackRecord(STORAGE_ID, proto)
+    val record = PirtchInstalledStickerPackRecord(STORAGE_ID, proto)
 
     // WHEN
     val result = testSubject.isInvalid(record)
@@ -55,7 +55,7 @@ class InstalledStickerPackRecordProcessorTest {
       packId = PACK_ID.toByteString()
       deletedAtTimestamp = 1000L
     }.build()
-    val record = SignalInstalledStickerPackRecord(STORAGE_ID, proto)
+    val record = PirtchInstalledStickerPackRecord(STORAGE_ID, proto)
 
     // WHEN
     val result = testSubject.isInvalid(record)
@@ -71,7 +71,7 @@ class InstalledStickerPackRecordProcessorTest {
       packId = ByteArray(15).toByteString()
       packKey = PACK_KEY.toByteString()
     }.build()
-    val record = SignalInstalledStickerPackRecord(STORAGE_ID, proto)
+    val record = PirtchInstalledStickerPackRecord(STORAGE_ID, proto)
 
     // WHEN
     val result = testSubject.isInvalid(record)
@@ -87,7 +87,7 @@ class InstalledStickerPackRecordProcessorTest {
       packId = PACK_ID.toByteString()
       packKey = ByteArray(31).toByteString()
     }.build()
-    val record = SignalInstalledStickerPackRecord(STORAGE_ID, proto)
+    val record = PirtchInstalledStickerPackRecord(STORAGE_ID, proto)
 
     // WHEN
     val result = testSubject.isInvalid(record)
@@ -103,7 +103,7 @@ class InstalledStickerPackRecordProcessorTest {
       packId = PACK_ID.toByteString()
       position = 2
     }.build()
-    val record = SignalInstalledStickerPackRecord(STORAGE_ID, proto)
+    val record = PirtchInstalledStickerPackRecord(STORAGE_ID, proto)
 
     // WHEN
     val result = testSubject.isInvalid(record)
@@ -176,7 +176,7 @@ class InstalledStickerPackRecordProcessorTest {
     assertTrue(testSubject.compare(first, other) != 0)
   }
 
-  private fun buildRecord(packId: ByteArray = PACK_ID, position: Int = 0, deletedAtTimestamp: Long = 0L): SignalInstalledStickerPackRecord {
+  private fun buildRecord(packId: ByteArray = PACK_ID, position: Int = 0, deletedAtTimestamp: Long = 0L): PirtchInstalledStickerPackRecord {
     val proto = InstalledStickerPackRecord.Builder().apply {
       this.packId = packId.toByteString()
 
@@ -188,6 +188,6 @@ class InstalledStickerPackRecordProcessorTest {
       }
     }.build()
 
-    return SignalInstalledStickerPackRecord(STORAGE_ID, proto)
+    return PirtchInstalledStickerPackRecord(STORAGE_ID, proto)
   }
 }

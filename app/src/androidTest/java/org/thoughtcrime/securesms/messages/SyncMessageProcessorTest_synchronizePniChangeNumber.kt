@@ -17,22 +17,22 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.signal.core.models.ServiceId
-import org.signal.core.util.UuidUtil
-import org.signal.core.util.orNull
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.util.UuidUtil
+import org.pirtch.core.util.orNull
 import org.signal.libsignal.protocol.IdentityKeyPair
 import org.signal.libsignal.protocol.SignalProtocolAddress
 import org.signal.libsignal.protocol.state.KyberPreKeyRecord
 import org.signal.libsignal.protocol.state.SignedPreKeyRecord
 import org.thoughtcrime.securesms.crypto.PreKeyUtil
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.testing.MessageContentFuzzer
-import org.thoughtcrime.securesms.testing.SignalActivityRule
-import org.whispersystems.signalservice.api.push.SignalServiceAddress
-import org.whispersystems.signalservice.internal.push.Content
-import org.whispersystems.signalservice.internal.push.SyncMessage
+import org.thoughtcrime.securesms.testing.PirtchActivityRule
+import org.whispersystems.pirtchservice.api.push.PirtchServiceAddress
+import org.whispersystems.pirtchservice.internal.push.Content
+import org.whispersystems.pirtchservice.internal.push.SyncMessage
 import java.util.UUID
 
 @Suppress("ClassName")
@@ -40,7 +40,7 @@ import java.util.UUID
 class SyncMessageProcessorTest_synchronizePniChangeNumber {
 
   @get:Rule
-  val harness = SignalActivityRule(createGroup = true)
+  val harness = PirtchActivityRule(createGroup = true)
 
   private lateinit var messageHelper: MessageHelper
 
@@ -60,7 +60,7 @@ class SyncMessageProcessorTest_synchronizePniChangeNumber {
   @Before
   fun setUp() {
     messageHelper = MessageHelper(harness)
-    SignalStore.account.deviceId = 2
+    PirtchStore.account.deviceId = 2
   }
 
   @After
@@ -72,15 +72,15 @@ class SyncMessageProcessorTest_synchronizePniChangeNumber {
   fun appliesAllStateOnHappyPath() {
     sendPniChangeNumber()
 
-    assertThat(SignalStore.account.e164).isEqualTo(newE164)
-    assertThat(SignalStore.account.pni).isEqualTo(newPni)
-    assertThat(SignalStore.account.pniRegistrationId).isEqualTo(newRegistrationId)
-    assertThat(SignalStore.account.pniIdentityKey.publicKey.serialize().toByteString())
+    assertThat(PirtchStore.account.e164).isEqualTo(newE164)
+    assertThat(PirtchStore.account.pni).isEqualTo(newPni)
+    assertThat(PirtchStore.account.pniRegistrationId).isEqualTo(newRegistrationId)
+    assertThat(PirtchStore.account.pniIdentityKey.publicKey.serialize().toByteString())
       .isEqualTo(newPniIdentity.publicKey.serialize().toByteString())
-    assertThat(SignalStore.account.pniPreKeys.activeSignedPreKeyId).isEqualTo(newSignedPreKey.id)
-    assertThat(SignalStore.account.pniPreKeys.isSignedPreKeyRegistered).isTrue()
-    assertThat(SignalStore.account.pniPreKeys.lastResortKyberPreKeyId).isEqualTo(newLastResortKyber.id)
-    assertThat(SignalStore.misc.forcePniSignedPreKeyRotation).isTrue()
+    assertThat(PirtchStore.account.pniPreKeys.activeSignedPreKeyId).isEqualTo(newSignedPreKey.id)
+    assertThat(PirtchStore.account.pniPreKeys.isSignedPreKeyRegistered).isTrue()
+    assertThat(PirtchStore.account.pniPreKeys.lastResortKyberPreKeyId).isEqualTo(newLastResortKyber.id)
+    assertThat(PirtchStore.misc.forcePniSignedPreKeyRotation).isTrue()
 
     val self = Recipient.self().fresh()
     assertThat(self.requireE164()).isEqualTo(newE164)
@@ -95,7 +95,7 @@ class SyncMessageProcessorTest_synchronizePniChangeNumber {
 
     // The IdentityTable cache is keyed by ServiceId string, not RecipientId — for self, that's
     // separate ACI and PNI rows. We want the PNI row, so look it up by the new PNI directly.
-    val selfPniIdentity = pniProtocolStore.getIdentity(SignalProtocolAddress(newPni.toString(), SignalServiceAddress.DEFAULT_DEVICE_ID))
+    val selfPniIdentity = pniProtocolStore.getIdentity(SignalProtocolAddress(newPni.toString(), PirtchServiceAddress.DEFAULT_DEVICE_ID))
     assertThat(selfPniIdentity).isNotNull()
     assertThat(selfPniIdentity!!.publicKey.serialize().toByteString())
       .isEqualTo(newPniIdentity.publicKey.serialize().toByteString())
@@ -107,19 +107,19 @@ class SyncMessageProcessorTest_synchronizePniChangeNumber {
 
     sendPniChangeNumber(lastResortKyberPreKey = null)
 
-    assertThat(SignalStore.account.e164).isEqualTo(newE164)
-    assertThat(SignalStore.account.pni).isEqualTo(newPni)
-    assertThat(SignalStore.account.pniRegistrationId).isEqualTo(newRegistrationId)
-    assertThat(SignalStore.account.pniPreKeys.activeSignedPreKeyId).isEqualTo(newSignedPreKey.id)
-    assertThat(SignalStore.account.pniPreKeys.isSignedPreKeyRegistered).isTrue()
+    assertThat(PirtchStore.account.e164).isEqualTo(newE164)
+    assertThat(PirtchStore.account.pni).isEqualTo(newPni)
+    assertThat(PirtchStore.account.pniRegistrationId).isEqualTo(newRegistrationId)
+    assertThat(PirtchStore.account.pniPreKeys.activeSignedPreKeyId).isEqualTo(newSignedPreKey.id)
+    assertThat(PirtchStore.account.pniPreKeys.isSignedPreKeyRegistered).isTrue()
     // No kyber was supplied, so kyber metadata should be unchanged.
-    assertThat(SignalStore.account.pniPreKeys.lastResortKyberPreKeyId).isEqualTo(original.lastResortKyberPreKeyId)
-    assertThat(SignalStore.misc.forcePniSignedPreKeyRotation).isTrue()
+    assertThat(PirtchStore.account.pniPreKeys.lastResortKyberPreKeyId).isEqualTo(original.lastResortKyberPreKeyId)
+    assertThat(PirtchStore.misc.forcePniSignedPreKeyRotation).isTrue()
   }
 
   @Test
   fun bailsWhenPrimaryDevice() {
-    SignalStore.account.deviceId = SignalServiceAddress.DEFAULT_DEVICE_ID
+    PirtchStore.account.deviceId = PirtchServiceAddress.DEFAULT_DEVICE_ID
     val original = captureOriginalState()
 
     sendPniChangeNumber()
@@ -276,10 +276,10 @@ class SyncMessageProcessorTest_synchronizePniChangeNumber {
       timestamp = messageHelper.nextStartTime() + 1000
     )
 
-    assertThat(SignalStore.account.e164).isEqualTo(secondE164)
-    assertThat(SignalStore.account.pni).isEqualTo(secondPni)
-    assertThat(SignalStore.account.pniRegistrationId).isEqualTo(secondRegistrationId)
-    assertThat(SignalStore.account.pniIdentityKey.publicKey.serialize().toByteString())
+    assertThat(PirtchStore.account.e164).isEqualTo(secondE164)
+    assertThat(PirtchStore.account.pni).isEqualTo(secondPni)
+    assertThat(PirtchStore.account.pniRegistrationId).isEqualTo(secondRegistrationId)
+    assertThat(PirtchStore.account.pniIdentityKey.publicKey.serialize().toByteString())
       .isEqualTo(secondIdentity.publicKey.serialize().toByteString())
   }
 
@@ -303,29 +303,29 @@ class SyncMessageProcessorTest_synchronizePniChangeNumber {
   private fun captureOriginalState(): OriginalState {
     val self = Recipient.self().fresh()
     return OriginalState(
-      e164 = SignalStore.account.e164,
-      pni = SignalStore.account.pni,
-      pniRegistrationId = SignalStore.account.pniRegistrationId,
-      isSignedPreKeyRegistered = SignalStore.account.pniPreKeys.isSignedPreKeyRegistered,
-      activeSignedPreKeyId = SignalStore.account.pniPreKeys.activeSignedPreKeyId,
-      lastResortKyberPreKeyId = SignalStore.account.pniPreKeys.lastResortKyberPreKeyId,
-      pniIdentityPublicKey = SignalStore.account.pniIdentityKey.publicKey.serialize().toByteString(),
+      e164 = PirtchStore.account.e164,
+      pni = PirtchStore.account.pni,
+      pniRegistrationId = PirtchStore.account.pniRegistrationId,
+      isSignedPreKeyRegistered = PirtchStore.account.pniPreKeys.isSignedPreKeyRegistered,
+      activeSignedPreKeyId = PirtchStore.account.pniPreKeys.activeSignedPreKeyId,
+      lastResortKyberPreKeyId = PirtchStore.account.pniPreKeys.lastResortKyberPreKeyId,
+      pniIdentityPublicKey = PirtchStore.account.pniIdentityKey.publicKey.serialize().toByteString(),
       selfE164 = self.e164.orNull(),
       selfPni = self.pni.orNull(),
-      forcePniSignedPreKeyRotation = SignalStore.misc.forcePniSignedPreKeyRotation
+      forcePniSignedPreKeyRotation = PirtchStore.misc.forcePniSignedPreKeyRotation
     )
   }
 
   private fun assertOriginalStatePreserved(original: OriginalState) {
-    assertThat(SignalStore.account.e164).isEqualTo(original.e164)
-    assertThat(SignalStore.account.pni).isEqualTo(original.pni)
-    assertThat(SignalStore.account.pniRegistrationId).isEqualTo(original.pniRegistrationId)
-    assertThat(SignalStore.account.pniPreKeys.isSignedPreKeyRegistered).isEqualTo(original.isSignedPreKeyRegistered)
-    assertThat(SignalStore.account.pniPreKeys.activeSignedPreKeyId).isEqualTo(original.activeSignedPreKeyId)
-    assertThat(SignalStore.account.pniPreKeys.lastResortKyberPreKeyId).isEqualTo(original.lastResortKyberPreKeyId)
-    assertThat(SignalStore.account.pniIdentityKey.publicKey.serialize().toByteString())
+    assertThat(PirtchStore.account.e164).isEqualTo(original.e164)
+    assertThat(PirtchStore.account.pni).isEqualTo(original.pni)
+    assertThat(PirtchStore.account.pniRegistrationId).isEqualTo(original.pniRegistrationId)
+    assertThat(PirtchStore.account.pniPreKeys.isSignedPreKeyRegistered).isEqualTo(original.isSignedPreKeyRegistered)
+    assertThat(PirtchStore.account.pniPreKeys.activeSignedPreKeyId).isEqualTo(original.activeSignedPreKeyId)
+    assertThat(PirtchStore.account.pniPreKeys.lastResortKyberPreKeyId).isEqualTo(original.lastResortKyberPreKeyId)
+    assertThat(PirtchStore.account.pniIdentityKey.publicKey.serialize().toByteString())
       .isEqualTo(original.pniIdentityPublicKey)
-    assertThat(SignalStore.misc.forcePniSignedPreKeyRotation).isEqualTo(original.forcePniSignedPreKeyRotation)
+    assertThat(PirtchStore.misc.forcePniSignedPreKeyRotation).isEqualTo(original.forcePniSignedPreKeyRotation)
     val self = Recipient.self().fresh()
     assertThat(self.e164.orNull()).isEqualTo(original.selfE164)
     assertThat(self.pni.orNull()).isEqualTo(original.selfPni)
@@ -353,7 +353,7 @@ class SyncMessageProcessorTest_synchronizePniChangeNumber {
     registrationId: Int? = newRegistrationId,
     e164: String? = newE164,
     envelopePniBinary: ByteString? = newPniBytes,
-    sourceDeviceId: Int = SignalServiceAddress.DEFAULT_DEVICE_ID,
+    sourceDeviceId: Int = PirtchServiceAddress.DEFAULT_DEVICE_ID,
     timestamp: Long = messageHelper.nextStartTime()
   ) {
     val content = Content(

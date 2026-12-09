@@ -6,10 +6,10 @@
 package org.thoughtcrime.securesms.components.settings.app.appearance.appicon
 
 import androidx.compose.runtime.Composable
-import org.signal.appsettings.appicon.AppIconTutorialEvent
-import org.signal.appsettings.appicon.AppIconTutorialScreen
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.navigateBack
+import org.pirtch.appsettings.appicon.AppIconTutorialEvent
+import org.pirtch.appsettings.appicon.AppIconTutorialScreen
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.navigateBack
 
 /**
  * The explanation of where a replacement app icon shows up.

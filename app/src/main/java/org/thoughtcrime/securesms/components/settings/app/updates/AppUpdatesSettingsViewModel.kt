@@ -9,15 +9,15 @@ import android.os.Build
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.appsettings.routes.navigateBack
-import org.signal.appsettings.updates.AppUpdatesSettingsEvent
-import org.signal.appsettings.updates.AppUpdatesSettingsState
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.logging.Log
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.appsettings.routes.navigateBack
+import org.pirtch.appsettings.updates.AppUpdatesSettingsEvent
+import org.pirtch.appsettings.updates.AppUpdatesSettingsState
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.ApkUpdateJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import kotlin.time.Duration.Companion.milliseconds
 
 class AppUpdatesSettingsViewModel(
@@ -40,7 +40,7 @@ class AppUpdatesSettingsViewModel(
       AppUpdatesSettingsEvent.NavigateBackClicked -> parentEventEmitter.navigateBack()
 
       is AppUpdatesSettingsEvent.AutoUpdateToggled -> {
-        SignalStore.apkUpdate.autoUpdate = event.enabled
+        PirtchStore.apkUpdate.autoUpdate = event.enabled
         refresh()
       }
 
@@ -54,8 +54,8 @@ class AppUpdatesSettingsViewModel(
 
   private fun readState(): AppUpdatesSettingsState {
     return AppUpdatesSettingsState(
-      lastCheckedTime = SignalStore.apkUpdate.lastSuccessfulCheck.milliseconds,
-      autoUpdateEnabled = SignalStore.apkUpdate.autoUpdate,
+      lastCheckedTime = PirtchStore.apkUpdate.lastSuccessfulCheck.milliseconds,
+      autoUpdateEnabled = PirtchStore.apkUpdate.autoUpdate,
       isAutoUpdateSupported = isAutoUpdateSupported
     )
   }

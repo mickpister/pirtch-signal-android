@@ -6,7 +6,7 @@
 package org.thoughtcrime.securesms.components.settings.app.help
 
 import kotlinx.coroutines.withContext
-import org.signal.core.util.concurrent.SignalDispatchers
+import org.pirtch.core.util.concurrent.PirtchDispatchers
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import java.io.InputStream
@@ -16,7 +16,7 @@ import java.io.InputStream
  */
 object LicenseRepository {
 
-  suspend fun getLicenseLines(): List<String> = withContext(SignalDispatchers.Default) {
+  suspend fun getLicenseLines(): List<String> = withContext(PirtchDispatchers.Default) {
     val context = AppDependencies.application
 
     context.resources.openRawResource(R.raw.third_party_licenses).readToLines() +

@@ -26,14 +26,14 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import org.signal.core.ui.compose.navigationBarsCompat
-import org.signal.core.ui.compose.safeDrawingCompat
-import org.signal.core.ui.compose.theme.SignalTheme
-import org.signal.emoji.EmojiEventListener
-import org.signal.mediakeyboard.screens.emojikeyboard.EmojiKeyboard
-import org.signal.mediakeyboard.screens.emojikeyboard.EmojiKeyboardAction
+import org.pirtch.core.ui.compose.navigationBarsCompat
+import org.pirtch.core.ui.compose.safeDrawingCompat
+import org.pirtch.core.ui.compose.theme.PirtchTheme
+import org.pirtch.emoji.EmojiEventListener
+import org.pirtch.mediakeyboard.screens.emojikeyboard.EmojiKeyboard
+import org.pirtch.mediakeyboard.screens.emojikeyboard.EmojiKeyboardAction
 import org.thoughtcrime.securesms.components.InputAwareLayout
-import org.thoughtcrime.securesms.mediakeyboard.SignalEmojiKeyboardRepository
+import org.thoughtcrime.securesms.mediakeyboard.PirtchEmojiKeyboardRepository
 
 /**
  * [EmojiKeyboard] as an [InputAwareLayout.InputView]. The host should leave it up when the system keyboard appears
@@ -81,7 +81,7 @@ class EmojiKeyboardView @JvmOverloads constructor(
 
   private val repository by lazy {
     val applicationContext = context.applicationContext
-    SignalEmojiKeyboardRepository(applicationContext, RecentEmojiStore(applicationContext, RecentEmojiStore.RECENT_STORAGE_KEY))
+    PirtchEmojiKeyboardRepository(applicationContext, RecentEmojiStore(applicationContext, RecentEmojiStore.RECENT_STORAGE_KEY))
   }
 
   init {
@@ -147,7 +147,7 @@ class EmojiKeyboardView @JvmOverloads constructor(
     composeView = ComposeView(context).apply {
       setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
       setContent {
-        SignalTheme {
+        PirtchTheme {
           // The screen around this keeps clear of the system bars and keyboard, except for a navigation bar it claimed,
           // which the keyboard's rail paints behind.
           val insetsKeptClear = if (navigationBarInset > 0) {
@@ -157,7 +157,7 @@ class EmojiKeyboardView @JvmOverloads constructor(
           }
 
           Surface(
-            color = SignalTheme.colors.colorSurface1,
+            color = PirtchTheme.colors.colorSurface1,
             modifier = Modifier.consumeWindowInsets(insetsKeptClear)
           ) {
             EmojiKeyboard(

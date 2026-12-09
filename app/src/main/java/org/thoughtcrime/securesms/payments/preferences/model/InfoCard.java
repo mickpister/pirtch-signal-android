@@ -6,7 +6,7 @@ import androidx.annotation.StringRes;
 
 import org.thoughtcrime.securesms.R;
 import org.thoughtcrime.securesms.keyvalue.PaymentsValues;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.util.adapter.mapping.MappingModel;
 
 import java.util.ArrayList;
@@ -76,7 +76,7 @@ public class InfoCard implements MappingModel<InfoCard> {
 
   public static @NonNull List<InfoCard> getInfoCards() {
     List<InfoCard> infoCards      = new ArrayList<>(Type.values().length);
-    PaymentsValues paymentsValues = SignalStore.payments();
+    PaymentsValues paymentsValues = PirtchStore.payments();
 
     if (!paymentsValues.isMnemonicConfirmed() && paymentsValues.hasPaymentsEntropy()) {
       infoCards.add(new InfoCard(R.string.payment_info_card_save_recovery_phrase,
@@ -99,7 +99,7 @@ public class InfoCard implements MappingModel<InfoCard> {
     if (paymentsValues.showAboutMobileCoinInfoCard()) {
       infoCards.add(new InfoCard(R.string.payment_info_card_about_mobilecoin,
                                  R.string.payment_info_card_mobilecoin_is_a_new_privacy_focused_digital_currency,
-                                 org.signal.core.ui.R.string.LearnMoreTextView_learn_more,
+                                 org.pirtch.core.ui.R.string.LearnMoreTextView_learn_more,
                                  R.drawable.ic_about_mc_80,
                                  Type.ABOUT_MOBILECOIN,
                                  paymentsValues::dismissAboutMobileCoinInfoCard));
@@ -108,7 +108,7 @@ public class InfoCard implements MappingModel<InfoCard> {
     if (paymentsValues.showAddingToYourWalletInfoCard()) {
       infoCards.add(new InfoCard(R.string.payment_info_card_adding_funds,
                                  R.string.payment_info_card_you_can_add_funds_for_use_in,
-                                 org.signal.core.ui.R.string.LearnMoreTextView_learn_more,
+                                 org.pirtch.core.ui.R.string.LearnMoreTextView_learn_more,
                                  R.drawable.ic_add_money_80,
                                  Type.ADDING_TO_YOUR_WALLET,
                                  paymentsValues::dismissAddingToYourWalletInfoCard));
@@ -117,7 +117,7 @@ public class InfoCard implements MappingModel<InfoCard> {
     if (paymentsValues.showCashingOutInfoCard()) {
       infoCards.add(new InfoCard(R.string.payment_info_card_cashing_out,
                                  R.string.payment_info_card_you_can_cash_out_mobilecoin,
-                                 org.signal.core.ui.R.string.LearnMoreTextView_learn_more,
+                                 org.pirtch.core.ui.R.string.LearnMoreTextView_learn_more,
                                  R.drawable.ic_cash_out_80,
                                  Type.CASHING_OUT,
                                  paymentsValues::dismissCashingOutInfoCard));

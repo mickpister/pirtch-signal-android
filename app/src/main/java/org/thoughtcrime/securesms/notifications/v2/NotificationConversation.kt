@@ -7,16 +7,16 @@ import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.text.SpannableStringBuilder
 import androidx.core.app.TaskStackBuilder
-import org.signal.core.util.PendingIntentFlags
-import org.signal.core.util.Util
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.PendingIntentFlags
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.avatar.fallback.FallbackAvatar
 import org.thoughtcrime.securesms.avatar.fallback.FallbackAvatarDrawable
 import org.thoughtcrime.securesms.contacts.TurnOffContactJoinedNotificationsActivity
 import org.thoughtcrime.securesms.conversation.ConversationIntents
 import org.thoughtcrime.securesms.conversation.colors.AvatarColor
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.notifications.DeleteNotificationReceiver
 import org.thoughtcrime.securesms.notifications.MarkReadReceiver
 import org.thoughtcrime.securesms.notifications.NotificationChannels
@@ -46,15 +46,15 @@ data class NotificationConversation(
   val isOnlyContactJoinedEvent: Boolean = messageCount == 1 && mostRecentNotification.isJoined
 
   fun getContentTitle(context: Context): CharSequence {
-    return if (SignalStore.settings.messageNotificationsPrivacy.isDisplayContact) {
+    return if (PirtchStore.settings.messageNotificationsPrivacy.isDisplayContact) {
       getDisplayName(context)
     } else {
-      context.getString(R.string.SingleRecipientNotificationBuilder_signal)
+      context.getString(R.string.SingleRecipientNotificationBuilder_pirtch)
     }
   }
 
   fun getContactLargeIcon(context: Context): Drawable? {
-    return if (SignalStore.settings.messageNotificationsPrivacy.isDisplayContact) {
+    return if (PirtchStore.settings.messageNotificationsPrivacy.isDisplayContact) {
       if (recipient.isSelf) {
         FallbackAvatarDrawable(context, FallbackAvatar.Resource.NoteToSelf(recipient.avatarColor)).circleCrop()
       } else {
@@ -66,7 +66,7 @@ data class NotificationConversation(
   }
 
   fun getSlideBigPictureUri(context: Context): Uri? {
-    return if (notificationItems.size == 1 && SignalStore.settings.messageNotificationsPrivacy.isDisplayMessage && !KeyCachingService.isLocked(context)) {
+    return if (notificationItems.size == 1 && PirtchStore.settings.messageNotificationsPrivacy.isDisplayMessage && !KeyCachingService.isLocked(context)) {
       mostRecentNotification.getBigPictureUri()
     } else {
       null
@@ -74,7 +74,7 @@ data class NotificationConversation(
   }
 
   fun getContentText(context: Context): CharSequence? {
-    val privacy: NotificationPrivacyPreference = SignalStore.settings.messageNotificationsPrivacy
+    val privacy: NotificationPrivacyPreference = PirtchStore.settings.messageNotificationsPrivacy
     val stringBuilder = SpannableStringBuilder()
 
     if (privacy.isDisplayContact && recipient.isGroup) {
@@ -89,10 +89,10 @@ data class NotificationConversation(
   }
 
   fun getConversationTitle(context: Context): CharSequence? {
-    if (SignalStore.settings.messageNotificationsPrivacy.isDisplayContact) {
+    if (PirtchStore.settings.messageNotificationsPrivacy.isDisplayContact) {
       return if (isGroup) getDisplayName(context) else null
     }
-    return context.getString(R.string.SingleRecipientNotificationBuilder_signal)
+    return context.getString(R.string.SingleRecipientNotificationBuilder_pirtch)
   }
 
   fun getWhen(): Long {

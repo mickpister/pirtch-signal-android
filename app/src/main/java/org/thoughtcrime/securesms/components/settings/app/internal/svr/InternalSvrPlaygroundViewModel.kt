@@ -17,8 +17,8 @@ import io.reactivex.rxjava3.schedulers.Schedulers
 import kotlinx.collections.immutable.persistentListOf
 import org.thoughtcrime.securesms.BuildConfig
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
-import org.whispersystems.signalservice.api.svr.SecureValueRecovery
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
+import org.whispersystems.pirtchservice.api.svr.SecureValueRecovery
 
 class InternalSvrPlaygroundViewModel : ViewModel() {
 
@@ -52,7 +52,7 @@ class InternalSvrPlaygroundViewModel : ViewModel() {
     disposables += Single
       .fromCallable {
         _state.value.selected.toImplementation()
-          .setPin(_state.value.userPin, SignalStore.svr.masterKey)
+          .setPin(_state.value.userPin, PirtchStore.svr.masterKey)
           .execute()
       }
       .subscribeOn(Schedulers.io())
@@ -103,8 +103,8 @@ class InternalSvrPlaygroundViewModel : ViewModel() {
 
   private fun SvrImplementation.toImplementation(): SecureValueRecovery {
     return when (this) {
-      SvrImplementation.SVR2 -> AppDependencies.signalServiceAccountManager.getSecureValueRecoveryV2(BuildConfig.SVR2_MRENCLAVE)
-      SvrImplementation.SVR3 -> AppDependencies.signalServiceAccountManager.getSecureValueRecoveryV3(AppDependencies.libsignalNetwork)
+      SvrImplementation.SVR2 -> AppDependencies.pirtchServiceAccountManager.getSecureValueRecoveryV2(BuildConfig.SVR2_MRENCLAVE)
+      SvrImplementation.SVR3 -> AppDependencies.pirtchServiceAccountManager.getSecureValueRecoveryV3(AppDependencies.libsignalNetwork)
     }
   }
 }

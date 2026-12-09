@@ -1,7 +1,7 @@
 package org.thoughtcrime.securesms.database.model
 
-import org.signal.core.models.database.DatabaseId
-import org.signal.core.util.IntSerializer
+import org.pirtch.core.models.database.DatabaseId
+import org.pirtch.core.util.IntSerializer
 
 /**
  * Export status for a message.

@@ -7,10 +7,10 @@ package org.thoughtcrime.securesms.components.settings.app.subscription.donate
 
 import androidx.compose.runtime.Composable
 import com.android.tools.screenshot.PreviewTest
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.RtlPreview
-import org.signal.donations.InAppPaymentType
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.Previews
+import org.pirtch.core.ui.compose.RtlPreview
+import org.pirtch.donations.InAppPaymentType
 import org.thoughtcrime.securesms.components.settings.app.subscription.DonationPendingBottomSheetContentPreview
 import org.thoughtcrime.securesms.components.settings.app.subscription.donate.gateway.GatewayOrderStrategy
 import org.thoughtcrime.securesms.components.settings.app.subscription.donate.gateway.GatewaySelectorBottomSheetContent

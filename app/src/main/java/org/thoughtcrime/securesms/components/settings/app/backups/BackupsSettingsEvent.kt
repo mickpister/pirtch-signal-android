@@ -15,7 +15,7 @@ sealed interface BackupsSettingsEvent {
   /** The user tapped the navigation (close) icon. */
   data object NavigateBackClicked : BackupsSettingsEvent
 
-  /** The user tapped the Signal Secure Backups row. */
+  /** The user tapped the Pirtch Secure Backups row. */
   data object BackupsRowClicked : BackupsSettingsEvent
 
   /** The user tapped the on-device backups row. */

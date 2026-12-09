@@ -12,7 +12,7 @@ plugins {
 }
 
 android {
-    namespace = "org.signal.benchmark"
+    namespace = "org.pirtch.benchmark"
 
     compileSdk {
       version = release(libs.versions.compileSdk.get().toInt())
@@ -43,7 +43,7 @@ android {
         }
     }
 
-    targetProjectPath = ":Signal-Android"
+    targetProjectPath = ":Pirtch-Android"
     experimentalProperties["android.experimental.self-instrumenting"] = true
 
     testOptions {

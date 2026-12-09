@@ -8,6 +8,6 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * We now re-do the migration in V191.
  */
 @Suppress("ClassName")
-object V190_UniqueMessageMigration : SignalDatabaseMigration {
+object V190_UniqueMessageMigration : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
 }

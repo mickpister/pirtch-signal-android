@@ -10,10 +10,10 @@ import androidx.annotation.VisibleForTesting
 import androidx.annotation.WorkerThread
 import kotlinx.coroutines.runBlocking
 import okio.ByteString.Companion.toByteString
-import org.signal.core.models.AccountEntropyPool
-import org.signal.core.models.MasterKey
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.AccountEntropyPool
+import org.pirtch.core.models.MasterKey
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.BuildConfig
 import org.thoughtcrime.securesms.backup.v2.BackupRepository
 import org.thoughtcrime.securesms.dependencies.AppDependencies
@@ -22,18 +22,18 @@ import org.thoughtcrime.securesms.jobs.MultiDeviceKeysUpdateJob
 import org.thoughtcrime.securesms.jobs.RefreshAttributesJob
 import org.thoughtcrime.securesms.jobs.ResetSvrGuessCountJob
 import org.thoughtcrime.securesms.jobs.StorageForcePushJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.keyvalue.resetPinReminders
 import org.thoughtcrime.securesms.megaphone.Megaphones
-import org.thoughtcrime.securesms.net.SignalNetwork
+import org.thoughtcrime.securesms.net.PirtchNetwork
 import org.thoughtcrime.securesms.registration.ui.restore.StorageServiceRestore
 import org.thoughtcrime.securesms.registration.viewmodel.SvrAuthCredentialSet
-import org.whispersystems.signalservice.api.SvrNoDataException
-import org.whispersystems.signalservice.api.successOrThrow
-import org.whispersystems.signalservice.api.svr.SecureValueRecovery
-import org.whispersystems.signalservice.api.svr.SecureValueRecovery.BackupResponse
-import org.whispersystems.signalservice.api.svr.SecureValueRecovery.RestoreResponse
-import org.whispersystems.signalservice.internal.push.AuthCredentials
+import org.whispersystems.pirtchservice.api.SvrNoDataException
+import org.whispersystems.pirtchservice.api.successOrThrow
+import org.whispersystems.pirtchservice.api.svr.SecureValueRecovery
+import org.whispersystems.pirtchservice.api.svr.SecureValueRecovery.BackupResponse
+import org.whispersystems.pirtchservice.api.svr.SecureValueRecovery.RestoreResponse
+import org.whispersystems.pirtchservice.internal.push.AuthCredentials
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.locks.ReentrantLock
@@ -46,9 +46,9 @@ object SvrRepository {
   private val svr2Legacy: SecureValueRecovery? = if (BuildConfig.SVR2_MRENCLAVE_LEGACY.isNullOrEmpty() || BuildConfig.SVR2_MRENCLAVE_LEGACY == BuildConfig.SVR2_MRENCLAVE) {
     null
   } else {
-    AppDependencies.signalServiceAccountManager.getSecureValueRecoveryV2(BuildConfig.SVR2_MRENCLAVE_LEGACY)
+    AppDependencies.pirtchServiceAccountManager.getSecureValueRecoveryV2(BuildConfig.SVR2_MRENCLAVE_LEGACY)
   }
-  private val svr2: SecureValueRecovery = AppDependencies.signalServiceAccountManager.getSecureValueRecoveryV2(BuildConfig.SVR2_MRENCLAVE)
+  private val svr2: SecureValueRecovery = AppDependencies.pirtchServiceAccountManager.getSecureValueRecoveryV2(BuildConfig.SVR2_MRENCLAVE)
 
   /** An ordered list of SVR implementations to read from and write to. They should be in priority order, with the most important one listed first. */
   private val svr2Implementations: List<SecureValueRecovery> = listOfNotNull(svr2, svr2Legacy)
@@ -83,7 +83,7 @@ object SvrRepository {
           is RestoreResponse.Success -> {
             Log.i(TAG, "[restoreMasterKeyPreRegistration] Successfully restored master key. $implementation", true)
 
-            SignalStore.svr.appendSvr2AuthTokenToList(response.authorization.asBasic())
+            PirtchStore.svr.appendSvr2AuthTokenToList(response.authorization.asBasic())
 
             return response.masterKey
           }
@@ -136,16 +136,16 @@ object SvrRepository {
             Log.i(TAG, "[restoreMasterKeyPostRegistration] Successfully restored master key. $implementation", true)
             stopwatch.split("restore")
 
-            SignalStore.registration.localRegistrationMetadata?.let { metadata ->
-              SignalStore.registration.localRegistrationMetadata = metadata.copy(masterKey = response.masterKey.serialize().toByteString(), pin = userPin)
+            PirtchStore.registration.localRegistrationMetadata?.let { metadata ->
+              PirtchStore.registration.localRegistrationMetadata = metadata.copy(masterKey = response.masterKey.serialize().toByteString(), pin = userPin)
             }
 
-            SignalStore.svr.masterKeyForInitialDataRestore = response.masterKey
-            SignalStore.svr.setPin(userPin)
-            SignalStore.svr.isRegistrationLockEnabled = false
-            SignalStore.pin.resetPinReminders()
+            PirtchStore.svr.masterKeyForInitialDataRestore = response.masterKey
+            PirtchStore.svr.setPin(userPin)
+            PirtchStore.svr.isRegistrationLockEnabled = false
+            PirtchStore.pin.resetPinReminders()
 
-            SignalStore.svr.appendSvr2AuthTokenToList(response.authorization.asBasic())
+            PirtchStore.svr.appendSvr2AuthTokenToList(response.authorization.asBasic())
 
             AppDependencies.jobManager.add(ResetSvrGuessCountJob())
             stopwatch.split("metadata")
@@ -196,7 +196,7 @@ object SvrRepository {
   @JvmStatic
   fun setPin(userPin: String): BackupResponse {
     return operationLock.withLock {
-      val masterKey: MasterKey = SignalStore.svr.masterKey
+      val masterKey: MasterKey = PirtchStore.svr.masterKey
 
       val responses: List<BackupResponse> = svr2Implementations
         .map { it.setPin(userPin, masterKey) }
@@ -223,12 +223,12 @@ object SvrRepository {
       if (overallResponse is BackupResponse.Success) {
         Log.i(TAG, "[setPin] Success!", true)
 
-        SignalStore.svr.setPin(userPin)
+        PirtchStore.svr.setPin(userPin)
         responses
           .filterIsInstance<BackupResponse.Success>()
-          .forEach { SignalStore.svr.appendSvr2AuthTokenToList(it.authorization.asBasic()) }
+          .forEach { PirtchStore.svr.appendSvr2AuthTokenToList(it.authorization.asBasic()) }
 
-        SignalStore.pin.resetPinReminders()
+        PirtchStore.pin.resetPinReminders()
 
         AppDependencies.megaphoneRepository.markFinished(Megaphones.Event.PINS_FOR_ALL)
 
@@ -237,7 +237,7 @@ object SvrRepository {
         Log.w(TAG, "[setPin] Failed to set PIN! $overallResponse", true)
 
         if (hasNoRegistrationLock) {
-          SignalStore.svr.onPinCreateFailure()
+          PirtchStore.svr.onPinCreateFailure()
         }
       }
 
@@ -266,30 +266,30 @@ object SvrRepository {
       if (masterKey != null && userPin != null) {
         if (setRegistrationLockEnabled) {
           Log.i(TAG, "[onRegistrationComplete] Registration Lock", true)
-          SignalStore.svr.isRegistrationLockEnabled = true
+          PirtchStore.svr.isRegistrationLockEnabled = true
         } else {
           Log.i(TAG, "[onRegistrationComplete] ReRegistration Skip SMS", true)
         }
 
-        SignalStore.svr.masterKeyForInitialDataRestore = masterKey
-        SignalStore.svr.setPin(userPin)
-        SignalStore.pin.resetPinReminders()
+        PirtchStore.svr.masterKeyForInitialDataRestore = masterKey
+        PirtchStore.svr.setPin(userPin)
+        PirtchStore.pin.resetPinReminders()
 
         AppDependencies.jobManager.add(ResetSvrGuessCountJob())
       } else if (masterKey != null) {
         Log.i(TAG, "[onRegistrationComplete] ReRegistered with key without pin", true)
-        SignalStore.svr.masterKeyForInitialDataRestore = masterKey
+        PirtchStore.svr.masterKeyForInitialDataRestore = masterKey
         if (restoredAEP && setRegistrationLockEnabled) {
           Log.i(TAG, "[onRegistrationComplete] Registration Lock", true)
-          SignalStore.svr.isRegistrationLockEnabled = true
+          PirtchStore.svr.isRegistrationLockEnabled = true
         }
       } else if (hasPinToRestore) {
         Log.i(TAG, "[onRegistrationComplete] Has a PIN to restore.", true)
-        SignalStore.svr.clearRegistrationLockAndPin()
-        SignalStore.storageService.needsAccountRestore = true
+        PirtchStore.svr.clearRegistrationLockAndPin()
+        PirtchStore.storageService.needsAccountRestore = true
       } else {
         Log.i(TAG, "[onRegistrationComplete] No registration lock or PIN at all.", true)
-        SignalStore.svr.clearRegistrationLockAndPin()
+        PirtchStore.svr.clearRegistrationLockAndPin()
       }
     }
 
@@ -302,8 +302,8 @@ object SvrRepository {
   @JvmStatic
   fun onPinRestoreForgottenOrSkipped() {
     operationLock.withLock {
-      SignalStore.svr.clearRegistrationLockAndPin()
-      SignalStore.storageService.needsAccountRestore = false
+      PirtchStore.svr.clearRegistrationLockAndPin()
+      PirtchStore.storageService.needsAccountRestore = false
     }
   }
 
@@ -315,10 +315,10 @@ object SvrRepository {
   @WorkerThread
   fun optOutOfPin(rotateAep: Boolean) {
     operationLock.withLock {
-      SignalStore.svr.optOut()
+      PirtchStore.svr.optOut()
 
       if (rotateAep) {
-        SignalStore.account.rotateAccountEntropyPool(AccountEntropyPool.generate())
+        PirtchStore.account.rotateAccountEntropyPool(AccountEntropyPool.generate())
         BackupRepository.resetSvrBChain()
         AppDependencies.jobManager.add(MultiDeviceKeysUpdateJob())
       }
@@ -338,11 +338,11 @@ object SvrRepository {
   @Throws(IOException::class)
   fun enableRegistrationLockForUserWithPin() {
     operationLock.withLock {
-      check(SignalStore.svr.hasPin() && !SignalStore.svr.hasOptedOut()) { "Must have a PIN to set a registration lock!" }
+      check(PirtchStore.svr.hasPin() && !PirtchStore.svr.hasOptedOut()) { "Must have a PIN to set a registration lock!" }
 
       Log.i(TAG, "[enableRegistrationLockForUserWithPin] Enabling registration lock.", true)
-      SignalNetwork.accountApi.enableRegistrationLock(SignalStore.svr.masterKey).successOrThrow()
-      SignalStore.svr.isRegistrationLockEnabled = true
+      PirtchNetwork.accountApi.enableRegistrationLock(PirtchStore.svr.masterKey).successOrThrow()
+      PirtchStore.svr.isRegistrationLockEnabled = true
       Log.i(TAG, "[enableRegistrationLockForUserWithPin] Registration lock successfully enabled.", true)
     }
   }
@@ -352,11 +352,11 @@ object SvrRepository {
   @Throws(IOException::class)
   fun disableRegistrationLockForUserWithPin() {
     operationLock.withLock {
-      check(SignalStore.svr.hasPin() && !SignalStore.svr.hasOptedOut()) { "Must have a PIN to disable registration lock!" }
+      check(PirtchStore.svr.hasPin() && !PirtchStore.svr.hasOptedOut()) { "Must have a PIN to disable registration lock!" }
 
       Log.i(TAG, "[disableRegistrationLockForUserWithPin] Disabling registration lock.", true)
-      SignalNetwork.accountApi.disableRegistrationLock().successOrThrow()
-      SignalStore.svr.isRegistrationLockEnabled = false
+      PirtchNetwork.accountApi.disableRegistrationLock().successOrThrow()
+      PirtchStore.svr.isRegistrationLockEnabled = false
       Log.i(TAG, "[disableRegistrationLockForUserWithPin] Registration lock successfully disabled.", true)
     }
   }
@@ -369,9 +369,9 @@ object SvrRepository {
   fun refreshAndStoreAuthorization() {
     try {
       val credentials: AuthCredentials = svr2.authorization()
-      val newToken = SignalStore.svr.appendSvr2AuthTokenToList(credentials.asBasic())
+      val newToken = PirtchStore.svr.appendSvr2AuthTokenToList(credentials.asBasic())
 
-      if (newToken && SignalStore.svr.hasPin()) {
+      if (newToken && PirtchStore.svr.hasPin()) {
         BackupManager(AppDependencies.application).dataChanged()
       }
     } catch (e: Throwable) {
@@ -421,8 +421,8 @@ object SvrRepository {
 
   private val hasNoRegistrationLock: Boolean
     get() {
-      return !SignalStore.svr.isRegistrationLockEnabled &&
-        !SignalStore.svr.hasPin() &&
-        !SignalStore.svr.hasOptedOut()
+      return !PirtchStore.svr.isRegistrationLockEnabled &&
+        !PirtchStore.svr.hasPin() &&
+        !PirtchStore.svr.hasOptedOut()
     }
 }

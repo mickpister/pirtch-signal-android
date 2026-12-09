@@ -27,10 +27,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.unit.dp
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.Buttons
-import org.signal.core.ui.compose.NightPreview
-import org.signal.core.ui.compose.Previews
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.Buttons
+import org.pirtch.core.ui.compose.NightPreview
+import org.pirtch.core.ui.compose.Previews
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.avatar.AvatarImage
 import org.thoughtcrime.securesms.components.settings.app.subscription.BadgeImageSmall
@@ -41,7 +41,7 @@ import org.thoughtcrime.securesms.events.CallParticipantId
 import org.thoughtcrime.securesms.recipients.Recipient
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
-import org.signal.core.ui.R as CoreUiR
+import org.pirtch.core.ui.R as CoreUiR
 
 /**
  * Popup which displays at the top of the screen as people enter and leave the call. Only displayed in group calls.
@@ -135,7 +135,7 @@ private fun PopupContent(
 
     Text(
       text = description,
-      color = colorResource(CoreUiR.color.signal_light_colorOnSecondaryContainer),
+      color = colorResource(CoreUiR.color.pirtch_light_colorOnSecondaryContainer),
       modifier = Modifier
         .padding(vertical = 14.dp)
         .padding(start = 10.dp, end = 24.dp)

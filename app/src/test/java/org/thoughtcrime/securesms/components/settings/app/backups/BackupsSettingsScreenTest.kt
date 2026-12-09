@@ -17,10 +17,10 @@ import assertk.assertions.containsExactly
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.pirtch.core.ui.CoreUiDependenciesRule
+import org.pirtch.core.ui.compose.theme.PirtchTheme
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.signal.core.ui.CoreUiDependenciesRule
-import org.signal.core.ui.compose.theme.SignalTheme
 import kotlin.time.Duration
 
 @RunWith(RobolectricTestRunner::class)
@@ -66,12 +66,12 @@ class BackupsSettingsScreenTest {
   fun givenNoBackups_whenIDisplayScreen_thenIExpectTheSecureBackupsRow() {
     setContent()
 
-    composeTestRule.onNodeWithText("Signal Secure Backups").assertIsDisplayed()
+    composeTestRule.onNodeWithText("Pirtch Secure Backups").assertIsDisplayed()
   }
 
   private fun setContent(state: BackupsSettingsState = BackupsSettingsState(backupState = BackupState.None, lastBackupAt = Duration.ZERO, isLinkedDevice = false)) {
     composeTestRule.setContent {
-      SignalTheme {
+      PirtchTheme {
         BackupsSettingsScreen(state = state, onEvent = { events += it })
       }
     }

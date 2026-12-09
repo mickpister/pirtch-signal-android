@@ -6,11 +6,11 @@
 package org.thoughtcrime.securesms.database
 
 import okio.ByteString
-import org.signal.core.models.ServiceId
-import org.signal.core.models.ServiceId.ACI
-import org.signal.core.models.ServiceId.PNI
-import org.signal.core.util.UuidUtil
-import org.signal.storageservice.storage.protos.groups.local.DecryptedGroup
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.ServiceId.ACI
+import org.pirtch.core.models.ServiceId.PNI
+import org.pirtch.core.util.UuidUtil
+import org.pirtch.storageservice.storage.protos.groups.local.DecryptedGroup
 import org.thoughtcrime.securesms.database.model.databaseprotos.BodyRangeList
 
 /**

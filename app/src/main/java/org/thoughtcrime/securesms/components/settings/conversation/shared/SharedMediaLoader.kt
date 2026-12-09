@@ -5,9 +5,9 @@
 
 package org.thoughtcrime.securesms.components.settings.conversation.shared
 
-import org.signal.uicomponents.recentmediarail.RecentMedia
-import org.signal.uicomponents.recentmediarail.RecentMedia.Availability
-import org.signal.uicomponents.recentmediarail.RecentMediaRailPresenter
+import org.pirtch.uicomponents.recentmediarail.RecentMedia
+import org.pirtch.uicomponents.recentmediarail.RecentMedia.Availability
+import org.pirtch.uicomponents.recentmediarail.RecentMediaRailPresenter
 import org.thoughtcrime.securesms.components.settings.conversation.ConversationSettingsRepository
 import org.thoughtcrime.securesms.database.AttachmentTable
 import org.thoughtcrime.securesms.database.MediaTable

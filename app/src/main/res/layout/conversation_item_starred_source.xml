@@ -18,8 +18,8 @@
         android:id="@+id/conversation_item_starred_source"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textAppearance="@style/Signal.Text.BodyMedium"
-        android:textColor="@color/signal_text_secondary"
+        android:textAppearance="@style/Pirtch.Text.BodyMedium"
+        android:textColor="@color/pirtch_text_secondary"
         tools:text="Alice › Book Club" />
 
 </LinearLayout>

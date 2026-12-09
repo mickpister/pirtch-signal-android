@@ -7,7 +7,7 @@ package org.thoughtcrime.securesms.components.settings.app.notifications.profile
 
 import androidx.compose.runtime.Composable
 import androidx.navigation.fragment.findNavController
-import org.signal.core.ui.compose.ComposeFragment
+import org.pirtch.core.ui.compose.ComposeFragment
 import org.thoughtcrime.securesms.components.settings.app.appSettingsRouter
 
 /**

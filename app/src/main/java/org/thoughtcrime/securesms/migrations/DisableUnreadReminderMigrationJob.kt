@@ -1,10 +1,10 @@
 package org.thoughtcrime.securesms.migrations
 
-import org.signal.core.util.logging.Log
-import org.signal.core.util.logging.Log.tag
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.logging.Log.tag
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.jobmanager.Job
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
 
@@ -27,14 +27,14 @@ internal class DisableUnreadReminderMigrationJob private constructor(parameters:
   override fun getFactoryKey(): String = KEY
 
   override fun performMigration() {
-    if (!SignalStore.account.isRegistered || SignalStore.account.aci == null || SignalStore.account.pni == null) {
+    if (!PirtchStore.account.isRegistered || PirtchStore.account.aci == null || PirtchStore.account.pni == null) {
       Log.i(TAG, "Unregistered, skipping.")
       return
     }
 
     Log.i(TAG, "Disabling unread reminders")
-    SignalStore.settings.unreadReminderEnabled = false
-    SignalDatabase.recipients.markNeedsSync(Recipient.self().id)
+    PirtchStore.settings.unreadReminderEnabled = false
+    PirtchDatabase.recipients.markNeedsSync(Recipient.self().id)
     StorageSyncHelper.scheduleSyncForDataChange()
   }
 

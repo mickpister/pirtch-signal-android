@@ -1,6 +1,6 @@
 package org.thoughtcrime.securesms.components.settings.app.chats.folders
 
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
 
@@ -10,57 +10,57 @@ import org.thoughtcrime.securesms.storage.StorageSyncHelper
 object ChatFoldersRepository {
 
   fun getCurrentFolders(): List<ChatFolderRecord> {
-    return SignalDatabase.chatFolders.getCurrentChatFolders()
+    return PirtchDatabase.chatFolders.getCurrentChatFolders()
   }
 
   fun getUnreadCountAndEmptyAndMutedStatusForFolders(folders: List<ChatFolderRecord>): HashMap<Long, Triple<Int, Boolean, Boolean>> {
-    return SignalDatabase.chatFolders.getUnreadCountAndEmptyAndMutedStatusForFolders(folders)
+    return PirtchDatabase.chatFolders.getUnreadCountAndEmptyAndMutedStatusForFolders(folders)
   }
 
   fun createFolder(folder: ChatFolderRecord, includedRecipients: Set<Recipient>, excludedRecipients: Set<Recipient>) {
-    val includedChats = includedRecipients.map { recipient -> SignalDatabase.threads.getOrCreateThreadIdFor(recipient) }
-    val excludedChats = excludedRecipients.map { recipient -> SignalDatabase.threads.getOrCreateThreadIdFor(recipient) }
+    val includedChats = includedRecipients.map { recipient -> PirtchDatabase.threads.getOrCreateThreadIdFor(recipient) }
+    val excludedChats = excludedRecipients.map { recipient -> PirtchDatabase.threads.getOrCreateThreadIdFor(recipient) }
     val updatedFolder = folder.copy(
       includedChats = includedChats,
       excludedChats = excludedChats
     )
 
-    SignalDatabase.chatFolders.createFolder(updatedFolder)
+    PirtchDatabase.chatFolders.createFolder(updatedFolder)
     StorageSyncHelper.scheduleSyncForDataChange()
   }
 
   fun updateFolder(folder: ChatFolderRecord, includedRecipients: Set<Recipient>, excludedRecipients: Set<Recipient>) {
-    val includedChats = includedRecipients.map { recipient -> SignalDatabase.threads.getOrCreateThreadIdFor(recipient) }
-    val excludedChats = excludedRecipients.map { recipient -> SignalDatabase.threads.getOrCreateThreadIdFor(recipient) }
+    val includedChats = includedRecipients.map { recipient -> PirtchDatabase.threads.getOrCreateThreadIdFor(recipient) }
+    val excludedChats = excludedRecipients.map { recipient -> PirtchDatabase.threads.getOrCreateThreadIdFor(recipient) }
     val updatedFolder = folder.copy(
       includedChats = includedChats,
       excludedChats = excludedChats
     )
 
-    SignalDatabase.chatFolders.updateFolder(updatedFolder)
+    PirtchDatabase.chatFolders.updateFolder(updatedFolder)
     scheduleSync(updatedFolder.id)
   }
 
   fun deleteFolder(folder: ChatFolderRecord) {
-    SignalDatabase.chatFolders.deleteChatFolder(folder)
+    PirtchDatabase.chatFolders.deleteChatFolder(folder)
     scheduleSync(folder.id)
   }
 
   fun updatePositions(folders: List<ChatFolderRecord>) {
-    SignalDatabase.chatFolders.updatePositions(folders)
+    PirtchDatabase.chatFolders.updatePositions(folders)
     folders.forEach { scheduleSync(it.id) }
   }
 
   fun getFolder(id: Long): ChatFolderRecord {
-    return SignalDatabase.chatFolders.getChatFolder(id)!!
+    return PirtchDatabase.chatFolders.getChatFolder(id)!!
   }
 
   fun getFolderCount(): Int {
-    return SignalDatabase.chatFolders.getFolderCount()
+    return PirtchDatabase.chatFolders.getFolderCount()
   }
 
   private fun scheduleSync(id: Long) {
-    SignalDatabase.chatFolders.markNeedsSync(id)
+    PirtchDatabase.chatFolders.markNeedsSync(id)
     StorageSyncHelper.scheduleSyncForDataChange()
   }
 }

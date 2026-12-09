@@ -6,16 +6,16 @@ import androidx.annotation.CheckResult
 import io.reactivex.rxjava3.core.Completable
 import io.reactivex.rxjava3.core.Observable
 import io.reactivex.rxjava3.schedulers.Schedulers
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Base64
-import org.signal.core.util.BreakIteratorCompat
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.BreakIteratorCompat
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.conversation.ConversationMessage
 import org.thoughtcrime.securesms.database.DatabaseObserver
 import org.thoughtcrime.securesms.database.GroupReceiptTable
 import org.thoughtcrime.securesms.database.NoSuchMessageException
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.model.MessageId
 import org.thoughtcrime.securesms.database.model.MessageRecord
 import org.thoughtcrime.securesms.database.model.MmsMessageRecord
@@ -24,7 +24,7 @@ import org.thoughtcrime.securesms.database.withAttachments
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.MultiDeviceViewedUpdateJob
 import org.thoughtcrime.securesms.jobs.SendViewedReceiptJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.sms.MessageSender
 import org.thoughtcrime.securesms.stories.Stories
@@ -40,7 +40,7 @@ open class StoryViewerPageRepository(context: Context, private val storyViewStat
 
   private val context = context.applicationContext
 
-  fun isReadReceiptsEnabled(): Boolean = SignalStore.story.viewedReceiptsEnabled
+  fun isReadReceiptsEnabled(): Boolean = PirtchStore.story.viewedReceiptsEnabled
 
   private fun getStoryRecords(recipientId: RecipientId, isOutgoingOnly: Boolean): Observable<List<MessageRecord>> {
     return Observable.create { emitter ->
@@ -48,11 +48,11 @@ open class StoryViewerPageRepository(context: Context, private val storyViewStat
 
       fun refresh() {
         val stories = if (recipient.isMyStory) {
-          SignalDatabase.messages.getAllOutgoingStories(false, 100)
+          PirtchDatabase.messages.getAllOutgoingStories(false, 100)
         } else if (isOutgoingOnly) {
-          SignalDatabase.messages.getOutgoingStoriesTo(recipientId)
+          PirtchDatabase.messages.getOutgoingStoriesTo(recipientId)
         } else {
-          SignalDatabase.messages.getAllStoriesFor(recipientId, 100)
+          PirtchDatabase.messages.getAllStoriesFor(recipientId, 100)
         }
 
         val results = stories.filterNot {
@@ -79,14 +79,14 @@ open class StoryViewerPageRepository(context: Context, private val storyViewStat
     return Observable.create { emitter ->
       fun refresh(record: MessageRecord) {
         val recipient = Recipient.resolved(recipientId)
-        val viewedCount = SignalDatabase.groupReceipts.getGroupReceiptInfo(record.id).filter { it.status == GroupReceiptTable.STATUS_VIEWED }.size
+        val viewedCount = PirtchDatabase.groupReceipts.getGroupReceiptInfo(record.id).filter { it.status == GroupReceiptTable.STATUS_VIEWED }.size
         val story = StoryPost(
           id = record.id,
           sender = record.fromRecipient,
           group = if (recipient.isGroup) recipient else null,
           distributionList = if (record.toRecipient.isDistributionList) record.toRecipient else null,
           viewCount = viewedCount,
-          replyCount = SignalDatabase.messages.getNumberOfStoryReplies(record.id),
+          replyCount = PirtchDatabase.messages.getNumberOfStoryReplies(record.id),
           dateInMilliseconds = record.dateSent,
           content = getContent(record as MmsMessageRecord),
           conversationMessage = ConversationMessage.ConversationMessageFactory.createWithUnresolvedData(context, record, recipient),
@@ -104,7 +104,7 @@ open class StoryViewerPageRepository(context: Context, private val storyViewStat
       val messageUpdateObserver = DatabaseObserver.MessageObserver {
         if (it.id == recordId) {
           try {
-            val messageRecord = SignalDatabase.messages.getMessageRecord(recordId).withAttachments()
+            val messageRecord = PirtchDatabase.messages.getMessageRecord(recordId).withAttachments()
             if (messageRecord.isRemoteDelete) {
               emitter.onComplete()
             } else {
@@ -118,7 +118,7 @@ open class StoryViewerPageRepository(context: Context, private val storyViewStat
 
       val conversationObserver = DatabaseObserver.Observer {
         try {
-          refresh(SignalDatabase.messages.getMessageRecord(recordId).withAttachments())
+          refresh(PirtchDatabase.messages.getMessageRecord(recordId).withAttachments())
         } catch (e: NoSuchMessageException) {
           Log.w(TAG, "Message deleted during content refresh.", e)
         }
@@ -128,7 +128,7 @@ open class StoryViewerPageRepository(context: Context, private val storyViewStat
       AppDependencies.databaseObserver.registerMessageUpdateObserver(messageUpdateObserver)
 
       val messageInsertObserver = DatabaseObserver.MessageObserver {
-        refresh(SignalDatabase.messages.getMessageRecord(recordId).withAttachments())
+        refresh(PirtchDatabase.messages.getMessageRecord(recordId).withAttachments())
       }
 
       if (recipient.isGroup) {
@@ -156,7 +156,7 @@ open class StoryViewerPageRepository(context: Context, private val storyViewStat
     val records = if (isFromArchive && initialStoryId > 0) {
       Observable.fromCallable {
         try {
-          listOf(SignalDatabase.messages.getMessageRecord(initialStoryId).withAttachments())
+          listOf(PirtchDatabase.messages.getMessageRecord(initialStoryId).withAttachments())
         } catch (e: NoSuchMessageException) {
           emptyList()
         }
@@ -180,25 +180,25 @@ open class StoryViewerPageRepository(context: Context, private val storyViewStat
 
   fun hideStory(recipientId: RecipientId): Completable {
     return Completable.fromAction {
-      SignalDatabase.recipients.setHideStory(recipientId, true)
+      PirtchDatabase.recipients.setHideStory(recipientId, true)
     }.subscribeOn(Schedulers.io())
   }
 
   fun unhideStory(recipientId: RecipientId): Completable {
     return Completable.fromAction {
-      SignalDatabase.recipients.setHideStory(recipientId, false)
+      PirtchDatabase.recipients.setHideStory(recipientId, false)
     }.subscribeOn(Schedulers.io())
   }
 
   fun markViewed(storyPost: StoryPost) {
     if (!storyPost.conversationMessage.messageRecord.isOutgoing) {
-      SignalExecutors.SERIAL.execute {
-        val markedMessageInfo = SignalDatabase.messages.setIncomingMessageViewed(storyPost.id)
+      PirtchExecutors.SERIAL.execute {
+        val markedMessageInfo = PirtchDatabase.messages.setIncomingMessageViewed(storyPost.id)
         if (markedMessageInfo != null) {
           AppDependencies.databaseObserver.notifyConversationListListeners()
 
           if (storyPost.sender.isReleaseNotes) {
-            SignalStore.story.userHasViewedOnboardingStory = true
+            PirtchStore.story.userHasViewedOnboardingStory = true
             Stories.onStorySettingsChanged(Recipient.self().id)
           } else {
             AppDependencies.jobManager.add(
@@ -212,7 +212,7 @@ open class StoryViewerPageRepository(context: Context, private val storyViewStat
             MultiDeviceViewedUpdateJob.enqueue(listOf(markedMessageInfo.syncMessageId))
 
             val recipientId = storyPost.group?.id ?: storyPost.sender.id
-            SignalDatabase.recipients.updateLastStoryViewTimestamp(recipientId)
+            PirtchDatabase.recipients.updateLastStoryViewTimestamp(recipientId)
             Stories.enqueueNextStoriesForDownload(recipientId, true, 5)
           }
         }

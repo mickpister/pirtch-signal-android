@@ -6,7 +6,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 
-import org.signal.core.util.PendingIntentFlags;
+import org.pirtch.core.util.PendingIntentFlags;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 
 public class ExpirationListener extends BroadcastReceiver {

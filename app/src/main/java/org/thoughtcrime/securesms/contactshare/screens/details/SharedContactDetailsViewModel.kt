@@ -12,9 +12,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.compose.EventDrivenViewModel
-import org.signal.core.util.logging.Log
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.compose.EventDrivenViewModel
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.contactshare.Contact
 import org.thoughtcrime.securesms.contactshare.screens.details.SharedContactDetailsState.ContactAction
 import org.thoughtcrime.securesms.contactshare.screens.details.SharedContactDetailsState.DetailAction
@@ -30,26 +30,26 @@ class SharedContactDetailsViewModel(
 
     /** Which rows sit between the header and the details. */
     fun contactActionsFor(
-      isOnSignal: Boolean,
+      isOnPirtch: Boolean,
       hasInviteTarget: Boolean,
       hasAnythingToSave: Boolean
     ): List<ContactAction> {
       return buildList {
-        if (!isOnSignal && hasInviteTarget) {
-          add(ContactAction.INVITE_TO_SIGNAL)
+        if (!isOnPirtch && hasInviteTarget) {
+          add(ContactAction.INVITE_TO_PIRTCH)
         }
         if (hasAnythingToSave) {
           add(ContactAction.ADD_TO_PHONE_CONTACTS)
         }
-        if (isOnSignal) {
+        if (isOnPirtch) {
           add(ContactAction.ADD_TO_GROUP)
         }
       }
     }
 
-    fun actionsFor(kind: DetailKind, isOnSignal: Boolean): List<DetailAction> {
+    fun actionsFor(kind: DetailKind, isOnPirtch: Boolean): List<DetailAction> {
       return when {
-        kind == DetailKind.PHONE && isOnSignal -> {
+        kind == DetailKind.PHONE && isOnPirtch -> {
           listOf(DetailAction.MESSAGE, DetailAction.VIDEO_CALL, DetailAction.AUDIO_CALL, DetailAction.COPY)
         }
         kind == DetailKind.ADDRESS -> listOf(DetailAction.OPEN_IN_MAPS, DetailAction.COPY)
@@ -94,7 +94,7 @@ class SharedContactDetailsViewModel(
 
       ContactAction.ADD_TO_PHONE_CONTACTS -> _actions.send(SharedContactDetailsAction.AddToPhoneContacts)
 
-      ContactAction.INVITE_TO_SIGNAL -> {
+      ContactAction.INVITE_TO_PIRTCH -> {
         val action = inviteAction()
 
         if (action == null) {
@@ -120,7 +120,7 @@ class SharedContactDetailsViewModel(
       it.copy(
         contextMenu = SharedContactDetailsState.ContextMenu(
           detailId = detail.id,
-          actions = actionsFor(detail.kind, current.isOnSignal)
+          actions = actionsFor(detail.kind, current.isOnPirtch)
         )
       )
     }
@@ -166,7 +166,7 @@ class SharedContactDetailsViewModel(
       return
     }
 
-    _state.update { it.copy(signalRecipientId = recipientId) }
+    _state.update { it.copy(pirtchRecipientId = recipientId) }
     _actions.send(action(recipientId))
   }
 

@@ -33,10 +33,10 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import org.signal.core.ui.compose.DayNightPreviews
-import org.signal.core.ui.compose.IconButtons.IconButton
-import org.signal.core.ui.compose.Previews
-import org.signal.core.ui.compose.SignalIcons
+import org.pirtch.core.ui.compose.DayNightPreviews
+import org.pirtch.core.ui.compose.IconButtons.IconButton
+import org.pirtch.core.ui.compose.PirtchIcons
+import org.pirtch.core.ui.compose.Previews
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.recipients.ui.RecipientPicker.KeyboardType
 
@@ -132,7 +132,7 @@ private fun KeyboardToggleButton(
   ) {
     when (keyboardType) {
       KeyboardType.Text -> Icon(
-        imageVector = SignalIcons.NumberPad.imageVector,
+        imageVector = PirtchIcons.NumberPad.imageVector,
         tint = MaterialTheme.colorScheme.onSurface,
         contentDescription = stringResource(R.string.RecipientSearchBar_accessibility_switch_to_numeric_keyboard)
       )

@@ -6,10 +6,10 @@
 package org.thoughtcrime.securesms.stories.settings.my
 
 import org.junit.Test
-import org.signal.core.ui.SignalLayoutStressTest
+import org.pirtch.core.ui.PirtchLayoutStressTest
 import org.thoughtcrime.securesms.database.model.DistributionListPrivacyMode
 
-class MyStorySettingsLayoutTest : SignalLayoutStressTest() {
+class MyStorySettingsLayoutTest : PirtchLayoutStressTest() {
 
   private val populated = MyStorySettingsState(
     myStoryPrivacyState = MyStoryPrivacyState(
@@ -17,7 +17,7 @@ class MyStorySettingsLayoutTest : SignalLayoutStressTest() {
       connectionCount = 12_345
     ),
     areRepliesAndReactionsEnabled = true,
-    allSignalConnectionsCount = 123_456,
+    allPirtchConnectionsCount = 123_456,
     hasUserPerformedManualSelection = true
   )
 

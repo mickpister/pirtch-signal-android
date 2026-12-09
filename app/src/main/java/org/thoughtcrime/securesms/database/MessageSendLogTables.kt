@@ -3,24 +3,24 @@ package org.thoughtcrime.securesms.database
 import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteConstraintException
-import org.signal.core.database.SqlUtil
-import org.signal.core.database.delete
-import org.signal.core.database.update
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.CursorUtil
-import org.signal.core.util.logging.Log
-import org.signal.core.util.readToList
-import org.signal.core.util.requireBoolean
-import org.signal.core.util.requireLong
-import org.signal.core.util.toInt
-import org.signal.remoteconfig.RemoteConfig
+import org.pirtch.core.database.SqlUtil
+import org.pirtch.core.database.delete
+import org.pirtch.core.database.update
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.CursorUtil
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.readToList
+import org.pirtch.core.util.requireBoolean
+import org.pirtch.core.util.requireLong
+import org.pirtch.core.util.toInt
+import org.pirtch.remoteconfig.RemoteConfig
 import org.thoughtcrime.securesms.database.model.MessageId
 import org.thoughtcrime.securesms.database.model.MessageLogEntry
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.util.RecipientAccessList
-import org.whispersystems.signalservice.api.crypto.ContentHint
-import org.whispersystems.signalservice.api.messages.SendMessageResult
-import org.whispersystems.signalservice.internal.push.Content
+import org.whispersystems.pirtchservice.api.crypto.ContentHint
+import org.whispersystems.pirtchservice.api.messages.SendMessageResult
+import org.whispersystems.pirtchservice.internal.push.Content
 
 /**
  * Stores a rolling buffer of all outgoing messages. Used for the retry logic required for sender key.
@@ -51,7 +51,7 @@ import org.whispersystems.signalservice.internal.push.Content
  * - We *don't* really need to optimize for retrieval, since that happens very infrequently. In particular, we don't want to slow down inserts in order to
  *   improve retrieval time. That means we shouldn't be adding indexes that optimize for retrieval.
  */
-class MessageSendLogTables constructor(context: Context?, databaseHelper: SignalDatabase?) : DatabaseTable(context, databaseHelper), RecipientIdDatabaseReference {
+class MessageSendLogTables constructor(context: Context?, databaseHelper: PirtchDatabase?) : DatabaseTable(context, databaseHelper), RecipientIdDatabaseReference {
 
   companion object {
     private val TAG = Log.tag(MessageSendLogTables::class.java)
@@ -211,7 +211,7 @@ class MessageSendLogTables constructor(context: Context?, databaseHelper: Signal
     if (!RemoteConfig.retryReceipts) return payloadId
 
     if (sendMessageResult.isSuccess && sendMessageResult.success.content.isPresent) {
-      val db = databaseHelper.signalWritableDatabase
+      val db = databaseHelper.pirtchWritableDatabase
 
       db.beginTransaction()
       try {
@@ -240,7 +240,7 @@ class MessageSendLogTables constructor(context: Context?, databaseHelper: Signal
   }
 
   private fun insert(recipients: List<RecipientDevice>, dateSent: Long, content: Content, contentHint: ContentHint, messageIds: List<MessageId>, urgent: Boolean): Long {
-    val db = databaseHelper.signalWritableDatabase
+    val db = databaseHelper.pirtchWritableDatabase
 
     db.beginTransaction()
     try {
@@ -288,7 +288,7 @@ class MessageSendLogTables constructor(context: Context?, databaseHelper: Signal
 
     trimOldMessages(System.currentTimeMillis(), RemoteConfig.retryRespondMaxAge)
 
-    val db = databaseHelper.signalReadableDatabase
+    val db = databaseHelper.pirtchReadableDatabase
     val table = "${MslPayloadTable.TABLE_NAME} LEFT JOIN ${MslRecipientTable.TABLE_NAME} ON ${MslPayloadTable.TABLE_NAME}.${MslPayloadTable.ID} = ${MslRecipientTable.TABLE_NAME}.${MslRecipientTable.PAYLOAD_ID}"
     val query = "${MslPayloadTable.DATE_SENT} = ? AND ${MslRecipientTable.RECIPIENT_ID} = ? AND ${MslRecipientTable.DEVICE} = ?"
     val args = SqlUtil.buildArgs(dateSent, recipientId, device)
@@ -324,7 +324,7 @@ class MessageSendLogTables constructor(context: Context?, databaseHelper: Signal
   }
 
   fun deleteAllRelatedToMessage(messageId: Long) {
-    val db = databaseHelper.signalWritableDatabase
+    val db = databaseHelper.pirtchWritableDatabase
     val query = "${MslPayloadTable.ID} IN (SELECT ${MslMessageTable.PAYLOAD_ID} FROM ${MslMessageTable.TABLE_NAME} WHERE ${MslMessageTable.MESSAGE_ID} = ?)"
     val args = SqlUtil.buildArgs(messageId)
 
@@ -336,7 +336,7 @@ class MessageSendLogTables constructor(context: Context?, databaseHelper: Signal
   }
 
   fun deleteEntriesForRecipient(dateSent: List<Long>, recipientId: RecipientId, device: Int) {
-    val db = databaseHelper.signalWritableDatabase
+    val db = databaseHelper.pirtchWritableDatabase
     db.beginTransaction()
     try {
       val query = """
@@ -380,11 +380,11 @@ class MessageSendLogTables constructor(context: Context?, databaseHelper: Signal
   }
 
   fun deleteAll() {
-    databaseHelper.signalWritableDatabase.delete(MslPayloadTable.TABLE_NAME, null, null)
+    databaseHelper.pirtchWritableDatabase.delete(MslPayloadTable.TABLE_NAME, null, null)
   }
 
   fun trimOldMessages(currentTime: Long, maxAge: Long) {
-    val db = databaseHelper.signalWritableDatabase
+    val db = databaseHelper.pirtchWritableDatabase
     val query = "${MslPayloadTable.DATE_SENT} < ?"
     val args = SqlUtil.buildArgs(currentTime - maxAge)
 
@@ -400,7 +400,7 @@ class MessageSendLogTables constructor(context: Context?, databaseHelper: Signal
    * [restoreAfterMessageDeleteTrigger].
    */
   fun dropAfterMessageDeleteTrigger() {
-    check(SignalDatabase.inTransaction)
+    check(PirtchDatabase.inTransaction)
     writableDatabase.execSQL("DROP TRIGGER IF EXISTS ${MslPayloadTable.AFTER_MESSAGE_DELETE_TRIGGER_NAME}")
   }
 
@@ -409,7 +409,7 @@ class MessageSendLogTables constructor(context: Context?, databaseHelper: Signal
    * [dropAfterMessageDeleteTrigger].
    */
   fun restoreAfterMessageDeleteTrigger() {
-    check(SignalDatabase.inTransaction)
+    check(PirtchDatabase.inTransaction)
 
     val restoreDeleteMessagesOperation = """
       DELETE FROM ${MslPayloadTable.TABLE_NAME} 

@@ -6,7 +6,7 @@ import android.view.View
 import android.view.View.OnLongClickListener
 import android.view.ViewGroup
 import androidx.appcompat.widget.AppCompatImageButton
-import org.signal.core.ui.util.ViewUtil
+import org.pirtch.core.ui.util.ViewUtil
 import org.thoughtcrime.securesms.conversation.MessageSendType
 
 /**
@@ -22,8 +22,8 @@ class SendButton(context: Context, attributeSet: AttributeSet?) : AppCompatImage
   init {
     setOnLongClickListener(this)
     ViewUtil.mirrorIfRtl(this, getContext())
-    setImageResource(MessageSendType.SignalMessageSendType.buttonDrawableRes)
-    contentDescription = context.getString(MessageSendType.SignalMessageSendType.titleRes)
+    setImageResource(MessageSendType.PirtchMessageSendType.buttonDrawableRes)
+    contentDescription = context.getString(MessageSendType.PirtchMessageSendType.titleRes)
   }
 
   fun setScheduledSendListener(listener: ScheduledSendListener?) {

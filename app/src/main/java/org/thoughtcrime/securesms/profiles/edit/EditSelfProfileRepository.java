@@ -7,18 +7,18 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.util.Consumer;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.StreamUtil;
-import org.signal.core.util.concurrent.ListenableFuture;
-import org.signal.core.util.concurrent.SimpleTask;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.StreamUtil;
+import org.pirtch.core.util.concurrent.ListenableFuture;
+import org.pirtch.core.util.concurrent.SimpleTask;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.conversation.colors.AvatarColor;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.dependencies.AppDependencies;
 import org.thoughtcrime.securesms.jobs.MultiDeviceProfileContentUpdateJob;
 import org.thoughtcrime.securesms.jobs.MultiDeviceProfileKeyUpdateJob;
 import org.thoughtcrime.securesms.jobs.ProfileUploadJob;
-import org.thoughtcrime.securesms.keyvalue.SignalStore;
+import org.thoughtcrime.securesms.keyvalue.PirtchStore;
 import org.thoughtcrime.securesms.profiles.AvatarHelper;
 import org.thoughtcrime.securesms.profiles.ProfileMediaConstraints;
 import org.thoughtcrime.securesms.profiles.ProfileName;
@@ -130,7 +130,7 @@ public class EditSelfProfileRepository implements EditProfileRepository {
                             @NonNull Consumer<UploadResult> uploadResultConsumer)
   {
     SimpleTask.run(() -> {
-      SignalDatabase.recipients().setProfileName(Recipient.self().getId(), profileName);
+      PirtchDatabase.recipients().setProfileName(Recipient.self().getId(), profileName);
 
       if (avatarChanged) {
         try {
@@ -148,7 +148,7 @@ public class EditSelfProfileRepository implements EditProfileRepository {
       RegistrationUtil.maybeMarkRegistrationComplete();
 
       if (avatar != null) {
-        SignalStore.misc().setHasEverHadAnAvatar(true);
+        PirtchStore.misc().setHasEverHadAnAvatar(true);
       }
 
       return UploadResult.SUCCESS;
@@ -157,6 +157,6 @@ public class EditSelfProfileRepository implements EditProfileRepository {
 
   @Override
   public void getCurrentUsername(@NonNull Consumer<Optional<String>> callback) {
-    callback.accept(Optional.ofNullable(SignalStore.account().getUsername()));
+    callback.accept(Optional.ofNullable(PirtchStore.account().getUsername()));
   }
 }

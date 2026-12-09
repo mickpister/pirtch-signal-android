@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.components.settings.app.notifications.profiles.allowedmembers
 
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.core.models.recipients.RecipientId
 
 /**
  * Reminder that these events are logged, so don't include anything sensitive in the toString.

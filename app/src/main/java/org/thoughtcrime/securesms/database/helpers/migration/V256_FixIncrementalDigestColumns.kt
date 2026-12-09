@@ -8,7 +8,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Clears out any cases where only one of the incremental_digest / incremental_size fields were previously set
  */
 @Suppress("ClassName")
-object V256_FixIncrementalDigestColumns : SignalDatabaseMigration {
+object V256_FixIncrementalDigestColumns : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL(
       """

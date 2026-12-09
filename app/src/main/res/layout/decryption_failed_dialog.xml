@@ -21,15 +21,15 @@
       android:layout_height="wrap_content"
       android:layout_marginBottom="10dp"
       android:text="@string/DecryptionFailedDialog_chat_session_refreshed"
-      style="@style/Signal.Text.Headline"
+      style="@style/Pirtch.Text.Headline"
       android:fontFamily="sans-serif-medium"
       android:textSize="20sp"/>
 
   <TextView
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
-      android:text="@string/DecryptionFailedDialog_signal_uses_end_to_end_encryption"
-      style="@style/Signal.Text.Body"/>
+      android:text="@string/DecryptionFailedDialog_pirtch_uses_end_to_end_encryption"
+      style="@style/Pirtch.Text.Body"/>
 
 
 </LinearLayout>

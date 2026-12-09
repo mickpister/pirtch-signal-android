@@ -9,9 +9,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import org.signal.appsettings.mutednotifications.MutedNotificationsScreen
-import org.signal.appsettings.routes.AppSettingsNavigationEvent
-import org.signal.core.models.recipients.RecipientId
+import org.pirtch.appsettings.mutednotifications.MutedNotificationsScreen
+import org.pirtch.appsettings.routes.AppSettingsNavigationEvent
+import org.pirtch.core.models.recipients.RecipientId
 
 /**
  * Which notifications still come through while muted, wired to its view model: the defaults for every muted chat when

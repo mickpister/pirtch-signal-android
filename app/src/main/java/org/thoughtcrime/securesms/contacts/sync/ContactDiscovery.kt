@@ -4,24 +4,24 @@ import android.Manifest
 import android.content.Context
 import android.text.TextUtils
 import androidx.annotation.WorkerThread
-import org.signal.contacts.SystemContactsRepository
-import org.signal.contacts.SystemContactsRepository.ContactIterator
-import org.signal.contacts.SystemContactsRepository.ContactPhoneDetails
-import org.signal.core.models.ServiceId
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.ui.permissions.Permissions
-import org.signal.core.util.Stopwatch
-import org.signal.core.util.StringUtil
-import org.signal.core.util.Util
-import org.signal.core.util.UuidUtil
-import org.signal.core.util.logging.Log
-import org.signal.core.util.orNull
+import org.pirtch.contacts.SystemContactsRepository
+import org.pirtch.contacts.SystemContactsRepository.ContactIterator
+import org.pirtch.contacts.SystemContactsRepository.ContactPhoneDetails
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.ui.permissions.Permissions
+import org.pirtch.core.util.Stopwatch
+import org.pirtch.core.util.StringUtil
+import org.pirtch.core.util.Util
+import org.pirtch.core.util.UuidUtil
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.orNull
 import org.thoughtcrime.securesms.BuildConfig
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.database.RecipientTable
-import org.thoughtcrime.securesms.database.SignalDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
 import org.thoughtcrime.securesms.jobs.SyncSystemContactLinksJob
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.mms.IncomingMessage
 import org.thoughtcrime.securesms.notifications.NotificationChannels
 import org.thoughtcrime.securesms.notifications.v2.ConversationId
@@ -29,8 +29,8 @@ import org.thoughtcrime.securesms.profiles.ProfileName
 import org.thoughtcrime.securesms.recipients.Recipient
 import org.thoughtcrime.securesms.registration.util.RegistrationUtil
 import org.thoughtcrime.securesms.storage.StorageSyncHelper
-import org.thoughtcrime.securesms.util.SignalE164Util
-import org.whispersystems.signalservice.api.push.SignalServiceAddress
+import org.thoughtcrime.securesms.util.PirtchE164Util
+import org.whispersystems.pirtchservice.api.push.PirtchServiceAddress
 import java.io.IOException
 import java.util.Calendar
 import java.util.LinkedList
@@ -48,7 +48,7 @@ object ContactDiscovery {
   @Throws(IOException::class)
   @WorkerThread
   fun refreshAll(context: Context, notifyOfNewUsers: Boolean) {
-    if (TextUtils.isEmpty(SignalStore.account.e164) && !SignalStore.account.isPhoneNumberless) {
+    if (TextUtils.isEmpty(PirtchStore.account.e164) && !PirtchStore.account.isPhoneNumberless) {
       Log.w(TAG, "Have not yet set our own local number. Skipping.")
       return
     }
@@ -58,8 +58,8 @@ object ContactDiscovery {
       return
     }
 
-    if (!SignalStore.registration.isRegistrationComplete) {
-      if (SignalStore.account.isRegistered && SignalStore.svr.lastPinCreateFailed()) {
+    if (!PirtchStore.registration.isRegistrationComplete) {
+      if (PirtchStore.account.isRegistered && PirtchStore.svr.lastPinCreateFailed()) {
         Log.w(TAG, "Registration isn't complete, but only because PIN creation failed. Allowing CDS to continue.")
       } else {
         Log.w(TAG, "Registration is not yet complete. Skipping, but running a routine to possibly mark it complete.")
@@ -150,7 +150,7 @@ object ContactDiscovery {
   }
 
   private fun phoneNumberFormatter(): (String) -> String? {
-    return { SignalE164Util.formatNonShortCodeAsE164(it) }
+    return { PirtchE164Util.formatNonShortCodeAsE164(it) }
   }
 
   private fun refreshRecipients(
@@ -163,7 +163,7 @@ object ContactDiscovery {
   ): RefreshResult {
     val stopwatch = Stopwatch(descriptor)
 
-    val preExistingRegisteredIds: Set<RecipientId> = SignalDatabase.recipients.getRegistered()
+    val preExistingRegisteredIds: Set<RecipientId> = PirtchDatabase.recipients.getRegistered()
     stopwatch.split("pre-existing")
 
     val result: RefreshResult = refresh()
@@ -194,13 +194,13 @@ object ContactDiscovery {
       )
       stopwatch.split("contact-sync")
 
-      if (SignalStore.misc.hasSuccessfullyRetrievedDirectory && notifyOfNewUsers) {
-        val systemContacts: Set<RecipientId> = SignalDatabase.recipients.getSystemContacts().toSet()
+      if (PirtchStore.misc.hasSuccessfullyRetrievedDirectory && notifyOfNewUsers) {
+        val systemContacts: Set<RecipientId> = PirtchDatabase.recipients.getSystemContacts().toSet()
         val newlyRegisteredSystemContacts: Set<RecipientId> = (result.registeredIds - preExistingRegisteredIds).intersect(systemContacts)
 
         notifyNewUsers(context, newlyRegisteredSystemContacts)
       } else {
-        SignalStore.misc.hasSuccessfullyRetrievedDirectory = true
+        PirtchStore.misc.hasSuccessfullyRetrievedDirectory = true
       }
       stopwatch.split("notify")
     } else {
@@ -213,14 +213,14 @@ object ContactDiscovery {
   }
 
   private fun notifyNewUsers(context: Context, newUserIds: Collection<RecipientId>) {
-    if (!SignalStore.settings.isNotifyWhenContactJoinsSignal) return
+    if (!PirtchStore.settings.isNotifyWhenContactJoinsPirtch) return
 
     Recipient.resolvedList(newUserIds)
       .filter { !it.isSelf && !it.isHidden && it.hasAUserSetDisplayName(context) && !hasSession(it.id) && it.hasE164 && !it.isBlocked }
       .map {
         Log.i(TAG, "Inserting 'contact joined' message for ${it.id}. E164: ${it.e164}")
         val message = IncomingMessage.contactJoined(it.id, System.currentTimeMillis())
-        SignalDatabase.messages.insertMessageInbox(message)
+        PirtchDatabase.messages.insertMessageInbox(message)
       }
       .filter { it.isPresent }
       .map { it.get() }
@@ -247,7 +247,7 @@ object ContactDiscovery {
     contactsProvider: () -> ContactIterator = { SystemContactsRepository.getAllSystemContacts(context, BuildConfig.APPLICATION_ID, phoneNumberFormatter()) },
     clearInfoForMissingContacts: Boolean
   ) {
-    val localNumber: String = SignalStore.account.e164 ?: ""
+    val localNumber: String = PirtchStore.account.e164 ?: ""
 
     val contactInfos = LinkedList<ContactInfo>()
     var readIncomplete = false
@@ -271,10 +271,10 @@ object ContactDiscovery {
               ProfileName.EMPTY
             }
 
-            val e164: String = SignalE164Util.formatNonShortCodeAsE164(realNumber) ?: continue
+            val e164: String = PirtchE164Util.formatNonShortCodeAsE164(realNumber) ?: continue
             foundAnySystemContacts = true
 
-            val recipientId: RecipientId = SignalDatabase.recipients.getByE164(e164).orNull() ?: continue
+            val recipientId: RecipientId = PirtchDatabase.recipients.getByE164(e164).orNull() ?: continue
 
             contactInfos.add(
               ContactInfo(
@@ -302,7 +302,7 @@ object ContactDiscovery {
     }
 
     if (foundAnySystemContacts) {
-      val handle = SignalDatabase.recipients.beginBulkSystemContactUpdate(clearInfoForMissingContacts && !readIncomplete)
+      val handle = PirtchDatabase.recipients.beginBulkSystemContactUpdate(clearInfoForMissingContacts && !readIncomplete)
       try {
         for (contactInfo in contactInfos) {
           handle.setSystemContactInfo(
@@ -322,7 +322,7 @@ object ContactDiscovery {
     }
 
     if (NotificationChannels.supported()) {
-      SignalDatabase
+      PirtchDatabase
         .recipients
         .getRecipientsWithNotificationChannels()
         .forEach { NotificationChannels.getInstance().updateContactChannelName(Recipient.resolved(it.id)) }
@@ -339,7 +339,7 @@ object ContactDiscovery {
       return false
     }
 
-    val protocolAddress = Recipient.resolved(id).requireServiceId().toProtocolAddress(SignalServiceAddress.DEFAULT_DEVICE_ID)
+    val protocolAddress = Recipient.resolved(id).requireServiceId().toProtocolAddress(PirtchServiceAddress.DEFAULT_DEVICE_ID)
 
     return AppDependencies.protocolStore.aci().containsSession(protocolAddress) ||
       AppDependencies.protocolStore.pniOrNull()?.containsSession(protocolAddress) == true

@@ -1,7 +1,7 @@
 package org.thoughtcrime.securesms.components.settings.app.subscription.donate
 
 import com.google.android.material.button.MaterialButton
-import org.signal.donations.InAppPaymentType
+import org.pirtch.donations.InAppPaymentType
 import org.thoughtcrime.securesms.R
 import org.thoughtcrime.securesms.databinding.DonationPillToggleBinding
 import org.thoughtcrime.securesms.util.adapter.mapping.BindingFactory

@@ -1,21 +1,21 @@
 package org.thoughtcrime.securesms.logsubmit
 
 import android.content.Context
-import org.thoughtcrime.securesms.database.SignalDatabase
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.notifications.profiles.NotificationProfile
 
 class LogSectionNotificationProfiles : LogSection {
   override fun getTitle(): String = "NOTIFICATION PROFILES"
 
   override fun getContent(context: Context): CharSequence {
-    val profiles: List<NotificationProfile> = SignalDatabase.notificationProfiles.getProfiles()
+    val profiles: List<NotificationProfile> = PirtchDatabase.notificationProfiles.getProfiles()
 
     val output = StringBuilder()
 
-    output.append("Manually enabled profile: ${SignalStore.notificationProfile.manuallyEnabledProfile}\n")
-    output.append("Manually enabled until  : ${SignalStore.notificationProfile.manuallyEnabledUntil}\n")
-    output.append("Manually disabled at    : ${SignalStore.notificationProfile.manuallyDisabledAt}\n")
+    output.append("Manually enabled profile: ${PirtchStore.notificationProfile.manuallyEnabledProfile}\n")
+    output.append("Manually enabled until  : ${PirtchStore.notificationProfile.manuallyEnabledUntil}\n")
+    output.append("Manually disabled at    : ${PirtchStore.notificationProfile.manuallyDisabledAt}\n")
     output.append("Now                     : ${System.currentTimeMillis()}\n\n")
 
     output.append("Profiles:\n")

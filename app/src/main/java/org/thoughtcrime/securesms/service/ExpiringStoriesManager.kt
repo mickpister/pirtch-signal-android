@@ -5,10 +5,10 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import androidx.annotation.WorkerThread
-import org.signal.core.util.logging.Log
-import org.thoughtcrime.securesms.database.SignalDatabase
+import org.pirtch.core.util.logging.Log
+import org.thoughtcrime.securesms.database.PirtchDatabase
 import org.thoughtcrime.securesms.dependencies.AppDependencies
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import java.util.concurrent.TimeUnit
 
 /**
@@ -24,7 +24,7 @@ class ExpiringStoriesManager(
     private val STORY_LIFESPAN = TimeUnit.HOURS.toMillis(24)
   }
 
-  private val mmsDatabase = SignalDatabase.messages
+  private val mmsDatabase = PirtchDatabase.messages
 
   init {
     scheduleIfNecessary()
@@ -32,7 +32,7 @@ class ExpiringStoriesManager(
 
   @WorkerThread
   override fun getNextClosestEvent(): Event? {
-    val oldestTimestamp = mmsDatabase.getOldestStorySendTimestamp(SignalStore.story.userHasViewedOnboardingStory) ?: return null
+    val oldestTimestamp = mmsDatabase.getOldestStorySendTimestamp(PirtchStore.story.userHasViewedOnboardingStory) ?: return null
 
     val timeSinceSend = System.currentTimeMillis() - oldestTimestamp
     val delay = (STORY_LIFESPAN - timeSinceSend).coerceAtLeast(0)
@@ -44,9 +44,9 @@ class ExpiringStoriesManager(
   @WorkerThread
   override fun executeEvent(event: Event) {
     val threshold = System.currentTimeMillis() - STORY_LIFESPAN
-    val hasSeenOnboarding = SignalStore.story.userHasViewedOnboardingStory
+    val hasSeenOnboarding = PirtchStore.story.userHasViewedOnboardingStory
 
-    if (SignalStore.story.isArchiveEnabled) {
+    if (PirtchStore.story.isArchiveEnabled) {
       val archived = mmsDatabase.archiveStoriesOlderThan(threshold, hasSeenOnboarding)
       Log.i(TAG, "Archived $archived outgoing stories before $threshold")
     }
@@ -54,7 +54,7 @@ class ExpiringStoriesManager(
     val deletes = mmsDatabase.deleteUnarchivedStoriesOlderThan(threshold, hasSeenOnboarding)
     Log.i(TAG, "Deleted $deletes stories before $threshold")
 
-    if (SignalStore.story.isArchiveEnabled) {
+    if (PirtchStore.story.isArchiveEnabled) {
       AppDependencies.expireArchivedStoriesManager.scheduleIfNecessary()
     }
   }

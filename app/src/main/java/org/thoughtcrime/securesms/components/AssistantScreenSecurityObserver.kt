@@ -16,10 +16,10 @@ import androidx.annotation.RequiresApi
 import androidx.fragment.app.FragmentActivity
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
-import org.signal.core.ui.initializeScreenshotSecurity
-import org.signal.core.util.logging.Log
-import org.signal.remoteconfig.RemoteConfig
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.pirtch.core.ui.initializeScreenshotSecurity
+import org.pirtch.core.util.logging.Log
+import org.pirtch.remoteconfig.RemoteConfig
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import java.util.Collections
 import java.util.WeakHashMap
 import kotlin.time.Duration
@@ -60,7 +60,7 @@ class AssistantScreenSecurityObserver : Application.OnProvideAssistDataListener,
   init {
     if (Build.VERSION.SDK_INT >= 34) {
       MainScope().launch {
-        SignalStore.settings.isScreenSecurityEnabledFlow.collect {
+        PirtchStore.settings.isScreenSecurityEnabledFlow.collect {
           startedActivities.forEach { updateScreenCaptureCallback(it) }
         }
       }
@@ -102,11 +102,11 @@ class AssistantScreenSecurityObserver : Application.OnProvideAssistDataListener,
       return false
     }
 
-    if (SignalStore.settings.isScreenSecurityEnabled || activity.isFinishing || activity.isDestroyed) {
+    if (PirtchStore.settings.isScreenSecurityEnabled || activity.isFinishing || activity.isDestroyed) {
       return false
     }
 
-    val timeSinceDeclined = (System.currentTimeMillis() - SignalStore.settings.assistantScreenSecurityDeclinedAt).milliseconds
+    val timeSinceDeclined = (System.currentTimeMillis() - PirtchStore.settings.assistantScreenSecurityDeclinedAt).milliseconds
     if (timeSinceDeclined in Duration.ZERO..<REPROMPT_INTERVAL) {
       Log.i(TAG, "Ignoring assist request. User declined $timeSinceDeclined ago.")
       return false
@@ -122,7 +122,7 @@ class AssistantScreenSecurityObserver : Application.OnProvideAssistDataListener,
     }
 
     Log.i(TAG, "Assistant requested screen contents. Enabling screen security.")
-    SignalStore.settings.isScreenSecurityEnabled = true
+    PirtchStore.settings.isScreenSecurityEnabled = true
     activity.window.initializeScreenshotSecurity()
 
     AssistantScreenSecurityBottomSheet.show(activity.supportFragmentManager)
@@ -149,7 +149,7 @@ class AssistantScreenSecurityObserver : Application.OnProvideAssistDataListener,
       return
     }
 
-    if (SignalStore.settings.isScreenSecurityEnabled) {
+    if (PirtchStore.settings.isScreenSecurityEnabled) {
       unregisterScreenCaptureCallback(activity)
     } else {
       registerScreenCaptureCallback(activity)

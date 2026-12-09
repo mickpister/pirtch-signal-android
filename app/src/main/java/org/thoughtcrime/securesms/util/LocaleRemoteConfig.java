@@ -7,9 +7,9 @@ import androidx.annotation.VisibleForTesting;
 import com.google.i18n.phonenumbers.NumberParseException;
 import com.google.i18n.phonenumbers.PhoneNumberUtil;
 
-import org.signal.core.util.Util;
-import org.signal.core.util.logging.Log;
-import org.signal.remoteconfig.RemoteConfig;
+import org.pirtch.core.util.Util;
+import org.pirtch.core.util.logging.Log;
+import org.pirtch.remoteconfig.RemoteConfig;
 import org.thoughtcrime.securesms.mms.PushMediaConstraints;
 import org.thoughtcrime.securesms.notifications.DeviceSpecificNotificationConfig;
 import org.thoughtcrime.securesms.recipients.Recipient;
@@ -21,14 +21,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import org.signal.core.util.BucketingUtil;
+import org.pirtch.core.util.BucketingUtil;
 
 /**
  * Provide access to locale-specific values within remote config, following the locale CSV-Colon format.
  *
  * Example: countryCode:integerValue,countryCode:integerValue,*:integerValue
  *
- * Accounts without a phone number are represented by the country code {@link SignalE164Util#NUMBERLESS_COUNTRY_CODE}.
+ * Accounts without a phone number are represented by the country code {@link PirtchE164Util#NUMBERLESS_COUNTRY_CODE}.
  */
 public final class LocaleRemoteConfig {
 
@@ -36,7 +36,7 @@ public final class LocaleRemoteConfig {
 
   private static final String COUNTRY_WILDCARD  = "*";
   private static final int    NOT_FOUND         = -1;
-  private static final String NUMBERLESS_MARKER = String.valueOf(SignalE164Util.NUMBERLESS_COUNTRY_CODE);
+  private static final String NUMBERLESS_MARKER = String.valueOf(PirtchE164Util.NUMBERLESS_COUNTRY_CODE);
 
   public static @NonNull Optional<PushMediaConstraints.MediaConfig> getMediaQualityLevel() {
     Map<String, Integer> countryValues = parseCountryValues(RemoteConfig.getMediaQualityLevels(), NOT_FOUND);

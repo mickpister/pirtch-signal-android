@@ -2,16 +2,16 @@ package org.thoughtcrime.securesms.messages.protocol
 
 import org.signal.libsignal.protocol.SignalProtocolAddress
 import org.signal.libsignal.protocol.groups.state.SenderKeyRecord
-import org.thoughtcrime.securesms.database.SignalDatabase
-import org.whispersystems.signalservice.api.SignalServiceAccountDataStore
-import org.whispersystems.signalservice.api.SignalServiceSenderKeyStore
-import org.whispersystems.signalservice.api.push.DistributionId
+import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.whispersystems.pirtchservice.api.PirtchServiceAccountDataStore
+import org.whispersystems.pirtchservice.api.PirtchServiceSenderKeyStore
+import org.whispersystems.pirtchservice.api.push.DistributionId
 import java.util.UUID
 
 /**
  * An in-memory sender key store that is intended to be used temporarily while decrypting messages.
  */
-class BufferedSenderKeyStore : SignalServiceSenderKeyStore {
+class BufferedSenderKeyStore : PirtchServiceSenderKeyStore {
 
   private val store: MutableMap<StoreKey, SenderKeyRecord> = HashMap()
 
@@ -33,7 +33,7 @@ class BufferedSenderKeyStore : SignalServiceSenderKeyStore {
     return if (cached != null) {
       cached
     } else {
-      val fromDatabase: SenderKeyRecord? = SignalDatabase.senderKeys.load(sender, distributionId.toDistributionId())
+      val fromDatabase: SenderKeyRecord? = PirtchDatabase.senderKeys.load(sender, distributionId.toDistributionId())
 
       if (fromDatabase != null) {
         store[StoreKey(sender, distributionId)] = fromDatabase
@@ -55,7 +55,7 @@ class BufferedSenderKeyStore : SignalServiceSenderKeyStore {
     error("Should not happen during the intended usage pattern of this class")
   }
 
-  fun flushToDisk(persistentStore: SignalServiceAccountDataStore) {
+  fun flushToDisk(persistentStore: PirtchServiceAccountDataStore) {
     for ((key, record) in updatedKeys) {
       persistentStore.storeSenderKey(key.address, key.distributionId, record)
     }

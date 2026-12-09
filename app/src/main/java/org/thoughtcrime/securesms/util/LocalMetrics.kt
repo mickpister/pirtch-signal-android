@@ -1,10 +1,10 @@
 package org.thoughtcrime.securesms.util
 
 import android.os.SystemClock
-import org.signal.core.util.LRUCache
-import org.signal.core.util.ThreadUtil
-import org.signal.core.util.concurrent.SignalExecutors
-import org.signal.core.util.logging.Log
+import org.pirtch.core.util.LRUCache
+import org.pirtch.core.util.ThreadUtil
+import org.pirtch.core.util.concurrent.PirtchExecutors
+import org.pirtch.core.util.logging.Log
 import org.thoughtcrime.securesms.database.LocalMetricsDatabase
 import org.thoughtcrime.securesms.database.model.LocalMetricsEvent
 import org.thoughtcrime.securesms.database.model.LocalMetricsSplit
@@ -33,7 +33,7 @@ object LocalMetrics {
   private val eventsById: MutableMap<String, LocalMetricsEvent> = LRUCache(200)
   private val lastSplitTimeById: MutableMap<String, Long> = LRUCache(200)
 
-  private val executor: Executor = SignalExecutors.newCachedSingleThreadExecutor("signal-LocalMetrics", ThreadUtil.PRIORITY_BACKGROUND_THREAD)
+  private val executor: Executor = PirtchExecutors.newCachedSingleThreadExecutor("pirtch-LocalMetrics", ThreadUtil.PRIORITY_BACKGROUND_THREAD)
   private val db: LocalMetricsDatabase by lazy { LocalMetricsDatabase.getInstance(AppDependencies.application) }
 
   @JvmStatic

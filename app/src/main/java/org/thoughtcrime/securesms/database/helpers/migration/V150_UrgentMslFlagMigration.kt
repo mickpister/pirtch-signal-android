@@ -8,7 +8,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * MSL table so can be resent with the correct urgency.
  */
 @Suppress("ClassName")
-object V150_UrgentMslFlagMigration : SignalDatabaseMigration {
+object V150_UrgentMslFlagMigration : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL("ALTER TABLE msl_payload ADD COLUMN urgent INTEGER NOT NULL DEFAULT 1")
   }

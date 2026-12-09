@@ -4,16 +4,16 @@
  */
 
 plugins {
-  id("signal-sample-app")
+  id("pirtch-sample-app")
   alias(libs.plugins.compose.compiler)
   alias(libs.plugins.kotlinx.serialization)
 }
 
 android {
-  namespace = "org.signal.listdetail.demo"
+  namespace = "org.pirtch.listdetail.demo"
 
   defaultConfig {
-    applicationId = "org.signal.listdetail.demo"
+    applicationId = "org.pirtch.listdetail.demo"
   }
 }
 

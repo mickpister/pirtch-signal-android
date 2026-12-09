@@ -7,7 +7,7 @@ package org.thoughtcrime.securesms.preferences
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.pin.SvrRepository
 
 /**
@@ -15,14 +15,14 @@ import org.thoughtcrime.securesms.pin.SvrRepository
  */
 object AdvancedPinSettingsRepository {
 
-  fun hasOptedOutOfPin(): Boolean = SignalStore.svr.hasOptedOut()
+  fun hasOptedOutOfPin(): Boolean = PirtchStore.svr.hasOptedOut()
 
-  fun isRegistrationLockEnabled(): Boolean = SignalStore.svr.isRegistrationLockEnabled
+  fun isRegistrationLockEnabled(): Boolean = PirtchStore.svr.isRegistrationLockEnabled
 
   /** Payments are on but the user hasn't confirmed they recorded the recovery phrase, which they'd lose with the PIN. */
-  fun needsPaymentsRecoveryPhrase(): Boolean = SignalStore.payments.mobileCoinPaymentsEnabled() && !SignalStore.payments.userConfirmedMnemonic
+  fun needsPaymentsRecoveryPhrase(): Boolean = PirtchStore.payments.mobileCoinPaymentsEnabled() && !PirtchStore.payments.userConfirmedMnemonic
 
-  fun areBackupsEnabled(): Boolean = SignalStore.backup.areBackupsEnabled
+  fun areBackupsEnabled(): Boolean = PirtchStore.backup.areBackupsEnabled
 
   /** Turns the PIN off after the backup key was rotated separately, so this doesn't rotate it again. */
   suspend fun optOutOfPinAfterKeyRotation() = withContext(Dispatchers.IO) {

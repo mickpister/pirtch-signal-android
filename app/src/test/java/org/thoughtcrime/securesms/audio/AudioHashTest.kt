@@ -9,7 +9,7 @@ import assertk.assertions.isTrue
 import org.junit.Test
 import org.thoughtcrime.securesms.database.model.databaseprotos.AudioWaveFormData
 import org.thoughtcrime.securesms.util.MediaUtil
-import org.whispersystems.signalservice.api.messages.SignalServiceMessageLimits
+import org.whispersystems.pirtchservice.api.messages.PirtchServiceMessageLimits
 
 class AudioHashTest {
 
@@ -25,13 +25,13 @@ class AudioHashTest {
 
   @Test
   fun `fromSenderProvided - wave form exceeding max bar count`() {
-    val tooLong = ByteArray(SignalServiceMessageLimits.MAX_AUDIO_WAVEFORM_BAR_COUNT + 1)
+    val tooLong = ByteArray(PirtchServiceMessageLimits.MAX_AUDIO_WAVEFORM_BAR_COUNT + 1)
     assertThat(AudioHash.fromSenderProvided(MediaUtil.AUDIO_AAC, tooLong, 1f)).isNull()
   }
 
   @Test
   fun `fromSenderProvided - max bar count is allowed`() {
-    val maxLength = ByteArray(SignalServiceMessageLimits.MAX_AUDIO_WAVEFORM_BAR_COUNT)
+    val maxLength = ByteArray(PirtchServiceMessageLimits.MAX_AUDIO_WAVEFORM_BAR_COUNT)
     assertThat(AudioHash.fromSenderProvided(MediaUtil.AUDIO_AAC, maxLength, 1f)).isNotNull()
   }
 
@@ -73,7 +73,7 @@ class AudioHashTest {
 
   @Test
   fun `fromSenderProvided - oversized durations are clamped`() {
-    val max = SignalServiceMessageLimits.MAX_AUDIO_DURATION_SECONDS
+    val max = PirtchServiceMessageLimits.MAX_AUDIO_DURATION_SECONDS
 
     listOf(max + 1f, 1e30f, Float.MAX_VALUE, Float.POSITIVE_INFINITY).forEach { duration ->
       val hash = AudioHash.fromSenderProvided(MediaUtil.AUDIO_AAC, byteArrayOf(1), duration)!!

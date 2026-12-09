@@ -9,7 +9,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import org.thoughtcrime.securesms.conversation.v2.items.InteractiveConversationElement;
-import org.signal.core.util.Util;
+import org.pirtch.core.util.Util;
 
 import java.util.List;
 

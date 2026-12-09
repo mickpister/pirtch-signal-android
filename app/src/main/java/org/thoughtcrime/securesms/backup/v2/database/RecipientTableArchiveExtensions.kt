@@ -6,14 +6,14 @@
 package org.thoughtcrime.securesms.backup.v2.database
 
 import android.content.ContentValues
-import org.signal.archive.proto.AccountData
-import org.signal.core.database.select
-import org.signal.core.database.update
-import org.signal.core.models.ServiceId
-import org.signal.core.models.recipients.RecipientId
-import org.signal.core.util.Base64
-import org.signal.core.util.logging.Log
-import org.signal.core.util.nullIfBlank
+import org.pirtch.archive.proto.AccountData
+import org.pirtch.core.database.select
+import org.pirtch.core.database.update
+import org.pirtch.core.models.ServiceId
+import org.pirtch.core.models.recipients.RecipientId
+import org.pirtch.core.util.Base64
+import org.pirtch.core.util.logging.Log
+import org.pirtch.core.util.nullIfBlank
 import org.thoughtcrime.securesms.backup.v2.exporters.ContactArchiveExporter
 import org.thoughtcrime.securesms.backup.v2.exporters.GroupArchiveExporter
 import org.thoughtcrime.securesms.crypto.ProfileKeyUtil
@@ -21,7 +21,7 @@ import org.thoughtcrime.securesms.database.GroupTable
 import org.thoughtcrime.securesms.database.IdentityTable
 import org.thoughtcrime.securesms.database.RecipientTable
 import org.thoughtcrime.securesms.database.model.databaseprotos.RecipientExtras
-import org.thoughtcrime.securesms.keyvalue.SignalStore
+import org.thoughtcrime.securesms.keyvalue.PirtchStore
 import org.thoughtcrime.securesms.profiles.ProfileName
 
 /**
@@ -156,9 +156,9 @@ fun RecipientTable.restoreSelfFromBackup(accountData: AccountData, selfId: Recip
 
 fun RecipientTable.restoreReleaseNotes(): RecipientId {
   val releaseChannelId: RecipientId = insertReleaseChannelRecipient()
-  SignalStore.releaseChannel.setReleaseChannelRecipientId(releaseChannelId)
+  PirtchStore.releaseChannel.setReleaseChannelRecipientId(releaseChannelId)
 
-  setProfileName(releaseChannelId, ProfileName.asGiven("Signal"))
+  setProfileName(releaseChannelId, ProfileName.asGiven("Pirtch"))
   setMuted(releaseChannelId, Long.MAX_VALUE)
   return releaseChannelId
 }

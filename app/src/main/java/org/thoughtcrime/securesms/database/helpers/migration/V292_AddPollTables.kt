@@ -12,7 +12,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * Adds the tables and indexes necessary for polls
  */
 @Suppress("ClassName")
-object V292_AddPollTables : SignalDatabaseMigration {
+object V292_AddPollTables : PirtchDatabaseMigration {
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     db.execSQL(
       """

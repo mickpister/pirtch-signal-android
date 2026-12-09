@@ -5,20 +5,20 @@
 
 package org.thoughtcrime.securesms.messages.protocol
 
-import org.signal.core.models.ServiceId
+import org.pirtch.core.models.ServiceId
 import org.signal.libsignal.protocol.InvalidKeyIdException
 import org.signal.libsignal.protocol.ReusedBaseKeyException
 import org.signal.libsignal.protocol.ecc.ECPublicKey
 import org.signal.libsignal.protocol.state.KyberPreKeyRecord
 import org.thoughtcrime.securesms.database.KyberPreKeyTable.KyberPreKey
-import org.thoughtcrime.securesms.database.SignalDatabase
-import org.whispersystems.signalservice.api.SignalServiceAccountDataStore
-import org.whispersystems.signalservice.api.SignalServiceKyberPreKeyStore
+import org.thoughtcrime.securesms.database.PirtchDatabase
+import org.whispersystems.pirtchservice.api.PirtchServiceAccountDataStore
+import org.whispersystems.pirtchservice.api.PirtchServiceKyberPreKeyStore
 
 /**
  * An in-memory kyber prekey store that is intended to be used temporarily while decrypting messages.
  */
-class BufferedKyberPreKeyStore(private val selfServiceId: ServiceId) : SignalServiceKyberPreKeyStore {
+class BufferedKyberPreKeyStore(private val selfServiceId: ServiceId) : PirtchServiceKyberPreKeyStore {
 
   /** Our in-memory cache of kyber prekeys. */
   val store: MutableMap<Int, KyberPreKey> = mutableMapOf()
@@ -38,7 +38,7 @@ class BufferedKyberPreKeyStore(private val selfServiceId: ServiceId) : SignalSer
   @kotlin.jvm.Throws(InvalidKeyIdException::class)
   override fun loadKyberPreKey(kyberPreKeyId: Int): KyberPreKeyRecord {
     return store.computeIfAbsent(kyberPreKeyId) {
-      SignalDatabase.kyberPreKeys.get(selfServiceId, kyberPreKeyId) ?: throw InvalidKeyIdException("Missing kyber prekey with ID: $kyberPreKeyId")
+      PirtchDatabase.kyberPreKeys.get(selfServiceId, kyberPreKeyId) ?: throw InvalidKeyIdException("Missing kyber prekey with ID: $kyberPreKeyId")
     }.record
   }
 
@@ -46,7 +46,7 @@ class BufferedKyberPreKeyStore(private val selfServiceId: ServiceId) : SignalSer
     return if (hasLoadedAll) {
       store.values.map { it.record }
     } else {
-      val models = SignalDatabase.kyberPreKeys.getAll(selfServiceId)
+      val models = PirtchDatabase.kyberPreKeys.getAll(selfServiceId)
       models.forEach { store[it.record.id] = it }
       hasLoadedAll = true
 
@@ -81,7 +81,7 @@ class BufferedKyberPreKeyStore(private val selfServiceId: ServiceId) : SignalSer
       } else {
         // We don't have all the tuples in memory, so finding conflicts requires going to disk.
         if (!lastResortKeyTuples.add(Triple(kyberPreKeyId, signedPreKeyId, publicKey)) ||
-          SignalDatabase.kyberPreKeys.hasUsedLastResortKeySet(selfServiceId, kyberPreKeyId, signedPreKeyId, publicKey)
+          PirtchDatabase.kyberPreKeys.hasUsedLastResortKeySet(selfServiceId, kyberPreKeyId, signedPreKeyId, publicKey)
         ) {
           throw ReusedBaseKeyException()
         }
@@ -103,7 +103,7 @@ class BufferedKyberPreKeyStore(private val selfServiceId: ServiceId) : SignalSer
     error("Not expected in this flow")
   }
 
-  fun flushToDisk(persistentStore: SignalServiceAccountDataStore) {
+  fun flushToDisk(persistentStore: PirtchServiceAccountDataStore) {
     val tuples = removedIfNotLastResort + unFlushedLastResortKeyTuples
     unFlushedLastResortKeyTuples.clear()
 

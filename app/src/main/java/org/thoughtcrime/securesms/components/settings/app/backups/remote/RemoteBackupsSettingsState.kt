@@ -5,7 +5,7 @@
 
 package org.thoughtcrime.securesms.components.settings.app.backups.remote
 
-import org.signal.core.util.ByteSize
+import org.pirtch.core.util.ByteSize
 import org.thoughtcrime.securesms.backup.v2.MessageBackupTier
 import org.thoughtcrime.securesms.components.settings.app.backups.BackupState
 import org.thoughtcrime.securesms.keyvalue.BackupValues

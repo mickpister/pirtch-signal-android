@@ -13,17 +13,17 @@ import androidx.fragment.app.FragmentManager;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import org.signal.core.models.recipients.RecipientId;
-import org.signal.core.util.concurrent.SignalExecutors;
-import org.signal.core.util.concurrent.SimpleTask;
-import org.signal.core.util.groups.GroupChangeBusyException;
-import org.signal.core.util.groups.GroupChangeFailedException;
-import org.signal.core.util.groups.GroupInsufficientRightsException;
-import org.signal.core.util.groups.GroupNotAMemberException;
-import org.signal.core.util.groups.MembershipNotSuitableForV2Exception;
-import org.signal.core.util.logging.Log;
+import org.pirtch.core.models.recipients.RecipientId;
+import org.pirtch.core.util.concurrent.PirtchExecutors;
+import org.pirtch.core.util.concurrent.SimpleTask;
+import org.pirtch.core.util.groups.GroupChangeBusyException;
+import org.pirtch.core.util.groups.GroupChangeFailedException;
+import org.pirtch.core.util.groups.GroupInsufficientRightsException;
+import org.pirtch.core.util.groups.GroupNotAMemberException;
+import org.pirtch.core.util.groups.MembershipNotSuitableForV2Exception;
+import org.pirtch.core.util.logging.Log;
 import org.thoughtcrime.securesms.R;
-import org.thoughtcrime.securesms.database.SignalDatabase;
+import org.thoughtcrime.securesms.database.PirtchDatabase;
 import org.thoughtcrime.securesms.groups.GroupId;
 import org.thoughtcrime.securesms.groups.GroupManager;
 import org.thoughtcrime.securesms.groups.ui.GroupMemberListView;
@@ -97,18 +97,18 @@ public final class GroupsV1MigrationSuggestionsDialog extends DialogFragment {
     FragmentActivity activity = requireActivity();
 
     SimpleProgressDialog.DismissibleDialog progressDialog = SimpleProgressDialog.showDelayed(activity, 300, 0);
-    SimpleTask.run(SignalExecutors.UNBOUNDED, () -> {
+    SimpleTask.run(PirtchExecutors.UNBOUNDED, () -> {
       try {
         GroupManager.addMembers(activity, groupId.requirePush(), suggestions);
         Log.i(TAG, "Successfully added members! Removing these dropped members from the list.");
-        SignalDatabase.groups().removeUnmigratedV1Members(groupId);
+        PirtchDatabase.groups().removeUnmigratedV1Members(groupId);
         return Result.SUCCESS;
       } catch (IOException | GroupChangeBusyException e) {
         Log.w(TAG, "Temporary failure.", e);
         return Result.NETWORK_ERROR;
       } catch (GroupNotAMemberException | GroupInsufficientRightsException | MembershipNotSuitableForV2Exception | GroupChangeFailedException e) {
         Log.w(TAG, "Permanent failure! Removing these dropped members from the list.", e);
-        SignalDatabase.groups().removeUnmigratedV1Members(groupId);
+        PirtchDatabase.groups().removeUnmigratedV1Members(groupId);
         return Result.IMPOSSIBLE;
       }
     }, result -> {

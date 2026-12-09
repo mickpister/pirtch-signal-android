@@ -11,7 +11,7 @@ import org.thoughtcrime.securesms.database.SQLiteDatabase
  * the partial index. That cleanup will happen over time as an app migration to prevent long migration startups.
  */
 @Suppress("ClassName")
-object V318_AddMessageNotificationStateIndex : SignalDatabaseMigration {
+object V318_AddMessageNotificationStateIndex : PirtchDatabaseMigration {
 
   override fun migrate(context: Application, db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
     val outgoingBaseTypes = "(2, 11, 21, 22, 23, 24, 25, 26, 28)"
