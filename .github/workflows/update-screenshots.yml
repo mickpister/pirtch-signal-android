@@ -80,7 +80,7 @@ jobs:
   update:
     needs: resolve
 
-    runs-on: ubuntu-latest-8-cores
+    runs-on: ${{ github.repository == 'signalapp/Signal-Android' && 'ubuntu-latest-8-cores' || 'ubuntu-latest' }}
 
     permissions:
       contents: write # to push the updated reference images

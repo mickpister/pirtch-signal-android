@@ -41,8 +41,9 @@ jobs:
 
         TARGET="$(gh api --paginate "repos/$REPO/branches?per_page=100" --jq '.[].name' | { grep -E '^[0-9]+\.[0-9]+$' || true; } | sort -V | tail -n 1)"
         if [ -z "$TARGET" ]; then
-          echo "::error::Pull requests should not target main, and no release branch was found to retarget to."
-          exit 1
+          # Forks such as this one may only have main; there is nothing to retarget to.
+          echo "::notice::No release branch exists, so this pull request stays on main."
+          exit 0
         fi
 
         if gh api -X PATCH "repos/$REPO/pulls/$PR_NUMBER" -f base="$TARGET" > /dev/null; then
